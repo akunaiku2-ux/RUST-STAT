@@ -1,0 +1,54 @@
+# JOURNAL: log bukti proyek Nalar
+
+Hanya ditambah di akhir. Setiap entri: waktu (UTC), tugas, tindakan, bukti nyata (keluaran perintah
+atau tautan run). Hasil pemeriksaan di sandbox bukan bukti kelulusan; bukti hanya dari GitHub.
+
+## 2026-12-22 05:18-05:30 UTC, A.0 langkah 1 sampai 3 (probe dan hak tulis)
+
+Probe lingkungan agen (keluaran apa adanya, diringkas per butir):
+
+- `git --version`: 2.39.5. `gh --version`: 2.23.0. `gh auth status`: akun `akunaiku2-ux` lewat
+  `GH_TOKEN` (token instalasi GitHub App; kedaluwarsa 2026-12-22 13:18:41 UTC menurut header
+  API). Nilai token tidak pernah dicetak.
+- `cargo`, `rustc`, `rustup`: tidak tersedia (`command not found`).
+- OS sandbox: Debian 12, x86_64, 2 vCPU, 3,8 GB RAM, 20 GB kosong.
+- Jaringan shell: hanya `github.com`, `codeload.github.com`, `api.github.com`,
+  `registry.npmjs.org`, `pypi.org`, `files.pythonhosted.org`. `static.rust-lang.org`,
+  `index.crates.io`, `crates.io`, `docs.rs`, dan penyimpanan log Actions
+  (`*.blob.core.windows.net`) tidak dapat dijangkau. Alat pencarian dan pengambilan halaman web
+  milik platform tersedia untuk riset.
+- Persistensi: hanya isi `/home/user/RUST-STAT` yang disimpan platform di akhir giliran; memori
+  lintas sesi adalah isi repo ini.
+- Batas: satu branch sesi yang diberikan platform (`arena/207dea8f-rust-stat`); dilarang membuat
+  atau mendorong branch lain.
+
+Keputusan mode: **MODE-GH**. Toolchain resmi tidak dapat diunduh; redistribusi tidak resmi di
+npm/PyPI tidak dipakai karena risiko rantai pasok (biner pihak tak dikenal akan berjalan di mesin
+yang memegang token repo). Pra-pemeriksaan format memakai rustfmt terkompilasi WASM
+(`@dprint/rustfmt` 0.7.1, berjalan terisolasi di Node, alat lokal yang tidak pernah masuk repo);
+hasilnya bukan bukti, bukti tetap `cargo fmt --check` di CI.
+
+Repositori (`gh repo view`, `gh api repos/...`): publik (`isPrivate=false`), branch bawaan `main`,
+berisi satu commit awal dengan `README.md`, Issues aktif, tanpa workflow, tanpa ruleset, izin
+pengguna ADMIN. Endpoint yang butuh izin Administration/Secrets ditolak untuk token ini
+(`403 Resource not accessible by integration`).
+
+Hak tulis workflow: commit `3d3c42e` (berkas `.github/workflows/probe.yml`,
+`actions/checkout@v7`, rilis terbaru `v7.0.1`) diterima oleh `git push`.
+
+Penyesuaian terhadap prompt (alasan: batasan platform agen, dicatat di ADR PLATFORM-0001 pada
+P-001): branch topi `platform/bootstrap-master-prompt` diganti branch sesi; identitas topi lewat
+trailer `Workstream:`.
+
+## 2026-12-22 05:30 UTC, A.0 langkah 4 sampai 6 (prompt dan memori di repo)
+
+- Prompt disalin byte demi byte dengan `cp` dari lampiran sesi ke
+  `docs/agent/MASTER_PROMPT.md` (salinan di workspace = berkas yang sama di checkout repo).
+  `.gitattributes` menandai berkas itu `-text` agar tidak pernah dinormalisasi akhir barisnya.
+- SHA-256 sumber:  `cd7c704fabf6563512493358734d24c2d474248c0491e6d55cca536b6eea0f72`
+- SHA-256 salinan: `cd7c704fabf6563512493358734d24c2d474248c0491e6d55cca536b6eea0f72`
+  (`cmp` identik; 307591 byte, 2367 baris, akhir baris LF, baris penanda
+  `<!-- END-OF-MASTER-PROMPT NALAR -->` ada).
+- Memori kerja dibuat: `AGENTS.md`, `docs/agent/CONTEXT.md`, `docs/progress/{LEDGER,JOURNAL,
+  TRACEABILITY}.md`, `docs/OWNER_SETUP.md`, `docs/research/README.md`, `docs/blockers.md`.
+  LEDGER berisi 285 tugas dari E.3, berurutan.
