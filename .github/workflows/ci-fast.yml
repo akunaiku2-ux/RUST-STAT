@@ -1,0 +1,41 @@
+name: ci-fast
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "rust-core/**"
+      - "app/**"
+      - "platform/**"
+      - "qa/**"
+      - "contracts/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - "deny.toml"
+      - ".cargo/**"
+      - ".github/**"
+  pull_request:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  fast:
+    name: ci-fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          components: rustfmt, clippy
+          cache-shared-key: fast
+      - run: cargo xtask ci fast

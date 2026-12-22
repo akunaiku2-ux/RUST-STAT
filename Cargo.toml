@@ -1,0 +1,12 @@
+[workspace]
+resolver = "3"
+# Matches app/*, platform/* and rust-core/* (ADR PLATFORM-0005). A glob that matches nothing is an
+# error in Cargo, so a single pattern keeps working while workstream directories are still empty.
+members = ["[apr]*/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/akunaiku2-ux/RUST-STAT"
+publish = false
