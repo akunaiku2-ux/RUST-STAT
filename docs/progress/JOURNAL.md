@@ -33,8 +33,9 @@ berisi satu commit awal dengan `README.md`, Issues aktif, tanpa workflow, tanpa 
 pengguna ADMIN. Endpoint yang butuh izin Administration/Secrets ditolak untuk token ini
 (`403 Resource not accessible by integration`).
 
-Hak tulis workflow: commit `3d3c42e` (berkas `.github/workflows/probe.yml`,
-`actions/checkout@v7`, rilis terbaru `v7.0.1`) diterima oleh `git push`.
+Hak tulis workflow: commit `25d227c` (berkas `.github/workflows/probe.yml`,
+`actions/checkout@v7`, rilis terbaru `v7.0.1`, tag `v7` = `3d3c42e5aac5ba805825da76410c181273ba90b1`)
+diterima oleh `git push`.
 
 Penyesuaian terhadap prompt (alasan: batasan platform agen, dicatat di ADR PLATFORM-0001 pada
 P-001): branch topi `platform/bootstrap-master-prompt` diganti branch sesi; identitas topi lewat
