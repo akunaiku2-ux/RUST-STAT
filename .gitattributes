@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# The master prompt is stored byte for byte (A.0 step 4); never normalise it.
+docs/agent/MASTER_PROMPT.md -text
