@@ -7,6 +7,7 @@ use std::time::Instant;
 use crate::diagnostics::{self, CargoLine};
 use crate::github;
 use crate::report::{self, Finding, Step};
+use crate::workflows;
 
 #[derive(Clone, Copy)]
 enum Output {
@@ -18,6 +19,7 @@ enum Output {
 pub fn fast() -> ExitCode {
     github::silence_rust_matchers();
     let steps = vec![
+        check_step("lint-workflows", workflows::lint),
         cargo_step(
             "rustfmt",
             &["fmt", "--all", "--check", "--", "--color=never"],
@@ -57,6 +59,21 @@ pub fn fast() -> ExitCode {
         ),
     ];
     report::publish("ci-fast", &steps)
+}
+
+/// Runs an in-process check; any finding fails the step.
+pub fn check_step(name: &'static str, check: fn(&Path) -> Vec<Finding>) -> Step {
+    let start = Instant::now();
+    let findings = check(&workspace_root());
+    Step {
+        name,
+        command: format!("cargo xtask {name}"),
+        success: findings.is_empty(),
+        duration: start.elapsed(),
+        findings,
+        notes: Vec::new(),
+        tail: Vec::new(),
+    }
 }
 
 /// Absolute path of the workspace root (two levels above this crate).

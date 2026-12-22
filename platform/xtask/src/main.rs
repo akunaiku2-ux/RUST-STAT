@@ -6,14 +6,16 @@ mod ci;
 mod diagnostics;
 mod github;
 mod report;
+mod workflows;
 
 use std::process::ExitCode;
 
 const USAGE: &str = "usage: cargo xtask <command>
 
 commands:
-  ci fast   run the fast lane: format, clippy, tests and docs
-  help      show this text";
+  ci fast          run the fast lane: workflow lint, format, clippy, tests and docs
+  lint-workflows   check the YAML under .github/
+  help             show this text";
 
 fn main() -> ExitCode {
     std::panic::set_hook(Box::new(|info| {
@@ -29,6 +31,10 @@ fn main() -> ExitCode {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     match args.as_slice() {
         ["ci", "fast"] => ci::fast(),
+        ["lint-workflows"] => {
+            let step = ci::check_step("lint-workflows", workflows::lint);
+            report::publish("lint-workflows", &[step])
+        }
         [] | ["help"] => {
             println!("{USAGE}");
             ExitCode::SUCCESS
