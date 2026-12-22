@@ -74,3 +74,9 @@ Bukti:
   tidak ada paket winget berawalan `nalar` (`manifests/n`). Informasi saja.
 - Berkas: `docs/research/github-platform.md`, `docs/adr/PLATFORM-0001-agent-operating-model.md`,
   `docs/OWNER_SETUP.md`; `probe.yml` dihapus.
+
+## 2026-12-22 05:46 UTC, M-001 (artefak warisan)
+
+`git log --all --name-only` diperiksa terhadap seluruh ekstensi terlarang A.14.2 serta `android` dan
+`statforge/sforge`: tidak ada satu pun. Repositori hanya pernah berisi dokumen proyek, `README.md`,
+dan `probe.yml` (sudah dihapus). Tugas ditandai `DONE` dengan bukti "tidak ada artefak".
