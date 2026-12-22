@@ -80,3 +80,20 @@ Bukti:
 `git log --all --name-only` diperiksa terhadap seluruh ekstensi terlarang A.14.2 serta `android` dan
 `statforge/sforge`: tidak ada satu pun. Repositori hanya pernah berisi dokumen proyek, `README.md`,
 dan `probe.yml` (sudah dihapus). Tugas ditandai `DONE` dengan bukti "tidak ada artefak".
+
+## 2026-12-22 05:50-06:15 UTC, P-002 (optimasi CI/CD)
+
+Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (workspace, alias,
+`xtask`) yang dibutuhkannya (ADR PLATFORM-0001 butir 6).
+
+- Glob anggota workspace `[apr]*/*`: Cargo memperlakukan glob tanpa hasil sebagai jalur literal dan
+  gagal (sumber `rust-lang/cargo`, `src/workspace/workspace.rs`, `members_paths`), jadi
+  `rust-core/*` dan `app/*` tidak boleh ditulis sebelum berisi. ADR menyusul di P-003.
+- `.github/workflows/ci-fast.yml`: pemicu hanya `main`, `paths`, `concurrency`, izin `contents:
+  read`, timeout, satu cache Rust; hanya memanggil `cargo xtask ci fast`.
+- `cargo xtask ci fast`: lint workflow, `fmt --check`, `clippy -D warnings`, `test`, `doc`; hasil
+  sebagai anotasi, ringkasan job, dan `target/digest/ci-fast.json`.
+- Run pertama 50981940051 gagal: cargo 1.100 memperingatkan `workspace.package.repository` yang tak
+  dipakai dan `CARGO_BUILD_WARNINGS=deny` (diset action toolchain) menjadikannya galat; diperbaiki.
+- Run 50982053978 dan 50982351755: `ci-fast` hijau (10 tes lulus, fmt/clippy/doc bersih).
+  Umpan balik lewat anotasi check-run terbukti dapat dibaca agen.
