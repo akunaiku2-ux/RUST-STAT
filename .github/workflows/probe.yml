@@ -1,5 +1,4 @@
-# One-off probe (A.0 step 3): proves the agent token may create workflow files.
-# Removed in P-001.
+# Temporary capability probe for P-001 (removed before the task is merged).
 name: probe
 on:
   workflow_dispatch:
@@ -7,7 +6,21 @@ permissions:
   contents: read
 jobs:
   probe:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    name: probe ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v7
+      - run: echo "::notice title=image::os=${{ runner.os }} arch=${{ runner.arch }} image=$ImageOS version=$ImageVersion"
+      - run: echo "::notice title=rust::$(rustc --version) | $(cargo --version) | $(rustup --version 2>/dev/null | head -1)"
+      - run: echo "::notice title=host::$(rustc -vV | grep host) | gh=$(gh --version | head -1) | git=$(git --version)"
+      - run: echo "::notice title=cpu::$(nproc) cpus"
+      - if: runner.os == 'Windows'
+        run: echo "::notice title=msvc::$("/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -property installationVersion)"
