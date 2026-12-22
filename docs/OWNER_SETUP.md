@@ -1,9 +1,39 @@
 # Pengaturan GitHub untuk pemilik
 
-Status diverifikasi lewat `gh api` oleh agen. Rincian dan langkah persis diperbarui pada P-001.
+Semua butir di bawah **opsional**: pekerjaan berjalan tanpa tindakan pemilik. Agen tidak punya izin
+Administration pada token-nya, jadi butir yang memerlukan izin itu hanya bisa diterapkan pemilik.
+Diverifikasi 2026-12-22 (tugas P-001) lewat `gh api`; bukti di `docs/research/github-platform.md`.
 
-| Pengaturan | Diperlukan untuk | Status (2026-12-22) |
+| Pengaturan | Status | Keterangan |
 |---|---|---|
-| Repositori publik | GitHub Actions dan rilis tanpa biaya | Terpenuhi |
-| Token boleh menulis workflow | CI | Terpenuhi (push `probe.yml` diterima) |
-| Pengaturan Actions, ruleset `main`, secret | Lihat P-001 | Belum dapat dibaca (403), diperiksa pada P-001 |
+| Repositori publik | terpenuhi | `isPrivate=false`; Actions standar dan rilis gratis |
+| Token menulis workflow | terpenuhi | `.github/workflows/` berhasil didorong |
+| Menjalankan workflow manual (`workflow_dispatch`) | terpenuhi | run 50981036651 |
+| Label Issue | terpenuhi | token boleh membuat label (P-003 melengkapinya) |
+| Secret scanning (partner) dan push protection pengguna | terpenuhi (bawaan GitHub) | aktif otomatis pada repo publik |
+| Workflow permissions read/write | belum, tidak wajib | setiap workflow menulis `permissions:` sendiri |
+| Actions boleh membuat PR | belum, tidak wajib | agen membuka PR sendiri |
+| Auto-merge | belum, tidak wajib | agen me-merge setelah check hijau |
+| Hanya squash merge | sengaja tidak | agen memakai merge commit (ADR PLATFORM-0001) |
+| Hapus branch otomatis | sengaja tidak | branch sesi agen dipakai terus-menerus |
+| Ruleset `main` | belum | lihat langkah di bawah |
+| Dependabot alerts | belum | lihat langkah di bawah |
+| Push protection tingkat repo | belum | lihat langkah di bawah |
+
+## Langkah bagi pemilik (bila ingin)
+
+1. **Ruleset `main`**: Settings > Rules > Rulesets > New branch ruleset. Nama `main-protection`,
+   Enforcement `Active`, Target `Include default branch`. Centang *Restrict deletions* dan
+   *Block force pushes*. Centang *Require status checks to pass* **hanya setelah** nama check final
+   tercantum di bagian "Check wajib" di bawah. Jangan mengaktifkan *Require a pull request
+   approval* (tidak ada peninjau manusia).
+2. **Dependabot alerts**: Settings > Advanced Security > Dependabot alerts > Enable.
+3. **Push protection**: Settings > Advanced Security > Secret Protection > Enable, lalu
+   *Push protection* > Enable.
+4. **Retensi artefak** (opsional): Settings > Actions > General > Artifact and log retention: 7
+   hari. Workflow proyek sudah menyetel `retention-days: 7` sendiri.
+5. Jangan menonaktifkan *Allow merge commits* di Settings > General > Pull Requests.
+
+## Check wajib
+
+Diisi setelah workflow CI ada di `main` (tugas P-002 dan P-009).

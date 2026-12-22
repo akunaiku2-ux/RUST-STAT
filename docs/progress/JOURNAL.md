@@ -53,3 +53,24 @@ trailer `Workstream:`.
 - Memori kerja dibuat: `AGENTS.md`, `docs/agent/CONTEXT.md`, `docs/progress/{LEDGER,JOURNAL,
   TRACEABILITY}.md`, `docs/OWNER_SETUP.md`, `docs/research/README.md`, `docs/blockers.md`.
   LEDGER berisi 285 tugas dari E.3, berurutan.
+
+## 2026-12-22 05:30-05:45 UTC, P-001 (audit repo dan probe kapabilitas)
+
+Rencana: verifikasi runner lewat workflow sementara, periksa pengaturan D.2 lewat `gh api`,
+inventaris artefak warisan, cek nama, tulis ADR, hapus probe.
+
+Bukti:
+
+- Run [50981036651](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/50981036651)
+  (dispatch manual): `ubuntu-latest` = Ubuntu 26.04 x64; `windows-latest` = Windows Server 2025 VS2026;
+  `windows-11-arm` = Windows 11 arm64 VS2026; ketiganya 4 vCPU, rustc/cargo 1.100.1, gh 2.107.0.
+  Ketiga job `success`; nilai dibaca dari anotasi check-run.
+- Pengaturan lewat `gh api` (PATCH repo, PUT actions/permissions/workflow, POST rulesets, PUT
+  vulnerability-alerts, secret scanning): semuanya `403 Resource not accessible by integration`.
+  Pembuatan label berhasil (`for:platform`).
+- Artefak warisan: `git ls-files` pada `main` sebelum pekerjaan ini hanya berisi `README.md`;
+  tidak ada Android/Gradle/R/skrip/StatForge. Folder `.github/workflows/` kosong sebelum probe.
+- Nama "Nalar": 432 repositori GitHub cocok sebagian, tidak ada aplikasi statistik desktop;
+  tidak ada paket winget berawalan `nalar` (`manifests/n`). Informasi saja.
+- Berkas: `docs/research/github-platform.md`, `docs/adr/PLATFORM-0001-agent-operating-model.md`,
+  `docs/OWNER_SETUP.md`; `probe.yml` dihapus.
