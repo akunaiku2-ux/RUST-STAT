@@ -21,10 +21,17 @@
 
 ## Fase dan tugas
 
-- Fase 0. Di `main`: P-001, M-001, P-002, P-003, P-005, P-004, P-030, P-035, P-006, P-007.
-- Gerbang: G0 terpenuhi (#6); G1 terpenuhi (#19, #20); G2 menunggu C-002; G3 menunggu P-011 dan
-  P-012.
-- Berikutnya menurut LEDGER: P-034, R-001, C-001, C-002.
+- Fase 0. Gerbang: G0 terpenuhi (#6); G1 terpenuhi (#19, #20); G2 menunggu C-002; G3 menunggu
+  P-011 dan P-012.
+
+<!-- status:begin -->
+
+- AGEN-1: DONE 10, TODO 94, BLOCKED_EXTERNAL 0; aktif: P-034; berikutnya: R-001, C-001, C-002.
+- AGEN-2: DONE 3, TODO 179, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-008, C-009, C-011.
+- Jurnal terakhir AGEN-1: 2026-12-23 07:11 UTC, P-007 (CI kualitas repo).
+- Jurnal terakhir AGEN-2: 2026-12-23 06:36 UTC, C-003 (aljabar linear).
+
+<!-- status:end -->
 
 ## Keputusan yang berlaku
 
@@ -36,6 +43,8 @@
 - `gh workflow run autofix.yml --ref <branch>` untuk format/`Cargo.lock`, lalu `git pull`. Run
   `pull_request` untuk commit bot menunggu persetujuan; hasil datang dari commit status run dispatch.
 - Percobaan tanpa PR: `dev-rust.yml` dan `dev-windows.yml` (`docs/ci/README.md`).
+- `docs/STATUS.md`, `METHODS-STATUS.md`, `CHARTER.md`, dan blok status di bawah dihasilkan
+  `cargo xtask status` (dijalankan `autofix`); jangan diedit tangan.
 - `ci-guard` menjalankan `cargo xtask quality`; sebelum commit, tulis `\|` untuk `|` di code span tabel.
 - `purity deps` menolak `cc` dkk.; `links` hanya untuk `windows-rs` dan `rayon-core` (ADR
   PLATFORM-0006).

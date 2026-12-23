@@ -1,13 +1,13 @@
-//! `cargo xtask autofix`: formats the code, commits the synchronised `Cargo.lock` and applies
-//! compiler suggestions on a branch, then pushes and runs CI again (master prompt A.3.3 points 7
-//! and 8).
+//! `cargo xtask autofix`: formats the code, commits the synchronised `Cargo.lock`, applies
+//! compiler suggestions and regenerates the derived documents on a branch, then pushes and runs CI
+//! again (master prompt A.3.3 points 7 and 8).
 
 use std::path::Path;
 use std::process::{Command, ExitCode};
 
 use crate::git::Repo;
 use crate::ownership::{Ownership, Workstream};
-use crate::{github, guard};
+use crate::{derived, github, guard};
 
 const BOT_NAME: &str = "github-actions[bot]";
 const BOT_EMAIL: &str = "41898282+github-actions[bot]@users.noreply.github.com";
@@ -39,6 +39,7 @@ pub fn run(root: &Path) -> Result<ExitCode, String> {
         println!("no compiler suggestions applied: {error}");
     }
     cargo(root, &["fmt", "--all"])?;
+    derived::write(root)?;
 
     restore_foreign(&repo, &ownership, workstream)?;
     if repo.run(&["status", "--porcelain"])?.trim().is_empty() {

@@ -1,0 +1,23 @@
+# Status metode (AGEN-2)
+
+Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tangan.
+
+Katalog mesin (`contracts/v1/method-registry.json`) dan hasil verifikasi referensi belum ada, jadi status per ID metode belum tersedia (P-042, P-011, P-012).
+
+## Tugas
+
+| Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
+|---|---|---|---|---|---|
+| AGEN-2 | 179 | 0 | 3 | 0 | 0 |
+
+## Aktif
+
+Tidak ada.
+
+## Selesai
+
+| ID | Tugas | Bukti |
+|---|---|---|
+| R-002 | Riset fondasi metode statistik | PR #11; `ci-guard` run 51251515494; `docs/research/methods-*.md`, `verified-claims-methods.md` |
+| C-001M | Audit lingkungan dan ADR `METHODS-0001` | PR #13; `ci-guard` run 51252757766; ADR `METHODS-0001`; kompilasi MSVC dibuktikan di C-003 |
+| C-003 | `stat-linalg` | PR #22; `ci` run 51266839538 (Linux, Windows x64, Windows ARM64), `ci-guard` run 51266839480; `docs/literature/linalg.md` |
