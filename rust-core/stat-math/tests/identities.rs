@@ -528,7 +528,11 @@ fn studentized_range_with_known_variance() {
         let pairs = f64::from(groups * (groups - 1));
         let z = w / std::f64::consts::SQRT_2;
         relative(limit.sf(w), pairs * normal_sf(z), 1e-11);
-        relative(limit.pdf(w), pairs * normal_pdf(z) / std::f64::consts::SQRT_2, 1e-11);
+        relative(
+            limit.pdf(w),
+            pairs * normal_pdf(z) / std::f64::consts::SQRT_2,
+            1e-11,
+        );
         let large = StudentizedRange::new(groups, 1e13).unwrap();
         relative(large.sf(4.0), limit.sf(4.0), 1e-10);
         // At most k (k - 1) / 2 pairs can differ by more than w, and far out only one does.
