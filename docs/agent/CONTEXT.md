@@ -21,10 +21,10 @@
 
 ## Fase dan tugas
 
-- Fase 0. Di `main`: P-001, M-001, P-002, P-003, P-005, P-004, P-030, P-035, P-006.
+- Fase 0. Di `main`: P-001, M-001, P-002, P-003, P-005, P-004, P-030, P-035, P-006, P-007.
 - Gerbang: G0 terpenuhi (#6); G1 terpenuhi (#19, #20); G2 menunggu C-002; G3 menunggu P-011 dan
   P-012.
-- Berikutnya menurut LEDGER: P-007, P-034, R-001, C-001, C-002.
+- Berikutnya menurut LEDGER: P-034, R-001, C-001, C-002.
 
 ## Keputusan yang berlaku
 
@@ -36,6 +36,7 @@
 - `gh workflow run autofix.yml --ref <branch>` untuk format/`Cargo.lock`, lalu `git pull`. Run
   `pull_request` untuk commit bot menunggu persetujuan; hasil datang dari commit status run dispatch.
 - Percobaan tanpa PR: `dev-rust.yml` dan `dev-windows.yml` (`docs/ci/README.md`).
+- `ci-guard` menjalankan `cargo xtask quality`; sebelum commit, tulis `\|` untuk `|` di code span tabel.
 - `purity deps` menolak `cc` dkk.; `links` hanya untuk `windows-rs` dan `rayon-core` (ADR
   PLATFORM-0006).
 - `ci-guard` menjalankan `cargo xtask ci guard` di semua PR dan push `main` (jalur
