@@ -77,6 +77,9 @@ tugas berikutnya; perbarui jurnal dan konteks sendiri. `main` merah: P.7 poin 8 
 
 - AGEN-1 hanya memakai satu branch sesi dari platform (mis. `arena/...`). Prefix branch diganti
   trailer `Workstream:`; penjaga batas memeriksa trailer dan jalur.
+- `cargo xtask guard` (`ci-guard`, peta jalur di `.github/ownership.toml`): setiap commit di
+  branch sesi memuat `Workstream:` dan `Agent:`; subjek dan judul PR `type(<topi>): ...`.
+  Sesudah squash merge, sinkronkan dengan merge sebelum commit baru.
 - Merge dengan `gh pr merge <n> --squash` (P.7); badan commit squash memuat trailer. Lalu
   `git fetch origin && git merge origin/main`; branch sesi tidak dihapus, tanpa `--auto`.
 - Bila platform memblokir akses GitHub sesudah merge, jangan diakali; minta pemilik menekan
