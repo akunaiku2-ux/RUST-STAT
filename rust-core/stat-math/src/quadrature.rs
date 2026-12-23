@@ -108,8 +108,11 @@ fn find_peak(f: &impl Fn(f64) -> f64, start: f64, step: f64) -> (f64, f64, f64) 
             break (c, fc);
         }
     };
-    let ((mut low, mut f_low), (mut high, mut f_high)) =
-        if a < c { ((a, fa), (c, fc)) } else { ((c, fc), (a, fa)) };
+    let ((mut low, mut f_low), (mut high, mut f_high)) = if a < c {
+        ((a, fa), (c, fc))
+    } else {
+        ((c, fc), (a, fa))
+    };
     // Golden section search until the integrand varies by less than a factor e across the bracket.
     let mut evaluations = 0;
     while fb - f_low.min(f_high) > 1.0 && evaluations < 300 {
