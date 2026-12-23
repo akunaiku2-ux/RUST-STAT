@@ -17,11 +17,13 @@
 - `gh` 2.23: `gh pr edit` dan `gh issue view` tanpa `--json` bermasalah; pakai `gh api`.
 
 ## Gerbang (2026-12-23)
-- G0 terpenuhi. G1 menunggu P-030 dan P-035. G2 menunggu C-002. G3 menunggu P-011 dan P-012.
-- Sebelum G1 tidak ada kode.
+- G0 dan G1 terpenuhi. G2 menunggu C-002. G3 menunggu P-011 dan P-012.
+- Sebelum G2 hanya crate fondasi yang tidak bergantung pada kontrak (`stat-math`, `stat-linalg`, dan sejenisnya).
 
 ## Fakta yang mudah dilupakan
-- `rayon-core` memakai kunci Cargo `links`; penjaga kemurnian P-030 perlu daftar putih.
+- `rayon-core` sudah masuk daftar putih penjaga kemurnian (Issue #12, PR #18).
+- Setelah mengubah dependensi atau format: `gh workflow run autofix.yml --ref <branch>`, lalu `git pull`. Hasil CI
+  ada di komentar "CI Digest" pada PR.
 - `f64::exp`, `f64::ln`, dan sejenisnya tidak deterministik antar-platform menurut dokumentasi std.
 - `qtukey` di R hanya akurat sampai desimal keempat; jangan dipakai sebagai acuan ketat.
 - Pecahan berlanjut beta tidak mengapit nilainya (koreksi DLMF 1.2.9); lihat `docs/literature/distributions.md`.
@@ -35,7 +37,9 @@
   pun solvernya). C-011 harus memakai polinomial terpusat; lihat `docs/literature/linalg.md`.
 
 ## Berikutnya
-- `docs/literature/` untuk C-003, C-008, dan C-101 sampai C-108 sudah ada; sumber yang belum dibuka tercatat di
-  tiap berkas.
-- `C-003` begitu G1 terbuka (keputusan: ADR `METHODS-0001`). Sambil menunggu: literatur fondasi
-  C-009, C-011, C-012, dan C-014.
+- `C-003` selesai (PR #22). Berikutnya `C-008` (distribusi dan fungsi khusus) di `stat-math`, dari
+  `docs/literature/distributions.md`; baca dulu makalah yang tercatat belum dibuka di berkas itu.
+- `C-009` belum punya berkas literatur. Titik awal: pencarian garis Moré-Thuente (1994) dan Hager-Zhang (2005,
+  tahan pembulatan di dekat optimum), LAPACK/MINPACK untuk Levenberg-Marquardt, Transtrum dan Sethna
+  (arXiv 1201.5885), Gonnet (arXiv 1003.4629) untuk galat kuadratur. Belum diverifikasi di Crossref.
+- Sesudah itu C-011, C-012, dan C-014.
