@@ -46,12 +46,10 @@
 
 - `C-008` selesai (PR #29): distribusi ada di `stat_math::distribution`, bilangan acak di
   `stat_math::random::RandomBits`. Pakai `upper_quantile(q)` untuk nilai kritis dan `sf` untuk p-value;
-  jangan menulis `1.0 - cdf`. Berikutnya `C-009`.
+  jangan menulis `1.0 - cdf`.
 - Tes properti hijau di PR belum cukup (Issue #31). Sebelum merge crate numerik, naikkan `with_cases` sementara
   dan jalankan `dev-rust` mode release.
-- `C-009`: `stat_math::root::find_root` dan `quadrature` (internal) sudah ada. Yang tersisa: optimasi dan
-  kuadratur adaptif umum.
-- `C-009` belum punya berkas literatur. Titik awal: pencarian garis Moré-Thuente (1994) dan Hager-Zhang (2005,
-  tahan pembulatan di dekat optimum), LAPACK/MINPACK untuk Levenberg-Marquardt, Transtrum dan Sethna
-  (arXiv 1201.5885), Gonnet (arXiv 1003.4629) untuk galat kuadratur. Belum diverifikasi di Crossref.
-- Sesudah itu C-011, C-012, dan C-014.
+- `C-009` selesai (PR #43): `stat_optim::{bfgs, lbfgs, newton, nelder_mead, nonlinear_least_squares, derivative}` dan
+  `stat_math::integrate::integrate`. Minimum yang dikembalikan adalah minimum lokal; laporkan `rank` dan `offset` pada
+  model nonlinear. Data uji harus `.json`, bukan `.dat` atau `.txt` (A.14.2).
+- Berikutnya `C-011` (model linear dan kovarians robust), lalu C-012 dan C-014.

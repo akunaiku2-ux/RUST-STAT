@@ -133,3 +133,16 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
 - Bukti: `dev-rust` run 51293003172, seluruh tes `stat-math` lulus dengan 5.000 (dan 400) kasus per properti.
 - Pelajaran: sebelum merge, jalankan properti sekali dengan ribuan kasus lewat `dev-rust` mode release
   (`with_cases` dinaikkan sementara).
+
+## 2026-12-23 10:47 UTC, C-009: optimasi dan integrasi
+
+- Selesai: crate `stat-optim` (BFGS, L-BFGS, Newton, Nelder-Mead, Levenberg-Marquardt, turunan numerik) dan
+  `stat_math::integrate`. Rumus, sumber, dan log pencarian: `docs/literature/optimisation.md`.
+- Bukti: PR #43; 27 masalah NIST StRD nonlinear dari tiga titik awal; 11 fungsi uji Moré-Garbow-Hillstrom;
+  `dev-rust` run 51312902290 dan 51312944286 dengan 20.000 kasus per properti.
+- Cacat saya yang ditemukan tes sebelum merge: kuadrat terkecil mengembalikan titik antara bila jumlah observasi sama
+  dengan jumlah parameter (*relative offset* selalu 1 di sana); Lanczos3 berhenti dengan galat 4e-7 karena derau
+  jumlah kuadrat jauh lebih besar daripada ambang tetap; Newton berhenti satu langkah sebelum presisi penuh.
+- Salinan NIST di `ceres-solver` salah cetak untuk b1 Roszman1; diperbaiki menurut berkas asli NIST.
+- Data uji disimpan sebagai JSON, karena A.14.2 tidak mengizinkan `.dat`.
+- Batas: Lanczos1 hanya cocok 1e-2 untuk jumlah kuadrat dan galat baku; kecepatan belum diukur (C-036).
