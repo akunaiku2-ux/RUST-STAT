@@ -17,7 +17,7 @@ tugas; diaudit penuh pada U-001 dan U-002.
 | Ringkasan 3: serial satu tugas (A.3.2) | `docs/progress/LEDGER.md` | LEDGER | sebagian |
 | Ringkasan 7: nol UI mati (C.3e) | `app/*` | belum ada | belum |
 | Ringkasan 9: portabel-pertama (A.18) | `platform/nalar-windows`, nightly | belum ada | belum |
-| A.8: 882 ID metode | `rust-core/stat-engine`, `contracts/v1` | belum ada | belum |
+| A.8: 882 ID metode | `contracts/v1/method-registry.json`, `xtask registry-check`; metode di `rust-core/stat-methods` | PR #40; run 51299593196 (`main`) | sebagian |
 | D.3 optimasi CI/CD (P-002) | `.github/workflows/ci.yml`, `platform/xtask`, `docs/ci/README.md` | run 50982662007 (`main`) | terbukti |
 | Protokol dua agen disimpan byte demi byte (G0) | `docs/agent/DUAL_AGENT_PROTOCOL.md`, `LEDGER.md` | SHA-256 di JOURNAL 2026-12-23 | sebagian |
 | A.3.6 poin 18 sampai 23 (R-001) | `docs/research/`, ADR `PLATFORM-0009` | PR #33; run 51284280870 (`main`) | terbukti |
