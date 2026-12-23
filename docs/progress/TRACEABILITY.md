@@ -21,3 +21,4 @@ tugas; diaudit penuh pada U-001 dan U-002.
 | D.3 optimasi CI/CD (P-002) | `.github/workflows/ci.yml`, `platform/xtask`, `docs/ci/README.md` | run 50982662007 (`main`) | terbukti |
 | Protokol dua agen disimpan byte demi byte (G0) | `docs/agent/DUAL_AGENT_PROTOCOL.md`, `LEDGER.md` | SHA-256 di JOURNAL 2026-12-23 | sebagian |
 | A.3.6 poin 18 sampai 23 (R-001) | `docs/research/`, ADR `PLATFORM-0009` | PR #33; run 51284280870 (`main`) | terbukti |
+| A.9 bahasa dokumen teknis (P-007.1) | `docs/adr/`, `.github/pull_request_template.md` | run 51286842738 (`main`) | sebagian |
