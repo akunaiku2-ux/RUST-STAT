@@ -45,3 +45,4 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
   tidak tersedia di crate umum.
 - Belum terbukti: kompilasi untuk target Windows MSVC (menunggu C-003) dan target kinerja (C-036).
 - Batas tugas: G1 masih menunggu P-030 dan P-035; tidak ada PR lain; Issue `for:agent2` hanya #5.
+- Bukti: PR #13, `ci-guard` hijau (run 51252757766).
