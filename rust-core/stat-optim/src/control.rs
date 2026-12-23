@@ -29,12 +29,12 @@ impl Default for Control<'_> {
 
 impl Control<'_> {
     pub(crate) fn report(&mut self, iteration: usize, value: f64) -> Result<(), OptimError> {
-        match &mut self.observer {
-            Some(observer) if observer(Progress { iteration, value }).is_break() => {
-                Err(OptimError::Cancelled)
-            }
-            _ => Ok(()),
+        if let Some(observer) = &mut self.observer
+            && observer(Progress { iteration, value }).is_break()
+        {
+            return Err(OptimError::Cancelled);
         }
+        Ok(())
     }
 }
 

@@ -196,7 +196,7 @@ pub fn nonlinear_least_squares(
             let ratio = actual / predicted;
             if ratio <= 0.25 {
                 let slope = -(explained + penalty);
-                let factor = if actual >= 0.0 {
+                let factor: f64 = if actual >= 0.0 {
                     0.5
                 } else if actual.is_finite() {
                     (0.5 * slope / (slope + 0.5 * actual)).max(0.1)

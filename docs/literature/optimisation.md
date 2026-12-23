@@ -122,10 +122,10 @@ point numbers are dense. Otherwise the tolerance is reported as not reached.
 
 ## Reference data and tests
 
-- NIST StRD: 27 problems from both published starts and from the certified values. The files in
-  `rust-core/stat-optim/tests/nist` were taken from the `data/nist` directory of `ceres-solver`, because the
-  build environment cannot reach NIST; line ends and trailing blanks were removed. That copy misprints
-  `b1` of Roszman1 as `1.20196866396E-0`. The NIST original has `2.0196866396E-01`, and the file was corrected.
+- NIST StRD: 27 problems from both published starts and from the certified values, in
+  `rust-core/stat-optim/tests/nist.json`. The numbers were copied as text from the `data/nist` directory of
+  `ceres-solver`, because the build environment cannot reach NIST. That copy misprints `b1` of Roszman1 as
+  `1.20196866396E-0`. The NIST original has `2.0196866396E-01`, and the value was corrected.
 - Tolerances: half a unit in the last of the 11 printed digits plus `1e-10` relative for parameters and
   residual sums of squares. Standard errors: `1e-9`; `1e-7` for Lanczos2, Lanczos3 and MGH10 and `1e-6` for
   Bennett5, where they react strongly to the parameters.

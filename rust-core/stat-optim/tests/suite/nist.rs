@@ -1,11 +1,12 @@
 //! All 27 nonlinear regression problems of the NIST Statistical Reference Datasets, from both
 //! published starting points.
 //!
-//! <https://www.itl.nist.gov/div898/strd/nls/nls_main.shtml>. The files are in the public domain;
-//! where they come from is described in `docs/literature/optimisation.md`.
+//! <https://www.itl.nist.gov/div898/strd/nls/nls_main.shtml>. The data are in the public domain;
+//! where the copy comes from is described in `docs/literature/optimisation.md`.
 
 use std::f64::consts::{PI, TAU};
 
+use serde_json::Value;
 use stat_linalg::Matrix;
 use stat_optim::{Control, NonlinearFit, OptimError, nonlinear_least_squares};
 
@@ -25,34 +26,25 @@ struct Dataset {
 }
 
 impl Dataset {
-    fn parse(text: &str) -> Self {
-        let numbers = |line: &str| -> Vec<f64> {
-            line.split_whitespace()
-                .map(|word| word.parse().unwrap())
+    fn parse(json: &Value) -> Self {
+        let table = |key: &str| -> Vec<Vec<f64>> {
+            (json[key].as_array().unwrap().iter())
+                .map(|line| {
+                    (line.as_str().unwrap().split(' '))
+                        .map(|number| number.parse().unwrap())
+                        .collect()
+                })
                 .collect()
         };
-        let mut lines = text.lines();
-        let mut table = Vec::new();
-        let mut residual_sum_of_squares = f64::NAN;
-        for line in lines.by_ref().take(60) {
-            if let Some((name, values)) = line.split_once('=') {
-                if name.trim().starts_with('b') && name.trim().len() == 2 {
-                    table.push(numbers(values));
-                }
-            } else if let Some(value) = line.strip_prefix("Residual Sum of Squares:") {
-                residual_sum_of_squares = value.trim().parse().unwrap();
-            }
-        }
-        let column = |j: usize| table.iter().map(|row| row[j]).collect::<Vec<f64>>();
+        let parameters = table("parameters");
+        let column = |j: usize| parameters.iter().map(|row| row[j]).collect::<Vec<f64>>();
+        let sum = json["residual_sum_of_squares"].as_str().unwrap();
         Self {
             starts: [column(0), column(1)],
             certified: column(2),
             standard_errors: column(3),
-            residual_sum_of_squares,
-            rows: lines
-                .filter(|line| !line.trim().is_empty())
-                .map(numbers)
-                .collect(),
+            residual_sum_of_squares: sum.parse().unwrap(),
+            rows: table("rows"),
         }
     }
 
@@ -105,26 +97,15 @@ fn gauss(b: &[Dual], x: &[f64]) -> Dual {
     b[0] * (-b[1] * x[0]).exp() + peak(2) + peak(5)
 }
 
-macro_rules! problems {
-    ($($name:literal: $model:expr,)*) => {
-        {
-            let list: Vec<(&str, &str, Model)> = vec![
-                $(($name, include_str!(concat!("../nist/", $name, ".dat")), $model),)*
-            ];
-            list
-        }
-    };
-}
-
 #[test]
 fn certified_values() {
-    let problems = problems! {
-        "Bennett5": |b, x| b[0] * (b[1] + x[0]).pow(-Dual::from(1.0) / b[2]),
-        "BoxBOD": |b, x| b[0] * (-(-b[1] * x[0]).exp() + 1.0),
-        "Chwirut1": chwirut,
-        "Chwirut2": chwirut,
-        "DanWood": |b, x| b[0] * Dual::from(x[0]).pow(b[1]),
-        "ENSO": |b, x| {
+    let problems: [(&str, Model); 27] = [
+        ("Bennett5", |b, x| b[0] * (b[1] + x[0]).pow(-Dual::from(1.0) / b[2])),
+        ("BoxBOD", |b, x| b[0] * (-(-b[1] * x[0]).exp() + 1.0)),
+        ("Chwirut1", chwirut),
+        ("Chwirut2", chwirut),
+        ("DanWood", |b, x| b[0] * Dual::from(x[0]).pow(b[1])),
+        ("ENSO", |b, x| {
             let wave = |cosine: Dual, sine: Dual, angle: Dual| {
                 cosine * angle.cos() + sine * angle.sin()
             };
@@ -132,43 +113,44 @@ fn certified_values() {
             b[0] + wave(b[1], b[2], angle / 12.0)
                 + wave(b[4], b[5], angle / b[3])
                 + wave(b[7], b[8], angle / b[6])
-        },
-        "Eckerle4": |b, x| {
+        }),
+        ("Eckerle4", |b, x| {
             let z = (-b[2] + x[0]) / b[1];
             b[0] / b[1] * (z * z * -0.5).exp()
-        },
-        "Gauss1": gauss,
-        "Gauss2": gauss,
-        "Gauss3": gauss,
-        "Hahn1": |b, x| rational(b, 4, x[0]),
-        "Kirby2": |b, x| rational(b, 3, x[0]),
-        "Lanczos1": lanczos,
-        "Lanczos2": lanczos,
-        "Lanczos3": lanczos,
-        "MGH09": |b, x| {
+        }),
+        ("Gauss1", gauss),
+        ("Gauss2", gauss),
+        ("Gauss3", gauss),
+        ("Hahn1", |b, x| rational(b, 4, x[0])),
+        ("Kirby2", |b, x| rational(b, 3, x[0])),
+        ("Lanczos1", lanczos),
+        ("Lanczos2", lanczos),
+        ("Lanczos3", lanczos),
+        ("MGH09", |b, x| {
             let square = x[0] * x[0];
             b[0] * (b[1] * x[0] + square) / (b[2] * x[0] + b[3] + square)
-        },
-        "MGH10": |b, x| b[0] * (b[1] / (b[2] + x[0])).exp(),
-        "MGH17": |b, x| b[0] + b[1] * (-b[3] * x[0]).exp() + b[2] * (-b[4] * x[0]).exp(),
-        "Misra1a": |b, x| b[0] * (-(-b[1] * x[0]).exp() + 1.0),
-        "Misra1b": |b, x| {
+        }),
+        ("MGH10", |b, x| b[0] * (b[1] / (b[2] + x[0])).exp()),
+        ("MGH17", |b, x| b[0] + b[1] * (-b[3] * x[0]).exp() + b[2] * (-b[4] * x[0]).exp()),
+        ("Misra1a", |b, x| b[0] * (-(-b[1] * x[0]).exp() + 1.0)),
+        ("Misra1b", |b, x| {
             let base = b[1] * x[0] / 2.0 + 1.0;
             b[0] * (-(Dual::from(1.0) / (base * base)) + 1.0)
-        },
-        "Misra1c": |b, x| b[0] * (-(Dual::from(1.0) / (b[1] * 2.0 * x[0] + 1.0).sqrt()) + 1.0),
-        "Misra1d": |b, x| b[0] * b[1] * x[0] / (b[1] * x[0] + 1.0),
-        "Nelson": |b, x| b[0] - b[1] * x[0] * (-b[2] * x[1]).exp(),
-        "Rat42": |b, x| b[0] / ((b[1] - b[2] * x[0]).exp() + 1.0),
-        "Rat43": |b, x| {
+        }),
+        ("Misra1c", |b, x| b[0] * (-(Dual::from(1.0) / (b[1] * 2.0 * x[0] + 1.0).sqrt()) + 1.0)),
+        ("Misra1d", |b, x| b[0] * b[1] * x[0] / (b[1] * x[0] + 1.0)),
+        ("Nelson", |b, x| b[0] - b[1] * x[0] * (-b[2] * x[1]).exp()),
+        ("Rat42", |b, x| b[0] / ((b[1] - b[2] * x[0]).exp() + 1.0)),
+        ("Rat43", |b, x| {
             b[0] / ((b[1] - b[2] * x[0]).exp() + 1.0).pow(Dual::from(1.0) / b[3])
-        },
-        "Roszman1": |b, x| b[0] - b[1] * x[0] - (b[2] / (-b[3] + x[0])).atan() / PI,
-        "Thurber": |b, x| rational(b, 4, x[0]),
-    };
+        }),
+        ("Roszman1", |b, x| b[0] - b[1] * x[0] - (b[2] / (-b[3] + x[0])).atan() / PI),
+        ("Thurber", |b, x| rational(b, 4, x[0])),
+    ];
+    let file: Value = serde_json::from_str(include_str!("../nist.json")).unwrap();
     let mut failures = Vec::new();
-    for (name, text, model) in problems {
-        let mut data = Dataset::parse(text);
+    for (name, model) in problems {
+        let mut data = Dataset::parse(&file["datasets"][name]);
         if name == "Nelson" {
             // The certified model describes the logarithm of the response.
             for row in &mut data.rows {
