@@ -5,7 +5,9 @@
 mod ci;
 mod diagnostics;
 mod github;
+mod ledger;
 mod report;
+mod status;
 mod workflows;
 
 use std::process::ExitCode;
@@ -15,33 +17,49 @@ const USAGE: &str = "usage: cargo xtask <command>
 commands:
   ci fast          run the fast lane: workflow lint, format, clippy, tests and docs
   lint-workflows   check the YAML under .github/
+  status           summarise the task ledgers and check their consistency
   help             show this text";
 
+/// Exit code for a command line that names no command.
+const USAGE_ERROR: u8 = 2;
+
 fn main() -> ExitCode {
-    std::panic::set_hook(Box::new(|info| {
-        eprintln!("{info}");
-        if github::in_actions() {
-            println!(
-                "{}",
-                github::annotation("error", "xtask panic", &info.to_string())
-            );
-        }
-    }));
+    std::panic::set_hook(Box::new(|info| fail("xtask panic", &info.to_string())));
     let args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
-    match args.as_slice() {
-        ["ci", "fast"] => ci::fast(),
+    match run(&args) {
+        Ok(code) => code,
+        Err(error) => {
+            fail("xtask", &error);
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// Runs one command; errors are problems that stop it before it can report findings.
+fn run(args: &[&str]) -> Result<ExitCode, String> {
+    match args {
+        ["ci", "fast"] => Ok(ci::fast()),
         ["lint-workflows"] => {
             let step = ci::check_step("lint-workflows", workflows::lint);
-            report::publish("lint-workflows", &[step])
+            Ok(report::publish("lint-workflows", &[step]))
         }
+        ["status"] => status::run(&ci::workspace_root()),
         [] | ["help"] => {
             println!("{USAGE}");
-            ExitCode::SUCCESS
+            Ok(ExitCode::SUCCESS)
         }
         other => {
             eprintln!("unknown command: {}\n\n{USAGE}", other.join(" "));
-            ExitCode::from(2)
+            Ok(ExitCode::from(USAGE_ERROR))
         }
+    }
+}
+
+/// Prints an error to stderr and, in Actions, as an annotation.
+fn fail(title: &str, message: &str) {
+    eprintln!("{title}: {message}");
+    if github::in_actions() {
+        println!("{}", github::annotation("error", title, message));
     }
 }
