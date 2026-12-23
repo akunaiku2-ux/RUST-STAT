@@ -111,6 +111,7 @@ fn failures_are_reported() {
 }
 
 proptest! {
+    #![proptest_config(ProptestConfig::with_cases(20000))]
     /// The distribution functions are computed with other algorithms.
     #[test]
     fn densities_integrate_to_probabilities(

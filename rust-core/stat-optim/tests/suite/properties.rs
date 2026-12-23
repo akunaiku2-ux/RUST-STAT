@@ -52,6 +52,7 @@ fn decay(y: &[f64], units: [i32; 3]) -> NonlinearFit {
 }
 
 proptest! {
+    #![proptest_config(ProptestConfig::with_cases(20000))]
     #[test]
     fn quadratics_are_solved(
         g in prop::collection::vec(-3.0_f64..3.0, N * N),
