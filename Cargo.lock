@@ -1128,12 +1128,15 @@ dependencies = [
  "arrow",
  "bytes",
  "calamine",
+ "chrono",
  "csv",
  "dta",
  "encoding_rs",
  "parquet",
  "quick-xml",
  "rust_xlsxwriter",
+ "serde_json",
+ "stat-contract",
  "zip",
 ]
 

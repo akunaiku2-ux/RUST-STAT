@@ -8,6 +8,15 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
+[features]
+# `testing::DatasetBuilder`, for the tests of other crates.
+testing = []
+
+[dependencies]
+chrono = { version = "0.4.46", default-features = false, features = ["alloc"] }
+serde_json.workspace = true
+stat-contract = { path = "../stat-contract" }
+
 # Libraries chosen in ADR CORE-0001. Tasks C-004 and C-005 move the ones they use to
 # `[dependencies]`.
 [dev-dependencies]
