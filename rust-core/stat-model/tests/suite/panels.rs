@@ -7,9 +7,7 @@
 use serde_json::Value;
 use stat_linalg::Matrix;
 use stat_math::summation;
-use stat_model::{
-    ClusterCorrection, Hac, HcCorrection, LinearModel, RobustCovariance, Wald, wald,
-};
+use stat_model::{ClusterCorrection, Hac, HcCorrection, LinearModel, RobustCovariance, Wald, wald};
 
 use crate::{assert_close, standard_errors};
 
@@ -55,7 +53,9 @@ fn grunfeld() -> Panel {
     let rows = rows("grunfeld");
     let single = |value: f64| f64::from(value as f32);
     Panel {
-        x: Matrix::from_fn(rows.len(), 3, |i, j| if j == 2 { 1.0 } else { single(rows[i][j + 1]) }),
+        x: Matrix::from_fn(rows.len(), 3, |i, j| {
+            if j == 2 { 1.0 } else { single(rows[i][j + 1]) }
+        }),
         y: rows.iter().map(|row| single(row[0])).collect(),
         firms: rows.iter().map(|row| row[3] as usize).collect(),
         years: rows.iter().map(|row| row[4] as usize).collect(),
@@ -140,9 +140,15 @@ fn panel_cluster_jackknife() {
     let y: Vec<f64> = rows.iter().map(|row| row[0]).collect();
     let firms: Vec<usize> = rows.iter().map(|row| row[3] as usize).collect();
     let model = LinearModel::ordinary(&x, &y).unwrap();
-    assert_close(model.coefficients(), &[0.1155621564, 0.2306784887, -42.71436944], R);
+    assert_close(
+        model.coefficients(),
+        &[0.1155621564, 0.2306784887, -42.71436944],
+        R,
+    );
     let sandwich = model.sandwich().unwrap();
-    let robust = sandwich.clustered(&[&firms], ClusterCorrection::Cr3).unwrap();
+    let robust = sandwich
+        .clustered(&[&firms], ClusterCorrection::Cr3)
+        .unwrap();
     let errors = [0.01612997208, 0.1473308781, 34.81338218];
     assert_close(&standard_errors(&robust.matrix), &errors, R);
 }
@@ -152,7 +158,11 @@ fn panel_clustered_by_firm_and_year() {
     let panel = grunfeld();
     let model = LinearModel::ordinary(&panel.x, &panel.y).unwrap();
     let sandwich = model.sandwich().unwrap();
-    let cluster = |kind| sandwich.clustered(&[&panel.firms, &panel.years], kind).unwrap();
+    let cluster = |kind| {
+        sandwich
+            .clustered(&[&panel.firms, &panel.years], kind)
+            .unwrap()
+    };
     // ivreg2, cluster(firm year) small
     let errors = [0.01635175387097, 0.07847391274682, 19.505607409785];
     let robust = cluster(ClusterCorrection::Cr1);
@@ -170,7 +180,9 @@ fn panel_autocorrelated() {
     // newey, lag(4) force
     let mut hac = Hac::newey_west(4);
     let errors = [0.01142785251475, 0.06842168281423, 16.179042041128];
-    let robust = sandwich.autocorrelated(&panel.times, Some(&panel.firms), &hac).unwrap();
+    let robust = sandwich
+        .autocorrelated(&panel.times, Some(&panel.firms), &hac)
+        .unwrap();
     check(&model, &robust, errors, Some(73.07593045506036));
     // ivreg2, dkraay(5) small
     let errors = [0.0138548615926, 0.0508450956047, 12.570359466158];
@@ -201,6 +213,8 @@ fn weighted_panel() {
     check(&model, &robust, errors, Some(158.2726503915062));
     // regress [aw = 1 / value], vce(cluster firm)
     let errors = [0.02609630113434, 0.02285882773869, 5.7204731422962];
-    let robust = sandwich.clustered(&[&panel.firms], ClusterCorrection::Cr1).unwrap();
+    let robust = sandwich
+        .clustered(&[&panel.firms], ClusterCorrection::Cr1)
+        .unwrap();
     check(&model, &robust, errors, Some(22.90591346432732));
 }

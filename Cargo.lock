@@ -1158,6 +1158,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "stat-model"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "proptest",
+ "serde_json",
+ "stat-linalg",
+ "stat-math",
+]
+
+[[package]]
 name = "stat-optim"
 version = "0.1.0"
 dependencies = [

@@ -35,13 +35,19 @@ impl PolynomialFit {
         weights: Option<&[f64]>,
     ) -> Result<Self, ModelError> {
         if x.len() != y.len() {
-            return Err(ModelError::Shape("the design does not have one row per observation"));
+            return Err(ModelError::Shape(
+                "the design does not have one row per observation",
+            ));
         }
         let (low, high) = (x.iter()).fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), &x| {
             (low.min(x), high.max(x))
         });
         // The middle of the range. For data far from zero the differences are exact.
-        let centre = if low <= high { 0.5 * low + 0.5 * high } else { 0.0 };
+        let centre = if low <= high {
+            0.5 * low + 0.5 * high
+        } else {
+            0.0
+        };
         let mut design = Matrix::from_fn(x.len(), degree + 1, |_, _| 1.0);
         for j in 1..=degree {
             for i in 0..x.len() {
@@ -86,15 +92,21 @@ impl PolynomialFit {
         let half = Matrix::from_columns(
             p,
             p,
-            (0..p).flat_map(|j| shift(centred.column(j), self.centre)).collect(),
+            (0..p)
+                .flat_map(|j| shift(centred.column(j), self.centre))
+                .collect(),
         )?
         .transpose();
         let full = Matrix::from_columns(
             p,
             p,
-            (0..p).flat_map(|j| shift(half.column(j), self.centre)).collect(),
+            (0..p)
+                .flat_map(|j| shift(half.column(j), self.centre))
+                .collect(),
         )?;
-        Ok(Matrix::from_fn(p, p, |i, j| 0.5 * (full[(i, j)] + full[(j, i)])))
+        Ok(Matrix::from_fn(p, p, |i, j| {
+            0.5 * (full[(i, j)] + full[(j, i)])
+        }))
     }
 }
 

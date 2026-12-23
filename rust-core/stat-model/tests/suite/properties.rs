@@ -71,16 +71,21 @@ fn case() -> impl Strategy<Value = Case> {
     (1_usize..=4, 10_usize..=24).prop_flat_map(|(k, n)| {
         let entries = prop::collection::vec(-1.0..1.0_f64, n * k);
         let labels = || prop::collection::vec(0_usize..5, n);
-        (entries, prop::collection::vec(-1.0..1.0_f64, n), labels(), labels(), labels()).prop_map(
-            move |(mut entries, y, a, b, c)| {
+        (
+            entries,
+            prop::collection::vec(-1.0..1.0_f64, n),
+            labels(),
+            labels(),
+            labels(),
+        )
+            .prop_map(move |(mut entries, y, a, b, c)| {
                 entries[..n].fill(1.0);
                 Case {
                     x: Matrix::from_columns(n, k, entries).unwrap(),
                     y,
                     labels: [a, b, c],
                 }
-            },
-        )
+            })
     })
 }
 
@@ -98,7 +103,10 @@ fn agrees(case: &Case, actual: &Matrix, expected: &Matrix) -> Result<(), TestCas
     for i in 0..k {
         for j in 0..k {
             let difference = (actual[(i, j)] - expected[(i, j)]).abs();
-            prop_assert!(difference <= TOLERANCE * size[i] * size[j], "{actual:?} {expected:?}");
+            prop_assert!(
+                difference <= TOLERANCE * size[i] * size[j],
+                "{actual:?} {expected:?}"
+            );
         }
     }
     Ok(())

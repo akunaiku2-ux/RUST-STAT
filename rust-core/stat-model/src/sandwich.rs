@@ -82,7 +82,9 @@ impl Sandwich {
     /// For the residuals of a least squares fit of the design `x`.
     pub fn new(x: &Matrix, residuals: &[f64]) -> Result<Self, ModelError> {
         if x.rows() != residuals.len() {
-            return Err(ModelError::Shape("there is not one residual per observation"));
+            return Err(ModelError::Shape(
+                "there is not one residual per observation",
+            ));
         }
         let ColumnSpace { basis, transform } = ColumnSpace::new(x)?;
         if basis.columns() >= residuals.len() {
@@ -157,7 +159,9 @@ impl Sandwich {
             return Err(ModelError::OneWayOnly);
         }
         if count == 0 || count > 10 {
-            return Err(ModelError::Shape("there must be one to ten dimensions of clusters"));
+            return Err(ModelError::Shape(
+                "there must be one to ten dimensions of clusters",
+            ));
         }
         for labels in dimensions {
             self.check_length(labels.len())?;
@@ -171,7 +175,10 @@ impl Sandwich {
                 .map(|d| dimensions[d])
                 .collect();
             let clusters = groups(self.residuals.len(), |i| {
-                chosen.iter().map(|labels| labels[i]).collect::<Vec<usize>>()
+                chosen
+                    .iter()
+                    .map(|labels| labels[i])
+                    .collect::<Vec<usize>>()
             });
             if chosen.len() == 1 && clusters.len() < 2 {
                 let dimension = set.trailing_zeros() as usize;
@@ -206,7 +213,9 @@ impl Sandwich {
                         saturated += 1;
                     }
                     match kind {
-                        ClusterCorrection::Cr2 => score = share.apply(&score, |kept| 1.0 / kept.sqrt()),
+                        ClusterCorrection::Cr2 => {
+                            score = share.apply(&score, |kept| 1.0 / kept.sqrt())
+                        }
                         ClusterCorrection::Cr3 => score = share.apply(&score, |kept| 1.0 / kept),
                         _ => {}
                     }
@@ -305,7 +314,9 @@ impl Sandwich {
         clusters: Option<&[usize]>,
     ) -> Result<f64, ModelError> {
         if contrast.len() != self.transform.rows() {
-            return Err(ModelError::Shape("the contrast does not have one entry per coefficient"));
+            return Err(ModelError::Shape(
+                "the contrast does not have one entry per coefficient",
+            ));
         }
         let rank = self.rank();
         let direction: Vec<f64> = (0..rank)
@@ -338,7 +349,9 @@ impl Sandwich {
                 })
                 .sum();
             let adjusted = share.apply(&direction, |kept| 1.0 / kept.sqrt());
-            let w: Vec<f64> = (0..rank).map(|j| dot(within.column(j), &adjusted)).collect();
+            let w: Vec<f64> = (0..rank)
+                .map(|j| dot(within.column(j), &adjusted))
+                .collect();
             trace += own;
             trace_of_square += own * own;
             for j in 0..rank {
@@ -362,7 +375,10 @@ impl Sandwich {
     }
 
     fn saturated_rows(&self) -> usize {
-        self.leverages.iter().filter(|&&h| 1.0 - h <= SATURATED).count()
+        self.leverages
+            .iter()
+            .filter(|&&h| 1.0 - h <= SATURATED)
+            .count()
     }
 
     /// Contribution of an observation to the estimating equations.

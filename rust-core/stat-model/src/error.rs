@@ -7,17 +7,23 @@ pub enum ModelError {
     /// The lengths or dimensions of the inputs do not fit together.
     Shape(&'static str),
     /// Weights must be positive and finite. Rows with weight zero have to be left out.
-    InvalidWeight { row: usize },
+    InvalidWeight {
+        row: usize,
+    },
     /// There are not more observations than estimated coefficients.
     NoDegreesOfFreedom,
     /// Clusters or periods in this dimension number fewer than two.
-    TooFewClusters { dimension: usize },
+    TooFewClusters {
+        dimension: usize,
+    },
     /// The correction is only defined for one dimension of clusters.
     OneWayOnly,
     /// The bandwidth is not a positive number.
     InvalidBandwidth,
     /// Two observations of the same unit have this time.
-    DuplicateTime { time: i64 },
+    DuplicateTime {
+        time: i64,
+    },
     /// The hypotheses cannot be tested jointly: they are redundant, or there are more of them than
     /// the covariance matrix supports (for example, more than the number of clusters minus one).
     SingularHypotheses,
@@ -35,7 +41,10 @@ impl fmt::Display for ModelError {
                 write!(f, "there are not more observations than coefficients")
             }
             Self::TooFewClusters { dimension } => {
-                write!(f, "dimension {dimension} has fewer than two clusters or periods")
+                write!(
+                    f,
+                    "dimension {dimension} has fewer than two clusters or periods"
+                )
             }
             Self::OneWayOnly => {
                 write!(f, "this correction needs exactly one dimension of clusters")

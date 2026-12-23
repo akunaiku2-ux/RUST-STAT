@@ -18,11 +18,20 @@ fn sandwich() -> Sandwich {
 fn unsuitable_data() {
     let x = design(3);
     let y = [1.0, 2.0, 4.0];
-    assert!(matches!(LinearModel::ordinary(&x, &y[..2]), Err(ModelError::Shape(_))));
+    assert!(matches!(
+        LinearModel::ordinary(&x, &y[..2]),
+        Err(ModelError::Shape(_))
+    ));
     let empty = Matrix::zeros(3, 0);
-    assert!(matches!(LinearModel::ordinary(&empty, &y), Err(ModelError::Shape(_))));
+    assert!(matches!(
+        LinearModel::ordinary(&empty, &y),
+        Err(ModelError::Shape(_))
+    ));
     let result = LinearModel::ordinary(&x, &[1.0, f64::NAN, 2.0]);
-    assert!(matches!(result, Err(ModelError::Linalg(LinalgError::NonFinite { .. }))));
+    assert!(matches!(
+        result,
+        Err(ModelError::Linalg(LinalgError::NonFinite { .. }))
+    ));
     for bad in [0.0, -1.0, f64::NAN, f64::INFINITY] {
         let result = LinearModel::weighted(&x, &y, &[1.0, bad, 1.0]);
         assert_eq!(result.unwrap_err(), ModelError::InvalidWeight { row: 1 });
@@ -36,8 +45,14 @@ fn unsuitable_data() {
 #[test]
 fn no_degrees_of_freedom() {
     let model = LinearModel::ordinary(&design(2), &[1.0, 2.0]).unwrap();
-    assert_eq!(model.covariance().unwrap_err(), ModelError::NoDegreesOfFreedom);
-    assert_eq!(model.sandwich().unwrap_err(), ModelError::NoDegreesOfFreedom);
+    assert_eq!(
+        model.covariance().unwrap_err(),
+        ModelError::NoDegreesOfFreedom
+    );
+    assert_eq!(
+        model.sandwich().unwrap_err(),
+        ModelError::NoDegreesOfFreedom
+    );
 }
 
 /// A design of zeros has no coefficients to estimate, and nothing panics.
@@ -69,9 +84,18 @@ fn unsuitable_clusters() {
         error(&[labels, single], ClusterCorrection::Cr1),
         ModelError::TooFewClusters { dimension: 1 }
     );
-    assert_eq!(error(&[labels, labels], ClusterCorrection::Cr3), ModelError::OneWayOnly);
-    assert!(matches!(error(&[], ClusterCorrection::Cr0), ModelError::Shape(_)));
-    assert!(matches!(error(&[&labels[1..]], ClusterCorrection::Cr0), ModelError::Shape(_)));
+    assert_eq!(
+        error(&[labels, labels], ClusterCorrection::Cr3),
+        ModelError::OneWayOnly
+    );
+    assert!(matches!(
+        error(&[], ClusterCorrection::Cr0),
+        ModelError::Shape(_)
+    ));
+    assert!(matches!(
+        error(&[&labels[1..]], ClusterCorrection::Cr0),
+        ModelError::Shape(_)
+    ));
 }
 
 #[test]
@@ -81,7 +105,10 @@ fn unsuitable_times() {
     let result = sandwich.autocorrelated(&[1, 2, 3, 3, 4], None, &hac);
     assert_eq!(result.unwrap_err(), ModelError::DuplicateTime { time: 3 });
     let result = sandwich.driscoll_kraay(&[1; 5], &hac);
-    assert_eq!(result.unwrap_err(), ModelError::TooFewClusters { dimension: 0 });
+    assert_eq!(
+        result.unwrap_err(),
+        ModelError::TooFewClusters { dimension: 0 }
+    );
     for bandwidth in [0.0, -1.0, f64::NAN, f64::INFINITY] {
         let result = sandwich.autocorrelated(&[1, 2, 3, 4, 5], None, &Hac { bandwidth, ..hac });
         assert_eq!(result.unwrap_err(), ModelError::InvalidBandwidth);

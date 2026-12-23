@@ -21,6 +21,9 @@ fn standard_errors(covariance: &Matrix) -> Vec<f64> {
 fn assert_close(actual: &[f64], expected: &[f64], tolerance: f64) {
     assert_eq!(actual.len(), expected.len());
     for (a, e) in actual.iter().zip(expected) {
-        assert!((a - e).abs() <= tolerance * e.abs(), "{actual:?}\n{expected:?}");
+        assert!(
+            (a - e).abs() <= tolerance * e.abs(),
+            "{actual:?}\n{expected:?}"
+        );
     }
 }

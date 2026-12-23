@@ -160,9 +160,11 @@ impl LinearModel {
     pub fn covariance(&self) -> Result<Matrix, ModelError> {
         let variance = self.variance()?;
         let inverse = &self.fit.inverse_cross_product;
-        Ok(Matrix::from_fn(inverse.rows(), inverse.columns(), |i, j| {
-            variance * inverse[(i, j)]
-        }))
+        Ok(Matrix::from_fn(
+            inverse.rows(),
+            inverse.columns(),
+            |i, j| variance * inverse[(i, j)],
+        ))
     }
 
     /// Prepares covariance estimators that do not rely on the error assumptions of the model.
@@ -173,7 +175,9 @@ impl LinearModel {
 
 fn check_shape(x: &Matrix, y: &[f64]) -> Result<(), ModelError> {
     if x.rows() != y.len() {
-        Err(ModelError::Shape("the design does not have one row per observation"))
+        Err(ModelError::Shape(
+            "the design does not have one row per observation",
+        ))
     } else if x.columns() == 0 {
         Err(ModelError::Shape("the design has no columns"))
     } else {

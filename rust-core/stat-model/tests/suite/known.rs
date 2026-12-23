@@ -27,8 +27,10 @@ fn two_groups_give_the_welch_test() {
         let (x, y) = two_groups(first, second);
         let model = LinearModel::ordinary(&x, &y).unwrap();
         let sandwich = model.sandwich().unwrap();
-        let ((mean1, var1), (mean2, var2)) =
-            (mean_and_variance(&y[..first]), mean_and_variance(&y[first..]));
+        let ((mean1, var1), (mean2, var2)) = (
+            mean_and_variance(&y[..first]),
+            mean_and_variance(&y[first..]),
+        );
         assert_close(&model.coefficients()[1..], &[mean1 - mean2], 1e-13);
         let (n1, n2) = (first as f64, second as f64);
         let robust = sandwich.heteroskedastic(HcCorrection::Hc2).unwrap();
@@ -122,13 +124,19 @@ fn saturated_observations_are_counted() {
     ] {
         let robust = sandwich.heteroskedastic(kind).unwrap();
         assert_eq!(robust.saturated, 1);
-        assert!(standard_errors(&robust.matrix).iter().all(|e| e.is_finite()));
+        assert!(
+            standard_errors(&robust.matrix)
+                .iter()
+                .all(|e| e.is_finite())
+        );
     }
     // The other five observations still give the variance of their mean.
     let robust = sandwich.heteroskedastic(HcCorrection::Hc2).unwrap();
     assert_close(&[robust.matrix[(0, 0)]], &[0.5], 1e-13);
     let labels = [0, 0, 1, 1, 1, 2];
-    let robust = sandwich.clustered(&[&labels], ClusterCorrection::Cr3).unwrap();
+    let robust = sandwich
+        .clustered(&[&labels], ClusterCorrection::Cr3)
+        .unwrap();
     assert_eq!(robust.saturated, 1);
 }
 
@@ -143,7 +151,11 @@ fn dependent_columns_have_no_variance() {
     let model = LinearModel::ordinary(&x, &y).unwrap();
     let dropped = model.dropped()[0];
     assert_eq!((model.rank(), model.degrees_of_freedom()), (2, 6));
-    let robust = model.sandwich().unwrap().heteroskedastic(HcCorrection::Hc3).unwrap();
+    let robust = model
+        .sandwich()
+        .unwrap()
+        .heteroskedastic(HcCorrection::Hc3)
+        .unwrap();
     let errors = standard_errors(&robust.matrix);
     for j in 0..3 {
         assert_eq!(errors[j] == 0.0, j == dropped);

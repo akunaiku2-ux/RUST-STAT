@@ -58,7 +58,11 @@ impl Dataset {
             assert!(residual <= 1e-28 * total, "{residual}");
             return;
         }
-        assert_close(&standard_errors(covariance), &self.standard_errors, TOLERANCE);
+        assert_close(
+            &standard_errors(covariance),
+            &self.standard_errors,
+            TOLERANCE,
+        );
         assert_close(&[residual], &[self.residual_sum_of_squares], TOLERANCE);
         let deviation = model.variance().unwrap().sqrt();
         assert_close(&[deviation], &[self.residual_standard_deviation], TOLERANCE);
@@ -69,7 +73,12 @@ impl Dataset {
             self.x[i][0].powi(j as i32)
         });
         let model = LinearModel::ordinary(&x, &self.y).unwrap();
-        self.check(model.coefficients(), &model.covariance().unwrap(), &model, true);
+        self.check(
+            model.coefficients(),
+            &model.covariance().unwrap(),
+            &model,
+            true,
+        );
     }
 
     fn check_polynomial(&self) {
@@ -99,7 +108,12 @@ fn without_a_constant() {
         let data = Dataset::read(name);
         let x = Matrix::from_fn(data.y.len(), 1, |i, _| data.x[i][0]);
         let model = LinearModel::ordinary(&x, &data.y).unwrap();
-        data.check(model.coefficients(), &model.covariance().unwrap(), &model, false);
+        data.check(
+            model.coefficients(),
+            &model.covariance().unwrap(),
+            &model,
+            false,
+        );
     }
 }
 
@@ -108,7 +122,12 @@ fn longley() {
     let data = Dataset::read("Longley");
     let x = Matrix::from_fn(16, 7, |i, j| if j == 0 { 1.0 } else { data.x[i][j - 1] });
     let model = LinearModel::ordinary(&x, &data.y).unwrap();
-    data.check(model.coefficients(), &model.covariance().unwrap(), &model, true);
+    data.check(
+        model.coefficients(),
+        &model.covariance().unwrap(),
+        &model,
+        true,
+    );
 }
 
 /// The most difficult problem: a polynomial of degree 10 far from its natural centre.
