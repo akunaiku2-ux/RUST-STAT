@@ -29,6 +29,13 @@ What this list does and does not establish:
 | Higham | 2002 | Accuracy and Stability of Numerical Algorithms | SIAM (book) | `10.1137/1.9780898718027` |
 | Higham | 1993 | The Accuracy of Floating Point Summation | SIAM J. Scientific Computing 14, 783-799 | `10.1137/0914050` |
 | Ogita, Rump, Oishi | 2005 | Accurate Sum and Dot Product | SIAM J. Scientific Computing 26, 1955-1988 | `10.1137/030601818` |
+| Businger, Golub | 1965 | Linear least squares solutions by Householder transformations | Numerische Mathematik 7, 269-276 | `10.1007/BF01436084` |
+| Björck | 1967 | Iterative refinement of linear least squares solutions I | BIT 7, 257-278 | `10.1007/BF01939321` |
+| Cheng, Higham | 1998 | A Modified Cholesky Algorithm Based on a Symmetric Indefinite Factorization | SIAM J. Matrix Analysis and Applications 19, 1097-1110 | `10.1137/S0895479896302898` |
+| Higham | 2002 | Computing the nearest correlation matrix: a problem from finance | IMA J. Numerical Analysis 22, 329-343 | `10.1093/imanum/22.3.329` |
+| Drmač, Bujanović | 2008 | On the Failure of Rank-Revealing QR Factorization Software: A Case Study | ACM TOMS 35, 1-28 | `10.1145/1377612.1377616` |
+| Drmač, Veselić | 2008 | New Fast and Accurate Jacobi SVD Algorithm. II | SIAM J. Matrix Analysis and Applications 29, 1343-1362 | `10.1137/05063920X` |
+| Demmel, Hida, Riedy, Li | 2009 | Extra-Precise Iterative Refinement for Overdetermined Least Squares Problems | ACM TOMS 35, 1-32 | `10.1145/1462173.1462177` |
 
 ## C-008: probability distributions
 
@@ -109,6 +116,14 @@ What this list does and does not establish:
 | Brown, Cai, DasGupta | 2001 | Interval Estimation for a Binomial Proportion | Statistical Science 16, 101-133 | `10.1214/ss/1009213286` |
 | Mehta, Patel | 1983 | A Network Algorithm for Performing Fisher's Exact Test in r x c Contingency Tables | JASA 78, 427-434 | `10.1080/01621459.1983.10477989` |
 | Bergsma | 2013 | A bias-correction for Cramér's V and Tschuprow's T | J. Korean Statistical Society 42, 323-328 | `10.1016/j.jkss.2012.10.002` |
+| Newcombe | 1998 | Interval estimation for the difference between independent proportions: comparison of eleven methods | Statistics in Medicine 17, 873-890 | `10.1002/(sici)1097-0258(19980430)17:8<873::aid-sim779>3.0.co;2-i` |
+| Anscombe | 1956 | On estimating binomial response relations | Biometrika 43, 461-464 | `10.1093/biomet/43.3-4.461` |
+| Katz, Baptista, Azen, Pike | 1978 | Obtaining Confidence Intervals for the Risk Ratio in Cohort Studies | Biometrics 34, 469 | `10.2307/2530610` |
+| Woolf | 1955 | On estimating the relation between blood group and disease | Annals of Human Genetics 19, 251-253 | `10.1111/j.1469-1809.1955.tb01348.x` |
+| Miettinen, Nurminen | 1985 | Comparative analysis of two rates | Statistics in Medicine 4, 213-226 | `10.1002/sim.4780040211` |
+| Campbell | 2007 | Chi-squared and Fisher-Irwin tests of two-by-two tables with small sample recommendations | Statistics in Medicine 26, 3661-3675 | `10.1002/sim.2832` |
+| Hope | 1968 | A Simplified Monte Carlo Significance Test Procedure | JRSS B 30, 582-598 | `10.1111/j.2517-6161.1968.tb00759.x` |
+| Patefield | 1981 | Algorithm AS 159: An Efficient Method of Generating Random R x C Tables with Given Row and Column Totals | Applied Statistics 30, 91 | `10.2307/2346669` |
 
 ## C-103, C-104: general.assumptions, general.ttest
 
@@ -124,6 +139,12 @@ What this list does and does not establish:
 | Welch | 1947 | The generalization of 'Student's' problem when several different population variances are involved | Biometrika 34, 28-35 | `10.1093/biomet/34.1-2.28` |
 | Satterthwaite | 1946 | An Approximate Distribution of Estimates of Variance Components | Biometrics Bulletin 2, 110 | `10.2307/3002019` |
 | Delacre, Lakens, Leys | 2017 | Why Psychologists Should by Default Use Welch's t-test Instead of Student's t-test | International Review of Social Psychology 30, 92-101 | `10.5334/irsp.82` |
+| Stephens | 1974 | EDF Statistics for Goodness of Fit and Some Comparisons | JASA 69, 730-737 | `10.1080/01621459.1974.10480196` |
+| Zimmerman | 2004 | A note on preliminary tests of equality of variances | British J. Mathematical and Statistical Psychology 57, 173-181 | `10.1348/000711004849222` |
+| Rochon, Gondan, Kieser | 2012 | To test or not to test: Preliminary assessment of normality when comparing two independent samples | BMC Medical Research Methodology 12 | `10.1186/1471-2288-12-81` |
+| Hedges | 1981 | Distribution Theory for Glass's Estimator of Effect size and Related Estimators | J. Educational Statistics 6, 107-128 | `10.3102/10769986006002107` |
+| Cumming, Finch | 2001 | A Primer on the Understanding, Use, and Calculation of Confidence Intervals that are Based on Central and Noncentral Distributions | Educational and Psychological Measurement 61, 532-574 | `10.1177/0013164401614002` |
+| Goulet-Pelletier, Cousineau | 2018 | A review of effect sizes and their confidence intervals, Part I: The Cohen's d family | The Quantitative Methods for Psychology 14, 242-265 | `10.20982/tqmp.14.4.p242` |
 
 ## C-105, C-106: general.anova, general.posthoc
 
@@ -134,6 +155,11 @@ What this list does and does not establish:
 | Kramer | 1956 | Extension of Multiple Range Tests to Group Means with Unequal Numbers of Replications | Biometrics 12, 307 | `10.2307/3001469` |
 | Hayter | 1984 | A Proof of the Conjecture that the Tukey-Kramer Multiple Comparisons Procedure is Conservative | Annals of Statistics 12, 61-75 | `10.1214/aos/1176346392` |
 | Games, Howell | 1976 | Pairwise Multiple Comparison Procedures with Unequal N's and/or Variances: A Monte Carlo Study | J. Educational Statistics 1, 113-125 | `10.3102/10769986001002113` |
+| Langsrud | 2003 | ANOVA for unbalanced data: Use Type II instead of Type III sums of squares | Statistics and Computing 13, 163-167 | `10.1023/A:1023260610025` |
+| Delacre, Leys, Mora, Lakens | 2019 | Taking Parametric Assumptions Seriously: Arguments for the Use of Welch's F-test instead of the Classical F-test in One-Way ANOVA | International Review of Social Psychology 32, 13 | `10.5334/irsp.198` |
+| Steiger | 2004 | Beyond the F Test: Effect Size Confidence Intervals and Tests of Close Fit in the Analysis of Variance and Contrast Analysis | Psychological Methods 9, 164-182 | `10.1037/1082-989X.9.2.164` |
+| Lakens | 2013 | Calculating and reporting effect sizes to facilitate cumulative science: a practical primer for t-tests and ANOVAs | Frontiers in Psychology 4 | `10.3389/fpsyg.2013.00863` |
+| Okada | 2013 | Is Omega Squared Less Biased? a Comparison of Three Major Effect Size Indices in One-Way Anova | Behaviormetrika 40, 129-147 | `10.2333/bhmk.40.129` |
 
 ## C-107, C-108: general.nonpar, general.corr
 
@@ -148,6 +174,14 @@ What this list does and does not establish:
 | Knight | 1966 | A Computer Method for Calculating Kendall's Tau with Ungrouped Data | JASA 61, 436-439 | `10.1080/01621459.1966.10480879` |
 | Fieller, Hartley, Pearson | 1957 | Tests for rank correlation coefficients. I | Biometrika 44, 470-481 | `10.1093/biomet/44.3-4.470` |
 | Best, Roberts | 1975 | Algorithm AS 89: The Upper Tail Probabilities of Spearman's Rho | Applied Statistics 24, 377 | `10.2307/2347111` |
+| Pratt | 1959 | Remarks on Zeros and Ties in the Wilcoxon Signed Rank Procedures | JASA 54, 655-667 | `10.1080/01621459.1959.10501526` |
+| Hodges, Lehmann | 1963 | Estimates of Location Based on Rank Tests | Annals of Mathematical Statistics 34, 598-611 | `10.1214/aoms/1177704172` |
+| Conover, Iman | 1981 | Rank Transformations as a Bridge between Parametric and Nonparametric Statistics | The American Statistician 35, 124-129 | `10.1080/00031305.1981.10479327` |
+| Fritz, Morris, Richler | 2012 | Effect size estimates: Current use, calculations, and interpretation | J. Experimental Psychology: General 141, 2-18 | `10.1037/a0024338` |
+| Divine, Norton, Barón, Juarez-Colunga | 2018 | The Wilcoxon-Mann-Whitney Procedure Fails as a Test of Medians | The American Statistician 72, 278-286 | `10.1080/00031305.2017.1305291` |
+| Bonett, Wright | 2000 | Sample Size Requirements for Estimating Pearson, Kendall and Spearman Correlations | Psychometrika 65, 23-28 | `10.1007/BF02294183` |
+| Ruscio | 2008 | Constructing Confidence Intervals for Spearman's Rank Correlation with Ordinal Data: A Simulation Study Comparing Analytic and Bootstrap Methods | J. Modern Applied Statistical Methods 7, 416-434 | `10.22237/jmasm/1225512360` |
+| Bishara, Hittner | 2016 | Confidence intervals for correlations when data are not normal | Behavior Research Methods 49, 294-309 | `10.3758/s13428-016-0702-8` |
 
 ## C-109 to C-112: general.reliability, dimred, cluster, discriminant
 

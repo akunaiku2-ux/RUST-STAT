@@ -26,7 +26,16 @@
 - `qtukey` di R hanya akurat sampai desimal keempat; jangan dipakai sebagai acuan ketat.
 - Pecahan berlanjut beta tidak mengapit nilainya (koreksi DLMF 1.2.9); lihat `docs/literature/distributions.md`.
 - Satu panggilan Crossref dengan banyak `filter=doi:` memverifikasi banyak DOI sekaligus.
+- **Jangan membuka kode sumber R atau paket GPL** (B.2 poin 6), juga lewat `gh api`. Untuk R pakai
+  halaman manual di stat.ethz.ch.
+- R 4.7 (pengembangan) mengubah `wilcox.test`: nol dipertahankan dan p eksak berlaku dengan seri. Profil
+  "R" harus menyebut versi.
+- Nilai yang belum cocok: batas bawah Cornfield di Stata, dan digit terakhir NIST untuk GEAR.
+- NIST Filip tidak dapat mencapai 1e-10 bila pangkat x disimpan sebagai kolom `f64` (batasnya 2,5e-8, apa
+  pun solvernya). C-011 harus memakai polinomial terpusat; lihat `docs/literature/linalg.md`.
 
 ## Berikutnya
-- `C-003` begitu G1 terbuka (keputusan: ADR `METHODS-0001`). Sambil menunggu: `docs/literature/` untuk fondasi dan
-  keluarga C-101 sampai C-108.
+- `docs/literature/` untuk C-003, C-008, dan C-101 sampai C-108 sudah ada; sumber yang belum dibuka tercatat di
+  tiap berkas.
+- `C-003` begitu G1 terbuka (keputusan: ADR `METHODS-0001`). Sambil menunggu: literatur fondasi
+  C-009, C-011, C-012, dan C-014.

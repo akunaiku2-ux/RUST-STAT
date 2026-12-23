@@ -55,3 +55,35 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
 - DLMF 1.2.9 (15 Desember 2026) menghapus klaim bahwa konvergen pecahan berlanjut beta mengapit
   nilainya. Aturan berhenti di mesin tidak boleh memakai klaim itu.
 - Rumus dievaluasi di skrip sementara di luar repo hanya untuk menangkap salah tulis; bukan bukti.
+
+## 2026-12-23 05:35 UTC, persiapan C-101 sampai C-108 selama menunggu G1
+
+- Delapan berkas baru di `docs/literature/`: `descriptives`, `crosstabs`, `assumptions`, `ttest`, `anova`,
+  `posthoc`, `nonpar`, `corr`. Isinya rumus, kasus tepi, perbedaan profil, dan nilai tercetak untuk 29 ID
+  P1. Bibliografi bertambah 27 DOI yang diperiksa lewat Crossref. Semua tugas itu tetap `TODO`; tidak ada
+  kode.
+- **Pelanggaran aturan clean-room (B.2 poin 6), diperbaiki.** Saat memeriksa perilaku R, saya mengunduh
+  sembilan berkas sumber R berlisensi GPL (`fisher.test`, `t.test`, `wilcox.test`, `cor.test`,
+  `friedman.test`, `kruskal.test`, `bartlett.test`, `TukeyHSD`, `chisq.test`) ke luar repo dan membaca
+  sebagian dari `wilcox.test`, `cor.test`, dan potongan hasil pencarian dari yang lain. Berkas dihapus.
+  Tidak ada kode atau isi yang hanya diketahui dari sana yang masuk ke repo; perilaku R pada halaman ini
+  bersumber dari halaman manual. Aturan pembanding kesamaan peluang untuk uji Fisher dan ambang data
+  konstan untuk uji t harus dirancang dan diuji sendiri di C-102 dan C-104.
+- Polinomial p-value Lilliefors di atas 0,10 yang beredar tidak dipakai karena asal-usulnya tidak dapat
+  dilacak dari sumber yang boleh dibaca.
+- Ketidakcocokan yang tercatat: batas bawah Cornfield (hitungan 0,0246004, Stata 0,0246233), Levene dan
+  Bartlett GEAR, dan batas atas Clopper-Pearson di NIST. Toleransi tidak dilonggarkan.
+- Pemeriksaan angka memakai skrip sementara di luar repo untuk menangkap salah tulis; bukan bukti mesin.
+- Banyak makalah asli belum dibuka. Daftarnya ada di tiap berkas dan wajib dibaca sebelum implementasi.
+
+## 2026-12-23 05:38 UTC, persiapan C-003 selama menunggu G1
+
+- PR #16 (literatur C-101 sampai C-108) di-merge; `ci-guard` hijau (run 51257675764).
+- `docs/literature/linalg.md`: QR berpivot dengan pembaruan norma yang aman (LAPACK Working Note 176), rank,
+  penyempurnaan iteratif, QR berpohon, Cholesky, SVD Jacobi, nilai eigen, dan daftar tes. C-003 tetap
+  `TODO`; tidak ada kode.
+- Temuan: solusi eksak NIST Filip untuk kolom pangkat yang dibulatkan ke `f64` sudah meleset 2,5e-8, jadi
+  toleransi 1e-10 mustahil dicapai oleh solver mana pun dengan bentuk itu. Dengan x dipusatkan galatnya
+  1,4e-13. Toleransi tidak dilonggarkan; C-011 mengubah cara membentuk suku polinomial.
+- Angka itu berasal dari skrip sementara di luar repo (aritmetika rasional) dan harus dibuktikan ulang di CI.
+- G1 masih tertutup: P-030 dan P-035 `TODO`.
