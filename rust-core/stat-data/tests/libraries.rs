@@ -21,8 +21,9 @@ fn csv_with_semicolons() {
 
 #[test]
 fn legacy_text_encodings() {
-    let (latin, _, failed) = encoding_rs::WINDOWS_1252.decode(b"caf\xe9");
-    assert_eq!((latin.as_ref(), failed), ("café", false));
+    // 0x80 is the euro sign in Windows-1252, a control character in Latin-1.
+    let (latin, _, failed) = encoding_rs::WINDOWS_1252.decode(b"\x805");
+    assert_eq!((latin.as_ref(), failed), ("€5", false));
     // Excel's "Unicode Text" export is UTF-16LE with a byte order mark.
     let utf16 = [0xff, 0xfe, b'o', 0, b'k', 0];
     let (text, encoding, failed) = encoding_rs::UTF_8.decode(&utf16);
@@ -154,7 +155,7 @@ fn spss_with_labels_and_user_missing_values() {
         Field::new("city", DataType::Utf8View, true),
     ]));
     let ages = Float64Array::from(vec![Some(31.0), None, Some(99.0)]);
-    let cities = StringViewArray::from(vec!["Bireuen", "Juli", "Lhokseumawe"]);
+    let cities = StringViewArray::from(vec!["Bireuen", "Peusangan", "Lhokseumawe"]);
     let batch = RecordBatch::try_new(schema.clone(), vec![Arc::new(ages), Arc::new(cities)])
         .expect("batch");
     let mut metadata = SpssMetadata::from_arrow_schema(&schema);

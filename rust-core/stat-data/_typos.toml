@@ -1,0 +1,6 @@
+# For this crate, this file replaces the root `_typos.toml`, so it repeats the words listed there.
+[default.extend-words]
+jurnal = "jurnal"
+studi = "studi"
+# `.sav` is the SPSS file format, and `ambers` names its functions after it.
+sav = "sav"
