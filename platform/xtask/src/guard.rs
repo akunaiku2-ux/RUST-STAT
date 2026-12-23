@@ -12,6 +12,7 @@ use std::time::Instant;
 use serde_json::Value;
 
 use crate::git::{Change, Commit, Repo};
+use crate::github;
 use crate::ownership::{Ownership, Workstream};
 use crate::report::{Finding, Level, Step};
 
@@ -112,7 +113,16 @@ pub fn branch_workstream<'a>(
 fn check(root: &Path, outcome: &mut Outcome) -> Result<(), String> {
     let ownership = ownership(root)?;
     let repo = Repo { root };
-    match target(&repo)? {
+    let mut target = target(&repo)?;
+    // A dispatched run has no event payload: the open pull request supplies the title and the
+    // labels, so that the `ci-guard` status is as strict as a pull request run.
+    if let Target::Branch(branch) = &mut target
+        && github::dispatched()
+        && let Some(request) = github::open_pull_request()?
+    {
+        describe(branch, &request).ok_or("unsupported pull request data")?;
+    }
+    match target {
         Target::Branch(branch) => check_branch(&repo, &ownership, &branch, outcome),
         Target::Push { before, after } => check_push(&repo, &ownership, &before, &after, outcome),
     }
@@ -158,15 +168,15 @@ fn from_event(event: &str, payload: &Value) -> Option<Target> {
     match event {
         "pull_request" => {
             let request = &payload["pull_request"];
-            let labels = request["labels"].as_array().into_iter().flatten();
-            Some(Target::Branch(Branch {
-                // The current tip of the base branch: `base.sha` of the event may be stale.
-                base: format!("origin/{}", request["base"]["ref"].as_str()?),
+            let mut branch = Branch {
+                base: String::new(),
                 head: text(&request["head"]["sha"])?,
                 name: text(&request["head"]["ref"])?,
-                title: text(&request["title"]),
-                labels: labels.filter_map(|label| text(&label["name"])).collect(),
-            }))
+                title: None,
+                labels: Vec::new(),
+            };
+            describe(&mut branch, request)?;
+            Some(Target::Branch(branch))
         }
         "push" if payload["ref"] == "refs/heads/main" => Some(Target::Push {
             before: text(&payload["before"])?,
@@ -174,6 +184,18 @@ fn from_event(event: &str, payload: &Value) -> Option<Target> {
         }),
         _ => None,
     }
+}
+
+/// Base, title and labels of a pull request, as event payloads and the REST API give them.
+fn describe(branch: &mut Branch, request: &Value) -> Option<()> {
+    // The current tip of the base branch: `base.sha` may be stale.
+    branch.base = format!("origin/{}", request["base"]["ref"].as_str()?);
+    branch.title = request["title"].as_str().map(String::from);
+    let labels = request["labels"].as_array().into_iter().flatten();
+    branch.labels = labels
+        .filter_map(|label| label["name"].as_str().map(String::from))
+        .collect();
+    Some(())
 }
 
 fn check_branch(

@@ -85,7 +85,13 @@ pub fn check(root: &Path) -> Result<Check, String> {
 fn cargo_metadata(root: &Path, target: &str) -> Result<Value, String> {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
     let output = Command::new(cargo)
-        .args(["metadata", "--format-version", "1", "--all-features"])
+        .args([
+            "metadata",
+            "--locked",
+            "--format-version",
+            "1",
+            "--all-features",
+        ])
         .args(["--filter-platform", target])
         .current_dir(root)
         .output()

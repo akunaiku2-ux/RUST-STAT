@@ -26,7 +26,11 @@
 ## Keputusan yang berlaku
 - Merge dengan `gh pr merge <n> --squash` (protokol P.7); badan commit memuat trailer. Lalu
   `git fetch origin && git merge origin/main` di branch sesi (ADR PLATFORM-0001, amandemen).
-- `ci-fast` menjalankan `cargo xtask ci fast` (lint-workflows, purity, fmt, clippy, test, doc).
+- `ci.yml`: `ci-fast` (lint-workflows, purity, fmt, clippy Linux + target Windows, test, doc,
+  lockfile), lalu `ci-windows-x64`/`arm64` (dilewati untuk perubahan dokumen), lalu `ci-digest`
+  (komentar PR sticky saat gagal). Panduan: `docs/ci/README.md`, ADR PLATFORM-0007.
+- `gh workflow run autofix.yml --ref <branch>` untuk format/`Cargo.lock`, lalu `git pull`. Run
+  `pull_request` untuk commit bot menunggu persetujuan; hasil datang dari commit status run dispatch.
 - `purity deps` menolak `cc` dkk.; `links` hanya untuk `windows-rs` dan `rayon-core` (ADR
   PLATFORM-0006).
 - `ci-guard` menjalankan `cargo xtask ci guard` di semua PR dan push `main` (jalur

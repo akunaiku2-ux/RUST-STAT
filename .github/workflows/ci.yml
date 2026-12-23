@@ -85,6 +85,8 @@ jobs:
       contents: read
       checks: read
       pull-requests: write
+      # Dispatched runs report the lanes as commit statuses.
+      statuses: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2

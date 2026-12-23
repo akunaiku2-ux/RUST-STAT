@@ -34,6 +34,12 @@ pub fn run(dir: &Path) -> Result<ExitCode, String> {
     // `${{ toJSON(needs) }}` lists every job, also one that failed before it wrote a digest.
     let needs = std::env::var("NEEDS").unwrap_or_default();
     let mut jobs = merge(&needs, &reports);
+    // `ci-guard` reports its own status.
+    if github::dispatched() {
+        for (lane, state, description) in statuses(&jobs) {
+            github::commit_status(&lane, state, &description)?;
+        }
+    }
     let context = Context::read();
     if let Some(guard) = context.as_ref().and_then(guard_job) {
         jobs.push(guard);
@@ -137,6 +143,25 @@ fn merge(needs: &str, reports: &[Value]) -> Vec<Job> {
     jobs
 }
 
+/// Commit status (context, state, description) of every job of a dispatched run.
+fn statuses(jobs: &[Job]) -> Vec<(String, &'static str, String)> {
+    // A skipped Windows job counts as passed only when `ci-fast` passed; a failed one skips them.
+    let fast_passed = jobs
+        .iter()
+        .any(|job| job.name == "ci-fast" && job.result == "success");
+    jobs.iter()
+        .map(|job| {
+            let (state, description) = match job.result.as_str() {
+                "success" => ("success", "passed"),
+                "skipped" if fast_passed => ("success", "not needed: only documentation changed"),
+                "skipped" => ("failure", "not run: ci-fast did not pass"),
+                _ => ("failure", "failed: see the run"),
+            };
+            (job.name.clone(), state, description.to_string())
+        })
+        .collect()
+}
+
 impl Job {
     fn failed(&self) -> bool {
         self.result == "failure"
@@ -190,24 +215,16 @@ impl Context {
             .as_str()
             .map(String::from)
             .or_else(|| std::env::var("GITHUB_SHA").ok())?;
-        let pull_request = request["number"]
-            .as_u64()
-            .or_else(|| open_pull_request(&repository));
+        let pull_request = request["number"].as_u64().or_else(|| {
+            let request = github::open_pull_request().ok().flatten()?;
+            request["number"].as_u64()
+        });
         Some(Self {
             repository,
             sha,
             pull_request,
         })
     }
-}
-
-/// The open pull request of the branch, for runs started by `workflow_dispatch`.
-fn open_pull_request(repository: &str) -> Option<u64> {
-    let owner = repository.split('/').next()?;
-    let branch = std::env::var("GITHUB_REF_NAME").ok()?;
-    let path = format!("repos/{repository}/pulls?state=open&head={owner}:{branch}");
-    let number = github::gh(&["api", &path, "--jq", ".[0].number"]).ok()?;
-    number.trim().parse().ok()
 }
 
 /// `ci-guard` runs in its own workflow; its latest result comes from the checks API.
@@ -297,6 +314,27 @@ mod tests {
             assert!(body.contains(expected), "{expected}: {body}");
         }
         assert!(!body.contains("ci-fast: details"), "{body}");
+    }
+
+    #[test]
+    fn turns_the_jobs_of_dispatched_runs_into_commit_statuses() {
+        let states = |fast: &str| {
+            let needs = format!(
+                r#"{{"ci-fast": {{"result": "{fast}"}}, "ci-windows-x64": {{"result": "skipped"}}}}"#
+            );
+            statuses(&merge(&needs, &[]))
+                .into_iter()
+                .map(|(context, state, _)| format!("{context}={state}"))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            states("success"),
+            ["ci-fast=success", "ci-windows-x64=success"]
+        );
+        assert_eq!(
+            states("failure"),
+            ["ci-fast=failure", "ci-windows-x64=failure"]
+        );
     }
 
     #[test]

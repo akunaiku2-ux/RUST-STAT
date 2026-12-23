@@ -3,6 +3,8 @@
 use std::io::Write;
 use std::process::Command;
 
+use serde_json::Value;
+
 pub fn in_actions() -> bool {
     std::env::var("GITHUB_ACTIONS").is_ok_and(|v| v == "true")
 }
@@ -47,6 +49,48 @@ pub fn gh(args: &[&str]) -> Result<String, String> {
         return Err(format!("gh {}: {}", args.join(" "), stderr.trim()));
     }
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
+/// True in a run started by `workflow_dispatch`.
+pub fn dispatched() -> bool {
+    std::env::var("GITHUB_EVENT_NAME").is_ok_and(|event| event == "workflow_dispatch")
+}
+
+fn variable(name: &str) -> Result<String, String> {
+    std::env::var(name).map_err(|_| format!("{name} is not set"))
+}
+
+/// The open pull request of the branch of this run, for runs started by `workflow_dispatch`.
+pub fn open_pull_request() -> Result<Option<Value>, String> {
+    let repository = variable("GITHUB_REPOSITORY")?;
+    let branch = variable("GITHUB_REF_NAME")?;
+    let owner = repository.split('/').next().unwrap_or_default();
+    let path = format!("repos/{repository}/pulls?state=open&head={owner}:{branch}");
+    let list: Value = serde_json::from_str(&gh(&["api", &path])?)
+        .map_err(|error| format!("invalid pull request list: {error}"))?;
+    let mut requests = list.as_array().into_iter().flatten();
+    Ok(requests
+        .find(|request| request["head"]["ref"] == branch.as_str())
+        .cloned())
+}
+
+/// Sets a commit status on the commit of this run. GitHub does not count the check runs of a
+/// `workflow_dispatch` run for a pull request, so dispatched lanes report statuses as well.
+pub fn commit_status(context: &str, state: &str, description: &str) -> Result<(), String> {
+    let repository = variable("GITHUB_REPOSITORY")?;
+    let path = format!("repos/{repository}/statuses/{}", variable("GITHUB_SHA")?);
+    let server = variable("GITHUB_SERVER_URL")?;
+    let run = variable("GITHUB_RUN_ID")?;
+    let target = format!("target_url={server}/{repository}/actions/runs/{run}");
+    let state = format!("state={state}");
+    let context = format!("context={context}");
+    let description = format!("description={description}");
+    let fields = [&state, &context, &description, &target];
+    let mut args = vec!["api", "--method", "POST", path.as_str()];
+    for field in fields {
+        args.extend(["-f", field.as_str()]);
+    }
+    gh(&args).map(drop)
 }
 
 /// Sets an output of the current workflow step; does nothing outside Actions.
