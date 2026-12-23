@@ -209,3 +209,14 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - README memuat status nyata (belum ada rilis) dan `docs/TESTING.md` kerangka D.12; fakta
   SmartScreen dan Smart App Control diverifikasi dari `MicrosoftDocs/windows-dev-docs`.
 - `_typos.toml` menerima kata Indonesia pada string kode (`jurnal`, `studi`).
+
+## 2026-12-23 07:39 UTC, catatan sesudah P-034
+
+- P-006 belum memuat input unggah tangkapan layar pada `dev-windows` (D.4); disisipkan sebagai
+  P-006.1 sebelum A-009.
+- ADR `PLATFORM-0008` dilengkapi pengaturan build alat dan `_typos.toml`.
+- Perbaikan otomatis `rumdl` pada P-007 menghapus satu spasi ganda di entri lama jurnal ini
+  (baris SHA-256 sumber); isinya tidak berubah. Jurnal hanya-tambah, jadi jangan menjalankan
+  `rumdl fmt` atas berkas ini.
+- AGEN-2 membetulkan temuan Issue #26. Tes acak `noncentral_quantiles` di `stat-math` sempat
+  membuat `main` merah (`2752aa7`); dilaporkan sebagai Issue #31.

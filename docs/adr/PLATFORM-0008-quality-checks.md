@@ -1,7 +1,7 @@
 # PLATFORM-0008: Pemeriksa kualitas repo
 
 - Status: diterima
-- Tanggal: 2026-12-22 (tugas P-007)
+- Tanggal: 2026-12-23 (tugas P-007)
 - Terkait: A.12, D.3, D.9; `platform/xtask/src/quality/`
 
 ## Konteks
@@ -21,8 +21,13 @@ boleh memblokir PR agen lain (D.9: temuan di jalur topi lain menjadi Issue).
   (Rust, dipasang dengan `cargo install --locked` bila belum ada), `actionlint` 1.7.12 (Go,
   dijalankan dengan `go run`, diverifikasi checksum database Go). Alat CI bukan kode proyek, jadi
   A.14 tidak dilanggar; D.3 memang menyebut `actionlint` sebagai alat CI.
+- `cargo install` dijalankan tanpa LTO dan dengan 16 unit kode
+  (`CARGO_PROFILE_RELEASE_LTO=off`, `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16`): profil rilis
+  alat memakai LTO penuh, dan membangun `rumdl` saja memakan 549 s. Alat hanya dipakai di CI,
+  jadi kecepatan binernya tidak penting; dengan pengaturan ini 144 s.
 - `typos` hanya memeriksa kode dan konfigurasi (`.rs`, `.toml`, `.yml`, `.json`). Atas seluruh repo
   ia melaporkan lebih dari seribu kata bahasa Indonesia sebagai salah ketik (`jurnal`, `sistem`).
+  Kata Indonesia pada string kode didaftarkan di `_typos.toml`.
 - `rumdl` memakai `.rumdl.toml`: tanpa aturan panjang baris (MD013), tanpa dua dokumen asli.
   `rumdl` tidak melaporkan `|` di dalam code span pada sel tabel, padahal GitHub memecah sel di
   sana, jadi aturan itu ada di `xtask`.
