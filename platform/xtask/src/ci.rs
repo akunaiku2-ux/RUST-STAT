@@ -146,7 +146,13 @@ pub fn guard() -> Result<ExitCode, String> {
         purity::deps_step(&root),
         status::step(&root)?,
     ];
-    Ok(report::publish("ci-guard", &steps))
+    let code = report::publish("ci-guard", &steps);
+    if github::dispatched() {
+        let passed = steps.iter().all(|step| step.success);
+        let state = if passed { "success" } else { "failure" };
+        github::commit_status("ci-guard", state, "cargo xtask ci guard")?;
+    }
+    Ok(code)
 }
 
 /// Runs an in-process check; any finding fails the step.

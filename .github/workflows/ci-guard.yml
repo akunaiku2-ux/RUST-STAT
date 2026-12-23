@@ -21,6 +21,11 @@ jobs:
     name: ci-guard
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Dispatched runs read the open pull request and report a commit status.
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,3 +34,5 @@ jobs:
         with:
           cache-shared-key: fast
       - run: cargo xtask ci guard
+        env:
+          GH_TOKEN: ${{ github.token }}
