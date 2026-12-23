@@ -49,6 +49,9 @@ pub fn check(path: &Path, allowed: &[&str]) -> Result<Check, String> {
     Ok(check)
 }
 
+/// A leaf of the resource tree: its type (the identifier of the first level) and its content.
+type Resource<'data> = (Option<u16>, &'data [u8]);
+
 struct Image {
     problems: Vec<String>,
     /// Names of the imported and delay-loaded DLLs.
@@ -142,8 +145,8 @@ fn imports(file: &PeFile64) -> Result<Vec<String>, String> {
     Ok(names)
 }
 
-/// Every leaf of the resource tree with its type, the identifier of the first level.
-fn resources<'data>(file: &PeFile64<'data>) -> Result<Vec<(Option<u16>, &'data [u8])>, String> {
+/// Every leaf of the resource tree.
+fn resources<'data>(file: &PeFile64<'data>) -> Result<Vec<Resource<'data>>, String> {
     let broken = |error: object::Error| format!("broken resources: {error}");
     let data = file.data();
     let sections = file.section_table();
