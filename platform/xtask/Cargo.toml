@@ -13,8 +13,6 @@ miniz_oxide.workspace = true
 object.workspace = true
 serde_json.workspace = true
 toml.workspace = true
-# Deliberate violation: its build script compiles C and assembly (P-030 test).
-stacker = "0.1"
 yaml-rust2.workspace = true
 
 [lints]
