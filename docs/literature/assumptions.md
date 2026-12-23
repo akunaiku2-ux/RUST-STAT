@@ -17,7 +17,7 @@ Not opened yet: Royston (1992, 1995), Dallal and Wilkinson (1986), Stephens (197
 
 ## Shapiro-Wilk
 
-```
+```text
 W = ( sum a_i x_(i) )^2 / sum (x_i - mean)^2
 ```
 
@@ -29,7 +29,7 @@ Stata documents 4 to 2000 observations and cites Royston (1992), so its p-value 
 
 With `z_i = Phi((x_(i) - mean)/s)`, `D = max( i/n - z_i, z_i - (i-1)/n )`. For `5 <= n <= 100`:
 
-```
+```text
 p = exp( -7.01256 D^2 (n + 2.78019) + 2.99587 D sqrt(n + 2.78019)
          - 0.122119 + 0.974598/sqrt(n) + 1.67997/n )
 ```
@@ -47,7 +47,7 @@ variance are estimated.
 Levene is the one-way F test on `z_ij = |x_ij - c_i|`, with `c_i` the group mean (Levene), median
 (Brown-Forsythe) or trimmed mean. Bartlett, with `k` groups, `N` cases and pooled variance `sp2`:
 
-```
+```text
 T = [ (N-k) ln sp2 - sum (n_i - 1) ln s_i^2 ]
     / ( 1 + (1/(3(k-1))) ( sum 1/(n_i - 1) - 1/(N-k) ) )     ~ chi2(k-1)
 ```

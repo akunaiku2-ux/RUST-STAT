@@ -27,7 +27,7 @@ The sign avoids cancellation. The norm is scaled so that it neither overflows no
 Pivoting takes the column with the largest remaining norm relative to its original norm. Ties go to the lowest index, so the pivot
 order is deterministic. The norms are updated after step `k` by
 
-```
+```text
 t   = max(0, 1 - (|r_kj| / w_j)^2)
 w_j = w_j sqrt(t)                      if t (w_j / n_j)^2 > sqrt(eps)
 w_j = n_j = norm computed again        otherwise
@@ -54,7 +54,7 @@ values of `R` decide. Dropped columns are always reported.
 
 Refinement on the augmented system, reusing the factorisation, for designs of up to 2^20 entries:
 
-```
+```text
 s = y - r - X b,    t = -X^T r                 (computed with double-double dot products)
 solve  [ I  X ; X^T  0 ] [dr; db] = [s; t]
 r = r + dr,  b = b + db
@@ -108,7 +108,7 @@ IMA J.) and needs an iteration.
 Applied to `R^T` from the pivoted QR. For columns `p < q` with `a = ||x_p||^2`, `b = ||x_q||^2`,
 `c = x_p^T x_q`:
 
-```
+```text
 skip if |c| <= tol sqrt(a b)
 z = (b - a)/(2c),  t = sign(z)/(|z| + sqrt(1 + z^2)),  cs = 1/sqrt(1 + t^2),  sn = t cs
 ```
@@ -136,9 +136,9 @@ reproducible and is needed by PCA.
 
 | Property | Limit |
 |---|---|
-| `||A P - Q R|| / ||A||`, `||Q^T Q - I||` | modest multiple of `max(m, n) eps` |
-| `|r_11| >= |r_22| >= ...` | always, up to rounding |
-| `||A - U S V^T|| / ||A||` | same limit, also for rank-deficient input |
+| `\|\|A P - Q R\|\| / \|\|A\|\|`, `\|\|Q^T Q - I\|\|` | modest multiple of `max(m, n) eps` |
+| `\|r_11\| >= \|r_22\| >= ...` | always, up to rounding |
+| `\|\|A - U S V^T\|\| / \|\|A\|\|` | same limit, also for rank-deficient input |
 | Permuting or rescaling columns | same rank and same fitted values |
 | 1, 2 and 8 threads; scalar and AVX2 path | identical bits |
 | NaN or infinity in the input | error, never NaN in an `Ok` result |

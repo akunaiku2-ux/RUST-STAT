@@ -18,7 +18,7 @@ Not opened yet: Bergsma (2013), Miettinen and Nurminen (1985), Newcombe (1998) a
 
 `E_ij = R_i C_j / N`, `df = (r-1)(c-1)`:
 
-```
+```text
 Pearson            X2 = sum (O - E)^2 / E
 Likelihood ratio   G2 = 2 sum O ln(O/E),  with 0 ln 0 = 0
 Yates (2 x 2)      sum (|O - E| - min(1/2, |O - E|))^2 / E
@@ -32,7 +32,7 @@ tables use the network algorithm or Monte Carlo with `p = (1 + #{as extreme}) / 
 
 ## Strength of association
 
-```
+```text
 phi^2 = X2 / N                         V = sqrt( phi^2 / min(r-1, c-1) )
 Bias-corrected (Bergsma 2013):
   phi2~ = max(0, phi^2 - (r-1)(c-1)/(N-1))
@@ -47,7 +47,7 @@ Both are reported. `V` is biased upwards in small samples.
 Exposed: `a` cases and `c` non-cases. Unexposed: `b` cases and `d` non-cases. `n1 = a+c`, `n0 = b+d`,
 `p1 = a/n1`, `p0 = b/n0`:
 
-```
+```text
 RD = p1 - p0    SE = sqrt( p1(1-p1)/n1 + p0(1-p0)/n0 )
 RR = p1 / p0    SE(ln RR) = sqrt( c/(a n1) + d/(b n0) )
 OR = ad / (bc)  SE(ln OR) = sqrt( 1/a + 1/b + 1/c + 1/d )      (Woolf)
