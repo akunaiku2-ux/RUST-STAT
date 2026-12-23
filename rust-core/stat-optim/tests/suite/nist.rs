@@ -100,15 +100,16 @@ fn gauss(b: &[Dual], x: &[f64]) -> Dual {
 #[test]
 fn certified_values() {
     let problems: [(&str, Model); 27] = [
-        ("Bennett5", |b, x| b[0] * (b[1] + x[0]).pow(-Dual::from(1.0) / b[2])),
+        ("Bennett5", |b, x| {
+            b[0] * (b[1] + x[0]).pow(-Dual::from(1.0) / b[2])
+        }),
         ("BoxBOD", |b, x| b[0] * (-(-b[1] * x[0]).exp() + 1.0)),
         ("Chwirut1", chwirut),
         ("Chwirut2", chwirut),
         ("DanWood", |b, x| b[0] * Dual::from(x[0]).pow(b[1])),
         ("ENSO", |b, x| {
-            let wave = |cosine: Dual, sine: Dual, angle: Dual| {
-                cosine * angle.cos() + sine * angle.sin()
-            };
+            let wave =
+                |cosine: Dual, sine: Dual, angle: Dual| cosine * angle.cos() + sine * angle.sin();
             let angle = Dual::from(TAU * x[0]);
             b[0] + wave(b[1], b[2], angle / 12.0)
                 + wave(b[4], b[5], angle / b[3])
@@ -131,20 +132,26 @@ fn certified_values() {
             b[0] * (b[1] * x[0] + square) / (b[2] * x[0] + b[3] + square)
         }),
         ("MGH10", |b, x| b[0] * (b[1] / (b[2] + x[0])).exp()),
-        ("MGH17", |b, x| b[0] + b[1] * (-b[3] * x[0]).exp() + b[2] * (-b[4] * x[0]).exp()),
+        ("MGH17", |b, x| {
+            b[0] + b[1] * (-b[3] * x[0]).exp() + b[2] * (-b[4] * x[0]).exp()
+        }),
         ("Misra1a", |b, x| b[0] * (-(-b[1] * x[0]).exp() + 1.0)),
         ("Misra1b", |b, x| {
             let base = b[1] * x[0] / 2.0 + 1.0;
             b[0] * (-(Dual::from(1.0) / (base * base)) + 1.0)
         }),
-        ("Misra1c", |b, x| b[0] * (-(Dual::from(1.0) / (b[1] * 2.0 * x[0] + 1.0).sqrt()) + 1.0)),
+        ("Misra1c", |b, x| {
+            b[0] * (-(Dual::from(1.0) / (b[1] * 2.0 * x[0] + 1.0).sqrt()) + 1.0)
+        }),
         ("Misra1d", |b, x| b[0] * b[1] * x[0] / (b[1] * x[0] + 1.0)),
         ("Nelson", |b, x| b[0] - b[1] * x[0] * (-b[2] * x[1]).exp()),
         ("Rat42", |b, x| b[0] / ((b[1] - b[2] * x[0]).exp() + 1.0)),
         ("Rat43", |b, x| {
             b[0] / ((b[1] - b[2] * x[0]).exp() + 1.0).pow(Dual::from(1.0) / b[3])
         }),
-        ("Roszman1", |b, x| b[0] - b[1] * x[0] - (b[2] / (-b[3] + x[0])).atan() / PI),
+        ("Roszman1", |b, x| {
+            b[0] - b[1] * x[0] - (b[2] / (-b[3] + x[0])).atan() / PI
+        }),
         ("Thurber", |b, x| rational(b, 4, x[0])),
     ];
     let file: Value = serde_json::from_str(include_str!("../nist.json")).unwrap();
