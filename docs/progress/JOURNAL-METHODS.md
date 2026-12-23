@@ -33,3 +33,5 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
 - Issue #5 (kerangka `stat-refimpl`): usulan AGEN-1 diterima; dikerjakan setelah G2.
 - Batas: laporan cacat `faer` dan `statrs` dibaca dari Issue upstream dan tidak direproduksi, karena
   tidak ada toolchain.
+- Bukti: PR #11, `ci-guard` hijau (run 51251515494). `ci-fast` tidak berjalan untuk dokumen. Issue #12 dikirim ke
+  AGEN-1; Issue #5 ditanggapi.
