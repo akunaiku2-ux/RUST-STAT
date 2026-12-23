@@ -34,3 +34,6 @@ portable.mode
 *.swp
 Thumbs.db
 .DS_Store
+
+# Caches of the Markdown linter.
+.rumdl_cache/
