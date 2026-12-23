@@ -55,3 +55,23 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
 - DLMF 1.2.9 (15 Desember 2026) menghapus klaim bahwa konvergen pecahan berlanjut beta mengapit
   nilainya. Aturan berhenti di mesin tidak boleh memakai klaim itu.
 - Rumus dievaluasi di skrip sementara di luar repo hanya untuk menangkap salah tulis; bukan bukti.
+
+## 2026-12-23 05:35 UTC, persiapan C-101 sampai C-108 selama menunggu G1
+
+- Delapan berkas baru di `docs/literature/`: `descriptives`, `crosstabs`, `assumptions`, `ttest`, `anova`,
+  `posthoc`, `nonpar`, `corr`. Isinya rumus, kasus tepi, perbedaan profil, dan nilai tercetak untuk 29 ID
+  P1. Bibliografi bertambah 27 DOI yang diperiksa lewat Crossref. Semua tugas itu tetap `TODO`; tidak ada
+  kode.
+- **Pelanggaran aturan clean-room (B.2 poin 6), diperbaiki.** Saat memeriksa perilaku R, saya mengunduh
+  sembilan berkas sumber R berlisensi GPL (`fisher.test`, `t.test`, `wilcox.test`, `cor.test`,
+  `friedman.test`, `kruskal.test`, `bartlett.test`, `TukeyHSD`, `chisq.test`) ke luar repo dan membaca
+  sebagian dari `wilcox.test`, `cor.test`, dan potongan hasil pencarian dari yang lain. Berkas dihapus.
+  Tidak ada kode atau isi yang hanya diketahui dari sana yang masuk ke repo; perilaku R pada halaman ini
+  bersumber dari halaman manual. Aturan pembanding kesamaan peluang untuk uji Fisher dan ambang data
+  konstan untuk uji t harus dirancang dan diuji sendiri di C-102 dan C-104.
+- Polinomial p-value Lilliefors di atas 0,10 yang beredar tidak dipakai karena asal-usulnya tidak dapat
+  dilacak dari sumber yang boleh dibaca.
+- Ketidakcocokan yang tercatat: batas bawah Cornfield (hitungan 0,0246004, Stata 0,0246233), Levene dan
+  Bartlett GEAR, dan batas atas Clopper-Pearson di NIST. Toleransi tidak dilonggarkan.
+- Pemeriksaan angka memakai skrip sementara di luar repo untuk menangkap salah tulis; bukan bukti mesin.
+- Banyak makalah asli belum dibuka. Daftarnya ada di tiap berkas dan wajib dibaca sebelum implementasi.
