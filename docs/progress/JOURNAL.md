@@ -130,3 +130,11 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - PR #7, run 51246306630: `ci-fast` hijau (lint workflow, fmt, clippy, tes, doc).
 - Pengaturan yang butuh izin Administration tetap di `docs/OWNER_SETUP.md`.
 - Batas tugas: berkas `*-METHODS` belum ada; tidak ada Issue `for:agent1`.
+
+## 2026-12-23 04:29 UTC, P-005 (kerangka xtask)
+
+- `xtask` memakai dispatcher dengan `Result` (anotasi galat, exit 2 untuk perintah tak dikenal) dan
+  `status`: ringkasan ledger kedua agen serta pemeriksaan status, ID ganda, dan satu
+  `IN_PROGRESS`. Ledger AGEN-2 belum ada dan dilaporkan apa adanya.
+- PR #8, run 51247017381: `ci-fast` hijau, 13 tes (termasuk konsistensi `LEDGER.md`).
+- Batas tugas: Issue terbuka hanya #5; tidak ada PR lain; berkas `*-METHODS` belum ada.

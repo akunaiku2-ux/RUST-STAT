@@ -18,10 +18,10 @@
   `@dprint/rustfmt` dari npm, dipasang di luar repo.
 
 ## Fase dan tugas
-- Fase 0. Di `main`: P-001, M-001, P-002, P-003.
+- Fase 0. Di `main`: P-001, M-001, P-002, P-003, P-005.
 - Gerbang: G0 terpenuhi (#6); G1 menunggu P-004, P-030, P-035; G2 menunggu C-002; G3 menunggu
   P-011 dan P-012.
-- Berikutnya menurut LEDGER: P-005, P-004, P-030, P-035, P-006, P-007, P-034, R-001, C-001, C-002.
+- Berikutnya menurut LEDGER: P-004, P-030, P-035, P-006, P-007, P-034, R-001, C-001, C-002.
 
 ## Keputusan yang berlaku
 - Merge dengan `gh pr merge <n> --squash` (protokol P.7); badan commit memuat trailer. Lalu
