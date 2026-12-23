@@ -9,11 +9,15 @@
 //! In field names, `_id` marks Indonesian text and `_en` English text.
 
 mod catalog;
+mod data;
 mod error;
+mod request;
 mod types;
 
 pub use catalog::*;
+pub use data::*;
 pub use error::*;
+pub use request::*;
 pub use types::*;
 
 /// The version of the contract, carried by requests and results.
