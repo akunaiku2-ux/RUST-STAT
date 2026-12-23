@@ -26,9 +26,9 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 10, TODO 94, BLOCKED_EXTERNAL 0; aktif: P-034; berikutnya: R-001, C-001, C-002.
+- AGEN-1: DONE 11, TODO 94, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: R-001, C-001, C-002.
 - AGEN-2: DONE 3, TODO 179, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-008, C-009, C-011.
-- Jurnal terakhir AGEN-1: 2026-12-23 07:11 UTC, P-007 (CI kualitas repo).
+- Jurnal terakhir AGEN-1: 2026-12-23 07:33 UTC, P-034 (status, piagam, README, panduan uji).
 - Jurnal terakhir AGEN-2: 2026-12-23 06:36 UTC, C-003 (aljabar linear).
 
 <!-- status:end -->
