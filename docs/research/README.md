@@ -1,9 +1,15 @@
-# Log riset
+# Research log
 
-Format tiap berkas `docs/research/<topik>.md`: tanggal, kueri, sumber yang dibuka (URL), temuan,
-keputusan, tingkat keyakinan, hal yang belum pasti (A.3.6). Status klaim "verifikasi" dari prompt
-dicatat di `verified-claims.md`.
+Each `docs/research/<topic>.md` records the date, queries, sources opened (URLs), findings,
+decisions, confidence and open questions (A.3.6 point 19). The status of every claim the prompt
+asks to verify is in `verified-claims.md` (methods: `verified-claims-methods.md`).
 
-| Berkas | Isi | Tugas |
+| File | Content | Task |
 |---|---|---|
-| (belum ada) | Riset fondasi dikerjakan pada R-001 | R-001 |
+| `github-platform.md` | GitHub Actions, releases, tokens, attestation (R-001 topic a) | P-001, R-001 |
+| `rust-windows-ui.md` | UI frameworks, rendering without a GPU, accessibility (topic b) | R-001 |
+| `windows-packaging.md` | PE resources, installer, code signing (topic c) | R-001 |
+| `rust-data-libraries.md` | data, file and numerical libraries (topic d) | R-001 |
+| `ui-references.md` | Rust applications to study (topic e) | R-001 |
+| `windows-gui-testing.md` | GUI testing on Windows CI (topic f) | R-001 |
+| `methods-README.md`, `methods-*.md` | statistical method research (AGEN-2) | R-002 and method tasks |
