@@ -31,9 +31,11 @@
 - R 4.7 (pengembangan) mengubah `wilcox.test`: nol dipertahankan dan p eksak berlaku dengan seri. Profil
   "R" harus menyebut versi.
 - Nilai yang belum cocok: batas bawah Cornfield di Stata, dan digit terakhir NIST untuk GEAR.
+- NIST Filip tidak dapat mencapai 1e-10 bila pangkat x disimpan sebagai kolom `f64` (batasnya 2,5e-8, apa
+  pun solvernya). C-011 harus memakai polinomial terpusat; lihat `docs/literature/linalg.md`.
 
 ## Berikutnya
-- `docs/literature/` untuk C-008 dan C-101 sampai C-108 sudah ada; sumber yang belum dibuka tercatat di
+- `docs/literature/` untuk C-003, C-008, dan C-101 sampai C-108 sudah ada; sumber yang belum dibuka tercatat di
   tiap berkas.
-- `C-003` begitu G1 terbuka (keputusan: ADR `METHODS-0001`). Sambil menunggu: literatur fondasi C-003,
+- `C-003` begitu G1 terbuka (keputusan: ADR `METHODS-0001`). Sambil menunggu: literatur fondasi
   C-009, C-011, C-012, dan C-014.

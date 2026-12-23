@@ -29,6 +29,13 @@ What this list does and does not establish:
 | Higham | 2002 | Accuracy and Stability of Numerical Algorithms | SIAM (book) | `10.1137/1.9780898718027` |
 | Higham | 1993 | The Accuracy of Floating Point Summation | SIAM J. Scientific Computing 14, 783-799 | `10.1137/0914050` |
 | Ogita, Rump, Oishi | 2005 | Accurate Sum and Dot Product | SIAM J. Scientific Computing 26, 1955-1988 | `10.1137/030601818` |
+| Businger, Golub | 1965 | Linear least squares solutions by Householder transformations | Numerische Mathematik 7, 269-276 | `10.1007/BF01436084` |
+| Björck | 1967 | Iterative refinement of linear least squares solutions I | BIT 7, 257-278 | `10.1007/BF01939321` |
+| Cheng, Higham | 1998 | A Modified Cholesky Algorithm Based on a Symmetric Indefinite Factorization | SIAM J. Matrix Analysis and Applications 19, 1097-1110 | `10.1137/S0895479896302898` |
+| Higham | 2002 | Computing the nearest correlation matrix: a problem from finance | IMA J. Numerical Analysis 22, 329-343 | `10.1093/imanum/22.3.329` |
+| Drmač, Bujanović | 2008 | On the Failure of Rank-Revealing QR Factorization Software: A Case Study | ACM TOMS 35, 1-28 | `10.1145/1377612.1377616` |
+| Drmač, Veselić | 2008 | New Fast and Accurate Jacobi SVD Algorithm. II | SIAM J. Matrix Analysis and Applications 29, 1343-1362 | `10.1137/05063920X` |
+| Demmel, Hida, Riedy, Li | 2009 | Extra-Precise Iterative Refinement for Overdetermined Least Squares Problems | ACM TOMS 35, 1-32 | `10.1145/1462173.1462177` |
 
 ## C-008: probability distributions
 
