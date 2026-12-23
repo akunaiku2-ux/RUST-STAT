@@ -1162,7 +1162,6 @@ dependencies = [
  "parquet",
  "quick-xml",
  "rust_xlsxwriter",
- "serde_json",
  "zip",
 ]
 

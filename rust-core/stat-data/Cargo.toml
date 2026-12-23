@@ -27,7 +27,6 @@ parquet = { version = "60.2", default-features = false, features = [
 ] }
 quick-xml = "0.42"
 rust_xlsxwriter = "0.107"
-serde_json.workspace = true
 zip = { version = "9", default-features = false, features = ["deflate"] }
 
 [lints]
