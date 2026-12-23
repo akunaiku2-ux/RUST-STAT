@@ -162,3 +162,18 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - Kode pertama (sesi sebelumnya) hilang karena akses branch diblokir sebelum push; ditulis ulang dan
   didorong sejak commit pertama.
 - PR #18: `ci-fast` 51258332545 dan `ci-guard` 51258332555 hijau (38 tes).
+
+## 2026-12-23 06:25 UTC, P-035 (infrastruktur GitHub-native)
+
+- `ci.yml` (`ci-fast` → `ci-windows-x64`/`arm64` → `ci-digest`), `autofix.yml`,
+  `cargo xtask changes|digest|autofix`. ADR PLATFORM-0007.
+- Digest diuji di PR #19 dengan tes gagal sengaja (`79a0c21`): satu komentar `FAILED`, lalu
+  diperbarui menjadi `passed`.
+- `autofix` di PR #20 menghapus impor tak terpakai, memformat, dan meng-commit `Cargo.lock`
+  (`30fd26b`); build kini memakai `--locked`.
+- Temuan: push `GITHUB_TOKEN` membuat run `pull_request` berstatus `action_required`, dan check run
+  `workflow_dispatch` tidak dihitung untuk PR (rollup `ae35160` kosong). Run dispatch kini menulis
+  commit status; di `d81c6b3` keempat check lulus dan PR `clean`. Persetujuan run tidak diperlukan.
+- Celah P-030 ditutup: `PURITY-REPORT.md` menyatakan CRT statis (A.14.4).
+- Belum bisa diuji: penegakan check wajib `main` (tanpa izin Administration, `docs/blockers.md`).
+- Gerbang G1 terpenuhi: P-002, P-004, P-030, P-035 `DONE` dan `ci-fast` hijau di `main`.
