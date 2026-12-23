@@ -1,20 +1,21 @@
-# PLATFORM-0002: Lisensi Apache-2.0
+# PLATFORM-0002: Apache-2.0 licence
 
-- Status: diterima
-- Tanggal: 2026-12-23 (tugas P-003)
+- Status: accepted
+- Date: 2026-12-23 (task P-003)
 
-## Konteks
+## Context
 
-Repositori publik dan belum punya lisensi. Prompt induk (D.9) menetapkan Apache-2.0 kecuali sudah
-ada lisensi lain. Program penandatanganan gratis untuk sumber-terbuka (SignPath Foundation)
-mensyaratkan lisensi yang disetujui OSI.
+The repository is public and had no licence. The master prompt (D.9) chooses Apache-2.0 unless
+another licence already exists. Free code-signing programmes for open source (SignPath Foundation)
+require an OSI-approved licence.
 
-## Keputusan
+## Decision
 
-Kode dan dokumen proyek berlisensi Apache-2.0 (`LICENSE`, teks dari API lisensi GitHub). Setiap
-crate mewarisi `license = "Apache-2.0"` dari workspace.
+Project code and documents are licensed under Apache-2.0 (`LICENSE`, text from the GitHub licence
+API). Every crate inherits `license = "Apache-2.0"` from the workspace.
 
-## Konsekuensi
+## Consequences
 
-- Dependensi harus permisif dan kompatibel; daftar yang diizinkan ada di `deny.toml`.
-- Aset pihak ketiga (ikon, font, data) dicatat dengan lisensinya sebelum masuk repo.
+- Dependencies must be permissive and compatible; the allowed list is in `deny.toml`.
+- Third-party assets (icons, fonts, data) are recorded with their licences before they enter the
+  repository.

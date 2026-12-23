@@ -249,3 +249,8 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - PR #33 di-squash-merge (`235c4f4`); `main` hijau: run 51284280870 (`ci`) dan 51284280866
   (`ci-guard`).
 - Berikutnya: P-007.1 (ADR dan templat PR berbahasa Inggris), lalu C-001.
+
+## 2026-12-23 08:20 UTC, P-007.1 (ADR dan templat PR berbahasa Inggris)
+
+- `PLATFORM-0002`, `0005` sampai `0008`, dan `pull_request_template.md` diterjemahkan; semua code span
+  dan angka sama dengan teks asal (dibandingkan dengan skrip).
