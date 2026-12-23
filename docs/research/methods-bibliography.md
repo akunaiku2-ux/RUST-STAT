@@ -52,6 +52,13 @@ What this list does and does not establish:
 | Davies | 1980 | Algorithm AS 155: The Distribution of a Linear Combination of chi-squared Random Variables | Applied Statistics 29, 323 | `10.2307/2346911` |
 | Genz | 2004 | Numerical computation of rectangular bivariate and trivariate normal and t probabilities | Statistics and Computing 14, 251-260 | `10.1023/B:STCO.0000035304.20635.31` |
 | Genz | 1992 | Numerical Computation of Multivariate Normal Probabilities | J. Computational and Graphical Statistics 1, 141-149 | `10.1080/10618600.1992.10477010` |
+| Devroye | 1987 | A simple generator for discrete log-concave distributions | Computing 39, 87-91 | `10.1007/BF02307716` |
+| Marsaglia, Tsang | 2000 | A simple method for generating gamma variables | ACM TOMS 26, 363-372 | `10.1145/358407.358414` |
+| Marsaglia, Bray | 1964 | A Convenient Method for Generating Normal Variables | SIAM Review 6, 260-264 | `10.1137/1006063` |
+| Trefethen, Weideman | 2014 | The Exponentially Convergent Trapezoidal Rule | SIAM Review 56, 385-458 | `10.1137/130932132` |
+| Chandrupatla | 1997 | A new hybrid quadratic/bisection algorithm for finding the zero of a nonlinear function without using derivatives | Advances in Engineering Software 28, 145-149 | `10.1016/s0965-9978(96)00051-8` |
+| Benton, Krishnamoorthy | 2003 | Computing discrete mixtures of continuous distributions: noncentral chisquare, noncentral t and the distribution of the square of the sample multiple correlation coefficient | Computational Statistics & Data Analysis 43, 249-267 | `10.1016/S0167-9473(02)00283-9` |
+| Patnaik | 1949 | The non-central chi-squared and F distributions and their applications | Biometrika 36, 202-232 | `10.1093/biomet/36.1-2.202` |
 
 ## C-009: optimisation, root finding
 
@@ -349,4 +356,4 @@ Three DOIs guessed from memory did not match and were discarded: `10.3982/QE1675
 `10.1093/ectj/utaa015` (an unrelated erratum) and `10.1111/j.2517-6161.1976.tb01599.x` (a paper on
 sequential binomial tests). Nothing may enter the catalogue with `verified: true` without a lookup.
 
-Total: 241 verified records.
+Total: 248 verified records.

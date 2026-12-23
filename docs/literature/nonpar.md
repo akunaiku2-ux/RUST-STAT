@@ -20,7 +20,7 @@ Not opened yet: the original papers and Divine et al. (2018).
 
 `R1` is the rank sum of the first group with average ranks, `N = n1 + n2`:
 
-```
+```text
 U1 = R1 - n1(n1+1)/2,   U2 = n1 n2 - U1,   E(U) = n1 n2 / 2
 Var(U) = (n1 n2 / 12) [ (N+1) - sum (t^3 - t) / (N (N-1)) ]
 P(X > Y) + P(X = Y)/2 = U1 / (n1 n2)
@@ -46,7 +46,7 @@ The two agree without zeros. The output states the rule and the number of zeros.
 
 ## Kruskal-Wallis and Friedman
 
-```
+```text
 H = [ 12/(N(N+1)) sum R_i^2/n_i - 3(N+1) ] / [ 1 - sum (t^3-t)/(N^3-N) ]        ~ chi2(k-1)
 epsilon^2 = H / (N - 1)
 

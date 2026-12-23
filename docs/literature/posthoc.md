@@ -18,7 +18,7 @@ Not opened yet: Games and Howell (1976), Hayter (1984).
 `k` groups, `MSE` with `v = N - k` degrees of freedom, `C = k(k-1)/2` pairs, `Q` the studentized range
 distribution specified in `distributions.md`:
 
-```
+```text
 Tukey-Kramer   q = |m_i - m_j| / sqrt( (MSE/2)(1/n_i + 1/n_j) ),   p = P(Q_{k,v} > q)
                half-width = Q^-1(1-alpha; k, v) sqrt( (MSE/2)(1/n_i + 1/n_j) )
 Bonferroni     t = |m_i - m_j| / sqrt( MSE (1/n_i + 1/n_j) ),      p = min(1, 2 C P(T_v > t))

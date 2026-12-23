@@ -1,6 +1,7 @@
 # CONTEXT-METHODS: memori kerja ringkas AGEN-2 (diperbarui di setiap batas tugas)
 
 ## Peran
+
 - Saya AGEN-2 ("Nalar Metode"): 882 ID metode, pustaka numerik, `stat-lang`, data referensi,
   literatur, dan halaman metode. Jalur yang boleh ditulis: P.3 dan `[workstream.methods]` di
   `.github/ownership.toml`. Tidak merilis dan tidak mengedit berkas AGEN-1.
@@ -8,6 +9,7 @@
   Label PR: `agent:2`.
 
 ## Lingkungan
+
 - **MODE-GH.** Tidak ada `cargo`, `rustc`, atau `rustup` di sandbox; kompilasi dan tes hanya di
   GitHub Actions.
 - Platform hanya mengizinkan satu branch sesi (`arena/...`), jadi prefix `methods/` tidak dipakai.
@@ -17,11 +19,15 @@
 - `gh` 2.23: `gh pr edit` dan `gh issue view` tanpa `--json` bermasalah; pakai `gh api`.
 
 ## Gerbang (2026-12-23)
+
 - G0 dan G1 terpenuhi. G2 menunggu C-002. G3 menunggu P-011 dan P-012.
 - Sebelum G2 hanya crate fondasi yang tidak bergantung pada kontrak (`stat-math`, `stat-linalg`, dan sejenisnya).
 
 ## Fakta yang mudah dilupakan
+
 - `rayon-core` sudah masuk daftar putih penjaga kemurnian (Issue #12, PR #18).
+- Periksa Markdown sebelum push: `rumdl check <berkas>` (paket PyPI `rumdl`); `ci-guard` menolak temuan pada
+  berkas yang diubah.
 - Setelah mengubah dependensi atau format: `gh workflow run autofix.yml --ref <branch>`, lalu `git pull`. Hasil CI
   ada di komentar "CI Digest" pada PR.
 - `f64::exp`, `f64::ln`, dan sejenisnya tidak deterministik antar-platform menurut dokumentasi std.
@@ -37,8 +43,12 @@
   pun solvernya). C-011 harus memakai polinomial terpusat; lihat `docs/literature/linalg.md`.
 
 ## Berikutnya
-- `C-003` selesai (PR #22). Berikutnya `C-008` (distribusi dan fungsi khusus) di `stat-math`, dari
-  `docs/literature/distributions.md`; baca dulu makalah yang tercatat belum dibuka di berkas itu.
+
+- `C-008` selesai (PR #29): distribusi ada di `stat_math::distribution`, bilangan acak di
+  `stat_math::random::RandomBits`. Pakai `upper_quantile(q)` untuk nilai kritis dan `sf` untuk p-value;
+  jangan menulis `1.0 - cdf`. Berikutnya `C-009`.
+- `C-009`: `stat_math::root::find_root` dan `quadrature` (internal) sudah ada. Yang tersisa: optimasi dan
+  kuadratur adaptif umum.
 - `C-009` belum punya berkas literatur. Titik awal: pencarian garis Moré-Thuente (1994) dan Hager-Zhang (2005,
   tahan pembulatan di dekat optimum), LAPACK/MINPACK untuk Levenberg-Marquardt, Transtrum dan Sethna
   (arXiv 1201.5885), Gonnet (arXiv 1003.4629) untuk galat kuadratur. Belum diverifikasi di Crossref.
