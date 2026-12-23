@@ -313,3 +313,11 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   akan jauh melewati patokan A.5 butir 7. C-002.1 kini hanya `stat-contract`; C-002.2 (baris baru)
   `stat-data`; C-002 tetap `stat-api`, stub `stat-methods`, `INTERFACE_METHODS.md`, ADR
   `CORE-0002`.
+
+## 2026-12-23 10:20 UTC, C-002.1 selesai, C-002.2 dimulai
+
+- PR #41 (`0a8f860`): `stat-contract`; `main` hijau (run 51307444216, 51307444186).
+- Cargo 1.100 menggagalkan dependensi tak terpakai, jadi kerangka crate baru menandainya dengan
+  `use crate_name as _;` sampai kodenya ada.
+- `guard` menolak tipe commit `style`; subjek commit format diganti `chore` (satu commit teratas
+  branch ditulis ulang dengan `--force-with-lease`).
