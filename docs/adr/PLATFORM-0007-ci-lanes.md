@@ -18,11 +18,19 @@ Agen tidak punya toolchain lokal dan tidak bisa membaca log run. `main` belum pu
 - `ci-digest` menggabungkan digest semua job (artefak) dan hasil `ci-guard` (checks API) menjadi
   satu `digest.json` dan satu komentar PR; komentar dibuat saat gagal dan diperbarui sesudahnya.
   Satu penulis mencegah balapan antar-job. `gh` di runner dipanggil dari Rust.
-- `Cargo.lock` yang di-commit harus tidak berubah selama run. `--locked` saja tidak cukup karena
-  `cargo xtask` lebih dulu menulis ulang lockfile yang usang. Build rilis (P-037) memakai `--locked`.
+- Build memakai `--locked`. Karena `cargo xtask` lebih dulu menulis ulang lockfile yang usang,
+  `Cargo.lock` juga harus tidak berubah selama run.
 - `autofix.yml` hanya lewat dispatch dan tidak pernah di `main`. Perubahan pada berkas topi lain
   dikembalikan. Hasilnya didorong dengan `GITHUB_TOKEN`, lalu `ci.yml` dan `ci-guard.yml`
-  di-dispatch karena push itu tidak memicu workflow. Token pribadi tidak dipakai.
+  di-dispatch. Untuk push itu GitHub membuat run `pull_request` berstatus `action_required`
+  (menunggu persetujuan orang), jadi run dispatch yang memberi hasil. Token pribadi tidak dipakai.
+- Check run dari `workflow_dispatch` tidak dihitung untuk PR: di PR #20 rollup `ae35160` kosong
+  walaupun run dispatch hijau. Maka run dispatch menulis **commit status** bernama sama dengan check:
+  `ci-digest` untuk job `ci`, job `ci-guard` untuk dirinya. Job Windows yang dilewati dinilai lulus
+  hanya bila `ci-fast` lulus. `ci-guard` versi dispatch membaca judul dan label PR terbuka branch,
+  sehingga seketat run PR.
+- Check wajib `main` sendiri tidak bisa dipasang atau diuji: token tidak punya izin Administration
+  (`docs/blockers.md`).
 - Workflow `dev-*` (A.3.3 poin 9) dikerjakan di P-006.
 
 ## Alternatif

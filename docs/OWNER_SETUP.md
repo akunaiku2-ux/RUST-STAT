@@ -41,4 +41,5 @@ Diverifikasi 2026-12-22 (tugas P-001) lewat `gh api`; bukti di `docs/research/gi
 
 Nama check (kolom *job name*) yang boleh dijadikan wajib: `ci-guard`, `ci-fast`, `ci-windows-x64`,
 `ci-windows-arm64`. Keempatnya melapor di setiap PR: untuk perubahan dokumen saja, job Windows
-dilewati, dan job yang dilewati dihitung lulus. `ci-digest` hanya laporan; jangan diwajibkan.
+dilewati, dan job yang dilewati dihitung lulus. Run hasil dispatch (sesudah `autofix`) melaporkan
+nama yang sama sebagai commit status. `ci-digest` hanya laporan; jangan diwajibkan.

@@ -27,6 +27,11 @@ keeps only changes to files of that workstream and `Cargo.lock`, and never runs 
 `git pull` before the next local commit. It is dispatchable from branches that contain
 `autofix.yml`, so sync with `main` first.
 
+For the bot's push GitHub only creates `pull_request` runs that wait for approval
+(`action_required`); they need not be approved. GitHub does not count the check runs of dispatched
+runs for a pull request, so those runs also set commit statuses named like the checks. `gh pr checks`
+and the pull request page show these statuses.
+
 ## Reading CI results
 
 Run logs are not available to the development agents, so each lane publishes its findings as
@@ -47,8 +52,8 @@ warning such as an unused dependency of `xtask` stops the job before any digest.
 
 ## Dependency lockfile
 
-`Cargo.lock` is committed. `cargo xtask` resolves dependencies itself, so a stale lockfile would be
-rewritten before `--locked` could reject it; instead each lane fails when its run changes the
+`Cargo.lock` is committed and the build steps use `--locked`. `cargo xtask` resolves dependencies
+itself and would rewrite a stale lockfile first, so each lane also fails when its run changes the
 committed file. After changing a dependency, dispatch `autofix` and pull its commit.
 
 ## Stack and caching
