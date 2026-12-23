@@ -17,7 +17,6 @@ mod status;
 mod workflows;
 
 use std::path::Path;
-use std::path::PathBuf;
 use std::process::ExitCode;
 
 const USAGE: &str = "usage: cargo xtask <command>
@@ -36,7 +35,7 @@ commands:
   help             show this text";
 
 /// Exit code for a command line that names no command.
-const USAGE_ERROR:   u8 = 2;
+const USAGE_ERROR: u8 = 2;
 
 fn main() -> ExitCode {
     std::panic::set_hook(Box::new(|info| fail("xtask panic", &info.to_string())));
