@@ -2,6 +2,9 @@
 //!
 //! Workflow files only call this binary (master prompt A.14.2).
 
+// Deliberate violation (P-030 test): keeps the dependency used.
+use stacker as _;
+
 mod ci;
 mod diagnostics;
 mod git;
