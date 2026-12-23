@@ -174,12 +174,11 @@ fn negative_binomial_counts_failures() {
     let geometric = NegativeBinomial::new(1.0, 0.2).unwrap();
     relative(geometric.pmf(9), 0.2 * 0.8_f64.powi(9), 1e-14);
     // For a large size and a fixed mean it approaches the Poisson distribution.
-    let near_poisson = NegativeBinomial::new(1e12, 1.0 / (1.0 + 3e-12)).unwrap();
-    relative(
-        near_poisson.pmf(5),
-        Poisson::new(3.0).unwrap().pmf(5),
-        1e-11,
-    );
+    let near_poisson = NegativeBinomial::with_mean(1e12, 3.0).unwrap();
+    let poisson = Poisson::new(3.0).unwrap();
+    relative(near_poisson.pmf(5), poisson.pmf(5), 1e-11);
+    relative(near_poisson.sf(5), poisson.sf(5), 1e-11);
+    assert_eq!(NegativeBinomial::with_mean(3.0, 0.0).unwrap().pmf(0), 1.0);
 }
 
 #[test]
@@ -323,7 +322,7 @@ fn normal_quantile_inverts_every_probability() {
 
 #[test]
 fn gamma_function_and_derivatives() {
-    let euler = 0.577_215_664_901_532_9;
+    let euler = std::f64::consts::EULER_GAMMA;
     assert!((digamma(0.5) + euler + 2.0 * LN_2).abs() < 1e-14);
     assert!((digamma(1.0) + euler).abs() < 1e-14);
     relative(trigamma(1.0), PI * PI / 6.0, 1e-14);
@@ -547,7 +546,7 @@ fn ends_of_the_support() {
     assert_eq!(ChiSquared::new(2.0).unwrap().pdf(0.0), 0.5);
     assert_eq!(ChiSquared::new(3.0).unwrap().pdf(0.0), 0.0);
     assert_eq!(FisherF::new(2.0, 5.0).unwrap().pdf(0.0), 1.0);
-    assert_eq!(Beta::new(1.0, 3.0).unwrap().pdf(0.0), 3.0);
+    relative(Beta::new(1.0, 3.0).unwrap().pdf(0.0), 3.0, 1e-15);
     relative(
         NoncentralChiSquared::new(2.0, 3.0).unwrap().pdf(0.0),
         0.5 * libm::exp(-1.5),

@@ -15,7 +15,7 @@ pub fn ln_gamma(x: f64) -> f64 {
 ///
 /// ```
 /// let euler = -stat_math::special::digamma(1.0);
-/// assert!((euler - 0.577_215_664_901_532_9).abs() < 1e-14);
+/// assert!((euler - std::f64::consts::EULER_GAMMA).abs() < 1e-14);
 /// ```
 pub fn digamma(x: f64) -> f64 {
     if x.is_nan() || x <= 0.0 {

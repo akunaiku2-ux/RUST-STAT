@@ -91,27 +91,29 @@ pub(crate) fn ln_integral(ln_f: impl Fn(f64) -> f64, start: f64, step: f64) -> f
 /// Position and height of the maximum, both approximate, and the width of the last bracket.
 fn find_peak(f: &impl Fn(f64) -> f64, start: f64, step: f64) -> (f64, f64, f64) {
     let mut step = step;
-    let (mut a, fa) = (start, f(start));
+    let (mut a, mut fa) = (start, f(start));
     let (mut b, mut fb) = (a + step, f(a + step));
     if fb < fa {
-        (a, b, fb) = (b, a, fa);
+        ((a, fa), (b, fb)) = ((b, fb), (a, fa));
         step = -step;
     }
     // Move uphill with growing steps until the function falls again.
-    let mut c;
-    let mut moves = 0;
-    loop {
+    let (c, fc) = loop {
         step *= 2.0;
-        c = b + step;
+        let c = b + step;
         let fc = f(c);
-        moves += 1;
-        if fc <= fb || fc.is_nan() || moves > 1000 {
-            break;
+        if fc > fb && c.is_finite() {
+            ((a, fa), (b, fb)) = ((b, fb), (c, fc));
+        } else {
+            break (c, fc);
         }
-        (a, b, fb) = (b, c, fc);
-    }
-    let (mut low, mut high) = if a < c { (a, c) } else { (c, a) };
-    for _ in 0..12 {
+    };
+    let ((mut low, mut f_low), (mut high, mut f_high)) =
+        if a < c { ((a, fa), (c, fc)) } else { ((c, fc), (a, fa)) };
+    // Golden section search until the integrand varies by less than a factor e across the bracket.
+    let mut evaluations = 0;
+    while fb - f_low.min(f_high) > 1.0 && evaluations < 300 {
+        evaluations += 1;
         let x = if high - b > b - low {
             b + 0.381_966 * (high - b)
         } else {
@@ -120,18 +122,18 @@ fn find_peak(f: &impl Fn(f64) -> f64, start: f64, step: f64) -> (f64, f64, f64) 
         let fx = f(x);
         if fx > fb {
             if x > b {
-                low = b
+                (low, f_low) = (b, fb);
             } else {
-                high = b
+                (high, f_high) = (b, fb);
             }
             (b, fb) = (x, fx);
         } else if x > b {
-            high = x;
+            (high, f_high) = (x, fx);
         } else {
-            low = x;
+            (low, f_low) = (x, fx);
         }
     }
-    (b, fb, (high - low).max(1e-3 * step.abs()))
+    (b, fb, high - low)
 }
 
 /// Point beyond which `f` stays below `cut`, searched from `peak` in the direction of `spread`.

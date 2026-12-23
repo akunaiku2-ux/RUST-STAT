@@ -143,12 +143,15 @@ impl Discrete for Poisson {
 
 /// Number of failures before the success number `size`. `size` need not be an integer.
 ///
-/// With mean `m` and dispersion `alpha` (variance `m + alpha m^2`): `size = 1 / alpha` and
-/// `p = 1 / (1 + alpha m)`.
+/// Count models use the mean `m` and the dispersion `alpha`, with variance `m + alpha m^2`. That is
+/// [`NegativeBinomial::with_mean`] with `size = 1 / alpha`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct NegativeBinomial {
     size: f64,
+    mean: f64,
+    /// Probabilities of a success and of a failure.
     p: f64,
+    q: f64,
 }
 
 impl NegativeBinomial {
@@ -160,13 +163,23 @@ impl NegativeBinomial {
                 requirement: "greater than 0 and at most 1",
             });
         }
-        if size * (1.0 - p) / p > MAX_COUNT as f64 {
-            return Err(ParameterError {
-                parameter: "mean",
-                requirement: "at most 2^53",
-            });
-        }
-        Ok(Self { size, p })
+        let q = 1.0 - p;
+        let mean = Poisson::new(size * (q / p))?.mean;
+        Ok(Self { size, mean, p, q })
+    }
+
+    /// The distribution with the given mean. It approaches the Poisson distribution as `size`
+    /// grows, where `p` would round to 1.
+    pub fn with_mean(size: f64, mean: f64) -> Result<Self, ParameterError> {
+        let size = positive("size", size)?;
+        let mean = Poisson::new(mean)?.mean;
+        let odds = mean / size;
+        Ok(Self {
+            size,
+            mean,
+            p: 1.0 / (1.0 + odds),
+            q: odds / (1.0 + odds),
+        })
     }
 }
 
@@ -176,28 +189,27 @@ impl Discrete for NegativeBinomial {
     }
 
     fn mean(&self) -> f64 {
-        self.size * (1.0 - self.p) / self.p
+        self.mean
     }
 
     fn ln_pmf(&self, k: u64) -> f64 {
         let failures = k as f64;
-        let total = self.size + failures;
-        let difference = minus_product(self.size, total, self.p);
-        ln_binomial_weight(self.size, failures, self.p, 1.0 - self.p, difference)
+        // size q - k p, where size q = mean p
+        let difference = self.p * (self.mean - failures);
+        ln_binomial_weight(self.size, failures, self.p, self.q, difference)
             - libm::log1p(failures / self.size)
     }
 
     fn tails(&self, k: u64) -> Tails {
         // P(X <= k) = I_p(size, k + 1)
         let b = k as f64 + 1.0;
-        let lambda = minus_product(self.size, self.size + b, self.p);
-        beta_tails_at(self.size, b, self.p, 1.0 - self.p, lambda)
+        let lambda = self.p * (self.mean - b);
+        beta_tails_at(self.size, b, self.p, self.q, lambda)
     }
 
     fn sample<R: RandomBits + ?Sized>(&self, random: &mut R) -> u64 {
         // A Poisson value whose mean has a gamma distribution.
-        let odds = (1.0 - self.p) / self.p;
-        let mean = odds * libm::exp(random.ln_gamma_variate(self.size));
+        let mean = self.mean / self.size * libm::exp(random.ln_gamma_variate(self.size));
         Poisson { mean }.sample(random)
     }
 }

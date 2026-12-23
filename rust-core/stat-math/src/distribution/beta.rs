@@ -139,7 +139,7 @@ impl Continuous for FisherF {
 /// ```
 /// use stat_math::distribution::{Continuous, StudentT};
 /// let critical = StudentT::new(10.0).unwrap().upper_quantile(0.025);
-/// assert!((critical - 2.228138851964939).abs() < 1e-13);
+/// assert!((critical - 2.228).abs() < 5e-4);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct StudentT {

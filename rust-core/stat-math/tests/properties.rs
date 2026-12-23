@@ -48,8 +48,13 @@ proptest! {
 
     #[test]
     fn beta_quantiles(a in magnitude(-0.7, 5.0), b in magnitude(-0.7, 5.0), p in magnitude(-20.0, -0.01)) {
-        // Close to 1 the result is limited by the spacing of f64 there.
-        check_inverse(&Beta::new(a, b).unwrap(), p, 1e-2, 1e-13)?;
+        let beta = Beta::new(a, b).unwrap();
+        let x = beta.quantile(p);
+        let allowed = beta.pdf(x) * x * 1e-13 + 1e-12 * p;
+        prop_assert!((beta.cdf(x) - p).abs() <= allowed, "x = {x:e}: {:e}", beta.cdf(x));
+        // Close to 1 only the distance to 1 can be compared: f64 is too coarse there.
+        let mirrored = 1.0 - Beta::new(b, a).unwrap().quantile(p);
+        prop_assert!((beta.upper_quantile(p) - mirrored).abs() <= 2.0 * f64::EPSILON);
     }
 
     #[test]
