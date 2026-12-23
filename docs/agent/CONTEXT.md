@@ -26,10 +26,10 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 11, TODO 94, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: R-001, C-001, C-002.
-- AGEN-2: DONE 3, TODO 179, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-008, C-009, C-011.
-- Jurnal terakhir AGEN-1: 2026-12-23 07:33 UTC, P-034 (status, piagam, README, panduan uji).
-- Jurnal terakhir AGEN-2: 2026-12-23 06:36 UTC, C-003 (aljabar linear).
+- AGEN-1: DONE 11, TODO 95, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: R-001, C-001, C-002.
+- AGEN-2: DONE 4, TODO 178, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-009, C-011, C-012.
+- Jurnal terakhir AGEN-1: 2026-12-23 07:39 UTC, catatan sesudah P-034.
+- Jurnal terakhir AGEN-2: 2026-12-23 07:30 UTC, C-008 (distribusi dan fungsi khusus).
 
 <!-- status:end -->
 
