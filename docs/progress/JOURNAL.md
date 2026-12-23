@@ -298,3 +298,18 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - C-002 mengisi katalog dari `contracts/v1/method-registry.json` (protokol P.6 butir 6), yang belum
   ada karena P-042 terletak sesudahnya. Sub-tugas P-042.1 disisipkan sebelum C-002: generator dan
   `registry-check` (topi platform).
+
+## 2026-12-23 09:39 UTC, P-042.1 selesai, C-002.1 dimulai
+
+- PR #40 (`f278f1c`): registri 882 ID dan `registry-check`; `main` hijau (run 51299593196).
+- C-002 dipecah: C-002.1 (`stat-contract`, `stat-data`) lalu C-002 (`stat-api`, stub
+  `stat-methods`, `INTERFACE_METHODS.md`, ADR `CORE-0002`).
+- Rancangan antarmuka (P.6): `Method`, `RunCx`, dan `MethodRegistry` di `stat-data` (modul
+  `method`), karena konteks metode adalah tampilan data; tipe JSON A.7 murni di `stat-contract`.
+
+## 2026-12-23 09:50 UTC, C-002.1 dipersempit
+
+- `stat-contract` sekitar 1.700 baris (termasuk tes) dan `stat-data` sekitar 1.300 baris; satu PR
+  akan jauh melewati patokan A.5 butir 7. C-002.1 kini hanya `stat-contract`; C-002.2 (baris baru)
+  `stat-data`; C-002 tetap `stat-api`, stub `stat-methods`, `INTERFACE_METHODS.md`, ADR
+  `CORE-0002`.
