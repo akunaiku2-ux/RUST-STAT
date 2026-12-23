@@ -4,3 +4,5 @@ jurnal = "jurnal"
 studi = "studi"
 # `.sav` is the SPSS file format, and `ambers` names its functions after it.
 sav = "sav"
+# Indonesian words of the messages in code and tests.
+variabel = "variabel"
