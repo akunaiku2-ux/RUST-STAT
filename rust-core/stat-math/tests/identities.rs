@@ -483,6 +483,25 @@ fn studentized_range_of_two_groups_is_a_t_value() {
     }
 }
 
+/// With few degrees of freedom the integral over the standard deviation starts at a huge range.
+#[test]
+fn studentized_range_heavy_tails() {
+    for df in [1.0, 1.5, 3.0] {
+        let two = StudentizedRange::new(2, df).unwrap();
+        for groups in [3, 37] {
+            let range = StudentizedRange::new(groups, df).unwrap();
+            let pairs = f64::from(groups * (groups - 1) / 2);
+            for q in [1e4, 1e6, 1e8] {
+                let (one_pair, any_pair) = (two.sf(q), range.sf(q));
+                assert!(one_pair < any_pair && any_pair < pairs * one_pair);
+                // The tail is a power of q.
+                let decade = range.sf(10.0 * q) / any_pair;
+                relative(decade, libm::pow(10.0, -df), 1e-6);
+            }
+        }
+    }
+}
+
 #[test]
 fn studentized_range_with_known_variance() {
     // The difference of two values has variance 2, so P(range > w) = 2 P(Z > w / sqrt 2).
@@ -494,6 +513,12 @@ fn studentized_range_with_known_variance() {
     );
     for groups in [3, 20, 500] {
         let limit = StudentizedRange::new(groups, f64::INFINITY).unwrap();
+        // The integral meets its asymptotic form, which is used beyond w = 40.
+        let w = 39.0;
+        let pairs = f64::from(groups * (groups - 1));
+        let z = w / std::f64::consts::SQRT_2;
+        relative(limit.sf(w), pairs * normal_sf(z), 1e-11);
+        relative(limit.pdf(w), pairs * normal_pdf(z) / std::f64::consts::SQRT_2, 1e-11);
         let large = StudentizedRange::new(groups, 1e13).unwrap();
         relative(large.sf(4.0), limit.sf(4.0), 1e-10);
         // At most k (k - 1) / 2 pairs can differ by more than w, and far out only one does.

@@ -144,11 +144,13 @@ P(range >  w) = k * integral of phi(z) (Q(z)^(k-1) - [Q(z) - Q(z + w)]^(k-1)) dz
 ```
 
 The difference in the second line is formed as `-Q(z)^(k-1) expm1((k-1) log1p(-Q(z+w)/Q(z)))`. An
-infinite `v` drops the outer integral.
+infinite `v` drops the outer integral. For `w > 40` only one pair can be that far apart, so
+`P(range > w) = k (k - 1) Q(w / sqrt 2)` up to a relative error near `k e^(-w^2/12)`.
 
 **Integration.** The logarithm of each integrand has one peak. The peak is bracketed, the ends are placed
 where the integrand is below `e^-42` of it, and the trapezoidal rule is refined until two results agree to
-`1e-9`. Halving the step squares the error, so the last result is limited by rounding.
+`1e-9` plus `16 eps` times the logarithm of the peak. Halving the step squares the error, so the last result
+is limited by rounding. Without the second term the refinement never ended for logarithms near `-1e9`.
 
 ## Noncentral chi-squared and F
 

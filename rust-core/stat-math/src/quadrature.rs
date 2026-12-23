@@ -65,6 +65,7 @@ pub(crate) fn ln_integral(ln_f: impl Fn(f64) -> f64, start: f64, step: f64) -> f
     let right = find_edge(&ln_f, peak, spread, cut);
     let value = |x: f64| libm::exp(ln_f(x) - height);
 
+    let tolerance = 1e-9 + 16.0 * f64::EPSILON * height.abs();
     let mut intervals = 24_u32;
     let mut width = (right - left) / f64::from(intervals);
     let mut sum: f64 = (0..=intervals)
@@ -79,8 +80,9 @@ pub(crate) fn ln_integral(ln_f: impl Fn(f64) -> f64, start: f64, step: f64) -> f
         width *= 0.5;
         intervals *= 2;
         let current = sum * width;
-        // An error of 1e-9 before the last halving is far below rounding error after it.
-        if (current - previous).abs() <= 1e-9 * current {
+        // An error of 1e-9 before the last halving is far below rounding error after it. The
+        // logarithm has a rounding error proportional to its size, which no refinement removes.
+        if (current - previous).abs() <= tolerance * current {
             return height + libm::log(current);
         }
         previous = current;

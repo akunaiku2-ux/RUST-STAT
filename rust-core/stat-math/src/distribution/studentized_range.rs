@@ -126,6 +126,10 @@ impl Continuous for StudentizedRange {
     }
 }
 
+/// Beyond this range only one of the `k (k - 1) / 2` pairs can be that far apart. The probability of a
+/// second pair is smaller by a factor of about `k exp(-w^2 / 12)`, here `k` times 1e-58.
+const FAR: f64 = 40.0;
+
 /// `ln (Phi(m + w/2) - Phi(m - w/2))` for `w > 0`.
 fn ln_interval(m: f64, w: f64) -> f64 {
     let m = m.abs();
@@ -147,6 +151,10 @@ fn ln_interval(m: f64, w: f64) -> f64 {
 
 /// Density of the range of `k` standard normal values, as an integral over the centre of the range.
 fn ln_range_pdf(k: f64, w: f64) -> f64 {
+    if w > FAR {
+        return libm::log(k * (k - 1.0)) + ln_normal_pdf(w * std::f64::consts::FRAC_1_SQRT_2)
+            - 0.5 * std::f64::consts::LN_2;
+    }
     let ln_inner = |m: f64| {
         let outer = ln_normal_pdf(m - 0.5 * w) + ln_normal_pdf(m + 0.5 * w);
         if k == 2.0 {
@@ -169,9 +177,8 @@ fn ln_range_cdf(k: f64, w: f64) -> f64 {
 
 /// `ln P(range > w)`: the smallest value is `z`, the others lie above it but not all within `w`.
 fn ln_range_sf(k: f64, w: f64) -> f64 {
-    if w > 1e6 {
-        // The tail behaves like exp(-w^2 / 4) and is zero for every purpose here.
-        return -0.25 * w * w;
+    if w > FAR {
+        return libm::log(k * (k - 1.0)) + ln_normal_sf(w * std::f64::consts::FRAC_1_SQRT_2);
     }
     let ln_inner = |z: f64| {
         let above = ln_normal_sf(z);
