@@ -26,10 +26,10 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 13, TODO 93, BLOCKED_EXTERNAL 0; aktif: C-001; berikutnya: C-002, A-001, A-002.
+- AGEN-1: DONE 14, TODO 93, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-002, A-001, A-002.
 - AGEN-2: DONE 4, TODO 178, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-009, C-011, C-012.
-- Jurnal terakhir AGEN-1: 2026-12-23 08:50 UTC, C-001 dimulai.
-- Jurnal terakhir AGEN-2: 2026-12-23 07:30 UTC, C-008 (distribusi dan fungsi khusus).
+- Jurnal terakhir AGEN-1: 2026-12-23 09:17 UTC, C-001 selesai.
+- Jurnal terakhir AGEN-2: 2026-12-23 08:31 UTC, C-008: perbaikan sesudah merge (Issue #31).
 
 <!-- status:end -->
 

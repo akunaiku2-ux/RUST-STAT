@@ -285,3 +285,10 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - CI PR #37: `purity deps` menolak `brotli-decompressor` 6.4.2 karena membawa berkas C
   (`scripts/dict_corpus/harness.c`). Fitur `brotli` pada `parquet` dibuang; ADR `CORE-0001` mencatatnya.
 - `ci-fast` juga gagal pada tes acak #31 dengan kasus `delta` bukan nol (dicatat di Issue #31).
+
+## 2026-12-23 09:17 UTC, C-001 selesai
+
+- PR #37 di-merge (`341b2e4`). `main` sempat merah oleh tes acak #31; AGEN-2 memperbaikinya (PR
+  #38, `6d7ed40`), `main` hijau penuh (run 51294639207) dan Issue #31 ditutup.
+- Berikutnya C-002 (gerbang G2): `stat-contract`, kerangka `stat-data`, `stat-api`, stub
+  `stat-methods`, `INTERFACE_METHODS.md`.
