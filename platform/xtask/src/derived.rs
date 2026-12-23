@@ -1,6 +1,7 @@
-//! The documents that `cargo xtask status` derives from the repository (master prompt D.9 and
+//! The files that `cargo xtask status` derives from the repository (master prompt D.9 and
 //! protocol P.4): `docs/STATUS.md`, `docs/progress/METHODS-STATUS.md`, the status block of
-//! `docs/agent/CONTEXT.md` and `docs/CHARTER.md`. Nobody edits them by hand.
+//! `docs/agent/CONTEXT.md`, `docs/CHARTER.md` and `contracts/v1/method-registry.json`. Nobody
+//! edits them by hand.
 
 use std::collections::BTreeMap;
 use std::io::ErrorKind;
@@ -10,7 +11,7 @@ use serde_json::Value;
 
 use crate::git::Repo;
 use crate::ledger::{self, Ledger, STATUSES, Task};
-use crate::{github, purity, quality};
+use crate::{github, purity, quality, registry};
 
 pub const PROMPT: &str = "docs/agent/MASTER_PROMPT.md";
 pub const CHARTER: &str = "docs/CHARTER.md";
@@ -56,7 +57,8 @@ pub fn write(root: &Path) -> Result<(), String> {
     save(root, METHODS_STATUS, &methods_document(&agents[1]))?;
     let context = with_block(&read(root, CONTEXT)?, &context_block(&agents))?;
     save(root, CONTEXT, &context)?;
-    save(root, CHARTER, charter(&read(root, PROMPT)?)?)
+    save(root, CHARTER, charter(&read(root, PROMPT)?)?)?;
+    registry::write(root)
 }
 
 /// Part A of the master prompt, from its heading up to the heading of part B.
@@ -459,7 +461,7 @@ fn count_labels(issues: &[Value]) -> BTreeMap<String, usize> {
     counts
 }
 
-fn read(root: &Path, path: &str) -> Result<String, String> {
+pub(crate) fn read(root: &Path, path: &str) -> Result<String, String> {
     std::fs::read_to_string(root.join(path)).map_err(|error| format!("cannot read {path}: {error}"))
 }
 
@@ -471,7 +473,7 @@ fn optional(root: &Path, path: &str) -> Result<String, String> {
     }
 }
 
-fn save(root: &Path, path: &str, content: &str) -> Result<(), String> {
+pub(crate) fn save(root: &Path, path: &str, content: &str) -> Result<(), String> {
     std::fs::write(root.join(path), content)
         .map_err(|error| format!("cannot write {path}: {error}"))?;
     println!("wrote {path}");
