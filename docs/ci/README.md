@@ -2,45 +2,73 @@
 
 All workflow logic lives in Rust (`platform/xtask`); YAML only declares triggers, permissions,
 runners and `cargo xtask` calls (master prompt A.14.2). `cargo xtask lint-workflows` enforces this.
+Decisions: `docs/adr/PLATFORM-0007-ci-lanes.md`.
 
 ## Workflows
 
-| Workflow | Runner | Triggers | Purpose |
+| Workflow / job | Runner | Triggers | Purpose |
 |---|---|---|---|
-| `ci-fast` | `ubuntu-latest` | push to `main`, pull requests into `main`, manual | workflow lint, rustfmt, clippy (`-D warnings`), tests, rustdoc |
+| `ci` / `ci-fast` | `ubuntu-latest` | push to `main`, pull requests into `main`, manual | workflow lint, purity, rustfmt, clippy (Linux and the x64 Windows target), tests, rustdoc, lockfile |
+| `ci` / `ci-windows-x64` | `windows-latest` | after `ci-fast`, unless only documentation changed | clippy and tests on Windows |
+| `ci` / `ci-windows-arm64` | `windows-11-arm` | the same | the same, on ARM64 |
+| `ci` / `ci-digest` | `ubuntu-latest` | after the lanes, on pull requests and manual runs | one sticky pull request comment and `digest.json` |
+| `ci-guard` | `ubuntu-latest` | push to `main`, pull requests into `main` (also label and title edits), manual | workstream boundaries, purity, task ledgers |
+| `autofix` | `ubuntu-latest` | manual, on a branch | format, lock, apply compiler suggestions, push and run `ci` and `ci-guard` again |
+
+## Agent commands
+
+```text
+gh workflow run autofix.yml --ref <branch>     # formatting or Cargo.lock differences
+gh workflow run ci.yml --ref <branch>          # run CI again without a new commit
+```
+
+`autofix` commits as `github-actions[bot]` with the branch's `Workstream:` and `Agent:` trailers,
+keeps only changes to files of that workstream and `Cargo.lock`, and never runs on `main`. Run
+`git pull` before the next local commit. It is dispatchable from branches that contain
+`autofix.yml`, so sync with `main` first.
+
+## Reading CI results
+
+Run logs are not available to the development agents, so each lane publishes its findings as
+annotations (`<lane> digest N/M`), in the job summary and in `target/digest/<lane>.json`. A failing
+pull request also gets one comment (`CI Digest`) that lists every failing job, updated by later
+runs. A failing lane lists every finding as `level[code] file:line message`, with compiler
+suggestions after `help:`; formatting differences show as `-`/`+` hunks.
+
+```text
+gh api repos/<owner>/<repo>/issues/<pr>/comments --jq '.[].body'
+gh api repos/<owner>/<repo>/actions/runs/<run>/jobs --jq '.jobs[].id'
+gh api repos/<owner>/<repo>/check-runs/<job>/annotations
+```
+
+If `xtask` itself does not compile, only the Rust problem matcher of the toolchain action annotates
+the errors that carry a file location. The action also sets `CARGO_BUILD_WARNINGS=deny`, so a Cargo
+warning such as an unused dependency of `xtask` stops the job before any digest.
+
+## Dependency lockfile
+
+`Cargo.lock` is committed. `cargo xtask` resolves dependencies itself, so a stale lockfile would be
+rewritten before `--locked` could reject it; instead each lane fails when its run changes the
+committed file. After changing a dependency, dispatch `autofix` and pull its commit.
 
 ## Stack and caching
 
-Only Rust/Cargo exists in the repository. The single cache is `Swatinem/rust-cache`, set up by
-`actions-rust-lang/setup-rust-toolchain` (registry and `target/`, shared key `fast`). Nothing else
-is cached.
+Only Rust/Cargo exists in the repository. The caches are `Swatinem/rust-cache`, set up by
+`actions-rust-lang/setup-rust-toolchain` (registry and `target/`; keys `fast` and
+`windows-<arch>`). Nothing else is cached.
 
 ## Quota and speed choices
 
 - `push` only on `main`, `pull_request` only into `main`, `workflow_dispatch` for reruns: no
   duplicate runs for one pull request.
 - `concurrency` cancels superseded runs of the same ref.
-- `paths` filters skip the lane for documentation-only changes.
+- Windows runners start only after `ci-fast` passed and only when something besides documentation
+  changed.
 - Pull requests build the `dev` profile only; release builds belong to `main` and tags.
-- Every job has `timeout-minutes` and minimal `permissions`.
-
-## Reading CI results
-
-Run logs are not available to the development agent through the API, so each lane publishes its
-findings as annotations (`ci-fast digest N/M`), in the job summary and in
-`target/digest/<lane>.json`. A failing lane lists every finding as
-`level[code] file:line message`, with compiler suggestions after `help:`.
-
-```text
-gh api repos/<owner>/<repo>/actions/runs/<run>/jobs --jq '.jobs[].id'
-gh api repos/<owner>/<repo>/check-runs/<job>/annotations
-```
-
-If `xtask` itself does not compile, the Rust problem matcher from the toolchain action still
-annotates the compiler errors that carry a file location.
+- Every job has `timeout-minutes` and minimal `permissions`; artifacts are kept for 7 days.
 
 ## Fixing CI
 
 1. Read the digest and fix every listed finding in one commit.
-2. Formatting differences are listed per hunk; match the `+` lines.
+2. Formatting differences: dispatch `autofix`, or match the `+` lines.
 3. Run `cargo xtask ci fast` locally when a toolchain is available.
