@@ -220,3 +220,12 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   `rumdl fmt` atas berkas ini.
 - AGEN-2 membetulkan temuan Issue #26. Tes acak `noncentral_quantiles` di `stat-math` sempat
   membuat `main` merah (`2752aa7`); dilaporkan sebagai Issue #31.
+
+## 2026-12-23 07:45 UTC, R-001 (rencana riset fondasi)
+
+- Keluaran: `docs/research/` per topik (A.3.6 poin 21 a sampai f), `verified-claims.md` untuk klaim
+  "verifikasi" di prompt yang bukan metode statistik, ringkasan di `CONTEXT.md`. Tanpa kode.
+- Sumber primer didahulukan (dokumentasi GitHub dan Microsoft, repositori proyek, crates.io);
+  versi crate diperiksa hari ini. Numerik sudah dicakup AGEN-2 (`METHODS-0001`).
+- A.9 meminta ADR berbahasa Inggris; ADR saya sebelumnya berbahasa Indonesia. Disisipkan sebagai
+  P-007.1.
