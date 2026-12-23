@@ -14,12 +14,16 @@ Decisions: `docs/adr/PLATFORM-0007-ci-lanes.md`.
 | `ci` / `ci-digest` | `ubuntu-latest` | after the lanes, on pull requests and manual runs | one sticky pull request comment and `digest.json` |
 | `ci-guard` | `ubuntu-latest` | push to `main`, pull requests into `main` (also label and title edits), manual | workstream boundaries, purity, task ledgers |
 | `autofix` | `ubuntu-latest` | manual, on a branch | format, lock, apply compiler suggestions, push and run `ci` and `ci-guard` again |
+| `dev-rust` | `ubuntu-latest` | manual | tests of one package or a filter, without a pull request |
+| `dev-windows` | `windows-latest` or `windows-11-arm` | manual | the same natively on Windows, `ci windows`, or `purity all` |
 
 ## Agent commands
 
 ```text
 gh workflow run autofix.yml --ref <branch>     # formatting or Cargo.lock differences
 gh workflow run ci.yml --ref <branch>          # run CI again without a new commit
+gh workflow run dev-rust.yml --ref <branch> -f package=xtask -f filter=digest
+gh workflow run dev-windows.yml --ref <branch> -f target=arm64 -f command="ci windows"
 ```
 
 `autofix` commits as `github-actions[bot]` with the branch's `Workstream:` and `Agent:` trailers,
@@ -31,6 +35,16 @@ For the bot's push GitHub only creates `pull_request` runs that wait for approva
 (`action_required`); they need not be approved. GitHub does not count the check runs of dispatched
 runs for a pull request, so those runs also set commit statuses named like the checks. `gh pr checks`
 and the pull request page show these statuses.
+
+## Experiments (`dev-*`)
+
+`dev-rust` and `dev-windows` run one experiment on the chosen ref without a pull request, for
+example whether a Windows API compiles or what a test measures. Inputs: `package` (empty: the whole
+workspace), `filter`, `features`, `release`; `dev-windows` also takes `target` (`x64`, `arm64`) and
+`command` (`test`, `ci windows`, `purity all`). Tests run with `--nocapture`; the job summary and the
+`dev-rust digest N/M` annotations show the findings and the last 100 output lines. These runs set no
+commit status and never count as a check. Reference verification (`dev-oracle`) comes with the
+harness (P-012).
 
 ## Reading CI results
 

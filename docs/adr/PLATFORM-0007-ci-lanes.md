@@ -31,7 +31,10 @@ Agen tidak punya toolchain lokal dan tidak bisa membaca log run. `main` belum pu
   sehingga seketat run PR.
 - Check wajib `main` sendiri tidak bisa dipasang atau diuji: token tidak punya izin Administration
   (`docs/blockers.md`).
-- Workflow `dev-*` (A.3.3 poin 9) dikerjakan di P-006.
+- Workflow `dev-*` (A.3.3 poin 9, P-006): `dev-rust` dan `dev-windows` menjalankan satu percobaan
+  lewat `cargo xtask dev`. Input hanya lewat `env`, perintah Windows dari daftar tetap, dan hasil
+  tanpa commit status. `dev-oracle` dibuat bersama harness referensi di P-012; sebelum itu tidak ada
+  yang bisa diverifikasi.
 
 ## Alternatif
 

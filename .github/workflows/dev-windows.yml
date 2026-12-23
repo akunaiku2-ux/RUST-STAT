@@ -1,0 +1,70 @@
+name: dev-windows
+run-name: dev-windows ${{ inputs.target }} ${{ inputs.command }} ${{ inputs.package }}
+
+# One experiment on a Windows runner, without a pull request:
+# `gh workflow run dev-windows.yml --ref <branch> -f target=arm64 -f command=test`.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Runner architecture
+        type: choice
+        options: [x64, arm64]
+        default: x64
+      command:
+        description: What to run (`test` uses the inputs below)
+        type: choice
+        options: [test, ci windows, purity all]
+        default: test
+      package:
+        description: Cargo package; empty means the whole workspace
+        type: string
+      filter:
+        description: Test name filter
+        type: string
+      features:
+        description: Comma-separated Cargo features
+        type: string
+      release:
+        description: Build with the release profile
+        type: boolean
+        default: false
+
+concurrency:
+  # A newer run with the same inputs replaces an older one.
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.target }}-${{ inputs.command }}-${{ inputs.package }}-${{ inputs.filter }}-${{ inputs.features }}-${{ inputs.release }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  dev-windows:
+    name: dev-windows
+    runs-on: ${{ inputs.target == 'arm64' && 'windows-11-arm' || 'windows-latest' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          components: clippy
+          cache-shared-key: windows-${{ runner.arch }}
+          cache-save-if: false
+          build-warnings: warn
+      - run: cargo xtask dev windows
+        env:
+          DEV_COMMAND: ${{ inputs.command }}
+          DEV_PACKAGE: ${{ inputs.package }}
+          DEV_FILTER: ${{ inputs.filter }}
+          DEV_FEATURES: ${{ inputs.features }}
+          DEV_RELEASE: ${{ inputs.release }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dev-windows-${{ inputs.target }}
+          path: |
+            target/digest/
+            target/PURITY-REPORT.md
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7

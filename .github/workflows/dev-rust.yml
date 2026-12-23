@@ -1,0 +1,48 @@
+name: dev-rust
+run-name: dev-rust ${{ inputs.package }} ${{ inputs.filter }}
+
+# One experiment on a Linux runner, without a pull request:
+# `gh workflow run dev-rust.yml --ref <branch> -f package=xtask -f filter=digest`.
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Cargo package; empty means the whole workspace
+        type: string
+      filter:
+        description: Test name filter
+        type: string
+      features:
+        description: Comma-separated Cargo features
+        type: string
+      release:
+        description: Build with the release profile
+        type: boolean
+        default: false
+
+concurrency:
+  # A newer run with the same inputs replaces an older one.
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.package }}-${{ inputs.filter }}-${{ inputs.features }}-${{ inputs.release }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  dev-rust:
+    name: dev-rust
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          cache-shared-key: fast
+          cache-save-if: false
+          build-warnings: warn
+      - run: cargo xtask dev rust
+        env:
+          DEV_PACKAGE: ${{ inputs.package }}
+          DEV_FILTER: ${{ inputs.filter }}
+          DEV_FEATURES: ${{ inputs.features }}
+          DEV_RELEASE: ${{ inputs.release }}

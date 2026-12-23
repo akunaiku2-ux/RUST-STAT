@@ -10,10 +10,15 @@ use crate::report::{self, Finding, Level, Step};
 use crate::{github, guard, purity, status, workflows};
 
 #[derive(Clone, Copy)]
-enum Output {
+pub enum Output {
     Rustfmt,
     CargoJson,
+    /// Like `CargoJson`, but the last lines of program output become notes.
+    CargoLog,
 }
+
+/// Lines of program output kept by `Output::CargoLog`.
+const LOG_LINES: usize = 100;
 
 /// Target checked by the fast lane so that errors in Windows-only code show before Windows runners.
 const WINDOWS_TARGET: &str = "x86_64-pc-windows-msvc";
@@ -55,13 +60,17 @@ pub fn fast() -> ExitCode {
 pub fn windows() -> ExitCode {
     github::silence_rust_matchers();
     let steps = vec![clippy_step("clippy", &[]), test_step(), lockfile_step()];
-    let arch = if std::env::consts::ARCH == "aarch64" {
+    let lane = format!("ci-windows-{}", runner_arch());
+    report::publish(&lane, &steps)
+}
+
+/// Architecture of this machine as the lane names spell it.
+pub fn runner_arch() -> &'static str {
+    if std::env::consts::ARCH == "aarch64" {
         "arm64"
     } else {
         "x64"
-    };
-    let lane = format!("ci-windows-{arch}");
-    report::publish(&lane, &steps)
+    }
 }
 
 /// Sets the `windows` step output: false when a change touches documentation only.
@@ -180,7 +189,13 @@ pub fn workspace_root() -> PathBuf {
         .to_path_buf()
 }
 
-fn cargo_step(name: &'static str, args: &[&str], envs: &[(&str, &str)], output: Output) -> Step {
+/// Runs cargo in the workspace root and turns its output into a step.
+pub fn cargo_step(
+    name: &'static str,
+    args: &[&str],
+    envs: &[(&str, &str)],
+    output: Output,
+) -> Step {
     let root = workspace_root();
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
     let command = format!("cargo {}", args.join(" "));
@@ -214,11 +229,18 @@ fn cargo_step(name: &'static str, args: &[&str], envs: &[(&str, &str)], output: 
                     step.findings = diagnostics::parse_rustfmt(&stdout, &root);
                     stdout.lines().collect()
                 }
-                Output::CargoJson => collect_json(&stdout, &mut step.findings),
+                Output::CargoJson | Output::CargoLog => collect_json(&stdout, &mut step.findings),
+            };
+            let skip = match output {
+                Output::CargoLog => text.len().saturating_sub(LOG_LINES),
+                _ => 0,
             };
             step.notes = text
                 .iter()
-                .filter(|line| line.starts_with("test result:"))
+                .skip(skip)
+                .filter(|line| {
+                    matches!(output, Output::CargoLog) || line.starts_with("test result:")
+                })
                 .map(|line| line.to_string())
                 .collect();
             if !step.success && step.findings.is_empty() {
