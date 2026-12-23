@@ -47,6 +47,8 @@
 - `C-008` selesai (PR #29): distribusi ada di `stat_math::distribution`, bilangan acak di
   `stat_math::random::RandomBits`. Pakai `upper_quantile(q)` untuk nilai kritis dan `sf` untuk p-value;
   jangan menulis `1.0 - cdf`. Berikutnya `C-009`.
+- Tes properti hijau di PR belum cukup (Issue #31). Sebelum merge crate numerik, naikkan `with_cases` sementara
+  dan jalankan `dev-rust` mode release.
 - `C-009`: `stat_math::root::find_root` dan `quadrature` (internal) sudah ada. Yang tersisa: optimasi dan
   kuadratur adaptif umum.
 - `C-009` belum punya berkas literatur. Titik awal: pencarian garis Moré-Thuente (1994) dan Hager-Zhang (2005,

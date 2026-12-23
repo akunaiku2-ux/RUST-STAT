@@ -412,6 +412,25 @@ fn noncentral_t_relations() {
     }
 }
 
+/// Far out only small sample deviations contribute, so `t e^u` must not be formed as a difference.
+#[test]
+fn noncentral_t_heavy_tails() {
+    for x in [1e3, 3.756_140_902_941_493_3e6, 1e9, 1e12] {
+        let cauchy = NoncentralT::new(1.0, 0.0).unwrap();
+        relative(cauchy.sf(x), libm::atan2(1.0, x) / PI, 1e-13);
+        relative(cauchy.cdf(-x), libm::atan2(1.0, x) / PI, 1e-13);
+        for (df, delta) in [(1.0, 3.0), (1.5, 15.0), (2.0, 4.0)] {
+            let nct = NoncentralT::new(df, delta).unwrap();
+            let ncf = NoncentralF::new(1.0, df, delta * delta).unwrap();
+            relative(ncf.sf(x * x), nct.sf(x) + nct.cdf(-x), 1e-12);
+        }
+    }
+    // The failing input of issue #31.
+    let p = 8.474_386_196_386_454e-8;
+    let cauchy = NoncentralT::new(1.0, 0.0).unwrap();
+    relative(cauchy.quantile(p), -1.0 / libm::tan(PI * p), 1e-12);
+}
+
 /// `T^2` has a noncentral F distribution: an integral against a sum of beta ratios.
 #[test]
 fn noncentral_f_agrees_with_noncentral_t() {
@@ -464,6 +483,35 @@ fn studentized_range_of_two_groups_is_a_t_value() {
     }
 }
 
+/// With few degrees of freedom the integral over the standard deviation starts at a huge range.
+#[test]
+fn studentized_range_heavy_tails() {
+    for df in [1.0, 1.5, 3.0] {
+        let two = StudentizedRange::new(2, df).unwrap();
+        for groups in [3, 37] {
+            let range = StudentizedRange::new(groups, df).unwrap();
+            let pairs = f64::from(groups * (groups - 1) / 2);
+            for q in [1e4, 1e6, 1e8] {
+                let (one_pair, any_pair) = (two.sf(q), range.sf(q));
+                assert!(one_pair < any_pair && any_pair < pairs * one_pair);
+                // The tail is a power of q.
+                let decade = range.sf(10.0 * q) / any_pair;
+                relative(decade, libm::pow(10.0, -df), 1e-6);
+            }
+        }
+    }
+    // The search for these quantiles visits q = 1e14, where the integral never ended.
+    for (groups, df, p) in [
+        (22, 1.033_589_134_731_859_3, 2.244_473_853_216_640_5e-8),
+        (39, 1.032_035_088_266_506_4, 3.902_408_067_111_402e-8),
+        (8, 1.121_919_141_975_656_2, 1.217_615_382_484_080_5e-8),
+    ] {
+        let range = StudentizedRange::new(groups, df).unwrap();
+        relative(range.sf(range.upper_quantile(p)), p, 1e-11);
+        assert_eq!(range.cdf(1e200), 1.0);
+    }
+}
+
 #[test]
 fn studentized_range_with_known_variance() {
     // The difference of two values has variance 2, so P(range > w) = 2 P(Z > w / sqrt 2).
@@ -475,6 +523,16 @@ fn studentized_range_with_known_variance() {
     );
     for groups in [3, 20, 500] {
         let limit = StudentizedRange::new(groups, f64::INFINITY).unwrap();
+        // The integral meets its asymptotic form, which is used beyond w = 40.
+        let w = 39.0;
+        let pairs = f64::from(groups * (groups - 1));
+        let z = w / std::f64::consts::SQRT_2;
+        relative(limit.sf(w), pairs * normal_sf(z), 1e-11);
+        relative(
+            limit.pdf(w),
+            pairs * normal_pdf(z) / std::f64::consts::SQRT_2,
+            1e-11,
+        );
         let large = StudentizedRange::new(groups, 1e13).unwrap();
         relative(large.sf(4.0), limit.sf(4.0), 1e-10);
         // At most k (k - 1) / 2 pairs can differ by more than w, and far out only one does.
