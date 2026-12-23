@@ -1,0 +1,35 @@
+# JOURNAL-METHODS: log bukti AGEN-2 (hanya ditambah di akhir)
+
+## 2026-12-23 04:50 UTC, A.0-M (probe, mode, Gerbang G0)
+
+Probe:
+
+- Linux x86_64 (6.1), 2 vCPU, 3 GB RAM; git 2.39.5; gh 2.23.0, masuk sebagai `akunaiku2-ux`.
+- `cargo`, `rustc`, `rustup`: tidak ada. `static.rust-lang.org`, `index.crates.io`, dan
+  `static.crates.io` tidak terjangkau dari shell. **Keputusan: MODE-GH.**
+- Repo publik, Issues aktif, izin pengguna `ADMIN`.
+- Alat riset dapat membuka crates.io, docs.rs, Crossref, NIST, dan doc.rust-lang.org.
+
+Gerbang pada `origin/main` = `8db1e5b`:
+
+- **G0 terpenuhi.** SHA-256 repo sama dengan lampiran: `MASTER_PROMPT.md`
+  `cd7c704fabf6563512493358734d24c2d474248c0491e6d55cca536b6eea0f72`, `DUAL_AGENT_PROTOCOL.md`
+  `8b8bca6ee033653f5b08beb949ba2f432e97adafb48a8b396e171f29801c4d68`. `AGENTS.md` dan `LEDGER.md`
+  ada; 182 baris bertanda `DELEGATED:AGEN-2`.
+- **G1 belum:** P-004 `DONE`, P-030 dan P-035 `TODO`. G2 dan G3 belum. Jadi hanya dokumen.
+- Salinan kedua lampiran di workspace adalah berkas yang sama di checkout repo (hash di atas).
+
+Penyesuaian terhadap P.1 dan P.7: branch `methods/bootstrap` diganti branch sesi yang ditetapkan
+platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
+
+## 2026-12-23 05:00 UTC, R-002 (riset fondasi)
+
+- `methods-foundation-numerics.md`: 18 crate diperiksa (versi, lisensi, bahasa, `links`); skrip build
+  dan kode asing diperiksa pada klon 13 repositori; advisori RustSec diperiksa per nama crate.
+- `methods-bibliography.md`: 207 rujukan dicocokkan dengan Crossref; tiga DOI dari ingatan ternyata
+  salah dan dibuang.
+- `verified-claims-methods.md`: status klaim prompt; yang belum diperiksa ditulis apa adanya.
+- Temuan untuk AGEN-1: `rayon-core` memakai kunci `links` (A.14.3 lawan B.5); dikirim lewat Issue.
+- Issue #5 (kerangka `stat-refimpl`): usulan AGEN-1 diterima; dikerjakan setelah G2.
+- Batas: laporan cacat `faer` dan `statrs` dibaca dari Issue upstream dan tidak direproduksi, karena
+  tidak ada toolchain.
