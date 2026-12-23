@@ -149,3 +149,16 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   mengklaim `stat-refimpl`. Keduanya diperbaiki dengan tes.
 - PR #10: `ci-guard` dan `ci-fast` hijau, 24 tes.
 - Gerbang G1 tinggal P-030 dan P-035.
+
+## 2026-12-23 05:45 UTC, P-030 (penjaga kemurnian Rust)
+
+- `cargo xtask purity src|deps|exe|pkg|all` di `platform/xtask`; `ci-fast` dan `ci-guard` menjalankan
+  `src` dan `deps` (19 paket untuk kedua target MSVC). ADR PLATFORM-0006.
+- Issue #12 (AGEN-2): `rayon-core` masuk daftar putih `links` selama skrip buildnya tidak menautkan.
+- Uji pelanggaran PR #15: `violation.ps1` dan `stacker` ditolak di kedua jalur (`cc` 1.15.0, `psm`
+  0.1.32, `stacker` 0.1.25); crate `windows-rs` yang ikut terbawa lulus. Ditutup tanpa digabung.
+- Temuan: action toolchain menyetel `CARGO_BUILD_WARNINGS=deny`, jadi dependensi tak terpakai
+  menggagalkan build; `rustflags`-nya kosong, sehingga `RUSTFLAGS` tidak disetel.
+- Kode pertama (sesi sebelumnya) hilang karena akses branch diblokir sebelum push; ditulis ulang dan
+  didorong sejak commit pertama.
+- PR #18: `ci-fast` 51258332545 dan `ci-guard` 51258332555 hijau (38 tes).

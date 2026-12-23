@@ -161,7 +161,7 @@ fn lint_job(id: &str, job: &Yaml, report: &mut dyn FnMut(String)) {
 }
 
 /// A `run` step must be one `cargo xtask` command without shell operators or expressions.
-fn is_xtask_call(run: &str) -> bool {
+pub fn is_xtask_call(run: &str) -> bool {
     let run = run.trim_end_matches('\n');
     run.starts_with("cargo xtask ")
         && !run.contains(['\n', ';', '|', '&', '<', '>', '`'])

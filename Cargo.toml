@@ -13,6 +13,8 @@ repository = "https://github.com/akunaiku2-ux/RUST-STAT"
 publish = false
 
 [workspace.dependencies]
+miniz_oxide = "0.9.1"
+object = { version = "0.41.1", default-features = false, features = ["pe", "read_core"] }
 serde_json = "1.0.157"
 toml = { version = "1.2.3", default-features = false, features = ["parse", "serde"] }
 yaml-rust2 = { version = "0.13.2", default-features = false }

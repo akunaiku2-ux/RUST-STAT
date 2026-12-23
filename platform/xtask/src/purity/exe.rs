@@ -1,0 +1,454 @@
+//! `purity exe`: a built Windows program is 64-bit, imports system DLLs only, runs no .NET code,
+//! embeds no other program and has the required mitigations and manifest settings (A.14.5).
+
+use std::path::Path;
+
+use object::LittleEndian as LE;
+use object::pe;
+use object::read::pe::{
+    ImageNtHeaders, ImageOptionalHeader, PeFile64, ResourceDirectoryEntryData, ResourceNameOrId,
+};
+
+use super::Check;
+
+/// DLLs of every Windows 11 installation that the program may import, in lower case. The list is
+/// provisional: P-010 derives it from the imports of the real binaries and records it in an ADR.
+pub const SYSTEM_DLLS: &[&str] = &[
+    "api-ms-win-core-synch-l1-2-0.dll",
+    "bcryptprimitives.dll",
+    "gdi32.dll",
+    "kernel32.dll",
+    "ntdll.dll",
+    "user32.dll",
+];
+/// The Windows 10 and 11 compatibility identifier of the application manifest (lower case).
+const WINDOWS_10_ID: &str = "{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}";
+/// Resource trees have three levels; anything far larger is broken or hostile.
+const MAX_RESOURCE_NODES: usize = 10_000;
+
+pub fn check(path: &Path, allowed: &[&str]) -> Result<Check, String> {
+    let name = path.display().to_string();
+    let data = std::fs::read(path).map_err(|error| format!("cannot read {name}: {error}"))?;
+    let image = inspect(&data, allowed).map_err(|error| format!("{name}: {error}"))?;
+    let mut check = Check::default();
+    for problem in image.problems {
+        check.problem(Some(&name), format!("{name}: {problem}"));
+    }
+    check.notes.push(format!(
+        "purity exe: {name}, {} bytes, imports {}",
+        data.len(),
+        image.imports.join(", ")
+    ));
+    check.details.push("| Imported DLL | Result |".to_string());
+    check.details.push("|---|---|".to_string());
+    for dll in &image.imports {
+        let listed = allowed.contains(&dll.to_ascii_lowercase().as_str());
+        let result = if listed { "system DLL" } else { "NOT ALLOWED" };
+        check.details.push(format!("| {dll} | {result} |"));
+    }
+    Ok(check)
+}
+
+/// A leaf of the resource tree: its type (the identifier of the first level) and its content.
+type Resource<'data> = (Option<u16>, &'data [u8]);
+
+struct Image {
+    problems: Vec<String>,
+    /// Names of the imported and delay-loaded DLLs.
+    imports: Vec<String>,
+}
+
+fn inspect(data: &[u8], allowed: &[&str]) -> Result<Image, String> {
+    let file = PeFile64::parse(data).map_err(|error| format!("not a 64-bit PE image: {error}"))?;
+    let mut problems = Vec::new();
+    let headers = file.nt_headers();
+    let machine = headers.file_header().machine.get(LE);
+    if machine != pe::IMAGE_FILE_MACHINE_AMD64 && machine != pe::IMAGE_FILE_MACHINE_ARM64 {
+        let code = machine.0;
+        problems.push(format!("machine 0x{code:04x} is neither x64 nor ARM64"));
+    }
+    let characteristics = headers.file_header().characteristics.get(LE);
+    if characteristics.0 & pe::IMAGE_FILE_RELOCS_STRIPPED.0 != 0 {
+        problems.push("relocations are stripped, so ASLR cannot work".to_string());
+    }
+    let optional = headers.optional_header();
+    if optional.subsystem() != pe::IMAGE_SUBSYSTEM_WINDOWS_GUI {
+        problems.push("the subsystem is not WINDOWS (GUI)".to_string());
+    }
+    let mitigations = [
+        (
+            pe::IMAGE_DLLCHARACTERISTICS_HIGH_ENTROPY_VA,
+            "high-entropy ASLR",
+        ),
+        (
+            pe::IMAGE_DLLCHARACTERISTICS_DYNAMIC_BASE,
+            "ASLR (/DYNAMICBASE)",
+        ),
+        (pe::IMAGE_DLLCHARACTERISTICS_NX_COMPAT, "DEP (/NXCOMPAT)"),
+        (pe::IMAGE_DLLCHARACTERISTICS_GUARD_CF, "Control Flow Guard"),
+    ];
+    for (flag, mitigation) in mitigations {
+        if optional.dll_characteristics().0 & flag.0 == 0 {
+            problems.push(format!("{mitigation} is not enabled"));
+        }
+    }
+    let com = pe::IMAGE_DIRECTORY_ENTRY_COM_DESCRIPTOR;
+    if file.data_directory(com).is_some() {
+        problems.push("has a COM descriptor directory (.NET code)".to_string());
+    }
+    let imports = imports(&file)?;
+    for dll in &imports {
+        let lower = dll.to_ascii_lowercase();
+        if lower.starts_with("vcruntime") || lower.starts_with("msvcp") {
+            problems.push(format!(
+                "imports {dll}: the C runtime is not linked statically"
+            ));
+        } else if !allowed.contains(&lower.as_str()) {
+            problems.push(format!(
+                "imports {dll}, which is not on the system DLL list"
+            ));
+        }
+    }
+    let mut manifests = 0;
+    for (kind, content) in resources(&file)? {
+        if content.starts_with(b"MZ") || content.starts_with(b"#!") {
+            problems.push("a resource embeds a program or script".to_string());
+        }
+        if kind == Some(pe::RT_MANIFEST) {
+            manifests += 1;
+            problems.extend(manifest_problems(content));
+        }
+    }
+    if manifests == 0 {
+        problems.push("has no application manifest".to_string());
+    }
+    Ok(Image { problems, imports })
+}
+
+fn imports(file: &PeFile64) -> Result<Vec<String>, String> {
+    let broken = |error: object::Error| format!("broken import table: {error}");
+    let text = |name: &[u8]| String::from_utf8_lossy(name).into_owned();
+    let mut names = Vec::new();
+    if let Some(table) = file.import_table().map_err(broken)? {
+        for descriptor in table.descriptors().map_err(broken)? {
+            let descriptor = descriptor.map_err(broken)?;
+            names.push(text(table.name(descriptor.name.get(LE)).map_err(broken)?));
+        }
+    }
+    if let Some(table) = file.delay_load_import_table().map_err(broken)? {
+        for descriptor in table.descriptors().map_err(broken)? {
+            let descriptor = descriptor.map_err(broken)?;
+            let name = table.name(descriptor.dll_name_rva.get(LE));
+            names.push(text(name.map_err(broken)?));
+        }
+    }
+    Ok(names)
+}
+
+/// Every leaf of the resource tree.
+fn resources<'data>(file: &PeFile64<'data>) -> Result<Vec<Resource<'data>>, String> {
+    let broken = |error: object::Error| format!("broken resources: {error}");
+    let data = file.data();
+    let sections = file.section_table();
+    let directory = file
+        .data_directories()
+        .resource_directory(data, &sections)
+        .map_err(broken)?;
+    let Some(directory) = directory else {
+        return Ok(Vec::new());
+    };
+    let mut leaves = Vec::new();
+    let mut visited = 0;
+    for entry in directory.root().map_err(broken)?.entries {
+        let kind = match entry.name_or_id() {
+            ResourceNameOrId::Id(id) => Some(id),
+            ResourceNameOrId::Name(_) => None,
+        };
+        let mut pending = vec![entry.data(directory).map_err(broken)?];
+        while let Some(node) = pending.pop() {
+            visited += 1;
+            if visited > MAX_RESOURCE_NODES {
+                return Err("broken resources: the tree is too large".to_string());
+            }
+            match node {
+                ResourceDirectoryEntryData::Table(table) => {
+                    for child in table.entries {
+                        pending.push(child.data(directory).map_err(broken)?);
+                    }
+                }
+                ResourceDirectoryEntryData::Data(leaf) => {
+                    let size = leaf.size.get(LE) as usize;
+                    let content = sections
+                        .pe_data_at(data, leaf.offset_to_data.get(LE))
+                        .and_then(|content| content.get(..size))
+                        .ok_or("broken resources: data outside the image")?;
+                    leaves.push((kind, content));
+                }
+            }
+        }
+    }
+    Ok(leaves)
+}
+
+/// Settings that the application manifest must contain.
+fn manifest_problems(manifest: &[u8]) -> Vec<String> {
+    let xml = String::from_utf8_lossy(manifest).to_ascii_lowercase();
+    let has = |name: &str, test: &dyn Fn(&str, &str) -> bool| {
+        elements(&xml).any(|(local, attributes, text)| local == name && test(attributes, text))
+    };
+    let required = [
+        (
+            "PerMonitorV2 DPI awareness",
+            has("dpiawareness", &|_, text| text.contains("permonitorv2")),
+        ),
+        (
+            "longPathAware",
+            has("longpathaware", &|_, text| text == "true"),
+        ),
+        (
+            "the UTF-8 activeCodePage",
+            has("activecodepage", &|_, text| text == "utf-8"),
+        ),
+        (
+            "supportedOS for Windows 10 and 11",
+            has("supportedos", &|attributes, _| {
+                attributes.contains(WINDOWS_10_ID)
+            }),
+        ),
+        (
+            "requestedExecutionLevel asInvoker",
+            has("requestedexecutionlevel", &|attributes, _| {
+                attributes.contains("asinvoker")
+            }),
+        ),
+    ];
+    required
+        .iter()
+        .filter(|(_, found)| !found)
+        .map(|(what, _)| format!("the manifest lacks {what}"))
+        .collect()
+}
+
+/// Start tags of a lower-case XML text as (local name, attributes, following text).
+fn elements(xml: &str) -> impl Iterator<Item = (&str, &str, &str)> {
+    xml.split('<').filter_map(|part| {
+        let (tag, text) = part.split_once('>')?;
+        if tag.starts_with(['/', '!', '?']) {
+            return None;
+        }
+        let (name, attributes) = tag.split_once(char::is_whitespace).unwrap_or((tag, ""));
+        let local = name.trim_end_matches('/').rsplit(':').next()?;
+        Some((local, attributes, text.trim()))
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Address of the only section of the test image.
+    const BASE: u32 = 0x1000;
+    const MITIGATED: u16 = 0x0020 | 0x0040 | 0x0100 | 0x4000;
+    const MANIFEST: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+    <application><supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}"/></application>
+  </compatibility>
+  <asmv3:application xmlns:asmv3="urn:schemas-microsoft-com:asm.v3">
+    <asmv3:windowsSettings>
+      <dpiAwareness>PerMonitorV2</dpiAwareness>
+      <ws2:longPathAware>true</ws2:longPathAware>
+      <activeCodePage>UTF-8</activeCodePage>
+    </asmv3:windowsSettings>
+  </asmv3:application>
+  <trustInfo><security><requestedPrivileges>
+    <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
+  </requestedPrivileges></security></trustInfo>
+</assembly>"#;
+
+    /// A minimal PE32+ program with one section.
+    struct Program {
+        subsystem: u16,
+        flags: u16,
+        imports: Vec<&'static str>,
+        delay_imports: Vec<&'static str>,
+        /// (resource type, content)
+        resources: Vec<(u16, Vec<u8>)>,
+        dotnet: bool,
+    }
+
+    fn good() -> Program {
+        Program {
+            subsystem: 2,
+            flags: MITIGATED,
+            imports: vec!["KERNEL32.dll", "USER32.dll"],
+            delay_imports: vec!["gdi32.dll"],
+            resources: vec![(24, MANIFEST.as_bytes().to_vec())],
+            dotnet: false,
+        }
+    }
+
+    fn put16(buffer: &mut [u8], at: usize, value: u16) {
+        buffer[at..at + 2].copy_from_slice(&value.to_le_bytes());
+    }
+
+    fn put32(buffer: &mut [u8], at: usize, value: u32) {
+        buffer[at..at + 4].copy_from_slice(&value.to_le_bytes());
+    }
+
+    /// Appends aligned bytes to the section and returns their address.
+    fn append(section: &mut Vec<u8>, bytes: &[u8]) -> u32 {
+        section.resize(section.len().next_multiple_of(8), 0);
+        let address = BASE + section.len() as u32;
+        section.extend_from_slice(bytes);
+        address
+    }
+
+    /// Import descriptors of `size` bytes each, with the DLL name address at `name_at`.
+    fn descriptors(section: &mut Vec<u8>, dlls: &[&str], size: usize, name_at: usize) -> u32 {
+        let mut table = vec![0; size * (dlls.len() + 1)];
+        for (index, dll) in dlls.iter().enumerate() {
+            let name = append(section, format!("{dll}\0").as_bytes());
+            put32(&mut table, index * size + name_at, name);
+            // Mark the descriptor as used: `FirstThunk` or the delay-load `Attributes`.
+            let marker = if size == 20 { 16 } else { 0 };
+            put32(&mut table, index * size + marker, 1);
+        }
+        append(section, &table)
+    }
+
+    /// A resource directory with one name and one language for every type.
+    fn resource_tree(section: &mut Vec<u8>, resources: &[(u16, Vec<u8>)]) -> (u32, u32) {
+        const TABLE: u32 = 0x8000_0000;
+        let count = resources.len();
+        let root = 16 + 8 * count;
+        let mut tree = vec![0; root + 64 * count];
+        put16(&mut tree, 14, count as u16);
+        for (index, (kind, content)) in resources.iter().enumerate() {
+            let data = append(section, content);
+            let name = root + 64 * index;
+            let (language, leaf) = (name + 24, name + 48);
+            put32(&mut tree, 16 + 8 * index, u32::from(*kind));
+            put32(&mut tree, 20 + 8 * index, TABLE | name as u32);
+            put16(&mut tree, name + 14, 1);
+            put32(&mut tree, name + 16, 1);
+            put32(&mut tree, name + 20, TABLE | language as u32);
+            put16(&mut tree, language + 14, 1);
+            put32(&mut tree, language + 16, 0x409);
+            put32(&mut tree, language + 20, leaf as u32);
+            put32(&mut tree, leaf, data);
+            put32(&mut tree, leaf + 4, content.len() as u32);
+        }
+        (append(section, &tree), tree.len() as u32)
+    }
+
+    fn build(program: &Program) -> Vec<u8> {
+        let mut section = Vec::new();
+        let mut directories = [(0u32, 0u32); 16];
+        let imports = descriptors(&mut section, &program.imports, 20, 12);
+        directories[1] = (imports, 20 * (program.imports.len() as u32 + 1));
+        if !program.delay_imports.is_empty() {
+            let delayed = descriptors(&mut section, &program.delay_imports, 32, 4);
+            directories[13] = (delayed, 32 * (program.delay_imports.len() as u32 + 1));
+        }
+        if !program.resources.is_empty() {
+            directories[2] = resource_tree(&mut section, &program.resources);
+        }
+        if program.dotnet {
+            directories[14] = (append(&mut section, &[0; 72]), 72);
+        }
+        let virtual_size = section.len() as u32;
+        section.resize(section.len().next_multiple_of(0x200), 0);
+
+        let mut headers = vec![0; 0x200];
+        headers[..2].copy_from_slice(b"MZ");
+        put32(&mut headers, 0x3c, 64);
+        headers[64..68].copy_from_slice(b"PE\0\0");
+        // File header.
+        put16(&mut headers, 68, 0x8664);
+        put16(&mut headers, 70, 1);
+        put16(&mut headers, 84, 240);
+        put16(&mut headers, 86, 0x22);
+        // Optional header.
+        let optional = 88;
+        put16(&mut headers, optional, 0x20b);
+        put32(&mut headers, optional + 32, 0x1000);
+        put32(&mut headers, optional + 36, 0x200);
+        put32(
+            &mut headers,
+            optional + 56,
+            BASE + virtual_size.next_multiple_of(0x1000),
+        );
+        put32(&mut headers, optional + 60, 0x200);
+        put16(&mut headers, optional + 68, program.subsystem);
+        put16(&mut headers, optional + 70, program.flags);
+        put32(&mut headers, optional + 108, 16);
+        for (index, (address, size)) in directories.iter().enumerate() {
+            put32(&mut headers, optional + 112 + 8 * index, *address);
+            put32(&mut headers, optional + 116 + 8 * index, *size);
+        }
+        // Section header.
+        let header = optional + 240;
+        headers[header..header + 6].copy_from_slice(b".rdata");
+        put32(&mut headers, header + 8, virtual_size);
+        put32(&mut headers, header + 12, BASE);
+        put32(&mut headers, header + 16, section.len() as u32);
+        put32(&mut headers, header + 20, 0x200);
+        put32(&mut headers, header + 36, 0x4000_0040);
+        headers.extend(section);
+        headers
+    }
+
+    fn inspected(program: &Program) -> Image {
+        inspect(&build(program), SYSTEM_DLLS).expect("image")
+    }
+
+    #[test]
+    fn accepts_a_conforming_program() {
+        let image = inspected(&good());
+        assert_eq!(image.problems, Vec::<String>::new());
+        assert_eq!(image.imports, ["KERNEL32.dll", "USER32.dll", "gdi32.dll"]);
+    }
+
+    #[test]
+    fn rejects_every_violation() {
+        let image = inspected(&Program {
+            subsystem: 3,
+            flags: 0,
+            imports: vec!["kernel32.dll", "VCRUNTIME140.dll"],
+            delay_imports: vec!["evil.dll"],
+            resources: vec![(10, b"MZ embedded".to_vec())],
+            dotnet: true,
+        });
+        let problems = image.problems.join("\n");
+        for expected in [
+            "not WINDOWS",
+            "high-entropy ASLR",
+            "/DYNAMICBASE",
+            "/NXCOMPAT",
+            "Control Flow Guard",
+            "COM descriptor",
+            "VCRUNTIME140.dll: the C runtime",
+            "evil.dll, which is not on",
+            "embeds a program",
+            "no application manifest",
+        ] {
+            assert!(problems.contains(expected), "{expected}: {problems}");
+        }
+    }
+
+    #[test]
+    fn requires_the_manifest_settings() {
+        assert_eq!(manifest_problems(MANIFEST.as_bytes()), Vec::<String>::new());
+        let manifest = br#"<assembly><longPathAware>false</longPathAware></assembly>"#;
+        assert_eq!(manifest_problems(manifest).len(), 5);
+        let mut program = good();
+        program.resources = vec![(24, manifest.to_vec())];
+        assert_eq!(inspected(&program).problems.len(), 5);
+    }
+
+    #[test]
+    fn rejects_files_that_are_not_64_bit_programs() {
+        assert!(inspect(b"#!/bin/sh\n", SYSTEM_DLLS).is_err());
+    }
+}
