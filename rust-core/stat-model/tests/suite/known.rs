@@ -197,6 +197,8 @@ fn many_observations_keep_their_digits() {
     assert_close(&[robust.matrix[(0, 0)]], &[expected], 1e-12);
     // The even and the odd observations have opposite errors.
     let labels: Vec<usize> = (0..n).map(|i| i % 2).collect();
-    let robust = sandwich.clustered(&[&labels], ClusterCorrection::Cr0).unwrap();
+    let robust = sandwich
+        .clustered(&[&labels], ClusterCorrection::Cr0)
+        .unwrap();
     assert_close(&[robust.matrix[(0, 0)]], &[0.125], 1e-12);
 }

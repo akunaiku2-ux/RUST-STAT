@@ -57,7 +57,9 @@ fn many_rows() {
         let expected = fit.inverse_cross_product[(j, j)];
         assert!((inverse[(j, j)] - expected).abs() <= 1e-12 * expected);
     }
-    let scores: Vec<f64> = (0..3).map(|j| summation::dot(basis.column(j), &y)).collect();
+    let scores: Vec<f64> = (0..3)
+        .map(|j| summation::dot(basis.column(j), &y))
+        .collect();
     let coefficients = transform.multiply_vector(&scores).unwrap();
     for (a, b) in coefficients.iter().zip(&fit.coefficients) {
         assert!((a - b).abs() <= 1e-11 * b.abs());

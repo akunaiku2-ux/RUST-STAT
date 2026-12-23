@@ -527,7 +527,9 @@ impl SquareSum {
 
     fn flush(&mut self) {
         for j in 0..self.total.columns() {
-            for (total, block) in (self.total.column_mut(j).iter_mut()).zip(self.block.column_mut(j)) {
+            for (total, block) in
+                (self.total.column_mut(j).iter_mut()).zip(self.block.column_mut(j))
+            {
                 *total += *block;
                 *block = 0.0;
             }
@@ -560,7 +562,6 @@ fn scale(target: &mut Matrix, factor: f64) {
 fn add_series(target: &mut SquareSum, scores: &BTreeMap<i64, Vec<f64>>, hac: &Hac) {
     let scores: Vec<(i64, &Vec<f64>)> = scores.iter().map(|(&time, score)| (time, score)).collect();
     for (i, &(time, score)) in scores.iter().enumerate() {
-        
         let mut earlier = vec![0.0; score.len()];
         for &(other_time, other) in scores[..i].iter().rev() {
             let distance = time.abs_diff(other_time) as f64;
@@ -573,7 +574,11 @@ fn add_series(target: &mut SquareSum, scores: &BTreeMap<i64, Vec<f64>>, hac: &Ha
             }
         }
         // s s' + s w' + w s' for the weighted sum w of the earlier scores.
-        let half: Vec<f64> = score.iter().zip(&earlier).map(|(s, w)| 0.5 * s + w).collect();
+        let half: Vec<f64> = score
+            .iter()
+            .zip(&earlier)
+            .map(|(s, w)| 0.5 * s + w)
+            .collect();
         target.add_symmetric(score, &half);
     }
 }
