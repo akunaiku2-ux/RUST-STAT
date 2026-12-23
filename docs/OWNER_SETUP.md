@@ -14,7 +14,7 @@ Diverifikasi 2026-12-22 (tugas P-001) lewat `gh api`; bukti di `docs/research/gi
 | Workflow permissions read/write | belum, tidak wajib | setiap workflow menulis `permissions:` sendiri |
 | Actions boleh membuat PR | belum, tidak wajib | agen membuka PR sendiri |
 | Auto-merge | belum, tidak wajib | agen me-merge setelah check hijau |
-| Hanya squash merge | sengaja tidak | agen memakai merge commit (ADR PLATFORM-0001) |
+| Hanya squash merge | tidak wajib | agen selalu memakai `--squash` (protokol P.7) |
 | Hapus branch otomatis | sengaja tidak | branch sesi agen dipakai terus-menerus |
 | Ruleset `main` | belum | lihat langkah di bawah |
 | Dependabot alerts | belum | lihat langkah di bawah |
@@ -32,7 +32,7 @@ Diverifikasi 2026-12-22 (tugas P-001) lewat `gh api`; bukti di `docs/research/gi
    *Push protection* > Enable.
 4. **Retensi artefak** (opsional): Settings > Actions > General > Artifact and log retention: 7
    hari. Workflow proyek sudah menyetel `retention-days: 7` sendiri.
-5. Jangan menonaktifkan *Allow merge commits* di Settings > General > Pull Requests.
+5. Jangan menonaktifkan *Allow squash merging* di Settings > General > Pull Requests.
 
 ## Check wajib
 

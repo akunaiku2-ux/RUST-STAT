@@ -43,3 +43,12 @@ The master prompt assumes an agent that can create topic branches (`core/*`, `ap
   they are listed with exact steps in `docs/OWNER_SETUP.md`.
 - The agent verifies check results itself before merging.
 - History on `main` contains merge commits plus the individual commits of each task.
+
+## Amendment 2026-12-23 (dual-agent protocol)
+
+The owner added `docs/agent/DUAL_AGENT_PROTOCOL.md`. Decision 3 is replaced: pull requests are
+squash merged (protocol P.7), with the `Workstream:` and `Agent:` trailers in the squash commit
+body. The session branch is kept and re-synchronised with `git merge origin/main`; no force push
+and no `--auto`. "One task at a time" now means one `IN_PROGRESS` task per agent (protocol P.0).
+Decision 2 still applies to AGEN-1: the guard reads the workstream from the trailer when the
+branch has no ownership prefix.
