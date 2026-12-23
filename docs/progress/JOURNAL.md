@@ -177,3 +177,12 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - Celah P-030 ditutup: `PURITY-REPORT.md` menyatakan CRT statis (A.14.4).
 - Belum bisa diuji: penegakan check wajib `main` (tanpa izin Administration, `docs/blockers.md`).
 - Gerbang G1 terpenuhi: P-002, P-004, P-030, P-035 `DONE` dan `ci-fast` hijau di `main`.
+
+## 2026-12-23 06:39 UTC, P-006 (workflow dev-*)
+
+- `cargo xtask dev rust|windows`, `dev-rust.yml`, `dev-windows.yml`. Input lewat `env`, perintah
+  Windows dari daftar tetap, tanpa commit status.
+- `dev-oracle` dipindahkan ke P-012: harness referensi belum ada, jadi belum ada yang bisa
+  diverifikasi.
+- Diuji di `main` (`38e4917`): 5 tes `digest` di Linux, 2 tes `dev` di ARM64, `purity all` di x64,
+  paket tak dikenal gagal dengan pesan cargo, dan input `--config=x` ditolak.
