@@ -268,9 +268,15 @@ impl NoncentralT {
         })
     }
 
-    /// `t e^u - delta` without cancellation near `u = 0`.
+    /// `t e^u - delta`. Near `u = 0` the difference `t - delta` is formed first, because it is exact
+    /// there. For small `e^u` that form would cancel: its error is proportional to `t`, not to
+    /// `t e^u`.
     fn deviation(&self, t: f64, u: f64) -> f64 {
-        (t - self.delta) + t * libm::expm1(u)
+        if u < -std::f64::consts::LN_2 {
+            t * libm::exp(u) - self.delta
+        } else {
+            (t - self.delta) + t * libm::expm1(u)
+        }
     }
 }
 
