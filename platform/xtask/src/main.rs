@@ -87,11 +87,3 @@ fn fail(title: &str, message: &str) {
         println!("{}", github::annotation("error", title, message));
     }
 }
-
-#[cfg(test)]
-mod digest_probe {
-    #[test]
-    fn deliberate_failure() {
-        assert_eq!(1 + 1,   3, "deliberate failure: CI digest verification (P-035)");
-    }
-}
