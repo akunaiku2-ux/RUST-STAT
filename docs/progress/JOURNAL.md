@@ -270,7 +270,7 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   kemurnian Rust; lisensi seluruh grafnya diperiksa dengan tes sementara lewat `dev-rust`; ADR
   `CORE-0001`. Tanpa Polars, sesuai `PLATFORM-0009`.
 
-## 2026-12-23 09:45 UTC, C-001 verifikasi pustaka
+## 2026-12-23 08:55 UTC, C-001 verifikasi pustaka
 
 - Delapan tes bolak-balik lulus di Linux (run 51291438016): CSV, encoding, XLSX
   (`rust_xlsxwriter` ke `calamine`), ZIP, Parquet (semua codec Rust), SAV/ZSAV (label dan
@@ -279,3 +279,9 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   dengan kode sendiri. `rust-core/stat-data/_typos.toml` memuat kata `sav`.
 - Untuk PR koreksi sitasi R-001: `1.100.1` memang rilis stabil terbaru (2026-11-27, dari rilis
   `rust-lang/rust`).
+
+## 2026-12-23 09:00 UTC, C-001: codec Brotli dibuang
+
+- CI PR #37: `purity deps` menolak `brotli-decompressor` 6.4.2 karena membawa berkas C
+  (`scripts/dict_corpus/harness.c`). Fitur `brotli` pada `parquet` dibuang; ADR `CORE-0001` mencatatnya.
+- `ci-fast` juga gagal pada tes acak #31 dengan kasus `delta` bukan nol (dicatat di Issue #31).

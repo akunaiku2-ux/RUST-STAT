@@ -32,7 +32,7 @@ Numerical libraries belong to C-001M (AGEN-2). `PLATFORM-0009` already excluded 
 | Text encodings | `encoding_rs` 0.8.44 | (Apache-2.0 OR MIT) AND BSD-3-Clause | UTF-8 and UTF-16 with BOM, Windows-1252 |
 | XLSX, XLS, XLSB, ODS, read | `calamine` 0.40.0 | MIT | |
 | XLSX, write | `rust_xlsxwriter` 0.107.0 | MIT OR Apache-2.0 | |
-| Parquet | `parquet` 60.2.0 | Apache-2.0 | column API; `snap`, `brotli`, `flate2-zlib-rs`, `lz4`, `simdutf8` |
+| Parquet | `parquet` 60.2.0 | Apache-2.0 | column API; `snap`, `flate2-zlib-rs`, `lz4`, `simdutf8` |
 | SPSS `.sav`, `.zsav` | `ambers` 0.6.0 | MIT | read and write through `arrow` 57 |
 | Stata `.dta`, read | `dta` 0.6.0 | MIT | releases 102 to 119 |
 | Stata `.dta`, write | own code (C-005) | | see below |
@@ -46,9 +46,10 @@ Numerical libraries belong to C-001M (AGEN-2). `PLATFORM-0009` already excluded 
 
 ## Limitations
 
-- Parquet files compressed with Zstandard cannot be read: the `zstd` feature of `parquet` compiles C
-  (`zstd-sys`), and a Rust backend is only proposed (arrow-rs#12775). C-004 reports such a file with
-  a message that asks for a Snappy-compressed copy.
+- Parquet files compressed with Zstandard or Brotli cannot be read. The `zstd` feature compiles C
+  (`zstd-sys`), and a Rust backend is only proposed (arrow-rs#12775). `brotli-decompressor` 6.4.2
+  ships a C file (`scripts/dict_corpus/harness.c`), which `purity deps` rejects. C-004 reports such a
+  file with a message that asks for a Snappy-compressed copy.
 - `ambers` and `dta` are young crates (first published in 2026), each published by one person. C-005
   tests them against reference files and replaces a reader that proves wrong with own code.
 

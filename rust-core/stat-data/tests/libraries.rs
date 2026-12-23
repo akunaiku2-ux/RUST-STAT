@@ -69,10 +69,10 @@ fn zip_archive_with_deflate() {
     assert_eq!(content, r#"{"version":1}"#);
 }
 
-/// Zstandard is the one common codec without a pure Rust implementation in `parquet`.
+/// Zstandard and Brotli are left out: their crates compile or ship C sources (ADR CORE-0001).
 #[test]
 fn parquet_with_every_pure_rust_codec() {
-    use parquet::basic::{BrotliLevel, Compression, GzipLevel};
+    use parquet::basic::{Compression, GzipLevel};
     use parquet::column::reader::ColumnReader;
     use parquet::column::writer::ColumnWriter;
     use parquet::data_type::ByteArray;
@@ -90,7 +90,6 @@ fn parquet_with_every_pure_rust_codec() {
         Compression::UNCOMPRESSED,
         Compression::SNAPPY,
         Compression::GZIP(GzipLevel::default()),
-        Compression::BROTLI(BrotliLevel::default()),
         Compression::LZ4,
         Compression::LZ4_RAW,
     ] {
