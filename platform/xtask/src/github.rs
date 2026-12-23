@@ -1,6 +1,7 @@
-//! GitHub Actions workflow commands (annotations, groups, job summary).
+//! GitHub Actions workflow commands (annotations, groups, job summary) and the GitHub CLI.
 
 use std::io::Write;
+use std::process::Command;
 
 pub fn in_actions() -> bool {
     std::env::var("GITHUB_ACTIONS").is_ok_and(|v| v == "true")
@@ -33,6 +34,32 @@ pub fn silence_rust_matchers() {
             println!("::remove-matcher owner={owner}::");
         }
     }
+}
+
+/// Standard output of a GitHub CLI command; runners ship `gh`, which `GH_TOKEN` authorises.
+pub fn gh(args: &[&str]) -> Result<String, String> {
+    let output = Command::new("gh")
+        .args(args)
+        .output()
+        .map_err(|error| format!("cannot run gh: {error}"))?;
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        return Err(format!("gh {}: {}", args.join(" "), stderr.trim()));
+    }
+    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
+/// Sets an output of the current workflow step; does nothing outside Actions.
+pub fn set_output(name: &str, value: &str) -> Result<(), String> {
+    let Ok(path) = std::env::var("GITHUB_OUTPUT") else {
+        return Ok(());
+    };
+    std::fs::OpenOptions::new()
+        .append(true)
+        .create(true)
+        .open(path)
+        .and_then(|mut file| writeln!(file, "{name}={value}"))
+        .map_err(|error| format!("cannot set the output {name}: {error}"))
 }
 
 /// Appends Markdown to the job summary when running in Actions.

@@ -168,6 +168,8 @@ fn failure_finding(name: &str, body: &[&str]) -> Finding {
     let message = body
         .iter()
         .skip(start)
+        // The action sets `RUST_BACKTRACE=short`; the frames bury the assertion.
+        .take_while(|l| **l != "stack backtrace:")
         .filter(|l| !l.is_empty() && !l.starts_with("note: "))
         .take(8)
         .copied()
@@ -245,7 +247,8 @@ mod tests {
             "assertion `left == right` failed",
             "  left: 1",
             " right: 2",
-            "note: run with `RUST_BACKTRACE=1`",
+            "stack backtrace:",
+            "   0: __rustc::rust_begin_unwind",
             "",
             "failures:",
             "    tests::adds",
@@ -256,5 +259,6 @@ mod tests {
         assert_eq!(findings[0].file.as_deref(), Some("src/lib.rs"));
         assert_eq!(findings[0].line, Some(10));
         assert!(findings[0].message.starts_with("assertion"));
+        assert!(findings[0].message.ends_with("right: 2"));
     }
 }

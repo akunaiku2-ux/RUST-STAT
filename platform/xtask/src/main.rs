@@ -2,8 +2,10 @@
 //!
 //! Workflow files only call this binary (master prompt A.14.2).
 
+mod autofix;
 mod ci;
 mod diagnostics;
+mod digest;
 mod git;
 mod github;
 mod guard;
@@ -14,13 +16,18 @@ mod report;
 mod status;
 mod workflows;
 
+use std::path::Path;
 use std::process::ExitCode;
 
 const USAGE: &str = "usage: cargo xtask <command>
 
 commands:
   ci fast          run the fast lane: workflow lint, purity, format, clippy, tests and docs
+  ci windows       run the Windows lane: clippy and tests on this Windows runner
   ci guard         run the guard lane: workstream guard, purity and ledger checks
+  changes          set the `windows` step output: whether the Windows lane is needed
+  digest <dir>     merge the job digests below <dir> into one pull request comment
+  autofix          format, lock and fix the current branch, then push and run CI
   guard            check workstream boundaries of the branch, pull request or push
   lint-workflows   check the YAML under .github/
   purity           check that only Rust is built: src, deps, exe <file>, pkg <path>, all
@@ -47,6 +54,10 @@ fn main() -> ExitCode {
 fn run(args: &[&str]) -> Result<ExitCode, String> {
     match args {
         ["ci", "fast"] => Ok(ci::fast()),
+        ["ci", "windows"] => Ok(ci::windows()),
+        ["changes"] => ci::changes(),
+        ["digest", dir] => digest::run(Path::new(dir)),
+        ["autofix"] => autofix::run(&ci::workspace_root()),
         ["ci", "guard"] => ci::guard(),
         ["guard"] => {
             let step = guard::step(&ci::workspace_root());

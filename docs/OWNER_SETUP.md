@@ -39,7 +39,6 @@ Diverifikasi 2026-12-22 (tugas P-001) lewat `gh api`; bukti di `docs/research/gi
 
 ## Check wajib
 
-Nama check (kolom *job name*) yang boleh dijadikan wajib sekarang: `ci-fast`. Check Windows dan
-guard ditambahkan ke daftar ini setelah workflow-nya ada (P-004, P-009). Catatan: PR yang hanya
-mengubah dokumen tidak menjalankan `ci-fast` (filter `paths`), jadi jangan mewajibkannya sebelum
-`ci-guard` ada dan selalu berjalan.
+Nama check (kolom *job name*) yang boleh dijadikan wajib: `ci-guard`, `ci-fast`, `ci-windows-x64`,
+`ci-windows-arm64`. Keempatnya melapor di setiap PR: untuk perubahan dokumen saja, job Windows
+dilewati, dan job yang dilewati dihitung lulus. `ci-digest` hanya laporan; jangan diwajibkan.
