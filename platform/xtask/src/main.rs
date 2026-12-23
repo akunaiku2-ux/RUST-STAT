@@ -9,6 +9,7 @@ mod github;
 mod guard;
 mod ledger;
 mod ownership;
+mod purity;
 mod report;
 mod status;
 mod workflows;
@@ -18,10 +19,11 @@ use std::process::ExitCode;
 const USAGE: &str = "usage: cargo xtask <command>
 
 commands:
-  ci fast          run the fast lane: workflow lint, format, clippy, tests and docs
-  ci guard         run the guard lane: workstream guard and ledger checks
+  ci fast          run the fast lane: workflow lint, purity, format, clippy, tests and docs
+  ci guard         run the guard lane: workstream guard, purity and ledger checks
   guard            check workstream boundaries of the branch, pull request or push
   lint-workflows   check the YAML under .github/
+  purity           check that only Rust is built: src, deps, exe <file>, pkg <path>, all
   status           summarise the task ledgers and check their consistency
   help             show this text";
 
@@ -54,6 +56,7 @@ fn run(args: &[&str]) -> Result<ExitCode, String> {
             let step = ci::check_step("lint-workflows", workflows::lint);
             Ok(report::publish("lint-workflows", &[step]))
         }
+        ["purity", rest @ ..] => purity::run(&ci::workspace_root(), rest),
         ["status"] => status::run(&ci::workspace_root()),
         [] | ["help"] => {
             println!("{USAGE}");

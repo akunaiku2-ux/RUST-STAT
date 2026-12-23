@@ -6,7 +6,7 @@ use std::time::Instant;
 
 use crate::diagnostics::{self, CargoLine};
 use crate::report::{self, Finding, Step};
-use crate::{github, status, workflows};
+use crate::{github, purity, status, workflows};
 
 #[derive(Clone, Copy)]
 enum Output {
@@ -19,6 +19,8 @@ pub fn fast() -> ExitCode {
     github::silence_rust_matchers();
     let steps = vec![
         check_step("lint-workflows", workflows::lint),
+        purity::src_step(&workspace_root()),
+        purity::deps_step(&workspace_root()),
         cargo_step(
             "rustfmt",
             &["fmt", "--all", "--check", "--", "--color=never"],
@@ -63,7 +65,12 @@ pub fn fast() -> ExitCode {
 /// Guard lane: every pull request and push to `main`, documentation-only changes included.
 pub fn guard() -> Result<ExitCode, String> {
     let root = workspace_root();
-    let steps = [crate::guard::step(&root), status::step(&root)?];
+    let steps = [
+        crate::guard::step(&root),
+        purity::src_step(&root),
+        purity::deps_step(&root),
+        status::step(&root)?,
+    ];
     Ok(report::publish("ci-guard", &steps))
 }
 
