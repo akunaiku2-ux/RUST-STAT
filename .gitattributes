@@ -1,4 +1,8 @@
 * text=auto eol=lf
+*.png binary
+*.ico binary
+*.ttf binary
+*.otf binary
 # The master prompt is stored byte for byte (A.0 step 4); never normalise it.
 docs/agent/MASTER_PROMPT.md -text
 # The dual-agent protocol is stored byte for byte as well.

@@ -1,0 +1,28 @@
+name: Laporan bug
+description: Sesuatu di Nalar tidak bekerja seperti seharusnya.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: langkah
+    attributes:
+      label: Langkah reproduksi
+      description: Tulis langkah bernomor, mulai dari membuka aplikasi.
+    validations:
+      required: true
+  - type: textarea
+    id: hasil
+    attributes:
+      label: Yang diharapkan dan yang terjadi
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostik
+    attributes:
+      label: Info diagnostik
+      description: Menu Bantuan, "Salin info diagnostik", lalu tempel di sini.
+  - type: markdown
+    attributes:
+      value: >
+        Repositori ini publik. Jangan menempelkan data pribadi atau rahasia; gunakan data contoh
+        sintetis bila perlu.

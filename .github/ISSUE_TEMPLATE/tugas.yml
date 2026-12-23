@@ -1,0 +1,31 @@
+name: Tugas atau temuan
+description: Tugas, cacat lintas-topi, atau tugas sisipan untuk ledger.
+title: "task: "
+body:
+  - type: input
+    id: id
+    attributes:
+      label: ID tugas
+      description: ID di LEDGER.md atau LEDGER-METHODS.md, bila ada.
+  - type: dropdown
+    id: topi
+    attributes:
+      label: Topi
+      options:
+        - CORE
+        - APP
+        - PLATFORM
+        - METHODS
+    validations:
+      required: true
+  - type: textarea
+    id: bukti
+    attributes:
+      label: Bukti
+      description: Tautan run CI, keluaran, atau langkah reproduksi.
+    validations:
+      required: true
+  - type: textarea
+    id: risiko
+    attributes:
+      label: Risiko

@@ -7,6 +7,22 @@ members = ["[apr]*/*"]
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.100"
 license = "Apache-2.0"
 repository = "https://github.com/akunaiku2-ux/RUST-STAT"
 publish = false
+
+[workspace.dependencies]
+serde_json = "1.0.157"
+yaml-rust2 = { version = "0.13.2", default-features = false }
+
+[workspace.lints.rust]
+# Code that must call Windows APIs opts out per item with `#[allow(unsafe_code)]` and a
+# `// SAFETY:` comment (master prompt A.16).
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
+undocumented_unsafe_blocks = "warn"

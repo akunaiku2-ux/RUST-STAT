@@ -1,0 +1,36 @@
+/target/
+**/target/
+
+# Build artefacts never enter the repository (A.5).
+*.exe
+*.dll
+*.lib
+*.obj
+*.pdb
+*.msi
+*.msix
+*.zip
+
+# Keys and certificates.
+*.pfx
+*.p12
+*.pem
+*.key
+*.cer
+*.crt
+*.snk
+*.keystore
+
+# Application data of portable mode.
+NalarData/
+portable.mode
+
+# Editors and operating systems.
+.idea/
+.vs/
+.vscode/
+*.orig
+*.bak
+*.swp
+Thumbs.db
+.DS_Store

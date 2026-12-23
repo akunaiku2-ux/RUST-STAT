@@ -19,6 +19,7 @@ Diverifikasi 2026-12-22 (tugas P-001) lewat `gh api`; bukti di `docs/research/gi
 | Ruleset `main` | belum | lihat langkah di bawah |
 | Dependabot alerts | belum | lihat langkah di bawah |
 | Push protection tingkat repo | belum | lihat langkah di bawah |
+| Pelaporan kerentanan privat | belum diperiksa | lihat langkah di bawah |
 
 ## Langkah bagi pemilik (bila ingin)
 
@@ -33,6 +34,8 @@ Diverifikasi 2026-12-22 (tugas P-001) lewat `gh api`; bukti di `docs/research/gi
 4. **Retensi artefak** (opsional): Settings > Actions > General > Artifact and log retention: 7
    hari. Workflow proyek sudah menyetel `retention-days: 7` sendiri.
 5. Jangan menonaktifkan *Allow squash merging* di Settings > General > Pull Requests.
+6. **Pelaporan kerentanan privat**: Settings > Advanced Security > Private vulnerability reporting
+   > Enable (dirujuk `SECURITY.md`).
 
 ## Check wajib
 
