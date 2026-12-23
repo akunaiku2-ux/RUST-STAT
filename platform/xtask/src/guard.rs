@@ -14,6 +14,7 @@ use serde_json::Value;
 use crate::git::{Change, Commit, Repo};
 use crate::github;
 use crate::ownership::{Ownership, Workstream};
+use crate::quality;
 use crate::report::{Finding, Level, Step};
 
 const OWNERSHIP: &str = ".github/ownership.toml";
@@ -163,6 +164,41 @@ pub fn changed_paths(root: &Path) -> Result<Vec<String>, String> {
     Ok(changes.into_iter().map(|change| change.path).collect())
 }
 
+/// What the pull request, push or current branch adds to its base.
+pub struct Delta {
+    pub changes: Vec<Change>,
+    /// New commits, merges excluded.
+    pub commits: Vec<String>,
+}
+
+pub fn delta(root: &Path) -> Result<Delta, String> {
+    let repo = Repo { root };
+    Ok(match target(&repo)? {
+        Target::Branch(branch) => {
+            let fork = repo.merge_base(&branch.base, &branch.head)?;
+            Delta {
+                changes: repo.changes(&fork, &branch.head)?,
+                commits: repo.new_commits(&branch.base, &branch.head)?,
+            }
+        }
+        Target::Push { before, after } => Delta {
+            changes: repo.changes(&before, &after)?,
+            commits: pushed_commits(&repo, &before, &after)?,
+        },
+    })
+}
+
+/// The commits that a push added, merges excluded.
+fn pushed_commits(repo: &Repo, before: &str, after: &str) -> Result<Vec<String>, String> {
+    // A push that created or rewrote the branch has no usable `before`.
+    if !repo.succeeds(&["cat-file", "-e", &format!("{before}^{{commit}}")]) {
+        return Ok(vec![after.to_string()]);
+    }
+    let range = format!("{before}..{after}");
+    let list = repo.run(&["rev-list", "--no-merges", &range, "--"])?;
+    Ok(list.lines().map(String::from).collect())
+}
+
 fn from_event(event: &str, payload: &Value) -> Option<Target> {
     let text = |value: &Value| value.as_str().map(String::from);
     match event {
@@ -238,10 +274,13 @@ fn check_branch(
     for commit in &commits {
         check_commit(commit, workstream, outcome);
     }
-    if let Some(title) = &branch.title
-        && let Some(problem) = subject_problem(title, &workstream.name)
-    {
-        outcome.problem(None, format!("pull request title: {problem}"));
+    if let Some(title) = &branch.title {
+        if let Some(problem) = subject_problem(title, &workstream.name) {
+            outcome.problem(None, format!("pull request title: {problem}"));
+        }
+        if title.chars().any(quality::is_emoji) {
+            outcome.problem(None, "pull request title has an emoji (A.12)".to_string());
+        }
     }
     check_paths(repo, ownership, workstream, &fork, &changes, outcome);
     if !branch.labels.iter().any(|label| label == OWNER_LABEL) {
@@ -390,14 +429,7 @@ fn check_push(
     after: &str,
     outcome: &mut Outcome,
 ) -> Result<(), String> {
-    // A push that created or rewrote the branch has no usable `before`.
-    let commits = if repo.succeeds(&["cat-file", "-e", &format!("{before}^{{commit}}")]) {
-        let range = format!("{before}..{after}");
-        let list = repo.run(&["rev-list", "--no-merges", &range, "--"])?;
-        list.lines().map(String::from).collect()
-    } else {
-        vec![after.to_string()]
-    };
+    let commits = pushed_commits(repo, before, after)?;
     outcome.note(format!("push to main: {} commit(s)", commits.len()));
     for sha in commits {
         let commit = repo.commit(&sha)?;

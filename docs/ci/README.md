@@ -12,7 +12,7 @@ Decisions: `docs/adr/PLATFORM-0007-ci-lanes.md`.
 | `ci` / `ci-windows-x64` | `windows-latest` | after `ci-fast`, unless only documentation changed | clippy and tests on Windows |
 | `ci` / `ci-windows-arm64` | `windows-11-arm` | the same | the same, on ARM64 |
 | `ci` / `ci-digest` | `ubuntu-latest` | after the lanes, on pull requests and manual runs | one sticky pull request comment and `digest.json` |
-| `ci-guard` | `ubuntu-latest` | push to `main`, pull requests into `main` (also label and title edits), manual | workstream boundaries, purity, task ledgers |
+| `ci-guard` | `ubuntu-latest` | push to `main`, pull requests into `main` (also label and title edits), manual | workstream boundaries, purity, task ledgers, repository quality |
 | `autofix` | `ubuntu-latest` | manual, on a branch | format, lock, apply compiler suggestions, push and run `ci` and `ci-guard` again |
 | `dev-rust` | `ubuntu-latest` | manual | tests of one package or a filter, without a pull request |
 | `dev-windows` | `windows-latest` or `windows-11-arm` | manual | the same natively on Windows, `ci windows`, or `purity all` |
@@ -46,6 +46,15 @@ workspace), `filter`, `features`, `release`; `dev-windows` also takes `target` (
 commit status and never count as a check. Reference verification (`dev-oracle`) comes with the
 harness (P-012).
 
+## Repository quality
+
+`cargo xtask quality` (part of `ci-guard`) checks spelling in code and configuration (`typos`),
+Markdown and relative links (`rumdl`, `.rumdl.toml`), workflows (`actionlint`), `.editorconfig`,
+parsing of YAML, JSON and TOML, secrets, file size, the forbidden patterns of master prompt A.12 and
+the verbatim documents. A finding fails when the pull request changes its file and warns elsewhere.
+Missing tools are installed at the versions pinned in `platform/xtask/src/quality/tools.rs`.
+Decisions: `docs/adr/PLATFORM-0008-quality-checks.md`.
+
 ## Reading CI results
 
 Run logs are not available to the development agents, so each lane publishes its findings as
@@ -73,8 +82,8 @@ committed file. After changing a dependency, dispatch `autofix` and pull its com
 ## Stack and caching
 
 Only Rust/Cargo exists in the repository. The caches are `Swatinem/rust-cache`, set up by
-`actions-rust-lang/setup-rust-toolchain` (registry and `target/`; keys `fast` and
-`windows-<arch>`). Nothing else is cached.
+`actions-rust-lang/setup-rust-toolchain` (registry, `target/` and installed tools; keys `fast`,
+`guard` and `windows-<arch>`). Nothing else is cached.
 
 ## Quota and speed choices
 

@@ -11,6 +11,7 @@ tugas; diaudit penuh pada U-001 dan U-002.
 | Ringkasan 2: verifikasi hanya di GitHub (A.3.3) | `.github/workflows/ci.yml`, `ci-guard.yml`, `autofix.yml` | run 51265006012 (`main`) | sebagian |
 | A.3.3 poin 4 sampai 8 (P-035) | `platform/xtask`, `.github/workflows/` | PR #19, #20; check wajib belum diuji | sebagian |
 | A.3.3 poin 9 (P-006) | `platform/xtask/src/dev.rs`, `dev-rust.yml`, `dev-windows.yml` | run 51267724420, 51267728346 (`main`); `dev-oracle` menunggu P-012 | sebagian |
+| D.3, D.9, A.12 (P-007) | `platform/xtask/src/quality/`, `ci-guard.yml`, ADR `PLATFORM-0008` | run 51272585960 (`main`) | terpenuhi |
 | P.5 gerbang G1 | `LEDGER.md` (P-002, P-004, P-030, P-035) | run 51265006012 (`main`) | terbukti |
 | Ringkasan 3: serial satu tugas (A.3.2) | `docs/progress/LEDGER.md` | LEDGER | sebagian |
 | Ringkasan 7: nol UI mati (C.3e) | `app/*` | belum ada | belum |

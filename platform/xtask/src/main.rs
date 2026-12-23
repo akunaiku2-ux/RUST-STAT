@@ -13,6 +13,7 @@ mod guard;
 mod ledger;
 mod ownership;
 mod purity;
+mod quality;
 mod report;
 mod status;
 mod workflows;
@@ -34,6 +35,7 @@ commands:
   guard            check workstream boundaries of the branch, pull request or push
   lint-workflows   check the YAML under .github/
   purity           check that only Rust is built: src, deps, exe <file>, pkg <path>, all
+  quality          check spelling, Markdown, workflows, secrets and repository hygiene
   status           summarise the task ledgers and check their consistency
   help             show this text";
 
@@ -73,6 +75,10 @@ fn run(args: &[&str]) -> Result<ExitCode, String> {
             Ok(report::publish("lint-workflows", &[step]))
         }
         ["purity", rest @ ..] => purity::run(&ci::workspace_root(), rest),
+        ["quality"] => {
+            let steps = quality::steps(&ci::workspace_root());
+            Ok(report::publish("quality", &steps))
+        }
         ["status"] => status::run(&ci::workspace_root()),
         [] | ["help"] => {
             println!("{USAGE}");

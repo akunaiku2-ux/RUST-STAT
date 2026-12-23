@@ -1,6 +1,7 @@
 # CONTEXT: memori kerja ringkas AGEN-1 (diperbarui di setiap batas tugas)
 
 ## Proyek dan dua agen
+
 - Saya AGEN-1 ("Nalar Platform dan Aplikasi"). AGEN-2 ("Nalar Metode") mengerjakan seluruh 882 ID
   metode, pustaka numerik, `stat-lang`, data referensi, dan dokumen metode.
 - Protokol: `docs/agent/DUAL_AGENT_PROTOCOL.md` (salinan byte-per-byte, hash di JOURNAL).
@@ -8,6 +9,7 @@
 - Instruksi pemilik: AGEN-1 tidak pernah menulis kode metode statistik.
 
 ## Lingkungan
+
 - MODE-GH: tanpa Rust di sandbox; semua kompilasi/tes di GitHub Actions.
 - Satu branch sesi dari platform (nama ada di instruksi sesi); topi ditandai trailer
   `Workstream:` plus `Agent: 1`.
@@ -18,12 +20,14 @@
   `@dprint/rustfmt` dari npm, dipasang di luar repo.
 
 ## Fase dan tugas
-- Fase 0. Di `main`: P-001, M-001, P-002, P-003, P-005, P-004, P-030, P-035, P-006.
+
+- Fase 0. Di `main`: P-001, M-001, P-002, P-003, P-005, P-004, P-030, P-035, P-006, P-007.
 - Gerbang: G0 terpenuhi (#6); G1 terpenuhi (#19, #20); G2 menunggu C-002; G3 menunggu P-011 dan
   P-012.
-- Berikutnya menurut LEDGER: P-007, P-034, R-001, C-001, C-002.
+- Berikutnya menurut LEDGER: P-034, R-001, C-001, C-002.
 
 ## Keputusan yang berlaku
+
 - Merge dengan `gh pr merge <n> --squash` (protokol P.7); badan commit memuat trailer. Lalu
   `git fetch origin && git merge origin/main` di branch sesi (ADR PLATFORM-0001, amandemen).
 - `ci.yml`: `ci-fast` (lint-workflows, purity, fmt, clippy Linux + target Windows, test, doc,
@@ -32,6 +36,7 @@
 - `gh workflow run autofix.yml --ref <branch>` untuk format/`Cargo.lock`, lalu `git pull`. Run
   `pull_request` untuk commit bot menunggu persetujuan; hasil datang dari commit status run dispatch.
 - Percobaan tanpa PR: `dev-rust.yml` dan `dev-windows.yml` (`docs/ci/README.md`).
+- `ci-guard` menjalankan `cargo xtask quality`; sebelum commit, tulis `\|` untuk `|` di code span tabel.
 - `purity deps` menolak `cc` dkk.; `links` hanya untuk `windows-rs` dan `rayon-core` (ADR
   PLATFORM-0006).
 - `ci-guard` menjalankan `cargo xtask ci guard` di semua PR dan push `main` (jalur
@@ -39,6 +44,7 @@
   didaftarkan di `ownership.toml`.
 
 ## Jebakan yang sudah ditemukan
+
 - `gh` 2.23: tanpa field `visibility` (pakai `isPrivate`); `gh pr edit` gagal karena deprecation
   Projects classic, pakai `gh api -X PATCH repos/<o>/<r>/pulls/<n>`.
 - Cargo 1.100 memperingatkan field `workspace.package` yang tak diwarisi anggota; CI menolak
@@ -53,6 +59,7 @@
   hilang saat branch baru: dorong pekerjaan sejak commit pertama.
 
 ## Perintah yang sering dipakai
+
 - `gh pr create --base main --head <branch sesi> ...`
 - `gh run list --branch <branch sesi>`
 - `gh api repos/akunaiku2-ux/RUST-STAT/commits/<sha>/check-runs`
