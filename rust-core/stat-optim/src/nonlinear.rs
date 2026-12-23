@@ -9,6 +9,11 @@ const OFFSET: f64 = 1e-11;
 const STEP: f64 = 1e-14;
 /// Predicted relative decrease of the sum of squares that comparisons cannot resolve.
 const UNRESOLVED: f64 = 1e-13;
+/// Offset below which Gauss-Newton steps are tried although no step decreases the sum of squares. The
+/// noise in that sum is larger if the residuals are small differences of large numbers.
+const NEARLY_STATIONARY: f64 = 1e-5;
+/// Relative increase of the sum of squares that such a step may cause.
+const INCREASE: f64 = 1e-6;
 /// Steps without improvement that are tolerated in that range. Convergence can be slow, but not
 /// that slow, if the residuals are large.
 const STALLED_STEPS: usize = 4;
@@ -94,6 +99,7 @@ pub fn nonlinear_least_squares(
     let mut radius = None;
     let mut nearly_converged: Option<Solution> = None;
     let mut stalled = 0;
+    let mut sums_are_noise = false;
     for iteration in 1..=control.max_iterations {
         control.report(iteration, current.sum)?;
         model(&current.x, &mut scratch, Some(&mut jacobian));
@@ -143,7 +149,7 @@ pub fn nonlinear_least_squares(
             return Ok(here(&current).fit(iteration, evaluations, reason));
         }
 
-        if offset * offset < UNRESOLVED {
+        if sums_are_noise || offset * offset < UNRESOLVED {
             // Sums of squares are equal up to rounding here, so only the offset can compare points.
             // Further away it cannot: it is 1 everywhere if there are no degrees of freedom.
             let best = match nearly_converged.take() {
@@ -159,7 +165,7 @@ pub fn nonlinear_least_squares(
             let x = linear.move_from(&current.x, &gauss_newton, &units);
             let next = State::at(x, scratch.clone(), &mut model);
             evaluations += 1;
-            let is_close = next.is_finite() && next.sum <= current.sum * (1.0 + 1e-10);
+            let is_close = next.is_finite() && next.sum <= current.sum * (1.0 + INCREASE);
             if stalled >= STALLED_STEPS || !is_close {
                 return Ok(best.fit(iteration, evaluations, Reason::Rounding));
             }
@@ -217,6 +223,10 @@ pub fn nonlinear_least_squares(
                 break;
             }
             if region <= f64::EPSILON * size || region < f64::MIN_POSITIVE {
+                if offset <= NEARLY_STATIONARY {
+                    sums_are_noise = true;
+                    break;
+                }
                 let is_stationary = gauss_newton_length <= ACCEPTED * size
                     || vector::norm(&linear.gradient()) <= COSINE * current.sum.sqrt();
                 return if is_stationary {

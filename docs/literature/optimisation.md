@@ -90,7 +90,10 @@ the part of the residuals that the tangent plane could still explain.
 - once `offset^2 < 1e-13`, sums of squares cannot rank two points any more. Full Gauss-Newton steps are
   then taken as long as the offset falls; after four steps without a better offset the best point is
   returned (`Rounding`);
-- if the region shrinks to nothing: success if the Gauss-Newton step is below `1e-9 |D x|`, or if
+- if the region shrinks to nothing at an offset below `1e-5`, the same steps are taken from there. This
+  happens if the residuals are tiny compared with the data (Lanczos3), because the noise in the sum of
+  squares is then far above `1e-13`;
+- if the region shrinks to nothing elsewhere: success if the Gauss-Newton step is below `1e-9 |D x|`, or if
   `|D^-1 J'r| <= 1e-6 |r|`. The second case occurs at minima where `J` is nearly singular, such as those of
   Freudenstein-Roth and Jennrich-Sampson. The offset is large there, which callers can report.
 
