@@ -75,3 +75,15 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
   Bartlett GEAR, dan batas atas Clopper-Pearson di NIST. Toleransi tidak dilonggarkan.
 - Pemeriksaan angka memakai skrip sementara di luar repo untuk menangkap salah tulis; bukan bukti mesin.
 - Banyak makalah asli belum dibuka. Daftarnya ada di tiap berkas dan wajib dibaca sebelum implementasi.
+
+## 2026-12-23 05:38 UTC, persiapan C-003 selama menunggu G1
+
+- PR #16 (literatur C-101 sampai C-108) di-merge; `ci-guard` hijau (run 51257675764).
+- `docs/literature/linalg.md`: QR berpivot dengan pembaruan norma yang aman (LAPACK Working Note 176), rank,
+  penyempurnaan iteratif, QR berpohon, Cholesky, SVD Jacobi, nilai eigen, dan daftar tes. C-003 tetap
+  `TODO`; tidak ada kode.
+- Temuan: solusi eksak NIST Filip untuk kolom pangkat yang dibulatkan ke `f64` sudah meleset 2,5e-8, jadi
+  toleransi 1e-10 mustahil dicapai oleh solver mana pun dengan bentuk itu. Dengan x dipusatkan galatnya
+  1,4e-13. Toleransi tidak dilonggarkan; C-011 mengubah cara membentuk suku polinomial.
+- Angka itu berasal dari skrip sementara di luar repo (aritmetika rasional) dan harus dibuktikan ulang di CI.
+- G1 masih tertutup: P-030 dan P-035 `TODO`.
