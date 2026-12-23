@@ -243,3 +243,9 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - Peluang bagi pemilik: Microsoft Store (MSIX) kini tanpa biaya pendaftaran dan tanpa peringatan
   SmartScreen. Belum diperlukan sekarang.
 - Status `DONE` dicatat sesudah PR di-merge dan CI `main` hijau.
+
+## 2026-12-23 08:16 UTC, R-001 selesai
+
+- PR #33 di-squash-merge (`235c4f4`); `main` hijau: run 51284280870 (`ci`) dan 51284280866
+  (`ci-guard`).
+- Berikutnya: P-007.1 (ADR dan templat PR berbahasa Inggris), lalu C-001.

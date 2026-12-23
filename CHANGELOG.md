@@ -14,3 +14,4 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan ve
   `dev-*`, dan pemeriksaan kualitas repo di `ci-guard`.
 - `docs/STATUS.md` dan dokumen turunan lain lewat `cargo xtask status`; README dan panduan
   pengujian awal.
+- Riset fondasi (`docs/research/`) dengan status setiap klaim prompt yang diminta diverifikasi.
