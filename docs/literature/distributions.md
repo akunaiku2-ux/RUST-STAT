@@ -28,8 +28,11 @@ replaced by a method that can be derived from the definition and tested against 
 ## Rule for all tails
 
 Every distribution returns the pair `P(X <= x)`, `P(X > x)`. The smaller one is computed directly and
-the other one is its complement. A p-value of `1e-40` therefore has about 13 correct digits. For shapes
-far below 1 the smaller tail can still be a complement; its absolute error is then a few `eps`.
+the other one is its complement. Small p-values therefore keep their relative accuracy. The tests require
+between 1e-15 and 1e-11, depending on the distribution; the studentized range is the least accurate.
+
+Exception: for a gamma shape far below 1 the smaller tail can still be a complement. Its absolute error is
+then a few `eps`, but its relative error grows. A prototype gave 1.6e-8 for a shape of `1e-8`.
 
 ## Weights
 
@@ -129,7 +132,9 @@ P(T >  t) = integral of g(u) P(Z >  t e^u - d) du
 ```
 
 Both integrands are positive, so either tail can be computed without cancellation. The formula of
-Witkovsky is the same integral in the other order.
+Witkovsky is the same integral in the other order. `t e^u - d` is formed as `(t - d) + t expm1(u)` only for
+`u >= -ln 2`. For smaller `u` that form cancels and its error grows with `abs(t)`: with 1 df it left a
+relative error of 1e-11 at `t = 4e6` and 3e-6 at `t = 1e12` (Issue 31, found by a property test).
 
 **Studentized range**, `k` groups, `w = q e^u`:
 

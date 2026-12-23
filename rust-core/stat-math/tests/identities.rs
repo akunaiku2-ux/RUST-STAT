@@ -412,6 +412,25 @@ fn noncentral_t_relations() {
     }
 }
 
+/// Far out only small sample deviations contribute, so `t e^u` must not be formed as a difference.
+#[test]
+fn noncentral_t_heavy_tails() {
+    for x in [1e3, 3.756_140_902_941_493_3e6, 1e9, 1e12] {
+        let cauchy = NoncentralT::new(1.0, 0.0).unwrap();
+        relative(cauchy.sf(x), libm::atan2(1.0, x) / PI, 1e-13);
+        relative(cauchy.cdf(-x), libm::atan2(1.0, x) / PI, 1e-13);
+        for (df, delta) in [(1.0, 3.0), (1.5, 15.0), (2.0, 4.0)] {
+            let nct = NoncentralT::new(df, delta).unwrap();
+            let ncf = NoncentralF::new(1.0, df, delta * delta).unwrap();
+            relative(ncf.sf(x * x), nct.sf(x) + nct.cdf(-x), 1e-12);
+        }
+    }
+    // The failing input of issue #31.
+    let p = 8.474_386_196_386_454e-8;
+    let cauchy = NoncentralT::new(1.0, 0.0).unwrap();
+    relative(cauchy.quantile(p), -1.0 / libm::tan(PI * p), 1e-12);
+}
+
 /// `T^2` has a noncentral F distribution: an integral against a sum of beta ratios.
 #[test]
 fn noncentral_f_agrees_with_noncentral_t() {
