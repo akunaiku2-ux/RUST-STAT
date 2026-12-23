@@ -40,8 +40,6 @@ fn check_inverse(
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(5_000))]
-
     #[test]
     fn gamma_and_chi_squared_quantiles(shape in magnitude(-0.7, 7.0), p in magnitude(-30.0, -0.01)) {
         check_inverse(&Gamma::new(shape, 1.0).unwrap(), p, 0.0, 1e-13)?;
@@ -121,7 +119,7 @@ proptest! {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(400))]
+    #![proptest_config(ProptestConfig::with_cases(24))]
 
     #[test]
     fn noncentral_quantiles(

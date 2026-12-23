@@ -127,6 +127,9 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
   1e-11 di t = 4e6 dan 3e-6 di t = 1e12. Penyebab: `(t - d) + t expm1(u)` saling menghapus untuk u yang sangat
   negatif.
 - Cacat 2, ditemukan saat menaikkan jumlah kasus: kuantil *studentized range* dengan derajat bebas kecil praktis tidak
-  pernah selesai. Galat pembulatan logaritma lebih besar daripada toleransi kuadratur.
+  pernah selesai (3 dari 3.480 kasus acak). Galat pembulatan pada rentang sangat besar melebihi toleransi kuadratur.
+  Sesudah perbaikan: 0 dari 5.226 kasus.
 - Batas tes tidak dilonggarkan. Kasus tetap ditambahkan di `identities.rs`.
-- Pelajaran: sebelum merge, jalankan properti sekali dengan ribuan kasus lewat `dev-rust` mode release.
+- Bukti: `dev-rust` run 51293003172, seluruh tes `stat-math` lulus dengan 5.000 (dan 400) kasus per properti.
+- Pelajaran: sebelum merge, jalankan properti sekali dengan ribuan kasus lewat `dev-rust` mode release
+  (`with_cases` dinaikkan sementara).
