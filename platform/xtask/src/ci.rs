@@ -5,9 +5,8 @@ use std::process::{Command, ExitCode};
 use std::time::Instant;
 
 use crate::diagnostics::{self, CargoLine};
-use crate::github;
 use crate::report::{self, Finding, Step};
-use crate::workflows;
+use crate::{github, status, workflows};
 
 #[derive(Clone, Copy)]
 enum Output {
@@ -59,6 +58,13 @@ pub fn fast() -> ExitCode {
         ),
     ];
     report::publish("ci-fast", &steps)
+}
+
+/// Guard lane: every pull request and push to `main`, documentation-only changes included.
+pub fn guard() -> Result<ExitCode, String> {
+    let root = workspace_root();
+    let steps = [crate::guard::step(&root), status::step(&root)?];
+    Ok(report::publish("ci-guard", &steps))
 }
 
 /// Runs an in-process check; any finding fails the step.

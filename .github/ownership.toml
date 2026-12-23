@@ -1,0 +1,92 @@
+# Which paths each workstream may change (master prompt A.4 and D.5; dual-agent protocol P.3).
+# `cargo xtask guard` enforces this file. `**` matches any depth; `*` matches any characters
+# within one path segment, so a lone `*` means a file in the repository root.
+#
+# A path claimed by a workstream of one agent is never writable by the other agent.
+
+# Every workstream may change these.
+shared = ["Cargo.lock"]
+
+# Documents shared by the workstreams of AGEN-1. AGEN-2 keeps its own copies (listed below).
+agent1_shared = [
+    "docs/agent/**",
+    "docs/progress/**",
+    "docs/research/**",
+    "docs/blockers.md",
+]
+
+# Written once; a later change needs the `owner-update` label.
+frozen = [
+    "docs/agent/MASTER_PROMPT.md",
+    "docs/agent/DUAL_AGENT_PROTOCOL.md",
+]
+
+# Branches of agent sessions have no workstream prefix: every commit on them needs a
+# `Workstream:` trailer. Other branches without a prefix or trailer belong to people.
+session_branches = ["arena/"]
+
+[workstream.core]
+agent = 1
+allow = [
+    "rust-core/stat-contract/**",
+    "rust-core/stat-data/**",
+    "rust-core/stat-api/**",
+    "docs/adr/CORE-*",
+]
+# Bridge files: AGEN-1 writes the method aggregator stub once (task C-002); then AGEN-2 owns it.
+create_once = [
+    "rust-core/stat-methods/Cargo.toml",
+    "rust-core/stat-methods/src/lib.rs",
+]
+
+[workstream.app]
+agent = 1
+allow = [
+    "app/**",
+    "docs/design/**",
+    "docs/adr/APP-*",
+]
+
+[workstream.platform]
+agent = 1
+allow = [
+    "*",
+    ".cargo/**",
+    ".github/**",
+    "platform/**",
+    "qa/e2e/**",
+    "qa/perf/**",
+    "contracts/v1/**",
+    "docs/CHARTER.md",
+    "docs/STATUS.md",
+    "docs/TESTING.md",
+    "docs/OWNER_SETUP.md",
+    "docs/ci/**",
+    "docs/release/**",
+    "docs/adr/PLATFORM-*",
+]
+
+[workstream.methods]
+agent = 2
+allow = [
+    "rust-core/stat-*/**",
+    "platform/stat-refimpl/**",
+    "qa/reference-data/**",
+    "contracts/v1/method-registry-additions.json",
+    "docs/literature/**",
+    "docs/methods/**",
+    "docs/adr/METHODS-*",
+    "docs/research/methods-*",
+    "docs/research/verified-claims-methods.md",
+    "docs/progress/LEDGER-METHODS.md",
+    "docs/progress/JOURNAL-METHODS.md",
+    "docs/progress/METHODS-READINESS.md",
+    "docs/progress/FINAL_REPORT-METHODS.md",
+    "docs/agent/CONTEXT-METHODS.md",
+    "docs/blockers-methods.md",
+]
+except = [
+    "rust-core/stat-contract/**",
+    "rust-core/stat-data/**",
+    "rust-core/stat-api/**",
+]

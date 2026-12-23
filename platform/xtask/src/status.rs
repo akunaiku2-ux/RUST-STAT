@@ -14,6 +14,11 @@ const LEDGERS: [(&str, &str); 2] = [
 ];
 
 pub fn run(root: &Path) -> Result<ExitCode, String> {
+    Ok(report::publish("status", &[step(root)?]))
+}
+
+/// Summarises the ledgers; any inconsistent row fails the step.
+pub fn step(root: &Path) -> Result<Step, String> {
     let start = Instant::now();
     let mut notes = Vec::new();
     let mut findings = Vec::new();
@@ -38,7 +43,7 @@ pub fn run(root: &Path) -> Result<ExitCode, String> {
             line: Some(line),
         }));
     }
-    let step = Step {
+    Ok(Step {
         name: "ledger",
         command: "cargo xtask status".to_string(),
         success: findings.is_empty(),
@@ -46,8 +51,7 @@ pub fn run(root: &Path) -> Result<ExitCode, String> {
         findings,
         notes,
         tail: Vec::new(),
-    };
-    Ok(report::publish("status", &[step]))
+    })
 }
 
 /// Counts per status, then the active task of one ledger.
