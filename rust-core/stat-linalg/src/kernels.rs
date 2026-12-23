@@ -10,10 +10,9 @@ const LANES: usize = 8;
 fn dot_body(a: &[f64], b: &[f64]) -> f64 {
     let n = a.len().min(b.len());
     let mut lanes = [0.0; LANES];
-    let a_chunks = a[..n].chunks_exact(LANES);
-    let b_chunks = b[..n].chunks_exact(LANES);
-    let (a_rest, b_rest) = (a_chunks.remainder(), b_chunks.remainder());
-    for (x, y) in a_chunks.zip(b_chunks) {
+    let (a_chunks, a_rest) = a[..n].as_chunks::<LANES>();
+    let (b_chunks, b_rest) = b[..n].as_chunks::<LANES>();
+    for (x, y) in a_chunks.iter().zip(b_chunks) {
         for lane in 0..LANES {
             lanes[lane] += x[lane] * y[lane];
         }

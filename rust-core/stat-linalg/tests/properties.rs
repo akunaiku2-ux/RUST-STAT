@@ -77,7 +77,17 @@ proptest! {
         let qr = PivotedQr::new(&a).unwrap();
         let q = qr.q();
         prop_assert!(orthogonality_error(&q) <= limit(&a));
-        let product = q.multiply(&qr.r()).unwrap();
+        let r = qr.r();
+        let product = q.multiply(&r).unwrap();
+        // The size of each pivot relative to its column can only decrease. Unsafe updating of the
+        // column norms breaks this order first (Drmač and Bujanović 2008).
+        let mut last = 1.0_f64;
+        for (position, &source) in qr.kept().iter().enumerate() {
+            let size: f64 = a.column(source).iter().map(|x| x * x).sum::<f64>().sqrt();
+            let relative = r[(position, position)].abs() / size;
+            prop_assert!(relative <= last * (1.0 + 1e-7));
+            last = relative;
+        }
         for (position, &source) in qr.permutation().iter().enumerate() {
             // Column by column, because columns of very different size share one matrix.
             let size: f64 = a.column(source).iter().map(|x| x * x).sum::<f64>().sqrt();
