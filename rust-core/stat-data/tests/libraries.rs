@@ -119,8 +119,7 @@ fn parquet_with_every_pure_rust_codec() {
 
         let reader = SerializedFileReader::new(bytes::Bytes::from(bytes)).expect("reader");
         let group = reader.get_row_group(0).expect("row group");
-        let ColumnReader::DoubleColumnReader(mut doubles) =
-            group.get_column_reader(0).expect("x")
+        let ColumnReader::DoubleColumnReader(mut doubles) = group.get_column_reader(0).expect("x")
         else {
             panic!("x is not a double column");
         };

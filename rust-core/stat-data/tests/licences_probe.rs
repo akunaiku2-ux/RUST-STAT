@@ -6,7 +6,13 @@ use std::process::Command;
 #[test]
 fn print_licences() {
     let output = Command::new(env!("CARGO"))
-        .args(["metadata", "--locked", "--format-version", "1", "--all-features"])
+        .args([
+            "metadata",
+            "--locked",
+            "--format-version",
+            "1",
+            "--all-features",
+        ])
         .args(["--filter-platform", "x86_64-pc-windows-msvc"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
