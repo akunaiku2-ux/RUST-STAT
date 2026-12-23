@@ -4,8 +4,11 @@
 
 mod ci;
 mod diagnostics;
+mod git;
 mod github;
+mod guard;
 mod ledger;
+mod ownership;
 mod report;
 mod status;
 mod workflows;
@@ -16,6 +19,8 @@ const USAGE: &str = "usage: cargo xtask <command>
 
 commands:
   ci fast          run the fast lane: workflow lint, format, clippy, tests and docs
+  ci guard         run the guard lane: workstream guard and ledger checks
+  guard            check workstream boundaries of the branch, pull request or push
   lint-workflows   check the YAML under .github/
   status           summarise the task ledgers and check their consistency
   help             show this text";
@@ -40,6 +45,11 @@ fn main() -> ExitCode {
 fn run(args: &[&str]) -> Result<ExitCode, String> {
     match args {
         ["ci", "fast"] => Ok(ci::fast()),
+        ["ci", "guard"] => ci::guard(),
+        ["guard"] => {
+            let step = guard::step(&ci::workspace_root());
+            Ok(report::publish("guard", &[step]))
+        }
         ["lint-workflows"] => {
             let step = ci::check_step("lint-workflows", workflows::lint);
             Ok(report::publish("lint-workflows", &[step]))

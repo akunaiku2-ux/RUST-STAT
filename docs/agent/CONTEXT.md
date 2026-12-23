@@ -18,15 +18,18 @@
   `@dprint/rustfmt` dari npm, dipasang di luar repo.
 
 ## Fase dan tugas
-- Fase 0. Di `main`: P-001, M-001, P-002, P-003, P-005.
-- Gerbang: G0 terpenuhi (#6); G1 menunggu P-004, P-030, P-035; G2 menunggu C-002; G3 menunggu
+- Fase 0. Di `main`: P-001, M-001, P-002, P-003, P-005, P-004.
+- Gerbang: G0 terpenuhi (#6); G1 menunggu P-030, P-035; G2 menunggu C-002; G3 menunggu
   P-011 dan P-012.
-- Berikutnya menurut LEDGER: P-004, P-030, P-035, P-006, P-007, P-034, R-001, C-001, C-002.
+- Berikutnya menurut LEDGER: P-030, P-035, P-006, P-007, P-034, R-001, C-001, C-002.
 
 ## Keputusan yang berlaku
 - Merge dengan `gh pr merge <n> --squash` (protokol P.7); badan commit memuat trailer. Lalu
   `git fetch origin && git merge origin/main` di branch sesi (ADR PLATFORM-0001, amandemen).
 - `ci-fast` menjalankan `cargo xtask ci fast` (lint-workflows, fmt, clippy, test, doc).
+- `ci-guard` menjalankan `cargo xtask ci guard` di semua PR dan push `main` (jalur
+  `.github/ownership.toml`, trailer, subjek dan judul PR, ledger). Jalur atau crate baru harus
+  didaftarkan di `ownership.toml`.
 
 ## Jebakan yang sudah ditemukan
 - `gh` 2.23: tanpa field `visibility` (pakai `isPrivate`); `gh pr edit` gagal karena deprecation
@@ -34,6 +37,8 @@
 - Cargo 1.100 memperingatkan field `workspace.package` yang tak diwarisi anggota; CI menolak
   peringatan.
 - Variabel `RUSTFLAGS` menimpa rustflags di `.cargo/config.toml`.
+- Hook `commit-msg` sandbox menambah paragraf `Co-authored-by`, sehingga `git %(trailers)` tidak
+  melihat `Workstream:`; guard membaca semua paragraf akhir yang berisi trailer. Jangan ubah hook.
 - Sesudah PR branch sesi di-merge, platform dapat memblokir akses GitHub jarak jauh untuk branch
   itu (terjadi 2026-12-22 setelah PR #4). Commit lokal yang belum didorong hilang saat branch baru.
 

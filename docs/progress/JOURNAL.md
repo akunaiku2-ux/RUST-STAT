@@ -138,3 +138,14 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   `IN_PROGRESS`. Ledger AGEN-2 belum ada dan dilaporkan apa adanya.
 - PR #8, run 51247017381: `ci-fast` hijau, 13 tes (termasuk konsistensi `LEDGER.md`).
 - Batas tugas: Issue terbuka hanya #5; tidak ada PR lain; berkas `*-METHODS` belum ada.
+
+## 2026-12-23 04:41 UTC, P-004 (penjaga batas alur kerja)
+
+- `.github/ownership.toml` dan `cargo xtask guard` (`ci-guard.yml`): jalur per topi (P.3), trailer
+  `Workstream:`/`Agent:`, subjek Conventional Commits, dokumen beku, revert murni, berkas jembatan
+  `stat-methods` sekali buat, audit commit yang masuk `main`.
+- Uji pelanggaran: PR #9 ditolak (run 51248925745, "belongs to app") lalu ditutup. CI juga menemukan
+  dua cacat saya: paragraf `Co-authored-by` dari hook menyembunyikan trailer, dan `platform/**`
+  mengklaim `stat-refimpl`. Keduanya diperbaiki dengan tes.
+- PR #10: `ci-guard` dan `ci-fast` hijau, 24 tes.
+- Gerbang G1 tinggal P-030 dan P-035.
