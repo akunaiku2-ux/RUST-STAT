@@ -269,3 +269,13 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   XLSX, ZIP, Parquet, SAV/ZSAV, DTA, XML, encoding) sebagai bukti kompilasi pada ketiga lane dan
   kemurnian Rust; lisensi seluruh grafnya diperiksa dengan tes sementara lewat `dev-rust`; ADR
   `CORE-0001`. Tanpa Polars, sesuai `PLATFORM-0009`.
+
+## 2026-12-23 09:45 UTC, C-001 verifikasi pustaka
+
+- Delapan tes bolak-balik lulus di Linux (run 51291438016): CSV, encoding, XLSX
+  (`rust_xlsxwriter` ke `calamine`), ZIP, Parquet (semua codec Rust), SAV/ZSAV (label dan
+  user-missing), DTA (missing bertanda), XML. Lisensi seluruh graf permisif.
+- `dta` 0.6.0 tidak bisa menulis value label (tidak ada konstruktor publik), jadi C-005 menulis DTA
+  dengan kode sendiri. `rust-core/stat-data/_typos.toml` memuat kata `sav`.
+- Untuk PR koreksi sitasi R-001: `1.100.1` memang rilis stabil terbaru (2026-11-27, dari rilis
+  `rust-lang/rust`).
