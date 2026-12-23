@@ -97,3 +97,25 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   dipakai dan `CARGO_BUILD_WARNINGS=deny` (diset action toolchain) menjadikannya galat; diperbaiki.
 - Run 50982053978 dan 50982351755: `ci-fast` hijau (10 tes lulus, fmt/clippy/doc bersih).
   Umpan balik lewat anotasi check-run terbukti dapat dibaca agen.
+
+## 2026-12-23 04:20 UTC, konfigurasi dua agen (instruksi pemilik) dan Gerbang G0
+
+- Protokol disalin dengan `cp` dari lampiran ke `docs/agent/DUAL_AGENT_PROTOCOL.md`.
+  SHA-256 lampiran, salinan, dan blob git sama:
+  `8b8bca6ee033653f5b08beb949ba2f432e97adafb48a8b396e171f29801c4d68`. Ditandai `-text`.
+- A.0 sudah selesai (PR #1); `MASTER_PROMPT.md` di repo sama dengan lampiran terbaru
+  (`cd7c704fabf6563512493358734d24c2d474248c0491e6d55cca536b6eea0f72`).
+- `AGENTS.md` dan `CONTEXT.md`: AGEN-2, protokol, jalur P.3, label P.8, rilis hanya oleh AGEN-1.
+- `LEDGER.md`: 182 baris `DELEGATED:AGEN-2` (180 menurut P.4, ditambah `R-002` dan `C-001M`);
+  P.14 diterapkan pada `C-001`, `C-002`, `P-003`, `P-004`; catatan pada `P-011`, `P-021`,
+  `P-034`, `P-042`, `A-037`. Instruksi pemilik lebih ketat dari P.2: AGEN-1 tidak menulis metode
+  apa pun, termasuk metode contoh.
+- Penyesuaian: merge squash (P.7); rebase diganti `git merge origin/main` karena branch sesi
+  sudah didorong (ADR PLATFORM-0001, amandemen).
+- Label P.8 dan D.6 dibuat (`gh label create --force`). Celah protokol P-011 dilaporkan di Issue #5.
+- **Gerbang G0: terpenuhi** begitu PR ini masuk `main`: `MASTER_PROMPT.md`,
+  `DUAL_AGENT_PROTOCOL.md` (hash cocok), `AGENTS.md`, `LEDGER.md` ada, dan baris AGEN-2 bertanda
+  `DELEGATED:AGEN-2`.
+- Catatan sesi sebelumnya: setelah PR #4, platform memblokir branch lama; commit lokal P-003 tidak
+  terbawa sehingga P-003 dikerjakan ulang di branch ini. Koreksi waktu entri lama (dari `git log`):
+  PR #2 05:28:53, PR #3 05:29:13, PR #4 05:37:36 UTC, 2026-12-22.

@@ -5,11 +5,13 @@ tugas; diaudit penuh pada U-001 dan U-002.
 
 | Persyaratan (prompt) | Berkas/modul | Bukti | Status |
 |---|---|---|---|
-| A.0 prompt disimpan byte demi byte | `docs/agent/MASTER_PROMPT.md` | SHA-256 di JOURNAL entri A.0 | sebagian |
-| A.0 memori kerja di repo | `AGENTS.md`, `docs/agent/CONTEXT.md`, `docs/progress/*` | PR bootstrap | sebagian |
+| A.0 prompt disimpan byte demi byte | `docs/agent/MASTER_PROMPT.md` | SHA-256 cocok di `main` (PR #1) | terbukti |
+| A.0 memori kerja di repo | `AGENTS.md`, `docs/agent/CONTEXT.md`, `docs/progress/*` | PR #1 di `main` | terbukti |
 | Ringkasan 1: hanya Rust (A.14) | `platform/xtask` (purity) | belum ada | belum |
-| Ringkasan 2: verifikasi hanya di GitHub (A.3.3) | `.github/workflows/*` | belum ada | belum |
+| Ringkasan 2: verifikasi hanya di GitHub (A.3.3) | `.github/workflows/ci-fast.yml` | run 50982662007 (`main`) | sebagian |
 | Ringkasan 3: serial satu tugas (A.3.2) | `docs/progress/LEDGER.md` | LEDGER | sebagian |
 | Ringkasan 7: nol UI mati (C.3e) | `app/*` | belum ada | belum |
 | Ringkasan 9: portabel-pertama (A.18) | `platform/nalar-windows`, nightly | belum ada | belum |
 | A.8: 882 ID metode | `rust-core/stat-engine`, `contracts/v1` | belum ada | belum |
+| D.3 optimasi CI/CD (P-002) | `.github/workflows/ci-fast.yml`, `platform/xtask`, `docs/ci/README.md` | run 50982662007 (`main`) | terbukti |
+| Protokol dua agen disimpan byte demi byte (G0) | `docs/agent/DUAL_AGENT_PROTOCOL.md`, `LEDGER.md` | SHA-256 di JOURNAL 2026-12-23 | sebagian |
