@@ -321,3 +321,14 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   `use crate_name as _;` sampai kodenya ada.
 - `guard` menolak tipe commit `style`; subjek commit format diganti `chore` (satu commit teratas
   branch ditulis ulang dengan `--force-with-lease`).
+
+## 2026-12-23 10:53 UTC, C-002.2 selesai, C-002 dimulai
+
+- PR #42 (`c62ea0c`): `stat-data` (kolom, `DatasetView`, antarmuka metode,
+  `testing::DatasetBuilder`); `main` hijau (run 51311537941, 51311537881).
+- C-002: `stat-api` (A.7.1), stub `stat-methods`, `INTERFACE_METHODS.md`, ADR `CORE-0002`. Fitur
+  dari tugas lain (berkas, operasi data, contoh, ekspor, model, proyek, skrip) menjawab dengan kode
+  galat baku sampai tugasnya.
+- Walker data acuan (B.10) gagal bila ada kasus selama skema kasus (P-011) belum ada, supaya tidak
+  ada kasus yang dilewati diam-diam.
+

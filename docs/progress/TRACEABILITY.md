@@ -24,3 +24,4 @@ tugas; diaudit penuh pada U-001 dan U-002.
 | A.9 bahasa dokumen teknis (P-007.1) | `docs/adr/`, `.github/pull_request_template.md` | run 51286842738 (`main`) | sebagian |
 | B.6, A.14.3: pustaka data murni Rust (C-001) | `rust-core/stat-data`, ADR `CORE-0001` | PR #37; run 51294639207 (`main`) | sebagian |
 | A.7 tipe kontrak mesin v1 (C-002.1) | `rust-core/stat-contract` | PR #41; run 51307444216 (`main`) | sebagian |
+| A.7.3 data dan P.6 antarmuka metode (C-002.2) | `rust-core/stat-data` | PR #42; run 51311537941 (`main`) | sebagian |
