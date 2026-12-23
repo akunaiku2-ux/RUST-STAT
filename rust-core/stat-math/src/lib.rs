@@ -5,6 +5,7 @@
 //! `docs/literature/distributions.md`.
 
 pub mod distribution;
+pub mod integrate;
 pub mod quadrature;
 pub mod random;
 pub mod root;

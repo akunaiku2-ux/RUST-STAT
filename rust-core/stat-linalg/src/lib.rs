@@ -32,3 +32,4 @@ pub use least_squares::{LeastSquares, least_squares};
 pub use matrix::Matrix;
 pub use qr::PivotedQr;
 pub use svd::Svd;
+pub use tall::triangle;
