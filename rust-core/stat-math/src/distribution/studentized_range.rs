@@ -171,6 +171,10 @@ fn ln_range_cdf(k: f64, w: f64) -> f64 {
     if w == 0.0 {
         return f64::NEG_INFINITY;
     }
+    if w > FAR {
+        // For huge w the peak at m = w/2 is narrower than the spacing of f64 values there.
+        return libm::log1p(-libm::exp(ln_range_sf(k, w)));
+    }
     let ln_inner = |m: f64| ln_normal_pdf(m - 0.5 * w) + (k - 1.0) * ln_interval(m, w);
     libm::log(k) + ln_integral(ln_inner, 0.0, 0.5)
 }

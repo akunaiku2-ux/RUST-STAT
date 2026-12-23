@@ -138,7 +138,9 @@ fn find_peak(f: &impl Fn(f64) -> f64, start: f64, step: f64) -> (f64, f64, f64) 
             (low, f_low) = (x, fx);
         }
     }
-    (b, fb, high - low)
+    // A peak narrower than the spacing of f64 values must not give an empty bracket, from which
+    // `find_edge` could never move.
+    (b, fb, (high - low).max(f64::EPSILON * (1.0 + b.abs())))
 }
 
 /// Point beyond which `f` stays below `cut`, searched from `peak` in the direction of `spread`.

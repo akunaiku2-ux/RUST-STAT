@@ -500,6 +500,16 @@ fn studentized_range_heavy_tails() {
             }
         }
     }
+    // The search for these quantiles visits q = 1e14, where the integral never ended.
+    for (groups, df, p) in [
+        (22, 1.033_589_134_731_859_3, 2.244_473_853_216_640_5e-8),
+        (39, 1.032_035_088_266_506_4, 3.902_408_067_111_402e-8),
+        (8, 1.121_919_141_975_656_2, 1.217_615_382_484_080_5e-8),
+    ] {
+        let range = StudentizedRange::new(groups, df).unwrap();
+        relative(range.sf(range.upper_quantile(p)), p, 1e-11);
+        assert_eq!(range.cdf(1e200), 1.0);
+    }
 }
 
 #[test]
