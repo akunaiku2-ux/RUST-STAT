@@ -319,7 +319,7 @@ mod tests {
     #[test]
     fn turns_the_jobs_of_dispatched_runs_into_commit_statuses() {
         let states = |fast: &str| {
-            let  needs = format!(
+            let needs = format!(
                 r#"{{"ci-fast": {{"result": "{fast}"}}, "ci-windows-x64": {{"result": "skipped"}}}}"#
             );
             statuses(&merge(&needs, &[]))
