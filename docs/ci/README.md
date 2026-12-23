@@ -55,6 +55,14 @@ the verbatim documents. A finding fails when the pull request changes its file a
 Missing tools are installed at the versions pinned in `platform/xtask/src/quality/tools.rs`.
 Decisions: `docs/adr/PLATFORM-0008-quality-checks.md`.
 
+## Derived documents
+
+`cargo xtask status` writes `docs/STATUS.md`, `docs/progress/METHODS-STATUS.md`, the status block
+of `docs/agent/CONTEXT.md` and `docs/CHARTER.md` (part A of the master prompt, checked by
+`prompt-check`). Nobody edits them by hand. The `autofix` workflow runs it, so one dispatch at a
+task boundary formats the code, locks dependencies and refreshes these documents. The open Issue
+counts come from the GitHub API and only appear when the command runs in Actions.
+
 ## Reading CI results
 
 Run logs are not available to the development agents, so each lane publishes its findings as

@@ -4,6 +4,7 @@
 
 mod autofix;
 mod ci;
+mod derived;
 mod dev;
 mod diagnostics;
 mod digest;
@@ -36,7 +37,7 @@ commands:
   lint-workflows   check the YAML under .github/
   purity           check that only Rust is built: src, deps, exe <file>, pkg <path>, all
   quality          check spelling, Markdown, workflows, secrets and repository hygiene
-  status           summarise the task ledgers and check their consistency
+  status           write docs/STATUS.md and other derived documents, then check the ledgers
   help             show this text";
 
 /// Exit code for a command line that names no command.

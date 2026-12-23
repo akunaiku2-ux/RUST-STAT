@@ -2,8 +2,13 @@
 [global]
 # Prose wraps at the editor width, not at 80 columns.
 disable = ["MD013"]
-# The master prompt and the protocol are stored byte for byte.
-exclude = ["docs/agent/MASTER_PROMPT.md", "docs/agent/DUAL_AGENT_PROTOCOL.md"]
+# The master prompt, the protocol and the charter are stored byte for byte.
+exclude = [
+    "docs/agent/MASTER_PROMPT.md",
+    "docs/agent/DUAL_AGENT_PROTOCOL.md",
+    # Part A of the master prompt, copied by `cargo xtask status` and checked by `prompt-check`.
+    "docs/CHARTER.md",
+]
 
 [per-file-ignores]
 # GitHub templates start below the title that GitHub supplies.
