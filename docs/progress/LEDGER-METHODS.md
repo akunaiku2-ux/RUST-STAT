@@ -15,7 +15,7 @@ Gerbang (P.5): `R-002` dan `C-001M` hanya dokumen. `C-003`, `C-008`, `C-009`, `C
 | ID | Topi | Tugas | Catatan / kriteria khusus | Status | Bukti |
 |---|---|---|---|---|---|
 | R-002 | METHODS | **Riset fondasi metode statistik** | **[P.4]** Keluaran `docs/research/methods-*.md` dan `verified-claims-methods.md`. Dilacak AGEN-2. | DONE | PR #11; `ci-guard` run 51251515494; `docs/research/methods-*.md`, `verified-claims-methods.md` |
-| C-001M | METHODS | Audit lingkungan dan ADR `METHODS-0001` | **[P.4]** Pilihan pustaka aljabar linear/SIMD, optimasi, distribusi; semua diverifikasi murni Rust dan berlisensi permisif. Dilacak AGEN-2. | TODO | - |
+| C-001M | METHODS | Audit lingkungan dan ADR `METHODS-0001` | **[P.4]** Pilihan pustaka aljabar linear/SIMD, optimasi, distribusi; semua diverifikasi murni Rust dan berlisensi permisif. Dilacak AGEN-2. | IN_PROGRESS | ADR `METHODS-0001` |
 | C-003 | CORE | `stat-linalg` | QR, Cholesky, SVD, eigen, deteksi rank, least-squares stabil; uji residu dan proptest. | TODO | - |
 | C-008 | CORE | Pustaka fondasi: distribusi probabilitas | B.8: normal, t, F, khi-kuadrat, beta, gamma, binomial, Poisson, binomial negatif, hipergeometrik, Weibull, lognormal, logistik, Cauchy, *studentized range*, dst.; pdf/cdf/kuantil/pembangkit; presisi diverifikasi (NIST/tabel bersitasi). | TODO | - |
 | C-009 | CORE | Pustaka fondasi: optimasi numerik dan integrasi | B.8: BFGS/L-BFGS, Newton, Nelder-Mead, Levenberg-Marquardt, kuadratur adaptif, pencari akar; uji konvergensi dan kasus sulit. | TODO | - |

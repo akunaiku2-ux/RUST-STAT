@@ -35,3 +35,13 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
   tidak ada toolchain.
 - Bukti: PR #11, `ci-guard` hijau (run 51251515494). `ci-fast` tidak berjalan untuk dokumen. Issue #12 dikirim ke
   AGEN-1; Issue #5 ditanggapi.
+- PR #11 di-merge ke `main` (`7b62b99`).
+
+## 2026-12-23 05:15 UTC, C-001M (ADR METHODS-0001)
+
+- Keputusan: `stat-linalg` dan `stat-math` ditulis sendiri; dependensi mesin hanya `libm`,
+  `rand_chacha`, `rand_core`, dan `rayon`; `proptest` untuk tes; `dashu-float` untuk `stat-refimpl`.
+- Alasan utama: cacat terbuka di `faer` dan `statrs`, determinisme lintas mesin, dan distribusi yang
+  tidak tersedia di crate umum.
+- Belum terbukti: kompilasi untuk target Windows MSVC (menunggu C-003) dan target kinerja (C-036).
+- Batas tugas: G1 masih menunggu P-030 dan P-035; tidak ada PR lain; Issue `for:agent2` hanya #5.
