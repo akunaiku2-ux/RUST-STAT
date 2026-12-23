@@ -14,6 +14,11 @@ use crate::{ci, github};
 
 const USAGE: &str = "usage: cargo xtask purity src|deps|exe <file>|pkg <dir|zip>|all [--exe <file>] [--pkg <dir|zip>]";
 
+/// The C runtime linked by the toolchain is not project code, and the report says so (A.14.4).
+const TOOLCHAIN_NOTE: &str = "The MSVC C runtime is linked statically (`crt-static`). Like `link.exe` \
+    and the Windows SDK it belongs to the toolchain, not to the project code. `purity exe` rejects \
+    a binary that imports `vcruntime*` or `msvcp*`.";
+
 /// Result of one purity check.
 #[derive(Default)]
 pub struct Check {
@@ -103,20 +108,29 @@ fn all(root: &Path, options: &[&str]) -> Result<ExitCode, String> {
     if let Some(path) = &package {
         results.push(step("purity pkg", || pkg::check(path)));
     }
+    write_report(&render(&results, exe_file.is_some(), package.is_some()))?;
+    let steps: Vec<Step> = results.into_iter().map(|(step, _)| step).collect();
+    Ok(report::publish("purity", &steps))
+}
+
+/// `PURITY-REPORT.md`: one row per check, then each check's notes, details and findings.
+fn render(results: &[(Step, Vec<String>)], exe_checked: bool, pkg_checked: bool) -> String {
     let mut lines = vec!["# PURITY-REPORT".to_string(), String::new()];
+    lines.push(TOOLCHAIN_NOTE.to_string());
+    lines.push(String::new());
     lines.push("| Check | Result |".to_string());
     lines.push("|---|---|".to_string());
-    for (step, _) in &results {
+    for (step, _) in results {
         let result = if step.success { "passed" } else { "FAILED" };
         lines.push(format!("| `{}` | {result} |", step.command));
     }
-    if exe_file.is_none() {
+    if !exe_checked {
         lines.push("| `purity exe` | not checked: no binary given |".to_string());
     }
-    if package.is_none() {
+    if !pkg_checked {
         lines.push("| `purity pkg` | not checked: no package given |".to_string());
     }
-    for (step, details) in &results {
+    for (step, details) in results {
         lines.push(String::new());
         lines.push(format!("## {}", step.name));
         lines.push(String::new());
@@ -124,9 +138,7 @@ fn all(root: &Path, options: &[&str]) -> Result<ExitCode, String> {
         lines.extend(details.iter().cloned());
         lines.extend(step.findings.iter().map(|f| format!("- {}", f.compact())));
     }
-    write_report(&lines.join("\n"))?;
-    let steps: Vec<Step> = results.into_iter().map(|(step, _)| step).collect();
-    Ok(report::publish("purity", &steps))
+    lines.join("\n")
 }
 
 fn write_report(report: &str) -> Result<(), String> {
@@ -138,4 +150,22 @@ fn write_report(report: &str) -> Result<(), String> {
     println!("{report}");
     github::append_summary(&format!("{report}\n"));
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn report_states_the_toolchain_runtime_and_what_was_not_checked() {
+        let  report = render(
+            &[step("purity src", || Ok(Check::default()))],
+            false,
+            false,
+        );
+        assert!(report.contains(TOOLCHAIN_NOTE));
+        assert!(report.contains("| `cargo xtask purity src` | passed |"));
+        assert!(report.contains("| `purity exe` | not checked: no binary given |"));
+        assert!(report.contains("| `purity pkg` | not checked: no package given |"));
+    }
 }

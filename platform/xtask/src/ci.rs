@@ -36,7 +36,13 @@ pub fn fast() -> ExitCode {
         test_step(),
         cargo_step(
             "doc",
-            &["doc", "--workspace", "--no-deps", "--message-format=json"],
+            &[
+                "doc",
+                "--locked",
+                "--workspace",
+                "--no-deps",
+                "--message-format=json",
+            ],
             &[("RUSTDOCFLAGS", "-D warnings")],
             Output::CargoJson,
         ),
@@ -80,7 +86,7 @@ fn is_documentation(path: &str) -> bool {
 }
 
 fn clippy_step(name: &'static str, extra: &[&str]) -> Step {
-    let mut args = vec!["clippy", "--workspace", "--all-targets"];
+    let mut args = vec!["clippy", "--locked", "--workspace", "--all-targets"];
     args.extend_from_slice(extra);
     args.extend(["--message-format=json", "--", "-D", "warnings"]);
     cargo_step(name, &args, &[], Output::CargoJson)
@@ -89,6 +95,7 @@ fn clippy_step(name: &'static str, extra: &[&str]) -> Step {
 fn test_step() -> Step {
     let args = [
         "test",
+        "--locked",
         "--workspace",
         "--no-fail-fast",
         "--message-format=json",
@@ -96,8 +103,8 @@ fn test_step() -> Step {
     cargo_step("test", &args, &[], Output::CargoJson)
 }
 
-/// `cargo xtask` resolves dependencies itself and rewrites a stale lockfile before `--locked`
-/// could reject it, so a committed `Cargo.lock` must stay unchanged by the run.
+/// The build steps use `--locked`, but `cargo xtask` itself resolves dependencies first and
+/// rewrites a stale lockfile, so the committed file must also be unchanged by the run.
 fn lockfile_step() -> Step {
     let start = Instant::now();
     let root = workspace_root();
@@ -111,14 +118,10 @@ fn lockfile_step() -> Step {
         notes: Vec::new(),
         tail: Vec::new(),
     };
-    if !repo.succeeds(&["ls-files", "--error-unmatch", "Cargo.lock"]) {
-        step.notes
-            .push("lockfile: no committed Cargo.lock".to_string());
-        return step;
-    }
     let message = match repo.run(&["status", "--porcelain", "--", "Cargo.lock"]) {
         Ok(status) if status.trim().is_empty() => return step,
-        Ok(_) => "Cargo.lock is out of date: run `gh workflow run autofix.yml --ref <branch>`"
+        Ok(_) => "Cargo.lock is not committed or out of date: run `gh workflow run autofix.yml \
+                  --ref <branch>`"
             .to_string(),
         Err(error) => error,
     };
