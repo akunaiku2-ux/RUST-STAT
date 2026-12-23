@@ -39,11 +39,7 @@ pub fn gradient(mut f: impl FnMut(&[f64]) -> f64, x: &[f64]) -> Vec<f64> {
 pub fn jacobian(mut f: impl FnMut(&[f64], &mut [f64]), x: &[f64], outputs: usize) -> Matrix {
     let mut result = Matrix::zeros(outputs, x.len());
     let mut point = x.to_vec();
-    let mut differences = [
-        vec![0.0; outputs],
-        vec![0.0; outputs],
-        vec![0.0; outputs],
-    ];
+    let mut differences = [vec![0.0; outputs], vec![0.0; outputs], vec![0.0; outputs]];
     let (mut above, mut below) = (vec![0.0; outputs], vec![0.0; outputs]);
     for j in 0..x.len() {
         let mut h = step(x[j], FIRST_STEP);

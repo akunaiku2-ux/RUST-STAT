@@ -336,7 +336,13 @@ impl Linearisation {
     /// with the opposite sign.
     fn step(&self, damping: f64) -> Vec<f64> {
         (self.singular_values.iter().zip(&self.projection))
-            .map(|(&s, c)| if s > 0.0 { s * c / (s * s + damping) } else { 0.0 })
+            .map(|(&s, c)| {
+                if s > 0.0 {
+                    s * c / (s * s + damping)
+                } else {
+                    0.0
+                }
+            })
             .collect()
     }
 

@@ -16,8 +16,20 @@ fn known_integrals() {
         ("root singularity", |x| 1.0 / x.sqrt(), 0.0, 1.0, 2.0),
         ("log singularity", libm::log, 0.0, 1.0, -1.0),
         ("exponential", |x| libm::exp(-x), 0.0, f64::INFINITY, 1.0),
-        ("left tail", libm::exp, f64::NEG_INFINITY, 1.0, std::f64::consts::E),
-        ("Cauchy", |x| 1.0 / (1.0 + x * x), f64::NEG_INFINITY, f64::INFINITY, PI),
+        (
+            "left tail",
+            libm::exp,
+            f64::NEG_INFINITY,
+            1.0,
+            std::f64::consts::E,
+        ),
+        (
+            "Cauchy",
+            |x| 1.0 / (1.0 + x * x),
+            f64::NEG_INFINITY,
+            f64::INFINITY,
+            PI,
+        ),
         (
             "oscillation",
             |x| libm::sin(100.0 * x),
@@ -40,13 +52,20 @@ fn known_integrals() {
         let error = (result.value - exact).abs();
         assert!(error <= 1e-10 * exact.abs(), "{name}: {result:?}");
         // The estimate may miss rounding errors only.
-        assert!(error <= result.error + 1e-14 * exact.abs(), "{name}: {result:?}");
+        assert!(
+            error <= result.error + 1e-14 * exact.abs(),
+            "{name}: {result:?}"
+        );
     }
 }
 
 #[test]
 fn evaluations_are_counted() {
-    for (a, b) in [(0.0, 1.0), (f64::NEG_INFINITY, f64::INFINITY), (f64::INFINITY, 2.0)] {
+    for (a, b) in [
+        (0.0, 1.0),
+        (f64::NEG_INFINITY, f64::INFINITY),
+        (f64::INFINITY, 2.0),
+    ] {
         for relative in [1e-10, 0.0] {
             let mut count = 0;
             let f = |x: f64| {
@@ -84,7 +103,10 @@ fn failures_are_reported() {
     assert!(integrate(|x| 1.0 / (1.0 + x), 0.0, f64::INFINITY, 0.0, 1e-8).is_err());
     // Close to 1 there are too few numbers to resolve this singularity.
     let right = integrate(|x| 1.0 / (1.0 - x).sqrt(), 0.0, 1.0, 0.0, 1e-10);
-    assert!(matches!(right, Err(IntegrationError::ToleranceNotReached(_))));
+    assert!(matches!(
+        right,
+        Err(IntegrationError::ToleranceNotReached(_))
+    ));
     assert_eq!(integrate(one, 3.0, 3.0, 0.0, 0.0).unwrap().value, 0.0);
 }
 

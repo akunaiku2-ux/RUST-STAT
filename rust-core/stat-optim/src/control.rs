@@ -71,12 +71,21 @@ pub enum OptimError {
     /// The observer asked to stop.
     Cancelled,
     /// The iteration limit was reached first.
-    IterationLimit { x: Vec<f64>, value: f64 },
+    IterationLimit {
+        x: Vec<f64>,
+        value: f64,
+    },
     /// No acceptable step was found, although the gradient is not zero. Usually the derivatives do
     /// not match the function, or the function is not smooth or has no minimum.
-    NoDecrease { x: Vec<f64>, value: f64 },
+    NoDecrease {
+        x: Vec<f64>,
+        value: f64,
+    },
     /// The gradient is zero, but the function decreases in some direction: a saddle or a maximum.
-    NotAMinimum { x: Vec<f64>, value: f64 },
+    NotAMinimum {
+        x: Vec<f64>,
+        value: f64,
+    },
     Linalg(LinalgError),
 }
 
@@ -89,7 +98,10 @@ impl fmt::Display for OptimError {
             }
             Self::Cancelled => write!(f, "cancelled"),
             Self::IterationLimit { value, .. } => {
-                write!(f, "no convergence within the iteration limit (value {value})")
+                write!(
+                    f,
+                    "no convergence within the iteration limit (value {value})"
+                )
             }
             Self::NoDecrease { value, .. } => {
                 write!(f, "no acceptable step from the best point (value {value})")

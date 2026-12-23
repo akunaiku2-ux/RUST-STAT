@@ -206,8 +206,7 @@ impl InverseHessian for Dense {
         let factor = (1.0 + vector::dot(&y, &hy) / sy) / sy;
         for j in 0..n {
             for i in 0..=j {
-                let value =
-                    h[(i, j)] + factor * s[i] * s[j] - (hy[i] * s[j] + s[i] * hy[j]) / sy;
+                let value = h[(i, j)] + factor * s[i] * s[j] - (hy[i] * s[j] + s[i] * hy[j]) / sy;
                 h[(i, j)] = value;
                 h[(j, i)] = value;
             }

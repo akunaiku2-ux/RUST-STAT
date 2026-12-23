@@ -157,12 +157,7 @@ fn unbounded_functions_have_no_minimum() {
     for result in [
         bfgs(line, &[0.0], Control::default()),
         lbfgs(line, &[0.0], Control::default()),
-        newton(
-            line,
-            |_| Matrix::zeros(1, 1),
-            &[0.0],
-            Control::default(),
-        ),
+        newton(line, |_| Matrix::zeros(1, 1), &[0.0], Control::default()),
         nelder_mead(|x| x[0], &[0.0], &[1.0], Control::default()),
     ] {
         assert!(result.is_err(), "{result:?}");
@@ -196,10 +191,7 @@ fn wrong_derivatives_are_noticed() {
         }
     };
     let fit = nonlinear_least_squares(model, 2, &[3.0], Control::default());
-    assert!(
-        matches!(fit, Err(OptimError::NoDecrease { .. })),
-        "{fit:?}"
-    );
+    assert!(matches!(fit, Err(OptimError::NoDecrease { .. })), "{fit:?}");
 }
 
 #[test]

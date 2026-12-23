@@ -54,7 +54,10 @@ impl Dual {
     }
 
     pub fn atan(self) -> Self {
-        self.map(libm::atan(self.value), 1.0 / (1.0 + self.value * self.value))
+        self.map(
+            libm::atan(self.value),
+            1.0 / (1.0 + self.value * self.value),
+        )
     }
 
     pub fn sqrt(self) -> Self {
