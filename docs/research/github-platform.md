@@ -15,16 +15,16 @@ Date: 2026-12-22. Confidence is stated per finding. Probe evidence comes from wo
 
 ## Sources opened
 
-- https://docs.github.com/en/actions/reference/runners/github-hosted-runners
-- https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job
-- https://docs.github.com/en/actions/reference/limits
-- https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching
-- https://docs.github.com/en/actions/how-tos/security-for-github-actions/security-guides/use-github_token-in-workflows
-- https://docs.github.com/en/code-security/concepts/secret-security/push-protection
-- https://docs.github.com/en/code-security/how-tos/secure-your-secrets/detect-secret-leaks/enabling-secret-scanning-for-your-repository
-- https://github.com/actions/toolkit/blob/main/docs/problem-matchers.md
-- https://github.com/actions/runner-images
-- https://github.blog/changelog/2026-08-20-windows-11-arm64-vs2026-image-generally-available/
+- <https://docs.github.com/en/actions/reference/runners/github-hosted-runners>
+- <https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job>
+- <https://docs.github.com/en/actions/reference/limits>
+- <https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching>
+- <https://docs.github.com/en/actions/how-tos/security-for-github-actions/security-guides/use-github_token-in-workflows>
+- <https://docs.github.com/en/code-security/concepts/secret-security/push-protection>
+- <https://docs.github.com/en/code-security/how-tos/secure-your-secrets/detect-secret-leaks/enabling-secret-scanning-for-your-repository>
+- <https://github.com/actions/toolkit/blob/main/docs/problem-matchers.md>
+- <https://github.com/actions/runner-images>
+- <https://github.blog/changelog/2026-08-20-windows-11-arm64-vs2026-image-generally-available/>
 
 ## Findings
 

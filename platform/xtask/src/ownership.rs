@@ -129,7 +129,7 @@ fn matches_any(patterns: &[String], path: &str) -> bool {
 
 /// `**` matches any number of segments (at least one at the end of a pattern), `*` matches any
 /// characters within one segment.
-fn matches(pattern: &str, path: &str) -> bool {
+pub fn matches(pattern: &str, path: &str) -> bool {
     let pattern: Vec<&str> = pattern.split('/').collect();
     let path: Vec<&str> = path.split('/').collect();
     match_segments(&pattern, &path)

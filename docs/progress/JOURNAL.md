@@ -46,7 +46,7 @@ trailer `Workstream:`.
 - Prompt disalin byte demi byte dengan `cp` dari lampiran sesi ke
   `docs/agent/MASTER_PROMPT.md` (salinan di workspace = berkas yang sama di checkout repo).
   `.gitattributes` menandai berkas itu `-text` agar tidak pernah dinormalisasi akhir barisnya.
-- SHA-256 sumber:  `cd7c704fabf6563512493358734d24c2d474248c0491e6d55cca536b6eea0f72`
+- SHA-256 sumber: `cd7c704fabf6563512493358734d24c2d474248c0491e6d55cca536b6eea0f72`
 - SHA-256 salinan: `cd7c704fabf6563512493358734d24c2d474248c0491e6d55cca536b6eea0f72`
   (`cmp` identik; 307591 byte, 2367 baris, akhir baris LF, baris penanda
   `<!-- END-OF-MASTER-PROMPT NALAR -->` ada).

@@ -7,7 +7,7 @@ use std::time::Instant;
 use crate::diagnostics::{self, CargoLine};
 use crate::git::Repo;
 use crate::report::{self, Finding, Level, Step};
-use crate::{github, guard, purity, status, workflows};
+use crate::{github, guard, purity, quality, status, workflows};
 
 #[derive(Clone, Copy)]
 pub enum Output {
@@ -149,12 +149,13 @@ fn lockfile_step() -> Step {
 /// Guard lane: every pull request and push to `main`, documentation-only changes included.
 pub fn guard() -> Result<ExitCode, String> {
     let root = workspace_root();
-    let steps = [
+    let mut steps = vec![
         crate::guard::step(&root),
         purity::src_step(&root),
         purity::deps_step(&root),
         status::step(&root)?,
     ];
+    steps.extend(quality::steps(&root));
     let code = report::publish("ci-guard", &steps);
     if github::dispatched() {
         let passed = steps.iter().all(|step| step.success);

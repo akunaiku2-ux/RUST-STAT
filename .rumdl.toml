@@ -1,0 +1,10 @@
+# Markdown lint of `cargo xtask quality` (master prompt D.9).
+[global]
+# Prose wraps at the editor width, not at 80 columns.
+disable = ["MD013"]
+# The master prompt and the protocol are stored byte for byte.
+exclude = ["docs/agent/MASTER_PROMPT.md", "docs/agent/DUAL_AGENT_PROTOCOL.md"]
+
+[per-file-ignores]
+# GitHub templates start below the title that GitHub supplies.
+".github/pull_request_template.md" = ["MD041"]
