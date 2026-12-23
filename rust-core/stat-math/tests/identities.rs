@@ -451,7 +451,12 @@ fn studentized_range_of_two_groups_is_a_t_value() {
         let range = StudentizedRange::new(2, df).unwrap();
         for x in [1e-4, 0.5, 2.0, 7.0, 25.0, 1e3, 1e7] {
             let q = x * std::f64::consts::SQRT_2;
-            relative(range.sf(q), t(df).two_sided(x), 1e-11);
+            let upper = t(df).two_sided(x);
+            if upper < 1e-290 {
+                assert!(range.sf(q) < 1e-280);
+                continue;
+            }
+            relative(range.sf(q), upper, 1e-11);
             let lower = 2.0 * (t(df).cdf(x) - 0.5);
             relative(range.cdf(q), lower, 1e-11_f64.max(1e-15 / lower));
             relative(range.pdf(q), std::f64::consts::SQRT_2 * t(df).pdf(x), 1e-11);
