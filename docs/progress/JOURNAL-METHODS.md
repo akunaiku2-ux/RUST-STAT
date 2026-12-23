@@ -46,3 +46,12 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
 - Belum terbukti: kompilasi untuk target Windows MSVC (menunggu C-003) dan target kinerja (C-036).
 - Batas tugas: G1 masih menunggu P-030 dan P-035; tidak ada PR lain; Issue `for:agent2` hanya #5.
 - Bukti: PR #13, `ci-guard` hijau (run 51252757766).
+- PR #13 di-merge ke `main`.
+
+## 2026-12-23 05:25 UTC, persiapan C-008 selama menunggu G1 (P.5, idle-produktif)
+
+- `docs/literature/distributions.md`: rumus gamma dan beta tak lengkap dari DLMF, *studentized range*,
+  t non-sentral, dan nilai tercetak untuk T2. Tugas C-008 tetap `TODO`; tidak ada kode.
+- DLMF 1.2.9 (15 Desember 2026) menghapus klaim bahwa konvergen pecahan berlanjut beta mengapit
+  nilainya. Aturan berhenti di mesin tidak boleh memakai klaim itu.
+- Rumus dievaluasi di skrip sementara di luar repo hanya untuk menangkap salah tulis; bukan bukti.

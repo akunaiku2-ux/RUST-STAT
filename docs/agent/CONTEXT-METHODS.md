@@ -24,6 +24,7 @@
 - `rayon-core` memakai kunci Cargo `links`; penjaga kemurnian P-030 perlu daftar putih.
 - `f64::exp`, `f64::ln`, dan sejenisnya tidak deterministik antar-platform menurut dokumentasi std.
 - `qtukey` di R hanya akurat sampai desimal keempat; jangan dipakai sebagai acuan ketat.
+- Pecahan berlanjut beta tidak mengapit nilainya (koreksi DLMF 1.2.9); lihat `docs/literature/distributions.md`.
 - Satu panggilan Crossref dengan banyak `filter=doi:` memverifikasi banyak DOI sekaligus.
 
 ## Berikutnya
