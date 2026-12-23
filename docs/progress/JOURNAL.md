@@ -119,3 +119,14 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - Catatan sesi sebelumnya: setelah PR #4, platform memblokir branch lama; commit lokal P-003 tidak
   terbawa sehingga P-003 dikerjakan ulang di branch ini. Koreksi waktu entri lama (dari `git log`):
   PR #2 05:28:53, PR #3 05:29:13, PR #4 05:37:36 UTC, 2026-12-22.
+
+## 2026-12-23 04:23 UTC, P-003 (pengaturan repo dan berkas akar)
+
+- Gerbang G0 diverifikasi di `origin/main` (`d8f5562`, PR #6): hash protokol `8b8bca6e...c4d68` dan
+  prompt `cd7c704f...a0f72` cocok, `AGENTS.md` ada, 182 baris `DELEGATED:AGEN-2`.
+- Ditambahkan lisensi Apache-2.0, toolchain 1.100.1, CRT statis dan CFG untuk Windows, lint
+  workspace, `deny.toml`, Dependabot (prefix scope `platform`), templat Issue dan PR, dokumen
+  komunitas, ADR PLATFORM-0002 dan 0005; 24 label P.8 dan D.6.
+- PR #7, run 51246306630: `ci-fast` hijau (lint workflow, fmt, clippy, tes, doc).
+- Pengaturan yang butuh izin Administration tetap di `docs/OWNER_SETUP.md`.
+- Batas tugas: berkas `*-METHODS` belum ada; tidak ada Issue `for:agent1`.

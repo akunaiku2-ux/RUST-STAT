@@ -1,0 +1,45 @@
+name: Permintaan antar-agen
+description: interface-request, chart-request, sample-request, ci-request, atau protocol-gap (protokol P.6 dan P.8).
+title: "request: "
+body:
+  - type: dropdown
+    id: jenis
+    attributes:
+      label: Jenis
+      description: Pasang juga label dengan nama yang sama.
+      options:
+        - interface-request
+        - chart-request
+        - sample-request
+        - ci-request
+        - protocol-gap
+    validations:
+      required: true
+  - type: dropdown
+    id: penerima
+    attributes:
+      label: Penerima
+      description: Pasang label for:agent1 atau for:agent2.
+      options:
+        - AGEN-1
+        - AGEN-2
+    validations:
+      required: true
+  - type: textarea
+    id: konteks
+    attributes:
+      label: Konteks dan bukti
+      description: Kebutuhan, alasan, tautan run atau commit.
+    validations:
+      required: true
+  - type: textarea
+    id: usulan
+    attributes:
+      label: Permintaan konkret dan usulan bentuk
+      description: Usulan harus aditif; perubahan yang merusak dilarang (P.6).
+    validations:
+      required: true
+  - type: input
+    id: urgensi
+    attributes:
+      label: Urgensi

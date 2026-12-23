@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels:
+      - for:platform
+    commit-message:
+      prefix: "chore(platform)"
+    groups:
+      cargo-minor-patch:
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels:
+      - for:platform
+    commit-message:
+      prefix: "ci(platform)"
+    groups:
+      actions:
+        patterns:
+          - "*"
