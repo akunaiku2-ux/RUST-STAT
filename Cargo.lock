@@ -1113,6 +1113,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "199905e6153d6405f9728fe44daace35f8f837bbf830bb6e85fbd5828709a886"
 
 [[package]]
+name = "stat-api"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "stat-contract",
+ "stat-data",
+ "stat-methods",
+]
+
+[[package]]
 name = "stat-contract"
 version = "0.1.0"
 dependencies = [
@@ -1158,14 +1169,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "stat-model"
+name = "stat-methods"
 version = "0.1.0"
 dependencies = [
- "libm",
- "proptest",
- "serde_json",
- "stat-linalg",
- "stat-math",
+ "stat-data",
 ]
 
 [[package]]
