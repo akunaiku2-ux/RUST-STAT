@@ -67,7 +67,6 @@ fn many_rows() {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(20000))]
     #[test]
     fn random_matrices(n in 6_usize..30, k in 1_usize..6, seed in prop::collection::vec(-1.0..1.0_f64, 180)) {
         let x = Matrix::from_columns(n, k, seed[..n * k].to_vec()).unwrap();

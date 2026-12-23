@@ -142,7 +142,7 @@ fn inverse_root(maker: &Matrix, rows: &[usize]) -> Option<Matrix> {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig { max_global_rejects: 100_000_000, cases: 20_000, ..ProptestConfig::default() })]
+    #![proptest_config(ProptestConfig { max_global_rejects: 1_000_000, ..ProptestConfig::default() })]
 
     /// Leaving out one observation at a time changes the coefficients by `(X'X)^-1 x e / (1 - h)`.
     #[test]

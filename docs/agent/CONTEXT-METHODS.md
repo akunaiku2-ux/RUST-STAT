@@ -52,4 +52,8 @@
 - `C-009` selesai (PR #43): `stat_optim::{bfgs, lbfgs, newton, nelder_mead, nonlinear_least_squares, derivative}` dan
   `stat_math::integrate::integrate`. Minimum yang dikembalikan adalah minimum lokal; laporkan `rank` dan `offset` pada
   model nonlinear. Data uji harus `.json`, bukan `.dat` atau `.txt` (A.14.2).
-- Berikutnya `C-011` (model linear dan kovarians robust), lalu C-012 dan C-014.
+- `C-011` selesai (PR #46): `stat_model::{LinearModel, Sandwich, PolynomialFit, wald}`. `Sandwich` memuat HC0-HC4,
+  klaster, HAC, Driscoll-Kraay, dan derajat bebas `satterthwaite`. Metode wajib memperingatkan bila `saturated > 0`
+  atau `truncated`. Polinomial selalu lewat `PolynomialFit`.
+- Jumlah atas banyak baris: pakai `stat_math::summation` atau jumlah per blok, bukan `iter().sum()`.
+- Berikutnya `C-012` (resampling), lalu C-014.
