@@ -186,3 +186,16 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   diverifikasi.
 - Diuji di `main` (`38e4917`): 5 tes `digest` di Linux, 2 tes `dev` di ARM64, `purity all` di x64,
   paket tak dikenal gagal dengan pesan cargo, dan input `--config=x` ditolak.
+
+## 2026-12-23 07:11 UTC, P-007 (CI kualitas repo)
+
+- `cargo xtask quality` di `ci-guard`: `typos` 1.53.0, `rumdl` 0.4.3, `actionlint` 1.7.12,
+  editorconfig, parse YAML/JSON/TOML, rahasia, ukuran berkas, pola A.12, `prompt-check`, emoji di
+  judul PR (ADR `PLATFORM-0008`).
+- Temuan hanya menggagalkan bila berkasnya diubah; temuan lama di berkas METHODS menjadi
+  peringatan dan Issue #26.
+- `typos` atas seluruh repo melaporkan kata Indonesia sebagai salah ketik, jadi dibatasi ke kode
+  dan konfigurasi. `rumdl` tidak melihat `|` di code span pada tabel; aturan itu ditulis di
+  `xtask`.
+- Run pertama membangun `rumdl` 549 s; tanpa LTO di `main` menjadi 144 s. Dengan cache `guard`
+  seluruh `ci-guard` sekitar 35 s.
