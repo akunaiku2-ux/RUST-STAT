@@ -26,9 +26,9 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 14, TODO 93, BLOCKED_EXTERNAL 0; aktif: P-042.1; berikutnya: C-002, A-001, A-002.
+- AGEN-1: DONE 15, TODO 94, BLOCKED_EXTERNAL 0; aktif: C-002.1; berikutnya: C-002.2, C-002, A-001.
 - AGEN-2: DONE 4, TODO 178, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-009, C-011, C-012.
-- Jurnal terakhir AGEN-1: 2026-12-23 09:25 UTC, P-042.1 dimulai (prasyarat C-002).
+- Jurnal terakhir AGEN-1: 2026-12-23 09:50 UTC, C-002.1 dipersempit.
 - Jurnal terakhir AGEN-2: 2026-12-23 08:31 UTC, C-008: perbaikan sesudah merge (Issue #31).
 
 <!-- status:end -->
