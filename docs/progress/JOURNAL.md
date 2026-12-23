@@ -262,3 +262,26 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   `main`. Job yang gagal dijalankan ulang; percobaan ketiga run 51286842738 hijau penuh.
 - Kasus gagal baru dicatat di Issue #31 (label `blocked-by-agent2`). AGEN-2 sedang memperbaikinya;
   tidak ada revert.
+
+## 2026-12-23 08:50 UTC, C-001 dimulai
+
+- Rencana: crate `rust-core/stat-data` berisi tes bolak-balik tiap pustaka I/O terpilih (CSV,
+  XLSX, ZIP, Parquet, SAV/ZSAV, DTA, XML, encoding) sebagai bukti kompilasi pada ketiga lane dan
+  kemurnian Rust; lisensi seluruh grafnya diperiksa dengan tes sementara lewat `dev-rust`; ADR
+  `CORE-0001`. Tanpa Polars, sesuai `PLATFORM-0009`.
+
+## 2026-12-23 08:55 UTC, C-001 verifikasi pustaka
+
+- Delapan tes bolak-balik lulus di Linux (run 51291438016): CSV, encoding, XLSX
+  (`rust_xlsxwriter` ke `calamine`), ZIP, Parquet (semua codec Rust), SAV/ZSAV (label dan
+  user-missing), DTA (missing bertanda), XML. Lisensi seluruh graf permisif.
+- `dta` 0.6.0 tidak bisa menulis value label (tidak ada konstruktor publik), jadi C-005 menulis DTA
+  dengan kode sendiri. `rust-core/stat-data/_typos.toml` memuat kata `sav`.
+- Untuk PR koreksi sitasi R-001: `1.100.1` memang rilis stabil terbaru (2026-11-27, dari rilis
+  `rust-lang/rust`).
+
+## 2026-12-23 09:00 UTC, C-001: codec Brotli dibuang
+
+- CI PR #37: `purity deps` menolak `brotli-decompressor` 6.4.2 karena membawa berkas C
+  (`scripts/dict_corpus/harness.c`). Fitur `brotli` pada `parquet` dibuang; ADR `CORE-0001` mencatatnya.
+- `ci-fast` juga gagal pada tes acak #31 dengan kasus `delta` bukan nol (dicatat di Issue #31).
