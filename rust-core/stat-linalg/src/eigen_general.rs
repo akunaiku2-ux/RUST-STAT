@@ -190,7 +190,13 @@ fn pair(h: &Matrix, last: usize, shifted: f64) -> (Complex, Complex) {
     let z = half_gap + root.copysign(half_gap);
     let first = base + z;
     let second = if z == 0.0 { base } else { base - w / z };
-    (Complex { re: first, im: 0.0 }, Complex { re: second, im: 0.0 })
+    (
+        Complex { re: first, im: 0.0 },
+        Complex {
+            re: second,
+            im: 0.0,
+        },
+    )
 }
 
 fn double_shift_sweep(h: &mut Matrix, start: usize, last: usize, [x, y, w]: [f64; 3]) {

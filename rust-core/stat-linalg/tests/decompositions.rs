@@ -24,7 +24,9 @@ fn rebuild(svd: &Svd) -> Matrix {
 /// Product of an `n x rank` and a `rank x n` matrix with irregular entries.
 fn low_rank(n: usize, rank: usize) -> Matrix {
     let left = Matrix::from_fn(n, rank, |i, j| ((i * 7 + j * 13 + i * j) % 17) as f64 - 8.0);
-    let right = Matrix::from_fn(rank, n, |i, j| ((i * 5 + j * 11 + 3 * i * j) % 19) as f64 - 9.0);
+    let right = Matrix::from_fn(rank, n, |i, j| {
+        ((i * 5 + j * 11 + 3 * i * j) % 19) as f64 - 9.0
+    });
     left.multiply(&right).unwrap()
 }
 
@@ -77,7 +79,11 @@ fn svd_of_a_zero_matrix_has_orthonormal_vectors() {
 /// The squared norms of these columns differ by more than the range of `f64`.
 #[test]
 fn extreme_scales_do_not_stop_the_svd() {
-    let a = Matrix::from_rows(3, 3, &[1.0, 1e-130, 1e-170, 1.0, 0.0, 1e-170, 0.0, 1e-130, 0.0]);
+    let a = Matrix::from_rows(
+        3,
+        3,
+        &[1.0, 1e-130, 1e-170, 1.0, 0.0, 1e-170, 0.0, 1e-130, 0.0],
+    );
     let svd = Svd::new(&a.unwrap()).unwrap();
     assert!((svd.singular_values[0] / 2.0_f64.sqrt() - 1.0).abs() < 1e-14);
     assert!(orthogonality_error(&svd.u) < 1e-14);

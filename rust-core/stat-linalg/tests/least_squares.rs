@@ -84,7 +84,13 @@ fn refinement_recovers_an_exact_polynomial_fit() {
     let x = Matrix::from_fn(14, degree + 1, |i, j| (i as f64).powi(j as i32));
     let fitted = x.multiply_vector(&truth).unwrap();
     let residuals: Vec<f64> = (0..14)
-        .map(|i| if i % 2 == 0 { binomial[i] } else { -binomial[i] })
+        .map(|i| {
+            if i % 2 == 0 {
+                binomial[i]
+            } else {
+                -binomial[i]
+            }
+        })
         .collect();
     let y: Vec<f64> = fitted.iter().zip(&residuals).map(|(f, r)| f + r).collect();
 
