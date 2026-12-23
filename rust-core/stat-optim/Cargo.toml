@@ -1,0 +1,20 @@
+[package]
+name = "stat-optim"
+description = "Minimisation, nonlinear least squares and numerical derivatives"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+stat-linalg = { path = "../stat-linalg" }
+
+[dev-dependencies]
+libm = "0.2"
+proptest = { version = "1.12", default-features = false, features = ["std"] }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

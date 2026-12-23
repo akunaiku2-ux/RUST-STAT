@@ -11,7 +11,7 @@ use crate::matrix::Matrix;
 
 const MIN_BLOCK_ROWS: usize = 1024;
 
-/// Upper trapezoidal factor of `[x | y]`, where every column is divided by its entry in `scales`
+/// Upper trapezoidal QR factor of `[x | y]`, where every column is divided by its entry in `scales`
 /// (the last entry belongs to `y`).
 pub fn triangle(x: &Matrix, y: &[f64], scales: &[f64]) -> Matrix {
     let (n, width) = (x.rows(), x.columns() + 1);

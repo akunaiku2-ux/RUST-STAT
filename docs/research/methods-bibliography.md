@@ -70,6 +70,16 @@ What this list does and does not establish:
 | Moré, Thuente | 1994 | Line search algorithms with guaranteed sufficient decrease | ACM TOMS 20, 286-307 | `10.1145/192115.192132` |
 | Marquardt | 1963 | An Algorithm for Least-Squares Estimation of Nonlinear Parameters | J. SIAM 11, 431-441 | `10.1137/0111030` |
 | Brent | 1971 | An algorithm with guaranteed convergence for finding a zero of a function | The Computer Journal 14, 422-425 | `10.1093/comjnl/14.4.422` |
+| Moré | 1978 | The Levenberg-Marquardt algorithm: Implementation and theory | Lecture Notes in Mathematics, 105-116 | `10.1007/BFb0067700` |
+| Moré, Garbow, Hillstrom | 1981 | Testing Unconstrained Optimization Software | ACM TOMS 7, 17-41 | `10.1145/355934.355936` |
+| Hager, Zhang | 2005 | A New Conjugate Gradient Method with Guaranteed Descent and an Efficient Line Search | SIAM J. Optimization 16, 170-192 | `10.1137/030601880` |
+| Hager, Zhang | 2006 | Algorithm 851 | ACM TOMS 32, 113-137 | `10.1145/1132973.1132979` |
+| Kelley | 1999 | Detection and Remediation of Stagnation in the Nelder-Mead Algorithm Using a Sufficient Decrease Condition | SIAM J. Optimization 10, 43-55 | `10.1137/S1052623497315203` |
+| Gao, Han | 2012 | Implementing the Nelder-Mead simplex algorithm with adaptive parameters | Computational Optimization and Applications 51, 259-277 | `10.1007/s10589-010-9329-3` |
+| Conn, Gould, Toint | 2000 | Trust Region Methods | SIAM | `10.1137/1.9780898719857` |
+| Piessens, de Doncker-Kapenga, Überhuber, Kahaner | 1983 | Quadpack | Springer | `10.1007/978-3-642-61786-7` |
+| Laurie | 1997 | Calculation of Gauss-Kronrod quadrature rules | Mathematics of Computation 66, 1133-1145 | `10.1090/S0025-5718-97-00861-2` |
+| Gonnet | 2010 | Increasing the Reliability of Adaptive Quadrature Using Explicit Interpolants | ACM TOMS 37, 1-32 | `10.1145/1824801.1824804` |
 
 ## C-011: robust covariance
 
@@ -356,4 +366,4 @@ Three DOIs guessed from memory did not match and were discarded: `10.3982/QE1675
 `10.1093/ectj/utaa015` (an unrelated erratum) and `10.1111/j.2517-6161.1976.tb01599.x` (a paper on
 sequential binomial tests). Nothing may enter the catalogue with `verified: true` without a lookup.
 
-Total: 248 verified records.
+Total: 258 verified records.
