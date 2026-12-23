@@ -1,0 +1,35 @@
+name: autofix
+
+# Dispatched by an agent on its branch: `gh workflow run autofix.yml --ref <branch>`.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  autofix:
+    name: autofix
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      # Push the fix commit and dispatch the CI workflows on it.
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          components: rustfmt, clippy
+          cache-shared-key: fast
+          cache-save-if: false
+          build-warnings: warn
+      - run: cargo xtask autofix
+        env:
+          GH_TOKEN: ${{ github.token }}

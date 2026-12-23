@@ -5,8 +5,9 @@ use std::process::{Command, ExitCode};
 use std::time::Instant;
 
 use crate::diagnostics::{self, CargoLine};
-use crate::report::{self, Finding, Step};
-use crate::{github, purity, status, workflows};
+use crate::git::Repo;
+use crate::report::{self, Finding, Level, Step};
+use crate::{github, guard, purity, status, workflows};
 
 #[derive(Clone, Copy)]
 enum Output {
@@ -14,7 +15,10 @@ enum Output {
     CargoJson,
 }
 
-/// Fast lane: Linux, no Windows-specific code, must pass before any Windows job runs.
+/// Target checked by the fast lane so that errors in Windows-only code show before Windows runners.
+const WINDOWS_TARGET: &str = "x86_64-pc-windows-msvc";
+
+/// Fast lane: Linux, must pass before any Windows job runs.
 pub fn fast() -> ExitCode {
     github::silence_rust_matchers();
     let steps = vec![
@@ -27,39 +31,107 @@ pub fn fast() -> ExitCode {
             &[],
             Output::Rustfmt,
         ),
-        cargo_step(
-            "clippy",
-            &[
-                "clippy",
-                "--workspace",
-                "--all-targets",
-                "--message-format=json",
-                "--",
-                "-D",
-                "warnings",
-            ],
-            &[],
-            Output::CargoJson,
-        ),
-        cargo_step(
-            "test",
-            &[
-                "test",
-                "--workspace",
-                "--no-fail-fast",
-                "--message-format=json",
-            ],
-            &[],
-            Output::CargoJson,
-        ),
+        clippy_step("clippy", &[]),
+        clippy_step("clippy (windows)", &["--target", WINDOWS_TARGET]),
+        test_step(),
         cargo_step(
             "doc",
             &["doc", "--workspace", "--no-deps", "--message-format=json"],
             &[("RUSTDOCFLAGS", "-D warnings")],
             Output::CargoJson,
         ),
+        lockfile_step(),
     ];
     report::publish("ci-fast", &steps)
+}
+
+/// Windows lane: the code is compiled, linted and tested natively on the runner's architecture.
+pub fn windows() -> ExitCode {
+    github::silence_rust_matchers();
+    let steps = vec![clippy_step("clippy", &[]), test_step(), lockfile_step()];
+    let arch = if std::env::consts::ARCH == "aarch64" {
+        "arm64"
+    } else {
+        "x64"
+    };
+    let lane = format!("ci-windows-{arch}");
+    report::publish(&lane, &steps)
+}
+
+/// Sets the `windows` step output: false when a change touches documentation only.
+pub fn changes() -> Result<ExitCode, String> {
+    let needed = match guard::changed_paths(&workspace_root()) {
+        Ok(paths) => paths.iter().any(|path| !is_documentation(path)),
+        Err(error) => {
+            println!("cannot list the changes, so every job runs: {error}");
+            true
+        }
+    };
+    github::set_output("windows", if needed { "true" } else { "false" })?;
+    println!("windows={needed}");
+    Ok(ExitCode::SUCCESS)
+}
+
+/// Documentation cannot change what the Windows lane builds and tests.
+fn is_documentation(path: &str) -> bool {
+    let root_document =
+        !path.contains('/') && (path.ends_with(".md") || path.starts_with("LICENSE"));
+    path.starts_with("docs/") || root_document
+}
+
+fn clippy_step(name: &'static str, extra: &[&str]) -> Step {
+    let mut args = vec!["clippy", "--workspace", "--all-targets"];
+    args.extend_from_slice(extra);
+    args.extend(["--message-format=json", "--", "-D", "warnings"]);
+    cargo_step(name, &args, &[], Output::CargoJson)
+}
+
+fn test_step() -> Step {
+    let args = [
+        "test",
+        "--workspace",
+        "--no-fail-fast",
+        "--message-format=json",
+    ];
+    cargo_step("test", &args, &[], Output::CargoJson)
+}
+
+/// `cargo xtask` resolves dependencies itself and rewrites a stale lockfile before `--locked`
+/// could reject it, so a committed `Cargo.lock` must stay unchanged by the run.
+fn lockfile_step() -> Step {
+    let start = Instant::now();
+    let root = workspace_root();
+    let repo = Repo { root: &root };
+    let mut step = Step {
+        name: "lockfile",
+        command: "git status --porcelain -- Cargo.lock".to_string(),
+        success: true,
+        duration: start.elapsed(),
+        findings: Vec::new(),
+        notes: Vec::new(),
+        tail: Vec::new(),
+    };
+    if !repo.succeeds(&["ls-files", "--error-unmatch", "Cargo.lock"]) {
+        step.notes
+            .push("lockfile: no committed Cargo.lock".to_string());
+        return step;
+    }
+    let message = match repo.run(&["status", "--porcelain", "--", "Cargo.lock"]) {
+        Ok(status) if status.trim().is_empty() => return step,
+        Ok(_) => "Cargo.lock is out of date: run `gh workflow run autofix.yml --ref <branch>`"
+            .to_string(),
+        Err(error) => error,
+    };
+    step.success = false;
+    step.findings.push(Finding {
+        level: Level::Error,
+        tool: "lockfile",
+        code: None,
+        message,
+        file: Some("Cargo.lock".to_string()),
+        line: None,
+    });
+    step
 }
 
 /// Guard lane: every pull request and push to `main`, documentation-only changes included.

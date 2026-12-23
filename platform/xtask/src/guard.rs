@@ -81,10 +81,36 @@ pub fn step(root: &Path) -> Step {
     }
 }
 
-fn check(root: &Path, outcome: &mut Outcome) -> Result<(), String> {
+/// The ownership rules of the repository at `root`.
+pub fn ownership(root: &Path) -> Result<Ownership, String> {
     let text = std::fs::read_to_string(root.join(OWNERSHIP))
         .map_err(|error| format!("cannot read {OWNERSHIP}: {error}"))?;
-    let ownership = Ownership::parse(&text)?;
+    Ownership::parse(&text)
+}
+
+/// The workstream of a branch: its prefix, or the trailers of the commits that `main` lacks.
+pub fn branch_workstream<'a>(
+    repo: &Repo,
+    ownership: &'a Ownership,
+    branch: &str,
+) -> Result<&'a Workstream, String> {
+    let prefix = branch.split_once('/').map(|(prefix, _)| prefix);
+    if let Some(workstream) = prefix.and_then(|prefix| ownership.workstream(prefix)) {
+        return Ok(workstream);
+    }
+    let mut commits = Vec::new();
+    for sha in repo.new_commits("origin/main", "HEAD")? {
+        commits.push(repo.commit(&sha)?);
+    }
+    let mut outcome = Outcome::default();
+    from_trailers(ownership, &commits, branch, &mut outcome).ok_or_else(|| {
+        let reason = outcome.findings.pop().map(|finding| finding.message);
+        reason.unwrap_or_else(|| format!("no `Workstream:` trailer on the commits of {branch}"))
+    })
+}
+
+fn check(root: &Path, outcome: &mut Outcome) -> Result<(), String> {
+    let ownership = ownership(root)?;
     let repo = Repo { root };
     match target(&repo)? {
         Target::Branch(branch) => check_branch(&repo, &ownership, &branch, outcome),
@@ -114,6 +140,17 @@ fn target(repo: &Repo) -> Result<Target, String> {
         title: None,
         labels: Vec::new(),
     }))
+}
+
+/// Paths changed by the pull request or push of this run, or by the branch against `origin/main`.
+pub fn changed_paths(root: &Path) -> Result<Vec<String>, String> {
+    let repo = Repo { root };
+    let (from, to) = match target(&repo)? {
+        Target::Branch(branch) => (repo.merge_base(&branch.base, &branch.head)?, branch.head),
+        Target::Push { before, after } => (before, after),
+    };
+    let changes = repo.changes(&from, &to)?;
+    Ok(changes.into_iter().map(|change| change.path).collect())
 }
 
 fn from_event(event: &str, payload: &Value) -> Option<Target> {

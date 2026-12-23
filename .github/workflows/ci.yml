@@ -1,0 +1,107 @@
+name: ci
+
+# No `paths` filter: a required check must report on every pull request. The Windows jobs are
+# skipped instead when a change touches documentation only (a skipped job counts as passed).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci-fast:
+    name: ci-fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      windows: ${{ steps.changes.outputs.windows }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          components: rustfmt, clippy
+          cache-shared-key: fast
+      - id: changes
+        run: cargo xtask changes
+      - run: cargo xtask ci fast
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: digest-ci-fast
+          path: target/digest/
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
+
+  # Two jobs instead of a matrix: a skipped matrix job would report an unexpanded name.
+  ci-windows-x64:
+    name: ci-windows-x64
+    needs: ci-fast
+    if: needs.ci-fast.outputs.windows == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps: &windows_steps
+      - uses: actions/checkout@v7
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          components: clippy
+          cache-shared-key: windows-${{ runner.arch }}
+      - run: cargo xtask ci windows
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: digest-ci-windows-${{ runner.arch }}
+          path: target/digest/
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
+
+  ci-windows-arm64:
+    name: ci-windows-arm64
+    needs: ci-fast
+    if: needs.ci-fast.outputs.windows == 'true'
+    runs-on: windows-11-arm
+    timeout-minutes: 45
+    steps: *windows_steps
+
+  ci-digest:
+    name: ci-digest
+    needs: [ci-fast, ci-windows-x64, ci-windows-arm64]
+    # `main` has no pull request to comment on.
+    if: ${{ !cancelled() && github.event_name != 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          cache-shared-key: fast
+          cache-save-if: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: digest-*
+          path: target/digest-in
+      - run: cargo xtask digest target/digest-in
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEEDS: ${{ toJSON(needs) }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ci-digest
+          path: target/digest.json
+          overwrite: true
+          retention-days: 7

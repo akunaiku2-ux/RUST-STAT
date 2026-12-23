@@ -83,7 +83,7 @@ pub fn publish(lane: &str, steps: &[Step]) -> ExitCode {
         let body = lines.join("\n");
         github::append_summary(&format!("## {lane}\n\n```text\n{body}\n```\n"));
     }
-    write_json(lane, steps);
+    write_json(lane, &lines, steps);
     if failed {
         ExitCode::FAILURE
     } else {
@@ -142,7 +142,7 @@ pub fn pack(lines: &[String], limit: usize) -> Vec<String> {
     chunks
 }
 
-fn write_json(lane: &str, steps: &[Step]) {
+fn write_json(lane: &str, lines: &[String], steps: &[Step]) {
     let steps: Vec<_> = steps
         .iter()
         .map(|step| {
@@ -163,7 +163,7 @@ fn write_json(lane: &str, steps: &[Step]) {
             })
         })
         .collect();
-    let value = json!({ "lane": lane, "steps": steps });
+    let value = json!({ "lane": lane, "lines": lines, "steps": steps });
     let dir = ci::workspace_root().join("target/digest");
     let written = std::fs::create_dir_all(&dir)
         .and_then(|()| std::fs::write(dir.join(format!("{lane}.json")), value.to_string()));

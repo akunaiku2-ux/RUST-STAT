@@ -220,7 +220,7 @@ mod tests {
             ("methods", "rust-core/stat-api/src/lib.rs"),
             ("methods", "docs/progress/LEDGER.md"),
             ("methods", "docs/agent/CONTEXT.md"),
-            ("methods", ".github/workflows/ci-fast.yml"),
+            ("methods", ".github/workflows/ci.yml"),
             ("methods", "Cargo.toml"),
         ];
         for (workstream, path) in forbidden {
