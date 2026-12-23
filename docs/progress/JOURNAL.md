@@ -199,3 +199,13 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   `xtask`.
 - Run pertama membangun `rumdl` 549 s; tanpa LTO di `main` menjadi 144 s. Dengan cache `guard`
   seluruh `ci-guard` sekitar 35 s.
+
+## 2026-12-23 07:33 UTC, P-034 (status, piagam, README, panduan uji)
+
+- `cargo xtask status` menulis `STATUS.md`, `METHODS-STATUS.md`, blok status `CONTEXT.md`, dan
+  `CHARTER.md`; `autofix` menjalankannya, `prompt-check` memeriksa piagam terhadap prompt.
+- `STATUS.md` memuat ledger, jurnal, `purity`, jumlah `unsafe` (3 di `stat-linalg`, kernel AVX2),
+  dan Issue terbuka per label; baris yang belum punya data menyebut tugas pengisinya.
+- README memuat status nyata (belum ada rilis) dan `docs/TESTING.md` kerangka D.12; fakta
+  SmartScreen dan Smart App Control diverifikasi dari `MicrosoftDocs/windows-dev-docs`.
+- `_typos.toml` menerima kata Indonesia pada string kode (`jurnal`, `studi`).
