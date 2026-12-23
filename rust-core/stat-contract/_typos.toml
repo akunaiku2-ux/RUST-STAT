@@ -1,0 +1,7 @@
+# For this crate, this file replaces the root `_typos.toml`, so it repeats the words listed there.
+[default.extend-words]
+jurnal = "jurnal"
+studi = "studi"
+# Indonesian words of the messages and labels in tests.
+sampel = "sampel"
+variabel = "variabel"

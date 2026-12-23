@@ -306,3 +306,10 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   `stat-methods`, `INTERFACE_METHODS.md`, ADR `CORE-0002`).
 - Rancangan antarmuka (P.6): `Method`, `RunCx`, dan `MethodRegistry` di `stat-data` (modul
   `method`), karena konteks metode adalah tampilan data; tipe JSON A.7 murni di `stat-contract`.
+
+## 2026-12-23 09:50 UTC, C-002.1 dipersempit
+
+- `stat-contract` sekitar 1.700 baris (termasuk tes) dan `stat-data` sekitar 1.300 baris; satu PR
+  akan jauh melewati patokan A.5 butir 7. C-002.1 kini hanya `stat-contract`; C-002.2 (baris baru)
+  `stat-data`; C-002 tetap `stat-api`, stub `stat-methods`, `INTERFACE_METHODS.md`, ADR
+  `CORE-0002`.
