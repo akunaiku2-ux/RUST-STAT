@@ -2,6 +2,8 @@
 [default.extend-words]
 jurnal = "jurnal"
 studi = "studi"
+# Method names of the registry (master prompt A.8).
+ttest = "ttest"
 # Indonesian words of the messages and labels in tests.
 sampel = "sampel"
 variabel = "variabel"
