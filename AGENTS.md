@@ -1,9 +1,8 @@
 # AGENTS.md: pintu masuk agen proyek Nalar
 
-Nalar adalah aplikasi desktop Windows 11 untuk statistik, ekonometrika, inferensi kausal, dan
-PLS/CB-SEM. Seluruh kode ditulis dalam Rust. Repositori: `akunaiku2-ux/RUST-STAT` (publik).
-Instruksi tertinggi: `docs/agent/MASTER_PROMPT.md`, dilengkapi `docs/agent/DUAL_AGENT_PROTOCOL.md`
-(menimpa hanya butir P.0). Keduanya disimpan byte demi byte; jangan diubah.
+Aplikasi desktop Windows 11 (statistik, ekonometrika, kausal, PLS/CB-SEM) seluruhnya Rust, repo
+publik `akunaiku2-ux/RUST-STAT`. Instruksi tertinggi: `docs/agent/MASTER_PROMPT.md` dan
+`docs/agent/DUAL_AGENT_PROTOCOL.md` (menimpa hanya butir P.0); keduanya beku.
 
 ## Dua agen
 
@@ -22,9 +21,9 @@ Instruksi tertinggi: `docs/agent/MASTER_PROMPT.md`, dilengkapi `docs/agent/DUAL_
 
 ## Mulai setiap sesi (AGEN-1)
 
-1. `git fetch origin`; baca prompt, protokol, `docs/agent/CONTEXT.md`, `docs/progress/LEDGER.md`,
-   akhir `docs/progress/JOURNAL.md`, dan `docs/blockers.md`; lalu **baca saja** ledger dan jurnal
-   AGEN-2.
+1. `git fetch origin`; baca prompt, protokol, `docs/agent/CONTEXT.md`, `docs/STATUS.md`,
+   `docs/progress/LEDGER.md`, akhir `docs/progress/JOURNAL.md`, dan `docs/blockers.md`; lalu
+   **baca saja** ledger dan jurnal AGEN-2.
 2. Periksa PR terbuka, Issue `for:agent1`, dan run `main` terakhir.
 3. Lanjutkan tugas `IN_PROGRESS` tanpa bertanya; bila tidak ada, ambil `TODO` teratas milik sendiri.
 
@@ -32,7 +31,8 @@ Instruksi tertinggi: `docs/agent/MASTER_PROMPT.md`, dilengkapi `docs/agent/DUAL_
 
 `git fetch`; baca (jangan edit) `LEDGER-METHODS.md` dan `JOURNAL-METHODS.md`; periksa Issue
 `for:agent1`; tanggapi `interface-request`, `chart-request`, `sample-request`, `ci-request` di batas
-tugas berikutnya; perbarui jurnal dan konteks sendiri. `main` merah: P.7 poin 8 dan 9.
+tugas berikutnya; perbarui jurnal dan konteks sendiri, lalu jalankan `autofix` agar
+`docs/STATUS.md` dan blok status `CONTEXT.md` diperbarui. `main` merah: P.7 poin 8 dan 9.
 
 ## Dua belas aturan mutlak (ringkasan; rinciannya di Bagian A prompt)
 
@@ -63,30 +63,25 @@ tugas berikutnya; perbarui jurnal dan konteks sendiri. `main` merah: P.7 poin 8 
 - **Jembatan:** `rust-core/stat-methods/{Cargo.toml,src/lib.rs}` dibuat sekali oleh AGEN-1 di
   C-002; setelah PR itu di-merge, milik AGEN-2.
 - **Hasil generate (jangan diedit tangan):** `Cargo.lock`, `contracts/v1/method-registry.json`,
-  `docs/STATUS.md`, `docs/progress/METHODS-STATUS.md`.
+  `docs/CHARTER.md`, `docs/STATUS.md`, `docs/progress/METHODS-STATUS.md`, blok `status` di
+  `CONTEXT.md` (`cargo xtask status`).
 
 ## Issue dan label (P.8; satu-satunya saluran antar-agen)
 
-`for:agent1`, `for:agent2`, `for:methods`, `interface-request`, `chart-request`,
-`sample-request`, `ci-request`, `protocol-gap`, `blocker`, `blocked-by-agent1`,
-`blocked-by-agent2`, `handover`, `owner-update`, `agent:1`, `agent:2`; label topi `for:core`,
-`for:app`, `for:platform`; label D.6 `contract`, `reference-failure`, `perf-regression`, `purity`,
-`signing`, `release`.
+`for:{agent1,agent2,methods,core,app,platform}`, `{interface,chart,sample,ci}-request`,
+`protocol-gap`, `blocker`, `blocked-by-agent{1,2}`, `handover`, `owner-update`, `agent:{1,2}`;
+label D.6: `contract`, `reference-failure`, `perf-regression`, `purity`, `signing`, `release`.
 
 ## Penyesuaian platform agen
 
 - AGEN-1 hanya memakai satu branch sesi dari platform (mis. `arena/...`). Prefix branch diganti
-  trailer `Workstream:`; penjaga batas memeriksa trailer dan jalur.
-- `cargo xtask guard` (`ci-guard`, peta jalur di `.github/ownership.toml`): setiap commit di
-  branch sesi memuat `Workstream:` dan `Agent:`; subjek dan judul PR `type(<topi>): ...`.
-  Sesudah squash merge, sinkronkan dengan merge sebelum commit baru.
+  trailer `Workstream:` dan `Agent:`; subjek commit dan judul PR `type(<topi>): ...`
+  (`cargo xtask guard`, peta jalur di `.github/ownership.toml`).
 - Merge dengan `gh pr merge <n> --squash` (P.7); badan commit squash memuat trailer. Lalu
   `git fetch origin && git merge origin/main`; branch sesi tidak dihapus, tanpa `--auto`.
 - Bila platform memblokir akses GitHub sesudah merge, jangan diakali; minta pemilik menekan
   Continue.
-- Toolchain Rust tidak ada di sandbox (MODE-GH): kompilasi dan tes hanya di GitHub Actions.
-- CI: baca CI Digest (`docs/ci/README.md`). Untuk format atau `Cargo.lock` (juga setelah menambah
-  dependensi): `gh workflow run autofix.yml --ref <branch>`, lalu `git pull`. Run `pull_request`
-  untuk commit bot tidak perlu disetujui; status run dispatch yang berlaku.
-- Percobaan tanpa PR (tes satu paket, API Windows, ukuran): `gh workflow run dev-rust.yml` atau
-  `dev-windows.yml` (`docs/ci/README.md`).
+- Toolchain Rust tidak ada di sandbox (MODE-GH): kompilasi dan tes hanya di GitHub Actions; baca
+  CI Digest (`docs/ci/README.md`).
+- Format, `Cargo.lock`, dan dokumen turunan: `gh workflow run autofix.yml --ref <branch>`, lalu
+  `git pull`. Percobaan tanpa PR: `dev-rust.yml`, `dev-windows.yml`.

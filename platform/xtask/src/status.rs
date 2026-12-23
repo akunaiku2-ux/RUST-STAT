@@ -1,10 +1,11 @@
-//! `cargo xtask status`: progress from the ledgers of both agents (extended by P-034).
+//! `cargo xtask status`: the derived documents and the consistency of the ledgers of both agents.
 
 use std::io::ErrorKind;
 use std::path::Path;
 use std::process::ExitCode;
 use std::time::Instant;
 
+use crate::derived;
 use crate::ledger::{self, Ledger};
 use crate::report::{self, Finding, Level, Step};
 
@@ -14,6 +15,7 @@ const LEDGERS: [(&str, &str); 2] = [
 ];
 
 pub fn run(root: &Path) -> Result<ExitCode, String> {
+    derived::write(root)?;
     Ok(report::publish("status", &[step(root)?]))
 }
 

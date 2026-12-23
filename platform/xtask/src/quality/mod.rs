@@ -15,6 +15,7 @@ use std::time::Instant;
 
 pub use files::is_emoji;
 
+use crate::derived;
 use crate::git::Repo;
 use crate::guard::{self, Delta};
 use crate::report::{Finding, Level, Step};
@@ -187,7 +188,8 @@ fn step(
     }
 }
 
-/// The verbatim documents still match their recorded copies; an `owner-update` changes both.
+/// The verbatim documents still match their recorded copies (an `owner-update` changes both),
+/// and the charter is still part A of the prompt.
 fn prompt_check(root: &Path) -> Result<Checked, String> {
     let repo = Repo { root };
     let mut checked = Checked::default();
@@ -199,6 +201,17 @@ fn prompt_check(root: &Path) -> Result<Checked, String> {
                 .strict
                 .push(problem("prompt-check", Some(path), None, message));
         }
+    }
+    let read = |path| std::fs::read_to_string(root.join(path));
+    let prompt = read(derived::PROMPT)
+        .map_err(|error| format!("cannot read {}: {error}", derived::PROMPT))?;
+    let charter = read(derived::CHARTER).ok();
+    if charter.as_deref() != Some(derived::charter(&prompt)?) {
+        let message = "differs from part A of the prompt; run `cargo xtask status`".to_string();
+        let file = Some(derived::CHARTER);
+        checked
+            .strict
+            .push(problem("prompt-check", file, None, message));
     }
     Ok(checked)
 }

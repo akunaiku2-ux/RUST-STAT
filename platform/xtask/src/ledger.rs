@@ -14,8 +14,10 @@ pub const STATUSES: [&str; 5] = [
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Task {
     pub id: String,
+    pub topic: String,
     pub title: String,
     pub status: String,
+    pub evidence: String,
 }
 
 #[derive(Debug, Default)]
@@ -44,7 +46,7 @@ pub fn parse(text: &str) -> Ledger {
         if !cells.first().is_some_and(|id| is_task_id(id)) {
             continue;
         }
-        let [id, _, title, _, status, _] = cells.as_slice() else {
+        let [id, topic, title, _, status, evidence] = cells.as_slice() else {
             let problem = format!("{}: expected 6 cells, found {}", cells[0], cells.len());
             ledger.problems.push((number, problem));
             continue;
@@ -67,8 +69,10 @@ pub fn parse(text: &str) -> Ledger {
         }
         ledger.tasks.push(Task {
             id: id.clone(),
+            topic: topic.clone(),
             title: title.replace("**", ""),
             status: status.clone(),
+            evidence: evidence.clone(),
         });
     }
     ledger

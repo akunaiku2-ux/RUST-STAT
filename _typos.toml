@@ -1,0 +1,4 @@
+# Indonesian words in code strings (`cargo xtask quality` runs typos on code only).
+[default.extend-words]
+jurnal = "jurnal"
+studi = "studi"
