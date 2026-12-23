@@ -349,4 +349,4 @@ Three DOIs guessed from memory did not match and were discarded: `10.3982/QE1675
 `10.1093/ectj/utaa015` (an unrelated erratum) and `10.1111/j.2517-6161.1976.tb01599.x` (a paper on
 sequential binomial tests). Nothing may enter the catalogue with `verified: true` without a lookup.
 
-Total: 207 verified records.
+Total: 241 verified records.

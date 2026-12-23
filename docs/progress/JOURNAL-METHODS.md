@@ -87,3 +87,17 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
   1,4e-13. Toleransi tidak dilonggarkan; C-011 mengubah cara membentuk suku polinomial.
 - Angka itu berasal dari skrip sementara di luar repo (aritmetika rasional) dan harus dibuktikan ulang di CI.
 - G1 masih tertutup: P-030 dan P-035 `TODO`.
+
+## 2026-12-23 06:36 UTC, C-003 (aljabar linear)
+
+- G1 terbuka (PR #21, P-030 dan P-035 `DONE`); kode pertama AGEN-2.
+- `stat-math::summation` dan `stat-linalg`: QR berpivot dengan deteksi rank, least squares dengan penyempurnaan
+  iteratif, jalur blok paralel untuk data besar, Cholesky, SVD Jacobi, nilai eigen simetris dan umum.
+- PR #22, run 51266839538: 35 tes dan 9 contoh dokumentasi hijau di Linux, Windows x64, dan Windows ARM64.
+  Koefisien NIST Longley cocok di bawah 1e-13; hasil 1, 2, dan 8 thread identik per bit; rank sama dengan
+  eliminasi bilangan bulat eksak.
+- Diperbaiki sebelum kompilasi: jalur blok memakai jumlah baris segitiga, bukan data, untuk toleransi rank; SVD
+  tidak berhenti bila norma kolom berbeda ekstrem; tes Kahan awal memakai orde yang masih berpangkat penuh.
+- Belum ada: matriks korelasi terdekat (Higham 2002) dan ukuran kinerja (C-036). Golub (1965) hanya terbaca
+  abstraknya.
+- Batas tugas: Issue #5 tetap terbuka (menunggu G2); G2 dan G3 masih tertutup.

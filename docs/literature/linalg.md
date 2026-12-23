@@ -1,7 +1,7 @@
-# Dense linear algebra (specification for C-003)
+# Dense linear algebra (C-003)
 
-- Status: prepared before C-003 starts; the task stays `TODO` and no code exists.
-- Implementation target: `rust-core/stat-linalg` (ADR `METHODS-0001`).
+- Implementation: `rust-core/stat-linalg`, `rust-core/stat-math/src/summation.rs` (ADR
+  `METHODS-0001`).
 - Convention: `eps = 2^-52` (`f64::EPSILON`), `u = eps/2`.
 
 ## Search log (2026-12-23)
@@ -12,17 +12,19 @@
 | Jacobi SVD, recent work | arXiv 2602.18134 (2026) and a page on zbzhou.com (extracts) | stopping rule, error bound, rotation |
 | Tall data | Demmel et al. technical report (extract) | stability of the tree QR |
 | Refinement for least squares | LAPACK Working Note 188 (extract) | augmented system and algorithm |
+| Jacobi SVD, primary sources | Demmel and Veselić (1992), section 2.3; LAPACK Working Notes 169 (section 3) and 170 (section 2) | error bound by the scaled condition number; why `R^T` is rotated; stopping after a sweep without rotation |
+| Refinement, solution step and stopping | LAPACK Working Note 188, sections 2.3 and 2.4 | equation (8); Björck and Golub stop when a correction exceeds 0.125 of the previous one |
 | Certified data | NIST StRD `Longley.dat`, `Filip.dat` | data and certified values |
 
-Not opened yet: Golub (1965), Demmel and Veselić (1992), Drmač and Veselić (2008) in full, and
-Higham (2002). C-003 reads the parts it implements.
+Golub (1965) could only be read as an abstract. Higham (2002) belongs to the nearest correlation
+matrix, which C-003 does not provide.
 
 ## Householder QR with column pivoting
 
 For a column `x`: `alpha = -sign(x_1) ||x||`, `v = x - alpha e_1`, `H = I - 2 v v^T / (v^T v)`.
 The sign avoids cancellation. The norm is scaled so that it neither overflows nor underflows.
 
-Pivoting takes the column with the largest remaining norm. Ties go to the lowest index, so the pivot
+Pivoting takes the column with the largest remaining norm relative to its original norm. Ties go to the lowest index, so the pivot
 order is deterministic. The norms are updated after step `k` by
 
 ```
@@ -33,29 +35,32 @@ w_j = n_j = norm computed again        otherwise
 
 `n_j` is the last norm that was computed explicitly. The older test compared `1 + 0.05 t (w_j/n_j)^2`
 with 1 and failed: the diagonal of `R` lost its order and the rank was badly underestimated (Drmač
-and Bujanović 2008). The matrices of that paper become regression tests.
+and Bujanović 2008). A property test checks that order.
 
 ## Rank
 
-Columns are scaled to unit norm before the factorisation, so the units of a variable do not matter. The
-rank is the number of diagonal entries with `|r_kk| > tol |r_11|`, `tol = max(n, p) eps` as the starting
-value. Filip has a scaled condition number near 5e9 and must be accepted as full rank.
+Columns are divided by powers of two, which is exact, and each diagonal entry is compared with the norm
+of its own column: `|r_kk| > tol ||x_k||`, `tol = max(n, p) eps`. The units of a variable therefore do
+not matter. For tall data `n` is the number of original rows, not of the reduced triangle. Filip has a scaled condition number near 5e9 and must be accepted as full rank.
 
-Pivoted QR can miss a deficiency (Kahan's matrix). When `|r_pp / r_11|` is small but above the limit,
-the singular values of `R` decide. A dropped column is always reported by name.
+Pivoted QR can miss a deficiency (Kahan's matrix). `1 / (||R||_F ||R^-1||_F)` is a lower bound for
+the reciprocal condition number of `R` with unit columns. If the bound is not above `tol`, the singular
+values of `R` decide. Dropped columns are always reported.
 
 ## Least squares and refinement
 
 `min ||y - X b||` is solved from `R b = Q^T y`, never from `X^T X`. Standard errors come from
 `R^-1`, without forming the inverse of `X^T X`.
 
-Optional refinement on the augmented system, reusing the factorisation:
+Refinement on the augmented system, reusing the factorisation, for designs of up to 2^20 entries:
 
 ```
 s = y - r - X b,    t = -X^T r                 (computed with double-double dot products)
 solve  [ I  X ; X^T  0 ] [dr; db] = [s; t]
 r = r + dr,  b = b + db
 ```
+
+At most three steps are made. A step is discarded when `db` exceeds a quarter of the previous correction.
 
 ## What the NIST data allow
 
@@ -91,8 +96,9 @@ identical for any thread count. Column pivoting is applied to the final `R`.
 
 ## Cholesky
 
-`A = L L^T` for covariance matrices. A pivot below `n eps max(a_ii)` stops the factorisation with an
-error that names the variable. Nothing is added to the diagonal silently. If a method needs the
+`A = L L^T` for covariance matrices. A pivot not above `n eps a_jj` stops the factorisation with an
+error that contains the index `j`. The comparison with the variable's own variance keeps units out of
+the decision. Nothing is added to the diagonal silently. If a method needs the
 nearest positive semidefinite matrix, it raises the eigenvalues below `delta` to `delta` (Cheng and
 Higham 1998) and tells the user. The nearest correlation matrix is a different problem (Higham 2002,
 IMA J.) and needs an iteration.
@@ -110,7 +116,8 @@ z = (b - a)/(2c),  t = sign(z)/(|z| + sqrt(1 + z^2)),  cs = 1/sqrt(1 + t^2),  sn
 - `sign(0)` is 1; otherwise two columns of equal norm are never rotated.
 - The secondary source consulted prints `cs = 1/(1+t^2)`, which is not a rotation. The formula above
   satisfies `cs^2 + sn^2 = 1`.
-- `tol = sqrt(m) eps`. The sweep is row-cyclic, in a fixed order, with at most 60 sweeps; no
+- `tol = sqrt(max(m, 16)) eps`. Columns below `1e-140` of the largest entry count as zero, because their
+  squared norms are no longer accurate. The sweep is row-cyclic, in a fixed order, with at most 60 sweeps; no
   convergence is an error, never a partial result.
 - The relative error of each singular value is bounded by the condition number after column scaling,
   which can be far smaller than that of the matrix (Demmel and Veselić 1992).
@@ -120,7 +127,7 @@ reproducible and is needed by PCA.
 
 ## Eigenvalues
 
-- Symmetric: Jacobi for small orders, tridiagonal reduction with implicit QL for larger ones.
+- Symmetric: tridiagonal reduction with implicit QR steps and Wilkinson's shift.
   Ascending order inside the crate; callers choose the display order.
 - General real: balancing, Hessenberg reduction, shifted QR. Complex pairs are returned as exact
   conjugates.
@@ -136,5 +143,6 @@ reproducible and is needed by PCA.
 | 1, 2 and 8 threads; scalar and AVX2 path | identical bits |
 | NaN or infinity in the input | error, never NaN in an `Ok` result |
 
-The constant in the limits is fixed when the tests are written and is not raised afterwards. The cases
-from the `faer` reports (#265, #283, #285) are included.
+The constant is 32. It was fixed when the tests were written and is not raised afterwards. The rank is
+also compared with an exact integer elimination. A rank-deficient product of the shape in the `faer`
+reports (#265, #283, #285) is included.
