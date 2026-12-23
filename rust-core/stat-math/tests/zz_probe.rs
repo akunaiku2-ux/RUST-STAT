@@ -44,5 +44,6 @@ fn zz_probe() {
             }
         }
     }
-    panic!("n={n} slowest={slowest} {out}");
+    println!("\nn={n} slowest={slowest}\n{}", out.replace("; ", "\n"));
+    panic!("probe");
 }
