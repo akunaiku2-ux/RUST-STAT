@@ -27,5 +27,5 @@
 - Satu panggilan Crossref dengan banyak `filter=doi:` memverifikasi banyak DOI sekaligus.
 
 ## Berikutnya
-- `C-001M`, lalu `C-003` begitu G1 terbuka. Sambil menunggu: `docs/literature/` untuk fondasi dan
+- `C-003` begitu G1 terbuka (keputusan: ADR `METHODS-0001`). Sambil menunggu: `docs/literature/` untuk fondasi dan
   keluarga C-101 sampai C-108.
