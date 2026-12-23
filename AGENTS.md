@@ -88,3 +88,5 @@ tugas berikutnya; perbarui jurnal dan konteks sendiri. `main` merah: P.7 poin 8 
 - CI: baca CI Digest (`docs/ci/README.md`). Untuk format atau `Cargo.lock` (juga setelah menambah
   dependensi): `gh workflow run autofix.yml --ref <branch>`, lalu `git pull`. Run `pull_request`
   untuk commit bot tidak perlu disetujui; status run dispatch yang berlaku.
+- Percobaan tanpa PR (tes satu paket, API Windows, ukuran): `gh workflow run dev-rust.yml` atau
+  `dev-windows.yml` (`docs/ci/README.md`).

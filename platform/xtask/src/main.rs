@@ -4,6 +4,7 @@
 
 mod autofix;
 mod ci;
+mod dev;
 mod diagnostics;
 mod digest;
 mod git;
@@ -28,6 +29,8 @@ commands:
   changes          set the `windows` step output: whether the Windows lane is needed
   digest <dir>     merge the job digests below <dir> into one pull request comment
   autofix          format, lock and fix the current branch, then push and run CI
+  dev rust         run the tests of a dispatched `dev-rust` experiment
+  dev windows      run the command of a dispatched `dev-windows` experiment
   guard            check workstream boundaries of the branch, pull request or push
   lint-workflows   check the YAML under .github/
   purity           check that only Rust is built: src, deps, exe <file>, pkg <path>, all
@@ -58,6 +61,8 @@ fn run(args: &[&str]) -> Result<ExitCode, String> {
         ["changes"] => ci::changes(),
         ["digest", dir] => digest::run(Path::new(dir)),
         ["autofix"] => autofix::run(&ci::workspace_root()),
+        ["dev", "rust"] => dev::rust(),
+        ["dev", "windows"] => dev::windows(),
         ["ci", "guard"] => ci::guard(),
         ["guard"] => {
             let step = guard::step(&ci::workspace_root());
