@@ -108,7 +108,9 @@ fn summary(name: &str, entries: &[Entry]) -> String {
 /// The IDs of A.8 in document order.
 fn parse(prompt: &str) -> Result<Vec<Entry>, Vec<String>> {
     let Some(section) = section(prompt) else {
-        return Err(vec!["there is no section A.8 before section A.9".to_string()]);
+        return Err(vec![
+            "there is no section A.8 before section A.9".to_string(),
+        ]);
     };
     let mut entries = Vec::new();
     // Counts stated by the document, per ID prefix; the empty prefix is the whole registry.
@@ -148,7 +150,11 @@ fn parse(prompt: &str) -> Result<Vec<Entry>, Vec<String>> {
     for (prefix, counts) in &stated {
         let found = tally(&entries, prefix);
         if found != *counts {
-            let scope = if prefix.is_empty() { "the total" } else { prefix };
+            let scope = if prefix.is_empty() {
+                "the total"
+            } else {
+                prefix
+            };
             problems.push(format!(
                 "A.8 states P1/P2/P3 {counts:?} for {scope}, but lists {found:?}"
             ));
@@ -156,11 +162,21 @@ fn parse(prompt: &str) -> Result<Vec<Entry>, Vec<String>> {
     }
     let families: BTreeMap<&str, &str> = entries
         .iter()
-        .filter_map(|entry| entry.id.rsplit_once('.').map(|(family, _)| (family, &*entry.id)))
+        .filter_map(|entry| {
+            entry
+                .id
+                .rsplit_once('.')
+                .map(|(family, _)| (family, &*entry.id))
+        })
         .collect();
     for (family, id) in families {
-        if !stated.iter().any(|(prefix, _)| prefix.strip_suffix('.') == Some(family)) {
-            problems.push(format!("`{id}`: its family `{family}` has no count comment"));
+        if !stated
+            .iter()
+            .any(|(prefix, _)| prefix.strip_suffix('.') == Some(family))
+        {
+            problems.push(format!(
+                "`{id}`: its family `{family}` has no count comment"
+            ));
         }
     }
     if !stated.iter().any(|(prefix, _)| prefix.is_empty()) {
@@ -349,11 +365,20 @@ general.descriptives.explore [P2]
     #[test]
     fn reports_duplicates_and_unreadable_lines() {
         let text = PROMPT
-            .replace("general.descriptives.explore [P2]", "general.descriptives.summary [P2]")
+            .replace(
+                "general.descriptives.explore [P2]",
+                "general.descriptives.summary [P2]",
+            )
             .replace("```\n# ", "```\nGeneral.x [P1]\n# ");
         let problems = parse(&prompt(&text)).expect_err("broken");
-        assert!(problems.iter().any(|p| p.contains("duplicate")), "{problems:?}");
-        assert!(problems.iter().any(|p| p.contains("General.x")), "{problems:?}");
+        assert!(
+            problems.iter().any(|p| p.contains("duplicate")),
+            "{problems:?}"
+        );
+        assert!(
+            problems.iter().any(|p| p.contains("General.x")),
+            "{problems:?}"
+        );
     }
 
     #[test]

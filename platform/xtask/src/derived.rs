@@ -476,8 +476,7 @@ fn optional(root: &Path, path: &str) -> Result<String, String> {
 pub(crate) fn save(root: &Path, path: &str, content: &str) -> Result<(), String> {
     let file = root.join(path);
     if let Some(parent) = file.parent() {
-        std::fs::create_dir_all(parent)
-            .map_err(|error| format!("cannot write {path}: {error}"))?;
+        std::fs::create_dir_all(parent).map_err(|error| format!("cannot write {path}: {error}"))?;
     }
     std::fs::write(file, content).map_err(|error| format!("cannot write {path}: {error}"))?;
     println!("wrote {path}");
