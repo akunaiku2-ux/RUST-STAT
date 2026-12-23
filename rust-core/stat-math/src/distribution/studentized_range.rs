@@ -176,9 +176,15 @@ fn ln_range_sf(k: f64, w: f64) -> f64 {
     let ln_inner = |z: f64| {
         let above = ln_normal_sf(z);
         let beyond = ln_normal_sf(z + w);
-        // above^(k-1) - (above - beyond)^(k-1), as a positive product
-        let all_within = (k - 1.0) * libm::log1p(-libm::exp(beyond - above));
-        ln_normal_pdf(z) + (k - 1.0) * above + libm::log(-libm::expm1(all_within))
+        // above^(k-1) - (above - beyond)^(k-1) as a positive product. For a tiny ratio of the two
+        // it is (k - 1) times the ratio, which must not underflow before the product is formed.
+        let ln_ratio = beyond - above;
+        let ln_not_all_within = if ln_ratio < -60.0 {
+            libm::log(k - 1.0) + ln_ratio
+        } else {
+            libm::log(-libm::expm1((k - 1.0) * libm::log1p(-libm::exp(ln_ratio))))
+        };
+        ln_normal_pdf(z) + (k - 1.0) * above + ln_not_all_within
     };
     libm::log(k) + ln_integral(ln_inner, -0.5 * w, 0.5)
 }

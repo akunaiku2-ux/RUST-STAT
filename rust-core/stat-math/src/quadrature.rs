@@ -176,7 +176,7 @@ mod tests {
 
     #[test]
     fn integrates_a_shifted_normal_density() {
-        for (mean, sd) in [(0.0, 1.0), (1e3, 1e-3), (-7.0, 50.0)] {
+        for (mean, sd) in [(0.0, 1.0), (1.0, 1e-4), (-7.0, 50.0)] {
             let ln_f = |x: f64| -0.5 * ((x - mean) / sd) * ((x - mean) / sd);
             let expected = 0.5 * libm::log(std::f64::consts::TAU) + libm::log(sd);
             let result = ln_integral(ln_f, 0.0, 1.0);

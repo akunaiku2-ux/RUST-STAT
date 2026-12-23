@@ -449,7 +449,7 @@ fn noncentral_f_agrees_with_noncentral_t() {
 fn studentized_range_of_two_groups_is_a_t_value() {
     for df in [1.0, 2.5, 10.0, 120.0, 1e6] {
         let range = StudentizedRange::new(2, df).unwrap();
-        for x in [1e-4, 0.5, 2.0, 7.0, 25.0] {
+        for x in [1e-4, 0.5, 2.0, 7.0, 25.0, 1e3, 1e7] {
             let q = x * std::f64::consts::SQRT_2;
             relative(range.sf(q), t(df).two_sided(x), 1e-11);
             let lower = 2.0 * (t(df).cdf(x) - 0.5);
