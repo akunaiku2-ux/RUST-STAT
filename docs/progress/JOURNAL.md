@@ -254,3 +254,11 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 
 - `PLATFORM-0002`, `0005` sampai `0008`, dan `pull_request_template.md` diterjemahkan; semua code span
   dan angka sama dengan teks asal (dibandingkan dengan skrip).
+
+## 2026-12-23 08:34 UTC, P-007.1 selesai; `main` sempat merah oleh tes acak
+
+- PR #35 di-merge (`6601134`). Perubahannya hanya dokumen, tetapi tes acak `noncentral_quantiles`
+  (Issue #31, `2752aa7`) gagal dua kali di ARM64 pada PR itu, lalu di `ci-fast` dan di x64 pada
+  `main`. Job yang gagal dijalankan ulang; percobaan ketiga run 51286842738 hijau penuh.
+- Kasus gagal baru dicatat di Issue #31 (label `blocked-by-agent2`). AGEN-2 sedang memperbaikinya;
+  tidak ada revert.
