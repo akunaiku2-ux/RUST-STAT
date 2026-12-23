@@ -20,7 +20,8 @@
 
 ## Gerbang (2026-12-23)
 
-- G0 dan G1 terpenuhi. G2 menunggu C-002. G3 menunggu P-011 dan P-012.
+- G0 dan G1 terpenuhi. C-002 sudah di `main` (PR #44) dan `docs/agent/INTERFACE_METHODS.md` terbit, tetapi baris C-002
+  di ledger AGEN-1 belum `DONE`; periksa sebelum menulis kode metode (G2). G3 menunggu P-011 dan P-012.
 - Sebelum G2 hanya crate fondasi yang tidak bergantung pada kontrak (`stat-math`, `stat-linalg`, dan sejenisnya).
 
 ## Fakta yang mudah dilupakan
