@@ -11,8 +11,8 @@ tugas; diaudit penuh pada U-001 dan U-002.
 | Ringkasan 2: verifikasi hanya di GitHub (A.3.3) | `.github/workflows/ci.yml`, `ci-guard.yml`, `autofix.yml` | run 51265006012 (`main`) | sebagian |
 | A.3.3 poin 4 sampai 8 (P-035) | `platform/xtask`, `.github/workflows/` | PR #19, #20; check wajib belum diuji | sebagian |
 | A.3.3 poin 9 (P-006) | `platform/xtask/src/dev.rs`, `dev-rust.yml`, `dev-windows.yml` | run 51267724420, 51267728346 (`main`); `dev-oracle` menunggu P-012 | sebagian |
-| D.3, D.9, A.12 (P-007) | `platform/xtask/src/quality/`, `ci-guard.yml`, ADR `PLATFORM-0008` | run 51272585960 (`main`) | terpenuhi |
-| D.9, D.12, A.0 langkah 5, A.18, P.4 (P-034) | `platform/xtask/src/derived.rs`, `docs/{STATUS,CHARTER,TESTING}.md`, `README.md`, `AGENTS.md` | `autofix` run 51275738047; run 51276664193 (`main`) | terpenuhi |
+| D.3, D.9, A.12 (P-007) | `platform/xtask/src/quality/`, `ci-guard.yml`, ADR `PLATFORM-0008` | run 51272585960 (`main`); temuan di jalur AGEN-2: Issue #26 (selesai) | terbukti |
+| D.9, D.12, A.0 langkah 5, A.18, P.4 (P-034) | `platform/xtask/src/derived.rs`, `docs/{STATUS,CHARTER,TESTING}.md`, `README.md`, `AGENTS.md` | `autofix` run 51275738047; run 51276664193 (`main`) | terbukti |
 | P.5 gerbang G1 | `LEDGER.md` (P-002, P-004, P-030, P-035) | run 51265006012 (`main`) | terbukti |
 | Ringkasan 3: serial satu tugas (A.3.2) | `docs/progress/LEDGER.md` | LEDGER | sebagian |
 | Ringkasan 7: nol UI mati (C.3e) | `app/*` | belum ada | belum |
@@ -20,3 +20,5 @@ tugas; diaudit penuh pada U-001 dan U-002.
 | A.8: 882 ID metode | `rust-core/stat-engine`, `contracts/v1` | belum ada | belum |
 | D.3 optimasi CI/CD (P-002) | `.github/workflows/ci.yml`, `platform/xtask`, `docs/ci/README.md` | run 50982662007 (`main`) | terbukti |
 | Protokol dua agen disimpan byte demi byte (G0) | `docs/agent/DUAL_AGENT_PROTOCOL.md`, `LEDGER.md` | SHA-256 di JOURNAL 2026-12-23 | sebagian |
+| A.3.6 poin 18 sampai 23 (R-001) | `docs/research/`, ADR `PLATFORM-0009` | PR #33; run 51284280870 (`main`) | terbukti |
+| A.9 bahasa dokumen teknis (P-007.1) | `docs/adr/`, `.github/pull_request_template.md` | run 51286842738 (`main`) | sebagian |

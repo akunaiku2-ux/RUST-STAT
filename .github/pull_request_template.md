@@ -1,19 +1,19 @@
-## Tugas
+## Task
 
-ID tugas di ledger:
+Ledger task ID:
 
-## Perubahan
+## Changes
 
-## Bukti
+## Evidence
 
-Run CI (ID atau tautan) dan hasil pemeriksaan:
+CI runs (ID or link) and check results:
 
-## Risiko
+## Risk
 
 <!--
-Judul memakai Conventional Commits dengan scope core, app, platform, atau methods (boleh
-methods/<famili>). Isi trailer di bawah (protokol P.7): Workstream core, app, platform, atau methods;
-Agent 1 atau 2. Kontributor manusia boleh menghapusnya.
+The title follows Conventional Commits with scope core, app, platform or methods (methods/<family>
+is allowed). Fill in the trailers below (protocol P.7): Workstream core, app, platform or methods;
+Agent 1 or 2. Human contributors may delete them.
 -->
 Workstream:
 Agent:

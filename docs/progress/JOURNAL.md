@@ -209,3 +209,56 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - README memuat status nyata (belum ada rilis) dan `docs/TESTING.md` kerangka D.12; fakta
   SmartScreen dan Smart App Control diverifikasi dari `MicrosoftDocs/windows-dev-docs`.
 - `_typos.toml` menerima kata Indonesia pada string kode (`jurnal`, `studi`).
+
+## 2026-12-23 07:39 UTC, catatan sesudah P-034
+
+- P-006 belum memuat input unggah tangkapan layar pada `dev-windows` (D.4); disisipkan sebagai
+  P-006.1 sebelum A-009.
+- ADR `PLATFORM-0008` dilengkapi pengaturan build alat dan `_typos.toml`.
+- Perbaikan otomatis `rumdl` pada P-007 menghapus satu spasi ganda di entri lama jurnal ini
+  (baris SHA-256 sumber); isinya tidak berubah. Jurnal hanya-tambah, jadi jangan menjalankan
+  `rumdl fmt` atas berkas ini.
+- AGEN-2 membetulkan temuan Issue #26. Tes acak `noncentral_quantiles` di `stat-math` sempat
+  membuat `main` merah (`2752aa7`); dilaporkan sebagai Issue #31.
+
+## 2026-12-23 07:45 UTC, R-001 (rencana riset fondasi)
+
+- Keluaran: `docs/research/` per topik (A.3.6 poin 21 a sampai f), `verified-claims.md` untuk klaim
+  "verifikasi" di prompt yang bukan metode statistik, ringkasan di `CONTEXT.md`. Tanpa kode.
+- Sumber primer didahulukan (dokumentasi GitHub dan Microsoft, repositori proyek, crates.io);
+  versi crate diperiksa hari ini. Numerik sudah dicakup AGEN-2 (`METHODS-0001`).
+- A.9 meminta ADR berbahasa Inggris; ADR saya sebelumnya berbahasa Indonesia. Disisipkan sebagai
+  P-007.1.
+
+## 2026-12-23 08:09 UTC, R-001 (riset fondasi selesai ditulis)
+
+- `docs/research/`: `github-platform.md` (bagian R-001), `rust-windows-ui.md`,
+  `windows-packaging.md`, `rust-data-libraries.md`, `ui-references.md`,
+  `windows-gui-testing.md`, `verified-claims.md`; ringkasan di `CONTEXT.md`.
+- Temuan yang mengubah rencana (ADR `PLATFORM-0009`): Polars dan `polars-readstat-rs` gagal
+  aturan kemurnian (`cc`); Parquet `zstd` belum punya backend Rust; GPUI mengompilasi C++ di
+  Windows; tidak ditemukan uji NVDA di CI untuk aplikasi `egui`.
+- Kemurnian disaring dari metadata indeks crates.io untuk kedua target MSVC; berkas C/asm di dalam
+  paket tidak terlihat dari indeks, jadi keputusan akhir ada di `purity deps` (C-001).
+- Peluang bagi pemilik: Microsoft Store (MSIX) kini tanpa biaya pendaftaran dan tanpa peringatan
+  SmartScreen. Belum diperlukan sekarang.
+- Status `DONE` dicatat sesudah PR di-merge dan CI `main` hijau.
+
+## 2026-12-23 08:16 UTC, R-001 selesai
+
+- PR #33 di-squash-merge (`235c4f4`); `main` hijau: run 51284280870 (`ci`) dan 51284280866
+  (`ci-guard`).
+- Berikutnya: P-007.1 (ADR dan templat PR berbahasa Inggris), lalu C-001.
+
+## 2026-12-23 08:20 UTC, P-007.1 (ADR dan templat PR berbahasa Inggris)
+
+- `PLATFORM-0002`, `0005` sampai `0008`, dan `pull_request_template.md` diterjemahkan; semua code span
+  dan angka sama dengan teks asal (dibandingkan dengan skrip).
+
+## 2026-12-23 08:34 UTC, P-007.1 selesai; `main` sempat merah oleh tes acak
+
+- PR #35 di-merge (`6601134`). Perubahannya hanya dokumen, tetapi tes acak `noncentral_quantiles`
+  (Issue #31, `2752aa7`) gagal dua kali di ARM64 pada PR itu, lalu di `ci-fast` dan di x64 pada
+  `main`. Job yang gagal dijalankan ulang; percobaan ketiga run 51286842738 hijau penuh.
+- Kasus gagal baru dicatat di Issue #31 (label `blocked-by-agent2`). AGEN-2 sedang memperbaikinya;
+  tidak ada revert.

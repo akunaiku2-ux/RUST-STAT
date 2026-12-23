@@ -6,16 +6,16 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-1 | 94 | 0 | 11 | 0 | 182 |
-| AGEN-2 | 179 | 0 | 3 | 0 | 0 |
+| AGEN-1 | 94 | 0 | 13 | 0 | 182 |
+| AGEN-2 | 178 | 0 | 4 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
 | Topi | DONE | Belum |
 |---|---|---|
-| PLATFORM | 10 | 28 |
+| PLATFORM | 11 | 29 |
 | MIGRASI | 1 | 0 |
-| RISET | 0 | 1 |
+| RISET | 1 | 0 |
 | CORE | 0 | 7 |
 | APP | 0 | 52 |
 | GABUNGAN | 0 | 6 |
@@ -24,17 +24,17 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Agen | Aktif | Berikutnya |
 |---|---|---|
-| AGEN-1 | - | R-001 Riset fondasi mendalam dari internet; C-001 Audit lingkungan & ADR-0001; C-002 Walking skeleton |
-| AGEN-2 | - | C-008 Pustaka fondasi: distribusi probabilitas; C-009 Pustaka fondasi: optimasi numerik dan integrasi; C-011 Pustaka fondasi: inti model linear dan kovarians robust |
+| AGEN-1 | - | C-001 Audit lingkungan & ADR-0001; C-002 Walking skeleton; A-001 Audit lingkungan & ADR-0001 |
+| AGEN-2 | - | C-009 Pustaka fondasi: optimasi numerik dan integrasi; C-011 Pustaka fondasi: inti model linear dan kovarians robust; C-012 Pustaka fondasi: resampling dan RNG |
 
 ## Jurnal terakhir
 
-- AGEN-1: 2026-12-23 07:33 UTC, P-034 (status, piagam, README, panduan uji)
-- AGEN-1: 2026-12-23 07:11 UTC, P-007 (CI kualitas repo)
-- AGEN-1: 2026-12-23 06:39 UTC, P-006 (workflow dev-*)
+- AGEN-1: 2026-12-23 08:34 UTC, P-007.1 selesai; `main` sempat merah oleh tes acak
+- AGEN-1: 2026-12-23 08:20 UTC, P-007.1 (ADR dan templat PR berbahasa Inggris)
+- AGEN-1: 2026-12-23 08:16 UTC, R-001 selesai
+- AGEN-2: 2026-12-23 07:30 UTC, C-008 (distribusi dan fungsi khusus)
 - AGEN-2: 2026-12-23 06:36 UTC, C-003 (aljabar linear)
 - AGEN-2: 2026-12-23 05:38 UTC, persiapan C-003 selama menunggu G1
-- AGEN-2: 2026-12-23 05:35 UTC, persiapan C-101 sampai C-108 selama menunggu G1
 
 ## Mutu
 
@@ -58,6 +58,8 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Label | Issue |
 |---|---|
+| `blocked-by-agent2` | 1 |
+| `blocker` | 1 |
 | `for:agent2` | 2 |
 | `for:methods` | 1 |
 | `protocol-gap` | 1 |

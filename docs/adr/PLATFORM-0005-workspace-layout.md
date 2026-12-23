@@ -1,28 +1,29 @@
-# PLATFORM-0005: Tata letak workspace, toolchain, dan rustflags
+# PLATFORM-0005: Workspace layout, toolchain and rustflags
 
-- Status: diterima
-- Tanggal: 2026-12-23 (tugas P-003)
+- Status: accepted
+- Date: 2026-12-23 (task P-003)
 
-## Konteks
+## Context
 
-Crate ditambahkan bertahap di `rust-core/`, `app/`, dan `platform/`, oleh dua agen. Cargo
-memperlakukan glob anggota yang tidak cocok dengan apa pun sebagai jalur literal dan gagal
-(`rust-lang/cargo`, `src/workspace/workspace.rs`, `members_paths`), jadi `members = ["app/*", ...]`
-tidak dapat dipakai selama sebagian direktori belum ada.
+Crates are added step by step to `rust-core/`, `app/` and `platform/`, by two agents. Cargo treats a
+member glob that matches nothing as a literal path and fails (`rust-lang/cargo`,
+`src/workspace/workspace.rs`, `members_paths`), so `members = ["app/*", ...]` cannot be used while
+some of these directories do not exist.
 
-## Keputusan
+## Decision
 
-- `members = ["[apr]*/*"]` mencakup `app/*`, `platform/*`, dan `rust-core/*` sekaligus. Setiap
-  direktori anak langsung dari ketiganya harus berupa crate. Crate baru AGEN-2 di `rust-core/`
-  otomatis menjadi anggota tanpa mengubah `Cargo.toml` akar (milik AGEN-1).
-- Setiap crate mewarisi field `[workspace.package]` dan memakai `[lints] workspace = true`.
-- `rust-toolchain.toml` mem-pin Rust 1.100.1 (stabil pada 2026-12-22, terpasang di image runner)
-  dengan rustfmt, clippy, serta target Windows MSVC x64 dan ARM64. Kenaikan versi lewat PR biasa.
-- `.cargo/config.toml` memberi `+crt-static` dan `control-flow-guard` hanya untuk target Windows
-  MSVC. Variabel `RUSTFLAGS` menimpa pengaturan ini, jadi workflow tidak boleh menyetelnya untuk
-  build Windows. Hasil diverifikasi `purity exe` (P-030, P-010).
-- PR Dependabot ditangani AGEN-1, kecuali yang mengubah jalur AGEN-2; itu ditangani AGEN-2.
+- `members = ["[apr]*/*"]` covers `app/*`, `platform/*` and `rust-core/*` at once. Every direct
+  child directory of the three must be a crate. A new crate of AGEN-2 in `rust-core/` becomes a
+  member automatically, without changing the root `Cargo.toml` (owned by AGEN-1).
+- Every crate inherits the fields of `[workspace.package]` and uses `[lints] workspace = true`.
+- `rust-toolchain.toml` pins Rust 1.100.1 (stable on 2026-12-22, installed in the runner images)
+  with rustfmt, clippy and the Windows MSVC targets for x64 and ARM64. Version upgrades go through a
+  normal PR.
+- `.cargo/config.toml` adds `+crt-static` and `control-flow-guard` for the Windows MSVC targets
+  only. The `RUSTFLAGS` variable overrides these settings, so workflows must not set it for Windows
+  builds. The result is verified by `purity exe` (P-030, P-010).
+- AGEN-1 handles Dependabot PRs, except those that change AGEN-2's paths, which AGEN-2 handles.
 
-## Konsekuensi
+## Consequences
 
-`cargo xtask` berada di `platform/xtask` dan ikut dikompilasi dengan lint workspace.
+`cargo xtask` lives in `platform/xtask` and is compiled with the workspace lints.

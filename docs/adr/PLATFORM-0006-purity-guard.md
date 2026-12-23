@@ -1,82 +1,82 @@
-# PLATFORM-0006: Penjaga kemurnian Rust
+# PLATFORM-0006: Rust purity guard
 
-- Status: diterima
-- Tanggal: 2026-12-23 (tugas P-030)
-- Terkait: A.14, A.16, Issue #12
+- Status: accepted
+- Date: 2026-12-23 (task P-030)
+- Related: A.14, A.16, Issue #12
 
-## Konteks
+## Context
 
-A.14.5 meminta `cargo xtask purity src|deps|exe|pkg|all`, tanpa daftar pengecualian di luar yang
-diizinkan prompt. Dua hal di prompt perlu ditafsirkan: A.16 meminta `--locked` pada rilis (butuh
-`Cargo.lock` yang di-commit, tetapi ekstensi `.lock` tidak ada di A.14.2), dan A.14.3 mengizinkan
-crate berkunci `links` hanya lewat daftar putih ADR.
+A.14.5 asks for `cargo xtask purity src|deps|exe|pkg|all`, without exception lists other than those
+the prompt allows. Two points of the prompt need interpretation: A.16 asks for `--locked` releases
+(which need a committed `Cargo.lock`, but the `.lock` extension is not in A.14.2), and A.14.3 allows
+crates with a `links` key only through an ADR allow list.
 
-## Keputusan
+## Decision
 
 ### `purity src`
 
-- Daftar putih A.14.2, ditambah **satu nama**: `Cargo.lock`. Berkas itu TOML yang dibuat Cargo,
-  dibutuhkan `--locked` (A.16) dan sinkronisasi `autofix` (P-035).
-- Berkas teks ditolak bila berisi byte NUL atau diawali `#!/`.
-- YAML hanya di `.github/`; setiap `run:` harus satu pemanggilan `cargo xtask`; `script:` ditolak.
-- Gambar paling besar 512 KiB; SVG tanpa `<script`; ikon vendor paling besar 1 MB seluruhnya.
+- The A.14.2 allow list, plus **one name**: `Cargo.lock`. It is a TOML file written by Cargo, needed
+  by `--locked` (A.16) and by the `autofix` synchronisation (P-035).
+- A text file is rejected when it contains a NUL byte or starts with `#!/`.
+- YAML only under `.github/`; every `run:` must be one `cargo xtask` call; `script:` is rejected.
+- Images at most 512 KiB; SVG without `<script`; vendored icons at most 1 MB in total.
 
 ### `purity deps`
 
-Graf `cargo metadata --all-features` untuk `x86_64-pc-windows-msvc` dan `aarch64-pc-windows-msvc`,
-digabung. Ketergantungan pengembangan ikut diperiksa (lebih ketat daripada yang diminta).
+The `cargo metadata --all-features` graphs for `x86_64-pc-windows-msvc` and
+`aarch64-pc-windows-msvc`, merged. Development dependencies are checked too (stricter than asked).
 
-Ditolak:
+Rejected:
 
-- crate pembantu build C/C++/assembly (`cc`, `cmake`, `bindgen`, `pkg-config`, `nasm-rs`, dan
-  sejenisnya);
-- berkas `.c`, `.cc`, `.cpp`, `.cxx`, `.h`, `.hpp`, `.s`, `.asm` atau pustaka/biner jadi di paket
-  crate yang bukan anggota workspace;
-- `build.rs` yang menjalankan kompilator, assembler, atau `make`, atau membaca `CC`/`AR`;
-- kunci `links`, kecuali dua kasus di bawah.
+- C, C++ or assembly build helper crates (`cc`, `cmake`, `bindgen`, `pkg-config`, `nasm-rs` and the
+  like);
+- `.c`, `.cc`, `.cpp`, `.cxx`, `.h`, `.hpp`, `.s`, `.asm` files or prebuilt libraries and binaries
+  in the package of a crate that is not a workspace member;
+- a `build.rs` that runs a compiler, an assembler or `make`, or reads `CC` or `AR`;
+- a `links` key, except in the two cases below.
 
-Daftar putih `links`:
+The `links` allow list:
 
-1. **`windows-rs`** (pengecualian eksplisit A.14.3): nama `windows`, `windows-*`, atau `windows_*`
-   **dan** `repository` di `https://github.com/microsoft/windows-rs`. Pustaka impor mereka hanya
-   menyebut DLL sistem; `purity exe` memeriksa hasil tautnya.
-2. **`rayon-core`** (Issue #12): `links = "rayon-core"` hanya mencegah dua salinan dalam satu graf.
-   `rayon-core/build.rs` 1.13.0 hanya mencetak `cargo:rerun-if-changed`. Izin berlaku selama skrip
-   build tidak memuat `rustc-link-lib`, `rustc-link-search`, atau `rustc-link-arg`, dan paket tidak
-   memuat sumber atau biner non-Rust.
+1. **`windows-rs`** (the explicit A.14.3 exception): the name `windows`, `windows-*` or `windows_*`
+   **and** `repository` under `https://github.com/microsoft/windows-rs`. Their import libraries only
+   name system DLLs; `purity exe` checks the linked result.
+2. **`rayon-core`** (Issue #12): `links = "rayon-core"` only prevents two copies in one graph.
+   `rayon-core/build.rs` 1.13.0 only prints `cargo:rerun-if-changed`. The permission holds while the
+   build script contains no `rustc-link-lib`, `rustc-link-search` or `rustc-link-arg` and the
+   package contains no non-Rust sources or binaries.
 
-Entri baru daftar putih `links` memerlukan revisi ADR ini dengan bukti yang sama.
+A new `links` allow-list entry needs a revision of this ADR with the same evidence.
 
 ### `purity exe`
 
-x64 atau ARM64, relokasi tidak dibuang, subsystem GUI, `HIGH_ENTROPY_VA`, `DYNAMIC_BASE`,
-`NX_COMPAT`, `GUARD_CF`, tanpa direktori COM. Impor biasa dan tunda harus ada di daftar DLL sistem;
-`vcruntime*`/`msvcp*` berarti CRT tidak statis. Sumber daya yang diawali `MZ` atau `#!` ditolak.
-Manifes wajib: `PerMonitorV2`, `longPathAware`, `activeCodePage` UTF-8, `supportedOS` Windows 10/11,
-`asInvoker`.
+x64 or ARM64, relocations not stripped, GUI subsystem, `HIGH_ENTROPY_VA`, `DYNAMIC_BASE`,
+`NX_COMPAT`, `GUARD_CF`, no COM directory. Normal and delay-load imports must be in the system DLL
+list; `vcruntime*` or `msvcp*` means the CRT is not static. A resource that starts with `MZ` or `#!`
+is rejected. The manifest is required: `PerMonitorV2`, `longPathAware`, `activeCodePage` UTF-8,
+`supportedOS` Windows 10/11, `asInvoker`.
 
-**Daftar DLL sistem masih sementara** (`SYSTEM_DLLS` di `platform/xtask`): P-010 menurunkannya dari
-biner nyata dan merevisinya lewat ADR, sekaligus menambah pencatatan ukuran dan hash biner (A.14.5:
-gagal bila berubah tanpa catatan).
+**The system DLL list is still provisional** (`SYSTEM_DLLS` in `platform/xtask`): P-010 derives it
+from a real binary and revises it through an ADR, and adds the record of binary size and hash
+(A.14.5: fail when they change without a record).
 
 ### `purity pkg`
 
-Hanya `Nalar.exe`, `portable.mode`, `LICENSE`, `THIRD_PARTY_LICENSES.txt`, `README-portable.txt`
-(D.7). Zip dibaca sendiri (tanpa zip64 dan enkripsi; nama di header lokal harus sama dengan di
-direktori pusat); entri ganda, program, atau skrip tersembunyi ditolak. Payload installer ditambah
-di P-036.
+Only `Nalar.exe`, `portable.mode`, `LICENSE`, `THIRD_PARTY_LICENSES.txt` and `README-portable.txt`
+(D.7). The zip is read by our own code (no zip64 and no encryption; the name in the local header
+must equal the one in the central directory); duplicate entries and hidden programs or scripts are
+rejected. The installer payload is added in P-036.
 
-## Alternatif
+## Alternatives
 
-- Pustaka `zip` untuk membaca arsip: ditolak; kebutuhan hanya membaca entri `store`/`deflate`, dan
-  pembacaan sendiri dapat menolak arsip yang menipu.
-- Daftar pengecualian dalam berkas konfigurasi: ditolak (A.14.5 melarangnya).
+- The `zip` library to read the archive: rejected; only `store` and `deflate` entries need reading,
+  and our own reader can refuse deceptive archives.
+- An exception list in a configuration file: rejected (A.14.5 forbids it).
 
-## Konsekuensi
+## Consequences
 
-- `ci-fast` dan `ci-guard` menjalankan `purity src` dan `purity deps`; `ci-guard` berlaku juga untuk
-  PR yang hanya mengubah dokumen.
-- `purity exe` dan `purity pkg` baru diuji dengan biner nyata di P-010 (halo) dan P-036 (installer);
-  `purity all` di `main` dipasang bersama jalur Windows (P-009/P-010).
-- Pemeriksaan sumber bersifat heuristik teks. Jaring terakhir adalah `purity exe`, yang memeriksa
-  biner yang benar-benar tertaut.
+- `ci-fast` and `ci-guard` run `purity src` and `purity deps`; `ci-guard` also applies to PRs that
+  only change documents.
+- `purity exe` and `purity pkg` are first tested with real binaries in P-010 (hello) and P-036
+  (installer); `purity all` on `main` is added with the Windows lane (P-009/P-010).
+- The source checks are textual heuristics. The last net is `purity exe`, which examines the binary
+  that was actually linked.
