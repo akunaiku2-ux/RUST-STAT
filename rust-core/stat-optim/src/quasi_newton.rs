@@ -96,6 +96,18 @@ impl<F: FnMut(&[f64], &mut [f64]) -> f64> Evaluator<F> {
         Point { x, value, gradient }
     }
 
+    /// Takes the full step from a point where the function cannot show progress any more. The
+    /// gradient can, and one more step brings the parameters to about full precision.
+    pub fn polish(&mut self, point: Point, direction: &[f64]) -> Point {
+        let size = |p: &Point| vector::relative_gradient(&p.x, p.value, &p.gradient);
+        let next = self.at(vector::shifted(&point.x, 1.0, direction));
+        if next.is_finite() && size(&next) < size(&point) {
+            next
+        } else {
+            point
+        }
+    }
+
     pub fn finish(&self, point: Point, iterations: usize, reason: Reason) -> Minimum {
         Minimum {
             x: point.x,
@@ -135,7 +147,8 @@ fn minimise(
         let direction: Vec<f64> = inverse.apply(gradient).iter().map(|d| -d).collect();
         let slope = vector::dot(gradient, &direction);
         if !inverse.is_empty() && decrease_is_negligible(&current, slope) {
-            return Ok(evaluator.finish(current, iteration, Reason::PredictedDecrease));
+            let last = evaluator.polish(current, &direction);
+            return Ok(evaluator.finish(last, iteration, Reason::PredictedDecrease));
         }
         let first_step = if inverse.is_empty() {
             // Without curvature, move by a tenth of the size of the parameters at most.

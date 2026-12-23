@@ -1,5 +1,8 @@
 //! Numbers that carry their derivatives, so that the tests need no derivative formulas.
 
+// The product and quotient rules mix the operators.
+#![allow(clippy::suspicious_arithmetic_impl)]
+
 use std::ops::{Add, Div, Mul, Neg, Sub};
 
 /// A value and its derivatives with respect to at most ten parameters.

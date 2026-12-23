@@ -52,7 +52,8 @@ The search ends successfully if one of these holds, with
    `-g'p` is the squared distance to the estimate in standard errors;
 3. the line search fails, `-g'p <= 1e-10 max(|f|, 1)` and relative gradient at most `1e-6`: rounding.
 
-Anything else is an error that carries the best point.
+After case 2, one more full step is taken if it reduces the gradient. Anything else is an error that
+carries the best point.
 
 ## Nelder-Mead
 

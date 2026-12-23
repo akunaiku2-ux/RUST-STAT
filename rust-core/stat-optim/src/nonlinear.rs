@@ -92,7 +92,7 @@ pub fn nonlinear_least_squares(
     let mut scratch = vec![0.0; observations];
     let mut scale = vec![0.0_f64; p];
     let mut radius = None;
-    let mut best: Option<Solution> = None;
+    let mut nearly_converged: Option<Solution> = None;
     let mut stalled = 0;
     for iteration in 1..=control.max_iterations {
         control.report(iteration, current.sum)?;
@@ -126,45 +126,48 @@ pub fn nonlinear_least_squares(
             0.0
         };
 
-        if best.as_ref().is_none_or(|best| offset < best.offset) {
-            stalled = 0;
-            best = Some(Solution {
-                state: current.clone(),
-                offset,
-                rank: linear.rank(),
-                inverse: linear.inverse_cross_product(&units),
-            });
-        } else {
-            stalled += 1;
-        }
-        let unresolved = offset * offset < UNRESOLVED;
+        let here = |state: &State| Solution {
+            state: state.clone(),
+            offset,
+            rank: linear.rank(),
+            inverse: linear.inverse_cross_product(&units),
+        };
         let reason = if offset <= OFFSET {
             Some(Reason::PredictedDecrease)
         } else if gauss_newton_length <= STEP * size {
             Some(Reason::Step)
-        } else if unresolved && stalled >= STALLED_STEPS {
-            Some(Reason::Rounding)
         } else {
             None
         };
-        if let (Some(reason), Some(best)) = (reason, &best) {
-            return Ok(best.fit(iteration, evaluations, reason));
+        if let Some(reason) = reason {
+            return Ok(here(&current).fit(iteration, evaluations, reason));
         }
 
-        if unresolved {
-            // Sums of squares are equal up to rounding here, so only the offset can judge the full
-            // Gauss-Newton step. It does so in the next iteration.
+        if offset * offset < UNRESOLVED {
+            // Sums of squares are equal up to rounding here, so only the offset can compare points.
+            // Further away it cannot: it is 1 everywhere if there are no degrees of freedom.
+            let best = match nearly_converged.take() {
+                Some(best) if best.offset <= offset => {
+                    stalled += 1;
+                    best
+                }
+                _ => {
+                    stalled = 0;
+                    here(&current)
+                }
+            };
             let x = linear.move_from(&current.x, &gauss_newton, &units);
             let next = State::at(x, scratch.clone(), &mut model);
             evaluations += 1;
-            if next.is_finite() && next.sum <= current.sum * (1.0 + 1e-10) {
-                current = next;
-                continue;
-            }
-            if let Some(best) = &best {
+            let is_close = next.is_finite() && next.sum <= current.sum * (1.0 + 1e-10);
+            if stalled >= STALLED_STEPS || !is_close {
                 return Ok(best.fit(iteration, evaluations, Reason::Rounding));
             }
+            nearly_converged = Some(best);
+            current = next;
+            continue;
         }
+        nearly_converged = None;
 
         let mut region: f64 = match radius {
             Some(radius) => radius,
@@ -214,17 +217,15 @@ pub fn nonlinear_least_squares(
                 break;
             }
             if region <= f64::EPSILON * size || region < f64::MIN_POSITIVE {
-                return match &best {
-                    Some(best)
-                        if gauss_newton_length <= ACCEPTED * size
-                            || vector::norm(&linear.gradient()) <= COSINE * current.sum.sqrt() =>
-                    {
-                        Ok(best.fit(iteration, evaluations, Reason::Rounding))
-                    }
-                    _ => Err(OptimError::NoDecrease {
+                let is_stationary = gauss_newton_length <= ACCEPTED * size
+                    || vector::norm(&linear.gradient()) <= COSINE * current.sum.sqrt();
+                return if is_stationary {
+                    Ok(here(&current).fit(iteration, evaluations, Reason::Rounding))
+                } else {
+                    Err(OptimError::NoDecrease {
                         x: current.x,
                         value: current.sum,
-                    }),
+                    })
                 };
             }
         }
@@ -274,13 +275,13 @@ struct Solution {
 }
 
 impl Solution {
-    fn fit(&self, iterations: usize, evaluations: usize, reason: Reason) -> NonlinearFit {
+    fn fit(self, iterations: usize, evaluations: usize, reason: Reason) -> NonlinearFit {
         NonlinearFit {
-            x: self.state.x.clone(),
-            residuals: self.state.residuals.clone(),
+            x: self.state.x,
+            residuals: self.state.residuals,
             residual_sum_of_squares: self.state.sum,
             rank: self.rank,
-            inverse_cross_product: self.inverse.clone(),
+            inverse_cross_product: self.inverse,
             offset: self.offset,
             iterations,
             evaluations,

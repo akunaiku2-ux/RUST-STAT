@@ -63,7 +63,8 @@ pub fn newton(
                     value: current.value,
                 })
             } else {
-                Ok(evaluator.finish(current, iteration, Reason::PredictedDecrease))
+                let last = evaluator.polish(current, &direction);
+                Ok(evaluator.finish(last, iteration, Reason::PredictedDecrease))
             };
         }
         let mut evaluate = |x| evaluator.at(x);
