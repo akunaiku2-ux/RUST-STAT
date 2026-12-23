@@ -158,11 +158,7 @@ mod tests {
 
     #[test]
     fn report_states_the_toolchain_runtime_and_what_was_not_checked() {
-        let  report = render(
-            &[step("purity src", || Ok(Check::default()))],
-            false,
-            false,
-        );
+        let report = render(&[step("purity src", || Ok(Check::default()))], false, false);
         assert!(report.contains(TOOLCHAIN_NOTE));
         assert!(report.contains("| `cargo xtask purity src` | passed |"));
         assert!(report.contains("| `purity exe` | not checked: no binary given |"));
