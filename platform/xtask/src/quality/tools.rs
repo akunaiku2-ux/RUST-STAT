@@ -99,6 +99,9 @@ fn install(root: &Path, tool: &Crate) -> Result<(), String> {
     command
         .args(["install", "--locked", "--force", "--version", tool.version])
         .arg(tool.package)
+        // Build time matters more than the speed of a linter: their fat LTO takes minutes.
+        .env("CARGO_PROFILE_RELEASE_LTO", "off")
+        .env("CARGO_PROFILE_RELEASE_CODEGEN_UNITS", "16")
         // Warnings in the tool's dependencies are not ours to fail on.
         .env_remove("RUSTFLAGS")
         .env_remove("CARGO_ENCODED_RUSTFLAGS");
