@@ -98,6 +98,12 @@ What this list does and does not establish:
 | Cameron, Miller | 2015 | A Practitioner's Guide to Cluster-Robust Inference | J. Human Resources 50, 317-372 | `10.3368/jhr.50.2.317` |
 | Pustejovsky, Tipton | 2017 | Small-Sample Methods for Cluster-Robust Variance Estimation and Hypothesis Testing in Fixed Effects Models | J. Business & Economic Statistics 36, 672-683 | `10.1080/07350015.2016.1247004` |
 | MacKinnon, Nielsen, Webb | 2023 | Cluster-robust inference: A guide to empirical practice | J. Econometrics 232, 272-299 | `10.1016/j.jeconom.2022.04.001` |
+| MacKinnon, Nielsen, Webb | 2023 | Fast and reliable jackknife and bootstrap methods for cluster-robust inference | J. Applied Econometrics 38, 671-694 | `10.1002/jae.2969` |
+| Imbens, Kolesár | 2016 | Robust Standard Errors in Small Samples: Some Practical Advice | Review of Economics and Statistics 98, 701-712 | `10.1162/REST_a_00552` |
+| Cribari-Neto, Souza, Vasconcellos | 2007 | Inference Under Heteroskedasticity and Leveraged Data | Communications in Statistics - Theory and Methods 36, 1877-1888 | `10.1080/03610920601126589` |
+| Zeileis | 2006 | Object-oriented Computation of Sandwich Estimators | J. Statistical Software 16 | `10.18637/jss.v016.i09` |
+| Zeileis, Köll, Graham | 2020 | Various Versatile Variances: An Object-Oriented Implementation of Clustered Covariances in R | J. Statistical Software 95 | `10.18637/jss.v095.i01` |
+| Hoechle | 2007 | Robust Standard Errors for Panel Regressions with Cross-Sectional Dependence | Stata Journal 7, 281-312 | `10.1177/1536867X0700700301` |
 
 ## C-012: resampling and random numbers
 
@@ -366,4 +372,4 @@ Three DOIs guessed from memory did not match and were discarded: `10.3982/QE1675
 `10.1093/ectj/utaa015` (an unrelated erratum) and `10.1111/j.2517-6161.1976.tb01599.x` (a paper on
 sequential binomial tests). Nothing may enter the catalogue with `verified: true` without a lookup.
 
-Total: 258 verified records.
+Total: 264 verified records.

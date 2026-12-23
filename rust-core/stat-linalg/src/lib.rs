@@ -2,6 +2,7 @@
 //!
 //! - [`PivotedQr`]: Householder QR with column pivoting and rank detection
 //! - [`least_squares`]: regression through QR, with iterative refinement
+//! - [`ColumnSpace`]: orthonormal basis for leverages and robust covariances
 //! - [`Cholesky`]: factorisation of covariance matrices
 //! - [`Svd`]: singular values by one-sided Jacobi rotations
 //! - [`SymmetricEigen`] and [`eigenvalues`]: symmetric and general eigenproblems
@@ -13,6 +14,7 @@
 #![allow(clippy::needless_range_loop)]
 
 mod cholesky;
+mod column_space;
 mod eigen_general;
 mod eigen_symmetric;
 mod error;
@@ -25,6 +27,7 @@ mod svd;
 mod tall;
 
 pub use cholesky::Cholesky;
+pub use column_space::ColumnSpace;
 pub use eigen_general::{Complex, eigenvalues};
 pub use eigen_symmetric::SymmetricEigen;
 pub use error::LinalgError;
