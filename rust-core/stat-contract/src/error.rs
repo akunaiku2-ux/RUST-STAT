@@ -204,7 +204,10 @@ mod tests {
     #[test]
     fn codes_are_spelled_the_same_in_json_and_code() {
         for code in ErrorCode::ALL {
-            assert_eq!(serde_json::to_value(code).expect("serialises"), code.as_str());
+            assert_eq!(
+                serde_json::to_value(code).expect("serialises"),
+                code.as_str()
+            );
             assert_eq!(ErrorCode::parse(code.as_str()), Some(code));
         }
         assert_eq!(ErrorCode::parse("E_NEW"), None);
@@ -213,7 +216,10 @@ mod tests {
     #[test]
     fn display_does_not_reveal_technical_text() {
         let error = EngineError::internal("secret detail");
-        assert_eq!(error.to_string(), "E_INTERNAL: The statistics engine failed.");
+        assert_eq!(
+            error.to_string(),
+            "E_INTERNAL: The statistics engine failed."
+        );
         assert!(error.to_json().contains("secret detail"));
     }
 
