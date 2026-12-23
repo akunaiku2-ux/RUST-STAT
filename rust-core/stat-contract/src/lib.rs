@@ -13,14 +13,18 @@ mod data;
 mod error;
 mod request;
 mod result;
+mod service;
 mod types;
+mod validation;
 
 pub use catalog::*;
 pub use data::*;
 pub use error::*;
 pub use request::*;
 pub use result::*;
+pub use service::*;
 pub use types::*;
+pub use validation::*;
 
 /// The version of the contract, carried by requests and results.
 pub const CONTRACT_VERSION: &str = "1.0";
