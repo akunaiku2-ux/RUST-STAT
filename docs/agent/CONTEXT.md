@@ -52,6 +52,26 @@
   `.github/ownership.toml`, trailer, subjek dan judul PR, ledger). Jalur atau crate baru harus
   didaftarkan di `ownership.toml`.
 
+## Riset fondasi (R-001): keputusan dan jebakan
+
+Rincian di `docs/research/` (indeks di `README.md`); klaim prompt di `verified-claims.md`;
+penyimpangan dari prompt di ADR `PLATFORM-0009`.
+
+- Data: tanpa Polars dan `polars-readstat-rs` (mengompilasi C lewat `cc`); Parquet tanpa `zstd`;
+  CSV `csv`, XLSX `calamine` dan `rust_xlsxwriter`, `.dta` `dta`, `.sav` `ambers` (membawa `arrow`
+  57, `parquet` memakai 60) atau pembaca sendiri. Diputuskan di C-001.
+- UI: prototipe `eframe` 0.38 lebih dulu (AccessKit bawaan); backend DX12 dengan WARP, jangan
+  aktifkan OpenGL; beri ID tetap pada live region. GPUI gagal kemurnian (`vswhom-sys`), `iced`
+  tanpa aksesibilitas, Slint lisensi.
+- Paket: manifes lewat `embed-manifest` atau opsi linker `/MANIFEST:EMBED`; ikon dan versi lewat
+  `editpe` atau penulis sendiri
+  (`PLATFORM-0003`); installer Rust sendiri.
+- Tanda tangan: bawaan tanpa tanda tangan; SignPath setelah rilis pertama; Microsoft Store (MSIX)
+  gratis tanpa peringatan SmartScreen, pilihan pemilik.
+- Uji GUI: runner x64 punya desktop interaktif (1024x768, 96 DPI, elevated, tanpa audio); ARM64
+  gagal `SetForegroundWindow`; pakai `IUIAutomation` COM, bukan klien .NET.
+- Rilis: nightly bergulir butuh *release immutability* mati.
+
 ## Jebakan yang sudah ditemukan
 
 - `gh` 2.23: tanpa field `visibility` (pakai `isPrivate`); `gh pr edit` gagal karena deprecation

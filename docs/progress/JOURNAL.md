@@ -220,3 +220,26 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   `rumdl fmt` atas berkas ini.
 - AGEN-2 membetulkan temuan Issue #26. Tes acak `noncentral_quantiles` di `stat-math` sempat
   membuat `main` merah (`2752aa7`); dilaporkan sebagai Issue #31.
+
+## 2026-12-23 07:45 UTC, R-001 (rencana riset fondasi)
+
+- Keluaran: `docs/research/` per topik (A.3.6 poin 21 a sampai f), `verified-claims.md` untuk klaim
+  "verifikasi" di prompt yang bukan metode statistik, ringkasan di `CONTEXT.md`. Tanpa kode.
+- Sumber primer didahulukan (dokumentasi GitHub dan Microsoft, repositori proyek, crates.io);
+  versi crate diperiksa hari ini. Numerik sudah dicakup AGEN-2 (`METHODS-0001`).
+- A.9 meminta ADR berbahasa Inggris; ADR saya sebelumnya berbahasa Indonesia. Disisipkan sebagai
+  P-007.1.
+
+## 2026-12-23 08:09 UTC, R-001 (riset fondasi selesai ditulis)
+
+- `docs/research/`: `github-platform.md` (bagian R-001), `rust-windows-ui.md`,
+  `windows-packaging.md`, `rust-data-libraries.md`, `ui-references.md`,
+  `windows-gui-testing.md`, `verified-claims.md`; ringkasan di `CONTEXT.md`.
+- Temuan yang mengubah rencana (ADR `PLATFORM-0009`): Polars dan `polars-readstat-rs` gagal
+  aturan kemurnian (`cc`); Parquet `zstd` belum punya backend Rust; GPUI mengompilasi C++ di
+  Windows; tidak ditemukan uji NVDA di CI untuk aplikasi `egui`.
+- Kemurnian disaring dari metadata indeks crates.io untuk kedua target MSVC; berkas C/asm di dalam
+  paket tidak terlihat dari indeks, jadi keputusan akhir ada di `purity deps` (C-001).
+- Peluang bagi pemilik: Microsoft Store (MSIX) kini tanpa biaya pendaftaran dan tanpa peringatan
+  SmartScreen. Belum diperlukan sekarang.
+- Status `DONE` dicatat sesudah PR di-merge dan CI `main` hijau.

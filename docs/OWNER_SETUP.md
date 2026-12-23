@@ -16,6 +16,7 @@ Diverifikasi 2026-12-22 (tugas P-001) lewat `gh api`; bukti di `docs/research/gi
 | Auto-merge | belum, tidak wajib | agen me-merge setelah check hijau |
 | Hanya squash merge | tidak wajib | agen selalu memakai `--squash` (protokol P.7) |
 | Hapus branch otomatis | sengaja tidak | branch sesi agen dipakai terus-menerus |
+| Release immutability | biarkan mati | bawaannya mati (opt-in); token agen tidak bisa membacanya (403). Bila dinyalakan, rilis `nightly` bergulir gagal |
 | Ruleset `main` | belum | lihat langkah di bawah |
 | Dependabot alerts | belum | lihat langkah di bawah |
 | Push protection tingkat repo | belum | lihat langkah di bawah |
