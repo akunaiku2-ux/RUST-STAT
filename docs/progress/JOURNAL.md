@@ -262,3 +262,10 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   `main`. Job yang gagal dijalankan ulang; percobaan ketiga run 51286842738 hijau penuh.
 - Kasus gagal baru dicatat di Issue #31 (label `blocked-by-agent2`). AGEN-2 sedang memperbaikinya;
   tidak ada revert.
+
+## 2026-12-23 08:50 UTC, C-001 dimulai
+
+- Rencana: crate `rust-core/stat-data` berisi tes bolak-balik tiap pustaka I/O terpilih (CSV,
+  XLSX, ZIP, Parquet, SAV/ZSAV, DTA, XML, encoding) sebagai bukti kompilasi pada ketiga lane dan
+  kemurnian Rust; lisensi seluruh grafnya diperiksa dengan tes sementara lewat `dev-rust`; ADR
+  `CORE-0001`. Tanpa Polars, sesuai `PLATFORM-0009`.
