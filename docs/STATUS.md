@@ -6,16 +6,16 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-1 | 95 | 0 | 11 | 0 | 182 |
+| AGEN-1 | 95 | 0 | 12 | 0 | 182 |
 | AGEN-2 | 178 | 0 | 4 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
 | Topi | DONE | Belum |
 |---|---|---|
-| PLATFORM | 10 | 29 |
+| PLATFORM | 10 | 30 |
 | MIGRASI | 1 | 0 |
-| RISET | 0 | 1 |
+| RISET | 1 | 0 |
 | CORE | 0 | 7 |
 | APP | 0 | 52 |
 | GABUNGAN | 0 | 6 |
@@ -24,14 +24,14 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Agen | Aktif | Berikutnya |
 |---|---|---|
-| AGEN-1 | - | R-001 Riset fondasi mendalam dari internet; C-001 Audit lingkungan & ADR-0001; C-002 Walking skeleton |
+| AGEN-1 | - | P-007.1 ADR dan templat PR dalam bahasa Inggris; C-001 Audit lingkungan & ADR-0001; C-002 Walking skeleton |
 | AGEN-2 | - | C-009 Pustaka fondasi: optimasi numerik dan integrasi; C-011 Pustaka fondasi: inti model linear dan kovarians robust; C-012 Pustaka fondasi: resampling dan RNG |
 
 ## Jurnal terakhir
 
-- AGEN-1: 2026-12-23 07:39 UTC, catatan sesudah P-034
-- AGEN-1: 2026-12-23 07:33 UTC, P-034 (status, piagam, README, panduan uji)
-- AGEN-1: 2026-12-23 07:11 UTC, P-007 (CI kualitas repo)
+- AGEN-1: 2026-12-23 08:16 UTC, R-001 selesai
+- AGEN-1: 2026-12-23 08:09 UTC, R-001 (riset fondasi selesai ditulis)
+- AGEN-1: 2026-12-23 07:45 UTC, R-001 (rencana riset fondasi)
 - AGEN-2: 2026-12-23 07:30 UTC, C-008 (distribusi dan fungsi khusus)
 - AGEN-2: 2026-12-23 06:36 UTC, C-003 (aljabar linear)
 - AGEN-2: 2026-12-23 05:38 UTC, persiapan C-003 selama menunggu G1
