@@ -456,3 +456,85 @@ impl Dataset {
 fn invalid(message_id: &str, message_en: &str) -> EngineError {
     EngineError::new(ErrorCode::InvalidRequest, message_id, message_en)
 }
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+    use crate::testing::DatasetBuilder;
+
+    fn survey() -> Dataset {
+        DatasetBuilder::new()
+            .numeric("age", &[31.0, f64::NAN, -99.0, f64::INFINITY])
+            .label("Age")
+            .user_missing(MissingRule::Value(Scalar::Number(-99.0)))
+            .text(
+                "city",
+                &[Some("Bireun"), Some("Medan"), None, Some("Bireun")],
+            )
+            .numeric("sex", &[1.0, 2.0, 1.0, 2.0])
+            .measure(Measure::Nominal)
+            .value_labels(&[(1.0, "Male"), (2.0, "Female")])
+            .date("joined", &[Some(0), Some(20_000), None, Some(-1)])
+            .build()
+            .expect("consistent")
+    }
+
+    #[test]
+    fn describes_the_columns() {
+        let info = survey().info("ds-1", 0, false, false);
+        assert_eq!((info.n_rows, info.n_cols), (4, 4));
+        let age = &info.columns[0];
+        assert_eq!(age.label.as_deref(), Some("Age"));
+        assert_eq!(age.n_missing, 3);
+        assert_eq!(info.columns[1].dtype, DType::Str);
+        assert_eq!(info.columns[1].measure, Measure::Nominal);
+        assert_eq!(info.columns[2].value_labels["2"], "Female");
+        assert_eq!(info.columns[3].dtype, DType::Date);
+    }
+
+    #[test]
+    fn a_window_keeps_user_missing_values_and_flags_them() {
+        let data = survey();
+        let (rows, columns) = data.window(1, 10, &[0, 3]).expect("in range");
+        assert_eq!(rows, 3);
+        assert_eq!(columns[0].values, [json!(null), json!(-99.0), json!(null)]);
+        assert_eq!(columns[0].user_missing_flags, [false, true, false]);
+        assert_eq!(
+            columns[1].values,
+            [json!("2024-10-04"), json!(null), json!("1969-12-31")]
+        );
+        let (rows, columns) = data.window(9, 5, &[]).expect("empty window");
+        assert_eq!((rows, columns.len()), (0, 4));
+        let error = data.window(0, 1, &[4]).expect_err("no column 4");
+        assert_eq!(error.code, ErrorCode::InvalidRequest);
+    }
+
+    #[test]
+    fn rejects_uneven_columns_and_repeated_names() {
+        let short = DatasetBuilder::new()
+            .numeric("a", &[1.0])
+            .numeric("b", &[1.0, 2.0])
+            .build();
+        assert!(short.is_err());
+        let twice = DatasetBuilder::new()
+            .numeric("a", &[1.0])
+            .numeric("a", &[2.0])
+            .build();
+        assert!(twice.is_err());
+    }
+
+    #[test]
+    fn formats_times() {
+        assert_eq!(
+            format_datetime(1_000_000).as_deref(),
+            Some("1970-01-01T00:00:01")
+        );
+        assert_eq!(
+            format_datetime(-1).as_deref(),
+            Some("1969-12-31T23:59:59.999999")
+        );
+        assert_eq!(format_date(i32::MAX), None);
+    }
+}
