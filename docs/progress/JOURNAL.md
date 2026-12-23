@@ -292,3 +292,9 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   #38, `6d7ed40`), `main` hijau penuh (run 51294639207) dan Issue #31 ditutup.
 - Berikutnya C-002 (gerbang G2): `stat-contract`, kerangka `stat-data`, `stat-api`, stub
   `stat-methods`, `INTERFACE_METHODS.md`.
+
+## 2026-12-23 09:25 UTC, P-042.1 dimulai (prasyarat C-002)
+
+- C-002 mengisi katalog dari `contracts/v1/method-registry.json` (protokol P.6 butir 6), yang belum
+  ada karena P-042 terletak sesudahnya. Sub-tugas P-042.1 disisipkan sebelum C-002: generator dan
+  `registry-check` (topi platform).

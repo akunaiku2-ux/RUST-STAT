@@ -8,7 +8,7 @@ Decisions: `docs/adr/PLATFORM-0007-ci-lanes.md`.
 
 | Workflow / job | Runner | Triggers | Purpose |
 |---|---|---|---|
-| `ci` / `ci-fast` | `ubuntu-latest` | push to `main`, pull requests into `main`, manual | workflow lint, purity, rustfmt, clippy (Linux and the x64 Windows target), tests, rustdoc, lockfile |
+| `ci` / `ci-fast` | `ubuntu-latest` | push to `main`, pull requests into `main`, manual | workflow lint, purity, method registry, rustfmt, clippy (Linux and the x64 Windows target), tests, rustdoc, lockfile |
 | `ci` / `ci-windows-x64` | `windows-latest` | after `ci-fast`, unless only documentation changed | clippy and tests on Windows |
 | `ci` / `ci-windows-arm64` | `windows-11-arm` | the same | the same, on ARM64 |
 | `ci` / `ci-digest` | `ubuntu-latest` | after the lanes, on pull requests and manual runs | one sticky pull request comment and `digest.json` |
@@ -58,8 +58,9 @@ Decisions: `docs/adr/PLATFORM-0008-quality-checks.md`.
 ## Derived documents
 
 `cargo xtask status` writes `docs/STATUS.md`, `docs/progress/METHODS-STATUS.md`, the status block
-of `docs/agent/CONTEXT.md` and `docs/CHARTER.md` (part A of the master prompt, checked by
-`prompt-check`). Nobody edits them by hand. The `autofix` workflow runs it, so one dispatch at a
+of `docs/agent/CONTEXT.md`, `docs/CHARTER.md` (part A of the master prompt, checked by
+`prompt-check`) and `contracts/v1/method-registry.json` (the IDs of master prompt A.8, checked by
+`registry-check`). Nobody edits them by hand. The `autofix` workflow runs it, so one dispatch at a
 task boundary formats the code, locks dependencies and refreshes these documents. The open Issue
 counts come from the GitHub API and only appear when the command runs in Actions.
 

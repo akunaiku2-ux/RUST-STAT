@@ -2,3 +2,12 @@
 [default.extend-words]
 jurnal = "jurnal"
 studi = "studi"
+# Method names of the registry (master prompt A.8) that look like misspellings.
+cace = "cace"
+cips = "cips"
+compliers = "compliers"
+gam = "gam"
+lins = "lins"
+mata = "mata"
+sur = "sur"
+ttest = "ttest"

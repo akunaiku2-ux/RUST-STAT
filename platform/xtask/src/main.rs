@@ -15,6 +15,7 @@ mod ledger;
 mod ownership;
 mod purity;
 mod quality;
+mod registry;
 mod report;
 mod status;
 mod workflows;
@@ -37,6 +38,8 @@ commands:
   lint-workflows   check the YAML under .github/
   purity           check that only Rust is built: src, deps, exe <file>, pkg <path>, all
   quality          check spelling, Markdown, workflows, secrets and repository hygiene
+  registry         write contracts/v1/method-registry.json from master prompt A.8
+  registry-check   check the method registry, its counts and the additions file
   status           write docs/STATUS.md and other derived documents, then check the ledgers
   help             show this text";
 
@@ -79,6 +82,14 @@ fn run(args: &[&str]) -> Result<ExitCode, String> {
         ["quality"] => {
             let steps = quality::steps(&ci::workspace_root());
             Ok(report::publish("quality", &steps))
+        }
+        ["registry"] => {
+            registry::write(&ci::workspace_root())?;
+            Ok(ExitCode::SUCCESS)
+        }
+        ["registry-check"] => {
+            let step = registry::step(&ci::workspace_root());
+            Ok(report::publish("registry-check", &[step]))
         }
         ["status"] => status::run(&ci::workspace_root()),
         [] | ["help"] => {
