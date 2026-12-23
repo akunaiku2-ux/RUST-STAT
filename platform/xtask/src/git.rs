@@ -126,22 +126,19 @@ impl Repo<'_> {
     }
 
     pub fn commit(&self, sha: &str) -> Result<Commit, String> {
-        let format = "--format=%s%x00%(trailers:key=Workstream,valueonly)\
-                      %x00%(trailers:key=Agent,valueonly)%x00%(trailers:key=Reverts,valueonly)";
-        let output = self.run(&["log", "-1", format, sha, "--"])?;
-        let mut fields = output.split('\0');
-        let subject = fields.next().unwrap_or_default().to_string();
-        let mut values = || -> Vec<String> {
-            let field = fields.next().unwrap_or_default();
-            let lines = field.lines().map(str::trim).filter(|line| !line.is_empty());
-            lines.map(String::from).collect()
+        let output = self.run(&["log", "-1", "--format=%s%x00%b", sha, "--"])?;
+        let (subject, body) = output.split_once('\0').unwrap_or((output.trim_end(), ""));
+        let trailers = trailers(body);
+        let values = |key: &str| -> Vec<String> {
+            let matching = trailers.iter().filter(|(k, _)| k.eq_ignore_ascii_case(key));
+            matching.map(|(_, value)| value.to_string()).collect()
         };
         Ok(Commit {
             sha: sha.to_string(),
-            subject,
-            workstreams: values(),
-            agents: values(),
-            reverts: values(),
+            subject: subject.to_string(),
+            workstreams: values("Workstream"),
+            agents: values("Agent"),
+            reverts: values("Reverts"),
         })
     }
 
@@ -156,5 +153,54 @@ impl Repo<'_> {
         // A revert is a three-way merge from the reverted commit back to its parent.
         self.run(&["merge-tree", "--write-tree", &merge_base, &ours, &theirs])
             .is_ok_and(|merged| self.tree(commit).is_ok_and(|tree| merged.trim() == tree))
+    }
+}
+
+/// The `Key: value` lines of the final paragraphs of a commit body that hold only such lines.
+/// Git reads trailers from the last paragraph only, but tools append `Co-authored-by` as a
+/// paragraph of its own, which would hide the trailers written before it.
+fn trailers(body: &str) -> Vec<(&str, &str)> {
+    let lines: Vec<&str> = body.lines().map(str::trim_end).collect();
+    let mut found = Vec::new();
+    for paragraph in lines.split(|line| line.is_empty()).rev() {
+        if paragraph.is_empty() {
+            continue;
+        }
+        let Some(parsed) = paragraph
+            .iter()
+            .copied()
+            .map(trailer)
+            .collect::<Option<Vec<_>>>()
+        else {
+            break;
+        };
+        found.extend(parsed);
+    }
+    found
+}
+
+fn trailer(line: &str) -> Option<(&str, &str)> {
+    let (key, value) = line.split_once(": ")?;
+    let is_key = !key.is_empty() && key.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
+    is_key.then(|| (key, value.trim()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_trailers_across_appended_paragraphs() {
+        let body = "Why: a reason in prose.\n\nThe change.\n\nWorkstream: platform\nAgent: 1\n\n\
+                    Co-authored-by: bot <bot@example.com>\n\n";
+        assert_eq!(
+            trailers(body),
+            [
+                ("Co-authored-by", "bot <bot@example.com>"),
+                ("Workstream", "platform"),
+                ("Agent", "1"),
+            ]
+        );
+        assert!(trailers("Workstream: app\n\nprose after it").is_empty());
     }
 }

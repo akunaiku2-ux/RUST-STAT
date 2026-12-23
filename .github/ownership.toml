@@ -65,6 +65,10 @@ allow = [
     "docs/release/**",
     "docs/adr/PLATFORM-*",
 ]
+except = [
+    "platform/stat-refimpl/**",
+    "contracts/v1/method-registry-additions.json",
+]
 
 [workstream.methods]
 agent = 2
