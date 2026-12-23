@@ -51,7 +51,7 @@ pub fn ln_normal_sf(z: f64) -> f64 {
     } else if z < 30.0 {
         libm::log(normal_sf(z))
     } else {
-        // Asymptotic expansion (DLMF 7.12.1). The first omitted term is below 1e-14.
+        // Asymptotic expansion (DLMF 7.12.1). The first omitted term is about 2e-14.
         let r = 1.0 / (z * z);
         let series = r * (1.0 - 3.0 * r * (1.0 - 5.0 * r * (1.0 - 7.0 * r * (1.0 - 9.0 * r))));
         ln_normal_pdf(z) - libm::log(z) + libm::log1p(-series)

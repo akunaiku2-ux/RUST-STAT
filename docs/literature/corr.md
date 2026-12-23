@@ -17,7 +17,7 @@ Roberts (1975).
 
 ## Pearson
 
-```
+```text
 r = Sxy / sqrt(Sxx Syy),   t = r sqrt( (n-2)/(1-r^2) ),  df = n - 2
 CI: tanh( atanh(r) +- z / sqrt(n-3) )
 ```
@@ -43,7 +43,7 @@ n = 6 gives 0.0724 against an exact 0.1028, so the engine uses the exact distrib
 
 `S = C - D` over all pairs, `N = n(n-1)/2`, `U` and `V` the number of pairs tied in x and in y:
 
-```
+```text
 tau_a = S / N,   tau_b = S / sqrt( (N-U)(N-V) )
 Var(S) = (1/18) [ n(n-1)(2n+5) - sum u(u-1)(2u+5) - sum v(v-1)(2v+5) ]
        + [ sum u(u-1)(u-2) ][ sum v(v-1)(v-2) ] / ( 9 n(n-1)(n-2) )
@@ -73,7 +73,7 @@ offers a seeded bootstrap interval.
 Correlation of the residuals of x and y after regression on `g` controls, computed with QR. It is not
 computed by inverting the correlation matrix.
 
-```
+```text
 t = r sqrt( (n-2-g)/(1-r^2) ),  df = n - 2 - g,     Fisher z variance 1/(n-g-3)
 g = 1:  r_xy.z = (r_xy - r_xz r_yz) / sqrt( (1-r_xz^2)(1-r_yz^2) )      (test identity)
 ```

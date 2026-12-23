@@ -21,7 +21,7 @@ percentile rule comes from a secondary source.
 
 With central moments `m_r = sum (x - mean)^r / n`:
 
-```
+```text
 g1 = m3 / m2^1.5                        b2 = m4 / m2^2
 G1 = g1 sqrt(n (n-1)) / (n-2)           G2 = (n-1) / ((n-2)(n-3)) * [(n+1)(b2 - 3) + 6]
 SE(G1) = sqrt( 6 n (n-1) / ((n-2)(n+1)(n+3)) )
@@ -50,7 +50,7 @@ Position arithmetic such as `(n+1) p` can miss an integer by rounding. R documen
 
 `x` successes in `n`, `p = x/n`, `z` the normal quantile:
 
-```
+```text
 Wilson:           (p + z^2/(2n) +- z sqrt( p(1-p)/n + z^2/(4 n^2) )) / (1 + z^2/n)
 Agresti-Coull:    Wald interval with n' = n + z^2, p' = (x + z^2/2) / n'
 Clopper-Pearson:  lower = Beta^-1(alpha/2; x, n-x+1),  upper = Beta^-1(1-alpha/2; x+1, n-x)

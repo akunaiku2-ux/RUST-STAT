@@ -284,7 +284,7 @@ fn incomplete_beta_closed_forms() {
 
 #[test]
 fn normal_tail_and_its_logarithm() {
-    // The Mills ratio of DLMF 7.8.2 lies between these bounds; at z = 38 they agree to 1e-6.
+    // Elementary bounds of the Mills ratio; at z = 38 they agree within a factor 1 + 7e-4.
     for z in [10.0, 25.0, 38.0] {
         let ratio = normal_sf(z) / normal_pdf(z);
         assert!(ratio < 1.0 / z && ratio > z / (z * z + 1.0));
@@ -466,7 +466,7 @@ fn studentized_range_of_two_groups_is_a_t_value() {
 
 #[test]
 fn studentized_range_with_known_variance() {
-    // The median of three values: P(range <= w) for k = 2 is 2 Phi(w / sqrt 2) - 1.
+    // The difference of two values has variance 2, so P(range > w) = 2 P(Z > w / sqrt 2).
     let two = StudentizedRange::new(2, f64::INFINITY).unwrap();
     relative(
         two.sf(3.0),

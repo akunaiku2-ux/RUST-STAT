@@ -19,21 +19,21 @@ asks for a primary source per formula, so C-105 opens them.
 
 ## One-way
 
-```
+```text
 SSB = sum n_i (m_i - m)^2,   SSW = sum sum (x_ij - m_i)^2,   F = (SSB/(k-1)) / (SSW/(N-k))
 ```
 
 Welch, with `w_i = n_i / s_i^2`, `W = sum w_i`, `m~ = sum w_i m_i / W` and
 `L = sum (1 - w_i/W)^2 / (n_i - 1)`:
 
-```
+```text
 F_W = [ sum w_i (m_i - m~)^2 / (k-1) ] / [ 1 + 2 (k-2) L / (k^2 - 1) ]
 df1 = k - 1,   df2 = (k^2 - 1) / (3 L)
 ```
 
 Effect sizes, with `MSE = SSW/(N-k)`:
 
-```
+```text
 eta^2 = SSB/SST    epsilon^2 = (SSB - (k-1) MSE)/SST    omega^2 = (SSB - (k-1) MSE)/(SST + MSE)
 partial eta^2 = SS_effect / (SS_effect + SS_error)
 ```
@@ -65,7 +65,7 @@ a message when the design is unbalanced.
 
 One slope `b_w` common to all groups. Adjusted mean `adj_i = y_i - b_w (x_i - x..)`, with
 
-```
+```text
 SE(adj_i) = sqrt( MSE ( 1/n_i + (x_i - x..)^2 / E_xx ) ),   E_xx = within-group SS of x
 ```
 
@@ -77,7 +77,7 @@ next to the main table. If it is significant, the adjusted means carry a warning
 `H` and `E` are the hypothesis and error matrices, `l_i` the eigenvalues of `E^-1 H`, `p` responses,
 `h` and `e` the degrees of freedom, `s = min(p, h)`, `m = (|p-h| - 1)/2`, `n = (e-p-1)/2`:
 
-```
+```text
 Pillai     V = sum l/(1+l)     F = (2n+s+1)/(2m+s+1) * V/(s-V)          df s(2m+s+1), s(2n+s+1)
 Wilks      L = prod 1/(1+l)    F = (1 - L^(1/t))/L^(1/t) * (f t - g)/(p h)       df p h, f t - g
            f = e - (p-h+1)/2,  g = (p h - 2)/2,

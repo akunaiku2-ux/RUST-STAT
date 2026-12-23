@@ -16,7 +16,7 @@ Not opened yet: Hedges (1981), Goulet-Pelletier and Cousineau (2018), Delacre et
 
 ## Tests
 
-```
+```text
 One sample  t = (mean - mu0) / (s / sqrt(n)),                    df = n - 1
 Pooled      t = (m1 - m2) / ( sp sqrt(1/n1 + 1/n2) ),            df = n1 + n2 - 2
 Welch       t = (m1 - m2) / sqrt(v1 + v2),  v_i = s_i^2 / n_i
@@ -31,7 +31,7 @@ used.
 
 ## Effect sizes
 
-```
+```text
 d_s = (m1 - m2) / sp          d_z = mean(diff) / sd(diff)
 J(m) = Gamma(m/2) / ( sqrt(m/2) Gamma((m-1)/2) ),   g = J d
 ```

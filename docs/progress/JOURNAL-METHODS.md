@@ -101,3 +101,20 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
 - Belum ada: matriks korelasi terdekat (Higham 2002) dan ukuran kinerja (C-036). Golub (1965) hanya terbaca
   abstraknya.
 - Batas tugas: Issue #5 tetap terbuka (menunggu G2); G2 dan G3 masih tertutup.
+
+## 2026-12-23 07:30 UTC, C-008 (distribusi dan fungsi khusus)
+
+- `stat-math`: 18 distribusi dengan densitas, kedua ekor, kuantil, dan pembangkit; gamma dan beta tak
+  lengkap, digamma, trigamma, pencari akar Chandrupatla, dan kuadratur untuk integran berpuncak tunggal.
+- Ekor yang lebih kecil selalu dihitung langsung. Contoh: `P(T <= 5)` noncentral t (100 derajat bebas,
+  delta 15) = 2,640405806735035e-21 cocok sampai 1e-12.
+- Bukti: PR #29, run 51275573431 hijau di Linux, Windows x64, dan Windows ARM64. Tabel terbit hanya memuat 3 sampai 4 digit, jadi
+  toleransi 1e-10 bertumpu pada bentuk tertutup, aritmetika bilangan bulat, dan pasangan algoritma berbeda.
+- Cacat saya yang ditemukan tes sebelum merge: puncak sempit tidak terkurung bila jauh dari titik awal; ekor
+  *studentized range* menjadi nol untuk q di atas 77; binomial negatif dengan dispersi kecil kehilangan digit
+  bila dibentuk dari p, sehingga ditambah konstruktor `with_mean`.
+- Bentuk ganjil pecahan berlanjut beta (DLMF 8.17.22) meleset 3e-10 untuk a = 5e6, b = 0,5; dipakai bagian
+  genapnya.
+- Tidak dibuka dan tidak dipakai: AS 190, AS 241, AS 243, AS 275, Gil-Segura-Temme (2012).
+- Issue #26 (temuan Markdown) dikerjakan dalam PR yang sama.
+- Batas tugas: G2 dan G3 masih tertutup; tidak ada PR AGEN-2 lain yang terbuka.
