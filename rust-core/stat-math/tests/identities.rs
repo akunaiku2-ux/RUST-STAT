@@ -14,7 +14,10 @@ use stat_math::special::{
 
 #[track_caller]
 fn relative(value: f64, exact: f64, tolerance: f64) {
-    assert!((value / exact - 1.0).abs() <= tolerance, "{value:e} differs from {exact:e}");
+    assert!(
+        (value / exact - 1.0).abs() <= tolerance,
+        "{value:e} differs from {exact:e}"
+    );
 }
 
 fn t(df: f64) -> StudentT {
@@ -54,7 +57,11 @@ fn incomplete_gamma_with_shape_one_half_is_the_error_function() {
         let tails = gamma_tails(0.5, x);
         relative(tails.lower, libm::erf(f64::sqrt(x)), 1e-14);
         // The square root is rounded, which changes erfc by a factor of about 2 x EPSILON.
-        relative(tails.upper, libm::erfc(f64::sqrt(x)), 1e-14 + 4.0 * x * f64::EPSILON);
+        relative(
+            tails.upper,
+            libm::erfc(f64::sqrt(x)),
+            1e-14 + 4.0 * x * f64::EPSILON,
+        );
     }
 }
 
@@ -65,7 +72,11 @@ fn large_parameters_agree_with_direct_sums() {
     for k in [19_000, 19_990, 20_000, 20_700] {
         let lower: f64 = (17_000..=k).rev().map(|i| poisson.pmf(i)).sum();
         let upper: f64 = (k + 1..23_000).map(|i| poisson.pmf(i)).sum();
-        assert!((lower + upper - 1.0).abs() < 1e-12, "{}", lower + upper - 1.0);
+        assert!(
+            (lower + upper - 1.0).abs() < 1e-12,
+            "{}",
+            lower + upper - 1.0
+        );
         relative(poisson.cdf(k), lower, 1e-12);
         relative(poisson.sf(k), upper, 1e-12);
     }
@@ -73,12 +84,19 @@ fn large_parameters_agree_with_direct_sums() {
         let binomial = Binomial::new(100_000, p).unwrap();
         let mean = binomial.mean();
         let sd = (mean * (1.0 - p)).sqrt();
-        let (first, last) = ((mean - 14.0 * sd).max(0.0) as u64, (mean + 14.0 * sd) as u64);
+        let (first, last) = (
+            (mean - 14.0 * sd).max(0.0) as u64,
+            (mean + 14.0 * sd) as u64,
+        );
         for z in [-6.0, -1.0, 0.0, 0.5, 5.0] {
             let k = (mean + z * sd) as u64;
             let lower: f64 = (first..=k).map(|i| binomial.pmf(i)).sum();
             let upper: f64 = (k + 1..=last.min(100_000)).map(|i| binomial.pmf(i)).sum();
-            assert!((lower + upper - 1.0).abs() < 1e-12, "{}", lower + upper - 1.0);
+            assert!(
+                (lower + upper - 1.0).abs() < 1e-12,
+                "{}",
+                lower + upper - 1.0
+            );
             relative(binomial.cdf(k), lower, 1e-12);
             relative(binomial.sf(k), upper, 1e-12);
         }
@@ -94,15 +112,24 @@ fn binomial_matches_integer_arithmetic() {
     // P(X = k) = C(40, k) 3^(40 - k) / 4^40 for p = 1/4. All integers stay below 2^80.
     let n = 40;
     let binomial = Binomial::new(n, 0.25).unwrap();
-    let weights: Vec<u128> =
-        (0..=n).map(|k| choose(n, k) * 3_u128.pow((n - k) as u32)).collect();
+    let weights: Vec<u128> = (0..=n)
+        .map(|k| choose(n, k) * 3_u128.pow((n - k) as u32))
+        .collect();
     let total = 4_f64.powi(40);
     for k in 0..=n {
         let i = k as usize;
         relative(binomial.pmf(k), weights[i] as f64 / total, 1e-13);
-        relative(binomial.cdf(k), weights[..=i].iter().sum::<u128>() as f64 / total, 1e-13);
+        relative(
+            binomial.cdf(k),
+            weights[..=i].iter().sum::<u128>() as f64 / total,
+            1e-13,
+        );
         if k < n {
-            relative(binomial.sf(k), weights[i + 1..].iter().sum::<u128>() as f64 / total, 1e-13);
+            relative(
+                binomial.sf(k),
+                weights[i + 1..].iter().sum::<u128>() as f64 / total,
+                1e-13,
+            );
         }
     }
     assert_eq!((binomial.sf(n), binomial.pmf(n + 1)), (0.0, 0.0));
@@ -110,7 +137,13 @@ fn binomial_matches_integer_arithmetic() {
 
 #[test]
 fn hypergeometric_matches_integer_arithmetic() {
-    for (population, marked, draws) in [(60, 25, 18), (30, 28, 20), (12, 4, 12), (9, 0, 5), (0, 0, 0)] {
+    for (population, marked, draws) in [
+        (60, 25, 18),
+        (30, 28, 20),
+        (12, 4, 12),
+        (9, 0, 5),
+        (0, 0, 0),
+    ] {
         let distribution = Hypergeometric::new(population, marked, draws).unwrap();
         let (low, high) = distribution.support();
         let high = high.unwrap();
@@ -142,7 +175,11 @@ fn negative_binomial_counts_failures() {
     relative(geometric.pmf(9), 0.2 * 0.8_f64.powi(9), 1e-14);
     // For a large size and a fixed mean it approaches the Poisson distribution.
     let near_poisson = NegativeBinomial::new(1e12, 1.0 / (1.0 + 3e-12)).unwrap();
-    relative(near_poisson.pmf(5), Poisson::new(3.0).unwrap().pmf(5), 1e-11);
+    relative(
+        near_poisson.pmf(5),
+        Poisson::new(3.0).unwrap().pmf(5),
+        1e-11,
+    );
 }
 
 #[test]
@@ -162,12 +199,20 @@ fn student_t_closed_forms() {
         relative(t(1.0).sf(x), libm::atan2(1.0, x) / PI, 1e-14);
         let root = f64::sqrt(x * x + 2.0);
         relative(t(2.0).sf(x), 1.0 / (root * (root + x)), 1e-14);
-        relative(t(2.0).pdf(x), 1.0 / (root * root * root), 1e-14 + 1e-15 * libm::log1p(x));
+        relative(
+            t(2.0).pdf(x),
+            1.0 / (root * root * root),
+            1e-14 + 1e-15 * libm::log1p(x),
+        );
     }
     // Abramowitz and Stegun 26.7.4 for four degrees of freedom.
     let x: f64 = 2.5;
     let sine = x / f64::sqrt(4.0 + x * x);
-    relative(t(4.0).cdf(x), 0.5 + 0.5 * sine * (1.0 + 0.5 * (1.0 - sine * sine)), 1e-15);
+    relative(
+        t(4.0).cdf(x),
+        0.5 + 0.5 * sine * (1.0 + 0.5 * (1.0 - sine * sine)),
+        1e-15,
+    );
 }
 
 #[test]
@@ -189,10 +234,17 @@ fn f_closed_forms_and_relations() {
             let exact = libm::exp(-0.5 * df * libm::log1p(2.0 * x / df));
             relative(FisherF::new(2.0, df).unwrap().sf(x), exact, 2e-14);
             // The square of a t value has an F distribution.
-            relative(FisherF::new(1.0, df).unwrap().sf(x), t(df).two_sided(f64::sqrt(x)), 2e-14);
+            relative(
+                FisherF::new(1.0, df).unwrap().sf(x),
+                t(df).two_sided(f64::sqrt(x)),
+                2e-14,
+            );
         }
     }
-    let (f, inverse) = (FisherF::new(7.0, 3.0).unwrap(), FisherF::new(3.0, 7.0).unwrap());
+    let (f, inverse) = (
+        FisherF::new(7.0, 3.0).unwrap(),
+        FisherF::new(3.0, 7.0).unwrap(),
+    );
     relative(f.sf(9.0), inverse.cdf(1.0 / 9.0), 1e-14);
     relative(f.upper_quantile(1e-9), 1.0 / inverse.quantile(1e-9), 1e-13);
 }
@@ -222,7 +274,11 @@ fn incomplete_beta_closed_forms() {
             let (here, next) = (beta_tails(a, b, x, y), beta_tails(a + 1.0, b, x, y));
             let sum = next.lower + step;
             // The reference loses digits because its logarithm is of the order of a + b.
-            relative(here.lower, sum, 1e-13 + 4.0 * (a + b) * f64::EPSILON * step / sum);
+            relative(
+                here.lower,
+                sum,
+                1e-13 + 4.0 * (a + b) * f64::EPSILON * step / sum,
+            );
         }
     }
 }
@@ -259,7 +315,10 @@ fn normal_quantile_inverts_every_probability() {
     assert!((normal_quantile(0.975) - 1.959_963_984_540_054).abs() < 1e-15);
     assert_eq!(normal_quantile(0.25), -normal_quantile(0.75));
     assert!(normal_quantile(1.5).is_nan() && normal_quantile(f64::NAN).is_nan());
-    assert_eq!((normal_quantile(0.0), normal_quantile(1.0)), (f64::NEG_INFINITY, f64::INFINITY));
+    assert_eq!(
+        (normal_quantile(0.0), normal_quantile(1.0)),
+        (f64::NEG_INFINITY, f64::INFINITY)
+    );
 }
 
 #[test]
@@ -279,14 +338,26 @@ fn gamma_function_and_derivatives() {
         let exact = -libm::log(a) - libm::log(a + 1.0);
         assert!((ln_beta(2.0, a) - exact).abs() < 1e-13);
     }
-    relative(ln_beta(6.5, 14.5), ln_gamma(6.5) + ln_gamma(14.5) - ln_gamma(21.0), 1e-14);
+    relative(
+        ln_beta(6.5, 14.5),
+        ln_gamma(6.5) + ln_gamma(14.5) - ln_gamma(21.0),
+        1e-14,
+    );
 }
 
 #[test]
 fn elementary_distributions() {
     let logistic = Logistic::new(1.0, 2.0).unwrap();
-    relative(logistic.sf(81.0), libm::exp(-40.0) / (1.0 + libm::exp(-40.0)), 1e-15);
-    relative(logistic.pdf(3.0), 0.5 * logistic.cdf(3.0) * logistic.sf(3.0), 1e-15);
+    relative(
+        logistic.sf(81.0),
+        libm::exp(-40.0) / (1.0 + libm::exp(-40.0)),
+        1e-15,
+    );
+    relative(
+        logistic.pdf(3.0),
+        0.5 * logistic.cdf(3.0) * logistic.sf(3.0),
+        1e-15,
+    );
     relative(Cauchy::new(0.0, 1.0).unwrap().sf(1e30), 1e-30 / PI, 1e-15);
     // Shape 1 is the exponential distribution.
     let weibull = Weibull::new(1.0, 4.0).unwrap();
@@ -294,7 +365,11 @@ fn elementary_distributions() {
     relative(weibull.pdf(2.0), 0.25 * libm::exp(-0.5), 1e-15);
     let log_normal = LogNormal::new(0.5, 2.0).unwrap();
     relative(log_normal.quantile(0.5), libm::exp(0.5), 1e-15);
-    relative(log_normal.sf(7.0), Normal::new(0.5, 2.0).unwrap().sf(libm::log(7.0)), 1e-15);
+    relative(
+        log_normal.sf(7.0),
+        Normal::new(0.5, 2.0).unwrap().sf(libm::log(7.0)),
+        1e-15,
+    );
 }
 
 #[test]
@@ -327,8 +402,10 @@ fn noncentral_t_relations() {
             let central = NoncentralT::new(df, 0.0).unwrap();
             relative(central.cdf(x), t(df).cdf(x), 1e-12);
             relative(central.pdf(x), t(df).pdf(x), 1e-12);
-            let (plus, minus) =
-                (NoncentralT::new(df, 1.3).unwrap(), NoncentralT::new(df, -1.3).unwrap());
+            let (plus, minus) = (
+                NoncentralT::new(df, 1.3).unwrap(),
+                NoncentralT::new(df, -1.3).unwrap(),
+            );
             relative(plus.cdf(x), minus.sf(-x), 1e-13);
             // At zero only the sign of Z + delta matters.
             relative(plus.cdf(0.0), normal_cdf(-1.3), 1e-13);
@@ -349,13 +426,23 @@ fn noncentral_f_agrees_with_noncentral_t() {
             let tails = ncf.tails(x * x);
             relative(tails.upper, upper, 1e-12_f64.max(1e-15 / upper));
             relative(tails.lower, lower, 1e-12_f64.max(1e-15 / lower));
-            relative(ncf.pdf(x * x), (nct.pdf(x) + nct.pdf(-x)) / (2.0 * x), 1e-12);
+            relative(
+                ncf.pdf(x * x),
+                (nct.pdf(x) + nct.pdf(-x)) / (2.0 * x),
+                1e-12,
+            );
         }
     }
     // Without noncentrality both reduce to the central distributions.
-    let (central, f) = (NoncentralF::new(4.0, 9.0, 0.0).unwrap(), FisherF::new(4.0, 9.0).unwrap());
+    let (central, f) = (
+        NoncentralF::new(4.0, 9.0, 0.0).unwrap(),
+        FisherF::new(4.0, 9.0).unwrap(),
+    );
     relative(central.sf(3.3), f.sf(3.3), 1e-15);
-    let (central, chi) = (NoncentralChiSquared::new(4.0, 0.0).unwrap(), ChiSquared::new(4.0).unwrap());
+    let (central, chi) = (
+        NoncentralChiSquared::new(4.0, 0.0).unwrap(),
+        ChiSquared::new(4.0).unwrap(),
+    );
     relative(central.sf(3.3), chi.sf(3.3), 1e-15);
 }
 
@@ -377,7 +464,11 @@ fn studentized_range_of_two_groups_is_a_t_value() {
 fn studentized_range_with_known_variance() {
     // The median of three values: P(range <= w) for k = 2 is 2 Phi(w / sqrt 2) - 1.
     let two = StudentizedRange::new(2, f64::INFINITY).unwrap();
-    relative(two.sf(3.0), 2.0 * normal_sf(3.0 / std::f64::consts::SQRT_2), 1e-13);
+    relative(
+        two.sf(3.0),
+        2.0 * normal_sf(3.0 / std::f64::consts::SQRT_2),
+        1e-13,
+    );
     for groups in [3, 20, 500] {
         let limit = StudentizedRange::new(groups, f64::INFINITY).unwrap();
         let large = StudentizedRange::new(groups, 1e13).unwrap();
@@ -393,21 +484,49 @@ fn studentized_range_with_known_variance() {
 fn density_is_the_derivative_of_the_distribution_function() {
     let cases: Vec<(&str, Box<dyn Continuous>, f64)> = vec![
         ("normal", Box::new(Normal::new(1.0, 2.0).unwrap()), 1.7),
-        ("log-normal", Box::new(LogNormal::new(0.2, 0.7).unwrap()), 1.1),
+        (
+            "log-normal",
+            Box::new(LogNormal::new(0.2, 0.7).unwrap()),
+            1.1,
+        ),
         ("logistic", Box::new(Logistic::new(1.0, 3.0).unwrap()), -2.0),
         ("Cauchy", Box::new(Cauchy::new(1.0, 3.0).unwrap()), 5.0),
         ("Weibull", Box::new(Weibull::new(1.7, 3.0).unwrap()), 2.0),
         ("gamma", Box::new(Gamma::new(2.3, 0.7).unwrap()), 1.3),
-        ("large gamma", Box::new(Gamma::new(500.0, 1.0).unwrap()), 510.0),
+        (
+            "large gamma",
+            Box::new(Gamma::new(500.0, 1.0).unwrap()),
+            510.0,
+        ),
         ("chi-squared", Box::new(ChiSquared::new(7.0).unwrap()), 5.0),
         ("beta", Box::new(Beta::new(2.5, 4.0).unwrap()), 0.3),
-        ("large beta", Box::new(Beta::new(2500.0, 4000.0).unwrap()), 0.39),
+        (
+            "large beta",
+            Box::new(Beta::new(2500.0, 4000.0).unwrap()),
+            0.39,
+        ),
         ("F", Box::new(FisherF::new(3.0, 11.0).unwrap()), 1.4),
         ("t", Box::new(t(6.0)), -1.2),
-        ("noncentral chi-squared", Box::new(NoncentralChiSquared::new(4.0, 6.0).unwrap()), 8.0),
-        ("noncentral F", Box::new(NoncentralF::new(3.0, 20.0, 5.0).unwrap()), 2.5),
-        ("noncentral t", Box::new(NoncentralT::new(8.0, 1.5).unwrap()), 2.0),
-        ("studentized range", Box::new(StudentizedRange::new(4, 12.0).unwrap()), 3.0),
+        (
+            "noncentral chi-squared",
+            Box::new(NoncentralChiSquared::new(4.0, 6.0).unwrap()),
+            8.0,
+        ),
+        (
+            "noncentral F",
+            Box::new(NoncentralF::new(3.0, 20.0, 5.0).unwrap()),
+            2.5,
+        ),
+        (
+            "noncentral t",
+            Box::new(NoncentralT::new(8.0, 1.5).unwrap()),
+            2.0,
+        ),
+        (
+            "studentized range",
+            Box::new(StudentizedRange::new(4, 12.0).unwrap()),
+            3.0,
+        ),
     ];
     for (name, distribution, x) in cases {
         let h = 1e-4 * x.abs();
@@ -415,7 +534,10 @@ fn density_is_the_derivative_of_the_distribution_function() {
         // One Richardson step removes the error of order h^2.
         let slope = (4.0 * difference(h) - difference(2.0 * h)) / 3.0;
         let density = distribution.pdf(x);
-        assert!((slope / density - 1.0).abs() < 1e-9, "{name}: {slope} {density}");
+        assert!(
+            (slope / density - 1.0).abs() < 1e-9,
+            "{name}: {slope} {density}"
+        );
     }
 }
 
@@ -426,7 +548,11 @@ fn ends_of_the_support() {
     assert_eq!(ChiSquared::new(3.0).unwrap().pdf(0.0), 0.0);
     assert_eq!(FisherF::new(2.0, 5.0).unwrap().pdf(0.0), 1.0);
     assert_eq!(Beta::new(1.0, 3.0).unwrap().pdf(0.0), 3.0);
-    relative(NoncentralChiSquared::new(2.0, 3.0).unwrap().pdf(0.0), 0.5 * libm::exp(-1.5), 1e-15);
+    relative(
+        NoncentralChiSquared::new(2.0, 3.0).unwrap().pdf(0.0),
+        0.5 * libm::exp(-1.5),
+        1e-15,
+    );
     assert_eq!(ChiSquared::new(3.0).unwrap().sf(-1.0), 1.0);
     assert_eq!(ChiSquared::new(3.0).unwrap().sf(f64::INFINITY), 0.0);
     assert_eq!(FisherF::new(3.0, 4.0).unwrap().cdf(f64::INFINITY), 1.0);

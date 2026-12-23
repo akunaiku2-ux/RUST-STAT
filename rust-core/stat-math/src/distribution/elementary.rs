@@ -33,7 +33,10 @@ pub struct Normal {
 
 impl Normal {
     pub fn new(mean: f64, sd: f64) -> Result<Self, ParameterError> {
-        Ok(Self { mean: finite("mean", mean)?, sd: positive("standard deviation", sd)? })
+        Ok(Self {
+            mean: finite("mean", mean)?,
+            sd: positive("standard deviation", sd)?,
+        })
     }
 
     pub fn standard() -> Self {
@@ -52,7 +55,10 @@ impl Continuous for Normal {
 
     fn tails(&self, x: f64) -> Tails {
         let z = (x - self.mean) / self.sd;
-        Tails { lower: normal_sf(-z), upper: normal_sf(z) }
+        Tails {
+            lower: normal_sf(-z),
+            upper: normal_sf(z),
+        }
     }
 
     fn tail_quantile(&self, tail: Tail, p: f64) -> f64 {
@@ -88,7 +94,11 @@ impl Continuous for LogNormal {
     }
 
     fn tails(&self, x: f64) -> Tails {
-        self.0.tails(if x <= 0.0 { f64::NEG_INFINITY } else { libm::log(x) })
+        self.0.tails(if x <= 0.0 {
+            f64::NEG_INFINITY
+        } else {
+            libm::log(x)
+        })
     }
 
     fn tail_quantile(&self, tail: Tail, p: f64) -> f64 {
@@ -109,7 +119,10 @@ pub struct Logistic {
 
 impl Logistic {
     pub fn new(location: f64, scale: f64) -> Result<Self, ParameterError> {
-        Ok(Self { location: finite("location", location)?, scale: positive("scale", scale)? })
+        Ok(Self {
+            location: finite("location", location)?,
+            scale: positive("scale", scale)?,
+        })
     }
 }
 
@@ -125,7 +138,10 @@ impl Continuous for Logistic {
 
     fn tails(&self, x: f64) -> Tails {
         let z = (x - self.location) / self.scale;
-        Tails { lower: 1.0 / (1.0 + libm::exp(-z)), upper: 1.0 / (1.0 + libm::exp(z)) }
+        Tails {
+            lower: 1.0 / (1.0 + libm::exp(-z)),
+            upper: 1.0 / (1.0 + libm::exp(z)),
+        }
     }
 
     fn tail_quantile(&self, tail: Tail, p: f64) -> f64 {
@@ -151,7 +167,10 @@ pub struct Cauchy {
 
 impl Cauchy {
     pub fn new(location: f64, scale: f64) -> Result<Self, ParameterError> {
-        Ok(Self { location: finite("location", location)?, scale: positive("scale", scale)? })
+        Ok(Self {
+            location: finite("location", location)?,
+            scale: positive("scale", scale)?,
+        })
     }
 }
 
@@ -168,11 +187,18 @@ impl Continuous for Cauchy {
     fn tails(&self, x: f64) -> Tails {
         // The angle of the point (z, 1) keeps full relative accuracy in both tails.
         let z = (x - self.location) / self.scale;
-        Tails { lower: libm::atan2(1.0, -z) / PI, upper: libm::atan2(1.0, z) / PI }
+        Tails {
+            lower: libm::atan2(1.0, -z) / PI,
+            upper: libm::atan2(1.0, z) / PI,
+        }
     }
 
     fn tail_quantile(&self, tail: Tail, p: f64) -> f64 {
-        let z = if p > 0.25 { libm::tan(PI * (0.5 - p)) } else { 1.0 / libm::tan(PI * p) };
+        let z = if p > 0.25 {
+            libm::tan(PI * (0.5 - p))
+        } else {
+            1.0 / libm::tan(PI * p)
+        };
         mirrored(tail, self.location, self.scale, z)
     }
 
@@ -190,7 +216,10 @@ pub struct Weibull {
 
 impl Weibull {
     pub fn new(shape: f64, scale: f64) -> Result<Self, ParameterError> {
-        Ok(Self { shape: positive("shape", shape)?, scale: positive("scale", scale)? })
+        Ok(Self {
+            shape: positive("shape", shape)?,
+            scale: positive("scale", scale)?,
+        })
     }
 }
 
@@ -213,7 +242,10 @@ impl Continuous for Weibull {
 
     fn tails(&self, x: f64) -> Tails {
         let hazard = libm::pow(x.max(0.0) / self.scale, self.shape);
-        Tails { lower: -libm::expm1(-hazard), upper: libm::exp(-hazard) }
+        Tails {
+            lower: -libm::expm1(-hazard),
+            upper: libm::exp(-hazard),
+        }
     }
 
     fn tail_quantile(&self, tail: Tail, p: f64) -> f64 {

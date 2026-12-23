@@ -132,7 +132,11 @@ pub(crate) fn ln_gamma_weight(a: f64, x: f64) -> f64 {
 /// `difference` is `x q - y p`, which equals `x - n p`.
 pub(crate) fn ln_binomial_weight(x: f64, y: f64, p: f64, q: f64, difference: f64) -> f64 {
     if x == 0.0 {
-        return if y == 0.0 { 0.0 } else { y * ln_complement(q, p) };
+        return if y == 0.0 {
+            0.0
+        } else {
+            y * ln_complement(q, p)
+        };
     }
     if y == 0.0 {
         return x * ln_complement(p, q);
@@ -141,7 +145,9 @@ pub(crate) fn ln_binomial_weight(x: f64, y: f64, p: f64, q: f64, difference: f64
         return f64::NEG_INFINITY;
     }
     let n = x + y;
-    stirling_error(n) - stirling_error(x) - stirling_error(y)
+    stirling_error(n)
+        - stirling_error(x)
+        - stirling_error(y)
         - deviance(x, n * p, difference)
         - deviance(y, n * q, -difference)
         + 0.5 * libm::log(n / (TWO_PI * x) / y)
@@ -149,7 +155,11 @@ pub(crate) fn ln_binomial_weight(x: f64, y: f64, p: f64, q: f64, difference: f64
 
 /// `ln p`, where `q = 1 - p` is known.
 fn ln_complement(p: f64, q: f64) -> f64 {
-    if p > 0.5 { libm::log1p(-q) } else { libm::log(p) }
+    if p > 0.5 {
+        libm::log1p(-q)
+    } else {
+        libm::log(p)
+    }
 }
 
 /// `a y - b x` with a single rounding error.
@@ -175,7 +185,10 @@ const LARGE_SHAPE: f64 = 100.0;
 /// ```
 pub fn gamma_tails(a: f64, x: f64) -> Tails {
     if a.is_nan() || x.is_nan() || a <= 0.0 || a == f64::INFINITY || x < 0.0 {
-        return Tails { lower: f64::NAN, upper: f64::NAN };
+        return Tails {
+            lower: f64::NAN,
+            upper: f64::NAN,
+        };
     }
     if x == 0.0 {
         return Tails::from_lower(0.0);
@@ -198,8 +211,7 @@ pub fn gamma_tails(a: f64, x: f64) -> Tails {
         } else {
             // P(a, x) = x^a e^-x / Gamma(a) * integral of (1 - z)^(a-1) e^(x z) over 0 < z < 1
             let decay = (40.0 / (-excess).max(f64::MIN_POSITIVE)).min(9.0 / c.sqrt());
-            let integral =
-                decaying_tail(|z| c * ln_1p_minus(-z) + excess * z, decay.min(1.0), 1.0);
+            let integral = decaying_tail(|z| c * ln_1p_minus(-z) + excess * z, decay.min(1.0), 1.0);
             Tails::from_lower(a * weight * integral)
         }
     } else if x < a + 1.0 {

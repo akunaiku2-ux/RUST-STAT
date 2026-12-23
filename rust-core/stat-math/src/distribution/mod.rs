@@ -42,7 +42,10 @@ fn positive(parameter: &'static str, value: f64) -> Result<f64, ParameterError> 
     if value > 0.0 && value.is_finite() {
         Ok(value)
     } else {
-        Err(ParameterError { parameter, requirement: "a positive finite number" })
+        Err(ParameterError {
+            parameter,
+            requirement: "a positive finite number",
+        })
     }
 }
 
@@ -50,7 +53,10 @@ fn finite(parameter: &'static str, value: f64) -> Result<f64, ParameterError> {
     if value.is_finite() {
         Ok(value)
     } else {
-        Err(ParameterError { parameter, requirement: "a finite number" })
+        Err(ParameterError {
+            parameter,
+            requirement: "a finite number",
+        })
     }
 }
 
@@ -58,7 +64,10 @@ fn non_negative(parameter: &'static str, value: f64) -> Result<f64, ParameterErr
     if value >= 0.0 && value.is_finite() {
         Ok(value)
     } else {
-        Err(ParameterError { parameter, requirement: "a finite number that is not negative" })
+        Err(ParameterError {
+            parameter,
+            requirement: "a finite number that is not negative",
+        })
     }
 }
 
@@ -178,7 +187,9 @@ pub trait Discrete {
         } else if p == 1.0 {
             self.support().1
         } else {
-            Some(first_true(self.support(), self.mean(), |k| self.cdf(k) >= p))
+            Some(first_true(self.support(), self.mean(), |k| {
+                self.cdf(k) >= p
+            }))
         }
     }
 
@@ -197,11 +208,7 @@ pub trait Discrete {
 }
 
 /// Smallest `k` in the support for which the monotone `condition` holds, searched from `start`.
-fn first_true(
-    (low, high): (u64, Option<u64>),
-    start: f64,
-    condition: impl Fn(u64) -> bool,
-) -> u64 {
+fn first_true((low, high): (u64, Option<u64>), start: f64, condition: impl Fn(u64) -> bool) -> u64 {
     let high = high.unwrap_or(u64::MAX);
     let mut step = 1_u64;
     let mut yes = (start as u64).clamp(low, high);
@@ -289,7 +296,9 @@ fn solve_tail(
 /// [`solve_tail`] for a distribution on the positive numbers, in the coordinate `ln x`.
 fn solve_positive(tail: Tail, p: f64, start: f64, tails: impl Fn(f64) -> Tails) -> f64 {
     const LIMITS: (f64, f64) = (-745.0, 709.7);
-    let u = solve_tail(tail, p, (libm::log(start), 0.5), LIMITS, |u| tails(libm::exp(u)));
+    let u = solve_tail(tail, p, (libm::log(start), 0.5), LIMITS, |u| {
+        tails(libm::exp(u))
+    });
     if u <= LIMITS.0 {
         0.0
     } else if u >= LIMITS.1 {

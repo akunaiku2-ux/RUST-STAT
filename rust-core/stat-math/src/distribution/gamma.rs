@@ -13,7 +13,10 @@ pub struct Gamma {
 
 impl Gamma {
     pub fn new(shape: f64, scale: f64) -> Result<Self, ParameterError> {
-        Ok(Self { shape: positive("shape", shape)?, scale: positive("scale", scale)? })
+        Ok(Self {
+            shape: positive("shape", shape)?,
+            scale: positive("scale", scale)?,
+        })
     }
 }
 
@@ -59,7 +62,10 @@ pub struct ChiSquared(Gamma);
 
 impl ChiSquared {
     pub fn new(df: f64) -> Result<Self, ParameterError> {
-        Ok(Self(Gamma { shape: 0.5 * positive("degrees of freedom", df)?, scale: 2.0 }))
+        Ok(Self(Gamma {
+            shape: 0.5 * positive("degrees of freedom", df)?,
+            scale: 2.0,
+        }))
     }
 }
 

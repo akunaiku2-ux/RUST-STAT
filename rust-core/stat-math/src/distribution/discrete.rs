@@ -8,13 +8,19 @@ use crate::summation::two_prod;
 /// Largest count that `f64` represents together with all smaller ones.
 const MAX_COUNT: u64 = 1 << 53;
 
-const CERTAIN: Tails = Tails { lower: 1.0, upper: 0.0 };
+const CERTAIN: Tails = Tails {
+    lower: 1.0,
+    upper: 0.0,
+};
 
 fn count(parameter: &'static str, value: u64) -> Result<u64, ParameterError> {
     if value <= MAX_COUNT {
         Ok(value)
     } else {
-        Err(ParameterError { parameter, requirement: "at most 2^53" })
+        Err(ParameterError {
+            parameter,
+            requirement: "at most 2^53",
+        })
     }
 }
 
@@ -41,9 +47,15 @@ pub struct Binomial {
 impl Binomial {
     pub fn new(trials: u64, p: f64) -> Result<Self, ParameterError> {
         if !(0.0..=1.0).contains(&p) {
-            return Err(ParameterError { parameter: "probability", requirement: "between 0 and 1" });
+            return Err(ParameterError {
+                parameter: "probability",
+                requirement: "between 0 and 1",
+            });
         }
-        Ok(Self { trials: count("number of trials", trials)?, p })
+        Ok(Self {
+            trials: count("number of trials", trials)?,
+            p,
+        })
     }
 }
 
@@ -91,9 +103,14 @@ pub struct Poisson {
 impl Poisson {
     pub fn new(mean: f64) -> Result<Self, ParameterError> {
         if mean > MAX_COUNT as f64 {
-            return Err(ParameterError { parameter: "mean", requirement: "at most 2^53" });
+            return Err(ParameterError {
+                parameter: "mean",
+                requirement: "at most 2^53",
+            });
         }
-        Ok(Self { mean: non_negative("mean", mean)? })
+        Ok(Self {
+            mean: non_negative("mean", mean)?,
+        })
     }
 }
 
@@ -113,7 +130,10 @@ impl Discrete for Poisson {
     fn tails(&self, k: u64) -> Tails {
         // P(X <= k) = Q(k + 1, mean)
         let gamma = gamma_tails(k as f64 + 1.0, self.mean);
-        Tails { lower: gamma.upper, upper: gamma.lower }
+        Tails {
+            lower: gamma.upper,
+            upper: gamma.lower,
+        }
     }
 
     fn sample<R: RandomBits + ?Sized>(&self, random: &mut R) -> u64 {
@@ -141,7 +161,10 @@ impl NegativeBinomial {
             });
         }
         if size * (1.0 - p) / p > MAX_COUNT as f64 {
-            return Err(ParameterError { parameter: "mean", requirement: "at most 2^53" });
+            return Err(ParameterError {
+                parameter: "mean",
+                requirement: "at most 2^53",
+            });
         }
         Ok(Self { size, p })
     }
@@ -195,7 +218,10 @@ impl Hypergeometric {
             if value <= population {
                 Ok(value)
             } else {
-                Err(ParameterError { parameter, requirement: "at most the population size" })
+                Err(ParameterError {
+                    parameter,
+                    requirement: "at most the population size",
+                })
             }
         };
         Ok(Self {
@@ -267,7 +293,10 @@ impl Discrete for Hypergeometric {
     fn tails(&self, k: u64) -> Tails {
         let (low, high) = self.support();
         if k < low {
-            return Tails { lower: 0.0, upper: 1.0 };
+            return Tails {
+                lower: 0.0,
+                upper: 1.0,
+            };
         }
         if high.is_some_and(|high| k >= high) {
             return CERTAIN;
@@ -279,12 +308,18 @@ impl Discrete for Hypergeometric {
             let lower = self.sum_outwards(k, -1, |k| {
                 k * (rest + k) / ((marked - k + 1.0) * (draws - k + 1.0))
             });
-            Tails { lower, upper: 1.0 - lower }
+            Tails {
+                lower,
+                upper: 1.0 - lower,
+            }
         } else {
             let upper = self.sum_outwards(k + 1, 1, |k| {
                 (marked - k) * (draws - k) / ((k + 1.0) * (rest + k + 1.0))
             });
-            Tails { lower: 1.0 - upper, upper }
+            Tails {
+                lower: 1.0 - upper,
+                upper,
+            }
         }
     }
 

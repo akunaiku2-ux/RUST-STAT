@@ -24,10 +24,17 @@ fn check_inverse(
         (distribution.upper_quantile(p), true),
     ];
     for (x, upper) in sides {
-        let tail = if upper { distribution.sf(x) } else { distribution.cdf(x) };
+        let tail = if upper {
+            distribution.sf(x)
+        } else {
+            distribution.cdf(x)
+        };
         // First order: an error dx changes the tail by pdf(x) dx.
         let allowed = distribution.pdf(x) * tolerance * (x.abs() + scale) + 1e-12 * p;
-        prop_assert!((tail - p).abs() <= allowed, "x = {x:e}: {tail:e} is not {p:e}");
+        prop_assert!(
+            (tail - p).abs() <= allowed,
+            "x = {x:e}: {tail:e} is not {p:e}"
+        );
     }
     Ok(())
 }

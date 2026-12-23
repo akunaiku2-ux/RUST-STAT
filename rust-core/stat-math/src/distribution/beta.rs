@@ -18,7 +18,10 @@ pub struct Beta {
 
 impl Beta {
     pub fn new(a: f64, b: f64) -> Result<Self, ParameterError> {
-        Ok(Self { a: positive("first shape", a)?, b: positive("second shape", b)? })
+        Ok(Self {
+            a: positive("first shape", a)?,
+            b: positive("second shape", b)?,
+        })
     }
 }
 
@@ -45,7 +48,10 @@ impl Continuous for Beta {
 
     fn tails(&self, x: f64) -> Tails {
         if x.is_nan() {
-            return Tails { lower: f64::NAN, upper: f64::NAN };
+            return Tails {
+                lower: f64::NAN,
+                upper: f64::NAN,
+            };
         }
         let x = x.clamp(0.0, 1.0);
         beta_tails(self.a, self.b, x, 1.0 - x)
@@ -80,7 +86,11 @@ pub(super) fn f_to_beta(df1: f64, df2: f64, f: f64) -> (f64, f64, f64) {
         return (1.0, 0.0, -0.5 * df2);
     }
     let total = scaled + df2;
-    (scaled / total, df2 / total, 0.5 * df1 * (df2 / total) * (1.0 - f))
+    (
+        scaled / total,
+        df2 / total,
+        0.5 * df1 * (df2 / total) * (1.0 - f),
+    )
 }
 
 impl FisherF {
@@ -118,7 +128,8 @@ impl Continuous for FisherF {
     }
 
     fn sample<R: RandomBits + ?Sized>(&self, random: &mut R) -> f64 {
-        let ratio = random.ln_gamma_variate(0.5 * self.df1) - random.ln_gamma_variate(0.5 * self.df2);
+        let ratio =
+            random.ln_gamma_variate(0.5 * self.df1) - random.ln_gamma_variate(0.5 * self.df2);
         libm::exp(ratio + libm::log(self.df2) - libm::log(self.df1))
     }
 }
@@ -137,7 +148,9 @@ pub struct StudentT {
 
 impl StudentT {
     pub fn new(df: f64) -> Result<Self, ParameterError> {
-        Ok(Self { df: positive("degrees of freedom", df)? })
+        Ok(Self {
+            df: positive("degrees of freedom", df)?,
+        })
     }
 
     /// `P(T > |t|)`.
@@ -148,8 +161,7 @@ impl StudentT {
         }
         let total = self.df + square;
         let lambda = 0.5 * self.df * ((square - 1.0) / total);
-        let tails =
-            beta_tails_at(0.5 * self.df, 0.5, self.df / total, square / total, lambda);
+        let tails = beta_tails_at(0.5 * self.df, 0.5, self.df / total, square / total, lambda);
         0.5 * tails.lower
     }
 
@@ -182,9 +194,15 @@ impl Continuous for StudentT {
     fn tails(&self, x: f64) -> Tails {
         let outer = self.outer_tail(x);
         if x > 0.0 {
-            Tails { lower: 1.0 - outer, upper: outer }
+            Tails {
+                lower: 1.0 - outer,
+                upper: outer,
+            }
         } else {
-            Tails { lower: outer, upper: 1.0 - outer }
+            Tails {
+                lower: outer,
+                upper: 1.0 - outer,
+            }
         }
     }
 
@@ -194,9 +212,16 @@ impl Continuous for StudentT {
         }
         let distance = solve_positive(Tail::Upper, p, -normal_quantile(p), |t| {
             let outer = self.outer_tail(t);
-            Tails { lower: 1.0 - outer, upper: outer }
+            Tails {
+                lower: 1.0 - outer,
+                upper: outer,
+            }
         });
-        if tail == Tail::Lower { -distance } else { distance }
+        if tail == Tail::Lower {
+            -distance
+        } else {
+            distance
+        }
     }
 
     fn sample<R: RandomBits + ?Sized>(&self, random: &mut R) -> f64 {

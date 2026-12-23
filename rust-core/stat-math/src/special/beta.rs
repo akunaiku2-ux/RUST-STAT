@@ -47,7 +47,10 @@ pub fn beta_tails(a: f64, b: f64, x: f64, y: f64) -> Tails {
 pub(crate) fn beta_tails_at(a: f64, b: f64, x: f64, y: f64, lambda: f64) -> Tails {
     let valid = |shape: f64| shape > 0.0 && shape.is_finite();
     if !valid(a) || !valid(b) || !(0.0..=1.0).contains(&x) || !(0.0..=1.0).contains(&y) {
-        return Tails { lower: f64::NAN, upper: f64::NAN };
+        return Tails {
+            lower: f64::NAN,
+            upper: f64::NAN,
+        };
     }
     if x == 0.0 {
         return Tails::from_lower(0.0);
@@ -93,7 +96,11 @@ fn below_mean(a: f64, b: f64, x: f64, y: f64, lambda: f64) -> f64 {
         (a + n - 1.0) / s * ((a + b + n - 1.0) / s) * n * (b - n) * x * x
     };
     let denominator = |n: f64| {
-        let middle = if n > 0.0 { n * (b - n) * x / (a + 2.0 * n - 1.0) } else { 0.0 };
+        let middle = if n > 0.0 {
+            n * (b - n) * x / (a + 2.0 * n - 1.0)
+        } else {
+            0.0
+        };
         n + middle + (a + n) / (a + 2.0 * n + 1.0) * (lambda + 1.0 + n * (1.0 + y))
     };
     weight / continued_fraction(numerator, denominator)

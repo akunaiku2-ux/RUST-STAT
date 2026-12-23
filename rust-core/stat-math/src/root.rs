@@ -53,7 +53,11 @@ pub fn find_root(mut f: impl FnMut(f64) -> f64, a: f64, b: f64, floor: f64) -> O
         } else {
             0.5
         };
-        t = if t.is_nan() { 0.5 } else { t.max(step).min(1.0 - step) };
+        t = if t.is_nan() {
+            0.5
+        } else {
+            t.max(step).min(1.0 - step)
+        };
     }
     Some(a)
 }
@@ -67,7 +71,10 @@ mod tests {
         let cube = find_root(|x| (x - 1.0) * (x - 1.0) * (x - 1.0), -3.0, 4.5, 0.0).unwrap();
         assert!((cube - 1.0).abs() < 1e-5, "{cube}");
         let steep = find_root(|x| libm::exp(x) - 1e30, 0.0, 100.0, 0.0).unwrap();
-        assert!((steep - 30.0 * std::f64::consts::LN_10).abs() < 1e-13, "{steep}");
+        assert!(
+            (steep - 30.0 * std::f64::consts::LN_10).abs() < 1e-13,
+            "{steep}"
+        );
     }
 
     #[test]

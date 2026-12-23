@@ -85,8 +85,11 @@ pub(crate) fn log_concave(
             continue;
         }
         let distance = distance as u64;
-        let candidate =
-            if negative { mode.checked_sub(distance) } else { mode.checked_add(distance) };
+        let candidate = if negative {
+            mode.checked_sub(distance)
+        } else {
+            mode.checked_add(distance)
+        };
         if let Some(candidate) = candidate
             && ln_height <= ln_pmf(candidate) - ln_top
         {

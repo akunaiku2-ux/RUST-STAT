@@ -4,8 +4,8 @@ mod beta;
 mod gamma;
 mod normal;
 
-pub(crate) use beta::{beta_tails_at, ln_beta_weight};
 pub use beta::{beta_tails, ln_beta};
+pub(crate) use beta::{beta_tails_at, ln_beta_weight};
 pub use gamma::{digamma, gamma_tails, ln_gamma, trigamma};
 pub(crate) use gamma::{ln_binomial_weight, ln_gamma_weight, stirling_error};
 pub(crate) use normal::ln_normal_pdf;
@@ -24,7 +24,10 @@ pub struct Tails {
 impl Tails {
     fn from_lower(lower: f64) -> Self {
         let lower = lower.min(1.0);
-        Self { lower, upper: 1.0 - lower }
+        Self {
+            lower,
+            upper: 1.0 - lower,
+        }
     }
 
     fn from_upper(upper: f64) -> Self {
@@ -32,7 +35,10 @@ impl Tails {
     }
 
     fn swapped(self) -> Self {
-        Self { lower: self.upper, upper: self.lower }
+        Self {
+            lower: self.upper,
+            upper: self.lower,
+        }
     }
 }
 

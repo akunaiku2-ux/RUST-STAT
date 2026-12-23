@@ -26,12 +26,22 @@ pub struct StudentizedRange {
 impl StudentizedRange {
     pub fn new(groups: u32, df: f64) -> Result<Self, ParameterError> {
         if groups < 2 {
-            return Err(ParameterError { parameter: "number of groups", requirement: "at least 2" });
+            return Err(ParameterError {
+                parameter: "number of groups",
+                requirement: "at least 2",
+            });
         }
         if df.is_nan() || df <= 0.0 {
-            return Err(ParameterError { parameter: "degrees of freedom", requirement: "positive" });
+            return Err(ParameterError {
+                parameter: "degrees of freedom",
+                requirement: "positive",
+            });
         }
-        Ok(Self { groups, df, sd: LnSampleSd::new(df) })
+        Ok(Self {
+            groups,
+            df,
+            sd: LnSampleSd::new(df),
+        })
     }
 
     /// Averages a function of the range `w = q S` over the distribution of `S`.
@@ -69,18 +79,30 @@ impl Continuous for StudentizedRange {
             return Tails { lower: x, upper: x };
         }
         if x <= 0.0 {
-            return Tails { lower: 0.0, upper: 1.0 };
+            return Tails {
+                lower: 0.0,
+                upper: 1.0,
+            };
         }
         if x == f64::INFINITY {
-            return Tails { lower: 1.0, upper: 0.0 };
+            return Tails {
+                lower: 1.0,
+                upper: 0.0,
+            };
         }
         let groups = f64::from(self.groups);
         let lower = self.average(x, |w, _| ln_range_cdf(groups, w)).min(1.0);
         if lower <= 0.5 {
-            return Tails { lower, upper: 1.0 - lower };
+            return Tails {
+                lower,
+                upper: 1.0 - lower,
+            };
         }
         let upper = self.average(x, |w, _| ln_range_sf(groups, w));
-        Tails { lower: 1.0 - upper, upper }
+        Tails {
+            lower: 1.0 - upper,
+            upper,
+        }
     }
 
     fn tail_quantile(&self, tail: Tail, p: f64) -> f64 {
@@ -95,7 +117,11 @@ impl Continuous for StudentizedRange {
             low = low.min(value);
             high = high.max(value);
         }
-        let sd = if self.df == f64::INFINITY { 1.0 } else { sample_sd_ratio(random, self.df) };
+        let sd = if self.df == f64::INFINITY {
+            1.0
+        } else {
+            sample_sd_ratio(random, self.df)
+        };
         (high - low) / sd
     }
 }
@@ -123,7 +149,11 @@ fn ln_interval(m: f64, w: f64) -> f64 {
 fn ln_range_pdf(k: f64, w: f64) -> f64 {
     let ln_inner = |m: f64| {
         let outer = ln_normal_pdf(m - 0.5 * w) + ln_normal_pdf(m + 0.5 * w);
-        if k == 2.0 { outer } else { outer + (k - 2.0) * ln_interval(m, w) }
+        if k == 2.0 {
+            outer
+        } else {
+            outer + (k - 2.0) * ln_interval(m, w)
+        }
     };
     libm::log(k * (k - 1.0)) + ln_integral(ln_inner, 0.0, 0.5)
 }

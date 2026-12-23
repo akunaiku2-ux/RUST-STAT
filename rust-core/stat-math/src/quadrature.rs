@@ -67,11 +67,15 @@ pub(crate) fn ln_integral(ln_f: impl Fn(f64) -> f64, start: f64, step: f64) -> f
 
     let mut intervals = 24_u32;
     let mut width = (right - left) / f64::from(intervals);
-    let mut sum: f64 = (0..=intervals).map(|i| value(left + f64::from(i) * width)).sum();
+    let mut sum: f64 = (0..=intervals)
+        .map(|i| value(left + f64::from(i) * width))
+        .sum();
     let mut previous = sum * width;
     // The limit ends the refinement of an integrand that is not smooth. No caller reaches it.
     while intervals < 1 << 20 {
-        sum += (0..intervals).map(|i| value(left + (f64::from(i) + 0.5) * width)).sum::<f64>();
+        sum += (0..intervals)
+            .map(|i| value(left + (f64::from(i) + 0.5) * width))
+            .sum::<f64>();
         width *= 0.5;
         intervals *= 2;
         let current = sum * width;
@@ -115,7 +119,11 @@ fn find_peak(f: &impl Fn(f64) -> f64, start: f64, step: f64) -> (f64, f64, f64) 
         };
         let fx = f(x);
         if fx > fb {
-            if x > b { low = b } else { high = b }
+            if x > b {
+                low = b
+            } else {
+                high = b
+            }
             (b, fb) = (x, fx);
         } else if x > b {
             high = x;
@@ -152,7 +160,10 @@ mod tests {
     #[test]
     fn gauss_rule_is_exact_for_polynomials_of_degree_63() {
         for degree in [0, 2, 30, 62] {
-            let sum: f64 = gauss_legendre().iter().map(|&(x, w)| w * x.powi(degree)).sum();
+            let sum: f64 = gauss_legendre()
+                .iter()
+                .map(|&(x, w)| w * x.powi(degree))
+                .sum();
             let exact = 2.0 / f64::from(degree + 1);
             assert!((sum / exact - 1.0).abs() < 1e-13, "degree {degree}: {sum}");
         }

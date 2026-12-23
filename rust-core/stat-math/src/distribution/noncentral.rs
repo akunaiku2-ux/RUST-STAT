@@ -18,11 +18,7 @@ use crate::special::{
 /// All terms are positive, so nothing cancels. Their logarithm is concave in `j`. The sum starts at
 /// the largest term and goes outwards in both directions, which works for any `mean`.
 /// `component_rises` tells in which direction a component that has underflowed would reappear.
-fn ln_poisson_mixture(
-    mean: f64,
-    component_rises: bool,
-    ln_component: impl Fn(f64) -> f64,
-) -> f64 {
+fn ln_poisson_mixture(mean: f64, component_rises: bool, ln_component: impl Fn(f64) -> f64) -> f64 {
     let ln_term = |j: f64| ln_gamma_weight(j, mean) + ln_component(j);
     let rising = |j: f64| {
         let (here, next) = (ln_term(j), ln_term(j + 1.0));
@@ -71,11 +67,17 @@ fn mixed_tails(mean: f64, below_centre: bool, tails: impl Fn(f64) -> Tails) -> T
     if below_centre {
         let ln_lower = ln_poisson_mixture(mean, false, |j| libm::log(tails(j).lower));
         let lower = libm::exp(ln_lower).min(1.0);
-        Tails { lower, upper: 1.0 - lower }
+        Tails {
+            lower,
+            upper: 1.0 - lower,
+        }
     } else {
         let ln_upper = ln_poisson_mixture(mean, true, |j| libm::log(tails(j).upper));
         let upper = libm::exp(ln_upper).min(1.0);
-        Tails { lower: 1.0 - upper, upper }
+        Tails {
+            lower: 1.0 - upper,
+            upper,
+        }
     }
 }
 
@@ -119,7 +121,9 @@ impl Continuous for NoncentralChiSquared {
     fn tails(&self, x: f64) -> Tails {
         let x = x.max(0.0);
         let below = x < self.df + self.noncentrality;
-        mixed_tails(0.5 * self.noncentrality, below, |j| gamma_tails(0.5 * self.df + j, 0.5 * x))
+        mixed_tails(0.5 * self.noncentrality, below, |j| {
+            gamma_tails(0.5 * self.df + j, 0.5 * x)
+        })
     }
 
     fn tail_quantile(&self, tail: Tail, p: f64) -> f64 {
@@ -132,7 +136,11 @@ impl Continuous for NoncentralChiSquared {
 }
 
 /// Logarithm of half a noncentral chi-squared value.
-fn ln_noncentral_gamma(random: &mut (impl RandomBits + ?Sized), df: f64, noncentrality: f64) -> f64 {
+fn ln_noncentral_gamma(
+    random: &mut (impl RandomBits + ?Sized),
+    df: f64,
+    noncentrality: f64,
+) -> f64 {
     let extra = poisson_variate(random, 0.5 * noncentrality);
     random.ln_gamma_variate(0.5 * df + extra)
 }
@@ -179,7 +187,13 @@ impl Continuous for NoncentralF {
         }
         let (part, rest, lambda) = f_to_beta(self.df1, self.df2, x);
         ln_poisson_mixture(0.5 * self.noncentrality, false, |j| {
-            ln_beta_weight(0.5 * self.df1 + j, 0.5 * self.df2, part, rest, lambda + j * rest)
+            ln_beta_weight(
+                0.5 * self.df1 + j,
+                0.5 * self.df2,
+                part,
+                rest,
+                lambda + j * rest,
+            )
         }) - libm::log(x)
     }
 
@@ -187,7 +201,13 @@ impl Continuous for NoncentralF {
         let x = x.max(0.0);
         let (part, rest, lambda) = f_to_beta(self.df1, self.df2, x);
         mixed_tails(0.5 * self.noncentrality, x < self.centre(), |j| {
-            beta_tails_at(0.5 * self.df1 + j, 0.5 * self.df2, part, rest, lambda + j * rest)
+            beta_tails_at(
+                0.5 * self.df1 + j,
+                0.5 * self.df2,
+                part,
+                rest,
+                lambda + j * rest,
+            )
         })
     }
 
@@ -212,9 +232,8 @@ pub(super) struct LnSampleSd {
 impl LnSampleSd {
     pub(super) fn new(df: f64) -> Self {
         let a = 0.5 * df;
-        let ln_constant = std::f64::consts::LN_2
-            + 0.5 * libm::log(a / std::f64::consts::TAU)
-            - stirling_error(a);
+        let ln_constant =
+            std::f64::consts::LN_2 + 0.5 * libm::log(a / std::f64::consts::TAU) - stirling_error(a);
         Self { df, ln_constant }
     }
 
@@ -223,7 +242,11 @@ impl LnSampleSd {
         let ln_f = |u: f64| {
             // Density of u: constant * exp(-(df / 2) (e^(2u) - 1 - 2u)).
             let ln_density = -0.5 * self.df * exp_m1_minus(2.0 * u);
-            if ln_density == f64::NEG_INFINITY { ln_density } else { ln_density + ln_g(u) }
+            if ln_density == f64::NEG_INFINITY {
+                ln_density
+            } else {
+                ln_density + ln_g(u)
+            }
         };
         self.ln_constant + ln_integral(ln_f, 0.0, 1.0 / (self.df + 1.0).sqrt())
     }
@@ -260,31 +283,50 @@ impl Continuous for NoncentralT {
         if x.is_infinite() {
             return f64::NEG_INFINITY;
         }
-        self.sd.ln_expectation(|u| u + ln_normal_pdf(self.deviation(x, u)))
+        self.sd
+            .ln_expectation(|u| u + ln_normal_pdf(self.deviation(x, u)))
     }
 
     fn tails(&self, x: f64) -> Tails {
         if x == f64::INFINITY {
-            return Tails { lower: 1.0, upper: 0.0 };
+            return Tails {
+                lower: 1.0,
+                upper: 0.0,
+            };
         }
         if x == f64::NEG_INFINITY {
-            return Tails { lower: 0.0, upper: 1.0 };
+            return Tails {
+                lower: 0.0,
+                upper: 1.0,
+            };
         }
         // Both tails are integrals of positive functions, so either one can be computed directly.
         if x < self.delta {
-            let ln_lower = self.sd.ln_expectation(|u| ln_normal_sf(-self.deviation(x, u)));
+            let ln_lower = self
+                .sd
+                .ln_expectation(|u| ln_normal_sf(-self.deviation(x, u)));
             let lower = libm::exp(ln_lower).min(1.0);
-            Tails { lower, upper: 1.0 - lower }
+            Tails {
+                lower,
+                upper: 1.0 - lower,
+            }
         } else {
-            let ln_upper = self.sd.ln_expectation(|u| ln_normal_sf(self.deviation(x, u)));
+            let ln_upper = self
+                .sd
+                .ln_expectation(|u| ln_normal_sf(self.deviation(x, u)));
             let upper = libm::exp(ln_upper).min(1.0);
-            Tails { lower: 1.0 - upper, upper }
+            Tails {
+                lower: 1.0 - upper,
+                upper,
+            }
         }
     }
 
     fn tail_quantile(&self, tail: Tail, p: f64) -> f64 {
         let step = 1.0 + self.delta.abs() / (self.sd.df + 1.0).sqrt();
-        solve_tail(tail, p, (self.delta, step), (-1e300, 1e300), |x| self.tails(x))
+        solve_tail(tail, p, (self.delta, step), (-1e300, 1e300), |x| {
+            self.tails(x)
+        })
     }
 
     fn sample<R: RandomBits + ?Sized>(&self, random: &mut R) -> f64 {

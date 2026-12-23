@@ -39,10 +39,16 @@ fn check(name: &str, observed: &[u32], expected: &[f64]) {
             (pooled_observed, pooled_expected) = (0.0, 0.0);
         }
     }
-    assert!(pooled_observed <= 40.0, "{name}: {pooled_observed} values in the last tail");
+    assert!(
+        pooled_observed <= 40.0,
+        "{name}: {pooled_observed} values in the last tail"
+    );
     if cells > 1.0 {
         let p = ChiSquared::new(cells - 1.0).unwrap().sf(statistic);
-        assert!(p > SMALLEST_P_VALUE, "{name}: chi-squared {statistic} on {cells} cells, p = {p}");
+        assert!(
+            p > SMALLEST_P_VALUE,
+            "{name}: chi-squared {statistic} on {cells} cells, p = {p}"
+        );
     }
 }
 
@@ -84,7 +90,10 @@ fn continuous_variates() {
     check_continuous("beta 8 3", &Beta::new(8.0, 3.0).unwrap());
     check_continuous("F", &FisherF::new(3.0, 7.0).unwrap());
     check_continuous("t", &StudentT::new(2.5).unwrap());
-    check_continuous("noncentral chi-squared", &NoncentralChiSquared::new(2.0, 9.0).unwrap());
+    check_continuous(
+        "noncentral chi-squared",
+        &NoncentralChiSquared::new(2.0, 9.0).unwrap(),
+    );
     check_continuous("noncentral F", &NoncentralF::new(2.0, 11.0, 9.0).unwrap());
 }
 
@@ -93,7 +102,9 @@ fn continuous_variates() {
 fn variates_of_the_integral_distributions() {
     fn compare<D: Continuous>(name: &str, distribution: &D) {
         let mut random = SplitMix(7);
-        let cuts: Vec<f64> = (1..10).map(|i| distribution.quantile(f64::from(i) / 10.0)).collect();
+        let cuts: Vec<f64> = (1..10)
+            .map(|i| distribution.quantile(f64::from(i) / 10.0))
+            .collect();
         let mut observed = [0; 10];
         for _ in 0..DRAWS {
             let x = distribution.sample(&mut random);
@@ -113,9 +124,15 @@ fn discrete_variates() {
     check_discrete("binomial, one trial", &Binomial::new(1, 0.9).unwrap());
     check_discrete("Poisson 0.1", &Poisson::new(0.1).unwrap());
     check_discrete("Poisson 25", &Poisson::new(25.0).unwrap());
-    check_discrete("negative binomial", &NegativeBinomial::new(0.7, 0.1).unwrap());
+    check_discrete(
+        "negative binomial",
+        &NegativeBinomial::new(0.7, 0.1).unwrap(),
+    );
     check_discrete("hypergeometric", &Hypergeometric::new(80, 30, 25).unwrap());
-    check_discrete("hypergeometric, forced", &Hypergeometric::new(20, 18, 15).unwrap());
+    check_discrete(
+        "hypergeometric, forced",
+        &Hypergeometric::new(20, 18, 15).unwrap(),
+    );
 }
 
 #[test]
