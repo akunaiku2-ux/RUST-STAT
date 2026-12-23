@@ -2,17 +2,19 @@
 
 use proptest::prelude::*;
 use stat_linalg::{ColumnSpace, Matrix, least_squares};
+use stat_math::summation;
 
 /// `basis' basis = I`, `basis = X transform`, and the projection of a column is the column itself.
 fn check(x: &Matrix, rank: usize, limit: f64) {
     let ColumnSpace { basis, transform } = ColumnSpace::new(x).unwrap();
     assert_eq!((basis.columns(), transform.columns()), (rank, rank));
     assert_eq!((basis.rows(), transform.rows()), (x.rows(), x.columns()));
-    let gram = basis.transpose().multiply(&basis).unwrap();
     for i in 0..rank {
         for j in 0..rank {
             let expected = f64::from(u8::from(i == j));
-            assert!((gram[(i, j)] - expected).abs() <= limit, "{gram:?}");
+            // A plain sum over many rows would be less accurate than the basis.
+            let product = summation::dot(basis.column(i), basis.column(j));
+            assert!((product - expected).abs() <= limit, "{product}");
         }
     }
     let projected = basis
@@ -55,7 +57,7 @@ fn many_rows() {
         let expected = fit.inverse_cross_product[(j, j)];
         assert!((inverse[(j, j)] - expected).abs() <= 1e-12 * expected);
     }
-    let scores = basis.transpose().multiply_vector(&y).unwrap();
+    let scores: Vec<f64> = (0..3).map(|j| summation::dot(basis.column(j), &y)).collect();
     let coefficients = transform.multiply_vector(&scores).unwrap();
     for (a, b) in coefficients.iter().zip(&fit.coefficients) {
         assert!((a - b).abs() <= 1e-11 * b.abs());

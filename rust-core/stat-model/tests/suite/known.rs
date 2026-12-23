@@ -184,3 +184,19 @@ fn wald_does_not_depend_on_units() {
         assert_close(&[test.chi_squared], &[4.0], 1e-13);
     }
 }
+
+/// Rounding errors do not add up over many observations. The residuals are 1/2 and -1/2.
+#[test]
+fn many_observations_keep_their_digits() {
+    let n = 1_500_000;
+    let y: Vec<f64> = (0..n).map(|i| (i % 2) as f64).collect();
+    let model = LinearModel::ordinary(&Matrix::from_fn(n, 1, |_, _| 1.0), &y).unwrap();
+    let sandwich = model.sandwich().unwrap();
+    let expected = 0.25 / n as f64;
+    let robust = sandwich.heteroskedastic(HcCorrection::Hc0).unwrap();
+    assert_close(&[robust.matrix[(0, 0)]], &[expected], 1e-12);
+    // The even and the odd observations have opposite errors.
+    let labels: Vec<usize> = (0..n).map(|i| i % 2).collect();
+    let robust = sandwich.clustered(&[&labels], ClusterCorrection::Cr0).unwrap();
+    assert_close(&[robust.matrix[(0, 0)]], &[0.125], 1e-12);
+}

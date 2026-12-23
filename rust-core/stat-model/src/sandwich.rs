@@ -122,7 +122,7 @@ impl Sandwich {
     /// Robust to unequal variances of independent errors.
     pub fn heteroskedastic(&self, kind: HcCorrection) -> Result<RobustCovariance, ModelError> {
         let (n, k) = (self.residuals.len() as f64, self.rank() as f64);
-        let mut meat = Matrix::zeros(self.rank(), self.rank());
+        let mut meat = SquareSum::new(self.rank());
         let mut saturated = 0;
         for i in 0..self.residuals.len() {
             let h = self.leverages[i];
@@ -138,9 +138,9 @@ impl Sandwich {
                 HcCorrection::Hc3 => 1.0 / (kept * kept),
                 HcCorrection::Hc4 => libm::pow(kept, -(n * h / k).min(4.0)),
             };
-            add_square(&mut meat, &self.score(i), factor);
+            meat.add(&self.score(i), factor);
         }
-        self.finish(&meat, saturated, false)
+        self.finish(&meat.finish(), saturated, false)
     }
 
     /// Robust to any dependence within clusters. `dimensions` holds the cluster labels of the
@@ -192,7 +192,7 @@ impl Sandwich {
             clusters / (clusters - 1.0) * self.degrees_factor()
         };
 
-        let mut meat = Matrix::zeros(self.rank(), self.rank());
+        let mut meat = SquareSum::new(self.rank());
         let mut saturated = 0;
         for (size, clusters) in &terms {
             let factor = match kind {
@@ -220,10 +220,11 @@ impl Sandwich {
                         _ => {}
                     }
                 }
-                add_square(&mut meat, &score, sign * factor);
+                meat.add(&score, sign * factor);
             }
         }
 
+        let mut meat = meat.finish();
         let mut truncated = false;
         if count > 1 {
             let eigen = SymmetricEigen::new(&meat)?;
@@ -259,7 +260,7 @@ impl Sandwich {
             }
             None => vec![(0..time.len()).collect()],
         };
-        let mut meat = Matrix::zeros(self.rank(), self.rank());
+        let mut meat = SquareSum::new(self.rank());
         for rows in series {
             let mut scores = BTreeMap::new();
             for i in rows {
@@ -269,6 +270,7 @@ impl Sandwich {
             }
             add_series(&mut meat, &scores, hac);
         }
+        let mut meat = meat.finish();
         if hac.small_sample {
             let n = self.residuals.len() as f64;
             scale(&mut meat, n / (n - self.rank() as f64));
@@ -293,8 +295,9 @@ impl Sandwich {
         if periods < 2.0 {
             return Err(ModelError::TooFewClusters { dimension: 0 });
         }
-        let mut meat = Matrix::zeros(self.rank(), self.rank());
+        let mut meat = SquareSum::new(self.rank());
         add_series(&mut meat, &scores, hac);
+        let mut meat = meat.finish();
         if hac.small_sample {
             scale(&mut meat, periods / (periods - 1.0) * self.degrees_factor());
         }
@@ -392,7 +395,7 @@ impl Sandwich {
         (0..self.rank())
             .map(|j| {
                 let q = self.basis.column(j);
-                rows.iter().map(|&i| q[i] * self.residuals[i]).sum()
+                sum(rows.iter().map(|&i| q[i] * self.residuals[i]))
             })
             .collect()
     }
@@ -403,9 +406,9 @@ impl Sandwich {
         for j in 0..self.rank() {
             for k in 0..=j {
                 let (a, b) = (self.basis.column(j), self.basis.column(k));
-                let sum = rows.iter().map(|&i| a[i] * b[i]).sum();
-                product[(j, k)] = sum;
-                product[(k, j)] = sum;
+                let value = sum(rows.iter().map(|&i| a[i] * b[i]));
+                product[(j, k)] = value;
+                product[(k, j)] = value;
             }
         }
         product
@@ -468,6 +471,76 @@ fn dot(a: &[f64], b: &[f64]) -> f64 {
     a.iter().zip(b).map(|(x, y)| x * y).sum()
 }
 
+/// Terms that are summed before they are added to the total. Rounding errors of equal terms all point
+/// in the same direction; blocks keep them negligible for millions of observations.
+const BLOCK: usize = 1024;
+
+fn sum(values: impl Iterator<Item = f64>) -> f64 {
+    let (mut total, mut block, mut count) = (0.0, 0.0, 0);
+    for value in values {
+        block += value;
+        count += 1;
+        if count == BLOCK {
+            total += block;
+            (block, count) = (0.0, 0);
+        }
+    }
+    total + block
+}
+
+/// Sum of many matrices of the form `factor * v v'`.
+struct SquareSum {
+    total: Matrix,
+    block: Matrix,
+    count: usize,
+}
+
+impl SquareSum {
+    fn new(order: usize) -> Self {
+        Self {
+            total: Matrix::zeros(order, order),
+            block: Matrix::zeros(order, order),
+            count: 0,
+        }
+    }
+
+    fn add(&mut self, v: &[f64], factor: f64) {
+        add_square(&mut self.block, v, factor);
+        self.count += 1;
+        if self.count == BLOCK {
+            self.flush();
+        }
+    }
+
+    /// Adds `u v' + v u'`.
+    fn add_symmetric(&mut self, u: &[f64], v: &[f64]) {
+        for j in 0..u.len() {
+            for (k, target) in self.block.column_mut(j).iter_mut().enumerate() {
+                *target += u[j] * v[k] + v[j] * u[k];
+            }
+        }
+        self.count += 1;
+        if self.count == BLOCK {
+            self.flush();
+        }
+    }
+
+    fn flush(&mut self) {
+        for j in 0..self.total.columns() {
+            for (total, block) in (self.total.column_mut(j).iter_mut()).zip(self.block.column_mut(j)) {
+                *total += *block;
+                *block = 0.0;
+            }
+        }
+        self.count = 0;
+    }
+
+    fn finish(mut self) -> Matrix {
+        self.flush();
+        self.total
+    }
+}
+
 /// Adds `factor * v v'`.
 fn add_square(target: &mut Matrix, v: &[f64], factor: f64) {
     for (j, value) in v.iter().enumerate() {
@@ -484,10 +557,10 @@ fn scale(target: &mut Matrix, factor: f64) {
 }
 
 /// Adds the weighted products of all pairs of periods of one series.
-fn add_series(target: &mut Matrix, scores: &BTreeMap<i64, Vec<f64>>, hac: &Hac) {
+fn add_series(target: &mut SquareSum, scores: &BTreeMap<i64, Vec<f64>>, hac: &Hac) {
     let scores: Vec<(i64, &Vec<f64>)> = scores.iter().map(|(&time, score)| (time, score)).collect();
     for (i, &(time, score)) in scores.iter().enumerate() {
-        add_square(target, score, 1.0);
+        
         let mut earlier = vec![0.0; score.len()];
         for &(other_time, other) in scores[..i].iter().rev() {
             let distance = time.abs_diff(other_time) as f64;
@@ -499,11 +572,9 @@ fn add_series(target: &mut Matrix, scores: &BTreeMap<i64, Vec<f64>>, hac: &Hac) 
                 *sum += weight * value;
             }
         }
-        for j in 0..score.len() {
-            for k in 0..score.len() {
-                target[(j, k)] += score[j] * earlier[k] + earlier[j] * score[k];
-            }
-        }
+        // s s' + s w' + w s' for the weighted sum w of the earlier scores.
+        let half: Vec<f64> = score.iter().zip(&earlier).map(|(s, w)| 0.5 * s + w).collect();
+        target.add_symmetric(score, &half);
     }
 }
 
