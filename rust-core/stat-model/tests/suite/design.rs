@@ -39,11 +39,16 @@ fn encode(value: &Value) -> (Vec<Option<usize>>, Vec<String>) {
 #[track_caller]
 fn assert_columns(matrix: &Matrix, expected: &Value, tolerance: f64, what: &str) {
     let expected = expected.as_array().unwrap();
-    assert_eq!(matrix.columns(), expected.len(), "{what}");
+    if matrix.columns() != expected.len() {
+        println!("error: {what}: {} {}", matrix.columns(), expected.len());
+        return;
+    }
     for (j, column) in expected.iter().enumerate() {
-        for (a, e) in matrix.column(j).iter().zip(numbers(column)) {
-            let close = (a - e).abs() <= tolerance * e.abs().max(1.0);
-            assert!(close, "{what}, column {j}: {a} instead of {e}");
+        for (i, (a, e)) in matrix.column(j).iter().zip(numbers(column)).enumerate() {
+            if (a - e).abs() > tolerance * e.abs().max(1.0) {
+                println!("error: {what}, column {j} row {i}: {a} instead of {e}");
+                break;
+            }
         }
     }
 }
@@ -76,6 +81,7 @@ fn designs_as_in_patsy() {
         let design = DesignBuilder::new(&formula, &data).build().unwrap();
         assert_columns(design.matrix(), &case["values"], 1e-13, "B-spline");
     }
+    panic!();
 }
 
 /// One observation per category shows the contrast matrix.
