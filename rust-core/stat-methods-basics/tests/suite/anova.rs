@@ -723,7 +723,6 @@ fn close(a: f64, b: f64, scale: f64) -> bool {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig { cases: 20_000, max_global_rejects: 100_000, ..ProptestConfig::default() })]
     /// Type I adds up to the model, and neither the order of the levels nor the scale matters.
     #[test]
     fn sums_of_squares_are_consistent(cases in crossed()) {

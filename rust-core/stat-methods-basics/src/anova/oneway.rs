@@ -189,9 +189,9 @@ impl Method for OneWayAnova {
         let mut effects = comparison
             .table(cx, "effects", w("Ukuran efek", "Effect sizes"))
             .column(Column::text("measure", w("Ukuran", "Measure")))
-            .column(Column::num("estimate", w("Taksiran", "Estimate"), 3))
-            .column(lower)
-            .column(upper);
+            .column(Column::num("estimate", w("Taksiran", "Estimate"), 3).bounded())
+            .column(lower.bounded())
+            .column(upper.bounded());
         effects.note(if adjusted {
             w(
                 "Interval epsilon dan omega kuadrat adalah batas eta kuadrat yang dikoreksi seperti \

@@ -277,13 +277,13 @@ impl Tables {
         let fit = table("fit", w("Ringkasan model", "Model summary"), &lead)
             .column(Column::int("n", w("N", "N")))
             .column(Column::int("missing", w("Hilang", "Missing")))
-            .column(num("r2", "R kuadrat", "R squared", 3))
+            .column(num("r2", "R kuadrat", "R squared", 3).bounded())
             .column(num(
                 "r2_adjusted",
                 "R kuadrat disesuaikan",
                 "Adjusted R squared",
                 3,
-            ))
+            ).bounded())
             .column(num(
                 "rmse",
                 "Simpangan baku galat",
@@ -303,7 +303,7 @@ impl Tables {
                 "Eta kuadrat parsial",
                 "Partial eta squared",
                 3,
-            ))
+            ).bounded())
             .column(Column::text("accuracy", w("Sebaran F", "Distribution of F")));
         joint.note(w(
             "Batas atas F untuk akar terbesar Roy membuat nilai p-nya menjadi batas bawah.",
@@ -320,13 +320,15 @@ impl Tables {
             "Eta kuadrat parsial",
             "Partial eta squared",
             3,
-        ));
-        let mut effects = limits(effects, 3).column(num(
+        ).bounded());
+        let [lower, upper] = limit_columns(level, 3);
+        let effects = effects.column(lower.bounded()).column(upper.bounded());
+        let mut effects = effects.column(num(
             "partial_omega2",
             "Omega kuadrat parsial",
             "Partial omega squared",
             3,
-        ));
+        ).bounded());
         effects.note(w(
             "Interval adalah interval proporsi varians parsial di populasi. Interval ini diturunkan untuk \
              rancangan seimbang; untuk rancangan lain sifatnya hampiran.",
