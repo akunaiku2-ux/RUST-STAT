@@ -578,3 +578,25 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - Query batas 09:00 UTC menemukan PR #64/C-101 milik AGEN-2 pada `arena/ac21fad6-rust-stat`; branch dan
   artefaknya tidak disentuh. Tidak ada Issue `for:agent1` terbuka. Issue #61 tetap terbuka untuk AGEN-2.
   `origin/main` masih `d19877dd761644bbbf06db83fa13984af7620f23` dan sudah terkandung dalam HEAD lokal.
+
+## 2026-12-24 09:08 UTC, sumber A-005 terbukti di `main`
+
+- PR #63 di-squash sebagai `96f71032e0297de0143d105b3f171a3dd942a896`. SHA final yang diuji adalah
+  `dfbddedd795ccb47043054ed54cfb36c60c9a5e7`: autofix 51551260013, dispatch `ci` 51551432783 dan
+  `ci-guard` 51551436566 hijau; PR-event guard 51551540624 juga hijau dan `gh pr checks 63` keluar 0.
+  Autofix hanya mengubah `docs/STATUS.md` serta blok status `docs/agent/CONTEXT.md`. Tree final dan tree
+  merge sama: `3d7b2e87b6280d7c3c64206a806011eb6ec5f9cb`.
+- Run merged-`main` 51551879833 (`ci`) dan 51551879904 (`ci-guard`) hijau pada `96f7103…`; `ci-fast` dan
+  guard sukses, sedangkan job yang tidak berlaku untuk dokumen/Windows dilaporkan skipped. Sinkronisasi
+  `a9086afbd5322f67838125c0b641faf89b0237d1` dipush dengan tree identik dan delta kosong terhadap `main`.
+- Referensi akhir mempertahankan kelas bukti, pin commit/blob, atribusi/lisensi, sembilan konflik, dan
+  konsekuensi terbuka untuk tugas pemilik. Probe setelah autofix lulus 361 assertion, menghitung ulang
+  14 blob SHA-1 dan memeriksa 31 URL kanonik; `rumdl` serta pemeriksaan whitespace Git lulus. Ini bukti
+  dokumen dan CI, bukan build/test Rust lokal.
+- Tidak ada aplikasi yang dijalankan atau dirender, tidak ada uji shortcut/ekspor/aksesibilitas/
+  keamanan/numerik, dan tidak ada kode atau aset pihak ketiga yang disalin. Cakupan VPAT tetap parsial;
+  konflik filter/shortcut tetap terbuka; tidak ada token, framework, format file, atau perilaku Nalar
+  yang dipilih. Issue #61 dan PR #64/C-101 milik AGEN-2 tidak diubah.
+- Closeout ini menandai A-005 `DONE` dan TRACEABILITY `terbukti` berdasarkan sumber yang sudah hijau di
+  `main`. Hanya LEDGER, JOURNAL, dan TRACEABILITY diedit manual; dokumen turunan menunggu `autofix`.
+  Penerimaan closeout masih memerlukan CI pada SHA final closeout dan run merged-`main` berikutnya.
