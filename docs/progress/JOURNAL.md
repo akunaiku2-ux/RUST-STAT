@@ -524,3 +524,57 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - Closeout menandai C-002.3 `DONE`, menambah baris TRACEABILITY untuk kontrak, serta mencatat bahwa
   `autofix` otomatis men-dispatch CI bila membuat bot commit. Berikutnya A-005 setelah closeout ini
   ter-merge dan terbukti hijau di `main`.
+
+## 2026-12-24 08:55 UTC, A-005 dimulai dan rencana riset JASP/jamovi
+
+- Closeout C-002.3 PR #62 telah di-squash sebagai `d19877dd761644bbbf06db83fa13984af7620f23`.
+  SHA final `31d12a360f25cc71ab1c6c9a6d0da0e4ebe53cc1` lulus dispatch 51548353808/51548357202
+  dan check PR 51548363950/51548740528; run `main` 51549051672 (`ci`) dan 51549051658 (`ci-guard`)
+  hijau. Sinkronisasi `ef63e43d7739625ee7e707f05bfa988fdf0da98f` memiliki delta kosong. Issue #61
+  tetap terbuka untuk adopsi AGEN-2, bukan klaim bahwa builder/UI sudah dwibahasa.
+- A-005 ditandai `IN_PROGRESS` pada `23a5181c1efd7f8642baabb92ba99deb9a889425`; draft PR #63 dibuka.
+  Autofix awal 51549399826 sukses dan membuat `ac65f2b8ef36d97e2ac64a366362a84464ecd6ef` dengan scope
+  tepat `docs/STATUS.md` serta blok status `docs/agent/CONTEXT.md`.
+- Kueri riset mencakup dokumentasi resmi JASP getting-started/how-to/data/filter/compute/syntax/
+  keyboard/translation/accessibility dan dokumentasi jamovi getting-started/analyses/data variables/
+  computed/transformed/filter/update/R/accessibility/FAQ/results. Sumber primer dibuka, bukan hanya
+  cuplikan pencarian. Pin lisensi/metadata: JASP `fda07087056fff7dead9e5490eb75d3367d81733`, jamovi
+  `bd354f10ab3b50203f89c91828d606e831041faf`, jamovi-docs
+  `3e1c121366669e0fdf1d47f1d6d30e73b23b8acb`, dan dev.jamovi.org
+  `52053964ea23b0e02ed1ad3ecb83c772d0ac6ca1`. Hanya dokumentasi/lisensi yang dibaca; kode aplikasi
+  AGPL/GPL, gambar, dan aset tidak disalin.
+- Rencana `docs/design/references/jasp-jamovi.md`: pisahkan bukti live/historis/vendor-self-report/
+  usulan Nalar; bandingkan shell, metadata dan missing value, transform/filter, live analysis, output
+  dan anotasi, project/template/syntax, modul/kepercayaan, aksesibilitas/lokalitas; akhiri dengan
+  register konflik, matriks verifikasi untuk tugas pemilik, dan register sumber bertanggal/pin.
+- Dua konflik wajib dipertahankan: manual spreadsheet jamovi mengizinkan V-functions dalam filter dan
+  menjelaskan kaskade, sedangkan halaman filtering khusus melarangnya karena sirkular; kronologi kedua
+  halaman tidak dibuktikan. Panduan shortcut jamovi memuat jalur yang bertentangan. Laporan
+  aksesibilitas vendor bukan audit independen atau bukti conformance Nalar. Probe akan memeriksa
+  struktur, sitasi, pin, batas klaim, tidak ada code fence/gambar tersemat, serta frasa kunci pada
+  snapshot dokumentasi jamovi di `/tmp/a005-sources`.
+
+## 2026-12-24 09:00 UTC, draf A-005 diverifikasi lokal
+
+- `docs/design/references/jasp-jamovi.md` selesai sebagai draf sumber dengan kelas bukti L/P/H/V/D/N,
+  perbandingan shell dan metadata, transform/filter/import, state hasil, project/template/syntax,
+  kepercayaan kode, aksesibilitas/lokalitas, sembilan konflik, konsekuensi terbuka, dan register sumber.
+  Dokumen secara eksplisit tidak memilih token, framework, shortcut, format file, atau perilaku Nalar.
+- Probe `/tmp/verify-a005.py` lulus 361 assertion: struktur dan batas klaim, ID J01–J12/M01–M16/D01/
+  L01–L03 dan X01–X09, 31 URL kanonik, empat commit pin, serta 14 blob SHA-1 yang dihitung ulang dari
+  snapshot mentah dan cocok dengan register. Tidak ada full SHA tak dikenal, code fence, atau gambar
+  tersemat. `rumdl` untuk referensi/CONTEXT/JOURNAL dan `git diff --check` juga lulus. Ini precheck lokal,
+  bukan pengganti GitHub Actions.
+- Dispatch antara pada `ac65f2b8ef36d97e2ac64a366362a84464ecd6ef` hijau: `ci` 51549525159 dan
+  `ci-guard` 51549528675. Run PR-event 51549534057/51549534105 semula `action_required`, kemudian
+  attempt 2 berjalan; keduanya bukan bukti untuk SHA sumber berikutnya. Query 09:00 UTC menunjukkan PR
+  #63 sudah non-draft; agen tidak mengubah status kesiapan tersebut.
+- Batas bukti tetap eksplisit: tidak ada aplikasi JASP/jamovi yang dijalankan, UI dirender, shortcut diuji,
+  project dibuka, ekspor diproduksi, audit keamanan/aksesibilitas independen, atau verifikasi numerik.
+  JASP VPAT hanya halaman 1–30/38, jamovi desktop 1–30/75, dan Cloud hanya chunk 0 yang ditinjau.
+  Kronologi dua halaman filter jamovi yang konflik tidak diklaim; keduanya dipertahankan apa adanya.
+- LEDGER tetap `IN_PROGRESS` dan TRACEABILITY `sebagian`. Setelah autofix dan CI pada SHA final, PR sumber
+  #63 harus di-merge serta run `main` hijau sebelum sinkronisasi dan PR closeout terpisah menandai DONE.
+- Query batas 09:00 UTC menemukan PR #64/C-101 milik AGEN-2 pada `arena/ac21fad6-rust-stat`; branch dan
+  artefaknya tidak disentuh. Tidak ada Issue `for:agent1` terbuka. Issue #61 tetap terbuka untuk AGEN-2.
+  `origin/main` masih `d19877dd761644bbbf06db83fa13984af7620f23` dan sudah terkandung dalam HEAD lokal.
