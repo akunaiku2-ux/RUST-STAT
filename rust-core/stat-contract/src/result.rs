@@ -269,6 +269,9 @@ pub struct Series {
     pub name: String,
     pub kind: SeriesKind,
     /// Numbers, or texts for categories and dates.
+    ///
+    /// A parent chart's `text_id` may replace method-generated strings at `/series/{i}/x/{j}`.
+    /// User data and numeric coordinates are not translation targets.
     #[serde(default)]
     pub x: Vec<Value>,
     #[serde(default)]
@@ -501,6 +504,43 @@ mod tests {
             json!("Dua titik dihilangkan")
         );
         let read: Chart = serde_json::from_value(value).expect("reads chart overrides");
+        assert_eq!(read, chart);
+    }
+
+    #[test]
+    fn chart_position_text_overrides_round_trip() {
+        let mut chart = Chart::new("explore", ChartKind::Generic, "Explore");
+        let mut first = Series::new("first", SeriesKind::Bars);
+        first.x = vec![json!("All cases"), json!(2.0), Value::Null];
+        let mut second = Series::new("second", SeriesKind::Bars);
+        second.x = vec![json!("All cases"), json!("Women")];
+        chart.series = vec![first, second];
+        chart.text_id = overrides(&[
+            ("/series/0/x/0", "Semua kasus"),
+            ("/series/1/x/0", "Semua kasus"),
+            ("/series/1/x/1", "Perempuan"),
+        ]);
+
+        let value = serde_json::to_value(&chart).expect("serialises chart positions");
+        assert_eq!(value["series"][0]["x"][0], json!("All cases"));
+        assert_eq!(value["series"][0]["x"][1], json!(2.0));
+        assert!(value["series"][0]["x"][2].is_null());
+        assert_eq!(value["series"][1]["x"][1], json!("Women"));
+        assert_eq!(
+            value["text_id"]["/series/0/x/0"],
+            json!("Semua kasus")
+        );
+        assert_eq!(
+            value["text_id"]["/series/1/x/0"],
+            value["text_id"]["/series/0/x/0"]
+        );
+        for pointer in chart.text_id.keys() {
+            assert!(
+                value.pointer(pointer).is_some_and(Value::is_string),
+                "{pointer}"
+            );
+        }
+        let read: Chart = serde_json::from_value(value).expect("reads chart position overrides");
         assert_eq!(read, chart);
     }
 
