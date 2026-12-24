@@ -404,3 +404,21 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   font, aksesibilitas, atau framework dari dokumentasi saja. Probe lokal lulus 531 assertion terhadap
   dokumen dan 28 sumber, audit 34 URL GitHub terpin lulus, serta `rumdl` dan `git diff --check` bersih.
   Ini pra-pemeriksaan; penerimaan tetap menunggu PR dan CI GitHub.
+
+## 2026-12-24 07:37 UTC, A-003 selesai
+
+- PR #53 (SHA akhir `3cf1a87`) di-squash sebagai `1158430`; run `main` 51537356812 (`ci`) dan
+  51537356864 (`ci-guard`) hijau. Dispatch final pada SHA yang sama juga hijau: 51536984542 (`ci`) dan
+  51536987950 (`ci-guard`). Delta tree merge hanya memuat referensi A-003, catatan progress, dan dokumen
+  turunan hasil `autofix`; blob referensi di `main` identik dengan lokal.
+- `docs/design/references/windows11-guidelines.md` kini memuat studi bahasa Inggris bersumber untuk
+  layout/effective pixels, Segoe UI Variable, Mica/Acrylic, ikonografi, geometri, commanding/navigation,
+  pola data padat, dan High Contrast. Register memuat 29 URL kanonik bertanggal akses 2026-12-24 dan
+  28 file sumber terpin; FAQ font ditandai sebagai halaman Learn hidup karena pin publiknya tidak
+  ditemukan. Probe lokal mencocokkan 531 assertion, audit 34 URL GitHub terpin lulus, dan `rumdl` serta
+  `git diff --check` bersih. Ini bukti dokumen, bukan build/test Rust lokal.
+- Dokumen memisahkan native Windows/XAML/WinUI/Win32 dari Fluent web dan usulan Nalar; mempertahankan
+  konflik breakpoint 640 px, wording truncation, serta konstanta Win32 lama/current. Tidak ada render,
+  DPI, kontras, redistribusi font, aksesibilitas, material, atau framework yang diklaim terbukti dari
+  dokumentasi. Job Windows dilewati karena perubahan dokumen. Berikutnya A-004; A-008, A-009, A-011,
+  A-032, A-044, A-045, dan P-031 tetap terbuka sesuai scope masing-masing.
