@@ -26,9 +26,9 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 25, TODO 87, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: A-006, A-007, A-008.
+- AGEN-1: DONE 25, TODO 86, BLOCKED_EXTERNAL 0; aktif: A-006; berikutnya: A-007, A-008, A-044.
 - AGEN-2: DONE 13, TODO 169, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-104, C-105, C-106.
-- Jurnal terakhir AGEN-1: 2026-12-24 10:40 UTC, closeout C-002.4 diverifikasi lokal.
+- Jurnal terakhir AGEN-1: 2026-12-24 11:06 UTC, draf A-006 dan log riset diverifikasi lokal.
 - Jurnal terakhir AGEN-2: 2026-12-24 10:23 UTC, C-103: selesai.
 
 <!-- status:end -->
@@ -76,6 +76,26 @@
 - VPAT/roadmap vendor adalah self-report, bukan audit independen atau conformance Nalar. Update langsung
   tetap memerlukan keyboard alternatif, fokus/status/error yang dapat diakses, alternatif teks untuk plot,
   dan ekspor yang diuji. Kode AGPL/GPL dan aset JASP/jamovi tidak disalin.
+
+## Riset desain statistik (A-006)
+
+- Draft referensi: `docs/design/references/stat-suites-workflow.md`; log sumber dan kueri:
+  `docs/research/stat-suites-workflow.md`. SmartPLS memakai workspace/project dan lima bentuk area kerja;
+  EViews memakai workfile/page/object dengan mode jendela bertumpuk atau pane/tab; Stata memisahkan five
+  main window dan editor khusus; SPSS memisahkan Data Editor, syntax, Viewer/Workbook, dan editor output.
+  Ini adalah terminologi sumber, belum pilihan shell Nalar.
+- State yang harus tetap dibedakan dalam pertanyaan turunan: data versus dictionary/metadata, tampilan
+  versus mutasi, model specification versus layout, skrip versus hasil, hasil live versus editorial/frozen
+  copy, serta focused frame versus current working frame. Import preview, konfirmasi destruktif,
+  Undo/Redo, alternatif papan ketik untuk drag/drop, dan status capture/freshness masih pertanyaan terbuka.
+- Konflik tidak dinormalisasi: badan halaman workspace SmartPLS versus snippet `Switch Workspace`;
+  placeholder dan nama penulis yang tidak konsisten pada halaman missing-value; Command Capture EViews
+  yang memiliki celah versus klaim command Stata; log SPSS yang opt-in dan transformasi pending; serta
+  Data/Variable/Over View SPSS yang harus dibedakan menurut versi 28/30/32.
+- Tidak ada runtime, rendering, numerik, usability, aksesibilitas, atau verifikasi performa. Lisensi hanya
+  dicatat dari klausul yang benar-benar di-fetch; tidak ada izin reuse yang disimpulkan. Status masih
+  `IN_PROGRESS`/`sebagian` sampai PR SHA final dan run merged-`main` hijau; C-002.4 tidak memberi adopsi
+  producer, renderer, formatter, atau UI.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 
