@@ -379,3 +379,46 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   bukan nilai Fluent; tidak ada token akhir atau framework yang dipilih. Job Windows dilewati karena
   perubahan hanya dokumen dan tidak dihitung sebagai bukti UI. Berikutnya A-003; A-008, A-009, dan
   A-045 tetap terbuka.
+
+## 2026-12-24 07:26 UTC, A-003 dimulai
+
+- Query live menemukan hanya PR #50 dan #51 dari branch ini pada A-002, keduanya `MERGED`, serta tidak
+  ada PR terbuka atau Issue `for:agent1`. Metadata platform yang masih menyebut `pr_open` karena itu
+  tidak dipakai sebagai dasar operasi PR berikutnya. Baseline awal `42e99a9` sudah memuat `origin/main`
+  `de1ceef`; merge sinkronisasi `0b41fc9` kemudian membawa `main` `a4a60dd` (C-014 milik AGEN-2) dengan
+  tree delta kosong dan sudah didorong. Tidak ada suntingan metode.
+- Sumber resmi Microsoft Learn untuk layout/effective pixels, Segoe UI Variable, Mica/Acrylic,
+  ikonografi, geometri, commanding/navigation, data tabular LOB, kontras tinggi, title bar, Snap
+  Layouts, serta API Win32 terkait telah dibaca. Register akhir memuat 26 halaman Windows app pada pin
+  `MicrosoftDocs/windows-dev-docs` `9faccce8e799865138ad3d9833c2e553cefeebbc`, ditambah sumber
+  `MicrosoftDocs/win32` `dde92a9933ecb63b086044457760d580e9512c0b` dan `MicrosoftDocs/sdk-api`
+  `656e9656bfaef34dd29cd7ee9e1146aec17e924c` (28 file terpin). FAQ font tetap ditandai sebagai halaman
+  Learn hidup karena pin repositori publiknya tidak ditemukan. URL kanonik dan tanggal akses
+  2026-12-24 dicatat; ini riset dokumen, bukan build atau pengujian UI Windows.
+- Temuan yang wajib dipisahkan: ramp native Windows bukan ramp Fluent React; epx XAML bukan jaminan
+  konversi otomatis untuk renderer Rust; Mica Win32 pada contoh resmi memerlukan Windows App SDK dan
+  compositor; Segoe UI Variable tidak boleh diasumsikan dapat dibundel; stable WinUI tidak menyediakan
+  data grid first-party lengkap. Tidak ada token Nalar atau framework yang dipilih. A-004, A-008,
+  A-009, A-011, A-015, A-032, A-033, A-044, dan P-031 tetap memiliki bukti/detail masing-masing.
+- Draf referensi selesai dengan batas scope eksplisit: tidak ada klaim render, DPI, kontras, redistribusi
+  font, aksesibilitas, atau framework dari dokumentasi saja. Probe lokal lulus 531 assertion terhadap
+  dokumen dan 28 sumber, audit 34 URL GitHub terpin lulus, serta `rumdl` dan `git diff --check` bersih.
+  Ini pra-pemeriksaan; penerimaan tetap menunggu PR dan CI GitHub.
+
+## 2026-12-24 07:37 UTC, A-003 selesai
+
+- PR #53 (SHA akhir `3cf1a87`) di-squash sebagai `1158430`; run `main` 51537356812 (`ci`) dan
+  51537356864 (`ci-guard`) hijau. Dispatch final pada SHA yang sama juga hijau: 51536984542 (`ci`) dan
+  51536987950 (`ci-guard`). Delta tree merge hanya memuat referensi A-003, catatan progress, dan dokumen
+  turunan hasil `autofix`; blob referensi di `main` identik dengan lokal.
+- `docs/design/references/windows11-guidelines.md` kini memuat studi bahasa Inggris bersumber untuk
+  layout/effective pixels, Segoe UI Variable, Mica/Acrylic, ikonografi, geometri, commanding/navigation,
+  pola data padat, dan High Contrast. Register memuat 29 URL kanonik bertanggal akses 2026-12-24 dan
+  28 file sumber terpin; FAQ font ditandai sebagai halaman Learn hidup karena pin publiknya tidak
+  ditemukan. Probe lokal mencocokkan 531 assertion, audit 34 URL GitHub terpin lulus, dan `rumdl` serta
+  `git diff --check` bersih. Ini bukti dokumen, bukan build/test Rust lokal.
+- Dokumen memisahkan native Windows/XAML/WinUI/Win32 dari Fluent web dan usulan Nalar; mempertahankan
+  konflik breakpoint 640 px, wording truncation, serta konstanta Win32 lama/current. Tidak ada render,
+  DPI, kontras, redistribusi font, aksesibilitas, material, atau framework yang diklaim terbukti dari
+  dokumentasi. Job Windows dilewati karena perubahan dokumen. Berikutnya A-004; A-008, A-009, A-011,
+  A-032, A-044, A-045, dan P-031 tetap terbuka sesuai scope masing-masing.

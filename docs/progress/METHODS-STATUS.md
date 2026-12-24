@@ -8,11 +8,11 @@ Katalog mesin (`contracts/v1/method-registry.json`) dan hasil verifikasi referen
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 175 | 0 | 7 | 0 | 0 |
+| AGEN-2 | 174 | 1 | 7 | 0 | 0 |
 
 ## Aktif
 
-Tidak ada.
+- C-014 Pustaka fondasi: inti deret waktu
 
 ## Selesai
 
