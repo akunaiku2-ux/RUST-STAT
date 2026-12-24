@@ -40,8 +40,10 @@
 - `ci.yml`: `ci-fast` (lint-workflows, purity, fmt, clippy Linux + target Windows, test, doc,
   lockfile), lalu `ci-windows-x64`/`arm64` (dilewati untuk perubahan dokumen), lalu `ci-digest`
   (komentar PR sticky saat gagal). Panduan: `docs/ci/README.md`, ADR PLATFORM-0007.
-- `gh workflow run autofix.yml --ref <branch>` untuk format/`Cargo.lock`, lalu `git pull`. Run
-  `pull_request` untuk commit bot menunggu persetujuan; hasil datang dari commit status run dispatch.
+- `gh workflow run autofix.yml --ref <branch>` untuk format/`Cargo.lock`, lalu fetch dan fast-forward.
+  Bila autofix membuat bot commit, `cargo xtask autofix` otomatis men-dispatch `ci.yml` dan
+  `ci-guard.yml`; pakai run itu tanpa dispatch manual duplikat. Bila tidak ada perubahan, dispatch
+  manual pada SHA final. Run `pull_request` yang menunggu persetujuan bukan bukti penerimaan akhir.
 - Percobaan tanpa PR: `dev-rust.yml` dan `dev-windows.yml` (`docs/ci/README.md`).
 - `docs/STATUS.md`, `METHODS-STATUS.md`, `CHARTER.md`, dan blok status di bawah dihasilkan
   `cargo xtask status` (dijalankan `autofix`); jangan diedit tangan.
@@ -51,6 +53,10 @@
 - `ci-guard` menjalankan `cargo xtask ci guard` di semua PR dan push `main` (jalur
   `.github/ownership.toml`, trailer, subjek dan judul PR, ledger). Jalur atau crate baru harus
   didaftarkan di `ownership.toml`.
+- KIM v1 aditif Issue #57 (PR #60): `text_id` memakai pointer RFC 6901 dengan string dasar Inggris;
+  anotasi kanonik `hline`/`vline`/`note`; `TableColumn.bounded` bawaan `false` untuk abs(nilai) ≤ 1.
+  Adopsi `stat-report` dilacak di Issue #61; kontrak ini tidak otomatis mengubah builder, UI, renderer,
+  atau formatter.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 
