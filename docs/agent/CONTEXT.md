@@ -26,9 +26,9 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 21, TODO 88, BLOCKED_EXTERNAL 0; aktif: A-004; berikutnya: A-005, A-006, A-007.
+- AGEN-1: DONE 22, TODO 88, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: A-005, A-006, A-007.
 - AGEN-2: DONE 9, TODO 173, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-015, C-101, C-102.
-- Jurnal terakhir AGEN-1: 2026-12-24 07:59 UTC, draf A-004 diverifikasi lokal.
+- Jurnal terakhir AGEN-1: 2026-12-24 08:05 UTC, sumber A-004 terbukti di `main`.
 - Jurnal terakhir AGEN-2: 2026-12-24 07:46 UTC, C-010: selesai.
 
 <!-- status:end -->
