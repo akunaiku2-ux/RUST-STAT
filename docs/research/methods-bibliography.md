@@ -207,6 +207,7 @@ What this list does and does not establish:
 | Lilliefors | 1967 | On the Kolmogorov-Smirnov Test for Normality with Mean and Variance Unknown | JASA 62, 399-402 | `10.1080/01621459.1967.10482916` |
 | Dallal, Wilkinson | 1986 | An Analytic Approximation to the Distribution of Lilliefors's Test Statistic for Normality | The American Statistician 40, 294-296 | `10.1080/00031305.1986.10475419` |
 | Brown, Forsythe | 1974 | Robust Tests for the Equality of Variances | JASA 69, 364-367 | `10.1080/01621459.1974.10482955` |
+| Conover, Johnson, Johnson | 1981 | A Comparative Study of Tests for Homogeneity of Variances, with Applications to the Outer Continental Shelf Bidding Data | Technometrics 23, 351-361 | `10.1080/00401706.1981.10487680` |
 | Bartlett | 1937 | Properties of sufficiency and statistical tests | Proc. Royal Society A 160, 268-282 | `10.1098/rspa.1937.0109` |
 | Welch | 1947 | The generalization of 'Student's' problem when several different population variances are involved | Biometrika 34, 28-35 | `10.1093/biomet/34.1-2.28` |
 | Satterthwaite | 1946 | An Approximate Distribution of Estimates of Variance Components | Biometrics Bulletin 2, 110 | `10.2307/3002019` |
@@ -430,4 +431,4 @@ Three DOIs guessed from memory did not match and were discarded: `10.3982/QE1675
 `10.1093/ectj/utaa015` (an unrelated erratum) and `10.1111/j.2517-6161.1976.tb01599.x` (a paper on
 sequential binomial tests). Nothing may enter the catalogue with `verified: true` without a lookup.
 
-Total: 312 verified records.
+Total: 313 verified records.

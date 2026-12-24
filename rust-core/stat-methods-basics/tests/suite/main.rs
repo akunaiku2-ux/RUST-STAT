@@ -2,6 +2,7 @@
 //! leave a statistic undefined.
 
 mod association;
+mod assumptions;
 mod explore;
 mod frequencies;
 mod properties;
