@@ -600,3 +600,22 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - Closeout ini menandai A-005 `DONE` dan TRACEABILITY `terbukti` berdasarkan sumber yang sudah hijau di
   `main`. Hanya LEDGER, JOURNAL, dan TRACEABILITY diedit manual; dokumen turunan menunggu `autofix`.
   Penerimaan closeout masih memerlukan CI pada SHA final closeout dan run merged-`main` berikutnya.
+
+## 2026-12-24 10:08 UTC, C-002.4 dimulai (Issue #66)
+
+- A-005 telah ditutup sampai bukti merged-`main`: PR #65 menjadi `cbbe51a4332344c25c98e944fd711217ca9c8e5e`,
+  dengan `ci` 51555250066 dan `ci-guard` 51555250017 hijau. Komentar bukti akhir 8029059991 diposting
+  di PR #65. Re-clone tidak menemukan konten unik; 304 berkas kerja byte-identik dengan remote session.
+- Sinkronisasi `13d6f084c3a22cbe845374bfc2bf47def11b582b` dan kemudian
+  `0a659d54cc1043d5cda7f9d1cac640fb0cc2e863` dipush dengan tree identik serta delta kosong terhadap
+  `origin/main`. Baseline terbaru `fb40e46d14690de4a2329a8cb5939b73f23b0066` (PR #68/C-102 milik
+  AGEN-2) lulus `ci` 51561381608, termasuk Windows x64/ARM64, dan `ci-guard` 51561381530. PR #68 tidak
+  mengubah kontrak Issue #66 dan tidak disentuh.
+- Issue #66 menjadi prioritas batas tugas dan dilacak sebagai C-002.4. Keputusan aditif: target
+  `/series/{i}/x/{j}` diizinkan hanya untuk string buatan metode; string dasar tetap Inggris, data
+  pengguna dan koordinat numerik tidak diterjemahkan. Produser harus memakai terjemahan yang sama
+  untuk label sumber yang sama pada setiap seri; konsumen menyelaraskan kategori setelah override.
+- Scope sumber hanya `stat-contract`, tes kontrak, `INTERFACE_METHODS.md`, dan progres AGEN-1.
+  `stat-report`, renderer aplikasi, crate metode, dan seluruh berkas AGEN-2 tidak diedit. Kontrak tidak
+  sendiri mengimplementasikan renderer; adopsi builder akan diserahkan melalui Issue `handover`, dan
+  renderer tetap bagian A-025. Status belum `DONE` sebelum sumber ter-merge dan hijau di `main`.

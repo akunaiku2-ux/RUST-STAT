@@ -89,7 +89,7 @@ A test of `stat-api` checks the first three rules for every registered method.
 - A numerical failure becomes an `E_*` code (A.7.6) with messages in both languages. A number that
   is not finite becomes `null`, explained in a note of its table.
 
-## Result-block additions (Issue #57)
+## Result-block additions (Issues #57 and #66)
 
 These additions are optional and additive. Existing producers can continue to emit the original
 shape; until they adopt the additions, their result text remains English. Adding the contract fields
@@ -112,13 +112,14 @@ JSON string; otherwise they keep the original text. They must not create fields 
 | Block | Translation targets |
 | --- | --- |
 | `table` | `/title`, `/columns/{i}/label`, `/rows/{r}/{c}` for method-generated string cells, `/notes/{n}` |
-| `chart` | `/title`, `/x_axis/label`, `/y_axis/label`, `/series/{i}/name`, `/annotations/{i}/label`, `/annotations/{i}/text` |
+| `chart` | `/title`, `/x_axis/label`, `/y_axis/label`, `/series/{i}/name`, `/series/{i}/x/{j}` for method-generated string positions, `/annotations/{i}/label`, `/annotations/{i}/text` |
 | `text` | `/markdown` |
 | `model_result` | `/flags/notes/{n}` |
 
 Array indices are zero-based. Pointer escapes follow RFC 6901 (`~0` for `~` and `~1` for `/`).
-Pointers to IDs, column keys, coordinates, statistic maps, arbitrary flags, and all other targets are
-not translation requests. For example:
+Pointers to IDs, column keys, numeric coordinates, statistic maps, arbitrary flags, and all other
+targets are not translation requests. The only coordinate-related exception is a method-generated
+JSON string at a chart's `/series/{i}/x/{j}` position. For example:
 
 ```json
 {
@@ -140,6 +141,17 @@ not translation requests. For example:
   }
 }
 ```
+
+For chart category positions, producers must use the same Indonesian replacement for the same
+method-generated source label in every series, and must not add overrides for user-supplied category
+names or other user data. Consumers apply an override only when the indexed `x` target exists and is
+a JSON string; numeric coordinates and nulls are not eligible targets and keep their original values.
+The contract cannot determine the provenance of a string, so the producer boundary is essential.
+Consumers that align categories across series must do so **after** applying these overrides, so
+repeated labels with the same override remain in the same category. The contract stores the overrides
+but does not itself align categories, change the stored result, or rerun the method. For example,
+`"x":["All cases",2.0]` can carry `"/series/0/x/0":"Semua kasus"` while the numeric position
+`2.0` remains unchanged.
 
 ### Canonical chart annotations
 
