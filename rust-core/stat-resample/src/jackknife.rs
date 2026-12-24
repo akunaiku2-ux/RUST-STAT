@@ -14,7 +14,9 @@ impl Jackknife {
     /// `values[i]` is the estimate without observation `i`.
     pub fn new(estimate: f64, values: Vec<f64>) -> Result<Self, ResampleError> {
         if values.len() < 2 {
-            return Err(ResampleError::TooFew("the jackknife needs two observations"));
+            return Err(ResampleError::TooFew(
+                "the jackknife needs two observations",
+            ));
         }
         if !estimate.is_finite() || values.iter().any(|value| !value.is_finite()) {
             return Err(ResampleError::Degenerate(
@@ -56,7 +58,9 @@ pub fn acceleration(samples: &[&[f64]]) -> Result<f64, ResampleError> {
     let mut influence = Vec::new();
     for values in samples {
         if values.len() < 2 {
-            return Err(ResampleError::TooFew("the jackknife needs two observations"));
+            return Err(ResampleError::TooFew(
+                "the jackknife needs two observations",
+            ));
         }
         if values.iter().any(|value| !value.is_finite()) {
             return Err(ResampleError::Degenerate(

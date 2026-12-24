@@ -72,9 +72,9 @@ impl Arrangements {
                 }
             })
             .collect();
-        let count = strata
-            .iter()
-            .try_fold(1_u64, |product, stratum| product.checked_mul(stratum.count?));
+        let count = strata.iter().try_fold(1_u64, |product, stratum| {
+            product.checked_mul(stratum.count?)
+        });
         Ok(Self {
             labels: labels.to_vec(),
             strata,
@@ -228,7 +228,10 @@ pub fn permutation_test(
             None => arrangements.draw(random),
         })
     })?;
-    let finite = values.iter().chain([&observed]).filter(|value| value.is_finite());
+    let finite = values
+        .iter()
+        .chain([&observed])
+        .filter(|value| value.is_finite());
     let tie = TIE * finite.fold(0.0_f64, |max, value| max.max(value.abs()));
     let undefined = values.iter().filter(|value| value.is_nan()).count();
     let share = |extreme: &dyn Fn(f64) -> bool| {

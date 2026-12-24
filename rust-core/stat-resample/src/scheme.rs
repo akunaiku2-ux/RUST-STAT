@@ -58,7 +58,11 @@ impl Scheme {
             Self::Independent { n } => (0..*n).map(|_| index(random, *n)).collect(),
             Self::Stratified(groups) => groups
                 .iter()
-                .flat_map(|rows| rows.iter().map(|_| rows[index(random, rows.len())]).collect::<Vec<_>>())
+                .flat_map(|rows| {
+                    rows.iter()
+                        .map(|_| rows[index(random, rows.len())])
+                        .collect::<Vec<_>>()
+                })
                 .collect(),
             Self::Clustered(groups) => groups
                 .iter()

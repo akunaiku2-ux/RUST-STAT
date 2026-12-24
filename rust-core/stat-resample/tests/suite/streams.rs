@@ -32,7 +32,10 @@ fn seeds_steps_and_replicates_have_different_streams() {
 #[test]
 fn results_do_not_depend_on_the_number_of_threads() {
     let run = |threads| {
-        let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build().unwrap();
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(threads)
+            .build()
+            .unwrap();
         pool.install(|| {
             replicate(500, &Streams::new(9), &unobserved, |i, random| {
                 random.normal() + i as f64
@@ -54,9 +57,14 @@ fn a_computation_can_be_observed_and_stopped() {
     assert_eq!(largest.load(Ordering::Relaxed), 50);
 
     let computed = AtomicUsize::new(0);
-    let result = replicate(100_000, &Streams::new(1), &|finished| finished < 10, |_, _| {
-        computed.fetch_add(1, Ordering::Relaxed);
-    });
+    let result = replicate(
+        100_000,
+        &Streams::new(1),
+        &|finished| finished < 10,
+        |_, _| {
+            computed.fetch_add(1, Ordering::Relaxed);
+        },
+    );
     assert_eq!(result, Err(ResampleError::Cancelled));
     assert!(computed.load(Ordering::Relaxed) < 1000);
 }
@@ -76,10 +84,16 @@ fn integers_and_orders_are_uniform() {
         orders[order[0] * 9 + order[1] * 3 + order[2]] += 1.0;
     }
     let deviation = LIMIT * (60_000.0_f64 * 5.0 / 36.0).sqrt();
-    assert!(counts.iter().all(|c| (c - 10_000.0).abs() < deviation), "{counts:?}");
+    assert!(
+        counts.iter().all(|c| (c - 10_000.0).abs() < deviation),
+        "{counts:?}"
+    );
     let seen: Vec<f64> = orders.into_iter().filter(|&c| c > 0.0).collect();
     assert_eq!(seen.len(), 6);
-    assert!(seen.iter().all(|c| (c - 10_000.0).abs() < deviation), "{seen:?}");
+    assert!(
+        seen.iter().all(|c| (c - 10_000.0).abs() < deviation),
+        "{seen:?}"
+    );
 }
 
 #[test]
@@ -112,7 +126,11 @@ fn rademacher_patterns_are_all_different() {
     assert_eq!(WildWeights::Rademacher.patterns(3), Some(8));
     assert_eq!(WildWeights::Webb.patterns(3), None);
     let mut patterns: Vec<Vec<i32>> = (0..8)
-        .map(|p| (0..3).map(|g| WildWeights::pattern_weight(p, g) as i32).collect())
+        .map(|p| {
+            (0..3)
+                .map(|g| WildWeights::pattern_weight(p, g) as i32)
+                .collect()
+        })
         .collect();
     assert_eq!(patterns[0], [1, 1, 1]);
     patterns.sort();
@@ -139,9 +157,15 @@ fn blocks_are_runs_of_the_series() {
 #[test]
 fn stationary_blocks_have_the_requested_mean_length() {
     let n = 200_000;
-    let scheme = Scheme::StationaryBlocks { n, mean_length: 8.0 };
+    let scheme = Scheme::StationaryBlocks {
+        n,
+        mean_length: 8.0,
+    };
     let rows = scheme.draw(&mut Streams::new(2).stream(0));
-    let breaks = rows.windows(2).filter(|pair| pair[1] != (pair[0] + 1) % n).count() as f64;
+    let breaks = rows
+        .windows(2)
+        .filter(|pair| pair[1] != (pair[0] + 1) % n)
+        .count() as f64;
     // Binomial with probability 1/8.
     let (mean, deviation) = (n as f64 / 8.0, (n as f64 * 7.0 / 64.0).sqrt());
     assert!((breaks - mean).abs() < LIMIT * deviation, "{breaks}");
@@ -162,7 +186,10 @@ fn block_lengths_of_long_series_approach_the_theory() {
     // (2 rho / (1 - rho^2))^(2/3) n^(1/3)
     let ratio: f64 = 1.4 / 0.51;
     let expected = libm::cbrt(ratio * ratio * n as f64);
-    assert!((length.stationary / expected - 1.0).abs() < 0.15, "{length:?}, {expected}");
+    assert!(
+        (length.stationary / expected - 1.0).abs() < 0.15,
+        "{length:?}, {expected}"
+    );
     assert!((length.circular / length.stationary - libm::cbrt(1.5)).abs() < 1e-12);
 }
 
@@ -170,9 +197,23 @@ fn block_lengths_of_long_series_approach_the_theory() {
 fn unusable_input_is_reported() {
     assert!(Scheme::Independent { n: 0 }.check().is_err());
     assert!(Scheme::MovingBlocks { n: 5, length: 6 }.check().is_err());
-    assert!(Scheme::StationaryBlocks { n: 5, mean_length: 0.5 }.check().is_err());
+    assert!(
+        Scheme::StationaryBlocks {
+            n: 5,
+            mean_length: 0.5
+        }
+        .check()
+        .is_err()
+    );
     assert!(Scheme::Clustered(vec![vec![0], vec![]]).check().is_err());
-    assert!(Scheme::Stratified(vec![vec![0], vec![1, 2]]).check().is_ok());
+    assert!(
+        Scheme::Stratified(vec![vec![0], vec![1, 2]])
+            .check()
+            .is_ok()
+    );
     assert!(block_length(&[1.0; 5]).is_err());
-    assert!(matches!(block_length(&[3.7; 50]), Err(ResampleError::Degenerate(_))));
+    assert!(matches!(
+        block_length(&[3.7; 50]),
+        Err(ResampleError::Degenerate(_))
+    ));
 }

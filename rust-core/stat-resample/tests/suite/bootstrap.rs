@@ -58,7 +58,11 @@ fn acceleration_of_two_samples() {
     let z = [16.0, 23.0, 38.0, 94.0, 99.0, 141.0, 197.0];
     let first: Vec<f64> = without_one(&y).iter().map(|m| mean(&z) - m).collect();
     let second: Vec<f64> = without_one(&z).iter().map(|m| m - mean(&y)).collect();
-    close(acceleration(&[&first, &second]).unwrap(), 0.011_008_228_344_026_734, 1e-10);
+    close(
+        acceleration(&[&first, &second]).unwrap(),
+        0.011_008_228_344_026_734,
+        1e-10,
+    );
 }
 
 #[test]
@@ -70,7 +74,9 @@ fn quantiles_are_order_statistics_for_999_replicates() {
         close(bounds.upper, upper, 1e-12);
         assert!(!bounds.limited);
         // Symmetric replicates: no correction, and reflection changes nothing.
-        let corrected = bootstrap.interval(Interval::Bca { acceleration: 0.0 }, level).unwrap();
+        let corrected = bootstrap
+            .interval(Interval::Bca { acceleration: 0.0 }, level)
+            .unwrap();
         close(corrected.lower, lower, 1e-9);
         let basic = bootstrap.interval(Interval::Basic, level).unwrap();
         close(basic.upper, upper, 1e-12);
@@ -85,10 +91,24 @@ fn normal_interval_removes_the_bias() {
     let bootstrap = Bootstrap::new(1.0, vec![1.0, 2.0, 3.0]).unwrap();
     assert_eq!((bootstrap.bias(), bootstrap.standard_error()), (1.0, 1.0));
     let z = 1.959_963_984_540_054;
-    let bounds = bootstrap.interval(Interval::Normal { bias_corrected: true }, 0.95).unwrap();
+    let bounds = bootstrap
+        .interval(
+            Interval::Normal {
+                bias_corrected: true,
+            },
+            0.95,
+        )
+        .unwrap();
     close(bounds.lower, -z, 1e-12);
     close(bounds.upper, z, 1e-12);
-    let bounds = bootstrap.interval(Interval::Normal { bias_corrected: false }, 0.95).unwrap();
+    let bounds = bootstrap
+        .interval(
+            Interval::Normal {
+                bias_corrected: false,
+            },
+            0.95,
+        )
+        .unwrap();
     close(bounds.upper, 1.0 + z, 1e-12);
 }
 
@@ -108,7 +128,11 @@ fn jackknife_of_mean_and_variance() {
     let x = [3.0, 1.0, 4.0, 1.0, 5.0, 9.0, 2.0, 6.0];
     let squares = |v: &[f64]| v.iter().map(|a| (a - mean(v)).powi(2)).sum::<f64>();
     let jackknife = Jackknife::new(mean(&x), without_one(&x)).unwrap();
-    close(jackknife.standard_error(), (squares(&x) / 56.0).sqrt(), 1e-12);
+    close(
+        jackknife.standard_error(),
+        (squares(&x) / 56.0).sqrt(),
+        1e-12,
+    );
     assert!(jackknife.bias().abs() < 1e-13);
 
     let values = (0..8)
@@ -124,10 +148,16 @@ fn unusable_input_is_reported() {
     let bootstrap = Bootstrap::new(9.0, vec![1.0, 2.0, f64::NAN, 3.0]).unwrap();
     assert_eq!((bootstrap.failed(), bootstrap.replicates().len()), (1, 3));
     let kind = Interval::Bca { acceleration: 0.0 };
-    assert!(matches!(bootstrap.interval(kind, 0.95), Err(ResampleError::Degenerate(_))));
+    assert!(matches!(
+        bootstrap.interval(kind, 0.95),
+        Err(ResampleError::Degenerate(_))
+    ));
     let bootstrap = Bootstrap::new(2.0, vec![1.0, 2.0, 3.0]).unwrap();
     let kind = Interval::Bca { acceleration: 0.9 };
-    assert!(matches!(bootstrap.interval(kind, 0.95), Err(ResampleError::Degenerate(_))));
+    assert!(matches!(
+        bootstrap.interval(kind, 0.95),
+        Err(ResampleError::Degenerate(_))
+    ));
     assert!(bootstrap.interval(Interval::Basic, 1.0).is_err());
     assert!(bootstrap.interval(Interval::Basic, f64::NAN).is_err());
     assert!(Bootstrap::new(f64::NAN, vec![1.0, 2.0]).is_err());

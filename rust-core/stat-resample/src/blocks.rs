@@ -22,10 +22,15 @@ pub fn block_length(series: &[f64]) -> Result<BlockLength, ResampleError> {
         ));
     }
     if series.iter().any(|value| !value.is_finite()) {
-        return Err(ResampleError::Invalid("the series contains a missing value"));
+        return Err(ResampleError::Invalid(
+            "the series contains a missing value",
+        ));
     }
     let largest = series.iter().fold(0.0_f64, |max, x| max.max(x.abs()));
-    let scaled: Vec<f64> = series.iter().map(|x| x / largest.max(f64::MIN_POSITIVE)).collect();
+    let scaled: Vec<f64> = series
+        .iter()
+        .map(|x| x / largest.max(f64::MIN_POSITIVE))
+        .collect();
     let mean = summation::sum(&scaled) / n as f64;
     let centred: Vec<f64> = scaled.iter().map(|x| x - mean).collect();
     let covariance = |lag: usize| {
@@ -103,7 +108,10 @@ mod tests {
             let slope = 2.0 * rho / (1.0 - rho).powi(2);
             let spectrum = (1.0 + rho) / (1.0 - rho);
             let length = optimal(slope, spectrum, n, 1e9);
-            assert!((length.stationary - stationary).abs() < 0.0051, "{length:?}");
+            assert!(
+                (length.stationary - stationary).abs() < 0.0051,
+                "{length:?}"
+            );
             if !circular.is_nan() {
                 assert!((length.circular - circular).abs() < 0.0051, "{length:?}");
             }
