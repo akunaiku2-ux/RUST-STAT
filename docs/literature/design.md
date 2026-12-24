@@ -30,7 +30,8 @@ A value is a list of different terms, and a term is a set of factors. The consta
 - The constant is included unless `0` or `- 1` removes it. `0` is allowed only as an item of a sum.
 - Names are letters, digits, `_` and `.`, not starting with a digit. Any other name goes in backticks, a
   backtick inside doubled.
-- Terms are ordered by their number of factors, otherwise as written.
+- Terms are ordered by their number of factors, otherwise as written. patsy first groups them
+  by their numeric factors; the columns are the same.
 
 There are no arithmetic expressions: variables are computed by the data engine, so a formula cannot run
 code. Nesting and the number of terms are limited.

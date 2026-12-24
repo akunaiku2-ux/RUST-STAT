@@ -425,6 +425,8 @@ fn build(formula: &Formula, cells: &[[usize; 3]], x: &[f64], contrast: Contrast)
 }
 
 proptest! {
+    #![proptest_config(ProptestConfig { cases: 20_000, max_global_rejects: 1_000_000, ..ProptestConfig::default() })]
+
     /// Full rank, and every term with one column per cell lies in the space of the design.
     #[test]
     fn space_of_a_formula(
