@@ -51,7 +51,8 @@ Under `spss` and `neutral` the weights ignore ties. Stata averages the ranks of 
 formula. The following rule was found by comparing variants with printed output, not by reading its source: `m_i` comes
 from the mean rank, `S = sum m_i^2` over these scores, `a_n` and `a_(n-1)` come from the two largest values, and `a_1`,
 `a_2` are their negatives even if the smallest values are tied. It reproduces W, V, z and p of all nine variables printed
-by Cox (2007); three other variants fail for at least one.
+by Cox (2007), with one exception: p of `rep78` is .4176057 here and .41760 there. Three other variants fail for at least
+one variable in W itself.
 
 This rule is not symmetric. For `headroom` in the `auto` data p is .331, for its negative .838. It is therefore an option
 that is the default only under `stata`, and the table says so. When heavy ties leave no valid weights, W is not defined.
@@ -146,18 +147,25 @@ percent without a pretest. Zimmerman (2004) reports the same problem for varianc
 
 | Data | Statistic | Source | Value |
 |---|---|---|---|
-| 20 values `x1` | W, p | SciPy | .90047299861907959, .042089745402336121 (six decimals) |
-| 25 values `x4` | W, p | original paper, through SciPy | .83467, .000914 |
+| 20 values `x1` | W, p | SciPy | .900473, .042090 |
+| 20 values `x2` | W, p | SciPy | .959027, .52460 |
+| 25 values `x4` | W, p | original paper, through SciPy | .83467, .00091 |
 | 3 values | W, p | R, through SciPy | .86468431705371, .2805581751566 |
 | `auto`, nine variables; five in the tests | W, V, z, p | Stata, Cox (2007) | see the test |
-| residuals of 20 cases | D | Abdi and Molin (2007) | .250 |
 | D = .1030, n = 50 | p | Abdi and Molin (2007) | .19840103775379 |
-| critical values at .20, .15, .10, .05, .01 | p | Abdi and Molin (2007), table of 100,000 samples | within .01 |
+| critical values at .20, .15, .10, .05, .01 | p | Abdi and Molin (2007), table of 100,000 samples | within .01; within .013 for n = 5 |
 | D = .301311621898024, n = 202 | p | R `nortest`, through statsmodels | 1.004305736618051e-51 |
 | D = .0723390908786589, n = 202 | p | R `nortest`, through statsmodels | .01204113540102896 |
 | GEAR | Levene, median | exact from the data | 1.7059176930 |
 | GEAR | Levene, mean | exact from the data | 2.1594598565 |
 | GEAR | Bartlett | exact from the data; SciPy | 20.7858734281, p = .0136358632781 |
+
+The tests of SciPy compare p of `x1` and `x4` to six and five decimals only, because older versions of AS R94 used a less
+accurate normal quantile; the same digits are used here.
+
+**A published value that is not used.** The example of Abdi and Molin (20 residuals, D = .250) takes the distance
+`|S(z_i) - N(z_(i-1))|` between the wrong pair of points. The distance before a jump is `|S(z_(i-1)) - N(z_i)|`; with it
+D is .149. Their critical values follow the usual definition, as our simulation shows.
 
 NIST prints 1.705910 and 20.78580 for GEAR. These miss the exact values by more than half a unit in the last digit. The
 exact values are the reference, computed with rational arithmetic; the tolerance is not loosened. `n = 202` was found as
