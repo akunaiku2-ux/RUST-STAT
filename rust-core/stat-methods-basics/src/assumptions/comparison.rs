@@ -156,10 +156,7 @@ fn case_table(cx: &RunCx<'_>, sets: &[Set]) -> Table {
         .column(Column::int("groups", w("Kelompok", "Groups")))
         .column(Column::num(
             "variance_ratio",
-            w(
-                "Varians terbesar / terkecil",
-                "Largest / smallest variance",
-            ),
+            w("Varians terbesar / terkecil", "Largest / smallest variance"),
             2,
         ));
     builder.note(w(

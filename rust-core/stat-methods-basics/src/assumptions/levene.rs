@@ -7,9 +7,9 @@ use stat_contract::{
 use stat_data::method::{Method, RunCx, ValidateCx};
 use stat_report::{Cell, Column, Words};
 
+use super::comparison::{Comparison, slots, validate};
 use super::variances::{Cases, levene};
 use super::{PROFILES, zimmerman};
-use super::comparison::{Comparison, slots, validate};
 use crate::frame::w;
 
 pub(crate) struct Levene;

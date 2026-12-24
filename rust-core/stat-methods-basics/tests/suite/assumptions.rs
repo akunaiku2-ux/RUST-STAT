@@ -7,7 +7,8 @@ use stat_methods_basics::shapiro_wilk::{Ties, shapiro_wilk};
 use stat_methods_basics::variances::{bartlett, levene};
 
 use crate::{
-    assert_close, assert_printed, charts, dataset, issues, mpg, numbers, repeated, run, table, texts,
+    assert_close, assert_printed, charts, dataset, issues, mpg, numbers, repeated, run, table,
+    texts,
 };
 
 const SHAPIRO: &str = "general.assumptions.shapiro_wilk";
@@ -17,7 +18,14 @@ const BARTLETT: &str = "general.assumptions.bartlett";
 
 /// NIST `GEAR.DAT`: diameters of ten batches of ten gears.
 const GEAR: [f64; 100] = [
-    1.006, 0.996, 0.998, 1.000, 0.992, 0.993, 1.002, 0.999, 0.994, 1.000, 0.998, 1.006, 1.000, 1.002, 0.997, 0.998, 0.996, 1.000, 1.006, 0.988, 0.991, 0.987, 0.997, 0.999, 0.995, 0.994, 1.000, 0.999, 0.996, 0.996, 1.005, 1.002, 0.994, 1.000, 0.995, 0.994, 0.998, 0.996, 1.002, 0.996, 0.998, 0.998, 0.982, 0.990, 1.002, 0.984, 0.996, 0.993, 0.980, 0.996, 1.009, 1.013, 1.009, 0.997, 0.988, 1.002, 0.995, 0.998, 0.981, 0.996, 0.990, 1.004, 0.996, 1.001, 0.998, 1.000, 1.018, 1.010, 0.996, 1.002, 0.998, 1.000, 1.006, 1.000, 1.002, 0.996, 0.998, 0.996, 1.002, 1.006, 1.002, 0.998, 0.996, 0.995, 0.996, 1.004, 1.004, 0.998, 0.999, 0.991, 0.991, 0.995, 0.984, 0.994, 0.997, 0.997, 0.991, 0.998, 1.004, 0.997,
+    1.006, 0.996, 0.998, 1.000, 0.992, 0.993, 1.002, 0.999, 0.994, 1.000, 0.998, 1.006, 1.000,
+    1.002, 0.997, 0.998, 0.996, 1.000, 1.006, 0.988, 0.991, 0.987, 0.997, 0.999, 0.995, 0.994,
+    1.000, 0.999, 0.996, 0.996, 1.005, 1.002, 0.994, 1.000, 0.995, 0.994, 0.998, 0.996, 1.002,
+    0.996, 0.998, 0.998, 0.982, 0.990, 1.002, 0.984, 0.996, 0.993, 0.980, 0.996, 1.009, 1.013,
+    1.009, 0.997, 0.988, 1.002, 0.995, 0.998, 0.981, 0.996, 0.990, 1.004, 0.996, 1.001, 0.998,
+    1.000, 1.018, 1.010, 0.996, 1.002, 0.998, 1.000, 1.006, 1.000, 1.002, 0.996, 0.998, 0.996,
+    1.002, 1.006, 1.002, 0.998, 0.996, 0.995, 0.996, 1.004, 1.004, 0.998, 0.999, 0.991, 0.991,
+    0.995, 0.984, 0.994, 0.997, 0.997, 0.991, 0.998, 1.004, 0.997,
 ];
 
 fn normality(id: &str) -> MethodRequest {
@@ -99,7 +107,9 @@ fn stata_averages_the_ranks_of_ties() {
     );
     let turn = count(
         31,
-        &[1, 1, 2, 6, 6, 9, 4, 3, 1, 6, 4, 7, 12, 3, 3, 3, 0, 2, 0, 0, 1],
+        &[
+            1, 1, 2, 6, 6, 9, 4, 3, 1, 6, 4, 7, 12, 3, 3, 3, 0, 2, 0, 0, 1,
+        ],
     );
     for (values, printed) in [
         (mpg(), ["0.94821", "3.335", "2.627", "0.00430"]),
@@ -122,10 +132,7 @@ fn stata_averages_the_ranks_of_ties() {
 fn shapiro_wilk_with_weights_and_without_a_result() {
     let counts = [3.0, 1.0, 2.0, 4.0, 2.0];
     let values = [1.0, 2.0, 4.0, 5.0, 9.0];
-    let pairs: Vec<(f64, usize)> = values
-        .into_iter()
-        .zip(counts.map(|n| n as usize))
-        .collect();
+    let pairs: Vec<(f64, usize)> = values.into_iter().zip(counts.map(|n| n as usize)).collect();
     let weighted = DatasetBuilder::new()
         .numeric("x", &values)
         .numeric("n", &counts)
@@ -159,7 +166,11 @@ fn shapiro_wilk_with_weights_and_without_a_result() {
     ] {
         let result = run(&dataset(builder), &normality(SHAPIRO));
         let tests = table(&result, "tests");
-        assert!(tests.notes.iter().any(|note| note == reason), "{:?}", tests.notes);
+        assert!(
+            tests.notes.iter().any(|note| note == reason),
+            "{:?}",
+            tests.notes
+        );
     }
 }
 

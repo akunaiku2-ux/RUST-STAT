@@ -140,7 +140,12 @@ pub(crate) fn check_categories(
 }
 
 /// Adds an error if both roles hold the same variable.
-pub(crate) fn check_different(slot: &str, first: &[String], second: &[String], report: &mut ValidationReport) {
+pub(crate) fn check_different(
+    slot: &str,
+    first: &[String],
+    second: &[String],
+    report: &mut ValidationReport,
+) {
     if let (Some(first), Some(second)) = (first.first(), second.first())
         && first == second
     {
