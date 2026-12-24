@@ -7,4 +7,6 @@
 use stat_data::method::MethodRegistry;
 
 /// Registers every implemented method.
-pub fn register_all(_registry: &mut MethodRegistry) {}
+pub fn register_all(registry: &mut MethodRegistry) {
+    stat_methods_basics::register(registry);
+}

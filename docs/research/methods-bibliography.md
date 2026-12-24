@@ -167,6 +167,10 @@ What this list does and does not establish:
 | Authors | Year | Title | Location | DOI |
 |---|---|---|---|---|
 | Hyndman, Fan | 1996 | Sample Quantiles in Statistical Packages | The American Statistician 50, 361-365 | `10.1080/00031305.1996.10473566` |
+| Dixon, Tukey | 1968 | Approximate Behavior of the Distribution of Winsorized t (Trimming/Winsorization 2) | Technometrics 10, 83-98 | `10.1080/00401706.1968.10490537` |
+| McGill, Tukey, Larsen | 1978 | Variations of Box Plots | The American Statistician 32, 12-16 | `10.1080/00031305.1978.10479236` |
+| Freedman, Diaconis | 1981 | On the histogram as a density estimator: L2 theory | Z. Wahrscheinlichkeitstheorie verw. Gebiete 57, 453-476 | `10.1007/BF01025868` |
+| Frigge, Hoaglin, Iglewicz | 1989 | Some Implementations of the Boxplot | The American Statistician 43, 50-54 | `10.1080/00031305.1989.10475612` |
 | Joanes, Gill | 1998 | Comparing measures of sample skewness and kurtosis | JRSS D 47, 183-189 | `10.1111/1467-9884.00122` |
 | Wilson | 1927 | Probable Inference, the Law of Succession, and Statistical Inference | JASA 22, 209-212 | `10.1080/01621459.1927.10502953` |
 | Clopper, Pearson | 1934 | The use of confidence or fiducial limits illustrated in the case of the binomial | Biometrika 26, 404-413 | `10.1093/biomet/26.4.404` |
@@ -417,4 +421,4 @@ Three DOIs guessed from memory did not match and were discarded: `10.3982/QE1675
 `10.1093/ectj/utaa015` (an unrelated erratum) and `10.1111/j.2517-6161.1976.tb01599.x` (a paper on
 sequential binomial tests). Nothing may enter the catalogue with `verified: true` without a lookup.
 
-Total: 299 verified records.
+Total: 303 verified records.

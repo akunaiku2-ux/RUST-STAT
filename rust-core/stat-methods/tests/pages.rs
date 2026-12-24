@@ -28,7 +28,7 @@ fn pages() -> BTreeMap<String, String> {
         .collect()
 }
 
-/// Prints outdated pages as they should be, one JSON object per line. `dev-rust` shows the last
+/// Prints outdated pages as they should be, one JSON object per line and part. `dev-rust` shows the last
 /// lines of the output, so that the pages can be copied without a local compiler.
 #[test]
 fn every_method_has_a_current_page() {
@@ -42,7 +42,13 @@ fn every_method_has_a_current_page() {
     for problem in &problems {
         match problem {
             Problem::Outdated { id, text } => {
-                println!("{}", serde_json::json!({"outdated": id, "page": text}));
+                // GitHub cuts an annotation after 4 KB.
+                let characters: Vec<char> = text.chars().collect();
+                for (part, text) in characters.chunks(2500).enumerate() {
+                    let text: String = text.iter().collect();
+                    let line = serde_json::json!({"outdated": id, "part": part, "page": text});
+                    println!("{line}");
+                }
             }
             other => println!("{other:?}"),
         }

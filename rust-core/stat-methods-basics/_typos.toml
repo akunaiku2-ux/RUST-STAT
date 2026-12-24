@@ -1,0 +1,11 @@
+# Indonesian words in the texts of the methods, and Indonesian method titles. `typos` reads the nearest file.
+[default.extend-words]
+faktor = "faktor"
+momen = "momen"
+sampel = "sampel"
+samping = "samping"
+sistem = "sistem"
+tabel = "tabel"
+tipe = "tipe"
+varians = "varians"
+variabel = "variabel"
