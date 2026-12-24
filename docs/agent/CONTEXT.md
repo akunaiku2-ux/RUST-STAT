@@ -26,10 +26,10 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 24, TODO 87, BLOCKED_EXTERNAL 0; aktif: C-002.4; berikutnya: A-006, A-007, A-008.
-- AGEN-2: DONE 12, TODO 170, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-103, C-104, C-105.
-- Jurnal terakhir AGEN-1: 2026-12-24 10:08 UTC, C-002.4 dimulai (Issue #66).
-- Jurnal terakhir AGEN-2: 2026-12-24 09:52 UTC, C-102: `general.crosstabs` [P1] selesai.
+- AGEN-1: DONE 25, TODO 87, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: A-006, A-007, A-008.
+- AGEN-2: DONE 13, TODO 169, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-104, C-105, C-106.
+- Jurnal terakhir AGEN-1: 2026-12-24 10:40 UTC, closeout C-002.4 diverifikasi lokal.
+- Jurnal terakhir AGEN-2: 2026-12-24 10:23 UTC, C-103: selesai.
 
 <!-- status:end -->
 
