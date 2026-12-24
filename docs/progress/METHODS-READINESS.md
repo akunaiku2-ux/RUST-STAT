@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 10 | 0 | 143 |
+| P1 | `not_ready` | 13 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -25,11 +25,13 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `general.assumptions.ks_lilliefors` | T2 | Abdi dan Molin (2007), R `nortest` lewat statsmodels | belum |
 | `general.assumptions.levene` | T2 | NIST GEAR (nilai eksak dari data) | belum |
 | `general.assumptions.bartlett` | T2 | NIST GEAR (nilai eksak dari data) | belum |
+| `general.ttest.one_sample` | T2 | Stata `ttest`, SPSS (Peter 2024) | belum |
+| `general.ttest.independent` | T2 | Stata `ttest` dan `esize`, R `t.test`, SPSS (Peter 2024) | belum |
+| `general.ttest.paired` | T2 | Stata `ttest`, R `t.test`, SPSS (Peter 2024) | belum |
 
 ## Keterbatasan
 
 - `explore`: tanpa penaksir M; galat baku rata-rata terpangkas dengan jumlah kasus pecahan belum punya acuan terbitan.
-- Nama kategori pada sumbu grafik (misalnya "All cases") tetap berbahasa Inggris; kontrak belum memberi tempat.
 - `association`: tanpa uji *linear-by-linear*, gamma, dan kappa; uji eksak tabel besar lewat simulasi Monte Carlo.
 - `risk_odds_ratio`: tanpa stratum (Mantel-Haenszel) dan pasangan; interval Baptista-Pike eksak punya acuan terbitan yang
   meleset 1,5e-5, sehingga diperiksa terhadap penjumlahan semua tabel.
@@ -37,3 +39,6 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
   digit kelima.
 - `ks_lilliefors`: nilai p di atas .10 hanya teliti sekitar dua desimal, dan di atas .90 tidak ditampilkan.
 - `levene`: baris derajat bebas yang disesuaikan belum pernah dibandingkan dengan nilai cetak SPSS.
+- `independent`: interval ukuran efek dengan akar rata-rata varians (pilihan awal) belum punya nilai terbitan; diperiksa
+  terhadap uji Welch dan ekor distribusinya.
+- `paired`: ukuran efek dengan akar rata-rata varians tidak diberi interval.
