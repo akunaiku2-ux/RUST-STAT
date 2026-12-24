@@ -449,3 +449,18 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - Probe lokal lulus 679 assertion dan resolve 106/106 URL GitHub terpin; `rumdl` serta
   `git diff --check` bersih. PR, `autofix`, CI GitHub, dan closeout masih belum ada; A-004 tetap
   `IN_PROGRESS`.
+
+## 2026-12-24 08:05 UTC, sumber A-004 terbukti di `main`
+
+- PR #56 di-squash sebagai `6a01b8caf72b9319c2f5dca244f2a4e2ffca0340`. SHA final yang diuji adalah
+  `f7c5012cc2a0d3f0466d183496b53d7b8961b568`: `autofix` 51541046472, dispatch `ci` 51541190987,
+  dan `ci-guard` 51541195485 hijau. Tree merge sama dengan tree yang diuji. Run `main` 51541627850
+  (`ci`) dan 51541627824 (`ci-guard`) juga hijau; job Windows dilewati karena perubahan dokumen.
+- Sinkronisasi `d57f9769d0283271682c370ec9013f7d38eff7a6` dipush dengan delta kosong terhadap
+  `origin/main`. Closeout hanya menandai A-004 `DONE`, menambah jurnal dan baris TRACEABILITY; dokumen
+  turunan tetap harus diperbarui melalui `autofix`, bukan edit tangan.
+- Artefak mempertahankan konflik TableView/resource dan batas bukti: tidak ada klaim render, DPI,
+  aksesibilitas, runtime, performa, token, grid produksi, atau framework. Probe akhir 679 assertion,
+  106/106 URL GitHub terpin resolve, serta `rumdl` dan `git diff --check` lulus.
+- Issue #57 (`interface-request` C-015) dicatat untuk respons pada batas tugas berikutnya. PR #58 adalah
+  PR AGEN-2 pada branch lain dan tidak disentuh. Closeout A-004 serta CI-nya tetap diverifikasi terpisah.
