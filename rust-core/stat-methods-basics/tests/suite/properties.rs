@@ -36,6 +36,7 @@ fn close(a: f64, b: f64) -> bool {
 }
 
 proptest! {
+    #![proptest_config(ProptestConfig::with_cases(20_000))]
     #[test]
     fn a_weight_repeats_a_case(cases in weighted(), percent in 0.0..=100.0_f64, trim in 0.0..45.0_f64) {
         let (weighted, repeated) = split(&cases);
