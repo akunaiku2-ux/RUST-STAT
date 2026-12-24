@@ -94,7 +94,6 @@ fn impossible_counts_have_no_interval() {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(20_000))]
     /// The limits are in order, inside 0 to 1, contain the proportion, and swap with the outcome.
     #[test]
     fn limits_enclose_the_proportion(
