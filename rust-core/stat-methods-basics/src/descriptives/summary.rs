@@ -1,8 +1,7 @@
 //! `general.descriptives.summary`: means, spread, shape and percentiles of numeric variables.
 
 use stat_contract::{
-    EngineError, MethodDescriptor, MethodRequest, MethodResult, Profile, ValidationReport,
-    VerificationLevel,
+    EngineError, MethodDescriptor, MethodRequest, MethodResult, ValidationReport, VerificationLevel,
 };
 use stat_data::method::{Method, RunCx, ValidateCx};
 use stat_report::{Cell, Column};
