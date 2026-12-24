@@ -461,6 +461,7 @@ fn close(a: f64, b: f64) -> bool {
 }
 
 proptest! {
+    #![proptest_config(ProptestConfig { cases: 20_000, max_global_rejects: 100_000, ..ProptestConfig::default() })]
     #[test]
     fn tests_do_not_depend_on_scale_or_shift(
         a in values(),

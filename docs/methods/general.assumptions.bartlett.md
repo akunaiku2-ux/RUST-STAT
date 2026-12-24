@@ -36,7 +36,7 @@ Do not use it to decide whether the next test assumes equal variances (Zimmerman
 ## Output
 
 - `cases`: valid and missing cases, number of groups, and the largest variance divided by the smallest.
-- `groups`: size, mean, median, standard deviation and variance of each group.
+- `groups`: size, mean, median, standard deviation, variance and standard error of the mean of each group.
 - `tests`: the corrected chi-squared statistic, its degrees of freedom, the factor by which it was divided, and `p`.
 - The box plots are left out for more than 12 comparisons.
 
