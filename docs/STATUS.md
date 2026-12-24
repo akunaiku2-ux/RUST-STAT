@@ -6,7 +6,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-1 | 88 | 0 | 23 | 0 | 182 |
+| AGEN-1 | 87 | 1 | 23 | 0 | 182 |
 | AGEN-2 | 172 | 0 | 10 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
@@ -24,7 +24,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Agen | Aktif | Berikutnya |
 |---|---|---|
-| AGEN-1 | - | A-005 Studi desain: JASP dan jamovi; A-006 Studi desain: SmartPLS, EViews, Stata, SPSS; A-007 Studi desain: aplikasi desktop Rust modern |
+| AGEN-1 | A-005 Studi desain: JASP dan jamovi | A-006 Studi desain: SmartPLS, EViews, Stata, SPSS; A-007 Studi desain: aplikasi desktop Rust modern; A-008 Sintesis bahasa desain |
 | AGEN-2 | - | C-101 Metode `general.descriptives` [P1]: 4 ID; C-102 Metode `general.crosstabs` [P1]: 2 ID; C-103 Metode `general.assumptions` [P1]: 4 ID |
 
 ## Jurnal terakhir
