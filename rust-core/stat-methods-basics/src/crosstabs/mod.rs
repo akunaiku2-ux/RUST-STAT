@@ -21,13 +21,13 @@ pub(crate) fn register(registry: &mut MethodRegistry) {
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
 
 /// The categories of a variable in the whole dataset, so that all split groups share them.
-struct Categories {
-    names: Vec<Words>,
+pub(crate) struct Categories {
+    pub names: Vec<Words>,
     values: Vec<Scalar>,
 }
 
 impl Categories {
-    fn new(data: &DatasetView<'_>, name: &str) -> Result<Self, EngineError> {
+    pub fn new(data: &DatasetView<'_>, name: &str) -> Result<Self, EngineError> {
         let column = data.column(name).ok_or_else(|| unknown(name))?;
         let levels = column.categorical().levels;
         Ok(Self {
@@ -37,7 +37,11 @@ impl Categories {
     }
 
     /// The category of each row of a group.
-    fn codes(&self, group: &Group<'_>, name: &str) -> Result<Vec<Option<usize>>, EngineError> {
+    pub fn codes(
+        &self,
+        group: &Group<'_>,
+        name: &str,
+    ) -> Result<Vec<Option<usize>>, EngineError> {
         let column = group.data.column(name).ok_or_else(|| unknown(name))?;
         let part = column.categorical();
         let places: Vec<Option<usize>> = part

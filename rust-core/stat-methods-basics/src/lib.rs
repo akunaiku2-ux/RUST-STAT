@@ -3,6 +3,7 @@
 //! The formulas and their sources are in `docs/literature/<module>.md`. [`sample`] holds the
 //! statistics of one weighted sample, `frame` reads variables, case weights and split groups.
 
+mod anova;
 mod assumptions;
 mod comparison;
 mod crosstabs;
@@ -11,6 +12,7 @@ mod frame;
 pub mod sample;
 mod ttest;
 
+pub use anova::{crossed, variation};
 pub use assumptions::{lilliefors, shapiro_wilk, variances};
 pub use crosstabs::{effects, exact};
 pub use descriptives::proportion;
@@ -24,4 +26,5 @@ pub fn register(registry: &mut MethodRegistry) {
     crosstabs::register(registry);
     assumptions::register(registry);
     ttest::register(registry);
+    anova::register(registry);
 }

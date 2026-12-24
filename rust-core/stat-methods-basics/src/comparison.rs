@@ -60,6 +60,8 @@ pub(crate) fn validate(
 pub(crate) struct Set {
     /// Split values and variable.
     pub lead: Vec<Cell>,
+    /// Variable and split values, for charts.
+    pub title: Words,
     pub units: Vec<Unit>,
     n: f64,
     /// Weight of the cases without a value or without a group.
@@ -73,7 +75,7 @@ pub(crate) struct Comparison {
     pub tables: Vec<Table>,
     groups: Table,
     cases: Table,
-    charts: Vec<Chart>,
+    pub charts: Vec<Chart>,
 }
 
 impl Comparison {
@@ -104,14 +106,14 @@ impl Comparison {
             for (number, ((name, all), mut units)) in names.iter().zip(all).zip(parts).enumerate() {
                 units.retain(|unit| !unit.sample.values().is_empty());
                 let label = variable(&cx.data, name);
+                let title = match split_name(&group.split) {
+                    Some(split) => Words::new(
+                        format!("{}, {}", label.id, split.id),
+                        format!("{}, {}", label.en, split.en),
+                    ),
+                    None => label.clone(),
+                };
                 if drawn && !many {
-                    let title = match split_name(&group.split) {
-                        Some(split) => Words::new(
-                            format!("{}, {}", label.id, split.id),
-                            format!("{}, {}", label.en, split.en),
-                        ),
-                        None => label.clone(),
-                    };
                     let id = format!("box_{}_{}", number + 1, index + 1);
                     charts.extend(chart::boxes(
                         &id,
@@ -127,6 +129,7 @@ impl Comparison {
                 let missing = total - n;
                 sets.push(Set {
                     lead,
+                    title,
                     n,
                     missing: if missing > 1e-9 * total { missing } else { 0.0 },
                     units,

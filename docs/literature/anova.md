@@ -1,6 +1,5 @@
-# Analysis of variance (preparation for C-105)
+# Analysis of variance (C-105)
 
-- Status: prepared before C-105 starts; the task stays `TODO` and no code exists.
 - Methods: `general.anova.oneway`, `twoway`, `ancova`, `manova` (P1).
 
 ## Search log (2026-12-23)
@@ -14,8 +13,23 @@
 | ANCOVA conventions | tutorial paper in Korean J. Anesthesiology and two pages on SPSS (extracts) | adjusted means at the covariate mean |
 | Published data | Stata manual `anova` | full unbalanced data set |
 
-Not opened yet: Welch (1951), Pillai (1955), Steiger (2004), Delacre et al. (2019). The master prompt
-asks for a primary source per formula, so C-105 opens them.
+## Search log (2026-12-24)
+
+| Purpose | Query or source | What was read | Verified |
+|---|---|---|---|
+| Certified values | NIST StRD, files `SiRstv`, `AtmWtAg`, `SmLs01`, `SmLs07` | full files | sums of squares, F, R squared |
+| Intervals of effect sizes | Steiger (2004) | search extract | inversion of the noncentral F distribution, balanced fixed designs |
+| Partial effect sizes | Olejnik and Algina (2003) | search extract | partial eta and omega squared |
+| Choice of test | Delacre et al. (2019) | search extract | recommendation of Welch's test |
+| MANOVA criteria | Pillai (1955) | abstract | criteria from characteristic roots |
+| Welch's test | Welch (1951) | bibliographic data only | citation; the formula is checked against printed SPSS and R output |
+| Conventions | SPSS output (Newsom, course handout; a second one from Course Hero), extracts | printed tables | effect sizes and intervals; negative limits are kept |
+| ANCOVA example | Field's covariate data with SPSS output | tables | Type III table, adjusted means, test of slopes |
+| MANOVA examples | Stata manual `manova`; statsmodels test data (SAS output) | tables | four statistics, F and df |
+| Recent work | Nakamura (2026), `10.1111/bmsp.70075` | bibliographic data only | not used: no usable description of the estimator was read |
+
+The full texts of the primary sources were not read. Every formula below is therefore supported by printed
+output of another program, not by the article alone.
 
 ## One-way
 
@@ -38,6 +52,22 @@ eta^2 = SSB/SST    epsilon^2 = (SSB - (k-1) MSE)/SST    omega^2 = (SSB - (k-1) M
 partial eta^2 = SS_effect / (SS_effect + SS_error)
 ```
 
+With `a` and `b` degrees of freedom, these depend on F and on the number of cases `N` alone:
+
+```text
+eta^2 = a F / (a F + b)    epsilon^2 = 1 - (1 - eta^2)(a + b)/b    omega^2 = a(F - 1) / (a(F - 1) + N)
+```
+
+In designs with several effects they are the partial measures. The interval inverts the noncentral F
+distribution: `lambda_L` and `lambda_U` place the observed F at its upper and lower `alpha/2` point, or
+are 0, and the limits are `lambda / (lambda + N)`. All three measures estimate this proportion of the
+population. SPSS instead corrects the limits of eta squared like the estimates, so that they can be
+negative; this is the default of the profile `spss` only. Steiger states the interval for balanced
+designs. For unbalanced and factorial designs it is an extension, and the output says so.
+
+Differences between values are formed from one origin before they are squared. Variation of at most
+`N (16 eps max|x|)^2` counts as none, and F is then not defined.
+
 Okada's simulation reports that epsilon squared is the least biased and that omega squared has the
 smallest root mean squared error, so the common claim that omega squared is the least biased is not
 supported. Negative estimates are shown as computed.
@@ -54,8 +84,16 @@ All types are differences between residual sums of squares of nested linear mode
 
 Type III needs contrasts that sum to zero. With treatment coding the same subtraction gives a
 different, wrong hypothesis. The engine always uses sum-to-zero coding internally, and a test permutes
-levels and reference categories to prove that the result does not change. The model is solved by
-pivoted QR, never by normal equations.
+levels and reference categories to prove that the result does not change. The cases are reduced to a
+triangle by QR in blocks, never by normal equations. A sum of squares is the squared length of the
+projection of the response on the part of the columns of an effect that is orthogonal to the effects it is
+adjusted for. This equals the difference of the residual sums of squares without its cancellation.
+
+Weights are frequencies: the error has `sum of weights - parameters` degrees of freedom.
+
+The adjusted mean of a level gives each level of the other factor the same weight (Searle, Speed and
+Milliken 1980 call it a population marginal mean; SAS and SPSS call it least squares or estimated
+marginal mean).
 
 SPSS and SAS report Type III by default and Stata reports partial sums of squares, which are the same
 here. Langsrud argues for Type II. Default: Type III, for compatibility, with Type II as an option and
@@ -87,10 +125,17 @@ Roy        R = max l           F = R (e - d + h)/d,  d = max(p, h)      df d, e 
 ```
 
 The F for Roy's root is an upper bound, so its p-value is a lower bound; the output says so. The
-eigenvalues come from the symmetric problem `L^-1 H L^-T` with `E = L L^T`, not from inverting `E`.
+eigenvalues are the squared singular values of `W R^-1`, where `R` is the triangle of the residuals
+(`E = R^T R`) and `W` the projection of the responses on the effect (`H = W^T W`). Neither product is formed.
+
+Multivariate partial eta squared: `1 - L^(1/s)`, `V/s`, `(T/s)/(1 + T/s)` and `R/(1 + R)`.
+
+The F for Hotelling-Lawley follows SAS and Stata. SAS also prints the variant of McKeon (1974), which has
+other degrees of freedom; it is not implemented.
 
 ## Edge cases
 
+- Levels without cases in a split group are left out of that group.
 - An empty cell makes Type III hypotheses depend on the parametrisation: refuse with an explanation.
 - One case per cell: no interaction test, because there is no error term.
 - `e < p`: `E` is singular and MANOVA is refused.
@@ -134,3 +179,21 @@ MANOVA, rootstock data (Rencher and Christensen; Stata manual), `p = 4`, `h = 5`
 
 The formulas above turn the printed statistics into every printed F and df. The raw data were not
 obtained.
+
+One-way, certified by NIST:
+
+| Data | SSB (df) | SSW (df) | F |
+|---|---|---|---|
+| SiRstv | 5.11462616E-02 (4) | 2.1663656E-01 (20) | 1.18046237440255 |
+| AtmWtAg | 3.638341875E-09 (1) | 1.04951729166667E-08 (46) | 15.9467335677930 |
+| SmLs01, SmLs07 | 1.68 (8) | 1.80 (180) | 21 |
+
+SmLs07 adds 1e12 to SmLs01. Double precision cannot hold its data: the nearest numbers have other sums of
+squares. Its test compares with the exact result for the stored numbers.
+
+MANOVA, wear of coated fabrics (Box 1950; Stata manual), 12 cells of two cases:
+
+| Effect | Wilks | Pillai | Hotelling-Lawley | Roy |
+|---|---|---|---|---|
+| all | .0007 | 2.3030 | 74.4794 | 59.1959 |
+| proportion | .1375 | .9766 | 5.4405 | 5.2834 |

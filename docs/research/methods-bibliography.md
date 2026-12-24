@@ -237,6 +237,8 @@ What this list does and does not establish:
 | Steiger | 2004 | Beyond the F Test: Effect Size Confidence Intervals and Tests of Close Fit in the Analysis of Variance and Contrast Analysis | Psychological Methods 9, 164-182 | `10.1037/1082-989X.9.2.164` |
 | Lakens | 2013 | Calculating and reporting effect sizes to facilitate cumulative science: a practical primer for t-tests and ANOVAs | Frontiers in Psychology 4 | `10.3389/fpsyg.2013.00863` |
 | Okada | 2013 | Is Omega Squared Less Biased? a Comparison of Three Major Effect Size Indices in One-Way Anova | Behaviormetrika 40, 129-147 | `10.2333/bhmk.40.129` |
+| Olejnik, Algina | 2003 | Generalized Eta and Omega Squared Statistics: Measures of Effect Size for Some Common Research Designs | Psychological Methods 8, 434-447 | `10.1037/1082-989X.8.4.434` |
+| Searle, Speed, Milliken | 1980 | Population Marginal Means in the Linear Model: An Alternative to Least Squares Means | The American Statistician 34, 216-221 | `10.1080/00031305.1980.10483031` |
 
 ## C-107, C-108: general.nonpar, general.corr
 
@@ -435,4 +437,4 @@ Three DOIs guessed from memory did not match and were discarded: `10.3982/QE1675
 `10.1093/ectj/utaa015` (an unrelated erratum) and `10.1111/j.2517-6161.1976.tb01599.x` (a paper on
 sequential binomial tests). Nothing may enter the catalogue with `verified: true` without a lookup.
 
-Total: 317 verified records.
+Total: 319 verified records.

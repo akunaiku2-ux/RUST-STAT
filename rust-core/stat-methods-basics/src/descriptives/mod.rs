@@ -124,7 +124,7 @@ fn summary_table(units: &[Unit], lead: &[Column]) -> Table {
 }
 
 /// Limits of a mean from Student's t distribution.
-fn t_limits(mean: f64, se: f64, df: f64, level: f64) -> (f64, f64) {
+pub(crate) fn t_limits(mean: f64, se: f64, df: f64, level: f64) -> (f64, f64) {
     let Ok(t) = StudentT::new(df) else {
         return (f64::NAN, f64::NAN);
     };
