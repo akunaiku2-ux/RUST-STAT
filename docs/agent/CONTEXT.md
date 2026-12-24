@@ -57,6 +57,10 @@
   anotasi kanonik `hline`/`vline`/`note`; `TableColumn.bounded` bawaan `false` untuk abs(nilai) ≤ 1.
   Adopsi `stat-report` dilacak di Issue #61; kontrak ini tidak otomatis mengubah builder, UI, renderer,
   atau formatter.
+- KIM v1 aditif Issue #66 (PR #69): `text_id` dapat menarget `/series/{i}/x/{j}` hanya untuk string
+  kategori buatan metode; data pengguna, koordinat numerik, dan null tetap apa adanya. Label sumber yang
+  sama memakai terjemahan yang sama dan alignment kategori terjadi setelah override. Adopsi producer serta
+  tes alignment dilacak di Issue #71; kontrak tidak otomatis mengubah builder, UI, renderer, atau formatter.
 
 ## Riset desain statistik (A-005)
 
