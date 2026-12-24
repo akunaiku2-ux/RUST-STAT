@@ -2,7 +2,7 @@ use proptest::prelude::*;
 use serde_json::{Value, json};
 use stat_contract::{Align, ChartKind, ColumnFormat, Table};
 use stat_report::{
-    Cell, ChartBuilder, Column, Trace, ModelBuilder, Positions, TableBuilder, Words, decimals_for,
+    Cell, ChartBuilder, Column, ModelBuilder, Positions, TableBuilder, Trace, Words, decimals_for,
     paragraph,
 };
 
