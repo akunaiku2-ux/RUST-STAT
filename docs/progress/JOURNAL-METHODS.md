@@ -217,3 +217,11 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
 - Crate baru `stat-report`, karena semua `stat-methods-*` membutuhkannya. Kontrak hanya memuat satu bahasa per blok;
   usulan aditif ada di Issue #57 dan tidak memblokir.
 - Penyimpangan dari B.3: kode dan spesifikasi ditulis dalam sesi yang sama, kode lebih dulu.
+
+## 2026-12-24 08:30 UTC, C-015: selesai
+
+- `stat-report`: tabel, grafik, teks, dan hasil model; nilai yang tidak terhingga selalu disertai alasan. Generator
+  `docs/methods/<id>.md` menulis ulang bagian dari katalog dan mempertahankan bagian yang ditulis tangan.
+- Tes `every_method_has_a_current_page` di `stat-methods` menolak halaman yang hilang, usang, atau belum ditulis. Belum
+  ada metode terdaftar, jadi pemakaian nyata pertama terjadi di C-101.
+- Batas: hasil masih satu bahasa (Issue #57); pemformatan angka milik AGEN-1 (A-012).

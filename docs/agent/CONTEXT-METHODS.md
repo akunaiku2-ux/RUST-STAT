@@ -68,4 +68,9 @@
   per level. Uji Tipe III butuh `Contrast::Sum` dan `empty_cells == 0`. Laporkan `missing`, `without_weight`, dan
   `unused_categories` bila tidak nol. `matrix_for` mengodekan data baru dengan simpul dan level yang sama.
 - CI hanya menampilkan stdout tes: untuk mencari sebab kegagalan, cetak sementara dengan awalan `error:`.
-- Berikutnya `C-015` (pembangun hasil dan generator dokumen).
+- `C-015` selesai: `stat_report::{TableBuilder, Column, Cell, ChartBuilder, ModelBuilder, Words, decimals_for}`. Teks
+  selalu diberikan dalam dua bahasa; blok memuat Inggris sampai Issue #57 dijawab. Alasan sel kosong lewat
+  `Cell::or(nilai, &alasan)`; jangan membulatkan angka.
+- Halaman metode: tulis bagian "When to use it", "Assumptions", dan "Output" di `docs/methods/<id>.md`, lalu jalankan
+  `dev-rust` dengan `package=stat-methods` dan `filter=current_page`; tes mencetak halaman yang benar.
+- Berikutnya `C-101` (`general.descriptives`, 4 ID).
