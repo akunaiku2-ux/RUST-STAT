@@ -1,0 +1,21 @@
+[package]
+name = "stat-ts"
+description = "Lag polynomials, correlograms and state space models"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+libm = "0.2"
+stat-linalg = { path = "../stat-linalg" }
+stat-math = { path = "../stat-math" }
+
+[dev-dependencies]
+proptest = { version = "1.12", default-features = false, features = ["std"] }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true
