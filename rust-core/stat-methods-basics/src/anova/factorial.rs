@@ -600,7 +600,7 @@ fn estimate_limits(estimate: &Estimate, level: f64) -> [Cell; 3] {
 
 fn add_joint(table: &mut TableBuilder, lead: &[Cell], name: &Words, joint: Option<&Joint>) {
     let reason = w(
-        "variabel respons saling bergantung atau lebih banyak daripada derajat bebas galat",
+        "variabelnya saling bergantung atau lebih banyak daripada derajat bebas galat",
         "the responses depend on each other or outnumber the error degrees of freedom",
     );
     let few = w(

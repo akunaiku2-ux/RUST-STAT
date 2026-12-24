@@ -625,6 +625,70 @@ fn long_data_do_not_change_the_answer() {
     }
 }
 
+/// In every method, weights count as repeated cases, incomplete cases do not count and each split
+/// group has its own model.
+#[test]
+fn weights_splits_and_missing_values() {
+    let mut rows: Vec<[f64; 6]> = Vec::new();
+    for i in 0..36_u32 {
+        let x = |k: u32| f64::from((i * i * k + 7 * i + k) % 23);
+        let split = f64::from(i / 18);
+        let weight = f64::from(1 + i % 3);
+        rows.push([x(3), x(5), f64::from(i % 3), f64::from(i / 3 % 2), split, weight]);
+    }
+    rows[4][0] = f64::NAN;
+    rows[20][1] = f64::NAN;
+    let build = |rows: &[[f64; 6]]| {
+        let mut builder = DatasetBuilder::new();
+        for (j, name) in ["y", "z", "a", "b", "part", "n"].iter().enumerate() {
+            let values: Vec<f64> = rows.iter().map(|row| row[j]).collect();
+            builder = builder.numeric(name, &values);
+        }
+        builder
+    };
+    let repeated: Vec<[f64; 6]> = rows
+        .iter()
+        .flat_map(|row| vec![*row; row[5] as usize])
+        .collect();
+    let half: Vec<[f64; 6]> = repeated.iter().filter(|row| row[4] == 1.0).copied().collect();
+    let weighted = dataset(build(&rows).weight("n").split(&["part"]));
+    let plain = dataset(build(&half));
+
+    let request = |id: &str, variables: &[&str]| {
+        MethodRequest::new(id, "ds-1")
+            .with_role("variables", variables)
+            .with_role("group", &["a"])
+    };
+    for (request, tables) in [
+        (request(ONEWAY, &["y"]), ["anova", "welch", "means"].as_slice()),
+        (
+            request(TWOWAY, &["y"]).with_role("second_group", &["b"]),
+            &["fit", "effects", "means", "cells"],
+        ),
+        (
+            request(ANCOVA, &["y"]).with_role("covariates", &["z"]),
+            &["fit", "effects", "slopes", "equal_slopes", "means"],
+        ),
+        (
+            request(MANOVA, &["y", "z"]).with_role("second_group", &["b"]),
+            &["fit", "multivariate", "effects", "means"],
+        ),
+    ] {
+        let (all, alone) = (run(&weighted, &request), run(&plain, &request));
+        for id in tables {
+            let (all, alone) = (table(&all, id), table(&alone, id));
+            assert_eq!(all.rows.len(), 2 * alone.rows.len(), "{id}");
+            for column in &alone.columns {
+                let (all, alone) = (numbers(all, &column.key), numbers(alone, &column.key));
+                for (a, b) in all[alone.len()..].iter().zip(&alone) {
+                    let same = (a - b).abs() <= 1e-10 * (1.0 + b.abs());
+                    assert!(same || (a.is_nan() && b.is_nan()), "{id} {} {a} {b}", column.key);
+                }
+            }
+        }
+    }
+}
+
 /// Two crossed factors with at least one case in each cell and one more somewhere.
 fn crossed() -> impl Strategy<Value = Cases> {
     (2_usize..4, 2_usize..4).prop_flat_map(|(a, b)| {
@@ -659,6 +723,7 @@ fn close(a: f64, b: f64, scale: f64) -> bool {
 }
 
 proptest! {
+    #![proptest_config(ProptestConfig { cases: 20_000, max_global_rejects: 100_000, ..ProptestConfig::default() })]
     /// Type I adds up to the model, and neither the order of the levels nor the scale matters.
     #[test]
     fn sums_of_squares_are_consistent(cases in crossed()) {
