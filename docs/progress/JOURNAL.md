@@ -345,3 +345,11 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   dan toolkit sendiri sebagai cadangan. GPUI tertahan oleh `vswhom-sys`/`cc`; Slint oleh lisensi.
   Ini bukan pilihan akhir atau bukti kemurnian: prototipe, `cargo deny`, `purity deps`/`exe`, dan
   G1-G12 tetap dibuktikan di A-009.
+
+## 2026-12-24 06:34 UTC, A-001 selesai
+
+- PR #47 di-merge sebagai `7c1b500`; ADR `APP-0001` sekarang ada di `main`. Run `main` 51527494927
+  (`ci`) dan 51527495008 (`ci-guard`) hijau, sehingga A-001 ditandai `DONE` dan baris traceability-nya
+  `terbukti`.
+- C-002 juga sudah `DONE` dan G2 terbuka. Berikutnya A-002; pilihan kerangka UI dan bukti G1-G12
+  tetap berada di A-009, bukan dianggap selesai oleh audit dokumen ini.
