@@ -94,4 +94,9 @@
   membalik distribusi t nonsentral.
 - Nama pada sumbu grafik kini diterjemahkan lewat `/series/{i}/x/{j}` (Issue #66, kontrak PR #69).
 - `dev.sh` hanya mencetak `OK` bila lulus; periksa anotasi untuk memastikan jumlah tes yang berjalan.
-- Berikutnya: `C-105`.
+- `C-105` selesai: `stat_methods_basics::{variation, crossed}`. `variation` memuat tabel satu arah, uji Welch, dan interval
+  proporsi varians (F nonsentral). `crossed::Model` memuat satu atau dua faktor, kovariat, beberapa respons, bobot frekuensi,
+  jenis I sampai III, rata-rata disesuaikan, dan uji multivariat; dapat dipakai `posthoc` (galat gabungan, `level_mean`).
+- `crosstabs::check_different` hanya membandingkan nama pertama dari kedua daftar; panggil per pasangan bila ada banyak.
+- `pip download` dari sumber (`--no-binary`) dapat macet; ambil *wheel* saja.
+- Berikutnya: `C-106`.
