@@ -167,7 +167,9 @@ fn remove(basis: &Matrix, columns: &Matrix) -> Matrix {
 
 /// `a^T b`.
 fn products(a: &Matrix, b: &Matrix) -> Matrix {
-    Matrix::from_fn(a.columns(), b.columns(), |i, j| dot(a.column(i), b.column(j)))
+    Matrix::from_fn(a.columns(), b.columns(), |i, j| {
+        dot(a.column(i), b.column(j))
+    })
 }
 
 /// An allowance for rounding in the form that the rank decision takes.
@@ -280,17 +282,14 @@ impl Model {
                 return Err(Refusal::Dependent);
             }
             let residuals = remove(&space.basis, &y_part);
-            let coefficients = space
-                .transform
-                .multiply(&products(&space.basis, &y_part))?;
+            let coefficients = space.transform.multiply(&products(&space.basis, &y_part))?;
             let mut noise = 1.0_f64;
             let errors = (0..responses)
                 .map(|j| {
                     let rest = residuals.column(j);
                     let error = dot(rest, rest);
-                    let largest = |values: &[f64]| {
-                        values.iter().fold(0.0_f64, |most, x| most.max(x.abs()))
-                    };
+                    let largest =
+                        |values: &[f64]| values.iter().fold(0.0_f64, |most, x| most.max(x.abs()));
                     let size = largest(&cases.responses[j]);
                     if error <= rounding(n, size) {
                         return 0.0;
@@ -567,7 +566,11 @@ impl Joint {
     }
 
     fn sum(&self, part: impl Fn(f64) -> f64) -> f64 {
-        sum(&self.eigenvalues.iter().map(|&x| part(x)).collect::<Vec<_>>())
+        sum(&self
+            .eigenvalues
+            .iter()
+            .map(|&x| part(x))
+            .collect::<Vec<_>>())
     }
 
     pub fn pillai(&self) -> Statistic {
@@ -619,7 +622,10 @@ impl Joint {
     }
 
     pub fn roy(&self) -> Statistic {
-        let value = self.eigenvalues.iter().fold(0.0_f64, |most, &x| most.max(x));
+        let value = self
+            .eigenvalues
+            .iter()
+            .fold(0.0_f64, |most, &x| most.max(x));
         let df1 = self.responses.max(self.df);
         let df2 = self.error_df - df1 + self.df;
         Statistic {

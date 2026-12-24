@@ -23,7 +23,12 @@ fn analyse(set: &Set) -> OneWay {
     let groups: Vec<_> = set
         .units
         .iter()
-        .map(|unit| (unit.values.values.as_slice(), unit.values.weights.as_deref()))
+        .map(|unit| {
+            (
+                unit.values.values.as_slice(),
+                unit.values.weights.as_deref(),
+            )
+        })
         .collect();
     one_way(&groups)
 }

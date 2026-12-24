@@ -168,9 +168,8 @@ fn patients() -> Vec<(f64, usize, usize)> {
 }
 
 fn two_factors(rows: &[(f64, usize, usize)]) -> DatasetBuilder {
-    let pick = |value: fn(&(f64, usize, usize)) -> f64| -> Vec<f64> {
-        rows.iter().map(value).collect()
-    };
+    let pick =
+        |value: fn(&(f64, usize, usize)) -> f64| -> Vec<f64> { rows.iter().map(value).collect() };
     DatasetBuilder::new()
         .numeric("y", &pick(|row| row.0))
         .numeric("drug", &pick(|row| row.1 as f64))
@@ -345,10 +344,7 @@ fn unbalanced_two_way_table() {
             assert_printed(*value, printed);
         }
         assert_printed(ss[4], "5080.816667");
-        assert_eq!(
-            numbers(effects, "df"),
-            [11.0, 3.0, 2.0, 6.0, 46.0, 57.0]
-        );
+        assert_eq!(numbers(effects, "df"), [11.0, 3.0, 2.0, 6.0, 46.0, 57.0]);
         assert_eq!(result.warnings[0].code, "W_UNBALANCED");
     }
     let result = run(&data, &twoway());
@@ -371,7 +367,10 @@ fn two_way_designs_that_cannot_be_tested() {
     let error = try_run(&data, &twoway()).expect_err("an empty cell");
     assert_eq!(error.code, ErrorCode::NotEnoughObs);
     let additive = twoway().with_option("interaction", false);
-    assert_eq!(texts(table(&run(&data, &additive), "effects"), "source").len(), 5);
+    assert_eq!(
+        texts(table(&run(&data, &additive), "effects"), "source").len(),
+        5
+    );
 
     let single: Vec<(f64, usize, usize)> = (0..6)
         .map(|i| ([3.0, 5.0, 4.0, 9.0, 8.0, 7.0][i], i / 3, i % 3))
@@ -531,7 +530,11 @@ fn fabrics(first: impl Fn(usize) -> usize, levels: usize, second: bool) -> Cases
 /// Stata manual, `manova`. The two factors with two levels each are taken as one with four.
 #[test]
 fn multivariate_tests_of_fabrics() {
-    let one = fit(&fabrics(|i| i / 6 * 3 + i % 3, 12, false), Design::default()).expect("a model");
+    let one = fit(
+        &fabrics(|i| i / 6 * 3 + i % 3, 12, false),
+        Design::default(),
+    )
+    .expect("a model");
     let two = fit(&fabrics(|i| i % 3, 3, true), INTERACTION).expect("a model");
     let all = one.whole().expect("finite");
     let proportion = two
@@ -634,7 +637,14 @@ fn weights_splits_and_missing_values() {
         let x = |k: u32| f64::from((i * i * k + 7 * i + k) % 23);
         let split = f64::from(i / 18);
         let weight = f64::from(1 + i % 3);
-        rows.push([x(3), x(5), f64::from(i % 3), f64::from(i / 3 % 2), split, weight]);
+        rows.push([
+            x(3),
+            x(5),
+            f64::from(i % 3),
+            f64::from(i / 3 % 2),
+            split,
+            weight,
+        ]);
     }
     rows[4][0] = f64::NAN;
     rows[20][1] = f64::NAN;
@@ -650,7 +660,11 @@ fn weights_splits_and_missing_values() {
         .iter()
         .flat_map(|row| vec![*row; row[5] as usize])
         .collect();
-    let half: Vec<[f64; 6]> = repeated.iter().filter(|row| row[4] == 1.0).copied().collect();
+    let half: Vec<[f64; 6]> = repeated
+        .iter()
+        .filter(|row| row[4] == 1.0)
+        .copied()
+        .collect();
     let weighted = dataset(build(&rows).weight("n").split(&["part"]));
     let plain = dataset(build(&half));
 
@@ -660,7 +674,10 @@ fn weights_splits_and_missing_values() {
             .with_role("group", &["a"])
     };
     for (request, tables) in [
-        (request(ONEWAY, &["y"]), ["anova", "welch", "means"].as_slice()),
+        (
+            request(ONEWAY, &["y"]),
+            ["anova", "welch", "means"].as_slice(),
+        ),
         (
             request(TWOWAY, &["y"]).with_role("second_group", &["b"]),
             &["fit", "effects", "means", "cells"],
@@ -682,7 +699,11 @@ fn weights_splits_and_missing_values() {
                 let (all, alone) = (numbers(all, &column.key), numbers(alone, &column.key));
                 for (a, b) in all[alone.len()..].iter().zip(&alone) {
                     let same = (a - b).abs() <= 1e-10 * (1.0 + b.abs());
-                    assert!(same || (a.is_nan() && b.is_nan()), "{id} {} {a} {b}", column.key);
+                    assert!(
+                        same || (a.is_nan() && b.is_nan()),
+                        "{id} {} {a} {b}",
+                        column.key
+                    );
                 }
             }
         }

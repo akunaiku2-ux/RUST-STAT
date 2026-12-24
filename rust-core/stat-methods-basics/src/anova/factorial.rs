@@ -278,33 +278,46 @@ impl Tables {
             .column(Column::int("n", w("N", "N")))
             .column(Column::int("missing", w("Hilang", "Missing")))
             .column(num("r2", "R kuadrat", "R squared", 3).bounded())
-            .column(num(
-                "r2_adjusted",
-                "R kuadrat disesuaikan",
-                "Adjusted R squared",
-                3,
-            ).bounded())
+            .column(
+                num(
+                    "r2_adjusted",
+                    "R kuadrat disesuaikan",
+                    "Adjusted R squared",
+                    3,
+                )
+                .bounded(),
+            )
             .column(num(
                 "rmse",
                 "Simpangan baku galat",
                 "Std. deviation of the error",
                 decimals.scale,
             ));
-        let mut joint = table("multivariate", w("Uji multivariat", "Multivariate tests"), &split)
-            .column(Column::text("source", w("Sumber", "Source")))
-            .column(Column::text("statistic", w("Statistik", "Statistic")))
-            .column(num("value", "Nilai", "Value", 4))
-            .column(num("f", "F", "F", 3))
-            .column(num("df1", "db 1", "df 1", 0))
-            .column(num("df2", "db 2", "df 2", 1))
-            .column(Column::p("p", w("p", "p")))
-            .column(num(
+        let mut joint = table(
+            "multivariate",
+            w("Uji multivariat", "Multivariate tests"),
+            &split,
+        )
+        .column(Column::text("source", w("Sumber", "Source")))
+        .column(Column::text("statistic", w("Statistik", "Statistic")))
+        .column(num("value", "Nilai", "Value", 4))
+        .column(num("f", "F", "F", 3))
+        .column(num("df1", "db 1", "df 1", 0))
+        .column(num("df2", "db 2", "df 2", 1))
+        .column(Column::p("p", w("p", "p")))
+        .column(
+            num(
                 "partial_eta2",
                 "Eta kuadrat parsial",
                 "Partial eta squared",
                 3,
-            ).bounded())
-            .column(Column::text("accuracy", w("Sebaran F", "Distribution of F")));
+            )
+            .bounded(),
+        )
+        .column(Column::text(
+            "accuracy",
+            w("Sebaran F", "Distribution of F"),
+        ));
         joint.note(w(
             "Batas atas F untuk akar terbesar Roy membuat nilai p-nya menjadi batas bawah.",
             "F for Roy's largest root is an upper bound, so its p-value is a lower bound.",
@@ -313,35 +326,45 @@ impl Tables {
             format!("Pengaruh, jumlah kuadrat jenis {kind}"),
             format!("Effects, type {kind} sums of squares"),
         );
-        let effects = table("effects", title, &lead)
-            .column(Column::text("source", w("Sumber", "Source")));
-        let effects = variance_columns(effects, decimals.square).column(num(
-            "partial_eta2",
-            "Eta kuadrat parsial",
-            "Partial eta squared",
-            3,
-        ).bounded());
+        let effects =
+            table("effects", title, &lead).column(Column::text("source", w("Sumber", "Source")));
+        let effects = variance_columns(effects, decimals.square).column(
+            num(
+                "partial_eta2",
+                "Eta kuadrat parsial",
+                "Partial eta squared",
+                3,
+            )
+            .bounded(),
+        );
         let [lower, upper] = limit_columns(level, 3);
         let effects = effects.column(lower.bounded()).column(upper.bounded());
-        let mut effects = effects.column(num(
-            "partial_omega2",
-            "Omega kuadrat parsial",
-            "Partial omega squared",
-            3,
-        ).bounded());
+        let mut effects = effects.column(
+            num(
+                "partial_omega2",
+                "Omega kuadrat parsial",
+                "Partial omega squared",
+                3,
+            )
+            .bounded(),
+        );
         effects.note(w(
             "Interval adalah interval proporsi varians parsial di populasi. Interval ini diturunkan untuk \
              rancangan seimbang; untuk rancangan lain sifatnya hampiran.",
             "The interval is that of the partial proportion of variance in the population. It is derived \
              for balanced designs and is approximate for others.",
         ));
-        let slopes = table("slopes", w("Kemiringan kovariat", "Slopes of covariates"), &lead)
-            .column(Column::text("covariate", w("Kovariat", "Covariate")))
-            .column(num("slope", "Kemiringan", "Slope", 4))
-            .column(num("se", "Galat baku", "Std. error", 4))
-            .column(num("t", "t", "t", 3))
-            .column(Column::int("df", w("db", "df")))
-            .column(Column::p("p", w("p", "p")));
+        let slopes = table(
+            "slopes",
+            w("Kemiringan kovariat", "Slopes of covariates"),
+            &lead,
+        )
+        .column(Column::text("covariate", w("Kovariat", "Covariate")))
+        .column(num("slope", "Kemiringan", "Slope", 4))
+        .column(num("se", "Galat baku", "Std. error", 4))
+        .column(num("t", "t", "t", 3))
+        .column(Column::int("df", w("db", "df")))
+        .column(Column::p("p", w("p", "p")));
         let slopes = limits(slopes, 4);
         let mut parallel = table(
             "equal_slopes",
@@ -372,7 +395,12 @@ impl Tables {
             .column(Column::text("group", w("Kelompok", "Group")))
             .column(Column::int("n", w("N", "N")))
             .column(num("mean", "Rata-rata", "Mean", decimals.scale))
-            .column(num("sd", "Simpangan baku", "Std. deviation", decimals.scale));
+            .column(num(
+                "sd",
+                "Simpangan baku",
+                "Std. deviation",
+                decimals.scale,
+            ));
         Self {
             fit,
             joint,
@@ -610,7 +638,10 @@ fn add_joint(table: &mut TableBuilder, lead: &[Cell], name: &Words, joint: Optio
         "there are too few error degrees of freedom for this approximation",
     );
     let statistics = [
-        (w("Jejak Pillai", "Pillai's trace"), joint.map(Joint::pillai)),
+        (
+            w("Jejak Pillai", "Pillai's trace"),
+            joint.map(Joint::pillai),
+        ),
         (w("Lambda Wilks", "Wilks' lambda"), joint.map(Joint::wilks)),
         (
             w("Jejak Hotelling-Lawley", "Hotelling-Lawley trace"),

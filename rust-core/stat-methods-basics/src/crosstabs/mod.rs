@@ -37,11 +37,7 @@ impl Categories {
     }
 
     /// The category of each row of a group.
-    pub fn codes(
-        &self,
-        group: &Group<'_>,
-        name: &str,
-    ) -> Result<Vec<Option<usize>>, EngineError> {
+    pub fn codes(&self, group: &Group<'_>, name: &str) -> Result<Vec<Option<usize>>, EngineError> {
         let column = group.data.column(name).ok_or_else(|| unknown(name))?;
         let part = column.categorical();
         let places: Vec<Option<usize>> = part

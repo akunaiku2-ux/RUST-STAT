@@ -1206,6 +1206,7 @@ dependencies = [
  "serde_json",
  "stat-contract",
  "stat-data",
+ "stat-linalg",
  "stat-math",
  "stat-report",
  "stat-resample",
