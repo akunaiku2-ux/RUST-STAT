@@ -146,3 +146,22 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
 - Salinan NIST di `ceres-solver` salah cetak untuk b1 Roszman1; diperbaiki menurut berkas asli NIST.
 - Data uji disimpan sebagai JSON, karena A.14.2 tidak mengizinkan `.dat`.
 - Batas: Lanczos1 hanya cocok 1e-2 untuk jumlah kuadrat dan galat baku; kecepatan belum diukur (C-036).
+
+## 2026-12-23 12:05 UTC, C-011: model linear dan kovarians robust (dimulai)
+
+- Riset: empat pencarian web dan satu kumpulan Crossref; log di `docs/literature/linear-model.md`. Enam makalah baru
+  masuk bibliografi (total 264).
+- Lisensi data: `macrodata` dan `grunfeld` di statsmodels dinyatakan domain publik; nilai acuannya BSD-3-Clause.
+- Temuan: nilai Stata untuk Grunfeld meleset 1e-7 dengan data presisi ganda dan cocok sampai digit terakhir dengan
+  presisi tunggal. Toleransi tidak dilonggarkan.
+- Isi: crate `stat-model`, `stat_linalg::ColumnSpace`, 11 masalah NIST linear, dan tes terhadap definisi langsung.
+
+## 2026-12-23 12:40 UTC, C-011: selesai
+
+- Bukti: PR #46. 11 masalah NIST linear (toleransi 1e-10), galat baku Stata dan R (1e-11 dan 1e-9), dan sepuluh
+  properti terhadap definisi langsung dengan 20.000 kasus masing-masing (`dev-rust` run 51322089792).
+- Cacat yang ditemukan sebelum merge: jumlah biasa atas 300.000 baris meleset 5e-12 dan galat itu tumbuh dengan n.
+  Semua jumlah kovarians robust kini dihitung per blok; ada tes dengan 1,5 juta observasi.
+- Batas: CR2 dan derajat bebasnya belum punya nilai terbitan, hanya definisi langsung dan kasus yang dihitung tangan.
+  CR2 dan CR3 hanya untuk satu arah klaster. Pemilihan bandwidth otomatis belum ada (C-119). Kecepatan belum diukur
+  (C-036).
