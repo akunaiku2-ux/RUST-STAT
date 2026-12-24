@@ -1,6 +1,6 @@
 # Kesiapan metode (AGEN-2)
 
-Ringkasan manusiawi menurut P.9 protokol. Pemeriksaan otomatis tetap milik `xtask release-readiness`.
+Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xtask release-readiness`.
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|

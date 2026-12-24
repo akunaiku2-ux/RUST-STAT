@@ -73,7 +73,7 @@
   `Cell::or(nilai, &alasan)`; jangan membulatkan angka.
 - Halaman metode: tulis bagian "When to use it", "Assumptions", dan "Output" di `docs/methods/<id>.md`, lalu jalankan
   `dev-rust` dengan `package=stat-methods` dan `filter=current_page`; tes mencetak halaman yang benar.
-- `C-101` selesai (PR #63): crate `stat-methods-basics`. `sample::Sample` (persentil, engsel, momen, pangkasan, bobot)
+- `C-101` selesai (PR #64): crate `stat-methods-basics`. `sample::Sample` (persentil, engsel, momen, pangkasan, bobot)
   dan `frame` (kelompok *split*, bobot, data hilang, tabel) dipakai ulang oleh metode berikutnya. Tes memakai
   pembantu di `tests/suite/main.rs`.
 - Metode terdaftar tanpa data referensi tetap `not_ready` di `METHODS-READINESS.md` sampai `P-1nn` selesai.
