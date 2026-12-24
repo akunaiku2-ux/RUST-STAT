@@ -154,7 +154,10 @@ fn successes(
         Some("each") => (0..levels.len()).map(at).collect(),
         Some("first") => vec![at(0)],
         Some("value") => {
-            let wanted = request.option_str("success_value").unwrap_or_default().trim();
+            let wanted = request
+                .option_str("success_value")
+                .unwrap_or_default()
+                .trim();
             let number = wanted.parse::<f64>().ok();
             let same = |value: &Scalar, label: Option<&str>| {
                 let equal = match value {
@@ -176,13 +179,20 @@ fn successes(
                     level: None,
                 }],
                 (None, None) => {
-                    let first: Vec<String> =
-                        levels.iter().take(5).map(|level| scalar(&level.value)).collect();
+                    let first: Vec<String> = levels
+                        .iter()
+                        .take(5)
+                        .map(|level| scalar(&level.value))
+                        .collect();
                     let first = first.join(", ");
                     return Err(EngineError::new(
                         ErrorCode::InvalidRequest,
-                        format!("Nilai \"{wanted}\" tidak ada pada \"{name}\". Contoh nilai: {first}."),
-                        format!("\"{name}\" has no value \"{wanted}\". Some of its values: {first}."),
+                        format!(
+                            "Nilai \"{wanted}\" tidak ada pada \"{name}\". Contoh nilai: {first}."
+                        ),
+                        format!(
+                            "\"{name}\" has no value \"{wanted}\". Some of its values: {first}."
+                        ),
                     ));
                 }
             }
@@ -361,11 +371,18 @@ impl Method for ProportionIntervals {
         let errors = rows.iter().map(|(_, count, n)| standard_error(*count, *n));
         let decimals = decimals_for(errors).max(3);
         let [lower, upper] = limit_columns(level, decimals);
-        let title = w("Interval kepercayaan proporsi", "Confidence intervals for proportions");
+        let title = w(
+            "Interval kepercayaan proporsi",
+            "Confidence intervals for proportions",
+        );
         let mut builder = table("proportions", title, &lead)
             .column(Column::int("count", w("Frekuensi", "Count")))
             .column(Column::int("n", w("N", "N")))
-            .column(Column::num("proportion", w("Proporsi", "Proportion"), decimals))
+            .column(Column::num(
+                "proportion",
+                w("Proporsi", "Proportion"),
+                decimals,
+            ))
             .column(Column::num("se", w("Galat baku", "Std. error"), decimals))
             .column(Column::text("interval", w("Interval", "Interval")))
             .column(lower)

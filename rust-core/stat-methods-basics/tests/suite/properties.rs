@@ -12,14 +12,23 @@ const RULES: [QuantileRule; 4] = [
 
 /// Values on a grid, so that ties are common, with integer weights.
 fn weighted() -> impl Strategy<Value = Vec<(f64, u32)>> {
-    prop::collection::vec(((-40..40).prop_map(|x| f64::from(x) / 8.0), 1_u32..5), 1..40)
+    prop::collection::vec(
+        ((-40..40).prop_map(|x| f64::from(x) / 8.0), 1_u32..5),
+        1..40,
+    )
 }
 
 fn split(cases: &[(f64, u32)]) -> (Sample, Sample) {
     let values: Vec<f64> = cases.iter().map(|case| case.0).collect();
     let weights = cases.iter().map(|case| f64::from(case.1)).collect();
-    let repeated = cases.iter().flat_map(|&(x, n)| vec![x; n as usize]).collect();
-    (Sample::new(values, Some(weights)), Sample::new(repeated, None))
+    let repeated = cases
+        .iter()
+        .flat_map(|&(x, n)| vec![x; n as usize])
+        .collect();
+    (
+        Sample::new(values, Some(weights)),
+        Sample::new(repeated, None),
+    )
 }
 
 fn close(a: f64, b: f64) -> bool {

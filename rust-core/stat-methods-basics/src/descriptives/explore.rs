@@ -2,8 +2,8 @@
 //! cases and within the levels of factors.
 
 use stat_contract::{
-    Chart, EngineError, ErrorCode, Issue, MethodDescriptor, MethodRequest, MethodResult, OptionSpec,
-    Profile, Reference, Slot, Table, ValidationReport, VerificationLevel,
+    Chart, EngineError, ErrorCode, Issue, MethodDescriptor, MethodRequest, MethodResult,
+    OptionSpec, Profile, Reference, Slot, Table, ValidationReport, VerificationLevel,
 };
 use stat_data::method::{Method, RunCx, ValidateCx};
 use stat_report::{Cell, Column, Words, decimals_for};
@@ -220,7 +220,9 @@ impl Method for Explore {
             if many {
                 result.warn(
                     "W_CHARTS_OMITTED",
-                    &format!("Histogram dan plot Q-Q hanya dibuat untuk paling banyak {CHARTS} kelompok."),
+                    &format!(
+                        "Histogram dan plot Q-Q hanya dibuat untuk paling banyak {CHARTS} kelompok."
+                    ),
                     &format!("Histograms and Q-Q plots are only made for at most {CHARTS} groups."),
                 );
             }
@@ -326,7 +328,10 @@ fn robust_table(
     let num = |key: &str, label| Column::num(key, label, decimals);
     let rule = rule(request);
     let [lower, upper] = limit_columns(level, decimals);
-    let title = w("Lokasi dan sebaran tahan pencilan", "Robust location and spread");
+    let title = w(
+        "Lokasi dan sebaran tahan pencilan",
+        "Robust location and spread",
+    );
     let mut builder = table("robust", title, lead)
         .column(num("median", w("Median", "Median")))
         .column(num("iqr", w("Rentang antarkuartil", "Interquartile range")))
@@ -420,7 +425,11 @@ fn extreme_table(units: &[Unit], lead: &[Column], count: usize) -> Table {
         .column(Column::text("end", w("Ujung", "End")))
         .column(Column::int("rank", w("Peringkat", "Rank")))
         .column(Column::int("case", w("Kasus", "Case")))
-        .column(Column::num("value", w("Nilai", "Value"), scale_decimals(units)));
+        .column(Column::num(
+            "value",
+            w("Nilai", "Value"),
+            scale_decimals(units),
+        ));
     builder.note(w(
         "Kasus adalah nomor baris dalam data.",
         "The case is the row number in the data.",

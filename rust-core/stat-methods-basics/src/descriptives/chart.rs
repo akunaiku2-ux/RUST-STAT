@@ -119,7 +119,13 @@ pub(super) fn normal_scores(unit: &Unit) -> (Vec<f64>, Vec<f64>) {
     let last = points.len().saturating_sub(1);
     let shown = points.len().min(POINTS);
     (0..shown)
-        .map(|k| points[if shown == 1 { 0 } else { k * last / (shown - 1) }])
+        .map(|k| {
+            points[if shown == 1 {
+                0
+            } else {
+                k * last / (shown - 1)
+            }]
+        })
         .map(|(value, p)| (value, normal.quantile(p)))
         .unzip()
 }
@@ -170,8 +176,7 @@ impl Boxed {
         let sample = &unit.sample;
         let (lower, upper) = sample.hinges();
         let spread = upper - lower;
-        let beyond =
-            |x: f64, steps: f64| x < lower - steps * spread || x > upper + steps * spread;
+        let beyond = |x: f64, steps: f64| x < lower - steps * spread || x > upper + steps * spread;
         let mut boxed = Self {
             lower,
             upper,
@@ -221,7 +226,10 @@ pub(super) fn boxes(id: &str, name: &Words, units: &[&Unit]) -> Option<Chart> {
     );
     chart.series(
         Trace::points(
-            w("Median dan nilai tanpa pencilan", "Median and values without outliers"),
+            w(
+                "Median dan nilai tanpa pencilan",
+                "Median and values without outliers",
+            ),
             Positions::Names(&names),
             &medians,
         )

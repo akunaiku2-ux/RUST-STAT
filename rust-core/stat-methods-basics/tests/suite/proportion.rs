@@ -142,7 +142,10 @@ fn the_profiles_choose_the_interval() {
     let spss = run(&data, &request(&["foreign"]).with_profile(Profile::Spss));
     assert_eq!(table(&spss, "proportions").rows.len(), 5);
     let neutral = run(&data, &request(&["foreign"]));
-    assert_eq!(texts(table(&neutral, "proportions"), "interval"), ["Wilson"]);
+    assert_eq!(
+        texts(table(&neutral, "proportions"), "interval"),
+        ["Wilson"]
+    );
 }
 
 #[test]
@@ -158,8 +161,15 @@ fn the_category_can_be_chosen() {
             .with_option("success_value", value);
         let result = run(&data, &request);
         let table = table(&result, "proportions");
-        let names: Vec<String> = texts(table, "category").iter().map(|x| x.to_string()).collect();
-        (names.join("+"), numbers(table, "count"), numbers(table, "n")[0])
+        let names: Vec<String> = texts(table, "category")
+            .iter()
+            .map(|x| x.to_string())
+            .collect();
+        (
+            names.join("+"),
+            numbers(table, "count"),
+            numbers(table, "n")[0],
+        )
     };
     let one = |name: &str, count: f64| (name.to_string(), vec![count], 4.0);
     assert_eq!(chosen("last", ""), one("Agrees", 2.0));
@@ -174,7 +184,11 @@ fn the_category_can_be_chosen() {
         .with_option("success_value", "ja");
     assert_eq!(issues(&data, &wrong), ["E_INVALID_REQUEST"]);
     let error = try_run(&data, &wrong).expect_err("no such value");
-    assert!(error.message_en.contains("maybe, no, yes"), "{}", error.message_en);
+    assert!(
+        error.message_en.contains("maybe, no, yes"),
+        "{}",
+        error.message_en
+    );
 }
 
 #[test]
@@ -182,7 +196,10 @@ fn every_split_group_counts_the_same_category() {
     let builder = DatasetBuilder::new()
         .numeric("won", &[0.0, 0.0, 1.0, 0.0, f64::NAN])
         .numeric("w", &[1.0, 2.0, 1.0, 1.0, 5.0])
-        .text("g", &[Some("a"), Some("a"), Some("b"), Some("b"), Some("c")])
+        .text(
+            "g",
+            &[Some("a"), Some("a"), Some("b"), Some("b"), Some("c")],
+        )
         .weight("w")
         .split(&["g"]);
     let data = dataset(builder);

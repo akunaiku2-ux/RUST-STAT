@@ -3,8 +3,8 @@ use stat_data::Dataset;
 use stat_data::testing::DatasetBuilder;
 
 use crate::{
-    assert_close, assert_printed, column, dataset, issues, mpg, numbers, repeated, run, table, texts,
-    try_run,
+    assert_close, assert_printed, column, dataset, issues, mpg, numbers, repeated, run, table,
+    texts, try_run,
 };
 
 const ID: &str = "general.descriptives.summary";
@@ -20,9 +20,35 @@ fn single(values: &[f64]) -> Dataset {
 /// The writing scores of 200 students (UCLA, hsb2), rebuilt from published value counts.
 fn write() -> Vec<f64> {
     let counts = [
-        (31, 4), (33, 4), (35, 2), (36, 2), (37, 3), (38, 1), (39, 5), (40, 3), (41, 10), (42, 2),
-        (43, 1), (44, 12), (45, 1), (46, 9), (47, 2), (49, 11), (50, 2), (52, 15), (53, 1), (54, 17),
-        (55, 3), (57, 12), (59, 25), (60, 4), (61, 4), (62, 18), (63, 4), (65, 16), (67, 7),
+        (31, 4),
+        (33, 4),
+        (35, 2),
+        (36, 2),
+        (37, 3),
+        (38, 1),
+        (39, 5),
+        (40, 3),
+        (41, 10),
+        (42, 2),
+        (43, 1),
+        (44, 12),
+        (45, 1),
+        (46, 9),
+        (47, 2),
+        (49, 11),
+        (50, 2),
+        (52, 15),
+        (53, 1),
+        (54, 17),
+        (55, 3),
+        (57, 12),
+        (59, 25),
+        (60, 4),
+        (61, 4),
+        (62, 18),
+        (63, 4),
+        (65, 16),
+        (67, 7),
     ];
     repeated(&counts.map(|(x, n)| (f64::from(x), n)))
 }
@@ -49,8 +75,12 @@ fn published_statistics_of_the_writing_scores() {
         assert_printed(numbers(interval, "ci_lower")[0], lower);
         assert_printed(numbers(interval, "ci_upper")[0], upper);
     }
-    for (rule, p5) in [("type_2", "35.5"), ("type_6", "35.05"), ("type_7", "35.95"), ("type_8", "35.35")]
-    {
+    for (rule, p5) in [
+        ("type_2", "35.5"),
+        ("type_6", "35.05"),
+        ("type_7", "35.95"),
+        ("type_8", "35.35"),
+    ] {
         let request = request(&["x"])
             .with_option("quantile_rule", rule)
             .with_option("percentiles", "5; 75");
@@ -61,7 +91,10 @@ fn published_statistics_of_the_writing_scores() {
 
 #[test]
 fn the_stata_profile_reports_moment_ratios() {
-    let result = run(&single(&mpg()), &request(&["x"]).with_profile(Profile::Stata));
+    let result = run(
+        &single(&mpg()),
+        &request(&["x"]).with_profile(Profile::Stata),
+    );
     let shape = table(&result, "shape");
     assert_printed(numbers(shape, "skewness")[0], "0.9487176");
     assert_printed(numbers(shape, "kurtosis")[0], "3.975005");
@@ -69,8 +102,7 @@ fn the_stata_profile_reports_moment_ratios() {
     let n = 74.0_f64;
     let skewness = (6.0 * (n - 2.0) / ((n + 1.0) * (n + 3.0))).sqrt();
     let square = (n + 1.0) * (n + 1.0);
-    let kurtosis =
-        (24.0 * n * (n - 2.0) * (n - 3.0) / (square * (n + 3.0) * (n + 5.0))).sqrt();
+    let kurtosis = (24.0 * n * (n - 2.0) * (n - 3.0) / (square * (n + 3.0) * (n + 5.0))).sqrt();
     assert_close(numbers(shape, "skewness_se")[0], skewness, 1e-14);
     assert_close(numbers(shape, "kurtosis_se")[0], kurtosis, 1e-14);
     let percentiles = table(&result, "percentiles");
@@ -91,7 +123,10 @@ fn missing_values_are_left_out_per_variable_or_per_case() {
     assert_eq!(texts(summary, "variable"), ["x", "Yield (y)"]);
     assert_eq!(numbers(summary, "n"), [3.0, 3.0]);
     assert_eq!(numbers(summary, "mean"), [3.0, 10.0 / 3.0]);
-    let result = run(&data, &request(&["x", "y"]).with_option("missing", "listwise"));
+    let result = run(
+        &data,
+        &request(&["x", "y"]).with_option("missing", "listwise"),
+    );
     let summary = table(&result, "summary");
     assert_eq!(numbers(summary, "missing"), [2.0, 2.0]);
     assert_eq!(numbers(summary, "mean"), [3.0, 4.0]);
@@ -111,7 +146,10 @@ fn split_groups_have_their_own_rows() {
     // One case has no standard deviation, and the note says so.
     assert!(numbers(summary, "sd")[0].is_nan());
     let note = summary.notes.join(" ");
-    assert!(note.contains("(missing) / x): at least two cases are needed"), "{note}");
+    assert!(
+        note.contains("(missing) / x): at least two cases are needed"),
+        "{note}"
+    );
 }
 
 #[test]
@@ -122,7 +160,11 @@ fn weights_are_frequencies_and_must_be_positive() {
         .weight("w");
     let result = run(&dataset(builder), &request(&["x"]));
     let expected = run(&single(&[1.0, 1.0, 2.0, 4.0, 4.0, 4.0]), &request(&["x"]));
-    for (id, key) in [("summary", "variance"), ("shape", "kurtosis"), ("percentiles", "p75")] {
+    for (id, key) in [
+        ("summary", "variance"),
+        ("shape", "kurtosis"),
+        ("percentiles", "p75"),
+    ] {
         let (actual, expected) = (table(&result, id), table(&expected, id));
         assert_close(numbers(actual, key)[0], numbers(expected, key)[0], 1e-14);
     }
@@ -142,17 +184,30 @@ fn undefined_statistics_have_a_reason() {
     assert_eq!(numbers(summary, "variance")[0], 0.0);
     assert!(column(summary, "mean")[1].is_null());
     let shape = table(&result, "shape").notes.join(" ");
-    assert!(shape.contains("(constant): all values are equal"), "{shape}");
+    assert!(
+        shape.contains("(constant): all values are equal"),
+        "{shape}"
+    );
     assert!(shape.contains("(empty): there are no values"), "{shape}");
-    assert_eq!(issues(&data, &request(&["constant", "empty"])), ["W_NO_VALUES"]);
+    assert_eq!(
+        issues(&data, &request(&["constant", "empty"])),
+        ["W_NO_VALUES"]
+    );
     assert_eq!(issues(&data, &request(&["empty"])), ["E_NOT_ENOUGH_OBS"]);
 }
 
 #[test]
 fn percentiles_are_read_from_text() {
     let data = single(&[1.0, 2.0, 3.0, 4.0, 5.0]);
-    let result = run(&data, &request(&["x"]).with_option("percentiles", "97.5, 50 2.5;50"));
-    let keys: Vec<&str> = table(&result, "percentiles").columns.iter().map(|c| &*c.key).collect();
+    let result = run(
+        &data,
+        &request(&["x"]).with_option("percentiles", "97.5, 50 2.5;50"),
+    );
+    let keys: Vec<&str> = table(&result, "percentiles")
+        .columns
+        .iter()
+        .map(|c| &*c.key)
+        .collect();
     assert_eq!(keys, ["variable", "p2_5", "p50", "p97_5"]);
     let none = run(&data, &request(&["x"]).with_option("percentiles", " "));
     assert_eq!(none.blocks.len(), 3);

@@ -9,7 +9,10 @@ fn sample(values: &[f64]) -> Sample {
 fn check(sample: &Sample, rule: QuantileRule, expected: &[(f64, f64)]) {
     for &(percent, value) in expected {
         let actual = sample.percentile(percent, rule);
-        assert!((actual - value).abs() < 1e-12 * value, "P{percent}: {actual}");
+        assert!(
+            (actual - value).abs() < 1e-12 * value,
+            "P{percent}: {actual}"
+        );
     }
 }
 
@@ -17,24 +20,30 @@ fn check(sample: &Sample, rule: QuantileRule, expected: &[(f64, f64)]) {
 #[test]
 fn certified_means_and_standard_deviations() {
     let mavro = [
-        180, 170, 180, 190, 180, 170, 150, 140, 150, 150, 170, 180, 180, 190, 190, 210, 200, 160, 140,
-        130, 130, 150, 150, 160, 150, 140, 130, 140, 150, 140, 150, 160, 150, 160, 190, 200, 200, 210,
-        220, 230, 240, 250, 270, 260, 260, 260, 270, 260, 250, 240,
+        180, 170, 180, 190, 180, 170, 150, 140, 150, 150, 170, 180, 180, 190, 190, 210, 200, 160,
+        140, 130, 130, 150, 150, 160, 150, 140, 130, 140, 150, 140, 150, 160, 150, 160, 190, 200,
+        200, 210, 220, 230, 240, 250, 270, 260, 260, 260, 270, 260, 250, 240,
     ];
-    let mavro: Vec<f64> = mavro.iter().map(|&x| f64::from(200_000 + x) / 1e5).collect();
+    let mavro: Vec<f64> = mavro
+        .iter()
+        .map(|&x| f64::from(200_000 + x) / 1e5)
+        .collect();
     let moments = sample(&mavro).moments();
     assert_close(moments.mean, 2.001856, 1e-15);
     assert_close(moments.sd, 0.000429123454003053, 1e-12);
 
     let michelso = [
-        85, 74, 90, 107, 93, 85, 95, 98, 98, 88, 100, 98, 93, 65, 76, 81, 100, 100, 96, 96, 96, 94, 96,
-        94, 88, 80, 85, 88, 90, 84, 83, 79, 81, 88, 88, 83, 80, 79, 76, 80, 88, 88, 88, 86, 72, 72, 62,
-        86, 97, 95, 88, 91, 85, 87, 84, 84, 85, 84, 84, 84, 89, 81, 81, 82, 80, 77, 76, 74, 75, 76, 91,
-        92, 89, 86, 88, 72, 84, 85, 85, 78, 89, 84, 78, 81, 76, 81, 79, 81, 82, 85, 87, 87, 81, 74, 81,
-        94, 95, 80, 81, 87,
+        85, 74, 90, 107, 93, 85, 95, 98, 98, 88, 100, 98, 93, 65, 76, 81, 100, 100, 96, 96, 96, 94,
+        96, 94, 88, 80, 85, 88, 90, 84, 83, 79, 81, 88, 88, 83, 80, 79, 76, 80, 88, 88, 88, 86, 72,
+        72, 62, 86, 97, 95, 88, 91, 85, 87, 84, 84, 85, 84, 84, 84, 89, 81, 81, 82, 80, 77, 76, 74,
+        75, 76, 91, 92, 89, 86, 88, 72, 84, 85, 85, 78, 89, 84, 78, 81, 76, 81, 79, 81, 82, 85, 87,
+        87, 81, 74, 81, 94, 95, 80, 81, 87,
     ];
     assert_eq!(michelso.len(), 100);
-    let michelso: Vec<f64> = michelso.iter().map(|&x| f64::from(29_900 + x) / 100.0).collect();
+    let michelso: Vec<f64> = michelso
+        .iter()
+        .map(|&x| f64::from(29_900 + x) / 100.0)
+        .collect();
     let moments = sample(&michelso).moments();
     assert_close(moments.mean, 299.8524, 1e-15);
     assert_close(moments.sd, 0.0790105478190518, 1e-12);
@@ -51,8 +60,14 @@ fn certified_means_and_standard_deviations() {
 fn certified_values_of_constructed_data() {
     let sets = [
         ([1.2, 1.1, 1.3], 0.099_999_999_999_999_98),
-        ([1_000_000.2, 1_000_000.1, 1_000_000.3], 0.100_000_000_034_924_6),
-        ([10_000_000.2, 10_000_000.1, 10_000_000.3], 0.100_000_000_558_793_54),
+        (
+            [1_000_000.2, 1_000_000.1, 1_000_000.3],
+            0.100_000_000_034_924_6,
+        ),
+        (
+            [10_000_000.2, 10_000_000.1, 10_000_000.3],
+            0.100_000_000_558_793_54,
+        ),
     ];
     for ([mean, low, high], sd) in sets {
         let values = repeated(&[(mean, 1), (low, 500), (high, 500)]);
@@ -146,7 +161,11 @@ fn the_rules_differ_as_defined() {
     assert_eq!(quartile(QuantileRule::Averaged), 5.5);
     assert_eq!(quartile(QuantileRule::Weibull), 5.25);
     assert_eq!(quartile(QuantileRule::Linear), 5.75);
-    assert_close(quartile(QuantileRule::MedianUnbiased), 5.0 + 5.0 / 12.0, 1e-15);
+    assert_close(
+        quartile(QuantileRule::MedianUnbiased),
+        5.0 + 5.0 / 12.0,
+        1e-15,
+    );
 }
 
 /// `(n + 1) p` in floating point misses the integer in some of these cases.

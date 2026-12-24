@@ -1193,6 +1193,20 @@ version = "0.1.0"
 dependencies = [
  "serde_json",
  "stat-data",
+ "stat-methods-basics",
+ "stat-report",
+]
+
+[[package]]
+name = "stat-methods-basics"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "proptest",
+ "serde_json",
+ "stat-contract",
+ "stat-data",
+ "stat-math",
  "stat-report",
 ]
 

@@ -110,7 +110,9 @@ pub(crate) fn groups<'a>(cx: &RunCx<'a>, result: &mut MethodResult) -> Vec<Group
         result.warn(
             "W_WEIGHT_NOT_POSITIVE",
             &format!("{dropped} kasus tidak dihitung karena bobotnya hilang atau tidak positif."),
-            &format!("{dropped} cases do not count because their weight is missing or not positive."),
+            &format!(
+                "{dropped} cases do not count because their weight is missing or not positive."
+            ),
         );
     }
     groups

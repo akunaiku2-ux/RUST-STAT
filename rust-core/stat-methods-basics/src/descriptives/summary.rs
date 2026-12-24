@@ -81,7 +81,11 @@ impl Method for Summary {
                 let label = variable(&cx.data, name);
                 let mut lead = split_cells(&group.split);
                 lead.push(Cell::Words(label.clone()));
-                units.push(Unit::new(lead, label, group.values(name, |_| true, usable)?));
+                units.push(Unit::new(
+                    lead,
+                    label,
+                    group.values(name, |_| true, usable)?,
+                ));
             }
         }
         let mut lead = split_columns(&cx.data);

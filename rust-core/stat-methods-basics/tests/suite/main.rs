@@ -91,7 +91,9 @@ fn texts<'a>(table: &'a Table, key: &str) -> Vec<&'a str> {
 /// Compares with a printed number: at most half a unit of the last printed digit away.
 #[track_caller]
 fn assert_printed(actual: f64, printed: &str) {
-    let decimals = printed.split_once('.').map_or(0, |(_, digits)| digits.len());
+    let decimals = printed
+        .split_once('.')
+        .map_or(0, |(_, digits)| digits.len());
     let expected: f64 = printed.parse().expect("a number");
     let unit = libm::pow(10.0, -(decimals as f64));
     // The small allowance covers a value that lies exactly on the boundary.
@@ -121,15 +123,33 @@ const PINDLING: [f64; 10] = [82.0, 83.0, 84.0, 85.0, 85.0, 86.0, 86.0, 87.0, 89.
 
 /// SAS UNIVARIATE example 4.1: systolic blood pressure of 22 patients.
 const SYSTOLIC: [f64; 22] = [
-    120.0, 96.0, 100.0, 120.0, 140.0, 120.0, 165.0, 110.0, 119.0, 125.0, 133.0, 108.0, 110.0, 130.0,
-    120.0, 134.0, 118.0, 122.0, 122.0, 122.0, 112.0, 122.0,
+    120.0, 96.0, 100.0, 120.0, 140.0, 120.0, 165.0, 110.0, 119.0, 125.0, 133.0, 108.0, 110.0,
+    130.0, 120.0, 134.0, 118.0, 122.0, 122.0, 122.0, 112.0, 122.0,
 ];
 
 /// `mpg` of the Stata data set `auto`, 74 cars.
 fn mpg() -> Vec<f64> {
     let counts = [
-        (12, 2), (14, 6), (15, 2), (16, 4), (17, 4), (18, 9), (19, 8), (20, 3), (21, 5), (22, 5),
-        (23, 3), (24, 4), (25, 5), (26, 3), (28, 3), (29, 1), (30, 2), (31, 1), (34, 1), (35, 2),
+        (12, 2),
+        (14, 6),
+        (15, 2),
+        (16, 4),
+        (17, 4),
+        (18, 9),
+        (19, 8),
+        (20, 3),
+        (21, 5),
+        (22, 5),
+        (23, 3),
+        (24, 4),
+        (25, 5),
+        (26, 3),
+        (28, 3),
+        (29, 1),
+        (30, 2),
+        (31, 1),
+        (34, 1),
+        (35, 2),
         (41, 1),
     ];
     repeated(&counts.map(|(x, n)| (f64::from(x), n)))

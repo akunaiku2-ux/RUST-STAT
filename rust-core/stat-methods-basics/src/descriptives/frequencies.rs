@@ -245,9 +245,15 @@ impl Method for Frequencies {
         let mut overview = table("statistics", w("Statistik", "Statistics"), &lead)
             .column(Column::int("n", w("N valid", "Valid N")))
             .column(Column::int("missing", w("Hilang", "Missing")))
-            .column(Column::int("distinct", w("Nilai berbeda", "Different values")))
+            .column(Column::int(
+                "distinct",
+                w("Nilai berbeda", "Different values"),
+            ))
             .column(Column::text("mode", w("Modus", "Mode")))
-            .column(Column::int("mode_count", w("Frekuensi modus", "Count of the mode")));
+            .column(Column::int(
+                "mode_count",
+                w("Frekuensi modus", "Count of the mode"),
+            ));
         let mut blocks: Vec<stat_contract::Block> = Vec::new();
         for (number, name) in names.iter().enumerate() {
             cx.progress((100 * number / names.len()) as u8, "variables");
@@ -368,17 +374,18 @@ fn add_rows(table: &mut TableBuilder, lead: &[Cell], counts: &Counts, limit: usi
     let valid = weight_of(&counts.rows);
     let absent = weight_of(&counts.missing);
     let all = valid + absent;
-    let mut add = |status: &Words, value: Cell, label: Option<&Words>, count: f64, more: [Cell; 2]| {
-        let mut row = lead.to_vec();
-        let label = label.map_or(Cell::Blank, |label| Cell::Words(label.clone()));
-        row.extend([Cell::Words(status.clone()), value, label, count.into()]);
-        row.push(Cell::or(
-            100.0 * count / all,
-            &w("tidak ada kasus", "there are no cases"),
-        ));
-        row.extend(more);
-        table.row(row);
-    };
+    let mut add =
+        |status: &Words, value: Cell, label: Option<&Words>, count: f64, more: [Cell; 2]| {
+            let mut row = lead.to_vec();
+            let label = label.map_or(Cell::Blank, |label| Cell::Words(label.clone()));
+            row.extend([Cell::Words(status.clone()), value, label, count.into()]);
+            row.push(Cell::or(
+                100.0 * count / all,
+                &w("tidak ada kasus", "there are no cases"),
+            ));
+            row.extend(more);
+            table.row(row);
+        };
     let status = w("Valid", "Valid");
     let mut before = 0.0;
     let mut cumulative = |count: f64| {
@@ -404,7 +411,13 @@ fn add_rows(table: &mut TableBuilder, lead: &[Cell], counts: &Counts, limit: usi
             format!("({} other values)", rest.len()),
         );
         let percents = [100.0 * count / valid, 100.0];
-        add(&status, Cell::Words(name), None, count, percents.map(Cell::Number));
+        add(
+            &status,
+            Cell::Words(name),
+            None,
+            count,
+            percents.map(Cell::Number),
+        );
     }
     let total = w("Jumlah", "Total");
     if !counts.missing.is_empty() {

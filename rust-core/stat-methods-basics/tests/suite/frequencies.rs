@@ -15,8 +15,18 @@ fn request(variables: &[&str]) -> MethodRequest {
 #[test]
 fn spss_percentages() {
     let counts = [
-        (80.0, 3), (81.0, 2), (82.0, 4), (84.0, 3), (85.0, 2), (86.0, 2), (87.0, 2), (88.0, 4),
-        (89.0, 3), (90.0, 3), (92.0, 1), (95.0, 1),
+        (80.0, 3),
+        (81.0, 2),
+        (82.0, 4),
+        (84.0, 3),
+        (85.0, 2),
+        (86.0, 2),
+        (87.0, 2),
+        (88.0, 4),
+        (89.0, 3),
+        (90.0, 3),
+        (92.0, 1),
+        (95.0, 1),
     ];
     let data = dataset(DatasetBuilder::new().numeric("score", &repeated(&counts)));
     let result = run(&data, &request(&["score"]));
@@ -25,12 +35,16 @@ fn spss_percentages() {
         "10.0", "6.7", "13.3", "10.0", "6.7", "6.7", "6.7", "13.3", "10.0", "10.0", "3.3", "3.3",
     ];
     let cumulative = [
-        "10.0", "16.7", "30.0", "40.0", "46.7", "53.3", "60.0", "73.3", "83.3", "93.3", "96.7", "100.0",
+        "10.0", "16.7", "30.0", "40.0", "46.7", "53.3", "60.0", "73.3", "83.3", "93.3", "96.7",
+        "100.0",
     ];
     for (index, (percent, cumulative)) in percent.iter().zip(cumulative).enumerate() {
         assert_printed(numbers(frequencies, "percent")[index], percent);
         assert_printed(numbers(frequencies, "valid_percent")[index], percent);
-        assert_printed(numbers(frequencies, "cumulative_percent")[index], cumulative);
+        assert_printed(
+            numbers(frequencies, "cumulative_percent")[index],
+            cumulative,
+        );
     }
     assert_eq!(numbers(frequencies, "count")[12], 30.0);
     // SPSS shows the smallest mode, 82, and says that there are more.
@@ -41,8 +55,8 @@ fn spss_percentages() {
 #[test]
 fn sas_modes() {
     let scores = [
-        81, 97, 78, 99, 77, 81, 84, 86, 86, 97, 85, 86, 94, 76, 75, 42, 91, 90, 88, 86, 97, 97, 89, 69,
-        72, 82, 83, 81, 80, 81,
+        81, 97, 78, 99, 77, 81, 84, 86, 86, 97, 85, 86, 94, 76, 75, 42, 91, 90, 88, 86, 97, 97, 89,
+        69, 72, 82, 83, 81, 80, 81,
     ];
     let scores = scores.map(Some);
     let data = dataset(DatasetBuilder::new().integer("score", &scores));
@@ -69,7 +83,10 @@ fn missing_codes_have_their_own_rows() {
         texts(frequencies, "label"),
         ["Yes", "No", "", "", "Refused", "", ""]
     );
-    assert_eq!(numbers(frequencies, "count"), [3.0, 1.0, 4.0, 1.0, 2.0, 1.0, 8.0]);
+    assert_eq!(
+        numbers(frequencies, "count"),
+        [3.0, 1.0, 4.0, 1.0, 2.0, 1.0, 8.0]
+    );
     assert_eq!(numbers(frequencies, "percent")[0], 37.5);
     assert_eq!(numbers(frequencies, "valid_percent")[0], 75.0);
     assert!(column(frequencies, "valid_percent")[4].is_null());
@@ -95,7 +112,10 @@ fn values_can_be_ordered_and_combined() {
         .with_option("max_categories", 2);
     let result = run(&data, &request);
     let frequencies = table(&result, "frequencies_1");
-    assert_eq!(texts(frequencies, "value"), ["c", "b", "(2 other values)", ""]);
+    assert_eq!(
+        texts(frequencies, "value"),
+        ["c", "b", "(2 other values)", ""]
+    );
     assert_eq!(numbers(frequencies, "count"), [3.0, 2.0, 2.0, 7.0]);
     assert_eq!(result.warnings[0].code, "W_CATEGORIES_COLLAPSED");
 }
@@ -122,11 +142,20 @@ fn a_mode_needs_a_repeated_value() {
         .numeric("different", &[1.0, 2.0, 3.0])
         .numeric("empty", &[f64::NAN; 3])
         .text("blank", &[Some(""), Some(""), Some("x")]);
-    let result = run(&dataset(builder), &request(&["different", "empty", "blank"]));
+    let result = run(
+        &dataset(builder),
+        &request(&["different", "empty", "blank"]),
+    );
     let statistics = table(&result, "statistics");
     assert_eq!(texts(statistics, "mode"), ["", "", "\"\""]);
     let notes = statistics.notes.join(" ");
-    assert!(notes.contains("(different): no value occurs more than once"), "{notes}");
+    assert!(
+        notes.contains("(different): no value occurs more than once"),
+        "{notes}"
+    );
     assert!(notes.contains("(empty): there are no values"), "{notes}");
-    assert_eq!(numbers(table(&result, "frequencies_2"), "percent"), [100.0, 100.0]);
+    assert_eq!(
+        numbers(table(&result, "frequencies_2"), "percent"),
+        [100.0, 100.0]
+    );
 }
