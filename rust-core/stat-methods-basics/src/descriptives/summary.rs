@@ -102,6 +102,7 @@ impl Method for Summary {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use stat_contract::Profile;
 
     #[test]
     fn the_profiles_differ_in_percentiles_and_shape() {
