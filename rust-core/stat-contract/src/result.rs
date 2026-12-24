@@ -10,6 +10,17 @@ use serde_json::{Map, Value};
 
 use crate::{Profile, Reference};
 
+/// Indonesian replacements for method-generated text in one result block.
+///
+/// Keys are RFC 6901 JSON pointers relative to the block, and values are the Indonesian strings.
+/// The original strings remain English. Producers must not add overrides for user variable names,
+/// identifiers, or other data that is not method-generated text.
+pub type TextId = BTreeMap<String, String>;
+
+fn is_false(value: &bool) -> bool {
+    !*value
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct Warning {
@@ -115,6 +126,12 @@ pub struct TableColumn {
     pub format: ColumnFormat,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub decimals: Option<u32>,
+    /// Whether the statistic is bounded by one in absolute value.
+    ///
+    /// Formatters use this APA metadata to omit the leading zero where appropriate. It does not
+    /// validate, clamp, or change the stored number. The default `false` preserves the old shape.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub bounded: bool,
 }
 
 impl TableColumn {
@@ -125,7 +142,14 @@ impl TableColumn {
             align,
             format,
             decimals: None,
+            bounded: false,
         }
+    }
+
+    #[must_use]
+    pub fn with_bounded(mut self, bounded: bool) -> Self {
+        self.bounded = bounded;
+        self
     }
 
     pub fn text(key: &str, label: &str) -> Self {
@@ -159,6 +183,9 @@ pub struct Table {
     pub rows: Vec<Vec<Value>>,
     #[serde(default)]
     pub notes: Vec<String>,
+    /// Indonesian overrides for the title, column labels, method-generated string cells, and notes.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub text_id: TextId,
 }
 
 impl Table {
@@ -169,6 +196,7 @@ impl Table {
             columns: Vec::new(),
             rows: Vec::new(),
             notes: Vec::new(),
+            text_id: BTreeMap::new(),
         }
     }
 
@@ -273,8 +301,14 @@ pub struct Chart {
     pub x_axis: Axis,
     pub y_axis: Axis,
     pub series: Vec<Series>,
+    /// Canonical objects are `{"type":"hline","y":0.0,"label":"..."}`,
+    /// `{"type":"vline","x":2.0,"label":"..."}`, and `{"type":"note","text":"..."}`.
+    /// Consumers ignore annotation types they do not know.
     #[serde(default)]
     pub annotations: Vec<Value>,
+    /// Indonesian overrides for the title, axis labels, series names, and annotation text.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub text_id: TextId,
 }
 
 impl Chart {
@@ -287,6 +321,7 @@ impl Chart {
             y_axis: Axis::default(),
             series: Vec::new(),
             annotations: Vec::new(),
+            text_id: BTreeMap::new(),
         }
     }
 }
@@ -297,6 +332,9 @@ impl Chart {
 pub struct Text {
     pub id: String,
     pub markdown: String,
+    /// Indonesian overrides, normally at the pointer `/markdown`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub text_id: TextId,
 }
 
 impl Text {
@@ -304,6 +342,7 @@ impl Text {
         Self {
             id: id.to_string(),
             markdown: markdown.into(),
+            text_id: BTreeMap::new(),
         }
     }
 }
@@ -321,6 +360,9 @@ pub struct ModelResult {
     pub edge_stats: Statistics,
     #[serde(default)]
     pub flags: Map<String, Value>,
+    /// Indonesian overrides for method-generated notes, normally under `/flags/notes/`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub text_id: TextId,
 }
 
 impl ModelResult {
@@ -338,10 +380,17 @@ mod tests {
 
     use super::*;
 
+    fn overrides(entries: &[(&str, &str)]) -> TextId {
+        entries
+            .iter()
+            .map(|(pointer, text)| ((*pointer).to_string(), (*text).to_string()))
+            .collect()
+    }
+
     #[test]
     fn blocks_are_tagged_by_type_and_non_finite_numbers_are_null() {
         let mut result = MethodResult::new();
-        let mut table = Table::new("t1", "Ringkasan").with_column(TableColumn::p("p", "Sig."));
+        let mut table = Table::new("t1", "Summary").with_column(TableColumn::p("p", "Sig."));
         table.rows.push(vec![Value::from(f64::NAN)]);
         result.push(table);
         let mut series = Series::new("fit", SeriesKind::Line);
@@ -355,7 +404,7 @@ mod tests {
         assert_eq!(
             value["blocks"][0],
             json!({
-                "type": "table", "id": "t1", "title": "Ringkasan",
+                "type": "table", "id": "t1", "title": "Summary",
                 "columns": [{"key": "p", "label": "Sig.", "align": "right", "format": "p", "decimals": 3}],
                 "rows": [[null]], "notes": []
             })
@@ -366,5 +415,115 @@ mod tests {
         let read: MethodResult = serde_json::from_str(&text).expect("reads back");
         assert_eq!(read.warnings, result.warnings);
         assert_eq!(read.blocks.len(), 3);
+    }
+
+    #[test]
+    fn default_additive_fields_are_omitted() {
+        let table = Table::new("t", "Table").with_column(TableColumn::num("x", "X", 2));
+        let value = serde_json::to_value(&table).expect("serialises table");
+        assert!(value.get("text_id").is_none());
+        assert!(value["columns"][0].get("bounded").is_none());
+        let read: Table = serde_json::from_value(value).expect("reads table defaults");
+        assert!(read.text_id.is_empty());
+        assert!(!read.columns[0].bounded);
+
+        for value in [
+            serde_json::to_value(Chart::new("c", ChartKind::Generic, "Chart"))
+                .expect("serialises chart"),
+            serde_json::to_value(Text::new("text", "Markdown")).expect("serialises text"),
+            serde_json::to_value(ModelResult::new("model")).expect("serialises model"),
+        ] {
+            assert!(value.get("text_id").is_none());
+        }
+        let text: Text = serde_json::from_value(json!({"id": "text", "markdown": "Markdown"}))
+            .expect("reads missing text_id");
+        assert!(text.text_id.is_empty());
+    }
+
+    #[test]
+    fn table_text_overrides_and_bounded_metadata_round_trip() {
+        let mut table = Table::new("corr", "Correlation summary")
+            .with_column(TableColumn::text("statistic", "Statistic"))
+            .with_column(TableColumn::num("r", "Correlation", 2).with_bounded(true));
+        table.rows.push(vec![json!("Total"), json!(0.5)]);
+        table.notes.push("Two-sided test.".to_string());
+        table.text_id = overrides(&[
+            ("/title", "Ringkasan korelasi"),
+            ("/columns/0/label", "Statistik"),
+            ("/columns/1/label", "Korelasi"),
+            ("/rows/0/0", "Total"),
+            ("/notes/0", "Uji dua sisi."),
+        ]);
+
+        let value = serde_json::to_value(&table).expect("serialises table");
+        assert!(value["columns"][0].get("bounded").is_none());
+        assert_eq!(value["columns"][1]["bounded"], json!(true));
+        assert_eq!(value["text_id"]["/title"], json!("Ringkasan korelasi"));
+        assert_eq!(value["text_id"]["/rows/0/0"], json!("Total"));
+        let read: Table = serde_json::from_value(value).expect("reads table overrides");
+        assert_eq!(read, table);
+    }
+
+    #[test]
+    fn chart_annotation_shapes_and_text_overrides_round_trip() {
+        let mut chart = Chart::new("fit", ChartKind::Generic, "Fit");
+        chart.x_axis = Axis::new("Time");
+        chart.y_axis = Axis::new("Response");
+        chart
+            .series
+            .push(Series::new("Observed", SeriesKind::Points));
+        chart.annotations = vec![
+            json!({"type": "hline", "y": 0.0, "label": "Zero"}),
+            json!({"type": "vline", "x": 2.0, "label": "Start"}),
+            json!({"type": "note", "text": "Two points omitted"}),
+        ];
+        chart.text_id = overrides(&[
+            ("/title", "Kesesuaian"),
+            ("/x_axis/label", "Waktu"),
+            ("/y_axis/label", "Respons"),
+            ("/series/0/name", "Teramati"),
+            ("/annotations/0/label", "Nol"),
+            ("/annotations/1/label", "Mulai"),
+            ("/annotations/2/text", "Dua titik dihilangkan"),
+        ]);
+
+        let value = serde_json::to_value(&chart).expect("serialises chart");
+        assert_eq!(
+            value["annotations"],
+            json!([
+                {"type": "hline", "y": 0.0, "label": "Zero"},
+                {"type": "vline", "x": 2.0, "label": "Start"},
+                {"type": "note", "text": "Two points omitted"}
+            ])
+        );
+        assert_eq!(
+            value["text_id"]["/annotations/2/text"],
+            json!("Dua titik dihilangkan")
+        );
+        let read: Chart = serde_json::from_value(value).expect("reads chart overrides");
+        assert_eq!(read, chart);
+    }
+
+    #[test]
+    fn text_and_model_result_overrides_round_trip() {
+        let mut text = Text::new("summary", "No difference.");
+        text.text_id = overrides(&[("/markdown", "Tidak ada perbedaan.")]);
+        let value = serde_json::to_value(&text).expect("serialises text");
+        assert_eq!(value["text_id"]["/markdown"], json!("Tidak ada perbedaan."));
+        let read: Text = serde_json::from_value(value).expect("reads text overrides");
+        assert_eq!(read, text);
+
+        let mut model = ModelResult::new("model");
+        model
+            .flags
+            .insert("notes".to_string(), json!(["Not defined for these data."]));
+        model.text_id = overrides(&[("/flags/notes/0", "Tidak terdefinisi untuk data ini.")]);
+        let value = serde_json::to_value(&model).expect("serialises model");
+        assert_eq!(
+            value["text_id"]["/flags/notes/0"],
+            json!("Tidak terdefinisi untuk data ini.")
+        );
+        let read: ModelResult = serde_json::from_value(value).expect("reads model overrides");
+        assert_eq!(read, model);
     }
 }
