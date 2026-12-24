@@ -8,6 +8,7 @@ mod known;
 mod nist;
 mod panels;
 mod properties;
+mod wild;
 
 use stat_linalg::Matrix;
 

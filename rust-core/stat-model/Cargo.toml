@@ -12,6 +12,7 @@ publish.workspace = true
 libm = "0.2"
 stat-linalg = { path = "../stat-linalg" }
 stat-math = { path = "../stat-math" }
+stat-resample = { path = "../stat-resample" }
 
 [dev-dependencies]
 proptest = { version = "1.12", default-features = false, features = ["std"] }

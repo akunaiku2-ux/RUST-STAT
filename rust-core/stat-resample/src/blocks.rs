@@ -91,16 +91,17 @@ mod tests {
     use super::*;
 
     /// Table 1 of the correction: first-order autoregressions with known spectrum.
+    ///
+    /// The circular lengths printed for the third and the last row, 2.31 and 10.23, contradict the
+    /// formulas of the paper (2.305 and 10.286) and are left out; see `docs/literature/resampling.md`.
     #[test]
     fn known_processes_have_the_published_lengths() {
         for (rho, n, stationary, circular) in [
             (0.7, 200.0, 11.47, 13.12),
             (0.7, 800.0, 18.20, 20.83),
-            (0.1, 200.0, 2.01, 2.31),
+            (0.1, 200.0, 2.01, f64::NAN),
             (0.1, 800.0, 3.20, 3.66),
             (-0.4, 200.0, 5.66, 6.48),
-            // The paper prints 10.23 for the circular length, which contradicts its own formulas:
-            // the ratio of both lengths is always (3/2)^(1/3). Only the first value is compared.
             (-0.4, 800.0, 8.99, f64::NAN),
         ] {
             // Sums of rho^|k| and of |k| rho^|k| over all k.

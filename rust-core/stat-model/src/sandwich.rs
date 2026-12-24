@@ -73,7 +73,7 @@ pub struct Sandwich {
     /// `X = basis * R`, with orthonormal columns. All sums are formed in this basis, where the units
     /// and the collinearity of the predictors do no harm.
     basis: Matrix,
-    transform: Matrix,
+    pub(crate) transform: Matrix,
     residuals: Vec<f64>,
     leverages: Vec<f64>,
 }
@@ -114,7 +114,7 @@ impl Sandwich {
     }
 
     /// `(n - 1) / (n - k)`
-    fn degrees_factor(&self) -> f64 {
+    pub(crate) fn degrees_factor(&self) -> f64 {
         let n = self.residuals.len();
         (n - 1) as f64 / (n - self.rank()) as f64
     }
@@ -369,7 +369,7 @@ impl Sandwich {
         }
     }
 
-    fn check_length(&self, length: usize) -> Result<(), ModelError> {
+    pub(crate) fn check_length(&self, length: usize) -> Result<(), ModelError> {
         if length == self.residuals.len() {
             Ok(())
         } else {
@@ -391,7 +391,7 @@ impl Sandwich {
             .collect()
     }
 
-    fn total_score(&self, rows: &[usize]) -> Vec<f64> {
+    pub(crate) fn total_score(&self, rows: &[usize]) -> Vec<f64> {
         (0..self.rank())
             .map(|j| {
                 let q = self.basis.column(j);
@@ -401,7 +401,7 @@ impl Sandwich {
     }
 
     /// `Q_g' Q_g` for the rows of a cluster.
-    fn cross_product(&self, rows: &[usize]) -> Matrix {
+    pub(crate) fn cross_product(&self, rows: &[usize]) -> Matrix {
         let mut product = Matrix::zeros(self.rank(), self.rank());
         for j in 0..self.rank() {
             for k in 0..=j {
@@ -435,12 +435,12 @@ impl Sandwich {
 /// Eigenvalues of `Q_g' Q_g`: the shares of the information about the coefficients that a cluster
 /// holds. For any function `f`, `Q_g' f(I - Q_g Q_g') = f(I - Q_g' Q_g) Q_g'`, so the corrections
 /// need no matrix with the size of the cluster.
-struct Share {
+pub(crate) struct Share {
     eigen: SymmetricEigen,
 }
 
 impl Share {
-    fn new(within: &Matrix) -> Result<Self, ModelError> {
+    pub(crate) fn new(within: &Matrix) -> Result<Self, ModelError> {
         Ok(Self {
             eigen: SymmetricEigen::new(within)?,
         })
@@ -450,8 +450,17 @@ impl Share {
         self.eigen.values.iter().any(|v| 1.0 - v <= SATURATED)
     }
 
+    /// Whether the contrast is not estimable without the cluster.
+    pub(crate) fn determines(&self, contrast: &[f64]) -> bool {
+        let length = dot(contrast, contrast).sqrt();
+        (self.eigen.values.iter().enumerate()).any(|(j, value)| {
+            1.0 - value <= SATURATED
+                && dot(self.eigen.vectors.column(j), contrast).abs() > 1e-7 * length
+        })
+    }
+
     /// `f(I - Q_g' Q_g) x`, without the directions in which nothing is kept.
-    fn apply(&self, x: &[f64], f: impl Fn(f64) -> f64) -> Vec<f64> {
+    pub(crate) fn apply(&self, x: &[f64], f: impl Fn(f64) -> f64) -> Vec<f64> {
         let mut result = vec![0.0; x.len()];
         for (j, value) in self.eigen.values.iter().enumerate() {
             let kept = 1.0 - value;
@@ -467,7 +476,7 @@ impl Share {
     }
 }
 
-fn dot(a: &[f64], b: &[f64]) -> f64 {
+pub(crate) fn dot(a: &[f64], b: &[f64]) -> f64 {
     a.iter().zip(b).map(|(x, y)| x * y).sum()
 }
 
@@ -584,7 +593,7 @@ fn add_series(target: &mut SquareSum, scores: &BTreeMap<i64, Vec<f64>>, hac: &Ha
 }
 
 /// Rows with equal labels, in the order in which the labels first appear.
-fn groups<L: std::hash::Hash + Eq>(count: usize, label: impl Fn(usize) -> L) -> Vec<Vec<usize>> {
+pub(crate) fn groups<L: std::hash::Hash + Eq>(count: usize, label: impl Fn(usize) -> L) -> Vec<Vec<usize>> {
     let mut index = HashMap::new();
     let mut groups: Vec<Vec<usize>> = Vec::new();
     for i in 0..count {

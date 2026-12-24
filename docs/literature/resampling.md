@@ -84,6 +84,34 @@ evaluated once and `p = #{at least as extreme} / count`. Otherwise `p = (b + 1) 
 
 With few clusters all `2^G` Rademacher patterns can be enumerated.
 
+## Wild cluster bootstrap
+
+`rust-core/stat-model/src/wild.rs`, for one hypothesis `r'b = r0`. With `X = Q R`, `Q'Q = I`, and
+`c = R^-T r`, for every cluster `g`:
+
+```text
+A_g = Q_g'Q_g,  s_g = Q_g'e_g,  d = r'b - r0
+WCU-C   s_g
+WCU-S   (I - A_g)^-1 s_g
+WCR-C   s~_g = s_g + A_g c d / c'c
+WCR-S   s~_g + A_g (I - P A_g P)^-1 P s~_g,   P = I - c c' / c'c
+delta* = sum v_g s_g          for the chosen scores
+t*     = c'delta* / sqrt(k sum_g (v_g c's_g - c'A_g delta*)^2),   k = G/(G-1) (n-1)/(n-l)
+t      = d / sqrt(k sum_g (c's_g)^2)                              with WCU-C scores
+```
+
+These are equations (31) and (34) of MacKinnon, Nielsen and Webb (2023) in an orthonormal basis. Both
+adjusted variants equal a fit without the cluster. Inverses are taken without directions of which the
+cluster holds everything (`1 - eigenvalue <= 1e-10`), such as its fixed effect. In the restricted case those
+directions are orthogonal to `c` and cannot change `t*`. In the unrestricted case the test is refused if one
+of them is not.
+
+- The p-value is the share of `|t*| > |t|`, as in the literature. Ties (`1e-10`) are counted separately,
+  because with few clusters the sample with all signs equal repeats the data.
+- All `2^G` sign patterns are used once if they are at most as many as the draws asked for.
+- Variants with CR3 standard errors (V and B) are not implemented; the paper does not find them
+  consistently better.
+
 ## Block length
 
 ```text
@@ -96,10 +124,17 @@ b = (2 G^2 n / D)^(1/3),   D = 2 g^2 (stationary), 4/3 g^2 (circular)
 1 <= b <= ceil(min(3 sqrt n, n/3))
 ```
 
-Table 1 of the correction prints 10.23 for the circular length with `rho = -0.4` and `n = 800`, in the
-journal version and in the preprint. The formulas of the same paper give 10.286: the ratio of both lengths
-is always `(3/2)^(1/3)`, and the printed 8.99 times that is 10.29. The other eleven values agree. This is
-probably a misprint; the value is not used as a reference and was not replaced by another.
+Table 1 of the correction prints two circular lengths, in the journal version and in the preprint, that its
+own formulas do not give:
+
+| `rho` | `n` | printed | formula |
+|---|---|---|---|
+| 0.1 | 200 | 2.31 | 2.3048 |
+| -0.4 | 800 | 10.23 | 10.2865 |
+
+The ratio of both lengths is always `(3/2)^(1/3)`. The first gap is slightly more than rounding, the second is
+probably a misprint; the cause is unknown. These two values are not used as references and were not replaced
+by others. The remaining ten agree to the last printed digit.
 
 ## Reference values
 
@@ -111,6 +146,9 @@ probably a misprint; the value is not used as a reference and was not replaced b
 
 ## Limits
 
-- The wild cluster bootstrap for linear models is not part of this crate.
+- The wild cluster bootstrap has no published reference values here: the published examples do not name
+  data that could be identified. It is compared with explicit samples that are fitted one by one.
+- Confidence intervals by inversion of the restricted test, joint hypotheses and several dimensions of
+  clusters are not implemented.
 - The estimated block length has only been compared with theory (Table 1 and long simulated series), not
   with another program: the reference series of `arch` needs the legacy generator of NumPy.
