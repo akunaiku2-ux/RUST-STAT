@@ -1,0 +1,26 @@
+# Kesiapan metode (AGEN-2)
+
+Ringkasan manusiawi menurut P.9 protokol. Pemeriksaan otomatis tetap milik `xtask release-readiness`.
+
+| Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
+|---|---|---|---|---|
+| P1 | `not_ready` | 4 | 0 | 143 |
+| P2 | `not_ready` | 0 | 0 | 313 |
+| P3 | `not_ready` | 0 | 0 | 426 |
+
+"Terdaftar" berarti: riset, halaman metode, implementasi, tes di CI, dan entri katalog ada. Butir 6 B.8 (data
+referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena menunggu G3 (P-011 dan P-012).
+
+## Metode terdaftar
+
+| ID | Tingkat yang diklaim | Diperiksa di tes crate | Data referensi |
+|---|---|---|---|
+| `general.descriptives.summary` | T1 | NIST StRD (6 set), Stata `summarize` | belum |
+| `general.descriptives.explore` | T2 | SPSS Explore, SAS `UNIVARIATE` | belum |
+| `general.descriptives.frequencies` | T2 | SPSS Frequencies, SAS `UNIVARIATE` | belum |
+| `general.descriptives.proportion_confidence_intervals` | T2 | Stata `ci`, Brown dkk. (2001), NIST 7.2.4.1 | belum |
+
+## Keterbatasan
+
+- `explore`: tanpa penaksir M; galat baku rata-rata terpangkas dengan jumlah kasus pecahan belum punya acuan terbitan.
+- Teks hasil masih berbahasa Inggris saja sampai Issue #61 selesai.
