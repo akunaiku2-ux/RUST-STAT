@@ -58,9 +58,11 @@ The interval contains all `delta` for which `d k` is between the `alpha/2` point
 noncentrality `delta k`. The interval of `g` is that of `d` times `J`, as SPSS and Stata print it.
 
 - `J` is exact, through the beta function, so that it keeps its digits for large `m`. `1 - 3/(4m - 1)` is not used.
+
 - **Pooled.** SPSS and Stata agree. If only the test with unequal variances is asked for, Stata keeps `d`, `k` and `J` of
   the pooled standard deviation but takes the degrees of freedom of the unequal test for the interval. The same is done
   here; the printed values of `auto` settle it.
+
 - **Average** is the default of `neutral` (d* of Delacre et al.). The interval uses the degrees of freedom of Welch's test
   instead of `D`: `d* k` is exactly the statistic of Welch, so the interval and the test agree. `D` belongs to the bias of
   `d*` and is used for `J`. Cumming objects that no population has this standard deviation; the pooled one has the same
@@ -78,6 +80,7 @@ noncentrality `delta k`. The interval of `g` is that of `d` times `J`, as SPSS a
 
 - **Glass.** With the pooled standardizer `k` is that of the pooled row, as in SPSS and Stata. With the average one the
   other variance is not assumed equal: `k = 1 / sqrt(1/n_c + s_o^2 / (n_o s_c^2))` (Delacre et al.).
+
 - **Paired, average standard deviation.** Goulet-Pelletier and Cousineau (2018) gave an interval with `2(n - 1)` degrees of
   freedom. Fitts (2020) showed that the right number depends on the correlation in the population and that the coverage is
   off. The value is shown without an interval.
