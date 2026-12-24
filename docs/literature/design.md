@@ -95,7 +95,7 @@ not the knots; polynomials are orthonormal with respect to them.
 
 | Value | Source | Tolerance |
 |---|---|---|
-| design matrices of 16 formulas with treatment contrasts, 7 of them also with sum contrasts | patsy 1.0.3 | 1e-13 |
+| design matrices of 16 formulas with treatment contrasts, 6 of them also with sum contrasts | patsy 1.0.3 | 1e-13 |
 | contrasts for 2 to 6 levels | patsy 1.0.3 | 1e-14 |
 | B-spline basis | patsy 1.0.3 (SciPy) | 1e-13 |
 | orthogonal polynomials | QR factorisation in extended precision | 1e-12 |
