@@ -249,3 +249,12 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
   `Column::bounded` menandai statistik yang tidak melebihi 1 dan menolak angka yang lebih besar.
 - Empat metode C-101 langsung memakai keduanya tanpa perubahan algoritma.
 - Sisa: nama posisi pada sumbu grafik belum punya pointer di kontrak; diusulkan di Issue #66.
+
+## 2026-12-24 09:52 UTC, C-102: `general.crosstabs` [P1] selesai
+
+- Dua metode terdaftar: `association` dan `risk_odds_ratio`. Riset dan spesifikasi: `docs/literature/crosstabs.md`.
+- Aturan seri uji Fisher dirancang sendiri: selisih relatif 1e-10, didukung pencarian semua margin 2 x 2 dengan N 2
+  sampai 120. Batas Cornfield Stata yang dulu tidak cocok kini terjelaskan sebagian: iterasinya berhenti sebelum
+  konvergen; aturan untuk batas bawah `csi 7 12 9 2` tetap tidak diketahui.
+- Lima nilai cetak berbeda dari definisi; tes memakai definisi dan sumber kedua. Toleransi tidak dilonggarkan.
+- Data referensi independen menunggu G3 (P-101). Kode awal ditulis sebelum berkas spesifikasi diselesaikan.

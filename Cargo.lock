@@ -1208,6 +1208,7 @@ dependencies = [
  "stat-data",
  "stat-math",
  "stat-report",
+ "stat-resample",
 ]
 
 [[package]]
