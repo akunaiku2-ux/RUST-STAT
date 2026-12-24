@@ -464,3 +464,63 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   106/106 URL GitHub terpin resolve, serta `rumdl` dan `git diff --check` lulus.
 - Issue #57 (`interface-request` C-015) dicatat untuk respons pada batas tugas berikutnya. PR #58 adalah
   PR AGEN-2 pada branch lain dan tidak disentuh. Closeout A-004 serta CI-nya tetap diverifikasi terpisah.
+
+## 2026-12-24 08:20 UTC, C-002.3 dimulai (Issue #57)
+
+- PR #58/C-015 milik AGEN-2 telah di-merge sebagai `74dc6702afe21e7f2d759da582bed0d340a1e15e`.
+  Run `main` 51543662311 (`ci`, termasuk Windows x64/ARM64) dan 51543662471 (`ci-guard`) hijau.
+  Sinkronisasi `e7dc4cf8b8fdfb4a400dd9cfbd4b09669c7e9934` membawa commit itu ke branch sesi dengan
+  delta kosong terhadap `origin/main`; tidak ada berkas AGEN-2 yang diedit.
+- Issue #57 menjadi prioritas pada batas tugas ini dan dilacak sebagai sub-tugas AGEN-1 `C-002.3`.
+  Keputusan aditif: `text_id` per blok memetakan pointer RFC 6901 ke teks Indonesia sementara string
+  dasar tetap Inggris; anotasi kanonik `hline`/`vline`/`note` didokumentasikan tanpa mengubah
+  `Vec<Value>`; `TableColumn.bounded` bawaan `false` menandai statistik dengan abs(nilai) ≤ 1 untuk
+  format APA. Nama variabel dan data pengguna tidak diterjemahkan.
+- Scope implementasi hanya `stat-contract`, tes kontrak, `INTERFACE_METHODS.md`, dan progress AGEN-1.
+  `stat-report`, halaman metode, ledger/jurnal/konteks AGEN-2, serta prompt beku tidak disentuh.
+
+## 2026-12-24 08:23 UTC, draf C-002.3 diverifikasi lokal
+
+- Keempat blok kini memiliki `text_id` bertipe peta terurut dengan default kosong dan dilewati saat
+  serialisasi bila kosong. `TableColumn.bounded` memiliki default `false` yang juga dilewati saat
+  serialisasi, setter `with_bounded(bool)`, serta tes round-trip untuk tabel, grafik, teks, dan
+  `model_result`. Bentuk anotasi kanonik didokumentasikan tanpa mengubah `Vec<Value>`.
+- `INTERFACE_METHODS.md` memuat target pointer yang diizinkan, contoh JSON yang resolve ke string,
+  batas nama variabel/data pengguna, dan pernyataan bahwa kontrak baru tidak otomatis menerjemahkan
+  blok atau mengubah formatter. Adopsi builder tetap pekerjaan AGEN-2.
+- Probe `/tmp/verify-issue57.py` lulus 65 assertion untuk struktur, contoh JSON/pointer, scope, dan
+  status ledger. Formatter Rust WASM melaporkan bersih; rumdl pada tiga dokumen dan
+  `git diff --check` juga bersih. Ini bukan kompilasi/tes Rust lokal; PR, `autofix`, dan CI GitHub
+  masih diperlukan sebelum Issue #57 dapat ditutup.
+
+## 2026-12-24 08:30 UTC, perbaikan temuan typos C-002.3
+
+- Dispatch manual 51545232501 (`ci`) dan 51545236047 (`ci-guard`) menduplikasi run yang dibuat
+  `autofix` lalu dibatalkan oleh konkurensi; keduanya bukan bukti penerimaan. Run otomatis dari
+  autofix adalah 51545326743 (`ci`) dan 51545330868 (`ci-guard`) pada SHA `11faccb2`.
+- Pada run CI otomatis, job `ci-fast`, Windows x64, dan Windows ARM64 lulus, termasuk format, clippy,
+  seluruh tes workspace, dan empat tes baru; digest masih berjalan saat catatan ini ditulis. Guard
+  otomatis 51545330868 gagal hanya karena `Respons` pada baris 483 ditandai `typos`; ownership,
+  ledger, prompt, purity, quality, secrets, Markdown, dan actionlint lulus.
+- `Respons` adalah teks Indonesia yang sah dalam konteks tersebut. Mengikuti pengecualian `sampel`
+  dan `variabel` yang sudah ada, `respons = "respons"` ditambahkan ke `_typos.toml` crate daripada
+  mengubah makna tes. SHA dan CI final harus diperbarui; run otomatis berikutnya dari `autofix` akan dipakai
+  tanpa dispatch manual duplikat.
+
+## 2026-12-24 08:42 UTC, sumber C-002.3 terbukti di `main`
+
+- PR #60 di-squash sebagai `052881c6d6b1fb3a8530c8a80fa1201c1eed9ac7`. SHA final
+  `b966d2243c1afd1ac91418a931c23907956644a7` lulus dispatch otomatis 51546350139 (`ci`, termasuk
+  Windows x64/ARM64 dan digest) serta 51546354285 (`ci-guard`, nol temuan). Run push `main`
+  51547239946 (`ci`) dan 51547240039 (`ci-guard`) juga hijau; tree merge dan tree yang diuji sama,
+  `4aba1fff46c94168e5a11928b381f7c8dad1e545`.
+- Sinkronisasi `add749bed1336621d1e9a4d6d9acc57ccb2d1671` dipush dengan delta kosong terhadap
+  `origin/main`. Probe akhir lulus 67 assertion, scope kedua autofix dan parsing TOML terverifikasi,
+  formatter Rust WASM serta rumdl enam dokumen bersih, dan `git diff --check` lulus.
+- Issue #57 ditutup dengan tautan PR #60 dan keputusan kontrak. Issue #61 (`for:agent2`, `handover`)
+  menyerahkan adopsi `text_id`/`bounded`, tes builder, dan pembaruan laporan C-015 kepada AGEN-2.
+  Status `DONE` di closeout ini hanya untuk scope kontrak AGEN-1: builder masih berbahasa Inggris
+  sampai adopsi tersebut, dan tidak ada klaim UI, renderer, atau formatter sudah berubah.
+- Closeout menandai C-002.3 `DONE`, menambah baris TRACEABILITY untuk kontrak, serta mencatat bahwa
+  `autofix` otomatis men-dispatch CI bila membuat bot commit. Berikutnya A-005 setelah closeout ini
+  ter-merge dan terbukti hijau di `main`.
