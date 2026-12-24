@@ -5,6 +5,7 @@ use stat_contract::{
     Chart, EngineError, ErrorCode, Issue, MethodDescriptor, MethodRequest, MethodResult,
     OptionSpec, Profile, Reference, Slot, Table, ValidationReport, VerificationLevel,
 };
+use stat_data::DatasetView;
 use stat_data::method::{Method, RunCx, ValidateCx};
 use stat_report::{Cell, Column, Words, decimals_for};
 
@@ -30,6 +31,12 @@ const CHARTS: usize = 12;
 
 pub(crate) struct Explore;
 
+pub(crate) fn factor_slot() -> Slot {
+    Slot::new(FACTORS, "Faktor", "Factors")
+        .with_count(1, None)
+        .optional()
+}
+
 /// The rows of one level of a factor, or all rows.
 struct Section {
     name: Words,
@@ -38,9 +45,6 @@ struct Section {
 
 impl Method for Explore {
     fn descriptor(&self) -> MethodDescriptor {
-        let factors = Slot::new(FACTORS, "Faktor", "Factors")
-            .with_count(1, None)
-            .optional();
         MethodDescriptor::new(
             "general.descriptives.explore",
             "Eksplorasi data",
@@ -54,7 +58,7 @@ impl Method for Explore {
         )
         .with_profiles(&PROFILES)
         .with_slot(numeric_slot(SLOT, "Variabel terikat", "Dependent variables"))
-        .with_slot(factors)
+        .with_slot(factor_slot())
         .with_option(level_option())
         .with_option(
             OptionSpec::float(
@@ -133,18 +137,7 @@ impl Method for Explore {
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
         let mut report = check_numeric(cx, request.role(SLOT), SLOT);
         check_percentiles(request, &mut report);
-        for name in request.role(FACTORS) {
-            let Some(column) = cx.data.column(name) else {
-                continue;
-            };
-            if let Some(error) = too_many(name, column.categorical().levels.len()) {
-                report.push(
-                    Issue::error(error.code, error.message_id, error.message_en)
-                        .with_slot(FACTORS)
-                        .with_column(name),
-                );
-            }
-        }
+        check_factors(cx, request.role(FACTORS), FACTORS, &mut report);
         report
     }
 
@@ -162,39 +155,15 @@ impl Method for Explore {
         // The units of each variable, in the order of the variables.
         let mut units: Vec<Vec<Unit>> = names.iter().map(|_| Vec::new()).collect();
         for (index, group) in groups.iter().enumerate() {
-            let complete = if listwise(request) {
-                Some(group.complete(names)?)
-            } else {
-                None
-            };
+            cx.progress((70 * index / groups.len()) as u8, "groups");
             let total = factors.is_empty() || request.option_bool("total") != Some(false);
-            let sections = sections(cx, group, factors, total)?;
-            for (name, units) in names.iter().zip(&mut units) {
-                let label = variable(&cx.data, name);
-                for section in &sections {
-                    cx.check_cancelled()?;
-                    cx.progress((70 * index / groups.len()) as u8, "groups");
-                    let mut lead = split_cells(&group.split);
-                    lead.push(Cell::Words(label.clone()));
-                    let mut parts: Vec<Words> = split_name(&group.split).into_iter().collect();
-                    if !factors.is_empty() {
-                        lead.push(Cell::Words(section.name.clone()));
-                        parts.push(section.name.clone());
-                    }
-                    let inside = |row: usize| section.rows.as_ref().is_none_or(|rows| rows[row]);
-                    let usable = |row: usize| complete.as_ref().is_none_or(|rows| rows[row]);
-                    let values = group.values(name, inside, usable)?;
-                    let name = split_name(&parts).unwrap_or_else(|| label.clone());
-                    units.push(Unit::new(lead, name, values));
-                }
+            let found = group_units(cx, group, names, factors, total, listwise(request))?;
+            for (units, found) in units.iter_mut().zip(found) {
+                units.extend(found);
             }
         }
 
-        let mut lead = split_columns(&cx.data);
-        lead.push(Column::text("variable", w("Variabel", "Variable")));
-        if !factors.is_empty() {
-            lead.push(Column::text("group", w("Kelompok", "Group")));
-        }
+        let lead = lead_columns(&cx.data, !factors.is_empty());
         cx.progress(75, "tables");
         let extremes = request.option_i64("extremes").unwrap_or(5).max(0) as usize;
         let charts = request.option_bool("charts") != Some(false);
@@ -248,8 +217,29 @@ impl Method for Explore {
     }
 }
 
+/// Adds an error for each factor with too many levels.
+pub(crate) fn check_factors(
+    cx: &ValidateCx<'_>,
+    names: &[String],
+    slot: &str,
+    report: &mut ValidationReport,
+) {
+    for name in names {
+        let Some(column) = cx.data.column(name) else {
+            continue;
+        };
+        if let Some(error) = too_many(name, column.categorical().levels.len()) {
+            report.push(
+                Issue::error(error.code, error.message_id, error.message_en)
+                    .with_slot(slot)
+                    .with_column(name),
+            );
+        }
+    }
+}
+
 /// The variable, and the group if there are several.
-fn chart_name(variable: &Words, unit: &Unit) -> Words {
+pub(crate) fn chart_name(variable: &Words, unit: &Unit) -> Words {
     if unit.name == *variable {
         return variable.clone();
     }
@@ -273,6 +263,54 @@ fn too_many(name: &str, levels: usize) -> Option<EngineError> {
             ),
         )
     })
+}
+
+/// The columns that name a unit.
+pub(crate) fn lead_columns(data: &DatasetView<'_>, factors: bool) -> Vec<Column> {
+    let mut lead = split_columns(data);
+    lead.push(Column::text("variable", w("Variabel", "Variable")));
+    if factors {
+        lead.push(Column::text("group", w("Kelompok", "Group")));
+    }
+    lead
+}
+
+/// The units of each variable in one split group: all cases, if `total`, and the levels of the
+/// factors.
+pub(crate) fn group_units(
+    cx: &RunCx<'_>,
+    group: &Group<'_>,
+    names: &[String],
+    factors: &[String],
+    total: bool,
+    listwise: bool,
+) -> Result<Vec<Vec<Unit>>, EngineError> {
+    let complete = if listwise {
+        Some(group.complete(names)?)
+    } else {
+        None
+    };
+    let sections = sections(cx, group, factors, total)?;
+    let of_variable = |name: &String| -> Result<Vec<Unit>, EngineError> {
+        let label = variable(&cx.data, name);
+        let of_section = |section: &Section| -> Result<Unit, EngineError> {
+            cx.check_cancelled()?;
+            let mut lead = split_cells(&group.split);
+            lead.push(Cell::Words(label.clone()));
+            let mut parts: Vec<Words> = split_name(&group.split).into_iter().collect();
+            if !factors.is_empty() {
+                lead.push(Cell::Words(section.name.clone()));
+                parts.push(section.name.clone());
+            }
+            let inside = |row: usize| section.rows.as_ref().is_none_or(|rows| rows[row]);
+            let usable = |row: usize| complete.as_ref().is_none_or(|rows| rows[row]);
+            let values = group.values(name, inside, usable)?;
+            let name = split_name(&parts).unwrap_or_else(|| label.clone());
+            Ok(Unit::new(lead, name, values))
+        };
+        sections.iter().map(of_section).collect()
+    };
+    names.iter().map(of_variable).collect()
 }
 
 /// All cases, if wanted, and then the levels of each factor on its own.

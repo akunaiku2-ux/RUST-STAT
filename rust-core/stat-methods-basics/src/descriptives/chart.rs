@@ -130,7 +130,7 @@ pub(super) fn normal_scores(unit: &Unit) -> (Vec<f64>, Vec<f64>) {
         .unzip()
 }
 
-pub(super) fn normal_plot(id: &str, name: &Words, unit: &Unit) -> Option<Chart> {
+pub(crate) fn normal_plot(id: &str, name: &Words, unit: &Unit) -> Option<Chart> {
     let sd = unit.moments.sd;
     if unit.sample.is_constant() || !sd.is_normal() {
         return None;
@@ -205,7 +205,7 @@ impl Boxed {
 }
 
 /// One box for each unit.
-pub(super) fn boxes(id: &str, name: &Words, units: &[&Unit]) -> Option<Chart> {
+pub(crate) fn boxes(id: &str, name: &Words, units: &[&Unit]) -> Option<Chart> {
     let units: Vec<&&Unit> = units
         .iter()
         .filter(|unit| !unit.sample.values().is_empty())

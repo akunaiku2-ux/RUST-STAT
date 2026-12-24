@@ -258,3 +258,10 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
   konvergen; aturan untuk batas bawah `csi 7 12 9 2` tetap tidak diketahui.
 - Lima nilai cetak berbeda dari definisi; tes memakai definisi dan sumber kedua. Toleransi tidak dilonggarkan.
 - Data referensi independen menunggu G3 (P-101). Kode awal ditulis sebelum berkas spesifikasi diselesaikan.
+
+## 2026-12-24 10:09 UTC, C-103: `general.assumptions` [P1] (dimulai)
+
+- Spesifikasi diselesaikan sebelum kode: `docs/literature/assumptions.md`. Aturan Stata untuk nilai kembar pada
+  Shapiro-Wilk diperoleh dengan mencocokkan keluaran tercetak sembilan variabel, bukan dari sumbernya; aturan itu tidak
+  simetris sehingga hanya menjadi bawaan profil `stata`.
+- Nilai p Lilliefors di atas .10 memakai hampiran Abdi dan Molin (2007), bukan batas bawah seperti SPSS.

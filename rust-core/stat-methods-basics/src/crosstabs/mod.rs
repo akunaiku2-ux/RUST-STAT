@@ -99,12 +99,12 @@ impl Counts {
     }
 }
 
-fn slot(key: &str, id: &str, en: &str) -> Slot {
+pub(crate) fn slot(key: &str, id: &str, en: &str) -> Slot {
     Slot::new(key, id, en).with_count(1, Some(1))
 }
 
 /// Adds an error unless the variable has between two and `most` categories.
-fn check_categories(
+pub(crate) fn check_categories(
     data: &DatasetView<'_>,
     slot: &str,
     name: &str,
@@ -140,7 +140,7 @@ fn check_categories(
 }
 
 /// Adds an error if both roles hold the same variable.
-fn check_different(slot: &str, first: &[String], second: &[String], report: &mut ValidationReport) {
+pub(crate) fn check_different(slot: &str, first: &[String], second: &[String], report: &mut ValidationReport) {
     if let (Some(first), Some(second)) = (first.first(), second.first())
         && first == second
     {
