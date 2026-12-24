@@ -255,15 +255,32 @@ fn series_stay_aligned_after_translation() {
     let mut chart = ChartBuilder::new("c", ChartKind::Generic, words("t"), words("x"), words("y"));
     let (all, city) = (Words::new("Semua kasus", "All cases"), Words::same("Aceh"));
     let (one, other) = ([city.clone(), all.clone()], [all, city]);
-    chart.series(Trace::points(words("a"), Positions::Names(&one), &[1.0, 2.0]));
-    chart.series(Trace::points(words("b"), Positions::Names(&other), &[2.0, 1.0]));
+    chart.series(Trace::points(
+        words("a"),
+        Positions::Names(&one),
+        &[1.0, 2.0],
+    ));
+    chart.series(Trace::points(
+        words("b"),
+        Positions::Names(&other),
+        &[2.0, 1.0],
+    ));
     let numbers = [1.5, f64::NAN];
-    chart.series(Trace::points(words("c"), Positions::Numbers(&numbers), &[1.0, 2.0]));
+    chart.series(Trace::points(
+        words("c"),
+        Positions::Numbers(&numbers),
+        &[1.0, 2.0],
+    ));
     let chart = chart.build();
     assert_eq!(translate(&chart, 0), [json!("Aceh"), json!("Semua kasus")]);
     assert_eq!(translate(&chart, 1), [json!("Semua kasus"), json!("Aceh")]);
     assert_eq!(translate(&chart, 2), [json!(1.5), Value::Null]);
-    let places: Vec<&str> = chart.text_id.keys().map(String::as_str).filter(|key| key.contains("/x/")).collect();
+    let places: Vec<&str> = chart
+        .text_id
+        .keys()
+        .map(String::as_str)
+        .filter(|key| key.contains("/x/"))
+        .collect();
     assert_eq!(places, ["/series/0/x/1", "/series/1/x/0"]);
 }
 

@@ -309,7 +309,9 @@ fn effect_sizes_of_spss() {
 /// NIST e-Handbook 7.3.1, assembly times.
 #[test]
 fn assembly_times() {
-    let old = [32.0, 37.0, 35.0, 28.0, 41.0, 44.0, 35.0, 31.0, 34.0, 38.0, 42.0];
+    let old = [
+        32.0, 37.0, 35.0, 28.0, 41.0, 44.0, 35.0, 31.0, 34.0, 38.0, 42.0,
+    ];
     let new = [36.0, 31.0, 30.0, 31.0, 34.0, 36.0, 29.0, 32.0, 31.0];
     let result = run(&dataset(grouped(&old, &new)), &independent());
     let tests = table(&result, "tests");
