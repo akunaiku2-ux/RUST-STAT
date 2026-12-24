@@ -41,7 +41,11 @@ impl Contrast {
             }
             Self::Sum => {
                 let matrix = Matrix::from_fn(k, k - 1, |i, j| {
-                    if i == k - 1 { -1.0 } else { f64::from(u8::from(i == j)) }
+                    if i == k - 1 {
+                        -1.0
+                    } else {
+                        f64::from(u8::from(i == j))
+                    }
                 });
                 (matrix, named("S.", k - 1))
             }
@@ -55,7 +59,11 @@ impl Contrast {
             }
             Self::Difference => {
                 let matrix = Matrix::from_fn(k, k - 1, |i, j| {
-                    if i <= j { -c(k - j - 1) / c(k) } else { c(j + 1) / c(k) }
+                    if i <= j {
+                        -c(k - j - 1) / c(k)
+                    } else {
+                        c(j + 1) / c(k)
+                    }
                 });
                 (matrix, named("D.", 0))
             }

@@ -65,11 +65,17 @@ impl fmt::Display for DesignError {
             }
             Self::InvalidBasis { variable, message } => write!(f, "{variable}: {message}"),
             Self::OutsideRange { variable, row } => {
-                write!(f, "{variable} is outside the range of the spline in row {row}")
+                write!(
+                    f,
+                    "{variable} is outside the range of the spline in row {row}"
+                )
             }
             Self::NoRows => write!(f, "no row has values for all variables"),
             Self::TooLarge { columns } => {
-                write!(f, "the design matrix would have {columns} columns, which is too many")
+                write!(
+                    f,
+                    "the design matrix would have {columns} columns, which is too many"
+                )
             }
         }
     }

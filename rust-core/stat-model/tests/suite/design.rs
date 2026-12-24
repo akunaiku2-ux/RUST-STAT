@@ -10,17 +10,29 @@ fn reference() -> Value {
 }
 
 fn numbers(value: &Value) -> Vec<f64> {
-    value.as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect()
+    value
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_f64().unwrap())
+        .collect()
 }
 
 /// Categories by name, as they come from the data engine: sorted levels and codes.
 fn encode(value: &Value) -> (Vec<Option<usize>>, Vec<String>) {
-    let texts: Vec<&str> =
-        value.as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
+    let texts: Vec<&str> = value
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_str().unwrap())
+        .collect();
     let mut levels: Vec<String> = texts.iter().map(ToString::to_string).collect();
     levels.sort();
     levels.dedup();
-    let codes = texts.iter().map(|t| levels.iter().position(|l| l == t)).collect();
+    let codes = texts
+        .iter()
+        .map(|t| levels.iter().position(|l| l == t))
+        .collect();
     (codes, levels)
 }
 
@@ -78,7 +90,12 @@ fn contrasts_as_in_patsy() {
         ("difference", Contrast::Difference),
         ("polynomial", Contrast::Polynomial { scores: None }),
     ] {
-        for (i, expected) in json["contrasts"][name].as_array().unwrap().iter().enumerate() {
+        for (i, expected) in json["contrasts"][name]
+            .as_array()
+            .unwrap()
+            .iter()
+            .enumerate()
+        {
             let k = i + 2;
             let levels: Vec<String> = (0..k).map(|l| l.to_string()).collect();
             let codes: Vec<Option<usize>> = (0..k).map(Some).collect();
@@ -88,7 +105,10 @@ fn contrasts_as_in_patsy() {
             for (row, expected) in expected.as_array().unwrap().iter().enumerate() {
                 for (j, e) in numbers(expected).iter().enumerate() {
                     let a = design.matrix()[(row, j + 1)];
-                    assert!((a - e).abs() <= 1e-14, "{name}, {k} levels: {a} instead of {e}");
+                    assert!(
+                        (a - e).abs() <= 1e-14,
+                        "{name}, {k} levels: {a} instead of {e}"
+                    );
                 }
             }
         }
@@ -113,7 +133,11 @@ fn polynomials_and_splines() {
     for (i, expected) in json["restricted"].as_array().unwrap().iter().enumerate() {
         for (j, e) in numbers(expected).iter().enumerate() {
             let a = design.matrix()[(i, j + 2)];
-            assert!((a - e).abs() <= 1e-13 * e.abs(), "{}: {a} instead of {e}", points[i]);
+            assert!(
+                (a - e).abs() <= 1e-13 * e.abs(),
+                "{}: {a} instead of {e}",
+                points[i]
+            );
         }
     }
 }
@@ -129,7 +153,10 @@ fn default_knots() {
         Ok::<_, DesignError>(design.knots(0).unwrap().to_vec())
     };
     let close = |a: Vec<f64>, e: &[f64]| a.iter().zip(e).all(|(a, e)| (a - e).abs() < 1e-12);
-    assert!(close(knots(5, &data).unwrap(), &[5.0, 27.5, 50.0, 72.5, 95.0]));
+    assert!(close(
+        knots(5, &data).unwrap(),
+        &[5.0, 27.5, 50.0, 72.5, 95.0]
+    ));
     // 2.5 is below the fifth value, 97.5 above the fifth largest one.
     let seven = knots(7, &data).unwrap();
     assert!(close(seven, &[5.0, 18.33, 34.17, 50.0, 65.83, 81.67, 95.0]));
@@ -151,10 +178,14 @@ fn formula_language() {
     assert_eq!(names("a:a + b:a + a:b"), ["a", "a:b"]);
     assert_eq!(names("a:b + c"), ["c", "a:b"]);
     assert_eq!(names("a + b - a"), ["b"]);
-    assert_eq!(names("`body mass` + `a``b` + umur_2 + usia.é"), [
-        "body mass", "a`b", "umur_2", "usia.é"
-    ]);
-    assert_eq!(names("bs(x, 4):factor(g) + rcs(x,3)"), ["rcs(x, 3)", "bs(x, 4):factor(g)"]);
+    assert_eq!(
+        names("`body mass` + `a``b` + umur_2 + usia.é"),
+        ["body mass", "a`b", "umur_2", "usia.é"]
+    );
+    assert_eq!(
+        names("bs(x, 4):factor(g) + rcs(x,3)"),
+        ["rcs(x, 3)", "bs(x, 4):factor(g)"]
+    );
     let intercept = |text: &str| Formula::parse(text).unwrap().intercept();
     assert!(intercept("a") && intercept("1 + a") && intercept("0 + a + 1") && intercept("y ~ 1"));
     assert!(!intercept("a - 1") && !intercept("0 + a") && !intercept("- 1 + a"));
@@ -212,14 +243,19 @@ fn rows_weights_and_categories() {
         .unwrap();
     let formula = Formula::parse("y ~ x + g").unwrap();
     let build = |w: &[f64]| {
-        DesignBuilder::new(&formula, &data).weights(w, WeightKind::Frequency).build()
+        DesignBuilder::new(&formula, &data)
+            .weights(w, WeightKind::Frequency)
+            .build()
     };
     let design = build(&w).unwrap();
     assert_eq!(design.rows(), [0, 3, 5]);
     assert_eq!((design.missing(), design.without_weight()), (3, 1));
     assert_eq!(design.weights(), Some([1.0, 2.0, 3.0].as_slice()));
     assert_eq!(design.response(), Some([1.0, 4.0, 6.0].as_slice()));
-    assert_eq!(design.unused_categories(), [("g".to_string(), "c".to_string())]);
+    assert_eq!(
+        design.unused_categories(),
+        [("g".to_string(), "c".to_string())]
+    );
     assert_eq!(design.categories(1).unwrap(), &levels[..2]);
     assert_eq!(build(&[0.0; 7]).unwrap_err(), DesignError::NoRows);
     assert!(build(&[1.0; 6]).is_err() && build(&[f64::INFINITY; 7]).is_err());
@@ -229,7 +265,11 @@ fn rows_weights_and_categories() {
 fn new_observations() {
     let x: Vec<f64> = (0..12).map(f64::from).collect();
     let g: Vec<f64> = (0..12).map(|i| f64::from(i % 3)).collect();
-    let data = Data::new().numeric("x", &x).unwrap().numeric("g", &g).unwrap();
+    let data = Data::new()
+        .numeric("x", &x)
+        .unwrap()
+        .numeric("g", &g)
+        .unwrap();
     let formula = Formula::parse("factor(g) * x").unwrap();
     let reference = Contrast::Treatment {
         reference: Some("1".to_string()),
@@ -246,20 +286,31 @@ fn new_observations() {
         "factor(g)[T.2]:x",
     ];
     assert_eq!(names, expected);
-    let new = |x: &[f64], g: &[f64]| {
-        design.matrix_for(&Data::new().numeric("x", x)?.numeric("g", g)?)
-    };
+    let new =
+        |x: &[f64], g: &[f64]| design.matrix_for(&Data::new().numeric("x", x)?.numeric("g", g)?);
     let matrix = new(&[10.0, f64::NAN], &[2.0, 1.0]).unwrap();
-    assert_eq!((0..6).map(|j| matrix[(0, j)]).collect::<Vec<_>>(), [1.0, 0.0, 1.0, 10.0, 0.0, 10.0]);
+    assert_eq!(
+        (0..6).map(|j| matrix[(0, j)]).collect::<Vec<_>>(),
+        [1.0, 0.0, 1.0, 10.0, 0.0, 10.0]
+    );
     assert!((0..6).all(|j| matrix[(1, j)].is_nan()));
-    assert!(matches!(new(&[1.0], &[3.0]), Err(DesignError::UnknownCategory { .. })));
-    assert!(matches!(new(&[f64::INFINITY], &[1.0]), Err(DesignError::NotFinite { .. })));
+    assert!(matches!(
+        new(&[1.0], &[3.0]),
+        Err(DesignError::UnknownCategory { .. })
+    ));
+    assert!(matches!(
+        new(&[f64::INFINITY], &[1.0]),
+        Err(DesignError::NotFinite { .. })
+    ));
 
     let formula = Formula::parse("bs(x, 5)").unwrap();
     let spline = DesignBuilder::new(&formula, &data).build().unwrap();
     let outside = [3.0, 11.5];
     let error = spline.matrix_for(&Data::new().numeric("x", &outside).unwrap());
-    assert!(matches!(error, Err(DesignError::OutsideRange { row: 1, .. })));
+    assert!(matches!(
+        error,
+        Err(DesignError::OutsideRange { row: 1, .. })
+    ));
 }
 
 #[test]
@@ -278,23 +329,53 @@ fn unusable_variables() {
     };
     assert_eq!(build("q"), DesignError::UnknownVariable("q".to_string()));
     assert_eq!(build("one"), DesignError::OneCategory("one".to_string()));
-    assert_eq!(build("poly(g, 1)"), DesignError::NotNumeric("g".to_string()));
-    assert!(matches!(build("poly(x, 2)"), DesignError::InvalidBasis { .. }));
-    assert!(matches!(build("poly(x, 0)"), DesignError::InvalidBasis { .. }));
-    assert!(matches!(build("rcs(x, 3)"), DesignError::InvalidBasis { .. }));
-    assert!(matches!(build("bs(x, 2)"), DesignError::InvalidBasis { .. }));
+    assert_eq!(
+        build("poly(g, 1)"),
+        DesignError::NotNumeric("g".to_string())
+    );
+    assert!(matches!(
+        build("poly(x, 2)"),
+        DesignError::InvalidBasis { .. }
+    ));
+    assert!(matches!(
+        build("poly(x, 0)"),
+        DesignError::InvalidBasis { .. }
+    ));
+    assert!(matches!(
+        build("rcs(x, 3)"),
+        DesignError::InvalidBasis { .. }
+    ));
+    assert!(matches!(
+        build("bs(x, 2)"),
+        DesignError::InvalidBasis { .. }
+    ));
 
     let formula = Formula::parse("g").unwrap();
     let with = |contrast: Contrast| {
-        DesignBuilder::new(&formula, &data).contrast("g", contrast).build().is_err()
+        DesignBuilder::new(&formula, &data)
+            .contrast("g", contrast)
+            .build()
+            .is_err()
     };
-    assert!(with(Contrast::Custom(Matrix::from_rows(2, 1, &[1.0, 1.0]).unwrap())));
+    assert!(with(Contrast::Custom(
+        Matrix::from_rows(2, 1, &[1.0, 1.0]).unwrap()
+    )));
     assert!(with(Contrast::Custom(Matrix::identity(2))));
-    assert!(!with(Contrast::Custom(Matrix::from_rows(2, 1, &[0.0, 3.0]).unwrap())));
-    assert!(with(Contrast::Polynomial { scores: Some(vec![1.0, 1.0]) }));
+    assert!(!with(Contrast::Custom(
+        Matrix::from_rows(2, 1, &[0.0, 3.0]).unwrap()
+    )));
+    assert!(with(Contrast::Polynomial {
+        scores: Some(vec![1.0, 1.0])
+    }));
     let reference = Some("c".to_string());
     assert!(with(Contrast::Treatment { reference }));
-    assert!(Data::new().numeric("x", &x).unwrap().numeric("y", &x[..2]).is_err());
+    assert!(
+        Data::new()
+            .numeric("x", &x)
+            .unwrap()
+            .numeric("y", &x[..2])
+            .is_err()
+    );
     assert!(Data::new().categories("g", &[Some(2)], &levels).is_err());
 }
 
@@ -304,7 +385,11 @@ fn rank(matrix: &Matrix) -> usize {
 
 fn beside(a: &Matrix, b: &Matrix) -> Matrix {
     Matrix::from_fn(a.rows(), a.columns() + b.columns(), |i, j| {
-        if j < a.columns() { a[(i, j)] } else { b[(i, j - a.columns())] }
+        if j < a.columns() {
+            a[(i, j)]
+        } else {
+            b[(i, j - a.columns())]
+        }
     })
 }
 
@@ -320,7 +405,8 @@ fn layout() -> impl Strategy<Value = (Vec<[usize; 3]>, Vec<f64>)> {
 }
 
 const TERMS: [&str; 14] = [
-    "a", "b", "c", "x", "a:b", "a:c", "b:c", "a:b:c", "a:x", "b:x", "c:x", "a:b:x", "b:c:x", "x:a:c",
+    "a", "b", "c", "x", "a:b", "a:c", "b:c", "a:b:c", "a:x", "b:x", "c:x", "a:b:x", "b:c:x",
+    "x:a:c",
 ];
 
 fn build(formula: &Formula, cells: &[[usize; 3]], x: &[f64], contrast: Contrast) -> Design {
@@ -332,7 +418,10 @@ fn build(formula: &Formula, cells: &[[usize; 3]], x: &[f64], contrast: Contrast)
         .and_then(|d| d.categories("c", &c, &levels[..2]))
         .and_then(|d| d.numeric("x", x))
         .unwrap();
-    DesignBuilder::new(formula, &data).default_contrast(contrast).build().unwrap()
+    DesignBuilder::new(formula, &data)
+        .default_contrast(contrast)
+        .build()
+        .unwrap()
 }
 
 proptest! {

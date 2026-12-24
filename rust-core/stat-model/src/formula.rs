@@ -72,7 +72,11 @@ impl Formula {
             end: text.chars().count(),
             factors: Vec::new(),
         };
-        let tildes = parser.tokens.iter().filter(|t| t.1 == Token::Symbol('~')).count();
+        let tildes = parser
+            .tokens
+            .iter()
+            .filter(|t| t.1 == Token::Symbol('~'))
+            .count();
         let mut response = None;
         if tildes == 1 {
             if let Some(Token::Name(name)) = parser.peek().cloned() {
@@ -87,7 +91,12 @@ impl Formula {
         }
         let all = terms.len();
         terms.retain(|term| !term.is_empty());
-        Ok(Self::assemble(response, all > terms.len(), parser.factors, terms))
+        Ok(Self::assemble(
+            response,
+            all > terms.len(),
+            parser.factors,
+            terms,
+        ))
     }
 
     /// A model with these terms, given as sets of positions in `factors`.
@@ -98,7 +107,9 @@ impl Formula {
         terms: Vec<Vec<usize>>,
     ) -> Result<Self, DesignError> {
         if terms.iter().flatten().any(|&f| f >= factors.len()) {
-            return Err(DesignError::Shape("a term refers to a factor that does not exist"));
+            return Err(DesignError::Shape(
+                "a term refers to a factor that does not exist",
+            ));
         }
         let mut sets: Vec<Vec<usize>> = Vec::new();
         for mut term in terms {
@@ -119,8 +130,9 @@ impl Formula {
         mut terms: Vec<Vec<usize>>,
     ) -> Self {
         terms.sort_by_key(Vec::len);
-        let used: Vec<usize> =
-            (0..factors.len()).filter(|f| terms.iter().any(|t| t.contains(f))).collect();
+        let used: Vec<usize> = (0..factors.len())
+            .filter(|f| terms.iter().any(|t| t.contains(f)))
+            .collect();
         for factor in terms.iter_mut().flatten() {
             *factor = used.iter().position(|u| u == factor).unwrap_or(0);
         }
@@ -154,8 +166,10 @@ impl Formula {
     }
 
     pub fn term_name(&self, term: usize) -> String {
-        let names: Vec<String> =
-            self.terms[term].iter().map(|&f| self.factors[f].to_string()).collect();
+        let names: Vec<String> = self.terms[term]
+            .iter()
+            .map(|&f| self.factors[f].to_string())
+            .collect();
         names.join(":")
     }
 
@@ -266,7 +280,11 @@ impl Parser {
     }
 
     fn expect(&mut self, symbol: char, message: &'static str) -> Result<(), DesignError> {
-        if self.take(symbol) { Ok(()) } else { Err(self.error(message)) }
+        if self.take(symbol) {
+            Ok(())
+        } else {
+            Err(self.error(message))
+        }
     }
 
     /// Adds the items of a sum to `terms`.

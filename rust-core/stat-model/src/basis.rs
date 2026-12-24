@@ -67,12 +67,15 @@ impl OrthogonalPolynomials {
         }
         let (low, high) = (distinct[0], distinct[distinct.len() - 1]);
         let centre = 0.5 * low + 0.5 * high;
-        let scale = if high > low { 0.5 * high - 0.5 * low } else { 1.0 };
+        let scale = if high > low {
+            0.5 * high - 0.5 * low
+        } else {
+            1.0
+        };
         let weight = |i: usize| weights.map_or(1.0, |w| w[i]);
         let total: f64 = (0..x.len()).map(weight).sum();
-        let inner = |a: &[f64], b: &[f64]| -> f64 {
-            (0..x.len()).map(|i| weight(i) * a[i] * b[i]).sum()
-        };
+        let inner =
+            |a: &[f64], b: &[f64]| -> f64 { (0..x.len()).map(|i| weight(i) * a[i] * b[i]).sum() };
         let z: Vec<f64> = x.iter().map(|x| (x - centre) / scale).collect();
         let constant = 1.0 / total.sqrt();
         let mut basis = vec![vec![constant; x.len()]];
@@ -140,8 +143,10 @@ pub(crate) fn default_knots(sorted: &Sorted, count: usize) -> Result<Vec<f64>, &
     if n < 5.0 {
         return Err("a spline needs at least five values");
     }
-    let mut knots: Vec<f64> =
-        percentiles.iter().map(|p| sorted.percentile((n + 1.0) * p / 100.0)).collect();
+    let mut knots: Vec<f64> = percentiles
+        .iter()
+        .map(|p| sorted.percentile((n + 1.0) * p / 100.0))
+        .collect();
     knots[0] = knots[0].max(sorted.at(5.0));
     knots[count - 1] = knots[count - 1].min(sorted.at(n - 4.0));
     if increasing(&knots) {
@@ -190,7 +195,9 @@ impl BSplines {
         let n = sorted.size();
         let inner = columns - DEGREE;
         let positions = (0..=inner + 1).map(|i| i as f64 / (inner + 1) as f64);
-        let main: Vec<f64> = positions.map(|p| sorted.percentile(1.0 + (n - 1.0) * p)).collect();
+        let main: Vec<f64> = positions
+            .map(|p| sorted.percentile(1.0 + (n - 1.0) * p))
+            .collect();
         if !increasing(&main) {
             return Err("there are too few different values for this number of columns");
         }

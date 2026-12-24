@@ -138,7 +138,12 @@ impl<'a> DesignBuilder<'a> {
         if self.weights.is_some_and(|(weights, _)| weights.len() != n) {
             return Err(DesignError::Shape("there is not one weight per row"));
         }
-        let mut names: Vec<&str> = self.formula.factors().iter().map(Factor::variable).collect();
+        let mut names: Vec<&str> = self
+            .formula
+            .factors()
+            .iter()
+            .map(Factor::variable)
+            .collect();
         names.extend(self.formula.response());
         let mut rows = Vec::with_capacity(n);
         let (mut missing, mut without_weight) = (0, 0);
@@ -164,8 +169,9 @@ impl<'a> DesignBuilder<'a> {
         if rows.is_empty() {
             return Err(DesignError::NoRows);
         }
-        let weights: Option<Vec<f64>> =
-            self.weights.map(|(weights, _)| rows.iter().map(|&row| weights[row]).collect());
+        let weights: Option<Vec<f64>> = self
+            .weights
+            .map(|(weights, _)| rows.iter().map(|&row| weights[row]).collect());
 
         let mut unused = Vec::new();
         let mut encoders = Vec::new();
@@ -216,7 +222,8 @@ impl<'a> DesignBuilder<'a> {
             Values::Categories { .. } => Err(DesignError::NotNumeric(name.to_string())),
         };
         let frequencies = weights.filter(|_| {
-            self.weights.is_some_and(|(_, kind)| kind == WeightKind::Frequency)
+            self.weights
+                .is_some_and(|(_, kind)| kind == WeightKind::Frequency)
         });
         let invalid = |message: &'static str| DesignError::InvalidBasis {
             variable: name.to_string(),
@@ -540,7 +547,10 @@ impl Design {
             Encoder::Numeric => vec![name],
             Encoder::Categories { levels, labels, .. } => {
                 let labels = if full { levels } else { labels };
-                labels.iter().map(|label| format!("{name}[{label}]")).collect()
+                labels
+                    .iter()
+                    .map(|label| format!("{name}[{label}]"))
+                    .collect()
             }
             Encoder::Polynomial(basis) => numbered(basis.degree()),
             Encoder::RestrictedCubic(knots) => numbered(knots.len() - 1),
@@ -558,9 +568,13 @@ impl Design {
         for term in 0..self.parts.len() {
             let start = self.columns.len();
             for part in &self.parts[term] {
-                let labels: Vec<Vec<String>> =
-                    part.iter().map(|&(factor, full)| self.labels(factor, full)).collect();
-                let count = labels.iter().fold(1, |n: usize, l| n.saturating_mul(l.len()));
+                let labels: Vec<Vec<String>> = part
+                    .iter()
+                    .map(|&(factor, full)| self.labels(factor, full))
+                    .collect();
+                let count = labels
+                    .iter()
+                    .fold(1, |n: usize, l| n.saturating_mul(l.len()));
                 if count > MAX_ENTRIES {
                     // Refused by the caller.
                     self.columns.resize(
@@ -594,8 +608,8 @@ impl Design {
     fn evaluate(&self, data: &Data, rows: &[usize]) -> Result<Matrix, DesignError> {
         let mut blocks: HashMap<(usize, bool), Matrix> = HashMap::new();
         for &(factor, full) in self.parts.iter().flatten().flatten() {
-            if !blocks.contains_key(&(factor, full)) {
-                blocks.insert((factor, full), self.block(factor, full, data, rows)?);
+            if let std::collections::hash_map::Entry::Vacant(e) = blocks.entry((factor, full)) {
+                e.insert(self.block(factor, full, data, rows)?);
             }
         }
         let mut matrix = Matrix::zeros(rows.len(), self.columns.len());
@@ -648,10 +662,12 @@ impl Design {
         {
             let codes = codes(name, data, rows, levels)?;
             let columns = levels.len() - usize::from(!full);
-            return Ok(Matrix::from_fn(rows.len(), columns, |i, j| match codes[i] {
-                Some(code) if full => f64::from(u8::from(code == j)),
-                Some(code) => contrast[(code, j)],
-                None => f64::NAN,
+            return Ok(Matrix::from_fn(rows.len(), columns, |i, j| {
+                match codes[i] {
+                    Some(code) if full => f64::from(u8::from(code == j)),
+                    Some(code) => contrast[(code, j)],
+                    None => f64::NAN,
+                }
             }));
         }
         let Values::Numeric(values) = data.get(name)? else {
@@ -716,13 +732,19 @@ fn codes(
     rows: &[usize],
     levels: &[String],
 ) -> Result<Vec<Option<usize>>, DesignError> {
-    let positions: HashMap<&str, usize> =
-        levels.iter().enumerate().map(|(i, level)| (level.as_str(), i)).collect();
+    let positions: HashMap<&str, usize> = levels
+        .iter()
+        .enumerate()
+        .map(|(i, level)| (level.as_str(), i))
+        .collect();
     let find = |category: &str| {
-        positions.get(category).copied().ok_or_else(|| DesignError::UnknownCategory {
-            variable: name.to_string(),
-            category: category.to_string(),
-        })
+        positions
+            .get(category)
+            .copied()
+            .ok_or_else(|| DesignError::UnknownCategory {
+                variable: name.to_string(),
+                category: category.to_string(),
+            })
     };
     let values = data.get(name)?;
     rows.iter()
