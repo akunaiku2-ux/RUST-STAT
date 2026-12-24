@@ -1203,6 +1203,7 @@ dependencies = [
  "serde_json",
  "stat-linalg",
  "stat-math",
+ "stat-resample",
 ]
 
 [[package]]

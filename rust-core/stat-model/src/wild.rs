@@ -146,7 +146,9 @@ impl WildCluster {
             } else if scores.adjusted {
                 let share = Share::new(&within)?;
                 if share.determines(&direction) {
-                    return Err(ModelError::DecisiveCluster { label: labels[rows[0]] });
+                    return Err(ModelError::DecisiveCluster {
+                        label: labels[rows[0]],
+                    });
                 }
                 score = share.apply(&score, |kept| 1.0 / kept);
             }

@@ -2,16 +2,26 @@
 
 use proptest::prelude::*;
 use stat_linalg::{Matrix, Svd};
-use stat_model::{
-    ClusterCorrection, LinearModel, ModelError, WildCluster, WildScores, WildTest,
-};
+use stat_model::{ClusterCorrection, LinearModel, ModelError, WildCluster, WildScores, WildTest};
 use stat_resample::{ResampleError, Streams, WildWeights, unobserved};
 
 const ALL: [WildScores; 4] = [
-    WildScores { restricted: false, adjusted: false },
-    WildScores { restricted: false, adjusted: true },
-    WildScores { restricted: true, adjusted: false },
-    WildScores { restricted: true, adjusted: true },
+    WildScores {
+        restricted: false,
+        adjusted: false,
+    },
+    WildScores {
+        restricted: false,
+        adjusted: true,
+    },
+    WildScores {
+        restricted: true,
+        adjusted: false,
+    },
+    WildScores {
+        restricted: true,
+        adjusted: true,
+    },
 ];
 
 #[derive(Debug, Clone)]
@@ -64,7 +74,12 @@ impl Case {
         let model = LinearModel::ordinary(&self.x, &self.y).unwrap();
         WildCluster::new(&model, &self.labels, &self.contrast(), self.value, scores)
             .unwrap()
-            .test(WildWeights::Rademacher, 1 << CLUSTERS, &Streams::new(1), &unobserved)
+            .test(
+                WildWeights::Rademacher,
+                1 << CLUSTERS,
+                &Streams::new(1),
+                &unobserved,
+            )
             .unwrap()
     }
 
@@ -78,9 +93,19 @@ impl Case {
         }
         let y: Vec<f64> = rows
             .iter()
-            .map(|&i| self.y[i] - if restricted { self.value * self.x[(i, last)] } else { 0.0 })
+            .map(|&i| {
+                self.y[i]
+                    - if restricted {
+                        self.value * self.x[(i, last)]
+                    } else {
+                        0.0
+                    }
+            })
             .collect();
-        let mut coefficients = LinearModel::ordinary(&x, &y).unwrap().coefficients().to_vec();
+        let mut coefficients = LinearModel::ordinary(&x, &y)
+            .unwrap()
+            .coefficients()
+            .to_vec();
         if restricted {
             coefficients.push(self.value);
         }
@@ -97,7 +122,10 @@ impl Case {
         if scores.adjusted {
             for g in 0..CLUSTERS {
                 let rest: Vec<usize> = (0..n).filter(|&i| self.labels[i] != g).collect();
-                let other = self.x.multiply_vector(&self.fit(&rest, scores.restricted)?).unwrap();
+                let other = self
+                    .x
+                    .multiply_vector(&self.fit(&rest, scores.restricted)?)
+                    .unwrap();
                 for i in (0..n).filter(|&i| self.labels[i] == g) {
                     residuals[i] = self.y[i] - other[i];
                 }
@@ -199,8 +227,14 @@ fn example() -> Case {
     let mut random = Streams::new(12).stream(0);
     let mut draw = || WildWeights::Normal.draw(&mut random);
     Case {
-        x: Matrix::from_columns(n, 2, (0..2 * n).map(|i| if i < n { 1.0 } else { draw() }).collect())
-            .unwrap(),
+        x: Matrix::from_columns(
+            n,
+            2,
+            (0..2 * n)
+                .map(|i| if i < n { 1.0 } else { draw() })
+                .collect(),
+        )
+        .unwrap(),
         y: (0..n).map(|_| draw()).collect(),
         labels: (0..n).map(|i| i % CLUSTERS).collect(),
         value: 0.1,
@@ -224,7 +258,11 @@ fn fixed_effects_of_clusters_do_no_harm() {
     let case = example();
     let n = case.y.len();
     let dummies = Matrix::from_fn(n, CLUSTERS + 1, |i, j| {
-        if j == CLUSTERS { case.x[(i, 1)] } else { f64::from(u8::from(case.labels[i] == j)) }
+        if j == CLUSTERS {
+            case.x[(i, 1)]
+        } else {
+            f64::from(u8::from(case.labels[i] == j))
+        }
     });
     let demean = |v: &[f64]| -> Vec<f64> {
         (0..n)
@@ -263,7 +301,13 @@ fn many_clusters_are_simulated() {
     let labels: Vec<usize> = (0..30).collect();
     let wild = WildCluster::new(&model, &labels, &[0.0, 1.0], 0.0, ALL[3]).unwrap();
     let run = |seed| {
-        wild.test(WildWeights::Rademacher, 999, &Streams::new(seed), &unobserved).unwrap()
+        wild.test(
+            WildWeights::Rademacher,
+            999,
+            &Streams::new(seed),
+            &unobserved,
+        )
+        .unwrap()
     };
     let test = run(1);
     assert!(!test.enumerated && test.replicates.len() == 999);
@@ -278,10 +322,22 @@ fn unusable_input_is_reported() {
     let new = |labels: &[usize], contrast: &[f64]| {
         WildCluster::new(&model, labels, contrast, 0.0, ALL[1]).map(|_| ())
     };
-    assert_eq!(new(&[3; 30], &[0.0, 1.0]), Err(ModelError::TooFewClusters { dimension: 0 }));
-    assert_eq!(new(&case.labels, &[0.0, 0.0]), Err(ModelError::SingularHypotheses));
-    assert!(matches!(new(&case.labels, &[1.0]), Err(ModelError::Shape(_))));
-    assert!(matches!(new(&[1, 2], &[0.0, 1.0]), Err(ModelError::Shape(_))));
+    assert_eq!(
+        new(&[3; 30], &[0.0, 1.0]),
+        Err(ModelError::TooFewClusters { dimension: 0 })
+    );
+    assert_eq!(
+        new(&case.labels, &[0.0, 0.0]),
+        Err(ModelError::SingularHypotheses)
+    );
+    assert!(matches!(
+        new(&case.labels, &[1.0]),
+        Err(ModelError::Shape(_))
+    ));
+    assert!(matches!(
+        new(&[1, 2], &[0.0, 1.0]),
+        Err(ModelError::Shape(_))
+    ));
 
     // Only cluster 2 is treated.
     let treated = Matrix::from_fn(30, 2, |i, j| if j == 0 || i % 5 == 2 { 1.0 } else { 0.0 });
@@ -292,7 +348,10 @@ fn unusable_input_is_reported() {
     );
 
     let wild = WildCluster::new(&model, &case.labels, &[0.0, 1.0], 0.0, ALL[3]).unwrap();
-    assert!(wild.test(WildWeights::Webb, 0, &Streams::new(1), &unobserved).is_err());
+    assert!(
+        wild.test(WildWeights::Webb, 0, &Streams::new(1), &unobserved)
+            .is_err()
+    );
     assert_eq!(
         wild.test(WildWeights::Webb, 99, &Streams::new(1), &|_| false),
         Err(ModelError::Resample(ResampleError::Cancelled))

@@ -61,7 +61,10 @@ impl fmt::Display for ModelError {
             }
             Self::SingularHypotheses => write!(f, "the hypotheses cannot be tested jointly"),
             Self::DecisiveCluster { label } => {
-                write!(f, "the coefficients cannot be estimated without cluster {label}")
+                write!(
+                    f,
+                    "the coefficients cannot be estimated without cluster {label}"
+                )
             }
             Self::Resample(error) => write!(f, "{error}"),
             Self::Linalg(error) => write!(f, "{error}"),

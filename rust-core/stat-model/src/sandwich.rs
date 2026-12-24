@@ -593,7 +593,10 @@ fn add_series(target: &mut SquareSum, scores: &BTreeMap<i64, Vec<f64>>, hac: &Ha
 }
 
 /// Rows with equal labels, in the order in which the labels first appear.
-pub(crate) fn groups<L: std::hash::Hash + Eq>(count: usize, label: impl Fn(usize) -> L) -> Vec<Vec<usize>> {
+pub(crate) fn groups<L: std::hash::Hash + Eq>(
+    count: usize,
+    label: impl Fn(usize) -> L,
+) -> Vec<Vec<usize>> {
     let mut index = HashMap::new();
     let mut groups: Vec<Vec<usize>> = Vec::new();
     for i in 0..count {
