@@ -1,13 +1,10 @@
-use std::f64::consts::PI;
-
 use stat_linalg::Matrix;
 
 use crate::error::TimeSeriesError;
 use crate::initial::Initial;
+use crate::start::{Estimate, Role, Start};
 
-/// Below this share of its terms the effect of the unknown starting values counts as zero.
-const NO_EFFECT: f64 = 1e-10;
-/// The same for the variance of a prediction error.
+/// Below this share of its terms the variance of a prediction error counts as zero.
 const NO_VARIANCE: f64 = 1e-13;
 /// Largest relative deviation of an observation that the model determines exactly.
 const DEVIATION: f64 = 1e-6;
@@ -34,7 +31,7 @@ impl<T> Varying<T> {
         }
     }
 
-    fn covers(&self, times: usize) -> bool {
+    pub(crate) fn covers(&self, times: usize) -> bool {
         match self {
             Self::Constant(_) => true,
             Self::ByTime(values) => values.len() == times,
@@ -104,20 +101,30 @@ pub struct Filtered {
     /// Covariances of the predictions errors of all series, whether observed or not, without the
     /// infinite part.
     pub innovation_covariances: Vec<Matrix>,
-    /// Factors of the infinite part of the predicted covariances.
-    pub(crate) factors: Vec<Matrix>,
+    /// The predictions as functions of the unknown starting values.
+    pub(crate) given_start: Vec<Given>,
+    /// Final estimate of the starting values.
+    pub(crate) start: Estimate,
     pub(crate) steps: Vec<Vec<Step>>,
 }
 
-/// Quantities that the smoother needs from the update with a single observation.
+/// Mean `mean + load * delta` and covariance of the states if the starting values `delta` were known.
+#[derive(Debug, Clone)]
+pub(crate) struct Given {
+    pub mean: Vec<f64>,
+    pub covariance: Matrix,
+    pub load: Matrix,
+}
+
+/// Quantities that the smoother needs from the update with a single observation, whose prediction
+/// error is `innovation - load * delta`.
 #[derive(Debug, Clone)]
 pub(crate) struct Step {
     pub row: Vec<f64>,
     pub innovation: f64,
+    pub load: Vec<f64>,
     pub variance: f64,
     pub gain: Vec<f64>,
-    /// Variance and gain of the infinite part.
-    pub infinite: Option<(f64, Vec<f64>)>,
 }
 
 impl StateSpace {
@@ -261,23 +268,26 @@ impl StateSpace {
             filtered_covariances: Vec::with_capacity(n),
             innovations: Matrix::zeros(n, p),
             innovation_covariances: Vec::with_capacity(n),
-            factors: Vec::with_capacity(n + 1),
+            given_start: Vec::with_capacity(n),
+            start: state.start.estimate(),
             steps: Vec::with_capacity(n),
         };
         for t in 0..n {
-            result.record(t, &state);
+            result.record(t, &state)?;
+            result.given_start.push(state.given.clone());
             let design = self.design.at(t);
             let noise = self.observation_covariance.at(t);
             let intercept = self.observation_intercept.at(t);
             let spread = design
-                .multiply(&state.covariance)?
+                .multiply(&result.predicted_covariances[t])?
                 .multiply(&design.transpose())?;
             result
                 .innovation_covariances
                 .push(Matrix::from_fn(p, p, |i, j| {
                     0.5 * (spread[(i, j)] + spread[(j, i)]) + noise[(i, j)]
                 }));
-            let fitted = design.multiply_vector(&state.mean)?;
+            let mean: Vec<f64> = (0..m).map(|j| result.predicted_states[(t, j)]).collect();
+            let fitted = design.multiply_vector(&mean)?;
             for j in 0..p {
                 result.innovations[(t, j)] = observations[(t, j)] - intercept[j] - fitted[j];
             }
@@ -293,21 +303,10 @@ impl StateSpace {
             let mut steps = Vec::with_capacity(present.len());
             for (i, row) in rows.into_iter().enumerate() {
                 match state.observe(values[i], row, variances[i]) {
-                    Update::Used(step) => {
+                    Update::Used { step, new } => {
                         result.observations += 1;
-                        result.log_likelihood -= 0.5
-                            * match &step.infinite {
-                                Some((variance, _)) => {
-                                    result.used_for_start += 1;
-                                    libm::log(2.0 * PI) + libm::log(*variance)
-                                }
-                                None => {
-                                    libm::log(2.0 * PI)
-                                        + libm::log(step.variance)
-                                        + step.innovation * step.innovation / step.variance
-                                }
-                            };
-                        steps.push(step);
+                        result.used_for_start += usize::from(new);
+                        steps.extend(step);
                     }
                     Update::Redundant => result.redundant += 1,
                     Update::Impossible => {
@@ -319,45 +318,72 @@ impl StateSpace {
                 }
             }
             result.steps.push(steps);
-            for j in 0..m {
-                result.filtered_states[(t, j)] = state.mean[j];
+            let (mean, covariance) = state.complete()?;
+            for (j, mean) in mean.iter().enumerate() {
+                result.filtered_states[(t, j)] = *mean;
             }
-            result.filtered_covariances.push(state.covariance.clone());
+            result.filtered_covariances.push(covariance);
             state.advance(
                 self.transition.at(t),
                 self.state_intercept.at(t),
                 self.state_covariance.at(t),
             )?;
         }
-        result.record(n, &state);
-        result.undetermined = state.factor.columns();
+        result.record(n, &state)?;
+        result.undetermined = state.start.unknown();
+        result.start = state.start.estimate();
+        result.log_likelihood = state.start.log_likelihood();
         Ok(result)
     }
 }
 
 impl Filtered {
-    fn record(&mut self, time: usize, state: &State) {
-        for (j, mean) in state.mean.iter().enumerate() {
+    fn record(&mut self, time: usize, state: &State) -> Result<(), TimeSeriesError> {
+        let (mean, covariance) = state.complete()?;
+        for (j, mean) in mean.iter().enumerate() {
             self.predicted_states[(time, j)] = *mean;
         }
-        self.predicted_covariances.push(state.covariance.clone());
-        self.unknown.push(state.factor.columns());
-        self.factors.push(state.factor.clone());
+        self.predicted_covariances.push(covariance);
+        self.unknown.push(state.start.unknown());
+        Ok(())
+    }
+}
+
+impl Estimate {
+    /// Mean and covariance with the estimated starting values and the error of the estimate.
+    pub fn complete(
+        &self,
+        mean: &[f64],
+        covariance: &Matrix,
+        load: &Matrix,
+    ) -> Result<(Vec<f64>, Matrix), TimeSeriesError> {
+        if self.root.columns() == 0 && self.values.iter().all(|v| *v == 0.0) {
+            return Ok((mean.to_vec(), covariance.clone()));
+        }
+        let shift = load.multiply_vector(&self.values)?;
+        let mean = mean.iter().zip(shift).map(|(a, b)| a + b).collect();
+        let (m, k) = (covariance.rows(), self.root.columns());
+        let error = if k == 0 { Matrix::zeros(m, 0) } else { load.multiply(&self.root)? };
+        let covariance = Matrix::from_fn(m, m, |i, j| {
+            covariance[(i, j)] + (0..k).map(|l| error[(i, l)] * error[(j, l)]).sum::<f64>()
+        });
+        Ok((mean, covariance))
     }
 }
 
 /// Distribution of the states while the filter runs.
 struct State {
-    mean: Vec<f64>,
-    covariance: Matrix,
-    /// The infinite part of the covariance is `factor * factor'` times infinity.
-    factor: Matrix,
+    given: Given,
+    start: Start,
     /// Largest variance of every state so far; tells rounding errors from small variances.
     largest: Vec<f64>,
+    /// The same for the lengths of the rows of the load.
+    largest_load: Vec<f64>,
 }
 
 enum Update {
-    Used(Step),
+    /// Without a step if the observation speaks only about the starting values.
+    Used { step: Option<Step>, new: bool },
     Redundant,
     Impossible,
 }
@@ -384,114 +410,126 @@ impl State {
                 "the starting values are missing or have an invalid covariance",
             ));
         }
-        Ok(Self {
-            mean: initial.mean.clone(),
-            covariance: covariance.clone(),
-            factor: initial.diffuse.clone(),
-            largest: (0..m).map(|j| covariance[(j, j)]).collect(),
-        })
+        let mut state = Self {
+            given: Given {
+                mean: initial.mean.clone(),
+                covariance: covariance.clone(),
+                load: initial.diffuse.clone(),
+            },
+            start: Start::new(&initial.diffuse),
+            largest: vec![0.0; m],
+            largest_load: vec![0.0; m],
+        };
+        state.remember();
+        Ok(state)
+    }
+
+    fn complete(&self) -> Result<(Vec<f64>, Matrix), TimeSeriesError> {
+        let Given {
+            mean,
+            covariance,
+            load,
+        } = &self.given;
+        self.start.estimate().complete(mean, covariance, load)
     }
 
     /// Updates with one observation `value = row * states + error`.
     fn observe(&mut self, value: f64, row: Vec<f64>, noise: f64) -> Update {
-        let m = self.mean.len();
-        let innovation = value - dot(&row, &self.mean);
-        let gain: Vec<f64> = (0..m)
-            .map(|j| dot(self.covariance.column(j), &row))
+        let m = row.len();
+        let Given {
+            mean,
+            covariance,
+            load: effects,
+        } = &self.given;
+        let innovation = value - dot(&row, mean);
+        let load: Vec<f64> = (0..effects.columns())
+            .map(|j| dot(effects.column(j), &row))
             .collect();
+        let gain: Vec<f64> = (0..m).map(|j| dot(covariance.column(j), &row)).collect();
         let variance = dot(&row, &gain) + noise;
-
-        let q = self.factor.columns();
-        let effect: Vec<f64> = (0..q).map(|j| dot(self.factor.column(j), &row)).collect();
-        let bound: f64 = (0..m)
-            .map(|i| {
-                let length: f64 = (0..q).map(|j| self.factor[(i, j)].powi(2)).sum();
-                row[i].abs() * length.sqrt()
-            })
-            .sum();
-        let infinite = dot(&effect, &effect);
-        if infinite.sqrt() > NO_EFFECT * bound {
-            let gain_infinite: Vec<f64> = (0..m)
-                .map(|i| (0..q).map(|j| self.factor[(i, j)] * effect[j]).sum())
-                .collect();
-            self.update(&row, &gain_infinite, &gain, infinite, innovation, noise);
-            self.remove(&effect, infinite.sqrt());
-            return Update::Used(Step {
-                row,
-                innovation,
-                variance,
-                gain,
-                infinite: Some((infinite, gain_infinite)),
-            });
-        }
-
         let size: f64 = (0..m).map(|j| row[j].abs() * self.largest[j].sqrt()).sum();
-        if variance <= NO_VARIANCE * (noise + size * size) {
-            let terms: f64 = (0..m).map(|j| (row[j] * self.mean[j]).abs()).sum();
-            return if innovation.abs() <= DEVIATION * (value.abs() + terms) {
-                Update::Redundant
-            } else {
-                Update::Impossible
-            };
+        let certain = variance <= NO_VARIANCE * (noise + size * size);
+        let role = self.start.add(
+            innovation,
+            &load,
+            (!certain).then_some(variance),
+            &row,
+            &self.largest_load,
+        );
+        let new = match role {
+            Role::New => true,
+            Role::Known => false,
+            Role::None => {
+                let offset = self.start.offset();
+                let terms: f64 = (0..m)
+                    .map(|i| {
+                        let shift: f64 = (offset.iter().enumerate())
+                            .map(|(j, d)| effects[(i, j)] * d)
+                            .sum();
+                        row[i].abs() * (mean[i].abs() + shift.abs())
+                    })
+                    .sum();
+                let rest = innovation - dot(&load, offset);
+                return if rest.abs() <= DEVIATION * (value.abs() + terms) {
+                    Update::Redundant
+                } else {
+                    Update::Impossible
+                };
+            }
+        };
+        if certain {
+            return Update::Used { step: None, new };
         }
-        self.update(&row, &gain, &gain, variance, innovation, noise);
-        Update::Used(Step {
+        let step = Step {
             row,
             innovation,
+            load,
             variance,
             gain,
-            infinite: None,
-        })
+        };
+        self.update(&step, noise);
+        Update::Used {
+            step: Some(step),
+            new,
+        }
     }
 
-    /// `mean += gain v / f` and `P = (I - gain row / f) P (I - gain row / f)' + noise gain gain' / f^2`,
-    /// which cannot make a variance negative. `finite = P row'`.
-    fn update(
-        &mut self,
-        row: &[f64],
-        gain: &[f64],
-        finite: &[f64],
-        f: f64,
-        innovation: f64,
-        noise: f64,
-    ) {
+    /// `P = (I - gain row / f) P (I - gain row / f)' + noise gain gain' / f^2`, which cannot make a
+    /// variance negative.
+    fn update(&mut self, step: &Step, noise: f64) {
+        let Step {
+            row,
+            innovation,
+            load,
+            variance: f,
+            gain,
+        } = step;
         let m = row.len();
-        for (mean, gain) in self.mean.iter_mut().zip(gain) {
+        for (mean, gain) in self.given.mean.iter_mut().zip(gain) {
             *mean += gain * innovation / f;
         }
+        for (j, load) in load.iter().enumerate() {
+            for (effect, gain) in self.given.load.column_mut(j).iter_mut().zip(gain) {
+                *effect -= gain * load / f;
+            }
+        }
         // Left factor first, then the right one.
-        let mut half = self.covariance.clone();
+        let mut half = self.given.covariance.clone();
         for j in 0..m {
             for i in 0..m {
-                half[(i, j)] -= gain[i] / f * finite[j];
+                half[(i, j)] -= gain[i] / f * gain[j];
             }
         }
         let along: Vec<f64> = (0..m)
             .map(|i| (0..m).map(|j| half[(i, j)] * row[j]).sum())
             .collect();
-        let mut updated = half;
         for j in 0..m {
             for i in 0..m {
-                updated[(i, j)] += (noise * gain[i] / f - along[i]) * gain[j] / f;
+                half[(i, j)] += (noise * gain[i] / f - along[i]) * gain[j] / f;
             }
         }
-        self.covariance = Matrix::from_fn(m, m, |i, j| 0.5 * (updated[(i, j)] + updated[(j, i)]));
+        self.given.covariance = Matrix::from_fn(m, m, |i, j| 0.5 * (half[(i, j)] + half[(j, i)]));
         self.remember();
-    }
-
-    /// Removes the direction `effect` from the factor: a reflection moves it into the last column,
-    /// which is dropped.
-    fn remove(&mut self, effect: &[f64], length: f64) {
-        let (m, q) = (self.factor.rows(), effect.len());
-        let mut normal = effect.to_vec();
-        normal[q - 1] += length.copysign(effect[q - 1]);
-        let square = dot(&normal, &normal);
-        let along: Vec<f64> = (0..m)
-            .map(|i| (0..q).map(|j| self.factor[(i, j)] * normal[j]).sum())
-            .collect();
-        self.factor = Matrix::from_fn(m, q - 1, |i, j| {
-            self.factor[(i, j)] - 2.0 * along[i] * normal[j] / square
-        });
     }
 
     fn advance(
@@ -501,26 +539,31 @@ impl State {
         covariance: &Matrix,
     ) -> Result<(), TimeSeriesError> {
         let m = intercept.len();
-        self.mean = transition.multiply_vector(&self.mean)?;
-        for (mean, intercept) in self.mean.iter_mut().zip(intercept) {
+        let given = &mut self.given;
+        given.mean = transition.multiply_vector(&given.mean)?;
+        for (mean, intercept) in given.mean.iter_mut().zip(intercept) {
             *mean += intercept;
         }
         let moved = transition
-            .multiply(&self.covariance)?
+            .multiply(&given.covariance)?
             .multiply(&transition.transpose())?;
-        self.covariance = Matrix::from_fn(m, m, |i, j| {
+        given.covariance = Matrix::from_fn(m, m, |i, j| {
             0.5 * (moved[(i, j)] + moved[(j, i)]) + covariance[(i, j)]
         });
-        if self.factor.columns() > 0 {
-            self.factor = transition.multiply(&self.factor)?;
-        }
+        given.load = transition.multiply(&given.load)?;
+        self.start.advance(transition)?;
         self.remember();
         Ok(())
     }
 
     fn remember(&mut self) {
-        for (j, largest) in self.largest.iter_mut().enumerate() {
-            *largest = largest.max(self.covariance[(j, j)]);
+        let Given {
+            covariance, load, ..
+        } = &self.given;
+        for i in 0..self.largest.len() {
+            self.largest[i] = self.largest[i].max(covariance[(i, i)]);
+            let square: f64 = (0..load.columns()).map(|j| load[(i, j)] * load[(i, j)]).sum();
+            self.largest_load[i] = self.largest_load[i].max(square.sqrt());
         }
     }
 }

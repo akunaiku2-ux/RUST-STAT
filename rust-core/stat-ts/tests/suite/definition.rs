@@ -247,23 +247,23 @@ proptest! {
         prop_assume!(filtered.undetermined == 0);
         prop_assert_eq!(filtered.used_for_start, case.initial.diffuse.columns());
         let m = case.model.states();
-        prop_assert!((filtered.log_likelihood - direct.log_likelihood).abs() < 1e-8);
+        prop_assert!((filtered.log_likelihood - direct.log_likelihood).abs() < 1e-9);
         let smoothed = case.model.smooth(&filtered).unwrap();
         for t in 0..TIMES {
             for i in 0..m {
                 let (actual, expected) = (smoothed.states[(t, i)], direct.states[t * m + i]);
-                prop_assert!((actual - expected).abs() < 1e-7, "{t} {i}: {actual} {expected}");
+                prop_assert!((actual - expected).abs() < 1e-9, "{t} {i}: {actual} {expected}");
                 for j in 0..m {
                     let actual = smoothed.covariances[t][(i, j)];
                     let expected = direct.covariance[(t * m + i, t * m + j)];
-                    prop_assert!((actual - expected).abs() < 1e-7, "{t} {i} {j}: {actual} {expected}");
+                    prop_assert!((actual - expected).abs() < 1e-9, "{t} {i} {j}: {actual} {expected}");
                 }
             }
         }
         // At the last time both know all observations.
         for j in 0..m {
             let last = filtered.filtered_states[(TIMES - 1, j)];
-            prop_assert!((last - smoothed.states[(TIMES - 1, j)]).abs() < 1e-7);
+            prop_assert!((last - smoothed.states[(TIMES - 1, j)]).abs() < 1e-9);
         }
     }
 

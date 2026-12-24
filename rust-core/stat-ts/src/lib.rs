@@ -15,6 +15,7 @@ mod error;
 mod initial;
 mod lag;
 mod smoother;
+mod start;
 mod state_space;
 
 pub use correlation::{

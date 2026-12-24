@@ -102,9 +102,9 @@ fn regression_on_calendar_years() {
     let last = n as usize;
     for j in 0..2 {
         let state = filtered.predicted_states[(last, j)];
-        assert_close(state / fit.coefficients[j], 1.0, 1e-7);
+        assert_close(state / fit.coefficients[j], 1.0, 1e-9);
         let variance = filtered.predicted_covariances[last][(j, j)];
-        assert_close(variance / fit.inverse_cross_product[(j, j)], 1.0, 1e-7);
+        assert_close(variance / fit.inverse_cross_product[(j, j)], 1.0, 1e-9);
     }
 }
 
@@ -165,4 +165,81 @@ fn portmanteau_test_needs_free_lags() {
     assert_eq!(tests[1].degrees_of_freedom, 1);
     let expected = 50.0 * 52.0 * (0.09 / 49.0 + 0.01 / 48.0);
     assert_close(tests[1].statistic, expected, 1e-13);
+}
+
+/// An integrated process that is observed without error: the likelihood is that of the differences.
+#[test]
+fn starting_values_without_observation_errors() {
+    let y = [3.0, 5.5, 4.0, 7.0, 12.5, 11.0, 14.0];
+    let model = StateSpace::new(
+        Matrix::from_rows(1, 2, &[1.0, 0.0]).unwrap(),
+        Matrix::zeros(1, 1),
+        Matrix::from_rows(2, 2, &[1.0, 1.0, 0.0, 1.0]).unwrap(),
+        diagonal(&[0.0, 2.0]),
+    )
+    .unwrap();
+    let filtered = model.filter(&column(&y), &Initial::diffuse(2)).unwrap();
+    let changes = LagPolynomial::difference(2, 0, 0).unwrap().apply(&y);
+    let squares: f64 = changes.iter().map(|d| d * d).sum();
+    let two_pi = 2.0 * std::f64::consts::PI;
+    let expected = -0.5 * (7.0 * libm::log(two_pi) + 5.0 * libm::log(2.0) + squares / 2.0);
+    assert_close(filtered.log_likelihood, expected, 1e-12);
+    assert_eq!((filtered.used_for_start, filtered.undetermined), (2, 0));
+    let smoothed = model.smooth(&filtered).unwrap();
+    for t in 0..y.len() {
+        assert_close(smoothed.states[(t, 0)], y[t], 1e-12);
+        assert_close(smoothed.covariances[t][(0, 0)], 0.0, 1e-12);
+        if t + 1 < y.len() {
+            assert_close(smoothed.states[(t, 1)], y[t + 1] - y[t], 1e-12);
+        }
+    }
+}
+
+/// An exact observation after noisy ones fixes a combination that was already estimated.
+#[test]
+fn an_exact_observation_after_noisy_ones() {
+    let one = Matrix::identity(1);
+    let model = StateSpace {
+        observation_covariance: Varying::ByTime(vec![one.clone(), one.clone(), Matrix::zeros(1, 1), one.clone()]),
+        ..StateSpace::new(one.clone(), one.clone(), one, Matrix::zeros(1, 1)).unwrap()
+    };
+    let filtered = model.filter(&column(&[1.0, 2.0, 4.0, 3.0]), &Initial::diffuse(1)).unwrap();
+    // A constant level: known exactly from the third value, errors -3, -2 and -1.
+    assert_close(filtered.filtered_states[(1, 0)], 1.5, 1e-14);
+    assert_close(filtered.filtered_covariances[1][(0, 0)], 0.5, 1e-14);
+    assert_close(filtered.filtered_states[(2, 0)], 4.0, 1e-14);
+    let two_pi = 2.0 * std::f64::consts::PI;
+    assert_close(filtered.log_likelihood, -0.5 * (4.0 * libm::log(two_pi) + 14.0), 1e-13);
+    let smoothed = model.smooth(&filtered).unwrap();
+    assert_close(smoothed.states[(0, 0)], 4.0, 1e-14);
+    assert_close(smoothed.covariances[0][(0, 0)], 0.0, 1e-14);
+}
+
+/// The first observation says almost nothing about the second starting value. Its variance is that of
+/// the regression although the first step alone would be nearly singular.
+#[test]
+fn a_nearly_singular_start() {
+    let rows = [[1.0, 1e-7], [1.0, 0.0], [1.0, 1.0], [1.0, 2.0]];
+    let y = [0.3, 0.1, 1.4, 1.9];
+    let designs = rows.iter().map(|r| Matrix::from_rows(1, 2, r).unwrap()).collect();
+    let model = StateSpace {
+        design: Varying::ByTime(designs),
+        ..StateSpace::new(
+            Matrix::zeros(1, 2),
+            Matrix::identity(1),
+            Matrix::identity(2),
+            Matrix::zeros(2, 2),
+        )
+        .unwrap()
+    };
+    let filtered = model.filter(&column(&y), &Initial::diffuse(2)).unwrap();
+    let smoothed = model.smooth(&filtered).unwrap();
+    let fit = least_squares(&Matrix::from_fn(4, 2, |t, j| rows[t][j]), &y).unwrap();
+    for t in 0..4 {
+        for j in 0..2 {
+            assert_close(smoothed.states[(t, j)], fit.coefficients[j], 1e-13);
+            let variance = smoothed.covariances[t][(j, j)];
+            assert_close(variance, fit.inverse_cross_product[(j, j)], 1e-13);
+        }
+    }
 }
