@@ -10,6 +10,7 @@ mod proportion;
 mod risk;
 mod sample;
 mod summary;
+mod ttest;
 
 use serde_json::Value;
 use stat_contract::{Block, Chart, EngineError, MethodRequest, MethodResult, Table};

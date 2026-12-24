@@ -1,0 +1,497 @@
+use proptest::prelude::*;
+use stat_contract::{ChartKind, MethodRequest, Profile};
+use stat_data::testing::DatasetBuilder;
+use stat_math::distribution::{Continuous, NoncentralT};
+use stat_methods_basics::means::{
+    Alternative, Approximation, Group, one, pooled as pooled_test, unequal,
+};
+use stat_methods_basics::sample::Sample;
+use stat_methods_basics::standardized::{
+    Effect, average, correction, glass, noncentrality, one_sample, pooled,
+};
+
+use crate::{
+    assert_close, assert_printed, charts, dataset, issues, mpg, numbers, repeated, run, table,
+    texts,
+};
+
+const ONE: &str = "general.ttest.one_sample";
+const INDEPENDENT: &str = "general.ttest.independent";
+const PAIRED: &str = "general.ttest.paired";
+
+/// Stata data set `fuel`: the same 12 cars without and with an additive.
+const PLAIN: [f64; 12] = [
+    20.0, 23.0, 21.0, 25.0, 18.0, 17.0, 18.0, 24.0, 20.0, 24.0, 23.0, 19.0,
+];
+const TREATED: [f64; 12] = [
+    24.0, 25.0, 21.0, 22.0, 23.0, 18.0, 17.0, 28.0, 24.0, 27.0, 21.0, 23.0,
+];
+
+/// Extra hours of sleep of ten patients with two drugs (Student 1908), `sleep` in R.
+const SLEEP: [[f64; 10]; 2] = [
+    [0.7, -1.6, -0.2, -1.2, -0.1, 3.4, 3.7, 0.8, 0.0, 2.0],
+    [1.9, 0.8, 1.1, 0.1, -0.1, 4.4, 5.5, 1.6, 4.6, 3.4],
+];
+
+fn group(n: f64, mean: f64, sd: f64) -> Group {
+    Group {
+        n,
+        mean,
+        variance: sd * sd,
+    }
+}
+
+fn group_of(values: &[f64]) -> Group {
+    let moments = Sample::new(values.to_vec(), None).moments();
+    Group {
+        n: moments.n,
+        mean: moments.mean,
+        variance: moments.variance,
+    }
+}
+
+#[track_caller]
+fn assert_effect(effect: Effect, value: &str, lower: &str, upper: &str) {
+    assert_printed(effect.value, value);
+    assert_printed(effect.lower, lower);
+    assert_printed(effect.upper, upper);
+}
+
+/// Two groups as the variables `x` and `g`, with codes 0 and 1.
+fn grouped(a: &[f64], b: &[f64]) -> DatasetBuilder {
+    let codes = [vec![0.0; a.len()], vec![1.0; b.len()]].concat();
+    DatasetBuilder::new()
+        .numeric("x", &[a, b].concat())
+        .numeric("g", &codes)
+}
+
+fn independent() -> MethodRequest {
+    MethodRequest::new(INDEPENDENT, "ds-1")
+        .with_role("variables", &["x"])
+        .with_role("group", &["g"])
+}
+
+fn columns(a: &[f64], b: &[f64]) -> DatasetBuilder {
+    DatasetBuilder::new().numeric("a", a).numeric("b", b)
+}
+
+fn paired() -> MethodRequest {
+    MethodRequest::new(PAIRED, "ds-1")
+        .with_role("first", &["a"])
+        .with_role("second", &["b"])
+}
+
+fn one_request() -> MethodRequest {
+    MethodRequest::new(ONE, "ds-1").with_role("variables", &["x"])
+}
+
+/// Stata manual, `ttest mpg==20`.
+#[test]
+fn one_sample_against_twenty_miles_per_gallon() {
+    let data = dataset(DatasetBuilder::new().numeric("x", &mpg()));
+    let request = one_request().with_option("test_value", 20.0);
+    let result = run(&data, &request);
+    let tests = table(&result, "tests");
+    for (key, printed) in [
+        ("estimate", "21.2973"),
+        ("se", "0.6725511"),
+        ("ci_lower", "19.9569"),
+        ("ci_upper", "22.63769"),
+        ("t", "1.9289"),
+        ("df", "73"),
+        ("p", "0.0576"),
+        ("difference", "1.2973"),
+    ] {
+        assert_printed(numbers(tests, key)[0], printed);
+    }
+    for (alternative, p) in [("less", "0.9712"), ("greater", "0.0288")] {
+        let result = run(&data, &request.clone().with_option("alternative", alternative));
+        assert_printed(numbers(table(&result, "tests"), "p")[0], p);
+    }
+    assert_eq!(charts(&result)[0].kind, ChartKind::Qq);
+}
+
+/// Stata manual, `ttesti 24 62.6 15.8 75`.
+#[test]
+fn one_sample_from_summary_statistics() {
+    let sunspots = one(group(24.0, 62.6, 15.8));
+    assert_printed(sunspots.se, "3.225161");
+    assert_printed(sunspots.t(75.0), "-3.8448");
+    let (lower, upper) = sunspots.limits(Alternative::TwoSided, 0.05);
+    assert_printed(lower, "55.92825");
+    assert_printed(upper, "69.27175");
+    assert_printed(sunspots.p(75.0, Alternative::Less), "0.0004");
+    assert_printed(sunspots.p(75.0, Alternative::TwoSided), "0.0008");
+}
+
+/// Stata manual, `ttest mpg, by(treated)` and the same with `welch`.
+#[test]
+fn two_samples_of_cars() {
+    let data = dataset(grouped(&PLAIN, &TREATED));
+    let request = independent()
+        .with_option("variances", "both")
+        .with_option("df", "welch");
+    let result = run(&data, &request);
+    let tests = table(&result, "tests");
+    assert_eq!(texts(tests, "variances"), ["Unequal (Welch)", "Equal (Student)"]);
+    assert_eq!(texts(tests, "contrast")[0], "(g = 0) - (g = 1)");
+    for (key, welch, student) in [
+        ("estimate", "-1.75", "-1.75"),
+        ("se", "1.225518", "1.225518"),
+        ("ci_lower", "-4.28369", "-4.291568"),
+        ("ci_upper", "0.7836902", "0.7915684"),
+        ("t", "-1.4280", "-1.4280"),
+        ("df", "23.2465", "22"),
+        ("p", "0.1666", "0.1673"),
+    ] {
+        let found = numbers(tests, key);
+        assert_printed(found[0], welch);
+        assert_printed(found[1], student);
+    }
+    let less = run(&data, &request.with_option("alternative", "less"));
+    let p = numbers(table(&less, "tests"), "p");
+    assert_printed(p[0], "0.0833");
+    assert_printed(p[1], "0.0837");
+    assert_eq!(charts(&result).len(), 1);
+}
+
+/// `t.test` of R for the sleep data. The Welch test ignores the pairs.
+#[test]
+fn sleep_with_and_without_pairs() {
+    let result = run(&dataset(grouped(&SLEEP[0], &SLEEP[1])), &independent());
+    let tests = table(&result, "tests");
+    for (key, printed) in [
+        ("t", "-1.8608"),
+        ("df", "17.776"),
+        ("p", "0.07939"),
+        ("ci_lower", "-3.3654832"),
+        ("ci_upper", "0.2054832"),
+    ] {
+        assert_printed(numbers(tests, key)[0], printed);
+    }
+    let result = run(&dataset(columns(&SLEEP[0], &SLEEP[1])), &paired());
+    let tests = table(&result, "tests");
+    for (key, printed) in [
+        ("estimate", "-1.58"),
+        ("t", "-4.0621"),
+        ("df", "9"),
+        ("p", "0.002833"),
+        ("ci_lower", "-2.4598858"),
+        ("ci_upper", "-0.7001142"),
+    ] {
+        assert_printed(numbers(tests, key)[0], printed);
+    }
+}
+
+/// Stata manual, `ttest mpg1==mpg2`.
+#[test]
+fn pairs_of_cars() {
+    let result = run(&dataset(columns(&PLAIN, &TREATED)), &paired());
+    let tests = table(&result, "tests");
+    for (key, printed) in [
+        ("estimate", "-1.75"),
+        ("se", "0.7797144"),
+        ("t", "-2.2444"),
+        ("df", "11"),
+        ("p", "0.0463"),
+        ("ci_lower", "-3.46614"),
+        ("ci_upper", "-0.0338602"),
+    ] {
+        assert_printed(numbers(tests, key)[0], printed);
+    }
+    let effects = table(&result, "effects");
+    assert_printed(numbers(effects, "unit")[0], "2.70101");
+    // The root of the average variance is the pooled standard deviation of equal groups.
+    assert_printed(numbers(effects, "estimate")[2], "-0.5829654");
+    assert!(numbers(effects, "ci_lower")[2].is_nan());
+    let statistics = table(&result, "statistics");
+    assert_eq!(texts(statistics, "variable"), ["a", "b"]);
+    assert_printed(numbers(statistics, "se")[1], "0.9384465");
+    let kinds: Vec<ChartKind> = charts(&result).iter().map(|chart| chart.kind).collect();
+    assert_eq!(kinds, [ChartKind::Generic, ChartKind::Qq]);
+}
+
+/// Stata manual, `esize unpaired mpg1==mpg2` and `esizei 30 13 2.74 30 11 2.24`; Stata blog (2013),
+/// `esizei 15 70 12.5 15 80 7`.
+#[test]
+fn effect_sizes_with_equal_variances() {
+    let (a, b) = (group_of(&PLAIN), group_of(&TREATED));
+    let d = pooled(a, b, 22.0, 0.05);
+    assert_effect(d, "-0.5829654", "-1.394934", "0.2416105");
+    assert_effect(d.corrected(22.0), "-0.5628243", "-1.34674", "0.2332631");
+
+    let (a, b) = (group(30.0, 13.0, 2.74), group(30.0, 11.0, 2.24));
+    let d = pooled(a, b, 58.0, 0.05);
+    assert_effect(d, "0.7991948", "0.2695509", "1.322465");
+    assert_effect(d.corrected(58.0), "0.7888081", "0.2660477", "1.305277");
+
+    let (a, b) = (group(15.0, 70.0, 12.5), group(15.0, 80.0, 7.0));
+    let d = pooled(a, b, 28.0, 0.05);
+    assert_effect(d, "-0.9871279", "-1.739873", "-0.2187839");
+    assert_effect(d.corrected(28.0), "-0.9604084", "-1.692779", "-0.2128619");
+    let first = glass(a, b, a, b, true, 0.05);
+    assert_effect(first, "-0.8", "-1.561417", "-0.0143276");
+}
+
+/// `esize twosample mpg, by(foreign) unequal` of Stata for the data set `auto`, printed by Shaw.
+#[test]
+fn effect_sizes_with_unequal_variances() {
+    let american = [
+        (12.0, 2),
+        (14.0, 5),
+        (15.0, 2),
+        (16.0, 4),
+        (17.0, 2),
+        (18.0, 7),
+        (19.0, 8),
+        (20.0, 3),
+        (21.0, 3),
+        (22.0, 5),
+        (24.0, 3),
+        (25.0, 1),
+        (26.0, 2),
+        (28.0, 2),
+        (29.0, 1),
+        (30.0, 1),
+        (34.0, 1),
+    ];
+    let foreign = [
+        14.0, 17.0, 17.0, 18.0, 18.0, 21.0, 21.0, 23.0, 23.0, 23.0, 24.0, 25.0, 25.0, 25.0, 25.0,
+        26.0, 28.0, 30.0, 31.0, 35.0, 35.0, 41.0,
+    ];
+    let request = independent()
+        .with_profile(Profile::Stata)
+        .with_option("variances", "unequal");
+    let result = run(&dataset(grouped(&repeated(&american), &foreign)), &request);
+    assert_printed(numbers(table(&result, "tests"), "df")[0], "30.5463");
+    let effects = table(&result, "effects");
+    let columns = ["estimate", "ci_lower", "ci_upper"].map(|key| numbers(effects, key));
+    for (row, printed) in [
+        ["-0.9234449", "-1.466436", "-0.3679697"],
+        ["-0.9137865", "-1.451098", "-0.364121"],
+        ["-1.042693", "-1.576083", "-0.5004845"],
+        ["-0.7480963", "-1.287558", "-0.1938573"],
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        for (column, printed) in columns.iter().zip(printed) {
+            assert_printed(column[row], printed);
+        }
+    }
+}
+
+/// SPSS output printed by Peter (2024), sections 8.6 and 9.4.
+#[test]
+fn effect_sizes_of_spss() {
+    let (a, b) = (group(5.0, 2.0, 1.58114), group(5.0, 0.0, 1.58114));
+    let d = pooled(a, b, 8.0, 0.05);
+    assert_effect(d, "1.2649", "-0.147", "2.615");
+    assert_effect(d.corrected(8.0), "1.1418", "-0.133", "2.361");
+    assert_printed(d.corrected(8.0).unit, "1.75156");
+    assert_effect(glass(a, b, b, a, true, 0.05), "1.2649", "-0.285", "2.716");
+
+    let d = one_sample(group(10.0, 0.2, 1.61933), 0.0, 0.05);
+    assert_effect(d, "0.124", "-0.502", "0.742");
+    assert_effect(d.corrected(9.0), "0.113", "-0.459", "0.679");
+    assert_printed(d.corrected(9.0).unit, "1.77194");
+}
+
+/// `Gamma(df / 2) / (sqrt(df / 2) Gamma((df - 1) / 2))` in closed form, and its expansion
+/// `1 - 3 / (4 df) - 7 / (32 df^2)` for large `df`.
+#[test]
+fn correction_is_exact() {
+    let pi = std::f64::consts::PI;
+    assert_close(correction(2.0), 1.0 / pi.sqrt(), 1e-15);
+    assert_close(correction(3.0), (pi / 6.0).sqrt(), 1e-15);
+    assert_close(correction(4.0), (2.0 / pi).sqrt(), 1e-15);
+    let df = 1e7;
+    assert_close(correction(df), 1.0 - 0.75 / df - 7.0 / (32.0 * df * df), 1e-15);
+    assert!(correction(1.0).is_nan());
+}
+
+#[test]
+fn profiles_choose_the_tests() {
+    let data = dataset(grouped(&PLAIN, &TREATED));
+    for (profile, tests) in [
+        (Profile::Neutral, &["Unequal (Welch)"][..]),
+        (Profile::Spss, &["Unequal (Welch)", "Equal (Student)"]),
+        (Profile::Stata, &["Equal (Student)"]),
+    ] {
+        let result = run(&data, &independent().with_profile(profile));
+        assert_eq!(texts(table(&result, "tests"), "variances"), tests);
+    }
+}
+
+#[test]
+fn one_sided_tests_have_one_limit() {
+    let data = dataset(columns(&PLAIN, &TREATED));
+    let result = run(&data, &paired().with_option("alternative", "less"));
+    let tests = table(&result, "tests");
+    assert!(numbers(tests, "ci_lower")[0].is_nan());
+    assert_printed(numbers(tests, "p")[0], "0.0232");
+    let note = "95% CI, lower limit: a one-sided interval has no limit on this side.";
+    assert!(tests.notes.iter().any(|x| x == note), "{:?}", tests.notes);
+}
+
+#[test]
+fn a_reversed_difference_changes_its_sign() {
+    let data = dataset(grouped(&PLAIN, &TREATED));
+    let plain = run(&data, &independent());
+    let reversed = run(&data, &independent().with_option("reverse", true));
+    for (id, key) in [("tests", "t"), ("effects", "estimate")] {
+        let (a, b) = (numbers(table(&plain, id), key), numbers(table(&reversed, id), key));
+        assert_eq!(a[0], -b[0]);
+    }
+    let lower = numbers(table(&reversed, "tests"), "ci_lower")[0];
+    assert_eq!(lower, -numbers(table(&plain, "tests"), "ci_upper")[0]);
+    let contrast = texts(table(&reversed, "tests"), "contrast")[0];
+    assert_eq!(contrast, "(g = 1) - (g = 0)");
+}
+
+/// Weights count as repeated cases, and incomplete pairs do not count.
+#[test]
+fn weights_and_missing_values() {
+    let a = [1.0, 2.0, 4.0, f64::NAN, 7.0];
+    let b = [2.0, 1.0, 7.0, 3.0, f64::NAN];
+    let counts = [2.0, 3.0, 1.0, 4.0, 1.0];
+    let weighted = dataset(columns(&a, &b).numeric("n", &counts).weight("n"));
+    let result = run(&weighted, &paired());
+    let cases = table(&result, "cases");
+    assert_eq!(numbers(cases, "n"), [6.0]);
+    assert_eq!(numbers(cases, "missing"), [5.0]);
+    let (a, b) = ([1.0, 1.0, 2.0, 2.0, 2.0, 4.0], [2.0, 2.0, 1.0, 1.0, 1.0, 7.0]);
+    let plain = run(&dataset(columns(&a, &b)), &paired());
+    let r = numbers(table(&plain, "cases"), "r")[0];
+    assert_close(numbers(cases, "r")[0], r, 1e-14);
+    for key in ["estimate", "se", "t", "df", "p", "ci_lower"] {
+        let repeated = numbers(table(&plain, "tests"), key)[0];
+        assert_close(numbers(table(&result, "tests"), key)[0], repeated, 1e-13);
+    }
+}
+
+#[test]
+fn data_without_variation_have_no_test() {
+    let has = |table: &stat_contract::Table, reason: &str| {
+        assert!(
+            table.notes.iter().any(|note| note.contains(reason)),
+            "{:?}",
+            table.notes
+        );
+    };
+    // All differences are 0.1 in exact arithmetic.
+    let a = [0.3, 0.4, 1.1, 5.7];
+    let b = [0.2, 0.3, 1.0, 5.6];
+    let result = run(&dataset(columns(&a, &b)), &paired());
+    let tests = table(&result, "tests");
+    assert!(numbers(tests, "t")[0].is_nan());
+    has(tests, "the values differ only by rounding");
+
+    let result = run(&dataset(grouped(&[2.0, 2.0], &[3.0, 3.0, 3.0])), &independent());
+    has(table(&result, "tests"), "the values do not vary");
+    assert_eq!(numbers(table(&result, "tests"), "estimate"), [-1.0]);
+
+    // One case has no variance, but the pooled test exists.
+    let request = independent().with_option("variances", "both");
+    let result = run(&dataset(grouped(&[2.0], &[3.0, 4.0, 6.0])), &request);
+    let t = numbers(table(&result, "tests"), "t");
+    assert!(t[0].is_nan() && t[1].is_finite());
+    has(table(&result, "tests"), "each group needs at least two cases");
+
+    let result = run(
+        &dataset(DatasetBuilder::new().numeric("x", &[1.0, 2.0])),
+        &one_request(),
+    );
+    let estimates = numbers(table(&result, "effects"), "estimate");
+    assert!(estimates[0].is_finite() && estimates[1].is_nan());
+    has(table(&result, "effects"), "needs more than two cases");
+}
+
+#[test]
+fn requests_that_make_no_sense() {
+    let three = DatasetBuilder::new()
+        .numeric("x", &[1.0, 2.0, 3.0])
+        .numeric("g", &[1.0, 2.0, 3.0]);
+    assert_eq!(issues(&dataset(three), &independent()), ["E_INVALID_REQUEST"]);
+    let data = dataset(columns(&PLAIN, &TREATED));
+    let same = MethodRequest::new(PAIRED, "ds-1")
+        .with_role("first", &["a"])
+        .with_role("second", &["a"]);
+    assert_eq!(issues(&data, &same), ["E_INVALID_REQUEST"]);
+    let uneven = MethodRequest::new(PAIRED, "ds-1")
+        .with_role("first", &["a", "b"])
+        .with_role("second", &["b"]);
+    assert_eq!(issues(&data, &uneven), ["E_INVALID_REQUEST"]);
+}
+
+fn values() -> impl Strategy<Value = Vec<f64>> {
+    prop::collection::vec((-1000_i32..1000).prop_map(|x| f64::from(x) / 8.0), 2..25)
+}
+
+fn close(a: f64, b: f64) -> bool {
+    (a.is_nan() && b.is_nan()) || (a - b).abs() <= 1e-9 * (1.0 + a.abs().max(b.abs()))
+}
+
+proptest! {
+    #[test]
+    fn tests_do_not_depend_on_scale_or_shift(
+        a in values(),
+        b in values(),
+        scale in 0.01..100.0_f64,
+        shift in -100.0..100.0_f64,
+    ) {
+        let change = |x: &[f64]| group_of(&x.iter().map(|x| scale * x + shift).collect::<Vec<_>>());
+        let (first, second) = (group_of(&a), group_of(&b));
+        prop_assume!(first.variance > 0.0 && second.variance > 0.0);
+        let (other, another) = (change(&a), change(&b));
+        let two = Alternative::TwoSided;
+        for (x, y) in [
+            (pooled_test(first, second), pooled_test(other, another)),
+            (
+                unequal(first, second, Approximation::Satterthwaite),
+                unequal(other, another, Approximation::Satterthwaite),
+            ),
+        ] {
+            prop_assert!(close(x.t(0.0), y.t(0.0)) && close(x.df, y.df));
+            prop_assert!(close(x.p(0.0, two), y.p(0.0, two)));
+            let sides = x.p(0.0, Alternative::Less) + x.p(0.0, Alternative::Greater);
+            prop_assert!(close(sides, 1.0));
+        }
+        let welch = unequal(first, second, Approximation::Satterthwaite);
+        let least = first.n.min(second.n) - 1.0;
+        let most = first.n + second.n - 2.0;
+        prop_assert!(welch.df >= least * (1.0 - 1e-12) && welch.df <= most * (1.0 + 1e-12));
+    }
+
+    /// The interval of the difference and that of the effect size reject zero when the test does.
+    #[test]
+    fn intervals_agree_with_the_test(a in values(), b in values(), alpha in 0.01..0.4_f64) {
+        let (first, second) = (group_of(&a), group_of(&b));
+        prop_assume!(first.variance > 0.0 && second.variance > 0.0);
+        let test = unequal(first, second, Approximation::Satterthwaite);
+        let p = test.p(0.0, Alternative::TwoSided);
+        prop_assume!((p - alpha).abs() > 1e-7);
+        let (lower, upper) = test.limits(Alternative::TwoSided, alpha);
+        prop_assert_eq!(p < alpha, lower > 0.0 || upper < 0.0);
+        let (d, _) = average(first, second, Approximation::Satterthwaite, alpha);
+        prop_assert!(d.lower < d.value && d.value < d.upper, "{:?}", d);
+        prop_assert_eq!(p < alpha, d.lower > 0.0 || d.upper < 0.0);
+        let test = pooled_test(first, second);
+        let p = test.p(0.0, Alternative::TwoSided);
+        prop_assume!((p - alpha).abs() > 1e-7);
+        let d = pooled(first, second, test.df, alpha);
+        prop_assert_eq!(p < alpha, d.lower > 0.0 || d.upper < 0.0);
+    }
+
+    #[test]
+    fn noncentrality_limits_put_t_at_the_tails(
+        t in -40.0..40.0_f64,
+        df in 1.0..500.0_f64,
+        alpha in 0.001..0.9_f64,
+    ) {
+        let (lower, upper) = noncentrality(t, df, alpha);
+        let law = |delta: f64| NoncentralT::new(df, delta).expect("valid").tails(t);
+        prop_assert!((law(lower).upper / (alpha / 2.0) - 1.0).abs() < 1e-9);
+        prop_assert!((law(upper).lower / (alpha / 2.0) - 1.0).abs() < 1e-9);
+    }
+}

@@ -7,16 +7,16 @@ use stat_contract::{
 use stat_data::method::{Method, RunCx, ValidateCx};
 use stat_report::{Cell, Column, Words};
 
-use super::comparison::{Comparison, slots, validate};
 use super::variances::{Cases, levene};
-use super::{PROFILES, zimmerman};
+use super::{LEVELS, PROFILES, zimmerman};
+use crate::comparison::{Comparison, explore_options, slots, validate};
 use crate::frame::w;
 
 pub(crate) struct Levene;
 
 impl Method for Levene {
     fn descriptor(&self) -> MethodDescriptor {
-        slots(
+        explore_options(slots(
             MethodDescriptor::new(
                 "general.assumptions.levene",
                 "Uji Levene untuk kesamaan varians",
@@ -29,7 +29,7 @@ impl Method for Levene {
                  from the mean, the median or the trimmed mean.",
             )
             .with_profiles(&PROFILES),
-        )
+        ))
         .with_option(
             OptionSpec::float(
                 "trim_percent",
@@ -82,7 +82,7 @@ impl Method for Levene {
     }
 
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
-        validate(cx, request)
+        validate(cx, request, LEVELS)
     }
 
     fn run(
@@ -93,7 +93,7 @@ impl Method for Levene {
         let trim = request.option_f64("trim_percent").unwrap_or(5.0);
         let mut comparison = Comparison::new(cx, request, self.descriptor())?;
         let mut table = comparison
-            .table(cx, w("Uji Levene", "Levene's test"))
+            .table(cx, "tests", w("Uji Levene", "Levene's test"))
             .column(Column::text("centre", w("Berdasarkan", "Based on")))
             .column(Column::num("f", w("F", "F"), 3))
             .column(Column::int("df1", w("db1", "df1")))
@@ -171,7 +171,7 @@ impl Method for Levene {
                 table.row(line);
             }
         }
-        comparison.tests = Some(table.build());
+        comparison.tables.push(table.build());
         Ok(comparison.finish())
     }
 }
