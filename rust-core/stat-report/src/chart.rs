@@ -41,7 +41,7 @@ impl Trace {
     }
 
     pub fn line(name: Words, x: Positions<'_>, y: &[f64]) -> Self {
-        Self::new(name, SeriesKind::Trace, x, y)
+        Self::new(name, SeriesKind::Line, x, y)
     }
 
     pub fn points(name: Words, x: Positions<'_>, y: &[f64]) -> Self {
