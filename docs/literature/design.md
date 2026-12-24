@@ -95,11 +95,14 @@ not the knots; polynomials are orthonormal with respect to them.
 
 | Value | Source | Tolerance |
 |---|---|---|
-| design matrices of 16 formulas with two or three factors and a covariate | patsy 1.0.3 | 1e-13 |
+| design matrices of 16 formulas with treatment contrasts, 7 of them also with sum contrasts | patsy 1.0.3 | 1e-13 |
 | contrasts for 2 to 6 levels | patsy 1.0.3 | 1e-14 |
 | B-spline basis | patsy 1.0.3 (SciPy) | 1e-13 |
 | orthogonal polynomials | QR factorisation in extended precision | 1e-12 |
 | restricted cubic splines | formula above in 50 digits | 1e-13 |
+
+Where patsy needs all `k` columns of a factor with sum contrasts, it uses the constant and the contrasts
+instead of one indicator per level. The space is the same, so those cases are covered by the properties.
 
 Properties on random data: the design contains the space of every term, has the rank that the cells allow,
 does not depend on the order of rows, and predicts its own rows exactly; frequencies equal repeated rows.
