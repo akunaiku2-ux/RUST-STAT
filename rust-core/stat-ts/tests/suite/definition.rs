@@ -5,8 +5,8 @@ use std::f64::consts::PI;
 use proptest::prelude::*;
 use stat_linalg::{Cholesky, Matrix, SymmetricEigen, least_squares};
 use stat_ts::{
-    Initial, LagPolynomial, PartialMethod, StateSpace, Varying, autocorrelation,
-    cross_correlation, partial_autocorrelation,
+    Initial, LagPolynomial, PartialMethod, StateSpace, Varying, autocorrelation, cross_correlation,
+    partial_autocorrelation,
 };
 
 const TIMES: usize = 7;
@@ -21,7 +21,9 @@ struct Case {
 fn square(values: &[f64], k: usize) -> Matrix {
     let root = Matrix::from_columns(k, k, values[..k * k].to_vec()).unwrap();
     let product = root.multiply(&root.transpose()).unwrap();
-    Matrix::from_fn(k, k, |i, j| product[(i, j)] + if i == j { 0.1 } else { 0.0 })
+    Matrix::from_fn(k, k, |i, j| {
+        product[(i, j)] + if i == j { 0.1 } else { 0.0 }
+    })
 }
 
 fn case() -> impl Strategy<Value = Case> {
@@ -35,37 +37,47 @@ fn case() -> impl Strategy<Value = Case> {
             numbers(TIMES * p),
             prop::collection::vec(prop::bool::weighted(0.25), TIMES * p),
         )
-            .prop_map(move |(design, transition, (h, v, start), (d, c, mean), y, missing)| {
-                let q = q.min(m);
-                let designs = design.chunks(p * m);
-                let transitions = transition.chunks(m * m);
-                let known = square(&start, m);
-                Case {
-                    model: StateSpace {
-                        design: Varying::ByTime(
-                            designs.map(|z| Matrix::from_columns(p, m, z.to_vec()).unwrap()).collect(),
-                        ),
-                        observation_covariance: Varying::Constant(square(&h, p)),
-                        observation_intercept: Varying::Constant(d),
-                        transition: Varying::ByTime(
-                            transitions.map(|t| Matrix::from_columns(m, m, t.to_vec()).unwrap()).collect(),
-                        ),
-                        state_covariance: Varying::Constant(square(&v, m)),
-                        state_intercept: Varying::Constant(c),
-                    },
-                    initial: Initial {
-                        mean,
-                        // The last states are known.
-                        covariance: Matrix::from_fn(m, m, |i, j| {
-                            if i >= q && j >= q { known[(i, j)] } else { 0.0 }
+            .prop_map(
+                move |(design, transition, (h, v, start), (d, c, mean), y, missing)| {
+                    let q = q.min(m);
+                    let designs = design.chunks(p * m);
+                    let transitions = transition.chunks(m * m);
+                    let known = square(&start, m);
+                    Case {
+                        model: StateSpace {
+                            design: Varying::ByTime(
+                                designs
+                                    .map(|z| Matrix::from_columns(p, m, z.to_vec()).unwrap())
+                                    .collect(),
+                            ),
+                            observation_covariance: Varying::Constant(square(&h, p)),
+                            observation_intercept: Varying::Constant(d),
+                            transition: Varying::ByTime(
+                                transitions
+                                    .map(|t| Matrix::from_columns(m, m, t.to_vec()).unwrap())
+                                    .collect(),
+                            ),
+                            state_covariance: Varying::Constant(square(&v, m)),
+                            state_intercept: Varying::Constant(c),
+                        },
+                        initial: Initial {
+                            mean,
+                            // The last states are known.
+                            covariance: Matrix::from_fn(m, m, |i, j| {
+                                if i >= q && j >= q { known[(i, j)] } else { 0.0 }
+                            }),
+                            diffuse: Matrix::from_fn(m, q, |i, j| f64::from(u8::from(i == j))),
+                        },
+                        y: Matrix::from_fn(TIMES, p, |t, j| {
+                            if missing[t * p + j] {
+                                f64::NAN
+                            } else {
+                                3.0 * y[t * p + j]
+                            }
                         }),
-                        diffuse: Matrix::from_fn(m, q, |i, j| f64::from(u8::from(i == j))),
-                    },
-                    y: Matrix::from_fn(TIMES, p, |t, j| {
-                        if missing[t * p + j] { f64::NAN } else { 3.0 * y[t * p + j] }
-                    }),
-                }
-            })
+                    }
+                },
+            )
     })
 }
 
@@ -144,13 +156,21 @@ impl Case {
         }
         let z = Matrix::from_fn(k, size, |i, c| {
             let (t, j) = present[i];
-            if c / m == t { self.model.design.at(t)[(j, c % m)] } else { 0.0 }
+            if c / m == t {
+                self.model.design.at(t)[(j, c % m)]
+            } else {
+                0.0
+            }
         });
         let h = self.model.observation_covariance.at(0);
         let zc = product(&z, &covariance);
         let spread = product(&zc, &z.transpose());
         let omega = Matrix::from_fn(k, k, |i, j| {
-            let same = if present[i].0 == present[j].0 { h[(present[i].1, present[j].1)] } else { 0.0 };
+            let same = if present[i].0 == present[j].0 {
+                h[(present[i].1, present[j].1)]
+            } else {
+                0.0
+            };
             0.5 * (spread[(i, j)] + spread[(j, i)]) + same
         });
         let inverse = Cholesky::new(&omega).unwrap().inverse().unwrap();
@@ -161,14 +181,18 @@ impl Case {
             .collect();
 
         let log_determinant = |matrix: &Matrix| -> f64 {
-            SymmetricEigen::new(matrix).unwrap().values.iter().map(|v| libm::log(*v)).sum()
+            SymmetricEigen::new(matrix)
+                .unwrap()
+                .values
+                .iter()
+                .map(|v| libm::log(*v))
+                .sum()
         };
         let mut value = k as f64 * libm::log(2.0 * PI) + log_determinant(&omega);
         let gain = product(&zc.transpose(), &inverse);
         let removed = product(&gain, &zc);
         let mut states = means;
-        let mut result =
-            Matrix::from_fn(size, size, |i, j| covariance[(i, j)] - removed[(i, j)]);
+        let mut result = Matrix::from_fn(size, size, |i, j| covariance[(i, j)] - removed[(i, j)]);
         if q > 0 {
             // Generalised least squares for the unknown starting values.
             let w = product(&z, &loads);
@@ -187,7 +211,10 @@ impl Case {
             for (e, part) in e.iter_mut().zip(w.multiply_vector(&delta).unwrap()) {
                 *e -= part;
             }
-            for (state, part) in states.iter_mut().zip(loads.multiply_vector(&delta).unwrap()) {
+            for (state, part) in states
+                .iter_mut()
+                .zip(loads.multiply_vector(&delta).unwrap())
+            {
                 *state += part;
             }
             let explained = product(&gain, &w);

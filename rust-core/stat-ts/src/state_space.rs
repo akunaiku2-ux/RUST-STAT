@@ -182,8 +182,9 @@ impl StateSpace {
         let shape = |matrices: &Varying<Matrix>, rows: usize, columns: usize| {
             (matrices.all().iter()).all(|a| a.rows() == rows && a.columns() == columns)
         };
-        let length =
-            |vectors: &Varying<Vec<f64>>, count: usize| vectors.all().iter().all(|v| v.len() == count);
+        let length = |vectors: &Varying<Vec<f64>>, count: usize| {
+            vectors.all().iter().all(|v| v.len() == count)
+        };
         if !(shape(&self.design, p, m)
             && shape(&self.observation_covariance, p, p)
             && length(&self.observation_intercept, p)
@@ -205,7 +206,9 @@ impl StateSpace {
         let complete = (matrices.iter().flat_map(|v| v.all())).all(is_finite)
             && (vectors.iter().flat_map(|v| v.all())).all(|v| v.iter().all(|x| x.is_finite()));
         if !complete {
-            return Err(TimeSeriesError::Invalid("the model has a missing parameter"));
+            return Err(TimeSeriesError::Invalid(
+                "the model has a missing parameter",
+            ));
         }
         let covariances = [&self.observation_covariance, &self.state_covariance];
         if !(covariances.iter().flat_map(|v| v.all())).all(is_covariance) {
@@ -266,10 +269,14 @@ impl StateSpace {
             let design = self.design.at(t);
             let noise = self.observation_covariance.at(t);
             let intercept = self.observation_intercept.at(t);
-            let spread = design.multiply(&state.covariance)?.multiply(&design.transpose())?;
-            result.innovation_covariances.push(Matrix::from_fn(p, p, |i, j| {
-                0.5 * (spread[(i, j)] + spread[(j, i)]) + noise[(i, j)]
-            }));
+            let spread = design
+                .multiply(&state.covariance)?
+                .multiply(&design.transpose())?;
+            result
+                .innovation_covariances
+                .push(Matrix::from_fn(p, p, |i, j| {
+                    0.5 * (spread[(i, j)] + spread[(j, i)]) + noise[(i, j)]
+                }));
             let fitted = design.multiply_vector(&state.mean)?;
             for j in 0..p {
                 result.innovations[(t, j)] = observations[(t, j)] - intercept[j] - fitted[j];
@@ -389,7 +396,9 @@ impl State {
     fn observe(&mut self, value: f64, row: Vec<f64>, noise: f64) -> Update {
         let m = self.mean.len();
         let innovation = value - dot(&row, &self.mean);
-        let gain: Vec<f64> = (0..m).map(|j| dot(self.covariance.column(j), &row)).collect();
+        let gain: Vec<f64> = (0..m)
+            .map(|j| dot(self.covariance.column(j), &row))
+            .collect();
         let variance = dot(&row, &gain) + noise;
 
         let q = self.factor.columns();
@@ -496,7 +505,9 @@ impl State {
         for (mean, intercept) in self.mean.iter_mut().zip(intercept) {
             *mean += intercept;
         }
-        let moved = transition.multiply(&self.covariance)?.multiply(&transition.transpose())?;
+        let moved = transition
+            .multiply(&self.covariance)?
+            .multiply(&transition.transpose())?;
         self.covariance = Matrix::from_fn(m, m, |i, j| {
             0.5 * (moved[(i, j)] + moved[(j, i)]) + covariance[(i, j)]
         });

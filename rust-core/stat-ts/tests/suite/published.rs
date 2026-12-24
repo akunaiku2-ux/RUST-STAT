@@ -54,7 +54,9 @@ fn correlogram_of_stata() {
 }
 
 fn sum(matrix: &Matrix) -> f64 {
-    (0..matrix.columns()).map(|j| matrix.column(j).iter().sum::<f64>()).sum()
+    (0..matrix.columns())
+        .map(|j| matrix.column(j).iter().sum::<f64>())
+        .sum()
 }
 
 /// The files hold the sums of all entries of the covariance matrices.
@@ -120,7 +122,9 @@ fn unknown_starting_values_as_in_kfas() {
 #[test]
 fn trend_after_two_observations() {
     let (y1, y2) = (10.2394, 4.2039);
-    let filtered = trend().filter(&column(&[y1, y2]), &Initial::diffuse(2)).unwrap();
+    let filtered = trend()
+        .filter(&column(&[y1, y2]), &Initial::diffuse(2))
+        .unwrap();
     let state = &filtered.predicted_states;
     assert_close(state[(2, 0)], 2.0 * y2 - y1, 1e-12);
     assert_close(state[(2, 1)], y2 - y1, 1e-12);
@@ -137,9 +141,8 @@ fn trend_after_two_observations() {
 fn likelihood_of_the_nile() {
     let y = numbers(&published()["nile"]);
     let model = level(15_099.0, 1_469.1);
-    let likelihood = |y: &[f64], initial: &Initial| {
-        model.filter(&column(y), initial).unwrap().log_likelihood
-    };
+    let likelihood =
+        |y: &[f64], initial: &Initial| model.filter(&column(y), initial).unwrap().log_likelihood;
     let initial = Initial::known(vec![0.0], diagonal(&[1e6]));
     let value = likelihood(&y, &initial) - likelihood(&y[..1], &initial);
     assert_close(value, -632.537_695_048, 5.1e-10);
@@ -158,7 +161,8 @@ fn likelihood_of_an_arma_model() {
     let y: Vec<f64> = (difference.apply(&prices).iter())
         .map(|d| d - 0.749_819_7)
         .collect();
-    let model = StateSpace::arma(&[0.874_228_8], &[-0.412_045_8], 0.725_043_6 * 0.725_043_6).unwrap();
+    let model =
+        StateSpace::arma(&[0.874_228_8], &[-0.412_045_8], 0.725_043_6 * 0.725_043_6).unwrap();
     let initial = Initial::stationary(&model).unwrap();
     let filtered = model.filter(&column(&y), &initial).unwrap();
     assert_close(filtered.log_likelihood, -135.351_31, 5e-6);

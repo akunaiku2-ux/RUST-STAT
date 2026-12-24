@@ -10,8 +10,14 @@ use crate::{column, diagonal};
 fn series() {
     let r = autocorrelation(&[1.0, f64::NAN, 2.0], 1);
     assert_eq!(r, Err(TimeSeriesError::MissingValue { time: 1 }));
-    assert_eq!(autocorrelation(&[0.1; 9], 2), Err(TimeSeriesError::Constant));
-    assert!(matches!(autocorrelation(&[1.0, 2.0], 2), Err(TimeSeriesError::TooShort(_))));
+    assert_eq!(
+        autocorrelation(&[0.1; 9], 2),
+        Err(TimeSeriesError::Constant)
+    );
+    assert!(matches!(
+        autocorrelation(&[1.0, 2.0], 2),
+        Err(TimeSeriesError::TooShort(_))
+    ));
     assert!(autocorrelation(&[1.0, 2.0], 0).is_err());
     assert!(cross_correlation(&[1.0, 2.0], &[1.0], 1).is_err());
     assert!(ljung_box(&[0.1, 0.2], 2, 0).is_err());
@@ -39,20 +45,41 @@ fn models() {
     assert!(StateSpace::new(one(), diagonal(&[-1.0]), one(), one()).is_err());
     assert!(StateSpace::new(one(), diagonal(&[f64::NAN]), one(), one()).is_err());
     let asymmetric = Matrix::from_rows(2, 2, &[1.0, 0.5, 0.2, 1.0]).unwrap();
-    assert!(StateSpace::new(Matrix::identity(2), asymmetric, Matrix::identity(2), Matrix::identity(2)).is_err());
+    assert!(
+        StateSpace::new(
+            Matrix::identity(2),
+            asymmetric,
+            Matrix::identity(2),
+            Matrix::identity(2)
+        )
+        .is_err()
+    );
 
     let walk = StateSpace::new(one(), one(), one(), one()).unwrap();
-    assert_eq!(Initial::stationary(&walk), Err(TimeSeriesError::NotStationary));
-    assert!(walk.filter(&Matrix::zeros(3, 2), &Initial::diffuse(1)).is_err());
+    assert_eq!(
+        Initial::stationary(&walk),
+        Err(TimeSeriesError::NotStationary)
+    );
+    assert!(
+        walk.filter(&Matrix::zeros(3, 2), &Initial::diffuse(1))
+            .is_err()
+    );
     assert!(walk.filter(&column(&[1.0]), &Initial::diffuse(2)).is_err());
-    assert!(walk.filter(&column(&[f64::INFINITY]), &Initial::diffuse(1)).is_err());
+    assert!(
+        walk.filter(&column(&[f64::INFINITY]), &Initial::diffuse(1))
+            .is_err()
+    );
     let known = Initial::known(vec![0.0], diagonal(&[-1.0]));
     assert!(walk.filter(&column(&[1.0]), &known).is_err());
     let varying = StateSpace {
         design: Varying::ByTime(vec![one(); 2]),
         ..walk
     };
-    assert!(varying.filter(&column(&[1.0, 2.0, 3.0]), &Initial::diffuse(1)).is_err());
+    assert!(
+        varying
+            .filter(&column(&[1.0, 2.0, 3.0]), &Initial::diffuse(1))
+            .is_err()
+    );
 
     // The first state depends on the second one, which is a random walk.
     let transition = Matrix::from_rows(2, 2, &[0.5, 1.0, 0.0, 1.0]).unwrap();
@@ -74,5 +101,8 @@ fn an_indefinite_covariance() {
     )
     .unwrap();
     let y = Matrix::zeros(1, 3);
-    assert!(matches!(model.filter(&y, &Initial::diffuse(1)), Err(TimeSeriesError::Invalid(_))));
+    assert!(matches!(
+        model.filter(&y, &Initial::diffuse(1)),
+        Err(TimeSeriesError::Invalid(_))
+    ));
 }

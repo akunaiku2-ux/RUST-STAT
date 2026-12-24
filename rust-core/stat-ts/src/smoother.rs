@@ -106,9 +106,8 @@ impl Later {
         let add_row = |matrix: Matrix, factor: f64| {
             Matrix::from_fn(m, m, |i, j| matrix[(i, j)] + factor * row[i] * row[j])
         };
-        let apply = |a: &Matrix, r: &[f64]| -> Vec<f64> {
-            (0..m).map(|j| dot(a.column(j), r)).collect()
-        };
+        let apply =
+            |a: &Matrix, r: &[f64]| -> Vec<f64> { (0..m).map(|j| dot(a.column(j), r)).collect() };
         let Some((f, gain_infinite)) = infinite else {
             let l = left(gain, *variance);
             self.r0 = (apply(&l, &self.r0).iter().zip(row))

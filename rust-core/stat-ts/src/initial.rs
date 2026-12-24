@@ -103,7 +103,9 @@ fn stationary_moments(
     if eigenvalues(transition)?[0].modulus() >= 1.0 {
         return Err(TimeSeriesError::NotStationary);
     }
-    let system = Matrix::from_fn(k, k, |i, j| f64::from(u8::from(i == j)) - transition[(i, j)]);
+    let system = Matrix::from_fn(k, k, |i, j| {
+        f64::from(u8::from(i == j)) - transition[(i, j)]
+    });
     let solution = least_squares(&system, intercept)?;
     if solution.rank < k {
         return Err(TimeSeriesError::NotStationary);

@@ -30,7 +30,9 @@ pub fn autocorrelation(series: &[f64], lags: usize) -> Result<Autocorrelation, T
     check_lags(n, lags)?;
     let centred = Centred::new(series)?;
     let values: Vec<f64> = (1..=lags)
-        .map(|lag| summation::dot(&centred.values[..n - lag], &centred.values[lag..]) / centred.squares)
+        .map(|lag| {
+            summation::dot(&centred.values[..n - lag], &centred.values[lag..]) / centred.squares
+        })
         .collect();
     let mut earlier = 0.0;
     let standard_errors = (values.iter())
@@ -132,7 +134,9 @@ pub fn cross_correlation(x: &[f64], y: &[f64], lags: usize) -> Result<Vec<f64>, 
     let product = |early: &[f64], late: &[f64], lag: usize| {
         summation::dot(&early[..n - lag], &late[lag..]) / size
     };
-    let negative = (1..=lags).rev().map(|lag| product(&y.values, &x.values, lag));
+    let negative = (1..=lags)
+        .rev()
+        .map(|lag| product(&y.values, &x.values, lag));
     let positive = (0..=lags).map(|lag| product(&x.values, &y.values, lag));
     Ok(negative.chain(positive).collect())
 }

@@ -1,9 +1,7 @@
 //! Closed forms.
 
 use stat_linalg::{Matrix, least_squares};
-use stat_ts::{
-    Initial, LagPolynomial, StateSpace, Varying, cross_correlation, ljung_box,
-};
+use stat_ts::{Initial, LagPolynomial, StateSpace, Varying, cross_correlation, ljung_box};
 
 use crate::{assert_close, column, diagonal};
 
@@ -11,9 +9,14 @@ use crate::{assert_close, column, diagonal};
 fn seasonal_differences() {
     let polynomial = LagPolynomial::difference(1, 1, 4).unwrap();
     assert_eq!(polynomial.coefficients(), [1.0, -1.0, 0.0, 0.0, -1.0, 1.0]);
-    assert_eq!(LagPolynomial::difference(2, 0, 0).unwrap().coefficients(), [1.0, -2.0, 1.0]);
+    assert_eq!(
+        LagPolynomial::difference(2, 0, 0).unwrap().coefficients(),
+        [1.0, -2.0, 1.0]
+    );
     // A trend with a fixed seasonal pattern disappears.
-    let y: Vec<f64> = (0..12).map(|t| 3.0 * f64::from(t) + f64::from(t % 4)).collect();
+    let y: Vec<f64> = (0..12)
+        .map(|t| 3.0 * f64::from(t) + f64::from(t % 4))
+        .collect();
     assert!(polynomial.apply(&y).iter().all(|d| *d == 0.0));
     assert!(polynomial.apply(&y[..5]).is_empty());
 }
@@ -24,19 +27,31 @@ fn moving_average_weights_of_an_arma_process() {
     let ma = LagPolynomial::moving_average(&[0.4]).unwrap();
     let weights = ma.divide(&ar, 5);
     for (j, weight) in weights.iter().enumerate() {
-        let expected = if j == 0 { 1.0 } else { 0.9 * libm::pow(0.5, j as f64 - 1.0) };
+        let expected = if j == 0 {
+            1.0
+        } else {
+            0.9 * libm::pow(0.5, j as f64 - 1.0)
+        };
         assert_close(*weight, expected, 1e-15);
     }
 }
 
 #[test]
 fn roots_decide_about_stability() {
-    let roots = LagPolynomial::autoregressive(&[1.1, -0.3, 0.0]).unwrap().inverse_roots().unwrap();
+    let roots = LagPolynomial::autoregressive(&[1.1, -0.3, 0.0])
+        .unwrap()
+        .inverse_roots()
+        .unwrap();
     // 1 - 1.1 L + 0.3 L^2 = (1 - 0.6 L)(1 - 0.5 L)
     assert_eq!(roots.len(), 2);
     assert_close(roots[0].re, 0.6, 1e-14);
     assert_close(roots[1].re, 0.5, 1e-14);
-    let stable = |phi: &[f64]| LagPolynomial::autoregressive(phi).unwrap().is_stable().unwrap();
+    let stable = |phi: &[f64]| {
+        LagPolynomial::autoregressive(phi)
+            .unwrap()
+            .is_stable()
+            .unwrap()
+    };
     assert!(stable(&[]) && stable(&[0.99]) && stable(&[0.5, -0.9]));
     assert!(!stable(&[1.0]) && !stable(&[0.5, 0.6]) && !stable(&[-1.2]));
 }
@@ -68,7 +83,9 @@ fn regression_on_calendar_years() {
     let n = 21;
     let y: Vec<f64> = (0..n).map(|t| f64::from((t * t * 7) % 13)).collect();
     let row = |t: usize| [1.0, 2000.0 + t as f64];
-    let designs = (0..n as usize).map(|t| Matrix::from_rows(1, 2, &row(t)).unwrap()).collect();
+    let designs = (0..n as usize)
+        .map(|t| Matrix::from_rows(1, 2, &row(t)).unwrap())
+        .collect();
     let model = StateSpace {
         design: Varying::ByTime(designs),
         ..StateSpace::new(
@@ -109,7 +126,10 @@ fn two_exact_series_that_add_up() {
     assert_close(filtered.filtered_states[(1, 0)], -1.0, 1e-14);
     let y = Matrix::from_rows(1, 3, &[0.1, 0.2, 0.4]).unwrap();
     let error = model.filter(&y, &initial).unwrap_err();
-    assert_eq!(error, stat_ts::TimeSeriesError::Contradiction { time: 0, series: 2 });
+    assert_eq!(
+        error,
+        stat_ts::TimeSeriesError::Contradiction { time: 0, series: 2 }
+    );
 }
 
 #[test]
@@ -122,7 +142,9 @@ fn starting_values_that_stay_unknown_are_counted() {
         Matrix::identity(2),
     )
     .unwrap();
-    let filtered = model.filter(&column(&[1.0, 2.0, 4.0]), &Initial::diffuse(2)).unwrap();
+    let filtered = model
+        .filter(&column(&[1.0, 2.0, 4.0]), &Initial::diffuse(2))
+        .unwrap();
     assert_eq!(filtered.undetermined, 1);
     assert_eq!(filtered.unknown, [2, 1, 1, 1]);
 }
