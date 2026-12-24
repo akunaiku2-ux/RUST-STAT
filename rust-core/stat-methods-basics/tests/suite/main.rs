@@ -1,10 +1,12 @@
 //! Tests of the methods on certified and published values, on exact identities and on data that
 //! leave a statistic undefined.
 
+mod association;
 mod explore;
 mod frequencies;
 mod properties;
 mod proportion;
+mod risk;
 mod sample;
 mod summary;
 
@@ -153,4 +155,22 @@ fn mpg() -> Vec<f64> {
         (41, 1),
     ];
     repeated(&counts.map(|(x, n)| (f64::from(x), n)))
+}
+
+/// A contingency table as data: the variables `row` and `column` with codes from 1 and the counts
+/// as the weight `n`. Empty cells are left out.
+fn crosstab(cells: &[&[f64]]) -> DatasetBuilder {
+    let (mut rows, mut columns, mut counts) = (Vec::new(), Vec::new(), Vec::new());
+    for (i, line) in cells.iter().enumerate() {
+        for (j, &count) in line.iter().enumerate().filter(|cell| *cell.1 > 0.0) {
+            rows.push((i + 1) as f64);
+            columns.push((j + 1) as f64);
+            counts.push(count);
+        }
+    }
+    DatasetBuilder::new()
+        .numeric("row", &rows)
+        .numeric("column", &columns)
+        .numeric("n", &counts)
+        .weight("n")
 }

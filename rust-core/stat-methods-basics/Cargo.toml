@@ -14,6 +14,7 @@ stat-contract = { path = "../stat-contract" }
 stat-data = { path = "../stat-data" }
 stat-math = { path = "../stat-math" }
 stat-report = { path = "../stat-report" }
+stat-resample = { path = "../stat-resample" }
 
 [dev-dependencies]
 proptest = { version = "1.12", default-features = false, features = ["std"] }

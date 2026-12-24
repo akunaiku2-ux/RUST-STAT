@@ -187,6 +187,15 @@ What this list does and does not establish:
 | Campbell | 2007 | Chi-squared and Fisher-Irwin tests of two-by-two tables with small sample recommendations | Statistics in Medicine 26, 3661-3675 | `10.1002/sim.2832` |
 | Hope | 1968 | A Simplified Monte Carlo Significance Test Procedure | JRSS B 30, 582-598 | `10.1111/j.2517-6161.1968.tb00759.x` |
 | Patefield | 1981 | Algorithm AS 159: An Efficient Method of Generating Random R x C Tables with Given Row and Column Totals | Applied Statistics 30, 91 | `10.2307/2346669` |
+| Goodman, Kruskal | 1954 | Measures of Association for Cross Classifications | JASA 49, 732-764 | `10.1080/01621459.1954.10501231` |
+| Goodman, Kruskal | 1963 | Measures of Association for Cross Classifications III: Approximate Sampling Theory | JASA 58, 310-364 | `10.1080/01621459.1963.10500850` |
+| Cochran | 1954 | Some Methods for Strengthening the Common chi-squared Tests | Biometrics 10, 417 | `10.2307/3001616` |
+| Lydersen, Fagerland, Laake | 2009 | Recommended tests for association in 2x2 tables | Statistics in Medicine 28, 1159-1175 | `10.1002/sim.3531` |
+| Fagerland, Lydersen, Laake | 2015 | Recommended confidence intervals for two independent binomial proportions | Statistical Methods in Medical Research 24, 224-254 | `10.1177/0962280211415469` |
+| Fagerland | 2012 | Exact and mid-p confidence intervals for the odds ratio | Stata Journal 12, 505-514 | `10.1177/1536867X1201200311` |
+| Koopman | 1984 | Confidence Intervals for the Ratio of Two Binomial Proportions | Biometrics 40, 513 | `10.2307/2531405` |
+| Agresti, Caffo | 2000 | Simple and Effective Confidence Intervals for Proportions and Differences of Proportions Result from Adding Two Successes and Two Failures | American Statistician 54, 280-288 | `10.1080/00031305.2000.10474560` |
+| Smithson | 2003 | Confidence Intervals | book | `10.4135/9781412983761` |
 
 ## C-103, C-104: general.assumptions, general.ttest
 
@@ -421,4 +430,4 @@ Three DOIs guessed from memory did not match and were discarded: `10.3982/QE1675
 `10.1093/ectj/utaa015` (an unrelated erratum) and `10.1111/j.2517-6161.1976.tb01599.x` (a paper on
 sequential binomial tests). Nothing may enter the catalogue with `verified: true` without a lookup.
 
-Total: 303 verified records.
+Total: 312 verified records.
