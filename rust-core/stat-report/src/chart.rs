@@ -99,7 +99,8 @@ pub struct ChartBuilder {
 impl ChartBuilder {
     pub fn new(id: &str, kind: ChartKind, title: Words, x: Words, y: Words) -> Self {
         let mut text_id = TextId::new();
-        let mut place = |words: Words, pointer: &str| words.place(pointer.to_string(), &mut text_id);
+        let mut place =
+            |words: Words, pointer: &str| words.place(pointer.to_string(), &mut text_id);
         let mut chart = Chart::new(id, kind, &place(title, "/title"));
         chart.x_axis = Axis::new(&place(x, "/x_axis/label"));
         chart.y_axis = Axis::new(&place(y, "/y_axis/label"));

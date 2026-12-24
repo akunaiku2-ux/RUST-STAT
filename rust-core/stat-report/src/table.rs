@@ -258,7 +258,9 @@ impl TableBuilder {
                     (Cell::Number(_), ColumnFormat::Text) => false,
                     (Cell::Number(p), ColumnFormat::P) => !p.is_finite() || (0.0..=1.0).contains(p),
                     // A product of rounded factors can exceed 1 by a few units in the last place.
-                    (Cell::Number(x), _) if column.bounded => !x.is_finite() || x.abs() < 1.0 + 1e-9,
+                    (Cell::Number(x), _) if column.bounded => {
+                        !x.is_finite() || x.abs() < 1.0 + 1e-9
+                    }
                     _ => true,
                 };
                 assert!(fits, "{cell:?} in column `{}` of table `{id}`", column.key);

@@ -273,7 +273,10 @@ fn assert_translations(block: impl Into<Block>, expected: &[(&str, &str)]) {
     let found: Vec<(&str, &str)> = translations
         .iter()
         .map(|(pointer, text)| {
-            assert!(block.pointer(pointer).is_some_and(Value::is_string), "{pointer}");
+            assert!(
+                block.pointer(pointer).is_some_and(Value::is_string),
+                "{pointer}"
+            );
             (pointer.as_str(), text.as_str().expect("a text"))
         })
         .collect();
@@ -285,7 +288,10 @@ fn tables_carry_both_languages() {
     let mut builder = TableBuilder::new("t", words("Table"))
         .column(Column::text("name", Words::same("sex")))
         .column(Column::num("r", words("Correlation"), 2).bounded());
-    builder.row(vec![Cell::name("height"), Cell::or(f64::NAN, &words("no pairs"))]);
+    builder.row(vec![
+        Cell::name("height"),
+        Cell::or(f64::NAN, &words("no pairs")),
+    ]);
     builder.row(vec![words("Total").into(), 0.5.into()]);
     builder.note(words("General."));
     builder.probability_note(words("Two-sided."));
@@ -306,7 +312,8 @@ fn tables_carry_both_languages() {
 
 #[test]
 fn blocks_without_translations_have_no_map() {
-    let mut builder = TableBuilder::new("t", Words::same("R²")).column(Column::text("x", Words::same("x")));
+    let mut builder =
+        TableBuilder::new("t", Words::same("R²")).column(Column::text("x", Words::same("x")));
     builder.row(vec![Cell::name("a")]);
     let value = serde_json::to_value(builder.build()).expect("a JSON object");
     assert!(value.get("text_id").is_none());
@@ -316,23 +323,41 @@ fn blocks_without_translations_have_no_map() {
 #[test]
 #[should_panic(expected = "in column `r`")]
 fn a_bounded_column_refuses_larger_numbers() {
-    let mut builder = TableBuilder::new("t", words("T")).column(Column::num("r", words("r"), 2).bounded());
+    let mut builder =
+        TableBuilder::new("t", words("T")).column(Column::num("r", words("r"), 2).bounded());
     builder.row(vec![1.5.into()]);
     builder.build();
 }
 
 #[test]
 fn charts_texts_and_models_carry_both_languages() {
-    let mut chart = ChartBuilder::new("c", ChartKind::Generic, words("Fit"), Words::same("age"), words("y"));
+    let mut chart = ChartBuilder::new(
+        "c",
+        ChartKind::Generic,
+        words("Fit"),
+        Words::same("age"),
+        words("y"),
+    );
     chart.horizontal(0.0, words("zero"));
-    chart.series(Trace::points(Words::same("men"), Positions::Numbers(&[1.0]), &[1.0]));
-    chart.series(Trace::points(words("all"), Positions::Numbers(&[1.0]), &[f64::NAN]));
+    chart.series(Trace::points(
+        Words::same("men"),
+        Positions::Numbers(&[1.0]),
+        &[1.0],
+    ));
+    chart.series(Trace::points(
+        words("all"),
+        Positions::Numbers(&[1.0]),
+        &[f64::NAN],
+    ));
     chart.vertical(1.0, words("start"));
     assert_translations(
         chart.build(),
         &[
             ("/annotations/0/label", "id zero"),
-            ("/annotations/1/text", "id all: 1 dari 1 titik tidak terdefinisi dan tidak digambar."),
+            (
+                "/annotations/1/text",
+                "id all: 1 dari 1 titik tidak terdefinisi dan tidak digambar.",
+            ),
             ("/annotations/2/label", "id start"),
             ("/series/1/name", "id all"),
             ("/title", "id Fit"),
@@ -344,7 +369,10 @@ fn charts_texts_and_models_carry_both_languages() {
     model.node("trust", "r2", f64::NAN);
     assert_translations(
         model.build(),
-        &[("/flags/notes/0", "r2 (trust): tidak terdefinisi untuk data ini.")],
+        &[(
+            "/flags/notes/0",
+            "r2 (trust): tidak terdefinisi untuk data ini.",
+        )],
     );
 }
 

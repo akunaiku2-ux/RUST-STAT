@@ -121,7 +121,10 @@ fn factors_divide_the_cases_one_at_a_time() {
     // The words of the method are translated, the names of the user are not.
     let translated = |pointer: &str| summary.text_id.get(pointer).map(String::as_str);
     assert_eq!(translated("/rows/0/1"), Some("Semua kasus"));
-    assert_eq!((translated("/rows/0/0"), translated("/rows/1/1")), (None, None));
+    assert_eq!(
+        (translated("/rows/0/0"), translated("/rows/1/1")),
+        (None, None)
+    );
     assert_eq!(numbers(summary, "n"), [4.0, 2.0, 1.0, 2.0, 2.0]);
     // Cases of other levels are not missing.
     assert_eq!(numbers(summary, "missing"), [1.0, 0.0, 1.0, 0.0, 1.0]);
