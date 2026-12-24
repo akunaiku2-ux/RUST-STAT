@@ -53,6 +53,7 @@ fn sorted(mut values: Vec<f64>) -> Vec<f64> {
 
 /// Values of R and of Shapiro and Wilk (1965), taken from the tests of SciPy.
 #[test]
+#[expect(clippy::approx_constant, reason = "3.14 is an observation")]
 fn shapiro_wilk_reference_values() {
     let first = [
         0.11, 7.87, 4.61, 10.14, 7.95, 3.14, 0.46, 4.43, 0.21, 4.75, 0.71, 1.52, 3.24, 0.93, 0.42,
