@@ -209,3 +209,19 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
 - Cacat yang ditemukan oleh patsy: urutan faktor di dalam suku (`b + a:b`) berubah menjadi `b:a`. Diperbaiki.
 - Riset: 8 karya masuk bibliografi (total 295).
 - Batas: simpul spline linear dan suku offset belum ada; ditambahkan bila metode membutuhkannya.
+
+## 2026-12-24 08:20 UTC, C-015: pembangun hasil dan halaman metode (dimulai)
+
+- Riset (panduan angka APA 7, tata tabel, Cole 2015) dan spesifikasi: `docs/literature/reporting.md`. Empat karya
+  masuk bibliografi (total 299).
+- Crate baru `stat-report`, karena semua `stat-methods-*` membutuhkannya. Kontrak hanya memuat satu bahasa per blok;
+  usulan aditif ada di Issue #57 dan tidak memblokir.
+- Penyimpangan dari B.3: kode dan spesifikasi ditulis dalam sesi yang sama, kode lebih dulu.
+
+## 2026-12-24 08:30 UTC, C-015: selesai
+
+- `stat-report`: tabel, grafik, teks, dan hasil model; nilai yang tidak terhingga selalu disertai alasan. Generator
+  `docs/methods/<id>.md` menulis ulang bagian dari katalog dan mempertahankan bagian yang ditulis tangan.
+- Tes `every_method_has_a_current_page` di `stat-methods` menolak halaman yang hilang, usang, atau belum ditulis. Belum
+  ada metode terdaftar, jadi pemakaian nyata pertama terjadi di C-101.
+- Batas: hasil masih satu bahasa (Issue #57); pemformatan angka milik AGEN-1 (A-012).

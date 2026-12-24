@@ -71,6 +71,7 @@ an item-level `#[allow(unsafe_code)]`.
 | `stat-resample` | streams, bootstrap, permutation, jackknife | `stat-math`, `libm`, `rand_chacha`, `rayon` |
 | `stat-model` | design matrices, linear model, robust covariance, wild cluster bootstrap | `stat-math`, `stat-linalg`, `stat-resample` |
 | `stat-ts` | lag operators, ACF and PACF, state space | `stat-math`, `stat-linalg` |
+| `stat-report` | builders for result blocks, generator of the method pages | `stat-contract` |
 | `stat-methods-*` | method families registered through `stat-methods` | the crates above and the AGEN-1 contract crates |
 
 Amendment 2026-12-23 (C-009): optimisation was first planned in `stat-math`. Newton and
@@ -80,3 +81,6 @@ Levenberg-Marquardt need `stat-linalg`, which itself depends on `stat-math`, so 
 Amendment 2026-12-23 (C-012): the wild cluster bootstrap needs both the linear model and random streams.
 It lives in `stat-model`, which now depends on `stat-resample`. The traits of `rand_core` are used through
 the re-export of `rand_chacha`, so `rand_core` is not a direct dependency.
+
+Amendment 2026-12-24 (C-015): the result builders form the crate `stat-report`, because every
+`stat-methods-*` crate needs them and `stat-methods` depends on those crates.

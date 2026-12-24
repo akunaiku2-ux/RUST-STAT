@@ -402,10 +402,19 @@ What this list does and does not establish:
 | Hu, Bentler | 1999 | Cutoff criteria for fit indexes in covariance structure analysis: Conventional criteria versus new alternatives | Structural Equation Modeling 6, 1-55 | `10.1080/10705519909540118` |
 | Rosseel | 2012 | lavaan: An R Package for Structural Equation Modeling | J. Statistical Software 48 | `10.18637/jss.v048.i02` |
 
+## C-015: reporting
+
+| Authors | Year | Title | Location | DOI |
+|---|---|---|---|---|
+| American Psychological Association | 2020 | Publication manual of the American Psychological Association (7th ed.) | book | `10.1037/0000165-000` |
+| Cole | 2015 | Too many digits: the presentation of numerical data | Archives of Disease in Childhood 100, 608-609 | `10.1136/archdischild-2014-307149` |
+| Lang, Altman | 2015 | Basic statistical reporting for articles published in Biomedical Journals: The "Statistical Analyses and Methods in the Published Literature" or the SAMPL Guidelines | International Journal of Nursing Studies 52, 5-9 | `10.1016/j.ijnurstu.2014.09.006` |
+| Assel et al. | 2019 | Guidelines for Reporting of Statistics for Clinical Research in Urology | European Urology 75, 358-367 | `10.1016/j.eururo.2018.12.014` |
+
 ## Rejected candidates
 
 Three DOIs guessed from memory did not match and were discarded: `10.3982/QE1675` (no record),
 `10.1093/ectj/utaa015` (an unrelated erratum) and `10.1111/j.2517-6161.1976.tb01599.x` (a paper on
 sequential binomial tests). Nothing may enter the catalogue with `verified: true` without a lookup.
 
-Total: 295 verified records.
+Total: 299 verified records.
