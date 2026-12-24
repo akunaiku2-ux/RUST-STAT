@@ -309,7 +309,8 @@ pub struct Chart {
     /// Consumers ignore annotation types they do not know.
     #[serde(default)]
     pub annotations: Vec<Value>,
-    /// Indonesian overrides for the title, axis labels, series names, and annotation text.
+    /// Indonesian overrides for the title, axis labels, series names, method-generated
+    /// category positions, and annotation text.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub text_id: TextId,
 }
@@ -513,19 +514,18 @@ mod tests {
         let mut first = Series::new("first", SeriesKind::Bars);
         first.x = vec![json!("All cases"), json!(2.0), Value::Null];
         let mut second = Series::new("second", SeriesKind::Bars);
-        second.x = vec![json!("All cases"), json!("Women")];
+        second.x = vec![json!("All cases"), json!(3.0)];
         chart.series = vec![first, second];
         chart.text_id = overrides(&[
             ("/series/0/x/0", "Semua kasus"),
             ("/series/1/x/0", "Semua kasus"),
-            ("/series/1/x/1", "Perempuan"),
         ]);
 
         let value = serde_json::to_value(&chart).expect("serialises chart positions");
         assert_eq!(value["series"][0]["x"][0], json!("All cases"));
         assert_eq!(value["series"][0]["x"][1], json!(2.0));
         assert!(value["series"][0]["x"][2].is_null());
-        assert_eq!(value["series"][1]["x"][1], json!("Women"));
+        assert_eq!(value["series"][1]["x"][1], json!(3.0));
         assert_eq!(value["text_id"]["/series/0/x/0"], json!("Semua kasus"));
         assert_eq!(
             value["text_id"]["/series/1/x/0"],

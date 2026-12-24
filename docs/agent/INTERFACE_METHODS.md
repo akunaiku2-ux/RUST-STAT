@@ -143,13 +143,15 @@ JSON string at a chart's `/series/{i}/x/{j}` position. For example:
 ```
 
 For chart category positions, producers must use the same Indonesian replacement for the same
-method-generated source label in every series. Consumers apply an override only when the indexed
-`x` target exists and is a JSON string; numeric coordinates, nulls, user-supplied category names,
-and other user data keep their original values. Consumers that align categories across series must
-do so **after** applying these overrides, so repeated labels with the same override remain in the
-same category. The contract stores the overrides but does not itself align categories, change the
-stored result, or rerun the method. For example, `"x":["All cases",2.0]` can carry
-`"/series/0/x/0":"Semua kasus"` while the numeric position `2.0` remains unchanged.
+method-generated source label in every series, and must not add overrides for user-supplied category
+names or other user data. Consumers apply an override only when the indexed `x` target exists and is
+a JSON string; numeric coordinates and nulls are not eligible targets and keep their original values.
+The contract cannot determine the provenance of a string, so the producer boundary is essential.
+Consumers that align categories across series must do so **after** applying these overrides, so
+repeated labels with the same override remain in the same category. The contract stores the overrides
+but does not itself align categories, change the stored result, or rerun the method. For example,
+`"x":["All cases",2.0]` can carry `"/series/0/x/0":"Semua kasus"` while the numeric position
+`2.0` remains unchanged.
 
 ### Canonical chart annotations
 
