@@ -8,7 +8,7 @@ Katalog mesin (`contracts/v1/method-registry.json`) dan hasil verifikasi referen
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 176 | 0 | 6 | 0 | 0 |
+| AGEN-2 | 175 | 0 | 7 | 0 | 0 |
 
 ## Aktif
 
@@ -24,3 +24,4 @@ Tidak ada.
 | C-008 | Pustaka fondasi: distribusi probabilitas | PR #29; `ci` run 51275573431 (Linux, Windows x64, Windows ARM64); `docs/literature/distributions.md` |
 | C-009 | Pustaka fondasi: optimasi numerik dan integrasi | PR #43; `dev-rust` run 51312902290; `docs/literature/optimisation.md` |
 | C-011 | Pustaka fondasi: inti model linear dan kovarians robust | PR #46, `docs/literature/linear-model.md`; CI 51321311367, `dev-rust` 51322089792 |
+| C-012 | Pustaka fondasi: resampling dan RNG | PR #49, `docs/literature/resampling.md`; CI 51528329736, `dev-rust` 51528368069 dan 51528403204 |

@@ -6,8 +6,8 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-1 | 91 | 0 | 19 | 0 | 182 |
-| AGEN-2 | 176 | 0 | 6 | 0 | 0 |
+| AGEN-1 | 90 | 1 | 19 | 0 | 182 |
+| AGEN-2 | 175 | 0 | 7 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -24,17 +24,17 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Agen | Aktif | Berikutnya |
 |---|---|---|
-| AGEN-1 | - | A-002 Studi desain: Fluent 2 Design System; A-003 Studi desain: panduan Windows 11; A-004 Studi desain: WinUI 3 Gallery dan Fluent UI |
-| AGEN-2 | - | C-012 Pustaka fondasi: resampling dan RNG; C-014 Pustaka fondasi: inti deret waktu; C-010 Pustaka fondasi: formula dan matriks desain |
+| AGEN-1 | A-002 Studi desain: Fluent 2 Design System | A-003 Studi desain: panduan Windows 11; A-004 Studi desain: WinUI 3 Gallery dan Fluent UI; A-005 Studi desain: JASP dan jamovi |
+| AGEN-2 | - | C-014 Pustaka fondasi: inti deret waktu; C-010 Pustaka fondasi: formula dan matriks desain; C-015 Pustaka fondasi: pembangun hasil dan generator dokumen metode |
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-24 07:05 UTC, A-002 dimulai
 - AGEN-1: 2026-12-24 06:34 UTC, A-001 selesai
 - AGEN-1: 2026-12-24 06:28 UTC, C-002 selesai dan A-001 dimulai
-- AGEN-1: 2026-12-23 10:53 UTC, C-002.2 selesai, C-002 dimulai
+- AGEN-2: 2026-12-24 06:42 UTC, C-012: selesai
+- AGEN-2: 2026-12-23 06:30 UTC, C-012: resampling dan RNG (dimulai)
 - AGEN-2: 2026-12-23 12:40 UTC, C-011: selesai
-- AGEN-2: 2026-12-23 12:05 UTC, C-011: model linear dan kovarians robust (dimulai)
-- AGEN-2: 2026-12-23 10:47 UTC, C-009: optimasi dan integrasi
 
 ## Mutu
 
@@ -59,6 +59,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | `rust-core/stat-methods` | 0 |
 | `rust-core/stat-model` | 0 |
 | `rust-core/stat-optim` | 0 |
+| `rust-core/stat-resample` | 0 |
 
 ## Issue terbuka per label
 
