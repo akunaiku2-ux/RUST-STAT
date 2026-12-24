@@ -105,7 +105,10 @@ fn one_sample_against_twenty_miles_per_gallon() {
         assert_printed(numbers(tests, key)[0], printed);
     }
     for (alternative, p) in [("less", "0.9712"), ("greater", "0.0288")] {
-        let result = run(&data, &request.clone().with_option("alternative", alternative));
+        let result = run(
+            &data,
+            &request.clone().with_option("alternative", alternative),
+        );
         assert_printed(numbers(table(&result, "tests"), "p")[0], p);
     }
     assert_eq!(charts(&result)[0].kind, ChartKind::Qq);
@@ -133,7 +136,10 @@ fn two_samples_of_cars() {
         .with_option("df", "welch");
     let result = run(&data, &request);
     let tests = table(&result, "tests");
-    assert_eq!(texts(tests, "variances"), ["Unequal (Welch)", "Equal (Student)"]);
+    assert_eq!(
+        texts(tests, "variances"),
+        ["Unequal (Welch)", "Equal (Student)"]
+    );
     assert_eq!(texts(tests, "contrast")[0], "(g = 0) - (g = 1)");
     for (key, welch, student) in [
         ("estimate", "-1.75", "-1.75"),
@@ -306,7 +312,11 @@ fn correction_is_exact() {
     assert_close(correction(3.0), (pi / 6.0).sqrt(), 1e-15);
     assert_close(correction(4.0), (2.0 / pi).sqrt(), 1e-15);
     let df = 1e7;
-    assert_close(correction(df), 1.0 - 0.75 / df - 7.0 / (32.0 * df * df), 1e-15);
+    assert_close(
+        correction(df),
+        1.0 - 0.75 / df - 7.0 / (32.0 * df * df),
+        1e-15,
+    );
     assert!(correction(1.0).is_nan());
 }
 
@@ -340,7 +350,10 @@ fn a_reversed_difference_changes_its_sign() {
     let plain = run(&data, &independent());
     let reversed = run(&data, &independent().with_option("reverse", true));
     for (id, key) in [("tests", "t"), ("effects", "estimate")] {
-        let (a, b) = (numbers(table(&plain, id), key), numbers(table(&reversed, id), key));
+        let (a, b) = (
+            numbers(table(&plain, id), key),
+            numbers(table(&reversed, id), key),
+        );
         assert_eq!(a[0], -b[0]);
     }
     let lower = numbers(table(&reversed, "tests"), "ci_lower")[0];
@@ -360,7 +373,10 @@ fn weights_and_missing_values() {
     let cases = table(&result, "cases");
     assert_eq!(numbers(cases, "n"), [6.0]);
     assert_eq!(numbers(cases, "missing"), [5.0]);
-    let (a, b) = ([1.0, 1.0, 2.0, 2.0, 2.0, 4.0], [2.0, 2.0, 1.0, 1.0, 1.0, 7.0]);
+    let (a, b) = (
+        [1.0, 1.0, 2.0, 2.0, 2.0, 4.0],
+        [2.0, 2.0, 1.0, 1.0, 1.0, 7.0],
+    );
     let plain = run(&dataset(columns(&a, &b)), &paired());
     let r = numbers(table(&plain, "cases"), "r")[0];
     assert_close(numbers(cases, "r")[0], r, 1e-14);
@@ -387,7 +403,10 @@ fn data_without_variation_have_no_test() {
     assert!(numbers(tests, "t")[0].is_nan());
     has(tests, "the values differ only by rounding");
 
-    let result = run(&dataset(grouped(&[2.0, 2.0], &[3.0, 3.0, 3.0])), &independent());
+    let result = run(
+        &dataset(grouped(&[2.0, 2.0], &[3.0, 3.0, 3.0])),
+        &independent(),
+    );
     has(table(&result, "tests"), "the values do not vary");
     assert_eq!(numbers(table(&result, "tests"), "estimate"), [-1.0]);
 
@@ -396,7 +415,10 @@ fn data_without_variation_have_no_test() {
     let result = run(&dataset(grouped(&[2.0], &[3.0, 4.0, 6.0])), &request);
     let t = numbers(table(&result, "tests"), "t");
     assert!(t[0].is_nan() && t[1].is_finite());
-    has(table(&result, "tests"), "each group needs at least two cases");
+    has(
+        table(&result, "tests"),
+        "each group needs at least two cases",
+    );
 
     let result = run(
         &dataset(DatasetBuilder::new().numeric("x", &[1.0, 2.0])),
@@ -412,7 +434,10 @@ fn requests_that_make_no_sense() {
     let three = DatasetBuilder::new()
         .numeric("x", &[1.0, 2.0, 3.0])
         .numeric("g", &[1.0, 2.0, 3.0]);
-    assert_eq!(issues(&dataset(three), &independent()), ["E_INVALID_REQUEST"]);
+    assert_eq!(
+        issues(&dataset(three), &independent()),
+        ["E_INVALID_REQUEST"]
+    );
     let data = dataset(columns(&PLAIN, &TREATED));
     let same = MethodRequest::new(PAIRED, "ds-1")
         .with_role("first", &["a"])

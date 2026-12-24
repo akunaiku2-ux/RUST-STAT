@@ -225,7 +225,11 @@ fn charts_check_lengths_and_explain_gaps() {
 fn names_on_the_axis_are_translated_but_data_are_not() {
     let mut chart = ChartBuilder::new("c", ChartKind::Generic, words("t"), words("x"), words("y"));
     let names = [Words::new("Semua kasus", "All cases"), Words::same("Aceh")];
-    chart.series(Trace::points(words("p"), Positions::Names(&names), &[1.0, 2.0]));
+    chart.series(Trace::points(
+        words("p"),
+        Positions::Names(&names),
+        &[1.0, 2.0],
+    ));
     let chart = chart.build();
     assert_eq!(chart.series[0].x, [json!("All cases"), json!("Aceh")]);
     let translated = chart.text_id.get("/series/0/x/0");

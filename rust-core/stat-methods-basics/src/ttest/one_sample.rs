@@ -98,7 +98,10 @@ impl Method for OneSample {
         );
         tests = tests.column(Column::num(
             "difference",
-            w("Selisih dari nilai pembanding", "Difference from test value"),
+            w(
+                "Selisih dari nilai pembanding",
+                "Difference from test value",
+            ),
             fine,
         ));
         let mut effects = plan.effect_columns(

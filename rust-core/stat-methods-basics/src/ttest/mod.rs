@@ -89,12 +89,18 @@ impl Plan {
                 format!("p is for the alternative: not equal to {null}."),
             ),
             Alternative::Less => Words::new(
-                format!("p untuk hipotesis alternatif: lebih kecil dari {null}. Intervalnya satu sisi."),
+                format!(
+                    "p untuk hipotesis alternatif: lebih kecil dari {null}. Intervalnya satu sisi."
+                ),
                 format!("p is for the alternative: less than {null}. The interval is one-sided."),
             ),
             Alternative::Greater => Words::new(
-                format!("p untuk hipotesis alternatif: lebih besar dari {null}. Intervalnya satu sisi."),
-                format!("p is for the alternative: greater than {null}. The interval is one-sided."),
+                format!(
+                    "p untuk hipotesis alternatif: lebih besar dari {null}. Intervalnya satu sisi."
+                ),
+                format!(
+                    "p is for the alternative: greater than {null}. The interval is one-sided."
+                ),
             ),
         });
         table
@@ -131,11 +137,7 @@ impl Plan {
         let [lower, upper] = limit_columns(self.level, 3);
         let mut table = table
             .column(Column::text("measure", w("Ukuran", "Measure")))
-            .column(Column::num(
-                "unit",
-                w("Pembagi", "Standardizer"),
-                decimals,
-            ))
+            .column(Column::num("unit", w("Pembagi", "Standardizer"), decimals))
             .column(Column::num("estimate", w("Taksiran", "Estimate"), 3))
             .column(lower)
             .column(upper);

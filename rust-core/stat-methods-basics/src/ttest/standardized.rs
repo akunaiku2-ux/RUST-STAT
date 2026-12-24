@@ -38,9 +38,8 @@ pub fn noncentrality(t: f64, df: f64, alpha: f64) -> (f64, f64) {
     }
     // The lower limit of `-t` is the negative upper limit of `t`.
     let lower = |t: f64| {
-        let excess = |delta: f64| {
-            NoncentralT::new(df, delta).map_or(f64::NAN, |law| law.sf(t) - tail)
-        };
+        let excess =
+            |delta: f64| NoncentralT::new(df, delta).map_or(f64::NAN, |law| law.sf(t) - tail);
         let step = (1.0 + t * t / (2.0 * df)).sqrt();
         let mut reach = 2.0 * step;
         // `sf` rises with the noncentrality and is near one half at `delta = t`.

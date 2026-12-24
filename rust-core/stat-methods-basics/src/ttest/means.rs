@@ -80,9 +80,7 @@ pub fn unequal(a: Group, b: Group, approximation: Approximation) -> Contrast {
     // In shares of the sum, so that no square leaves the range of numbers.
     let (sa, sb) = (va / total, vb / total);
     let df = match approximation {
-        Approximation::Satterthwaite => {
-            1.0 / (sa * sa / (a.n - 1.0) + sb * sb / (b.n - 1.0))
-        }
+        Approximation::Satterthwaite => 1.0 / (sa * sa / (a.n - 1.0) + sb * sb / (b.n - 1.0)),
         Approximation::Welch => 1.0 / (sa * sa / (a.n + 1.0) + sb * sb / (b.n + 1.0)) - 2.0,
     };
     Contrast {
