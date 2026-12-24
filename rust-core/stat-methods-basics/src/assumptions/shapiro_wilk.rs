@@ -66,7 +66,8 @@ pub fn shapiro_wilk(sorted: &[f64], ties: Ties) -> Option<ShapiroWilk> {
     let rest = ((squares.sqrt() - product) * (squares.sqrt() + product) / squares).max(0.0);
     let cases = n as f64;
     if n == 3 {
-        let p = 6.0 / std::f64::consts::PI * libm::asin(w.sqrt()) - 2.0;
+        // `(6 / pi)(asin(sqrt(W)) - pi / 3)`, from `1 - W` because the arcsine is steep near 1.
+        let p = 1.0 - 6.0 / std::f64::consts::PI * libm::asin(rest.sqrt());
         return Some(ShapiroWilk {
             w,
             v: f64::NAN,
