@@ -15,6 +15,10 @@
 | 2026-12-24 | Recent corrections, paired data | Goulet-Pelletier and Cousineau (2018) and their erratum (2020); abstract of Fitts (2020); blog of G. Cumming | intervals for the average standard deviation are wrong for paired data |
 | 2026-12-24 | Published values | output of R for `sleep` on two teaching sites | t, df, p, intervals |
 
+Queries of 2026-12-24: non-pooled Hedges' g*s with Welch's test and its degrees of freedom; effect sizes in the
+independent-samples and paired-samples output of SPSS; Stata `esize` and `esizei` with `unequal` and the noncentral t
+distribution; Goulet-Pelletier and Cousineau (2018) with corrections; `sleep` data in R.
+
 Welch (1947), Satterthwaite (1946), Hedges (1981) and Cumming and Finch (2001) were not opened. Their content comes from
 the sources above; their records were checked in Crossref.
 
@@ -61,6 +65,17 @@ noncentrality `delta k`. The interval of `g` is that of `d` times `J`, as SPSS a
   instead of `D`: `d* k` is exactly the statistic of Welch, so the interval and the test agree. `D` belongs to the bias of
   `d*` and is used for `J`. Cumming objects that no population has this standard deviation; the pooled one has the same
   problem when variances differ, and it also changes with the sizes of the groups.
+
+  A simulation during development (40,000 samples for each of 7 designs with standard deviations 1:1 to 3:1 and group
+  sizes 5 to 60, and true differences 0, 0.5 and 1.5) gave these error rates per tail, nominally .025. It is a check of
+  the choice, not part of the tests.
+
+  | Interval | Lowest | Highest |
+  |---|---|---|
+  | average, Welch's degrees of freedom (used) | .020 | .031 |
+  | average, `D` | .022 | .037 |
+  | pooled, `n1 + n2 - 2` | .006 | .086 |
+
 - **Glass.** With the pooled standardizer `k` is that of the pooled row, as in SPSS and Stata. With the average one the
   other variance is not assumed equal: `k = 1 / sqrt(1/n_c + s_o^2 / (n_o s_c^2))` (Delacre et al.).
 - **Paired, average standard deviation.** Goulet-Pelletier and Cousineau (2018) gave an interval with `2(n - 1)` degrees of
@@ -87,6 +102,8 @@ noncentrality `delta k`. The interval of `g` is that of `d` times `J`, as SPSS a
 | `fuel`, option `welch` | df 23.2465, p .1666, CI -4.28369 to .7836902 | Stata `ttest` |
 | `fuel`, paired | t -2.2444, df 11, p .0463, CI -3.46614 to -.0338602 | Stata `ttest` |
 | `sleep`, Welch | t -1.8608, df 17.776, p .07939, CI -3.3654832 to .2054832 | R `t.test` |
+| NIST 7.3.1 assembly times | Welch t 2.269, df 15.53 | NIST e-Handbook |
+| 15 pairs of children | t -2.073, df 14, p .057, CI -2.44183 to .04183; d -.535 (-1.070, .016), g -.506 (-1.011, .015) | SPSS, course note (cliffsnotes.com, 34455864) |
 | `sleep`, paired | t -4.0621, df 9, p .002833, CI -2.4598858 to -.7001142 | R `t.test` |
 | `fuel` | d -.5829654 (-1.394934, .2416105), g -.5628243 (-1.34674, .2332631) | Stata `esize` |
 | 30, 13, 2.74 and 30, 11, 2.24 | d .7991948 (.2695509, 1.322465), g .7888081 (.2660477, 1.305277) | Stata `esizei` |

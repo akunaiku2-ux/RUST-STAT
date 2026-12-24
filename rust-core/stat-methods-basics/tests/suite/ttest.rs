@@ -306,6 +306,50 @@ fn effect_sizes_of_spss() {
     assert_printed(d.corrected(9.0).unit, "1.77194");
 }
 
+/// NIST e-Handbook 7.3.1, assembly times.
+#[test]
+fn assembly_times() {
+    let old = [32.0, 37.0, 35.0, 28.0, 41.0, 44.0, 35.0, 31.0, 34.0, 38.0, 42.0];
+    let new = [36.0, 31.0, 30.0, 31.0, 34.0, 36.0, 29.0, 32.0, 31.0];
+    let result = run(&dataset(grouped(&old, &new)), &independent());
+    let tests = table(&result, "tests");
+    assert_printed(numbers(tests, "t")[0], "2.269");
+    assert_printed(numbers(tests, "df")[0], "15.53");
+}
+
+/// SPSS output for 15 pairs of an older and a younger child, printed in a course note.
+#[test]
+fn pairs_of_children() {
+    let older = [
+        9.0, 12.0, 9.0, 11.0, 14.0, 10.0, 9.0, 8.0, 12.0, 11.0, 11.0, 9.0, 5.0, 13.0, 10.0,
+    ];
+    let younger = [
+        14.0, 15.0, 10.0, 11.0, 15.0, 8.0, 10.0, 8.0, 14.0, 15.0, 8.0, 10.0, 9.0, 12.0, 12.0,
+    ];
+    let request = paired().with_profile(Profile::Spss);
+    let result = run(&dataset(columns(&older, &younger)), &request);
+    let tests = table(&result, "tests");
+    for (key, printed) in [
+        ("t", "-2.073"),
+        ("df", "14"),
+        ("p", "0.057"),
+        ("ci_lower", "-2.44183"),
+        ("ci_upper", "0.04183"),
+    ] {
+        assert_printed(numbers(tests, key)[0], printed);
+    }
+    let effects = table(&result, "effects");
+    let columns = ["estimate", "ci_lower", "ci_upper"].map(|key| numbers(effects, key));
+    for (row, printed) in [["-0.535", "-1.070", "0.016"], ["-0.506", "-1.011", "0.015"]]
+        .into_iter()
+        .enumerate()
+    {
+        for (column, printed) in columns.iter().zip(printed) {
+            assert_printed(column[row], printed);
+        }
+    }
+}
+
 /// `Gamma(df / 2) / (sqrt(df / 2) Gamma((df - 1) / 2))` in closed form, and its expansion
 /// `1 - 3 / (4 df) - 7 / (32 df^2)` for large `df`.
 #[test]

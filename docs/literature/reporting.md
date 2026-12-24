@@ -76,8 +76,8 @@ The shapes come from `docs/agent/INTERFACE_METHODS.md`, "Result-block additions"
   `Cell::name`, so they have no translation. A language can be switched without a new calculation.
 - `Column::bounded` marks statistics that cannot exceed 1 in absolute value (correlations, proportions, their standard
   errors and limits). The builder refuses larger numbers in such a column.
-- Open point: names of positions on an axis (`Positions::Names`) have no pointer in the contract and stay English, for
-  example "All cases" in a box plot.
+- Names of positions on an axis (`Positions::Names`) are `Words` as well. Categories made by a method, for example
+  "All cases", get the Indonesian text under `/series/{i}/x/{j}`; names from the data are `Words::same` and get none.
 
 ## Method pages
 

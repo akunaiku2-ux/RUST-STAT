@@ -280,11 +280,13 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
 ## 2026-12-24 10:49 UTC, C-103 digabung; C-104 selesai
 
 - C-103 digabung lewat PR #70 (`7e4a666`).
-- C-104: `one_sample`, `independent`, `paired` terdaftar. 18 tes lulus, tiga sifat dengan 20.000 kasus
+- C-104: `one_sample`, `independent`, `paired` terdaftar. Tiga sifat lulus dengan 20.000 kasus
   (`dev-rust` 51568779271). Nilai cetak Stata, R, dan SPSS cocok sampai digit terakhir, termasuk interval ukuran efek.
 - Keputusan: uji Welch dan akar rata-rata varians adalah pilihan awal `neutral`; intervalnya memakai derajat bebas uji Welch
   supaya selalu sejalan dengan ujinya.
 - Koreksi C-103: teks verifikasi `ks_lilliefors` masih menyebut contoh Abdi dan Molin yang sudah dikeluarkan dari tes;
   kini hanya tabel nilai kritisnya.
-- AGEN-1 menyelesaikan Issue #66 di kontrak (PR #69). `stat-report` kini mengisi terjemahan nama pada sumbu grafik.
+- AGEN-1 menyelesaikan Issue #66 di kontrak (PR #69) dan menyerahkan adopsinya (#71). `stat-report` kini mengisi terjemahan nama
+  pada sumbu grafik. Asalnya dibedakan oleh `Words`: teks metode punya dua bahasa, nama dari data `Words::same`.
 - **Belum terverifikasi:** interval ukuran efek dengan akar rata-rata varians terhadap nilai terbitan (tidak ditemukan).
+- Nilai cetak Stata, R, dan SPSS dibuka ulang di sumbernya sebelum penggabungan; semuanya cocok.
