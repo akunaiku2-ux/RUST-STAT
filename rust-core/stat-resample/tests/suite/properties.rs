@@ -8,7 +8,7 @@ fn close(a: f64, b: f64, scale: f64) -> bool {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(256))]
+    #![proptest_config(ProptestConfig::with_cases(20_000))]
 
     #[test]
     fn arrangements_are_numbered_completely(labels in prop::collection::vec(0_usize..3, 1..8)) {

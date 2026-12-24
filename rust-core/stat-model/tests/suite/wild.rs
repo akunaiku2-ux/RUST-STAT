@@ -150,7 +150,7 @@ impl Case {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig { max_global_rejects: 1_000_000, ..ProptestConfig::default() })]
+    #![proptest_config(ProptestConfig { cases: 20_000, max_global_rejects: 100_000_000, ..ProptestConfig::default() })]
 
     #[test]
     fn replicates_equal_fits_of_explicit_samples(case in case()) {
