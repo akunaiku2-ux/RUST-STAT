@@ -45,7 +45,10 @@ fn correlogram_of_stata() {
     let bounds: Vec<f64> = result.standard_errors.iter().map(|s| z * s).collect();
     assert_printed(&bounds, &expected["acvar_ub"]);
     let tests = ljung_box(&result.values, gdp.len(), 0).unwrap();
-    let statistics: Vec<f64> = tests.iter().map(|t| t.statistic).collect();
+    // `svmat` stored the statistics in single precision before they were printed.
+    let statistics: Vec<f64> = (tests.iter())
+        .map(|t| f64::from(t.statistic as f32))
+        .collect();
     assert_printed(&statistics, &expected["Q1"]);
     let regression = partial_autocorrelation(&gdp, 40, PartialMethod::Regression).unwrap();
     assert_printed(&regression, &expected["PACOLS"]);
