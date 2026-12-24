@@ -200,16 +200,27 @@ fn starting_values_without_observation_errors() {
 fn an_exact_observation_after_noisy_ones() {
     let one = Matrix::identity(1);
     let model = StateSpace {
-        observation_covariance: Varying::ByTime(vec![one.clone(), one.clone(), Matrix::zeros(1, 1), one.clone()]),
+        observation_covariance: Varying::ByTime(vec![
+            one.clone(),
+            one.clone(),
+            Matrix::zeros(1, 1),
+            one.clone(),
+        ]),
         ..StateSpace::new(one.clone(), one.clone(), one, Matrix::zeros(1, 1)).unwrap()
     };
-    let filtered = model.filter(&column(&[1.0, 2.0, 4.0, 3.0]), &Initial::diffuse(1)).unwrap();
+    let filtered = model
+        .filter(&column(&[1.0, 2.0, 4.0, 3.0]), &Initial::diffuse(1))
+        .unwrap();
     // A constant level: known exactly from the third value, errors -3, -2 and -1.
     assert_close(filtered.filtered_states[(1, 0)], 1.5, 1e-14);
     assert_close(filtered.filtered_covariances[1][(0, 0)], 0.5, 1e-14);
     assert_close(filtered.filtered_states[(2, 0)], 4.0, 1e-14);
     let two_pi = 2.0 * std::f64::consts::PI;
-    assert_close(filtered.log_likelihood, -0.5 * (4.0 * libm::log(two_pi) + 14.0), 1e-13);
+    assert_close(
+        filtered.log_likelihood,
+        -0.5 * (4.0 * libm::log(two_pi) + 14.0),
+        1e-13,
+    );
     let smoothed = model.smooth(&filtered).unwrap();
     assert_close(smoothed.states[(0, 0)], 4.0, 1e-14);
     assert_close(smoothed.covariances[0][(0, 0)], 0.0, 1e-14);
@@ -221,7 +232,10 @@ fn an_exact_observation_after_noisy_ones() {
 fn a_nearly_singular_start() {
     let rows = [[1.0, 1e-7], [1.0, 0.0], [1.0, 1.0], [1.0, 2.0]];
     let y = [0.3, 0.1, 1.4, 1.9];
-    let designs = rows.iter().map(|r| Matrix::from_rows(1, 2, r).unwrap()).collect();
+    let designs = rows
+        .iter()
+        .map(|r| Matrix::from_rows(1, 2, r).unwrap())
+        .collect();
     let model = StateSpace {
         design: Varying::ByTime(designs),
         ..StateSpace::new(

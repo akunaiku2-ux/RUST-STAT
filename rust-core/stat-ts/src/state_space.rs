@@ -363,7 +363,11 @@ impl Estimate {
         let shift = load.multiply_vector(&self.values)?;
         let mean = mean.iter().zip(shift).map(|(a, b)| a + b).collect();
         let (m, k) = (covariance.rows(), self.root.columns());
-        let error = if k == 0 { Matrix::zeros(m, 0) } else { load.multiply(&self.root)? };
+        let error = if k == 0 {
+            Matrix::zeros(m, 0)
+        } else {
+            load.multiply(&self.root)?
+        };
         let covariance = Matrix::from_fn(m, m, |i, j| {
             covariance[(i, j)] + (0..k).map(|l| error[(i, l)] * error[(j, l)]).sum::<f64>()
         });
@@ -383,7 +387,10 @@ struct State {
 
 enum Update {
     /// Without a step if the observation speaks only about the starting values.
-    Used { step: Option<Step>, new: bool },
+    Used {
+        step: Option<Step>,
+        new: bool,
+    },
     Redundant,
     Impossible,
 }
@@ -562,7 +569,9 @@ impl State {
         } = &self.given;
         for i in 0..self.largest.len() {
             self.largest[i] = self.largest[i].max(covariance[(i, i)]);
-            let square: f64 = (0..load.columns()).map(|j| load[(i, j)] * load[(i, j)]).sum();
+            let square: f64 = (0..load.columns())
+                .map(|j| load[(i, j)] * load[(i, j)])
+                .sum();
             self.largest_load[i] = self.largest_load[i].max(square.sqrt());
         }
     }
