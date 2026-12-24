@@ -137,6 +137,14 @@ What this list does and does not establish:
 |---|---|---|---|---|
 | Kalman | 1960 | A New Approach to Linear Filtering and Prediction Problems | J. Basic Engineering 82, 35-45 | `10.1115/1.3662552` |
 | Gardner, Harvey, Phillips | 1980 | Algorithm AS 154: An Algorithm for Exact Maximum Likelihood Estimation of Autoregressive-Moving Average Models by Means of Kalman Filtering | Applied Statistics 29, 311 | `10.2307/2346910` |
+| Koopman | 1997 | Exact Initial Kalman Filtering and Smoothing for Nonstationary Time Series Models | JASA 92, 1630-1638 | `10.1080/01621459.1997.10473685` |
+| Koopman, Durbin | 2000 | Fast Filtering and Smoothing for Multivariate State Space Models | J. Time Series Analysis 21, 281-296 | `10.1111/1467-9892.00186` |
+| Koopman, Durbin | 2003 | Filtering and smoothing of state vector for diffuse state-space models | J. Time Series Analysis 24, 85-98 | `10.1111/1467-9892.00294` |
+| Francke, Koopman, De Vos | 2010 | Likelihood functions for state space models with diffuse initial conditions | J. Time Series Analysis 31, 407-414 | `10.1111/j.1467-9892.2010.00673.x` |
+| Durbin, Koopman | 2012 | Time Series Analysis by State Space Methods | Oxford University Press | `10.1093/acprof:oso/9780199641178.001.0001` |
+| Helske | 2017 | KFAS: Exponential Family State Space Models in R | J. Statistical Software 78 | `10.18637/jss.v078.i10` |
+| Bartlett | 1946 | On the Theoretical Specification and Sampling Properties of Autocorrelated Time-Series | JRSS B 8, 27-41 | `10.2307/2983611` |
+| Levinson | 1946 | The Wiener (Root Mean Square) Error Criterion in Filter Design and Prediction | J. Mathematics and Physics 25, 261-278 | `10.1002/sapm1946251261` |
 | Dempster, Laird, Rubin | 1977 | Maximum Likelihood from Incomplete Data Via the EM Algorithm | JRSS B 39, 1-22 | `10.1111/j.2517-6161.1977.tb01600.x` |
 | Vehtari, Gelman, Simpson, Carpenter, Bürkner | 2021 | Rank-Normalization, Folding, and Localization: An Improved R-hat for Assessing Convergence of MCMC (with Discussion) | Bayesian Analysis 16, 667-718 | `10.1214/20-BA1221` |
 
@@ -386,4 +394,4 @@ Three DOIs guessed from memory did not match and were discarded: `10.3982/QE1675
 `10.1093/ectj/utaa015` (an unrelated erratum) and `10.1111/j.2517-6161.1976.tb01599.x` (a paper on
 sequential binomial tests). Nothing may enter the catalogue with `verified: true` without a lookup.
 
-Total: 278 verified records.
+Total: 286 verified records.

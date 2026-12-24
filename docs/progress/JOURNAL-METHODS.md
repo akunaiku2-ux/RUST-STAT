@@ -183,3 +183,10 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
   oleh tes. Toleransi tidak dilonggarkan; kedua nilai dikeluarkan dan dicatat.
 - Batas: wild cluster bootstrap tanpa nilai acuan terbitan; belum ada interval dari inversi uji terbatas, hipotesis
   gabungan, atau klaster multi-arah. Kecepatan belum diukur (C-036).
+
+## 2026-12-24 07:03 UTC, C-014: inti deret waktu (dimulai)
+
+- G2 terbuka: C-002 kini `DONE` di ledger AGEN-1. Urutan ledger tetap: C-014, lalu C-010 dan C-015, lalu metode P1.
+- Riset, spesifikasi, dan bibliografi (total 286) ditulis sebelum kode: `docs/literature/time-series.md`.
+- Rumus smoothing difus diturunkan sendiri. Prototipe menemukan satu transpos yang salah pada varians; setelah
+  diperbaiki, hasilnya sama dengan kuadrat terkecil tergeneralisasi pada 40 model acak.
