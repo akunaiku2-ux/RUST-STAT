@@ -526,10 +526,7 @@ mod tests {
         assert_eq!(value["series"][0]["x"][1], json!(2.0));
         assert!(value["series"][0]["x"][2].is_null());
         assert_eq!(value["series"][1]["x"][1], json!("Women"));
-        assert_eq!(
-            value["text_id"]["/series/0/x/0"],
-            json!("Semua kasus")
-        );
+        assert_eq!(value["text_id"]["/series/0/x/0"], json!("Semua kasus"));
         assert_eq!(
             value["text_id"]["/series/1/x/0"],
             value["text_id"]["/series/0/x/0"]
