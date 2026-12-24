@@ -2,12 +2,12 @@
 
 use std::borrow::Cow;
 
-use stat_contract::Text;
+use stat_contract::{Text, TextId};
 
 /// A text in Indonesian and English.
 ///
-/// Version 1.0 of the contract has room for one language in a result block, so the blocks carry the
-/// English text. Methods give both, so that they need no change when the contract takes the second.
+/// Blocks carry the English text, and the Indonesian one in `text_id` where it differs. Names from the
+/// data are the same in both languages, so they never get a translation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Words {
     pub id: Cow<'static, str>,
@@ -27,13 +27,18 @@ impl Words {
         Self::new(text.to_string(), text.to_string())
     }
 
-    /// The text that goes into a block.
-    pub(crate) fn shown(&self) -> String {
+    /// The English text; the Indonesian one goes to `pointer` (RFC 6901, relative to the block).
+    pub(crate) fn place(&self, pointer: String, text_id: &mut TextId) -> String {
+        if self.id != self.en {
+            text_id.insert(pointer, self.id.to_string());
+        }
         self.en.to_string()
     }
 }
 
 /// A text block with one paragraph of Markdown.
 pub fn paragraph(id: &str, markdown: Words) -> Text {
-    Text::new(id, markdown.shown())
+    let mut text = Text::new(id, "");
+    text.markdown = markdown.place("/markdown".to_string(), &mut text.text_id);
+    text
 }
