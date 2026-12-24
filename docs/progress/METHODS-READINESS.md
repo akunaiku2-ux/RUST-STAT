@@ -23,4 +23,4 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 ## Keterbatasan
 
 - `explore`: tanpa penaksir M; galat baku rata-rata terpangkas dengan jumlah kasus pecahan belum punya acuan terbitan.
-- Teks hasil masih berbahasa Inggris saja sampai Issue #61 selesai.
+- Nama kategori pada sumbu grafik (misalnya "All cases") tetap berbahasa Inggris; kontrak belum memberi tempat.

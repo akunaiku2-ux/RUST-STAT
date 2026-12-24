@@ -67,15 +67,17 @@ its reasons are listed in `flags.notes`.
 A mistake of the method itself stops the run with a panic, which the engine reports as `E_INTERNAL`: rows or
 series with the wrong length, repeated column keys, words among numbers, or a probability outside 0 to 1.
 
-## Open points of the contract
+## Both languages and bounded columns
 
-- Blocks have one language, although messages, titles of methods and labels of options have two. The builders
-  take both languages and write the English text until the contract has room for the second.
-- The contract does not define the shape of chart annotations. This crate uses
-  `{"type": "hline", "y", "label"}`, `{"type": "vline", "x", "label"}` and `{"type": "note", "text"}`.
-- No column format says that a statistic cannot exceed 1, which the rule about leading zeros needs.
+The shapes come from `docs/agent/INTERFACE_METHODS.md`, "Result-block additions" (Issues #57 and #61).
 
-All three are in Issue #57 for AGEN-1. An answer changes this crate and no method.
+- Every text of a method is given in both languages. The block carries the English one; the Indonesian one goes to
+  `text_id` under the pointer of the text, when it differs. Names from the data are given as `Words::same` or
+  `Cell::name`, so they have no translation. A language can be switched without a new calculation.
+- `Column::bounded` marks statistics that cannot exceed 1 in absolute value (correlations, proportions, their standard
+  errors and limits). The builder refuses larger numbers in such a column.
+- Open point: names of positions on an axis (`Positions::Names`) have no pointer in the contract and stay English, for
+  example "All cases" in a box plot.
 
 ## Method pages
 

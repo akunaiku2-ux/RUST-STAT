@@ -142,6 +142,9 @@ fn the_profiles_choose_the_interval() {
     let stata = run(&data, &request(&["foreign"]).with_profile(Profile::Stata));
     let proportions = table(&stata, "proportions");
     assert_eq!(numbers(proportions, "count"), [22.0]);
+    let bounded = proportions.columns.iter().filter(|column| column.bounded);
+    let bounded: Vec<&str> = bounded.map(|column| column.key.as_str()).collect();
+    assert_eq!(bounded, ["proportion", "se", "ci_lower", "ci_upper"]);
     assert_printed(numbers(proportions, "se")[0], "0.0531331");
     assert_printed(numbers(proportions, "ci_lower")[0], "0.196584");
     let spss = run(&data, &request(&["foreign"]).with_profile(Profile::Spss));

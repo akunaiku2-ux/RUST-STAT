@@ -13,7 +13,7 @@ use crate::table::not_finite;
 #[must_use]
 pub struct ModelBuilder {
     model: ModelResult,
-    notes: Vec<Value>,
+    notes: Vec<Words>,
 }
 
 impl ModelBuilder {
@@ -45,18 +45,23 @@ impl ModelBuilder {
 
     pub fn build(mut self) -> ModelResult {
         if !self.notes.is_empty() {
-            let notes = Value::Array(self.notes);
-            self.model.flags.insert("notes".to_string(), notes);
+            let text_id = &mut self.model.text_id;
+            let notes = self.notes.iter().enumerate();
+            let notes: Vec<Value> = notes
+                .map(|(index, note)| note.place(format!("/flags/notes/{index}"), text_id).into())
+                .collect();
+            self.model.flags.insert("notes".to_string(), notes.into());
         }
         self.model
     }
 }
 
 /// Stores the value, and returns a note when it is not finite.
-fn insert(statistics: &mut Statistics, place: &str, statistic: &str, value: f64) -> Option<Value> {
+fn insert(statistics: &mut Statistics, place: &str, statistic: &str, value: f64) -> Option<Words> {
     let number = value.is_finite().then_some(value + 0.0);
     let values = statistics.entry(place.to_string()).or_default();
     values.insert(statistic.to_string(), number);
-    let reason: Words = not_finite(value)?;
-    Some(format!("{statistic} ({place}): {}.", reason.shown()).into())
+    let reason = not_finite(value)?;
+    let note = |reason: &str| format!("{statistic} ({place}): {reason}.");
+    Some(Words::new(note(&reason.id), note(&reason.en)))
 }

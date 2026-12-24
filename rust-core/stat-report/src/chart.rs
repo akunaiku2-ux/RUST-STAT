@@ -1,10 +1,10 @@
 //! Charts with checked series.
 //!
-//! The contract leaves the shape of annotations open. This crate uses objects with a `type`:
+//! Annotations have the shapes of `docs/agent/INTERFACE_METHODS.md`:
 //! `{"type": "hline", "y", "label"}`, `{"type": "vline", "x", "label"}` and `{"type": "note", "text"}`.
 
 use serde_json::{Value, json};
-use stat_contract::{Axis, Chart, ChartKind, Series, SeriesKind};
+use stat_contract::{Axis, Chart, ChartKind, Series, SeriesKind, TextId};
 
 use crate::Words;
 
@@ -12,7 +12,7 @@ use crate::Words;
 #[derive(Debug, Clone, Copy)]
 pub enum Positions<'a> {
     Numbers(&'a [f64]),
-    /// Categories or dates.
+    /// Categories or dates. The contract has no translation of positions, so these appear in English.
     Names(&'a [Words]),
 }
 
@@ -20,7 +20,7 @@ impl Positions<'_> {
     fn values(self) -> Vec<Value> {
         match self {
             Self::Numbers(numbers) => numbers.iter().map(|&x| Value::from(x + 0.0)).collect(),
-            Self::Names(names) => names.iter().map(|name| name.shown().into()).collect(),
+            Self::Names(names) => names.iter().map(|name| name.en.as_ref().into()).collect(),
         }
     }
 }
@@ -29,15 +29,16 @@ impl Positions<'_> {
 #[derive(Debug, Clone)]
 #[must_use]
 pub struct Trace {
+    name: Words,
     series: Series,
 }
 
 impl Trace {
     fn new(name: Words, kind: SeriesKind, x: Positions<'_>, y: &[f64]) -> Self {
-        let mut series = Series::new(&name.shown(), kind);
+        let mut series = Series::new(&name.en, kind);
         series.x = x.values();
         series.y = finite(y);
-        Self { series }
+        Self { name, series }
     }
 
     pub fn line(name: Words, x: Positions<'_>, y: &[f64]) -> Self {
@@ -97,9 +98,13 @@ pub struct ChartBuilder {
 
 impl ChartBuilder {
     pub fn new(id: &str, kind: ChartKind, title: Words, x: Words, y: Words) -> Self {
-        let mut chart = Chart::new(id, kind, &title.shown());
-        chart.x_axis = Axis::new(&x.shown());
-        chart.y_axis = Axis::new(&y.shown());
+        let mut text_id = TextId::new();
+        let mut place =
+            |words: Words, pointer: &str| words.place(pointer.to_string(), &mut text_id);
+        let mut chart = Chart::new(id, kind, &place(title, "/title"));
+        chart.x_axis = Axis::new(&place(x, "/x_axis/label"));
+        chart.y_axis = Axis::new(&place(y, "/y_axis/label"));
+        chart.text_id = text_id;
         Self { chart }
     }
 
@@ -123,30 +128,34 @@ impl ChartBuilder {
             );
         }
         if gaps > 0 {
-            let name = &series.name;
+            let Words { id, en } = &line.name;
             self.note(Words::new(
-                format!("{name}: {gaps} dari {n} titik tidak terdefinisi dan tidak digambar."),
-                format!("{name}: {gaps} of {n} points are not defined and not drawn."),
+                format!("{id}: {gaps} dari {n} titik tidak terdefinisi dan tidak digambar."),
+                format!("{en}: {gaps} of {n} points are not defined and not drawn."),
             ));
         }
+        let pointer = format!("/series/{}/name", self.chart.series.len());
+        line.name.place(pointer, &mut self.chart.text_id);
         self.chart.series.push(series);
     }
 
     /// A horizontal reference line.
     pub fn horizontal(&mut self, y: f64, label: Words) {
-        self.annotate(json!({"type": "hline", "y": y, "label": label.shown()}));
+        self.annotate(json!({"type": "hline", "y": y}), "label", &label);
     }
 
     /// A vertical reference line.
     pub fn vertical(&mut self, x: f64, label: Words) {
-        self.annotate(json!({"type": "vline", "x": x, "label": label.shown()}));
+        self.annotate(json!({"type": "vline", "x": x}), "label", &label);
     }
 
     pub fn note(&mut self, note: Words) {
-        self.annotate(json!({"type": "note", "text": note.shown()}));
+        self.annotate(json!({"type": "note"}), "text", &note);
     }
 
-    fn annotate(&mut self, annotation: Value) {
+    fn annotate(&mut self, mut annotation: Value, key: &str, words: &Words) {
+        let pointer = format!("/annotations/{}/{key}", self.chart.annotations.len());
+        annotation[key] = words.place(pointer, &mut self.chart.text_id).into();
         self.chart.annotations.push(annotation);
     }
 

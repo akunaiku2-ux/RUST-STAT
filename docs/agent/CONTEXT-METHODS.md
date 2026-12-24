@@ -69,7 +69,7 @@
   `unused_categories` bila tidak nol. `matrix_for` mengodekan data baru dengan simpul dan level yang sama.
 - CI hanya menampilkan stdout tes: untuk mencari sebab kegagalan, cetak sementara dengan awalan `error:`.
 - `C-015` selesai: `stat_report::{TableBuilder, Column, Cell, ChartBuilder, ModelBuilder, Words, decimals_for}`. Teks
-  selalu diberikan dalam dua bahasa; blok memuat Inggris sampai Issue #57 dijawab. Alasan sel kosong lewat
+  selalu diberikan dalam dua bahasa; blok memuat Inggris, dan `text_id` memuat Indonesia. Alasan sel kosong lewat
   `Cell::or(nilai, &alasan)`; jangan membulatkan angka.
 - Halaman metode: tulis bagian "When to use it", "Assumptions", dan "Output" di `docs/methods/<id>.md`, lalu jalankan
   `dev-rust` dengan `package=stat-methods` dan `filter=current_page`; tes mencetak halaman yang benar.
@@ -78,4 +78,6 @@
   pembantu di `tests/suite/main.rs`.
 - Metode terdaftar tanpa data referensi tetap `not_ready` di `METHODS-READINESS.md` sampai `P-1nn` selesai.
 - Setiap angka acuan di tes harus bisa ditelusuri ke sumber yang dibuka; periksa ulang sebelum commit.
-- Berikutnya: Issue #61 (teks dua bahasa di `stat-report`), lalu `C-102`.
+- `Words` mengisi `text_id` sendiri; pakai `Column::bounded()` untuk r, R², dan proporsi.
+- Kata Indonesia di sumber Rust: tambahkan ke `_typos.toml` crate itu, lalu periksa dengan `typos` (paket PyPI).
+- Berikutnya: `C-102`.
