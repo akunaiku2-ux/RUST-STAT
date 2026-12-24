@@ -200,3 +200,12 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
   informatif. Diganti dengan regresi atas nilai awal; galat terbesar menjadi 3e-12. Toleransi tes diperketat.
 - Empat nilai Q Stata tampak meleset satu digit terakhir. Sebabnya `svmat` menyimpan presisi tunggal; tes meniru itu.
 - Batas: belum ada gangguan yang dihaluskan, kovarians antar-waktu, atau simulasi; kecepatan belum diukur (C-036).
+
+## 2026-12-24 07:46 UTC, C-010: selesai
+
+- `stat-model`: bahasa formula, lima jenis kontras dan kontras sendiri, polinomial ortogonal, spline kubik terbatas,
+  B-spline, data hilang, bobot, dan pengodean data baru. 22 matriks desain patsy cocok sampai 1e-13; pada 20.000 rumus
+  acak matriks memuat ruang setiap suku dan berpangkat penuh.
+- Cacat yang ditemukan oleh patsy: urutan faktor di dalam suku (`b + a:b`) berubah menjadi `b:a`. Diperbaiki.
+- Riset: 8 karya masuk bibliografi (total 295).
+- Batas: simpul spline linear dan suku offset belum ada; ditambahkan bila metode membutuhkannya.

@@ -64,4 +64,8 @@
   Metode wajib melaporkan `undetermined` dan `redundant` bila tidak nol. Nilai awal difus ditaksir sebagai regresi,
   bukan dengan rekursi Koopman-Durbin, karena varians rekursi itu bisa salah besar tanpa tanda.
 - Nilai Stata yang lewat `svmat` atau `gen` tersimpan dalam presisi tunggal; bulatkan ke `f32` sebelum membandingkan.
-- Berikutnya `C-010` (formula dan matriks desain), lalu `C-015`.
+- `C-010` selesai: `stat_model::{Formula, Data, DesignBuilder, Design, Contrast}`. Faktor penuh dikodekan sebagai indikator
+  per level. Uji Tipe III butuh `Contrast::Sum` dan `empty_cells == 0`. Laporkan `missing`, `without_weight`, dan
+  `unused_categories` bila tidak nol. `matrix_for` mengodekan data baru dengan simpul dan level yang sama.
+- CI hanya menampilkan stdout tes: untuk mencari sebab kegagalan, cetak sementara dengan awalan `error:`.
+- Berikutnya `C-015` (pembangun hasil dan generator dokumen).

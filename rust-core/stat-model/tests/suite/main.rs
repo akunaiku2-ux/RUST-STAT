@@ -3,6 +3,7 @@
 // Definitions are written with indices, as in the literature.
 #![allow(clippy::needless_range_loop)]
 
+mod design;
 mod failures;
 mod known;
 mod nist;

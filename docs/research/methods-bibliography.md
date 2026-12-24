@@ -131,6 +131,19 @@ What this list does and does not establish:
 | MacKinnon, Webb | 2018 | The wild bootstrap for few (treated) clusters | Econometrics Journal 21, 114-135 | `10.1111/ectj.12107` |
 | Roodman, Nielsen, MacKinnon, Webb | 2019 | Fast and wild: Bootstrap inference in Stata using boottest | Stata Journal 19, 4-60 | `10.1177/1536867X19830877` |
 
+## C-010: formulas and design matrices
+
+| Authors | Year | Title | Location | DOI |
+|---|---|---|---|---|
+| Wilkinson, Rogers | 1973 | Symbolic Description of Factorial Models for Analysis of Variance | Applied Statistics 22, 392 | `10.2307/2346786` |
+| Nelder | 1977 | A Reformulation of Linear Models | JRSS A 140, 48 | `10.2307/2344517` |
+| Schad, Vasishth, Hohenstein, Kliegl | 2020 | How to capitalize on a priori contrasts in linear (mixed) models: A tutorial | J. Memory and Language 110, 104038 | `10.1016/j.jml.2019.104038` |
+| Forsythe | 1957 | Generation and Use of Orthogonal Polynomials for Data-Fitting with a Digital Computer | J. SIAM 5, 74-88 | `10.1137/0105007` |
+| Brubeck, Nakatsukasa, Trefethen | 2021 | Vandermonde with Arnoldi | SIAM Review 63, 405-415 | `10.1137/19M130100X` |
+| De Boor | 1972 | On calculating with B-splines | J. Approximation Theory 6, 50-62 | `10.1016/0021-9045(72)90080-9` |
+| Durrleman, Simon | 1989 | Flexible regression models with cubic splines | Statistics in Medicine 8, 551-561 | `10.1002/sim.4780080504` |
+| Harrell | 2015 | Regression Modeling Strategies | Springer | `10.1007/978-3-319-19425-7` |
+
 ## C-013, C-014: state space, EM, MCMC
 
 | Authors | Year | Title | Location | DOI |
@@ -395,4 +408,4 @@ Three DOIs guessed from memory did not match and were discarded: `10.3982/QE1675
 `10.1093/ectj/utaa015` (an unrelated erratum) and `10.1111/j.2517-6161.1976.tb01599.x` (a paper on
 sequential binomial tests). Nothing may enter the catalogue with `verified: true` without a lookup.
 
-Total: 287 verified records.
+Total: 295 verified records.
