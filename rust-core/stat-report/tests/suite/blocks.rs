@@ -34,7 +34,11 @@ fn a_table_keeps_full_precision_and_describes_its_columns() {
     let table = builder.build();
     assert_eq!(table.id, "descriptives");
     assert_eq!(table.title, "Descriptive statistics");
-    let formats: Vec<_> = table.columns.iter().map(|c| (c.format, c.decimals)).collect();
+    let formats: Vec<_> = table
+        .columns
+        .iter()
+        .map(|c| (c.format, c.decimals))
+        .collect();
     let num = (ColumnFormat::Num, Some(2));
     assert_eq!(
         formats,
@@ -71,7 +75,10 @@ fn weighted_counts_with_a_fraction_are_not_shown_as_integers() {
     }
     let table = builder.build();
     let column = &table.columns[1];
-    assert_eq!((column.format, column.decimals), (ColumnFormat::Num, Some(2)));
+    assert_eq!(
+        (column.format, column.decimals),
+        (ColumnFormat::Num, Some(2))
+    );
 }
 
 #[test]
@@ -243,7 +250,10 @@ fn a_model_explains_missing_statistics() {
 #[test]
 fn a_paragraph_is_a_text_block() {
     let text = paragraph("summary", words("**No** difference."));
-    assert_eq!((text.id.as_str(), text.markdown.as_str()), ("summary", "**No** difference."));
+    assert_eq!(
+        (text.id.as_str(), text.markdown.as_str()),
+        ("summary", "**No** difference.")
+    );
 }
 
 fn cell() -> impl Strategy<Value = f64> {

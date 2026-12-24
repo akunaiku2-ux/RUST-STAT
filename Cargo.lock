@@ -1191,7 +1191,9 @@ dependencies = [
 name = "stat-methods"
 version = "0.1.0"
 dependencies = [
+ "serde_json",
  "stat-data",
+ "stat-report",
 ]
 
 [[package]]
@@ -1214,6 +1216,15 @@ dependencies = [
  "proptest",
  "serde_json",
  "stat-linalg",
+]
+
+[[package]]
+name = "stat-report"
+version = "0.1.0"
+dependencies = [
+ "proptest",
+ "serde_json",
+ "stat-contract",
 ]
 
 [[package]]

@@ -61,7 +61,11 @@ pub enum Problem {
 /// The heading of a section in `existing` that pages do not have, or that occurs twice.
 pub fn render(method: &MethodDescriptor, existing: Option<&str>) -> Result<Page, String> {
     let written = sections(existing.unwrap_or_default())?;
-    let mut text = format!("# {}\n\nMethod ID: `{}`", escape(&method.title_en), method.id);
+    let mut text = format!(
+        "# {}\n\nMethod ID: `{}`",
+        escape(&method.title_en),
+        method.id
+    );
     let profiles: Vec<String> = method.profiles_supported.iter().map(profile).collect();
     text.push_str(&format!(". Profiles: {}.\n\n", profiles.join(", ")));
     text.push_str(&format!("{}\n", escape(&method.description_en)));
@@ -185,8 +189,7 @@ fn options(method: &MethodDescriptor) -> String {
     if method.options.is_empty() {
         return "This method has no options.".to_string();
     }
-    let mut table =
-        String::from("| Option | Key | Values | Default |\n|---|---|---|---|");
+    let mut table = String::from("| Option | Key | Values | Default |\n|---|---|---|---|");
     for option in &method.options {
         let advanced = if option.advanced { " (advanced)" } else { "" };
         table.push_str(&format!(
@@ -333,7 +336,10 @@ fn code(text: &str) -> String {
 fn escape(text: &str) -> String {
     let mut escaped = String::with_capacity(text.len());
     for character in text.chars() {
-        if matches!(character, '\\' | '`' | '*' | '_' | '<' | '>' | '[' | ']' | '|') {
+        if matches!(
+            character,
+            '\\' | '`' | '*' | '_' | '<' | '>' | '[' | ']' | '|'
+        ) {
             escaped.push('\\');
         }
         escaped.push(character);

@@ -16,7 +16,11 @@ fn pages() -> BTreeMap<String, String> {
     entries
         .map(|entry| entry.expect("a readable entry").path())
         .map(|path| {
-            assert_eq!(path.extension().and_then(|e| e.to_str()), Some("md"), "{path:?}");
+            assert_eq!(
+                path.extension().and_then(|e| e.to_str()),
+                Some("md"),
+                "{path:?}"
+            );
             let id = path.file_stem().and_then(|stem| stem.to_str());
             let text = std::fs::read_to_string(&path).expect("a readable page");
             (id.expect("a Unicode name").to_string(), text)
@@ -30,7 +34,10 @@ fn pages() -> BTreeMap<String, String> {
 fn every_method_has_a_current_page() {
     let mut registry = MethodRegistry::new();
     stat_methods::register_all(&mut registry);
-    let methods: Vec<_> = registry.methods().map(|method| method.descriptor()).collect();
+    let methods: Vec<_> = registry
+        .methods()
+        .map(|method| method.descriptor())
+        .collect();
     let problems = audit(&methods, &pages());
     for problem in &problems {
         match problem {
@@ -40,5 +47,9 @@ fn every_method_has_a_current_page() {
             other => println!("{other:?}"),
         }
     }
-    assert!(problems.is_empty(), "{} problems in docs/methods", problems.len());
+    assert!(
+        problems.is_empty(),
+        "{} problems in docs/methods",
+        problems.len()
+    );
 }

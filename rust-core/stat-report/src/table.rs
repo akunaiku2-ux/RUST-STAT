@@ -197,10 +197,9 @@ impl TableBuilder {
         let mut table = Table::new(&self.id, &self.title.shown());
         for (index, column) in self.columns.iter().enumerate() {
             let label = column.label.shown();
-            let fraction = self
-                .rows
-                .iter()
-                .any(|row| matches!(row[index], Cell::Number(x) if x.is_finite() && x.fract() != 0.0));
+            let fraction = self.rows.iter().any(
+                |row| matches!(row[index], Cell::Number(x) if x.is_finite() && x.fract() != 0.0),
+            );
             table.columns.push(match column.format {
                 ColumnFormat::Text => TableColumn::text(&column.key, &label),
                 ColumnFormat::P => TableColumn::p(&column.key, &label),
@@ -238,11 +237,7 @@ impl TableBuilder {
                     (Cell::Number(p), ColumnFormat::P) => !p.is_finite() || (0.0..=1.0).contains(p),
                     _ => true,
                 };
-                assert!(
-                    fits,
-                    "{cell:?} in column `{}` of table `{id}`",
-                    column.key
-                );
+                assert!(fits, "{cell:?} in column `{}` of table `{id}`", column.key);
             }
         }
     }

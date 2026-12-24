@@ -8,10 +8,16 @@ use stat_report::page::{Problem, audit, render};
 /// An invented method that uses every kind of entry.
 fn method() -> MethodDescriptor {
     let choices = ["a|b", "both"];
-    let doi = Reference::new("one", "One, A. (1999). Title [Draft].", "", "the *main* formula.")
-        .with_doi("10.1000/1")
-        .verified();
-    let url = Reference::new("two", "Two, B. (2001). Manual.", "", "").with_url("https://x.org/a_b");
+    let doi = Reference::new(
+        "one",
+        "One, A. (1999). Title [Draft].",
+        "",
+        "the *main* formula.",
+    )
+    .with_doi("10.1000/1")
+    .verified();
+    let url =
+        Reference::new("two", "Two, B. (2001). Manual.", "", "").with_url("https://x.org/a_b");
     MethodDescriptor::new("general.test.invented", "Karangan", "Invented a_b test")
         .with_description("Karangan.", "Compares <x> with y.")
         .with_profiles(&[Profile::Neutral, Profile::Spss, Profile::Stata])
@@ -31,7 +37,9 @@ fn method() -> MethodDescriptor {
         )
         .with_option(OptionSpec::choice("side", "Sisi", "Side", &choices, "a|b"))
         .with_option(OptionSpec::boolean("exact", "Eksak", "Exact", false).advanced())
-        .with_option(OptionSpec::integer("draws", "Ulangan", "Draws", 99).with_range(Some(1.0), None))
+        .with_option(
+            OptionSpec::integer("draws", "Ulangan", "Draws", 99).with_range(Some(1.0), None),
+        )
         .with_option(OptionSpec::text("name", "Nama", "Name", ""))
         .with_reference(doi)
         .with_reference(url)
@@ -108,7 +116,11 @@ fn the_skeleton_shows_the_whole_catalog_entry() {
 fn written() -> String {
     SKELETON
         .replacen("_To be written._", "For *two* groups.", 1)
-        .replacen("_To be written._", "- Independence.\n\n```text\n## no heading\n```", 1)
+        .replacen(
+            "_To be written._",
+            "- Independence.\n\n```text\n## no heading\n```",
+            1,
+        )
         .replacen("_To be written._", "One table.\n\n### Details\n\nMore.", 1)
 }
 
@@ -150,7 +162,10 @@ fn the_audit_reports_what_has_to_be_done() {
     assert_eq!(audit(&methods, &pages(SKELETON)), [unwritten]);
     let old = written().replace("`0.95`", "`0.99`");
     assert_eq!(audit(&methods, &pages(&old)), [outdated(&written())]);
-    assert_eq!(audit(&[], &pages(SKELETON)), [Problem::Orphan { id: id.clone() }]);
+    assert_eq!(
+        audit(&[], &pages(SKELETON)),
+        [Problem::Orphan { id: id.clone() }]
+    );
 
     for heading in ["History", "Options"] {
         let extra = format!("{}\n## {heading}\n\nText.\n", written());
