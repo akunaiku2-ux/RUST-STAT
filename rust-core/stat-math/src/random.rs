@@ -31,6 +31,35 @@ pub trait RandomBits {
         -libm::log(self.uniform())
     }
 
+    /// Uniform integer in `0..bound` without bias (Lemire 2019, doi:10.1145/3230636).
+    ///
+    /// # Panics
+    ///
+    /// If `bound` is zero.
+    fn below(&mut self, bound: u64) -> u64 {
+        assert!(bound > 0, "there is no integer below zero");
+        loop {
+            let product = u128::from(self.next_u64()) * u128::from(bound);
+            // The low half tells whether this value belongs to the surplus that causes the bias.
+            // The remainder is needed only in rare cases.
+            let low = product as u64;
+            if low >= bound || low >= bound.wrapping_neg() % bound {
+                return (product >> 64) as u64;
+            }
+        }
+    }
+
+    /// Brings the values into a random order, all orders being equally likely (Fisher and Yates).
+    fn shuffle<T>(&mut self, values: &mut [T])
+    where
+        Self: Sized,
+    {
+        for last in (1..values.len()).rev() {
+            let chosen = self.below(last as u64 + 1) as usize;
+            values.swap(last, chosen);
+        }
+    }
+
     /// Logarithm of a gamma value with scale 1 (Marsaglia and Tsang 2000,
     /// doi:10.1145/358407.358414). The value itself can underflow for a small shape.
     fn ln_gamma_variate(&mut self, shape: f64) -> f64 {

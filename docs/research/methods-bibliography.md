@@ -116,6 +116,20 @@ What this list does and does not establish:
 | Cameron, Gelbach, Miller | 2008 | Bootstrap-Based Improvements for Inference with Clustered Errors | Review of Economics and Statistics 90, 414-427 | `10.1162/rest.90.3.414` |
 | Davidson, Flachaire | 2008 | The wild bootstrap, tamed at last | J. Econometrics 146, 162-169 | `10.1016/j.jeconom.2008.08.003` |
 | Salmon, Moraes, Dror, Shaw | 2011 | Parallel random numbers | Proc. SC11, 1-12 | `10.1145/2063384.2063405` |
+| Efron, Tibshirani | 1994 | An Introduction to the Bootstrap | Chapman and Hall/CRC | `10.1201/9780429246593` |
+| Davison, Hinkley | 1997 | Bootstrap Methods and their Application | Cambridge University Press | `10.1017/cbo9780511802843` |
+| DiCiccio, Efron | 1996 | Bootstrap confidence intervals | Statistical Science 11, 189-228 | `10.1214/ss/1032280214` |
+| Hesterberg | 2015 | What Teachers Should Know About the Bootstrap: Resampling in the Undergraduate Statistics Curriculum | American Statistician 69, 371-386 | `10.1080/00031305.2015.1089789` |
+| Efron, Narasimhan | 2020 | The Automatic Construction of Bootstrap Confidence Intervals | J. Computational and Graphical Statistics 29, 608-619 | `10.1080/10618600.2020.1714633` |
+| Phipson, Smyth | 2010 | Permutation P-values Should Never Be Zero: Calculating Exact P-values When Permutations Are Randomly Drawn | Statistical Applications in Genetics and Molecular Biology 9 | `10.2202/1544-6115.1585` |
+| Besag, Clifford | 1991 | Sequential Monte Carlo p-values | Biometrika 78, 301-304 | `10.1093/biomet/78.2.301` |
+| Lemire | 2019 | Fast Random Integer Generation in an Interval | ACM Trans. Modeling and Computer Simulation 29, 1-12 | `10.1145/3230636` |
+| Politis, White | 2004 | Automatic Block-Length Selection for the Dependent Bootstrap | Econometric Reviews 23, 53-70 | `10.1081/ETC-120028836` |
+| Patton, Politis, White | 2009 | Correction to "Automatic Block-Length Selection for the Dependent Bootstrap" by D. Politis and H. White | Econometric Reviews 28, 372-375 | `10.1080/07474930802459016` |
+| Mammen | 1993 | Bootstrap and Wild Bootstrap for High Dimensional Linear Models | Annals of Statistics 21, 255-285 | `10.1214/aos/1176349025` |
+| MacKinnon, Webb | 2017 | Wild Bootstrap Inference for Wildly Different Cluster Sizes | J. Applied Econometrics 32, 233-254 | `10.1002/jae.2508` |
+| MacKinnon, Webb | 2018 | The wild bootstrap for few (treated) clusters | Econometrics Journal 21, 114-135 | `10.1111/ectj.12107` |
+| Roodman, Nielsen, MacKinnon, Webb | 2019 | Fast and wild: Bootstrap inference in Stata using boottest | Stata Journal 19, 4-60 | `10.1177/1536867X19830877` |
 
 ## C-013, C-014: state space, EM, MCMC
 
@@ -372,4 +386,4 @@ Three DOIs guessed from memory did not match and were discarded: `10.3982/QE1675
 `10.1093/ectj/utaa015` (an unrelated erratum) and `10.1111/j.2517-6161.1976.tb01599.x` (a paper on
 sequential binomial tests). Nothing may enter the catalogue with `verified: true` without a lookup.
 
-Total: 264 verified records.
+Total: 278 verified records.
