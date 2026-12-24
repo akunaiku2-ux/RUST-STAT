@@ -2,7 +2,7 @@ use proptest::prelude::*;
 use serde_json::{Value, json};
 use stat_contract::{Align, ChartKind, ColumnFormat, Table};
 use stat_report::{
-    Cell, ChartBuilder, Column, Line, ModelBuilder, Positions, TableBuilder, Words, decimals_for,
+    Cell, ChartBuilder, Column, Trace, ModelBuilder, Positions, TableBuilder, Words, decimals_for,
     paragraph,
 };
 
@@ -198,11 +198,11 @@ fn charts_check_lengths_and_explain_gaps() {
     let x = [0.0, 1.0, f64::NAN, 3.0];
     let y = [1.0, f64::INFINITY, 2.0, -0.0];
     let zero = [0.0; 4];
-    chart.series(Line::points(words("data"), Positions::Numbers(&x), &y).with_interval(&zero, &y));
+    chart.series(Trace::points(words("data"), Positions::Numbers(&x), &y).with_interval(&zero, &y));
     let names = [words("a"), words("b")];
     let names = Positions::Names(&names);
-    chart.series(Line::band(words("band"), names, &[0.0, 1.0], &[1.0, 2.0]));
-    chart.series(Line::bars(words("bars"), names, &[0.0, 1.0]));
+    chart.series(Trace::band(words("band"), names, &[0.0, 1.0], &[1.0, 2.0]));
+    chart.series(Trace::bars(words("bars"), names, &[0.0, 1.0]));
     chart.horizontal(0.0, words("zero"));
     chart.vertical(2.0, words("start"));
     let chart = chart.build();
@@ -226,7 +226,7 @@ fn charts_check_lengths_and_explain_gaps() {
 fn a_series_with_missing_coordinates_is_refused() {
     let (id, label) = ("c", words("x"));
     let mut chart = ChartBuilder::new(id, ChartKind::Generic, label.clone(), label.clone(), label);
-    let line = Line::line(words("s"), Positions::Numbers(&[1.0, 2.0]), &[1.0]);
+    let line = Trace::line(words("s"), Positions::Numbers(&[1.0, 2.0]), &[1.0]);
     chart.series(line);
 }
 

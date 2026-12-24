@@ -134,7 +134,7 @@ pub(crate) fn not_finite(number: f64) -> Option<Words> {
             "not defined for these data",
         ))
     } else {
-        Some(Words::new("tak hingga", "infinite"))
+        Some(Words::new("tidak berhingga", "infinite"))
     }
 }
 

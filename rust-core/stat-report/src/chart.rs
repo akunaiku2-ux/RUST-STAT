@@ -28,11 +28,11 @@ impl Positions<'_> {
 /// One series of a chart.
 #[derive(Debug, Clone)]
 #[must_use]
-pub struct Line {
+pub struct Trace {
     series: Series,
 }
 
-impl Line {
+impl Trace {
     fn new(name: Words, kind: SeriesKind, x: Positions<'_>, y: &[f64]) -> Self {
         let mut series = Series::new(&name.shown(), kind);
         series.x = x.values();
@@ -41,7 +41,7 @@ impl Line {
     }
 
     pub fn line(name: Words, x: Positions<'_>, y: &[f64]) -> Self {
-        Self::new(name, SeriesKind::Line, x, y)
+        Self::new(name, SeriesKind::Trace, x, y)
     }
 
     pub fn points(name: Words, x: Positions<'_>, y: &[f64]) -> Self {
@@ -108,7 +108,7 @@ impl ChartBuilder {
     /// # Panics
     ///
     /// When the coordinates of the series have different lengths.
-    pub fn series(&mut self, line: Line) {
+    pub fn series(&mut self, line: Trace) {
         let gaps = line.gaps();
         let series = line.series;
         let n = series.x.len();

@@ -11,7 +11,7 @@ pub mod page;
 mod table;
 mod words;
 
-pub use chart::{ChartBuilder, Line, Positions};
+pub use chart::{ChartBuilder, Positions, Trace};
 pub use model::ModelBuilder;
 pub use table::{Cell, Column, TableBuilder, decimals_for};
 pub use words::{Words, paragraph};
