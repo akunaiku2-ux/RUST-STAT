@@ -492,3 +492,17 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   status ledger. Formatter Rust WASM melaporkan bersih; rumdl pada tiga dokumen dan
   `git diff --check` juga bersih. Ini bukan kompilasi/tes Rust lokal; PR, `autofix`, dan CI GitHub
   masih diperlukan sebelum Issue #57 dapat ditutup.
+
+## 2026-12-24 08:30 UTC, perbaikan temuan typos C-002.3
+
+- Dispatch manual 51545232501 (`ci`) dan 51545236047 (`ci-guard`) menduplikasi run yang dibuat
+  `autofix` lalu dibatalkan oleh konkurensi; keduanya bukan bukti penerimaan. Run otomatis dari
+  autofix adalah 51545326743 (`ci`) dan 51545330868 (`ci-guard`) pada SHA `11faccb2`.
+- Pada run CI otomatis, job `ci-fast`, Windows x64, dan Windows ARM64 lulus, termasuk format, clippy,
+  seluruh tes workspace, dan empat tes baru; digest masih berjalan saat catatan ini ditulis. Guard
+  otomatis 51545330868 gagal hanya karena `Respons` pada baris 483 ditandai `typos`; ownership,
+  ledger, prompt, purity, quality, secrets, Markdown, dan actionlint lulus.
+- `Respons` adalah teks Indonesia yang sah dalam konteks tersebut. Mengikuti pengecualian `sampel`
+  dan `variabel` yang sudah ada, `respons = "respons"` ditambahkan ke `_typos.toml` crate daripada
+  mengubah makna tes. SHA dan CI final harus diperbarui; run otomatis berikutnya dari `autofix` akan dipakai
+  tanpa dispatch manual duplikat.
