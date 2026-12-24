@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 13 | 0 | 143 |
+| P1 | `not_ready` | 17 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -28,6 +28,10 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `general.ttest.one_sample` | T2 | Stata `ttest`, SPSS (Peter 2024) | belum |
 | `general.ttest.independent` | T2 | Stata `ttest` dan `esize`, R `t.test`, SPSS (Peter 2024) | belum |
 | `general.ttest.paired` | T2 | Stata `ttest`, R `t.test`, SPSS (Peter 2024) | belum |
+| `general.anova.oneway` | T1 | NIST StRD (4 set), Stata `esizei`, SPSS (Newsom), R `PlantGrowth` | belum |
+| `general.anova.twoway` | T2 | Manual SAS dan Stata (58 pasien; jenis I, II, III) | belum |
+| `general.anova.ancova` | T2 | SPSS (Field) | belum |
+| `general.anova.manova` | T2 | Stata `manova` (kain), SAS (tembikar) | belum |
 
 ## Keterbatasan
 
@@ -42,3 +46,8 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 - `independent`: interval ukuran efek dengan akar rata-rata varians (pilihan awal) belum punya nilai terbitan; diperiksa
   terhadap uji Welch dan ekor distribusinya.
 - `paired`: ukuran efek dengan akar rata-rata varians tidak diberi interval.
+- `oneway`: data NIST `SmLs07` tidak dapat disimpan tepat dalam presisi ganda, sehingga diperiksa terhadap hasil eksak dari
+  angka yang tersimpan, bukan nilai sertifikat.
+- `twoway`, `ancova`, `manova`: interval eta kuadrat parsial hanya diturunkan untuk rancangan seimbang dan belum punya nilai
+  terbitan di sini. Sel kosong ditolak bila ada interaksi (tanpa jenis IV).
+- `manova`: tanpa kovariat, uji Box M, dan F McKeon untuk Hotelling-Lawley.

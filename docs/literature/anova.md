@@ -130,8 +130,8 @@ eigenvalues are the squared singular values of `W R^-1`, where `R` is the triang
 
 Multivariate partial eta squared: `1 - L^(1/s)`, `V/s`, `(T/s)/(1 + T/s)` and `R/(1 + R)`.
 
-The F for Hotelling-Lawley follows SAS and Stata. SAS also prints the variant of McKeon (1974), which has
-other degrees of freedom; it is not implemented.
+The F for Hotelling-Lawley follows Stata. The SAS output for the pottery data has the other degrees of
+freedom of McKeon (1974), a variant that is not implemented. The test there compares only the statistic.
 
 ## Edge cases
 
@@ -190,6 +190,16 @@ One-way, certified by NIST:
 
 SmLs07 adds 1e12 to SmLs01. Double precision cannot hold its data: the nearest numbers have other sums of
 squares. Its test compares with the exact result for the stored numbers.
+
+MANOVA, pottery (SAS output, from the test data of statsmodels), three responses, 13 cases in 3 groups: Pillai .44702843,
+Wilks .60143661, Hotelling-Lawley .58210348, Roy .35530890; p .5397, .6032, not comparable, .4109.
+
+ANCOVA (Field; SPSS output), 30 cases in groups of 9, 8 and 13: model 34.750, covariate 17.906, groups 28.337, error
+76.216; adjusted means 3.313, 3.027, 5.920; equal slopes F 3.510, p .046.
+
+Effect sizes: Stata `esizei` for F(4, 50) = 4.2317 at 90% gives eta squared .2529151 [.0521585, .3603621], epsilon squared
+.1931483 and omega squared .1903049. SPSS (Newsom) for F(2, 12) = 8.182 gives .577 [.087, .734], .506 [-.066, .690] and .489
+[-.061, .675].
 
 MANOVA, wear of coated fabrics (Box 1950; Stata manual), 12 cells of two cases:
 
