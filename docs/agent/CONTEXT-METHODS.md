@@ -20,9 +20,8 @@
 
 ## Gerbang (2026-12-23)
 
-- G0 dan G1 terpenuhi. C-002 sudah di `main` (PR #44) dan `docs/agent/INTERFACE_METHODS.md` terbit, tetapi baris C-002
-  di ledger AGEN-1 belum `DONE`; periksa sebelum menulis kode metode (G2). G3 menunggu P-011 dan P-012.
-- Sebelum G2 hanya crate fondasi yang tidak bergantung pada kontrak (`stat-math`, `stat-linalg`, dan sejenisnya).
+- G0, G1, dan G2 terbuka (C-002 `DONE`, PR #44). Kode metode boleh ditulis menurut `docs/agent/INTERFACE_METHODS.md`.
+- G3 menunggu P-011 dan P-012: belum ada `.json` di `qa/reference-data`.
 
 ## Fakta yang mudah dilupakan
 
@@ -61,4 +60,8 @@
   `stat_model::WildCluster`. Satu aliran per replikasi, `for_step` untuk tiap langkah acak dalam satu metode.
   Laporkan `limited`, `failed`, `undefined`, dan `ties` bila tidak nol.
 - Nilai cetak yang tidak cocok dengan rumus dicatat dan dikeluarkan dari tes, tidak pernah diganti.
-- Berikutnya `C-014` (inti deret waktu).
+- `C-014` selesai: `stat_ts::{LagPolynomial, autocorrelation, partial_autocorrelation, ljung_box, StateSpace, Initial}`.
+  Metode wajib melaporkan `undetermined` dan `redundant` bila tidak nol. Nilai awal difus ditaksir sebagai regresi,
+  bukan dengan rekursi Koopman-Durbin, karena varians rekursi itu bisa salah besar tanpa tanda.
+- Nilai Stata yang lewat `svmat` atau `gen` tersimpan dalam presisi tunggal; bulatkan ke `f32` sebelum membandingkan.
+- Berikutnya `C-010` (formula dan matriks desain), lalu `C-015`.

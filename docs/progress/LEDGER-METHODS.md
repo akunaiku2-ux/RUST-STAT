@@ -8,6 +8,8 @@ urutan relatif aslinya dipertahankan.
 Status yang sah: `TODO`, `IN_PROGRESS`, `DONE`, `BLOCKED_EXTERNAL`. Hanya satu tugas `IN_PROGRESS`.
 Sub-tugas sisipan memakai ID `X.1`, `X.2`, dan seterusnya.
 
+Status gerbang: G0, G1, dan G2 terbuka; G3 menunggu P-011 dan P-012.
+
 Gerbang (P.5): `R-002` dan `C-001M` hanya dokumen. `C-003`, `C-008`, `C-009`, `C-011`, `C-012`, dan
 `C-014` menunggu G1. `C-010`, `C-015`, dan semua baris metode menunggu G2 serta
 `docs/agent/INTERFACE_METHODS.md`. Baris data referensi `P-1nn`, `P-2nn`, `P-3nn` menunggu G3.
@@ -21,7 +23,7 @@ Gerbang (P.5): `R-002` dan `C-001M` hanya dokumen. `C-003`, `C-008`, `C-009`, `C
 | C-009 | CORE | Pustaka fondasi: optimasi numerik dan integrasi | B.8: BFGS/L-BFGS, Newton, Nelder-Mead, Levenberg-Marquardt, kuadratur adaptif, pencari akar; uji konvergensi dan kasus sulit. | DONE | PR #43; `dev-rust` run 51312902290; `docs/literature/optimisation.md` |
 | C-011 | CORE | Pustaka fondasi: inti model linear dan kovarians robust | B.8: OLS/WLS/GLS stabil (QR), HC0–HC4, klaster satu dan multi-arah, HAC/Newey-West, Driscoll-Kraay; tes NIST. | DONE | PR #46, `docs/literature/linear-model.md`; CI 51321311367, `dev-rust` 51322089792 |
 | C-012 | CORE | Pustaka fondasi: resampling dan RNG | B.8: bootstrap, permutasi, jackknife, wild bootstrap, blok; `ChaCha20Rng`; reduksi paralel deterministik. | DONE | PR #49, `docs/literature/resampling.md`; CI 51528329736, `dev-rust` 51528368069 dan 51528403204 |
-| C-014 | CORE | Pustaka fondasi: inti deret waktu | B.8: operator lag/diferensiasi, ruang-keadaan/Kalman, ACF/PACF. | TODO | - |
+| C-014 | CORE | Pustaka fondasi: inti deret waktu | B.8: operator lag/diferensiasi, ruang-keadaan/Kalman, ACF/PACF. | IN_PROGRESS | `docs/literature/time-series.md` |
 | C-010 | CORE | Pustaka fondasi: formula dan matriks desain | B.8: faktor, interaksi, kontras, polinomial, spline; penanganan data hilang dan bobot. | TODO | - |
 | C-015 | CORE | Pustaka fondasi: pembangun hasil dan generator dokumen metode | B.8: pembangun blok `table/chart/text/model_result`, tabel APA, generator kerangka `docs/methods/<id>.md` dari katalog. | TODO | - |
 | C-101 | CORE | Metode `general.descriptives` [P1]: 4 ID | Seluruh ID `general.descriptives.*` berprioritas P1 pada A.8 dari `general.descriptives.summary` sampai `general.descriptives.proportion_confidence_intervals` (urutan A.8). Setiap ID memenuhi DoI (B.8): riset, halaman metode, implementasi, tes, katalog, data referensi, UI otomatis. | TODO | - |
