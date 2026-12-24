@@ -248,4 +248,4 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
 - `stat-report` mengisi `text_id` untuk tabel, grafik, teks, dan catatan model; nama dari data tidak diterjemahkan.
   `Column::bounded` menandai statistik yang tidak melebihi 1 dan menolak angka yang lebih besar.
 - Empat metode C-101 langsung memakai keduanya tanpa perubahan algoritma.
-- Sisa: nama posisi pada sumbu grafik belum punya pointer di kontrak; diusulkan lewat Issue `interface-request`.
+- Sisa: nama posisi pada sumbu grafik belum punya pointer di kontrak; diusulkan di Issue #66.
