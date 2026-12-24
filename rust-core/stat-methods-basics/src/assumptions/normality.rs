@@ -379,7 +379,7 @@ impl Method for LillieforsTest {
         .with_verification(
             VerificationLevel::Published,
             &[
-                "Abdi and Molin (2007): worked example and table of critical values",
+                "Abdi and Molin (2007): table of critical values",
                 "Values of the R package nortest, from the tests of statsmodels",
             ],
         )

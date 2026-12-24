@@ -4,14 +4,17 @@
 //! statistics of one weighted sample, `frame` reads variables, case weights and split groups.
 
 mod assumptions;
+mod comparison;
 mod crosstabs;
 mod descriptives;
 mod frame;
 pub mod sample;
+mod ttest;
 
 pub use assumptions::{lilliefors, shapiro_wilk, variances};
 pub use crosstabs::{effects, exact};
 pub use descriptives::proportion;
+pub use ttest::{means, standardized};
 
 use stat_data::method::MethodRegistry;
 
@@ -20,4 +23,5 @@ pub fn register(registry: &mut MethodRegistry) {
     descriptives::register(registry);
     crosstabs::register(registry);
     assumptions::register(registry);
+    ttest::register(registry);
 }

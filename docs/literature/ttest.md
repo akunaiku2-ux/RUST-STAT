@@ -1,18 +1,26 @@
-# t tests (preparation for C-104)
+# t tests (C-104)
 
-- Status: prepared before C-104 starts; the task stays `TODO` and no code exists.
 - Methods: `general.ttest.one_sample`, `independent`, `paired` (P1).
+- Code: `rust-core/stat-methods-basics/src/ttest/`.
 
-## Search log (2026-12-23)
+## Search log
 
-| Purpose | Source opened | Verified |
-|---|---|---|
-| Definitions | NIST e-Handbook 1.3.5.2, 1.3.5.3, 7.3.1 | one-sample, pooled and Welch tests |
-| Recent practice | Crossref records on Welch as default, Hedges correction and noncentral intervals; `effectsize` documentation | exact correction, interval method |
-| Software conventions | Stata manual `ttest` | two different degrees-of-freedom formulas, printed examples |
-| Published data | NIST `ZARR13.DAT`; Kent State SPSS tutorial | values below |
+| Date | Purpose | Sources opened | Verified |
+|---|---|---|---|
+| 2026-12-23 | Definitions | NIST e-Handbook 1.3.5.2, 1.3.5.3, 7.3.1 | one-sample, pooled and Welch tests |
+| 2026-12-23 | Software conventions | Stata manual `ttest` | two formulas for the degrees of freedom, printed examples |
+| 2026-12-24 | Effect size for unequal variances | Delacre et al. (2021), manuscript source of the authors; vignette of the R package TOSTER; blog of G. Cumming | definition, degrees of freedom, noncentrality, objections |
+| 2026-12-24 | Effect size conventions of SPSS | Peter (2024), *Statistics: Open for Everyone*, sections 8.6 and 9.4 | d, g, Glass's delta, their divisors and intervals |
+| 2026-12-24 | Effect size conventions of Stata | manual `esize`; Stata blog (2013); Shaw, output of `esize ..., unequal` | formulas, printed values, degrees of freedom |
+| 2026-12-24 | Recent corrections, paired data | Goulet-Pelletier and Cousineau (2018) and their erratum (2020); abstract of Fitts (2020); blog of G. Cumming | intervals for the average standard deviation are wrong for paired data |
+| 2026-12-24 | Published values | output of R for `sleep` on two teaching sites | t, df, p, intervals |
 
-Not opened yet: Hedges (1981), Goulet-Pelletier and Cousineau (2018), Delacre et al. (2017).
+Queries of 2026-12-24: non-pooled Hedges' g*s with Welch's test and its degrees of freedom; effect sizes in the
+independent-samples and paired-samples output of SPSS; Stata `esize` and `esizei` with `unequal` and the noncentral t
+distribution; Goulet-Pelletier and Cousineau (2018) with corrections; `sleep` data in R.
+
+Welch (1947), Satterthwaite (1946), Hedges (1981) and Cumming and Finch (2001) were not opened. Their content comes from
+the sources above; their records were checked in Crossref.
 
 ## Tests
 
@@ -25,57 +33,87 @@ Welch       t = (m1 - m2) / sqrt(v1 + v2),  v_i = s_i^2 / n_i
 Paired      one-sample test on the differences
 ```
 
-Degrees of freedom are not rounded. Stata `unequal` uses Satterthwaite's formula, which is what most
-software calls "Welch"; Stata `welch` uses the second formula. The option label must say which one is
-used.
+Degrees of freedom are not rounded. Stata `unequal` uses Satterthwaite's formula, which is what most software calls
+"Welch"; Stata `welch` uses the second one. The option `df` chooses.
+
+**Defaults.** `neutral` shows the test of Welch only, `spss` both tests, `stata` the pooled test. Missing values are left
+out variable by variable (or pair by pair), as SPSS and Stata do.
 
 ## Effect sizes
 
 ```text
-d_s = (m1 - m2) / sp          d_z = mean(diff) / sd(diff)
-J(m) = Gamma(m/2) / ( sqrt(m/2) Gamma((m-1)/2) ),   g = J d
+J(m)  = Gamma(m/2) / ( sqrt(m/2) Gamma((m-1)/2) ) = sqrt(2 pi/m) / B((m-1)/2, 1/2),     g = J d
+
+                 d                               scale k = t/d                df of the interval   m
+one sample       (mean - mu0) / s                sqrt(n)                      n - 1                n - 1
+paired (d_z)     mean(diff) / sd(diff)           sqrt(n)                      n - 1                n - 1
+pooled           (m1 - m2) / sp                  sqrt(n1 n2/(n1 + n2))        n1 + n2 - 2          n1 + n2 - 2
+average          (m1 - m2) / sqrt((s1^2+s2^2)/2) sqrt((s1^2+s2^2)/2/(v1+v2))  Welch                D
+Glass, group c   (m1 - m2) / s_c                 see below                    n_c - 1              none
+
+D = (n1-1)(n2-1)(s1^2+s2^2)^2 / ( (n2-1) s1^4 + (n1-1) s2^4 )
 ```
 
-The exact `J` is used, through log-gamma, instead of `1 - 3/(4m - 1)`. Confidence intervals invert the
-noncentral t distribution in its noncentrality parameter. That works for the one-sample, paired and
-pooled cases. For unequal variances the standardiser changes, and C-104 selects a documented method.
+The interval contains all `delta` for which `d k` is between the `alpha/2` points of the noncentral t distribution with
+noncentrality `delta k`. The interval of `g` is that of `d` times `J`, as SPSS and Stata print it.
 
-## Default
+- `J` is exact, through the beta function, so that it keeps its digits for large `m`. `1 - 3/(4m - 1)` is not used.
 
-Welch is the default for two independent samples; the pooled test is an option. Results show both
-descriptive statistics and the interval for the difference.
+- **Pooled.** SPSS and Stata agree. If only the test with unequal variances is asked for, Stata keeps `d`, `k` and `J` of
+  the pooled standard deviation but takes the degrees of freedom of the unequal test for the interval. The same is done
+  here; the printed values of `auto` settle it.
+
+- **Average** is the default of `neutral` (d* of Delacre et al.). The interval uses the degrees of freedom of Welch's test
+  instead of `D`: `d* k` is exactly the statistic of Welch, so the interval and the test agree. `D` belongs to the bias of
+  `d*` and is used for `J`. Cumming objects that no population has this standard deviation; the pooled one has the same
+  problem when variances differ, and it also changes with the sizes of the groups.
+
+  A simulation during development (40,000 samples for each of 7 designs with standard deviations 1:1 to 3:1 and group
+  sizes 5 to 60, and true differences 0, 0.5 and 1.5) gave these error rates per tail, nominally .025. It is a check of
+  the choice, not part of the tests.
+
+  | Interval | Lowest | Highest |
+  |---|---|---|
+  | average, Welch's degrees of freedom (used) | .020 | .031 |
+  | average, `D` | .022 | .037 |
+  | pooled, `n1 + n2 - 2` | .006 | .086 |
+
+- **Glass.** With the pooled standardizer `k` is that of the pooled row, as in SPSS and Stata. With the average one the
+  other variance is not assumed equal: `k = 1 / sqrt(1/n_c + s_o^2 / (n_o s_c^2))` (Delacre et al.).
+
+- **Paired, average standard deviation.** Goulet-Pelletier and Cousineau (2018) gave an interval with `2(n - 1)` degrees of
+  freedom. Fitts (2020) showed that the right number depends on the correlation in the population and that the coverage is
+  off. The value is shown without an interval.
 
 ## Edge cases
 
-- Each group needs at least 2 cases for Welch; pooled needs `n1 + n2 >= 3`.
-- Standard error zero: no statistic, with a message that the data do not vary. C-104 designs its own rule for
-  variation that is only rounding noise.
-- Paired data: incomplete pairs are removed and counted in the output.
-- One-sided intervals have one infinite limit.
+- Welch needs two cases in each group; the pooled test needs three in total. A group of one case has no variance.
+- `g` needs `m > 1`, so more than two cases in one sample.
+- A standard deviation of at most `16 eps max|x|` counts as zero: the values are equal but for rounding. For paired data
+  `max|x|` is taken over both measurements, because each difference carries their rounding. Without variation there is a
+  difference but no test.
+- One-sided intervals have one infinite limit, which stays empty with a note. Effect size intervals stay two-sided.
+- With split groups, a group variable may have only one value in some of them; that row says so.
 
-## Published values for T2
+## Published values in the tests
 
 | Data | Values | Source |
 |---|---|---|
-| ZARR13, mu0 = 5, n = 195 | mean 9.261460, sd 0.022789, t = 2611.284, 95% CI 9.258242 to 9.264679 | NIST 1.3.5.2 |
-| AUTO83B, n = 249 and 79 | t = -12.62059, df 326, sp 6.34260 | NIST 1.3.5.3 |
-| NIST 7.3.1 assembly times | Welch t 2.269, df 15.53 (recomputed 2.26937, 15.5325) | NIST 7.3.1 |
-| Stata `ttesti 24 62.6 15.8 75` | t = -3.8448, 95% CI 55.92825 to 69.27175 | Stata `ttest` |
+| `auto`, mpg against 20 | se .6725511, t 1.9289, df 73, p .0576, .9712, .0288, CI 19.9569 to 22.63769 | Stata `ttest` |
+| n 24, mean 62.6, sd 15.8 against 75 | t -3.8448, CI 55.92825 to 69.27175 | Stata `ttesti` |
+| `fuel`, pooled | t -1.4280, df 22, p .1673, CI -4.291568 to .7915684 | Stata `ttest` |
+| `fuel`, option `welch` | df 23.2465, p .1666, CI -4.28369 to .7836902 | Stata `ttest` |
+| `fuel`, paired | t -2.2444, df 11, p .0463, CI -3.46614 to -.0338602 | Stata `ttest` |
+| `sleep`, Welch | t -1.8608, df 17.776, p .07939, CI -3.3654832 to .2054832 | R `t.test` |
+| NIST 7.3.1 assembly times | Welch t 2.269, df 15.53 | NIST e-Handbook |
+| 15 pairs of children | t -2.073, df 14, p .057, CI -2.44183 to .04183; d -.535 (-1.070, .016), g -.506 (-1.011, .015) | SPSS, course note (cliffsnotes.com, 34455864) |
+| `sleep`, paired | t -4.0621, df 9, p .002833, CI -2.4598858 to -.7001142 | R `t.test` |
+| `fuel` | d -.5829654 (-1.394934, .2416105), g -.5628243 (-1.34674, .2332631) | Stata `esize` |
+| 30, 13, 2.74 and 30, 11, 2.24 | d .7991948 (.2695509, 1.322465), g .7888081 (.2660477, 1.305277) | Stata `esizei` |
+| 15, 70, 12.5 and 15, 80, 7 | d -.9871279 (-1.739873, -.2187839), Glass 1 -.8 (-1.561417, -.0143276) | Stata blog |
+| `auto`, mpg by foreign, `unequal` | df 30.5463; d -.9234449 (-1.466436, -.3679697); g; Glass 1 and 2 | Shaw |
+| 5 and 5, difference 2, sd 1.58114 | d 1.2649 (-.147, 2.615), g 1.1418 (-.133, 2.361), Glass (-.285, 2.716) | SPSS, Peter |
+| 10 pairs, mean .2, sd 1.61933 | d .124 (-.502, .742), g .113 (-.459, .679) | SPSS, Peter |
 
-Assembly times: `32 37 35 28 41 44 35 31 34 38 42` and `36 31 30 31 34 36 29 32 31`.
-
-Stata `fuel` data, 12 cars. `mpg1 = 20 23 21 25 18 17 18 24 20 24 23 19`,
-`mpg2 = 24 25 21 22 23 18 17 28 24 27 21 23`:
-
-| Test | t | df | p | 95% CI of the difference |
-|---|---|---|---|---|
-| Pooled | -1.4280 | 22 | 0.1673 | -4.291568, 0.7915684 |
-| Stata `welch` | -1.4280 | 23.2465 | 0.1666 | -4.28369, 0.7836902 |
-| Paired | -2.2444 | 11 | 0.0463 | -3.46614, -0.0338602 |
-
-Recomputing gave all printed digits of t and p, the pooled and paired intervals, and 23.2465 for the
-second formula. Satterthwaite's formula gives 21.3624 for the same data, so this example separates the
-two conventions.
-
-NIST obtains 2611.284 from the raw data. Using the rounded mean and sd gives 2611.262, so tests must
-use the raw data.
+The average standardizer has no published interval to compare with. The tests check it against the test of Welch (the
+interval leaves out zero exactly if the test rejects), and every noncentrality limit against the tails of the distribution.

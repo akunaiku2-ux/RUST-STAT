@@ -56,5 +56,5 @@ Do not use it as a gate that decides which test comes next (Rochon et al. 2012).
 
 T2, compared with published values.
 
-- Abdi and Molin (2007): worked example and table of critical values
+- Abdi and Molin (2007): table of critical values
 - Values of the R package nortest, from the tests of statsmodels

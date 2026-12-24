@@ -1,4 +1,4 @@
-//! What the tests of equal variances share: variables, groups, their statistics and box plots.
+//! What methods that compare groups share: variables, groups, their statistics and box plots.
 
 use stat_contract::{
     Chart, EngineError, MethodDescriptor, MethodRequest, MethodResult, OptionSpec, Profile, Table,
@@ -7,7 +7,6 @@ use stat_contract::{
 use stat_data::method::{RunCx, ValidateCx};
 use stat_report::{Cell, Column, TableBuilder, Words, decimals_for};
 
-use super::CHARTS;
 use crate::crosstabs::{check_categories, check_different, slot};
 use crate::descriptives::explore::{group_units, lead_columns};
 use crate::descriptives::{Unit, chart, scale_decimals, table};
@@ -19,22 +18,37 @@ use crate::frame::{
 const SLOT: &str = "variables";
 const GROUP: &str = "group";
 
-/// The most categories of the grouping variable.
-const LEVELS: usize = 100;
+/// The most comparisons with box plots.
+const CHARTS: usize = 12;
 
-pub(super) fn slots(descriptor: MethodDescriptor) -> MethodDescriptor {
+pub(crate) fn slots(descriptor: MethodDescriptor) -> MethodDescriptor {
     descriptor
         .with_slot(numeric_slot(SLOT, "Variabel", "Variables"))
         .with_slot(slot(GROUP, "Kelompok", "Group"))
-        .with_option(missing_option("pairwise").with_default_for(Profile::Spss, "listwise"))
-        .with_option(OptionSpec::boolean("charts", "Grafik", "Charts", true))
 }
 
-pub(super) fn validate(cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
+/// The options of the tests of assumptions, which SPSS runs as part of its procedure for exploring
+/// data.
+pub(crate) fn explore_options(descriptor: MethodDescriptor) -> MethodDescriptor {
+    descriptor
+        .with_option(missing_option("pairwise").with_default_for(Profile::Spss, "listwise"))
+        .with_option(charts_option())
+}
+
+pub(crate) fn charts_option() -> OptionSpec {
+    OptionSpec::boolean("charts", "Grafik", "Charts", true)
+}
+
+/// Checks the variables, and that the group has between two and `most` categories.
+pub(crate) fn validate(
+    cx: &ValidateCx<'_>,
+    request: &MethodRequest,
+    most: usize,
+) -> ValidationReport {
     let (names, group) = (request.role(SLOT), request.role(GROUP));
     let mut report = check_numeric(cx, names, SLOT);
     for name in group {
-        check_categories(&cx.data, GROUP, name, LEVELS, &mut report);
+        check_categories(&cx.data, GROUP, name, most, &mut report);
     }
     for name in names {
         check_different(GROUP, std::slice::from_ref(name), group, &mut report);
@@ -43,7 +57,7 @@ pub(super) fn validate(cx: &ValidateCx<'_>, request: &MethodRequest) -> Validati
 }
 
 /// The groups of one variable that have cases.
-pub(super) struct Set {
+pub(crate) struct Set {
     /// Split values and variable.
     pub lead: Vec<Cell>,
     pub units: Vec<Unit>,
@@ -52,11 +66,11 @@ pub(super) struct Set {
     missing: f64,
 }
 
-pub(super) struct Comparison {
+pub(crate) struct Comparison {
     result: MethodResult,
     pub sets: Vec<Set>,
-    /// The test itself, which each method adds.
-    pub tests: Option<Table>,
+    /// The tables of the test itself, which each method adds.
+    pub tables: Vec<Table>,
     groups: Table,
     cases: Table,
     charts: Vec<Chart>,
@@ -124,22 +138,22 @@ impl Comparison {
             cases: case_table(cx, &sets),
             result,
             sets,
-            tests: None,
+            tables: Vec::new(),
             charts,
         })
     }
 
-    pub fn table(&self, cx: &RunCx<'_>, title: Words) -> TableBuilder {
-        table("tests", title, &lead_columns(&cx.data, false))
+    pub fn table(&self, cx: &RunCx<'_>, id: &str, title: Words) -> TableBuilder {
+        table(id, title, &lead_columns(&cx.data, false))
     }
 
-    /// The result: cases, groups, test and charts.
+    /// The result: cases, groups, the tables of the method and charts.
     pub fn finish(self) -> MethodResult {
         let mut result = self.result;
         result.push(self.cases);
         result.push(self.groups);
-        if let Some(tests) = self.tests {
-            result.push(tests);
+        for table in self.tables {
+            result.push(table);
         }
         for chart in self.charts {
             result.push(chart);
@@ -209,6 +223,11 @@ fn group_table(cx: &RunCx<'_>, sets: &[Set]) -> Table {
             "variance",
             w("Varians", "Variance"),
             decimals_for(units().map(|unit| unit.moments.variance)),
+        ))
+        .column(Column::num(
+            "se",
+            w("Galat baku rata-rata", "Std. error of the mean"),
+            decimals_for(units().map(|unit| unit.moments.se())),
         ));
     for unit in units() {
         let two = unit.reason("two", "dua");
@@ -219,6 +238,7 @@ fn group_table(cx: &RunCx<'_>, sets: &[Set]) -> Table {
             Cell::Number(unit.sample.median()),
             Cell::or(unit.moments.sd, &two),
             Cell::or(unit.moments.variance, &two),
+            Cell::or(unit.moments.se(), &two),
         ]);
         builder.row(row);
     }

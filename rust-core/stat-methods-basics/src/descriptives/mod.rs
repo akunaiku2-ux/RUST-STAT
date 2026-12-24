@@ -38,7 +38,7 @@ pub(crate) struct Unit {
 }
 
 impl Unit {
-    fn new(lead: Vec<Cell>, name: Words, values: Values) -> Self {
+    pub fn new(lead: Vec<Cell>, name: Words, values: Values) -> Self {
         let sample = values.sample();
         let moments = sample.moments();
         Self {
@@ -132,7 +132,7 @@ fn t_limits(mean: f64, se: f64, df: f64, level: f64) -> (f64, f64) {
     (mean - reach, mean + reach)
 }
 
-fn limit_columns(level: f64, decimals: u32) -> [Column; 2] {
+pub(crate) fn limit_columns(level: f64, decimals: u32) -> [Column; 2] {
     [
         Column::num(
             "ci_lower",

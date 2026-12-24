@@ -12,7 +12,7 @@ use crate::Words;
 #[derive(Debug, Clone, Copy)]
 pub enum Positions<'a> {
     Numbers(&'a [f64]),
-    /// Categories or dates. The contract has no translation of positions, so these appear in English.
+    /// Categories or dates.
     Names(&'a [Words]),
 }
 
@@ -30,6 +30,8 @@ impl Positions<'_> {
 #[must_use]
 pub struct Trace {
     name: Words,
+    /// The positions, if they are names.
+    places: Vec<Words>,
     series: Series,
 }
 
@@ -38,7 +40,15 @@ impl Trace {
         let mut series = Series::new(&name.en, kind);
         series.x = x.values();
         series.y = finite(y);
-        Self { name, series }
+        let places = match x {
+            Positions::Names(names) => names.to_vec(),
+            Positions::Numbers(_) => Vec::new(),
+        };
+        Self {
+            name,
+            places,
+            series,
+        }
     }
 
     pub fn line(name: Words, x: Positions<'_>, y: &[f64]) -> Self {
@@ -134,8 +144,12 @@ impl ChartBuilder {
                 format!("{en}: {gaps} of {n} points are not defined and not drawn."),
             ));
         }
-        let pointer = format!("/series/{}/name", self.chart.series.len());
-        line.name.place(pointer, &mut self.chart.text_id);
+        let number = self.chart.series.len();
+        let text_id = &mut self.chart.text_id;
+        line.name.place(format!("/series/{number}/name"), text_id);
+        for (index, place) in line.places.iter().enumerate() {
+            place.place(format!("/series/{number}/x/{index}"), text_id);
+        }
         self.chart.series.push(series);
     }
 
