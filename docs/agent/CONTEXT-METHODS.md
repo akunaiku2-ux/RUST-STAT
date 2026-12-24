@@ -38,7 +38,8 @@
   halaman manual di stat.ethz.ch.
 - R 4.7 (pengembangan) mengubah `wilcox.test`: nol dipertahankan dan p eksak berlaku dengan seri. Profil
   "R" harus menyebut versi.
-- Nilai yang belum cocok: batas bawah Cornfield di Stata, dan digit terakhir NIST untuk GEAR.
+- Nilai yang belum cocok: digit terakhir NIST untuk GEAR. Batas Cornfield dan batas eksak Stata berhenti sebelum
+  konvergen; lihat `docs/literature/crosstabs.md`.
 - NIST Filip tidak dapat mencapai 1e-10 bila pangkat x disimpan sebagai kolom `f64` (batasnya 2,5e-8, apa
   pun solvernya). C-011 harus memakai polinomial terpusat; lihat `docs/literature/linalg.md`.
 
@@ -80,4 +81,8 @@
 - Setiap angka acuan di tes harus bisa ditelusuri ke sumber yang dibuka; periksa ulang sebelum commit.
 - `Words` mengisi `text_id` sendiri; pakai `Column::bounded()` untuk r, R², dan proporsi.
 - Kata Indonesia di sumber Rust: tambahkan ke `_typos.toml` crate itu, lalu periksa dengan `typos` (paket PyPI).
-- Berikutnya: `C-102`.
+- `C-102` selesai: `effects` (interval selisih risiko, rasio risiko, rasio odds) dan `exact` (uji Fisher) di
+  `stat_methods_basics`. Tes memakai `crosstab()` untuk tabel berbobot. Dokumentasi paket `contingencytables` memuat
+  nilai cetak untuk banyak interval tabel 2 x 2; baca dokumentasinya saja, bukan sumbernya.
+- Batas 1.024 penolakan `prop_assume!` menggagalkan uji 20.000 kasus; naikkan `max_global_rejects` untuk uji itu.
+- Berikutnya: `C-103`.
