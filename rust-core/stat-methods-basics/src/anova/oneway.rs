@@ -293,26 +293,34 @@ impl Method for OneWayAnova {
 
             let size = Proportion::new(test, analysis.n);
             let limits = size.limits(alpha(level));
-            let same = |x: f64| x;
-            let (epsilon, omega) = (|x| size.epsilon_of(x), |x| size.omega_of(x));
-            let measures: [(Words, f64, &dyn Fn(f64) -> f64); 3] = [
-                (w("Eta kuadrat", "Eta squared"), size.eta(), &same),
+            // The limits of epsilon and omega squared; the ones of eta squared never change.
+            let limits_of = |convert: fn(&Proportion, f64) -> f64| {
+                if adjusted {
+                    [limits.0, limits.1].map(|x| convert(&size, x))
+                } else {
+                    [limits.0, limits.1]
+                }
+            };
+            for (name, value, [lower, upper]) in [
+                (
+                    w("Eta kuadrat", "Eta squared"),
+                    size.eta(),
+                    [limits.0, limits.1],
+                ),
                 (
                     w("Epsilon kuadrat", "Epsilon squared"),
                     size.epsilon(),
-                    &epsilon,
+                    limits_of(Proportion::epsilon_of),
                 ),
-                (w("Omega kuadrat", "Omega squared"), size.omega(), &omega),
-            ];
-            for (name, value, convert) in measures {
-                let convert = |x: f64| if adjusted { convert(x) } else { x };
+                (
+                    w("Omega kuadrat", "Omega squared"),
+                    size.omega(),
+                    limits_of(Proportion::omega_of),
+                ),
+            ] {
                 let mut line = set.lead.clone();
-                line.extend([
-                    name.into(),
-                    Cell::or(value, &reason),
-                    Cell::or(convert(limits.0), &reason),
-                    Cell::or(convert(limits.1), &reason),
-                ]);
+                line.push(name.into());
+                line.extend([value, lower, upper].map(|x| Cell::or(x, &reason)));
                 effects.row(line);
             }
 
