@@ -422,3 +422,30 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   DPI, kontras, redistribusi font, aksesibilitas, material, atau framework yang diklaim terbukti dari
   dokumentasi. Job Windows dilewati karena perubahan dokumen. Berikutnya A-004; A-008, A-009, A-011,
   A-032, A-044, A-045, dan P-031 tetap terbuka sesuai scope masing-masing.
+
+## 2026-12-24 07:45 UTC, A-004 dimulai
+
+- Baseline live `80a1e12` bersih dan sama dengan `origin/arena/068c7001-rust-stat`; `origin/main`
+  `6f40171` sudah terkandung dan run `main` 51538328458 (`ci`) serta 51538328377 (`ci-guard`) hijau.
+  Tidak ada PR terbuka atau Issue `for:agent1`. Metadata platform `pr_open` tidak dipakai sebagai
+  pengganti query live. A-003 tetap `DONE`; pekerjaan baru dibatasi pada A-004.
+- A-004 akan memeriksa perilaku dan ukuran kontrol dari sumber resmi WinUI 3 Gallery serta Fluent UI,
+  dengan membaca C#/XAML/TS saja dan tanpa menyalin kode atau aset. Nilai native WinUI, Fluent React/web,
+  dan usulan Nalar harus tetap terpisah; dokumen ini bukan bukti menjalankan Gallery, pengukuran DPI,
+  pilihan framework, atau implementasi `app-designsystem` A-011.
+
+## 2026-12-24 07:59 UTC, draf A-004 diverifikasi lokal
+
+- `origin/main` maju ke `6bf2b445` melalui PR AGEN-2 #55/C-010. Run `main` 51539676453 (`ci`) dan
+  51539676486 (`ci-guard`) untuk SHA tersebut hijau. Merge sinkronisasi lokal `268876f8` mempertahankan
+  kedua edit awal A-004; tidak ada PR terbuka atau Issue `for:agent1` pada query terakhir.
+- Draf `docs/design/references/winui-gallery-fluentui.md` memisahkan kelas bukti Gallery, native,
+  `perf2026`, React, Web Components, Learn, turunan, dan usulan Nalar. Panjang pane NavigationView
+  terverifikasi dari IDL (`320`/`48`). Audit `perf2026` yang diperbaiki membandingkan 40 pasang file,
+  330 key metrik, dan 1.148 tuple key/tema/nilai tanpa perbedaan; ini bukan bukti template atau runtime.
+- Konflik TableView dipertahankan, termasuk pertentangan internal spec pada pin native dan perbedaan
+  Gallery/Learn terhadap IDL. Duplicate key native juga tidak diratakan menjadi satu nilai hasil merge.
+  Tidak ada grid produksi, token, framework, aksesibilitas, DPI, render, atau performa yang dipilih/dibuktikan.
+- Probe lokal lulus 679 assertion dan resolve 106/106 URL GitHub terpin; `rumdl` serta
+  `git diff --check` bersih. PR, `autofix`, CI GitHub, dan closeout masih belum ada; A-004 tetap
+  `IN_PROGRESS`.

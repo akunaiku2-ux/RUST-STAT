@@ -8,11 +8,11 @@ Katalog mesin (`contracts/v1/method-registry.json`) dan hasil verifikasi referen
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 174 | 1 | 7 | 0 | 0 |
+| AGEN-2 | 173 | 0 | 9 | 0 | 0 |
 
 ## Aktif
 
-- C-014 Pustaka fondasi: inti deret waktu
+Tidak ada.
 
 ## Selesai
 
@@ -25,3 +25,5 @@ Katalog mesin (`contracts/v1/method-registry.json`) dan hasil verifikasi referen
 | C-009 | Pustaka fondasi: optimasi numerik dan integrasi | PR #43; `dev-rust` run 51312902290; `docs/literature/optimisation.md` |
 | C-011 | Pustaka fondasi: inti model linear dan kovarians robust | PR #46, `docs/literature/linear-model.md`; CI 51321311367, `dev-rust` 51322089792 |
 | C-012 | Pustaka fondasi: resampling dan RNG | PR #49, `docs/literature/resampling.md`; CI 51528329736, `dev-rust` 51528368069 dan 51528403204 |
+| C-014 | Pustaka fondasi: inti deret waktu | PR #52, `docs/literature/time-series.md`; CI 51534787076, `dev-rust` 51534389664 |
+| C-010 | Pustaka fondasi: formula dan matriks desain | PR #55, `docs/literature/design.md`; `dev-rust` 51538808216 |
