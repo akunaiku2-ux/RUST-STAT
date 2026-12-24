@@ -225,3 +225,20 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
 - Tes `every_method_has_a_current_page` di `stat-methods` menolak halaman yang hilang, usang, atau belum ditulis. Belum
   ada metode terdaftar, jadi pemakaian nyata pertama terjadi di C-101.
 - Batas: hasil masih satu bahasa (Issue #57); pemformatan angka milik AGEN-1 (A-012).
+
+## 2026-12-24 08:36 UTC, C-101: `general.descriptives` [P1] (dimulai)
+
+- Riset dan nilai terbitan dicatat di `docs/literature/descriptives.md` sebelum kode dikompilasi. Crate baru
+  `stat-methods-basics` memuat statistik deskriptif dan, nanti, uji-uji klasik.
+
+## 2026-12-24 09:00 UTC, C-101: selesai
+
+- Empat metode terdaftar: `summary`, `explore`, `frequencies`, `proportion_confidence_intervals`. Nilai NIST, Stata,
+  SAS, SPSS, dan Brown, Cai, DasGupta (2001) cocok; sifat umum diuji pada 20.000 sampel acak per sifat.
+- Tujuh dari 127 batas Jeffreys yang diperiksa di Tabel 5 Brown dkk. salah pada digit terakhir. Dua di antaranya
+  dipakai di tes dengan nilai 40 digit; toleransi tidak dilonggarkan.
+- Galat baku rata-rata terpangkas untuk jumlah kasus pecahan adalah perluasan sendiri; nilai terbitan hanya memeriksa
+  pangkasan bulat. Tercatat di berkas literatur.
+- **Belum memenuhi seluruh B.8:** data referensi independen (butir 6) menunggu G3 dan dikerjakan di P-101. Metode
+  didaftarkan sekarang mengikuti B.3 langkah 6 dan urutan ledger; `METHODS-READINESS.md` menulis `not_ready`.
+- Penyimpangan dari B.3: sebagian kode ditulis sebelum spesifikasinya dilengkapi.
