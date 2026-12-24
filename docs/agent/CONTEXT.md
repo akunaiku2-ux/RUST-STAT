@@ -26,9 +26,9 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 23, TODO 88, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: A-005, A-006, A-007.
+- AGEN-1: DONE 23, TODO 87, BLOCKED_EXTERNAL 0; aktif: A-005; berikutnya: A-006, A-007, A-008.
 - AGEN-2: DONE 10, TODO 172, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-101, C-102, C-103.
-- Jurnal terakhir AGEN-1: 2026-12-24 08:42 UTC, sumber C-002.3 terbukti di `main`.
+- Jurnal terakhir AGEN-1: 2026-12-24 09:00 UTC, draf A-005 diverifikasi lokal.
 - Jurnal terakhir AGEN-2: 2026-12-24 08:30 UTC, C-015: selesai.
 
 <!-- status:end -->
@@ -57,6 +57,21 @@
   anotasi kanonik `hline`/`vline`/`note`; `TableColumn.bounded` bawaan `false` untuk abs(nilai) ≤ 1.
   Adopsi `stat-report` dilacak di Issue #61; kontrak ini tidak otomatis mengubah builder, UI, renderer,
   atau formatter.
+
+## Riset desain statistik (A-005)
+
+- JASP dan jamovi sama-sama menempatkan data, opsi analisis, dan hasil dalam satu alur dengan update
+  langsung; memilih hasil membuka kembali opsi. Transformasi/filter bersifat non-destructive dan project
+  menyimpan data, analisis, hasil, serta anotasi bersama. Ini pola riset, belum keputusan shell Nalar.
+- Bedakan data type dari measure type, tampilkan inferensi/konversi dan missing sentinel, serta jangan
+  menerjemahkan nama variabel atau anotasi pengguna. Pergantian bahasa tidak boleh menjalankan ulang metode.
+- Manual spreadsheet dan halaman filtering jamovi bertentangan tentang V-functions dalam filter;
+  kronologi halamannya tidak dibuktikan, dan panduan shortcut-nya juga konflik. Nalar memerlukan graf
+  dependensi/sirkular yang eksplisit dan satu registri perintah dengan tes shortcut unik, bukan menyalin
+  salah satu versi secara diam-diam.
+- VPAT/roadmap vendor adalah self-report, bukan audit independen atau conformance Nalar. Update langsung
+  tetap memerlukan keyboard alternatif, fokus/status/error yang dapat diakses, alternatif teks untuk plot,
+  dan ekspor yang diuji. Kode AGPL/GPL dan aset JASP/jamovi tidak disalin.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 
