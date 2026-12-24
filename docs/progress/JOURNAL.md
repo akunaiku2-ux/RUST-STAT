@@ -366,3 +366,16 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   ramp spasi berbeda; komentar hex hasil-generate tidak selalu sesuai `brandWeb`; durasi React 50–500 ms
   bukan skala WinUI. Nilai 83–400 ms pada C.3b tetap usulan awal Nalar yang boleh disetel, bukan fakta
   Fluent. Dokumen referensi sedang disusun; sintesis tetap A-008 dan katalog gerak tetap A-045.
+
+## 2026-12-24 07:16 UTC, A-002 selesai
+
+- PR #50 (SHA akhir `934efff`) di-squash sebagai `77af53e`; run `main` 51534004592 (`ci`) dan
+  51534004569 (`ci-guard`) hijau. `docs/design/references/fluent2.md` sekarang memuat studi bersumber
+  untuk token, tipografi, warna, bentuk/elevasi, gerak, dan tata letak. Probe lokal mencocokkan 122
+  assertion dengan ekspor paket dan sumber yang dipin; `rumdl` serta `git diff --check` juga bersih.
+  Ini pra-pemeriksaan, sedangkan bukti penerimaan adalah CI GitHub.
+- Dokumen memisahkan Web React, WinUI, dan Figma serta mencatat perbedaan Subtitle 1, radius, spasi,
+  ramp merek, breakpoint, dan durasi 50–500 ms. Klaim C.3b diklarifikasi sebagai usulan awal Nalar,
+  bukan nilai Fluent; tidak ada token akhir atau framework yang dipilih. Job Windows dilewati karena
+  perubahan hanya dokumen dan tidak dihitung sebagai bukti UI. Berikutnya A-003; A-008, A-009, dan
+  A-045 tetap terbuka.
