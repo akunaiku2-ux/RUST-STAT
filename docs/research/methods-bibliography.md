@@ -218,6 +218,10 @@ What this list does and does not establish:
 | Hedges | 1981 | Distribution Theory for Glass's Estimator of Effect size and Related Estimators | J. Educational Statistics 6, 107-128 | `10.3102/10769986006002107` |
 | Cumming, Finch | 2001 | A Primer on the Understanding, Use, and Calculation of Confidence Intervals that are Based on Central and Noncentral Distributions | Educational and Psychological Measurement 61, 532-574 | `10.1177/0013164401614002` |
 | Goulet-Pelletier, Cousineau | 2018 | A review of effect sizes and their confidence intervals, Part I: The Cohen's d family | The Quantitative Methods for Psychology 14, 242-265 | `10.20982/tqmp.14.4.p242` |
+| Goulet-Pelletier, Cousineau | 2020 | Erratum to Appendix C of "A review of effect sizes and their confidence intervals, Part I: The Cohen's d family" | The Quantitative Methods for Psychology 16, 422-423 | `10.20982/tqmp.16.4.p422` |
+| Fitts | 2020 | Commentary on "A review of effect sizes and their confidence intervals, Part I: The Cohen's d family": The degrees of freedom for paired samples designs | The Quantitative Methods for Psychology 16, 281-294 | `10.20982/tqmp.16.4.p281` |
+| Cousineau, Goulet-Pelletier | 2021 | A study of confidence intervals for Cohen's dp in within-subject designs with new proposals | The Quantitative Methods for Psychology 17, 51-75 | `10.20982/tqmp.17.1.p051` |
+| Delacre, Lakens, Ley, Liu, Leys | 2021 | Why Hedges' g*s based on the non-pooled standard deviation should be reported with Welch's t-test | PsyArXiv | `10.31234/osf.io/tu6mp` |
 
 ## C-105, C-106: general.anova, general.posthoc
 
@@ -431,4 +435,4 @@ Three DOIs guessed from memory did not match and were discarded: `10.3982/QE1675
 `10.1093/ectj/utaa015` (an unrelated erratum) and `10.1111/j.2517-6161.1976.tb01599.x` (a paper on
 sequential binomial tests). Nothing may enter the catalogue with `verified: true` without a lookup.
 
-Total: 313 verified records.
+Total: 317 verified records.

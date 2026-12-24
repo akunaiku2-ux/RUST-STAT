@@ -1,7 +1,6 @@
 //! `general.assumptions`. Specification: `docs/literature/assumptions.md`.
 
 mod bartlett;
-mod comparison;
 mod levene;
 pub mod lilliefors;
 mod normality;
@@ -22,6 +21,9 @@ const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata]
 
 /// The most groups with a chart of their own.
 const CHARTS: usize = 12;
+
+/// The most categories of the grouping variable.
+const LEVELS: usize = 100;
 
 /// `c[0] + c[1] x + c[2] x^2 + ...`
 fn polynomial(coefficients: &[f64], x: f64) -> f64 {

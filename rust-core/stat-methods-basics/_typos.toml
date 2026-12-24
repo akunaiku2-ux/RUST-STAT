@@ -1,6 +1,7 @@
 # Indonesian words in the texts of the methods, and Indonesian method titles. `typos` reads the nearest file.
 [default.extend-words]
 faktor = "faktor"
+hipotesis = "hipotesis"
 momen = "momen"
 sampel = "sampel"
 samping = "samping"
@@ -9,3 +10,5 @@ tabel = "tabel"
 tipe = "tipe"
 varians = "varians"
 variabel = "variabel"
+# The family of the t tests in method IDs.
+ttest = "ttest"

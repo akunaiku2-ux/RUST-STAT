@@ -86,7 +86,12 @@
   nilai cetak untuk banyak interval tabel 2 x 2; baca dokumentasinya saja, bukan sumbernya.
 - Batas 1.024 penolakan `prop_assume!` menggagalkan uji 20.000 kasus; naikkan `max_global_rejects` untuk uji itu.
 - `C-103` selesai: `shapiro_wilk`, `lilliefors`, `variances` di `stat_methods_basics`. `descriptives::explore::group_units`
-  membuat baris per variabel dan kelompok; `assumptions::comparison` menyiapkan perbandingan kelompok (kasus, statistik,
+  membuat baris per variabel dan kelompok; `comparison` menyiapkan perbandingan kelompok (kasus, statistik,
   diagram kotak) dan dapat dipakai uji t dan ANOVA.
 - Nilai p di dekat batas: hitung dari komplemen (`1 - W`), bukan dari W; uji 20.000 kasus menemukan ini.
-- Berikutnya: `C-104`.
+- `C-104` selesai: `stat_methods_basics::{means, standardized}`. `comparison` pindah ke akar crate; `Plan` di `ttest` memuat
+  hipotesis alternatif, tingkat kepercayaan, dan kolom uji, dapat dipakai uji berikutnya. `standardized::noncentrality`
+  membalik distribusi t nonsentral.
+- Nama pada sumbu grafik kini diterjemahkan lewat `/series/{i}/x/{j}` (Issue #66, kontrak PR #69).
+- `dev.sh` hanya mencetak `OK` bila lulus; periksa anotasi untuk memastikan jumlah tes yang berjalan.
+- Berikutnya: `C-105`.

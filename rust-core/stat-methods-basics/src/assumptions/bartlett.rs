@@ -7,16 +7,16 @@ use stat_contract::{
 use stat_data::method::{Method, RunCx, ValidateCx};
 use stat_report::{Cell, Column};
 
-use super::comparison::{Comparison, slots, validate};
 use super::variances::bartlett;
-use super::{PROFILES, zimmerman};
+use super::{LEVELS, PROFILES, zimmerman};
+use crate::comparison::{Comparison, explore_options, slots, validate};
 use crate::frame::w;
 
 pub(crate) struct Bartlett;
 
 impl Method for Bartlett {
     fn descriptor(&self) -> MethodDescriptor {
-        slots(
+        explore_options(slots(
             MethodDescriptor::new(
                 "general.assumptions.bartlett",
                 "Uji Bartlett untuk kesamaan varians",
@@ -28,7 +28,7 @@ impl Method for Bartlett {
                 "Tests whether normally distributed variables have the same variance in all groups.",
             )
             .with_profiles(&PROFILES),
-        )
+        ))
         .with_reference(
             Reference::new(
                 "bartlett_1937",
@@ -48,7 +48,7 @@ impl Method for Bartlett {
     }
 
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
-        validate(cx, request)
+        validate(cx, request, LEVELS)
     }
 
     fn run(
@@ -58,7 +58,7 @@ impl Method for Bartlett {
     ) -> Result<MethodResult, EngineError> {
         let mut comparison = Comparison::new(cx, request, self.descriptor())?;
         let mut table = comparison
-            .table(cx, w("Uji Bartlett", "Bartlett's test"))
+            .table(cx, "tests", w("Uji Bartlett", "Bartlett's test"))
             .column(Column::num("chi_squared", w("χ²", "χ²"), 3))
             .column(Column::int("df", w("db", "df")))
             .column(Column::num(
@@ -103,7 +103,7 @@ impl Method for Bartlett {
             }
             table.row(line);
         }
-        comparison.tests = Some(table.build());
+        comparison.tables.push(table.build());
         Ok(comparison.finish())
     }
 }

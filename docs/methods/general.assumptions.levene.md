@@ -37,7 +37,7 @@ Do not use it to choose between the t test with and without equal variances: tha
 ## Output
 
 - `cases`: valid and missing cases, number of groups, and the largest variance divided by the smallest.
-- `groups`: size, mean, median, standard deviation and variance of each group.
+- `groups`: size, mean, median, standard deviation, variance and standard error of the mean of each group.
 - `tests`: an analysis of variance of the distances from the centre of each group, for four versions. The third row has
   the same `F` as the second but fewer denominator degrees of freedom, because the distances may vary more in some groups
   (Satterthwaite 1946). SPSS has such a row too; no published SPSS value was found to compare it with.

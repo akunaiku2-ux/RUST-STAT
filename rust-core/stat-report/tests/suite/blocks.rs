@@ -222,6 +222,69 @@ fn charts_check_lengths_and_explain_gaps() {
 }
 
 #[test]
+fn names_on_the_axis_are_translated_but_data_are_not() {
+    let mut chart = ChartBuilder::new("c", ChartKind::Generic, words("t"), words("x"), words("y"));
+    let names = [Words::new("Semua kasus", "All cases"), Words::same("Aceh")];
+    chart.series(Trace::points(
+        words("p"),
+        Positions::Names(&names),
+        &[1.0, 2.0],
+    ));
+    let chart = chart.build();
+    assert_eq!(chart.series[0].x, [json!("All cases"), json!("Aceh")]);
+    let translated = chart.text_id.get("/series/0/x/0");
+    assert_eq!(translated.map(String::as_str), Some("Semua kasus"));
+    assert!(!chart.text_id.contains_key("/series/0/x/1"));
+}
+
+/// Series that share categories still share them after the translation. The application translates
+/// first and aligns afterwards; `translate` stands in for it.
+#[test]
+fn series_stay_aligned_after_translation() {
+    let translate = |chart: &stat_contract::Chart, series: usize| -> Vec<Value> {
+        let positions = chart.series[series].x.iter().enumerate();
+        let shown = positions.map(|(index, at)| {
+            let pointer = format!("/series/{series}/x/{index}");
+            match (at, chart.text_id.get(&pointer)) {
+                (Value::String(_), Some(text)) => json!(text),
+                _ => at.clone(),
+            }
+        });
+        shown.collect()
+    };
+    let mut chart = ChartBuilder::new("c", ChartKind::Generic, words("t"), words("x"), words("y"));
+    let (all, city) = (Words::new("Semua kasus", "All cases"), Words::same("Aceh"));
+    let (one, other) = ([city.clone(), all.clone()], [all, city]);
+    chart.series(Trace::points(
+        words("a"),
+        Positions::Names(&one),
+        &[1.0, 2.0],
+    ));
+    chart.series(Trace::points(
+        words("b"),
+        Positions::Names(&other),
+        &[2.0, 1.0],
+    ));
+    let numbers = [1.5, f64::NAN];
+    chart.series(Trace::points(
+        words("c"),
+        Positions::Numbers(&numbers),
+        &[1.0, 2.0],
+    ));
+    let chart = chart.build();
+    assert_eq!(translate(&chart, 0), [json!("Aceh"), json!("Semua kasus")]);
+    assert_eq!(translate(&chart, 1), [json!("Semua kasus"), json!("Aceh")]);
+    assert_eq!(translate(&chart, 2), [json!(1.5), Value::Null]);
+    let places: Vec<&str> = chart
+        .text_id
+        .keys()
+        .map(String::as_str)
+        .filter(|key| key.contains("/x/"))
+        .collect();
+    assert_eq!(places, ["/series/0/x/1", "/series/1/x/0"]);
+}
+
+#[test]
 #[should_panic(expected = "has 2 positions and 1 values of `y`")]
 fn a_series_with_missing_coordinates_is_refused() {
     let (id, label) = ("c", words("x"));
