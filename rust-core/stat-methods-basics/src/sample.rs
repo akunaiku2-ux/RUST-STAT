@@ -220,7 +220,7 @@ impl Sample {
             };
         }
         let mut kept = Vec::with_capacity(self.values.len());
-        let mut before = 0.0;
+        let mut before = 0.0_f64;
         for index in 0..self.values.len() {
             let upto = self.upto(index);
             kept.push((upto.min(n - cut) - before.max(cut)).max(0.0));

@@ -105,7 +105,7 @@ pub(super) fn histogram(id: &str, name: &Words, unit: &Unit) -> Option<Chart> {
 pub(super) fn normal_scores(unit: &Unit) -> (Vec<f64>, Vec<f64>) {
     let n = unit.sample.n();
     let normal = Normal::standard();
-    let mut before = 0.0;
+    let mut before = 0.0_f64;
     let points: Vec<(f64, f64)> = unit
         .sample
         .distinct()

@@ -387,7 +387,7 @@ fn add_rows(table: &mut TableBuilder, lead: &[Cell], counts: &Counts, limit: usi
             table.row(row);
         };
     let status = w("Valid", "Valid");
-    let mut before = 0.0;
+    let mut before = 0.0_f64;
     let mut cumulative = |count: f64| {
         before += count;
         100.0 * before / valid
