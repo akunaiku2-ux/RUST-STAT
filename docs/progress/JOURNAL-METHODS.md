@@ -258,3 +258,21 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
   konvergen; aturan untuk batas bawah `csi 7 12 9 2` tetap tidak diketahui.
 - Lima nilai cetak berbeda dari definisi; tes memakai definisi dan sumber kedua. Toleransi tidak dilonggarkan.
 - Data referensi independen menunggu G3 (P-101). Kode awal ditulis sebelum berkas spesifikasi diselesaikan.
+
+## 2026-12-24 10:09 UTC, C-103: `general.assumptions` [P1] (dimulai)
+
+- Spesifikasi diselesaikan sebelum kode: `docs/literature/assumptions.md`. Aturan Stata untuk nilai kembar pada
+  Shapiro-Wilk diperoleh dengan mencocokkan keluaran tercetak sembilan variabel, bukan dari sumbernya; aturan itu tidak
+  simetris sehingga hanya menjadi bawaan profil `stata`.
+- Nilai p Lilliefors di atas .10 memakai hampiran Abdi dan Molin (2007), bukan batas bawah seperti SPSS.
+
+## 2026-12-24 10:23 UTC, C-103: selesai
+
+- Empat metode terdaftar: `shapiro_wilk`, `ks_lilliefors`, `levene`, `bartlett`. Uji 20.000 kasus per sifat:
+  `dev-rust` 51564741673.
+- Uji panjang menemukan satu kelemahan nyata: nilai p eksak untuk tiga kasus kehilangan separuh digit di dekat W = 1.
+  Rumusnya kini memakai `1 - W`.
+- Contoh terbitan Abdi dan Molin (D = .250) memasangkan titik yang salah; D menurut definisi adalah .149. Contoh itu tidak
+  dipakai. Kesalahan hampiran mereka untuk lima kasus sampai .013, dan batas tes untuk ukuran itu ditulis demikian.
+- **Belum terverifikasi:** baris Levene dengan derajat bebas yang disesuaikan terhadap keluaran SPSS. Data referensi
+  independen menunggu G3 (P-101).

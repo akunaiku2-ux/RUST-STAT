@@ -85,4 +85,8 @@
   `stat_methods_basics`. Tes memakai `crosstab()` untuk tabel berbobot. Dokumentasi paket `contingencytables` memuat
   nilai cetak untuk banyak interval tabel 2 x 2; baca dokumentasinya saja, bukan sumbernya.
 - Batas 1.024 penolakan `prop_assume!` menggagalkan uji 20.000 kasus; naikkan `max_global_rejects` untuk uji itu.
-- Berikutnya: `C-103`.
+- `C-103` selesai: `shapiro_wilk`, `lilliefors`, `variances` di `stat_methods_basics`. `descriptives::explore::group_units`
+  membuat baris per variabel dan kelompok; `assumptions::comparison` menyiapkan perbandingan kelompok (kasus, statistik,
+  diagram kotak) dan dapat dipakai uji t dan ANOVA.
+- Nilai p di dekat batas: hitung dari komplemen (`1 - W`), bukan dari W; uji 20.000 kasus menemukan ini.
+- Berikutnya: `C-104`.

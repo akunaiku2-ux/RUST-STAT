@@ -1,7 +1,7 @@
 //! `general.descriptives`. Specification: `docs/literature/descriptives.md`.
 
-mod chart;
-mod explore;
+pub(crate) mod chart;
+pub(crate) mod explore;
 mod frequencies;
 pub mod proportion;
 mod summary;
@@ -27,14 +27,14 @@ pub(crate) fn register(registry: &mut MethodRegistry) {
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
 
 /// One row of the tables: a variable in one group.
-struct Unit {
+pub(crate) struct Unit {
     /// Split values, variable and group.
-    lead: Vec<Cell>,
+    pub lead: Vec<Cell>,
     /// The same in one text, for charts.
-    name: Words,
-    values: Values,
-    sample: Sample,
-    moments: Moments,
+    pub name: Words,
+    pub values: Values,
+    pub sample: Sample,
+    pub moments: Moments,
 }
 
 impl Unit {
@@ -51,7 +51,7 @@ impl Unit {
     }
 
     /// Why a statistic that needs at least this many cases and variation does not exist.
-    fn reason(&self, cases: &'static str, cases_id: &'static str) -> Words {
+    pub fn reason(&self, cases: &'static str, cases_id: &'static str) -> Words {
         if self.sample.values().is_empty() {
             no_values()
         } else if self.sample.is_constant() && self.moments.n > 1.0 {
@@ -65,19 +65,19 @@ impl Unit {
     }
 }
 
-fn no_values() -> Words {
+pub(crate) fn no_values() -> Words {
     w("tidak ada nilai", "there are no values")
 }
 
 /// A table with one row for each unit, which starts with the lead columns.
-fn table(id: &str, title: Words, lead: &[Column]) -> TableBuilder {
+pub(crate) fn table(id: &str, title: Words, lead: &[Column]) -> TableBuilder {
     lead.iter()
         .cloned()
         .fold(TableBuilder::new(id, title), TableBuilder::column)
 }
 
 /// Decimals for quantities on the scale of the variables.
-fn scale_decimals(units: &[Unit]) -> u32 {
+pub(crate) fn scale_decimals(units: &[Unit]) -> u32 {
     decimals_for(units.iter().map(|unit| unit.moments.sd))
 }
 
