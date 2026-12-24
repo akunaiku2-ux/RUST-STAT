@@ -93,9 +93,11 @@
   yang memiliki celah versus klaim command Stata; log SPSS yang opt-in dan transformasi pending; serta
   Data/Variable/Over View SPSS yang harus dibedakan menurut versi 28/30/32.
 - Tidak ada runtime, rendering, numerik, usability, aksesibilitas, atau verifikasi performa. Lisensi hanya
-  dicatat dari klausul yang benar-benar di-fetch; tidak ada izin reuse yang disimpulkan. Status masih
-  `IN_PROGRESS`/`sebagian` sampai PR SHA final dan run merged-`main` hijau; C-002.4 tidak memberi adopsi
-  producer, renderer, formatter, atau UI.
+  dicatat dari klausul yang benar-benar di-fetch; tidak ada izin reuse yang disimpulkan. Sumber PR #74
+  merge sebagai `8da5aa9`; SHA final `27141fe` dan run merged-`main` 51580863236/51580863373 hijau,
+  dengan sinkronisasi `6bcf41b` delta kosong. Closeout menandai DONE/`terbukti` hanya untuk studi
+  dokumentasi, bukan adopsi producer, renderer, formatter, UI, atau perilaku Nalar. A-007 berikutnya;
+  A-025 dan AGEN-2 Issue #71 tetap terpisah.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 
