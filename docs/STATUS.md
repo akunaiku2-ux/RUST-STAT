@@ -29,9 +29,9 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-24 09:00 UTC, draf A-005 diverifikasi lokal
+- AGEN-1: 2026-12-24 08:55 UTC, A-005 dimulai dan rencana riset JASP/jamovi
 - AGEN-1: 2026-12-24 08:42 UTC, sumber C-002.3 terbukti di `main`
-- AGEN-1: 2026-12-24 08:30 UTC, perbaikan temuan typos C-002.3
-- AGEN-1: 2026-12-24 08:23 UTC, draf C-002.3 diverifikasi lokal
 - AGEN-2: 2026-12-24 08:30 UTC, C-015: selesai
 - AGEN-2: 2026-12-24 08:20 UTC, C-015: pembangun hasil dan halaman metode (dimulai)
 - AGEN-2: 2026-12-24 07:46 UTC, C-010: selesai
