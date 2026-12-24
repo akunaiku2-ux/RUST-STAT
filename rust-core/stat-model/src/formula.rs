@@ -113,9 +113,8 @@ impl Formula {
         }
         let mut sets: Vec<Vec<usize>> = Vec::new();
         for mut term in terms {
-            term.sort_unstable();
-            term.dedup();
-            if !term.is_empty() && !sets.contains(&term) {
+            term = union(&term, &[]);
+            if !term.is_empty() && !contains(&sets, &term) {
                 sets.push(term);
             }
         }
@@ -253,6 +252,22 @@ fn tokens(text: &str) -> Result<Vec<(usize, Token)>, DesignError> {
 
 type Terms = Vec<Vec<usize>>;
 
+/// The factors of both terms in the order in which they are written.
+fn union(a: &[usize], b: &[usize]) -> Vec<usize> {
+    let mut all = Vec::with_capacity(a.len() + b.len());
+    for &factor in a.iter().chain(b) {
+        if !all.contains(&factor) {
+            all.push(factor);
+        }
+    }
+    all
+}
+
+/// The order of the factors does not make a term different.
+fn contains(terms: &[Vec<usize>], term: &[usize]) -> bool {
+    (terms.iter()).any(|other| other.len() == term.len() && other.iter().all(|f| term.contains(f)))
+}
+
 struct Parser {
     tokens: Vec<(usize, Token)>,
     next: usize,
@@ -308,7 +323,7 @@ impl Parser {
                 if add {
                     self.join(&mut terms, item)?;
                 } else {
-                    terms.retain(|term| !item.contains(term));
+                    terms.retain(|term| !contains(&item, term));
                 }
             }
             add = self.take('+');
@@ -320,7 +335,7 @@ impl Parser {
 
     fn join(&self, terms: &mut Terms, more: Terms) -> Result<(), DesignError> {
         for term in more {
-            if !terms.contains(&term) {
+            if !contains(terms, &term) {
                 terms.push(term);
             }
         }
@@ -338,9 +353,7 @@ impl Parser {
                 left = self.cross(left, &right)?;
             } else if self.take('/') {
                 let right = self.nest(depth)?;
-                let mut all: Vec<usize> = left.iter().flatten().copied().collect();
-                all.sort_unstable();
-                all.dedup();
+                let all = left.iter().fold(Vec::new(), |all, term| union(&all, term));
                 let nested = self.interact(&[all], &right)?;
                 self.join(&mut left, nested)?;
             } else {
@@ -362,10 +375,7 @@ impl Parser {
         let mut result = Vec::new();
         for a in left {
             for b in right {
-                let mut term: Vec<usize> = a.iter().chain(b).copied().collect();
-                term.sort_unstable();
-                term.dedup();
-                self.join(&mut result, vec![term])?;
+                self.join(&mut result, vec![union(a, b)])?;
             }
         }
         Ok(result)

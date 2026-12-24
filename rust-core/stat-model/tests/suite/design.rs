@@ -175,7 +175,9 @@ fn formula_language() {
     assert_eq!(names("(a + b + c)**9"), names("a * b * c"));
     assert_eq!(names("a/b/c"), ["a", "a:b", "a:b:c"]);
     assert_eq!(names("(a + b)/c"), ["a", "b", "a:b:c"]);
-    assert_eq!(names("a:a + b:a + a:b"), ["a", "a:b"]);
+    assert_eq!(names("a:a + b:a + a:b"), ["a", "b:a"]);
+    assert_eq!(names("b + a:b"), ["b", "a:b"]);
+    assert_eq!(names("a:b + c - b:a"), ["c"]);
     assert_eq!(names("a:b + c"), ["c", "a:b"]);
     assert_eq!(names("a + b - a"), ["b"]);
     assert_eq!(

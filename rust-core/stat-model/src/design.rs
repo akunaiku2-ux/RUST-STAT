@@ -369,14 +369,18 @@ fn parts(formula: &Formula, encoders: &[Encoder]) -> Result<Vec<Vec<Part>>, Desi
                 columns: 1 << categories.len().min(62),
             });
         }
-        let used = used.entry(numeric.clone()).or_default();
+        let mut key = numeric.clone();
+        key.sort_unstable();
+        let used = used.entry(key).or_default();
         let mut pieces: Vec<Part> = Vec::new();
         for subset in 0..1_usize << categories.len() {
             let piece: Vec<usize> = (categories.iter().enumerate())
                 .filter(|(bit, _)| subset >> bit & 1 == 1)
                 .map(|(_, &f)| f)
                 .collect();
-            if used.insert(piece.clone()) {
+            let mut key = piece.clone();
+            key.sort_unstable();
+            if used.insert(key) {
                 pieces.push(piece.into_iter().map(|f| (f, false)).collect());
             }
         }
@@ -388,7 +392,7 @@ fn parts(formula: &Formula, encoders: &[Encoder]) -> Result<Vec<Vec<Part>>, Desi
         }
         for piece in &mut pieces {
             piece.extend(numeric.iter().map(|&f| (f, true)));
-            piece.sort_unstable();
+            piece.sort_by_key(|entry| term.iter().position(|f| *f == entry.0));
         }
         result.push(pieces);
     }
