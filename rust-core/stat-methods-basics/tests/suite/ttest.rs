@@ -213,7 +213,10 @@ fn pairs_of_cars() {
     let statistics = table(&result, "statistics");
     assert_eq!(texts(statistics, "variable"), ["a", "b"]);
     assert_printed(numbers(statistics, "se")[1], "0.9384465");
-    let kinds: Vec<ChartKind> = charts(&result).iter().map(|chart| chart.chart_kind).collect();
+    let kinds: Vec<ChartKind> = charts(&result)
+        .iter()
+        .map(|chart| chart.chart_kind)
+        .collect();
     assert_eq!(kinds, [ChartKind::Generic, ChartKind::Qq]);
 }
 
