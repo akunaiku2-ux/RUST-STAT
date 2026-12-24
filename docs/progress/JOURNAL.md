@@ -619,3 +619,35 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   `stat-report`, renderer aplikasi, crate metode, dan seluruh berkas AGEN-2 tidak diedit. Kontrak tidak
   sendiri mengimplementasikan renderer; adopsi builder akan diserahkan melalui Issue `handover`, dan
   renderer tetap bagian A-025. Status belum `DONE` sebelum sumber ter-merge dan hijau di `main`.
+
+## 2026-12-24 10:39 UTC, sumber C-002.4 terbukti di `main`
+
+- PR #69 di-squash sebagai `9e0bd562ce76c4dc0b8994bb24c1702483a3eac9`; tree sumber dan merge sama,
+  `c286d05b7f33bf0e5b63e3977b42d988269fb52f`. SHA sumber final
+  `a73579272355cdfaabaeb7ff05101c29959b8daf` lulus autofix 51564041272, dispatch 51564281824 (`ci`) dan
+  51564285860 (`ci-guard`), serta check PR 51565066266/51565066360. Tes
+  `chart_position_text_overrides_round_trip` lulus pada Linux dan kedua target Windows; guard nol temuan.
+- Run `main` pada `9e0bd56` memiliki guard 51565839279 hijau, tetapi `ci` 51565839254 dibatalkan oleh
+  konkurensi, bukan gagal tes. `main` kemudian maju ke `7e4a666891c85a69c87f26ab8d547cdbeeb1c1e9` melalui
+  PR #70/C-103 yang di-merge aktor lain dan tidak diubah sesi ini. Commit PR #69 terbukti terkandung di
+  dalamnya; run terbaru 51566545589 (`ci`, termasuk Windows x64/ARM64) dan 51566545487 (`ci-guard`) lulus.
+- Sinkronisasi `7fbb802bc46ba4fa9f4ccfd32bfb3b826b2b8bf1` dipush dengan tree
+  `9b2fc44ce4040ca78df937ea785084af6a0c788d` identik serta delta kosong terhadap `origin/main`. Tidak ada
+  berkas AGEN-2 yang diedit oleh closeout ini.
+- Issue #66 ditutup dengan komentar 8030038103 yang menautkan PR #69 dan bukti run. Issue #71
+  (`for:agent2`, `handover`) kini terbuka untuk adopsi producer `stat-report`, provenance label buatan
+  metode versus data pengguna, konsistensi terjemahan, dan tes alignment lintas-seri setelah override.
+  Renderer aplikasi tetap tugas A-025 milik AGEN-1.
+- Closeout menandai C-002.4 `DONE` dan TRACEABILITY `terbukti` hanya untuk scope kontrak AGEN-1 yang sudah
+  hijau di `main`; tidak ada klaim builder, renderer, formatter, atau UI sudah berubah. LEDGER, JOURNAL,
+  TRACEABILITY, dan bagian keputusan CONTEXT diedit manual, sedangkan blok/dokumen turunan menunggu
+  `autofix`. Penerimaan closeout masih memerlukan CI pada SHA final dan run merged-`main` berikutnya.
+  Setelah itu berikutnya A-006; AGEN-2 menanggapi Issue #71 pada batas tugasnya.
+
+## 2026-12-24 10:40 UTC, closeout C-002.4 diverifikasi lokal
+
+- Probe segar `/tmp/verify-c002-4-closeout.py` lulus 76 assertion: tepat empat berkas AGEN-1 berubah,
+  jurnal hanya bertambah, blok status CONTEXT byte-identik dengan `main`, artefak kontrak/`stat-report`/
+  catatan AGEN-2/prompt beku tidak berubah, serta bukti ledger dan TRACEABILITY lengkap.
+  `git diff --check` lulus. Ini pra-pemeriksaan statis, bukan kompilasi atau tes Rust lokal; penerimaan
+  tetap menunggu `autofix` dan GitHub Actions.

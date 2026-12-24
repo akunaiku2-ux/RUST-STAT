@@ -6,8 +6,8 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-1 | 87 | 1 | 24 | 0 | 182 |
-| AGEN-2 | 170 | 0 | 12 | 0 | 0 |
+| AGEN-1 | 87 | 0 | 25 | 0 | 182 |
+| AGEN-2 | 169 | 0 | 13 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -16,7 +16,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | PLATFORM | 12 | 29 |
 | MIGRASI | 1 | 0 |
 | RISET | 1 | 0 |
-| CORE | 5 | 6 |
+| CORE | 6 | 5 |
 | APP | 5 | 47 |
 | GABUNGAN | 0 | 6 |
 
@@ -24,17 +24,17 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Agen | Aktif | Berikutnya |
 |---|---|---|
-| AGEN-1 | C-002.4 KIM v1 aditif untuk terjemahan posisi kategori grafik | A-006 Studi desain: SmartPLS, EViews, Stata, SPSS; A-007 Studi desain: aplikasi desktop Rust modern; A-008 Sintesis bahasa desain |
-| AGEN-2 | - | C-103 Metode `general.assumptions` [P1]: 4 ID; C-104 Metode `general.ttest` [P1]: 3 ID; C-105 Metode `general.anova` [P1]: 4 ID |
+| AGEN-1 | - | A-006 Studi desain: SmartPLS, EViews, Stata, SPSS; A-007 Studi desain: aplikasi desktop Rust modern; A-008 Sintesis bahasa desain |
+| AGEN-2 | - | C-104 Metode `general.ttest` [P1]: 3 ID; C-105 Metode `general.anova` [P1]: 4 ID; C-106 Metode `general.posthoc` [P1]: 3 ID |
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-24 10:40 UTC, closeout C-002.4 diverifikasi lokal
+- AGEN-1: 2026-12-24 10:39 UTC, sumber C-002.4 terbukti di `main`
 - AGEN-1: 2026-12-24 10:08 UTC, C-002.4 dimulai (Issue #66)
-- AGEN-1: 2026-12-24 09:08 UTC, sumber A-005 terbukti di `main`
-- AGEN-1: 2026-12-24 09:00 UTC, draf A-005 diverifikasi lokal
+- AGEN-2: 2026-12-24 10:23 UTC, C-103: selesai
+- AGEN-2: 2026-12-24 10:09 UTC, C-103: `general.assumptions` [P1] (dimulai)
 - AGEN-2: 2026-12-24 09:52 UTC, C-102: `general.crosstabs` [P1] selesai
-- AGEN-2: 2026-12-24 09:11 UTC, C-015.1: teks dua bahasa dan kolom terbatas (Issue #61)
-- AGEN-2: 2026-12-24 09:00 UTC, C-101: selesai
 
 ## Mutu
 
@@ -68,7 +68,6 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Label | Issue |
 |---|---|
-| `for:agent1` | 1 |
-| `for:agent2` | 1 |
-| `interface-request` | 1 |
+| `for:agent2` | 2 |
+| `handover` | 1 |
 | `protocol-gap` | 1 |
