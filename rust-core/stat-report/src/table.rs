@@ -1,7 +1,7 @@
 //! Tables whose empty cells are explained.
 
 use serde_json::Value;
-use stat_contract::{ColumnFormat, Table, TableColumn};
+use stat_contract::{ColumnFormat, Table, TableColumn, TextId};
 
 use crate::Words;
 
@@ -34,6 +34,7 @@ pub struct Column {
     label: Words,
     format: ColumnFormat,
     decimals: u32,
+    bounded: bool,
 }
 
 impl Column {
@@ -43,7 +44,16 @@ impl Column {
             label,
             format,
             decimals,
+            bounded: false,
         }
+    }
+
+    /// Marks a statistic that cannot exceed 1 in absolute value, such as a correlation or a
+    /// proportion. APA style prints it without a zero before the point.
+    #[must_use]
+    pub fn bounded(mut self) -> Self {
+        self.bounded = true;
+        self
     }
 
     /// Names and other words.
@@ -190,33 +200,45 @@ impl TableBuilder {
     /// # Panics
     ///
     /// When the method that built the table is wrong: a row with another number of cells than there
-    /// are columns, a repeated column key, words in a column of numbers or the reverse, or a
-    /// probability outside 0 to 1.
+    /// are columns, a repeated column key, words in a column of numbers or the reverse, a probability
+    /// outside 0 to 1, or a number beyond 1 in a bounded column.
     pub fn build(self) -> Table {
         self.check();
-        let mut table = Table::new(&self.id, &self.title.shown());
+        let mut text_id = TextId::new();
+        let title = self.title.place("/title".to_string(), &mut text_id);
+        let mut table = Table::new(&self.id, &title);
         for (index, column) in self.columns.iter().enumerate() {
-            let label = column.label.shown();
+            let pointer = format!("/columns/{index}/label");
+            let label = column.label.place(pointer, &mut text_id);
             let fraction = self.rows.iter().any(
                 |row| matches!(row[index], Cell::Number(x) if x.is_finite() && x.fract() != 0.0),
             );
-            table.columns.push(match column.format {
+            let shown = match column.format {
                 ColumnFormat::Text => TableColumn::text(&column.key, &label),
                 ColumnFormat::P => TableColumn::p(&column.key, &label),
                 ColumnFormat::Int if !fraction => TableColumn::int(&column.key, &label),
                 _ => TableColumn::num(&column.key, &label, column.decimals),
-            });
+            };
+            table.columns.push(shown.with_bounded(column.bounded));
         }
-        table.notes.extend(self.notes.iter().map(Words::shown));
-        table.notes.extend(self.reasons().iter().map(Words::shown));
-        table
-            .notes
-            .extend(self.probability_notes.iter().map(Words::shown));
-        table.rows = self
-            .rows
-            .iter()
-            .map(|row| row.iter().map(json).collect())
-            .collect();
+        let reasons = self.reasons();
+        let notes = self.notes.iter().chain(&reasons);
+        for (index, note) in notes.chain(&self.probability_notes).enumerate() {
+            let note = note.place(format!("/notes/{index}"), &mut text_id);
+            table.notes.push(note);
+        }
+        for (number, row) in self.rows.iter().enumerate() {
+            let place = |(index, cell): (usize, &Cell)| match cell {
+                // Adding zero turns -0.0 into 0.0, which would print as "-0.00".
+                Cell::Number(number) => (number + 0.0).into(),
+                Cell::Words(words) => words
+                    .place(format!("/rows/{number}/{index}"), &mut text_id)
+                    .into(),
+                Cell::Blank | Cell::Undefined(_) => Value::Null,
+            };
+            table.rows.push(row.iter().enumerate().map(place).collect());
+        }
+        table.text_id = text_id;
         table
     }
 
@@ -235,6 +257,8 @@ impl TableBuilder {
                     (Cell::Words(_), format) => format == ColumnFormat::Text,
                     (Cell::Number(_), ColumnFormat::Text) => false,
                     (Cell::Number(p), ColumnFormat::P) => !p.is_finite() || (0.0..=1.0).contains(p),
+                    // A product of rounded factors can exceed 1 by a few units in the last place.
+                    (Cell::Number(x), _) if column.bounded => !x.is_finite() || x.abs() < 1.0 + 1e-9,
                     _ => true,
                 };
                 assert!(fits, "{cell:?} in column `{}` of table `{id}`", column.key);
@@ -310,14 +334,5 @@ impl TableBuilder {
         } else {
             name
         }
-    }
-}
-
-fn json(cell: &Cell) -> Value {
-    match cell {
-        // Adding zero turns -0.0 into 0.0, which would print as "-0.00".
-        Cell::Number(number) => (number + 0.0).into(),
-        Cell::Words(words) => words.shown().into(),
-        Cell::Blank | Cell::Undefined(_) => Value::Null,
     }
 }

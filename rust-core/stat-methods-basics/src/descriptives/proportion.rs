@@ -382,11 +382,11 @@ impl Method for ProportionIntervals {
                 "proportion",
                 w("Proporsi", "Proportion"),
                 decimals,
-            ))
-            .column(Column::num("se", w("Galat baku", "Std. error"), decimals))
+            ).bounded())
+            .column(Column::num("se", w("Galat baku", "Std. error"), decimals).bounded())
             .column(Column::text("interval", w("Interval", "Interval")))
-            .column(lower)
-            .column(upper);
+            .column(lower.bounded())
+            .column(upper.bounded());
         if weighted {
             builder.note(w(
                 "Bobot dipakai sebagai frekuensi. Untuk bobot survei, interval ini terlalu sempit.",

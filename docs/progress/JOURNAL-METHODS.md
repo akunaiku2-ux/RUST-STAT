@@ -242,3 +242,10 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
 - **Belum memenuhi seluruh B.8:** data referensi independen (butir 6) menunggu G3 dan dikerjakan di P-101. Metode
   didaftarkan sekarang mengikuti B.3 langkah 6 dan urutan ledger; `METHODS-READINESS.md` menulis `not_ready`.
 - Penyimpangan dari B.3: sebagian kode ditulis sebelum spesifikasinya dilengkapi.
+
+## 2026-12-24 09:11 UTC, C-015.1: teks dua bahasa dan kolom terbatas (Issue #61)
+
+- `stat-report` mengisi `text_id` untuk tabel, grafik, teks, dan catatan model; nama dari data tidak diterjemahkan.
+  `Column::bounded` menandai statistik yang tidak melebihi 1 dan menolak angka yang lebih besar.
+- Empat metode C-101 langsung memakai keduanya tanpa perubahan algoritma.
+- Sisa: nama posisi pada sumbu grafik belum punya pointer di kontrak; diusulkan lewat Issue `interface-request`.
