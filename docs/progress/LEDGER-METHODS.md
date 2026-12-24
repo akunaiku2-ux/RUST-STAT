@@ -8,6 +8,8 @@ urutan relatif aslinya dipertahankan.
 Status yang sah: `TODO`, `IN_PROGRESS`, `DONE`, `BLOCKED_EXTERNAL`. Hanya satu tugas `IN_PROGRESS`.
 Sub-tugas sisipan memakai ID `X.1`, `X.2`, dan seterusnya.
 
+Status gerbang: G0, G1, dan G2 terbuka; G3 menunggu P-011 dan P-012.
+
 Gerbang (P.5): `R-002` dan `C-001M` hanya dokumen. `C-003`, `C-008`, `C-009`, `C-011`, `C-012`, dan
 `C-014` menunggu G1. `C-010`, `C-015`, dan semua baris metode menunggu G2 serta
 `docs/agent/INTERFACE_METHODS.md`. Baris data referensi `P-1nn`, `P-2nn`, `P-3nn` menunggu G3.

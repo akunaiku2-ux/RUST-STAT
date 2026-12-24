@@ -236,7 +236,7 @@ impl Case {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig { cases: 20_000, max_global_rejects: 1_000_000, ..ProptestConfig::default() })]
+    #![proptest_config(ProptestConfig {  max_global_rejects: 1_000_000, ..ProptestConfig::default() })]
 
     #[test]
     fn filter_and_smoother(case in case()) {

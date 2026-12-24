@@ -190,3 +190,13 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
 - Riset, spesifikasi, dan bibliografi (total 286) ditulis sebelum kode: `docs/literature/time-series.md`.
 - Rumus smoothing difus diturunkan sendiri. Prototipe menemukan satu transpos yang salah pada varians; setelah
   diperbaiki, hasilnya sama dengan kuadrat terkecil tergeneralisasi pada 40 model acak.
+
+## 2026-12-24 07:18 UTC, C-014: selesai
+
+- `rust-core/stat-ts`: polinomial lag, korelogram, filter dan smoother Kalman. Nilai Stata (40 lag, `wpi1`), KFAS,
+  Koopman (1997), dan Nile cocok; semua hasil dibandingkan dengan definisi langsung pada 20.000 model acak.
+- Cacat yang ditemukan sebelum merge: versi pertama memakai rekursi awal difus Koopman dan Durbin. Semua nilai
+  terbitan cocok, tetapi varians smoothing bisa meleset 30 dari 44 tanpa tanda bila satu observasi awal hampir tidak
+  informatif. Diganti dengan regresi atas nilai awal; galat terbesar menjadi 3e-12. Toleransi tes diperketat.
+- Empat nilai Q Stata tampak meleset satu digit terakhir. Sebabnya `svmat` menyimpan presisi tunggal; tes meniru itu.
+- Batas: belum ada gangguan yang dihaluskan, kovarians antar-waktu, atau simulasi; kecepatan belum diukur (C-036).

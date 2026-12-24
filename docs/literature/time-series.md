@@ -8,12 +8,13 @@
 | Purpose | Query | Source | Verified |
 |---|---|---|---|
 | Diffuse filter, primary source | exact initial Kalman filter, univariate treatment | Koopman and Durbin, preprint of the 2000 paper (search extract, equations 14-17); Helske, `arXiv 1612.01907` (search extract) | recursions for `F_inf > 0` and `F_inf = 0`, diffuse likelihood |
+| Accuracy of the diffuse phase, alternative | diffuse Kalman filter, augmented filter, collapse | de Jong and Chu-Chun-Lin (2003) (search extract, equations 1-7) | augmented recursions, collapse, smoothing with the augmented part |
 | Corrections | diffuse likelihood | extract of Helske on Francke, Koopman and De Vos (2010); notes in the statsmodels tests (BSD, opened) | when the diffuse likelihood depends on parameters; KFAS leaves out a constant |
 | Correlogram: conventions | partial autocorrelation, Bartlett, Stata | Stata manual `tscorrgram` (search extract) | regression is the default, Yule-Walker the alternative; formulas; McCullough's warning |
 | Published values | Nile local level model; exact diffuse tests | statsmodels documentation by Fulton and its test suite (BSD, opened) | log-likelihood values; output of Stata and KFAS |
 
-The smoothing recursions were derived here from the filter and checked against the direct definition below;
-no source text for them was available. Works known from extracts or metadata only are named in
+The smoothing recursions and the treatment of equations without error were derived here and checked against
+the direct definition below. Works known from extracts or metadata only are named in
 `docs/research/methods-bibliography.md`. No GPL source was opened: from KFAS only stored output was used.
 
 ## Lag polynomials
@@ -57,28 +58,32 @@ All matrices may vary with time. `V` is the full covariance `R Q R'`.
 ### Filter
 
 Missing entries are removed; the rest is transformed by `H = L D L'` so that the errors are independent,
-and observations enter one by one. With row `z`, error variance `h`:
+and observations enter one by one. The unknown `delta` is carried along as a regression coefficient
+(Rosenberg; de Jong 1991): the state has mean `a + A delta` and covariance `P` given `delta`, starting with
+`A = B`. With row `z`, error variance `h`:
 
 ```text
-v = y - z a,  K = P z',  F = z K + h,  b = B' z'
-if b != 0:   k = B b,  f = b'b
-             a <- a + k v / f
-             P <- (I - k z / f) P (I - k z / f)' + h k k' / f^2
-             B <- B with the direction b removed (one column less, by a reflection)
-             log L -= (log 2 pi + log f) / 2
-else:        a <- a + K v / F
-             P <- (I - K z / F) P (I - K z / F)' + h K K' / F^2
-             log L -= (log 2 pi + log F + v^2 / F) / 2
+v = y - z a,  W = z A,  K = P z',  F = z K + h          prediction error v - W delta
+a <- a + K v / F,   A <- A - K W / F
+P <- (I - K z / F) P (I - K z / F)' + h K K' / F^2
+least squares for delta: one more equation  W / sqrt(F) delta = v / sqrt(F)
+log L = -1/2 (sum (log 2 pi + log F) + log det X'X + residual sum of squares)
 ```
 
-This equals the published recursions with `P_inf = B B'`. Keeping `B` instead of `P_inf` avoids the
-cancellation in `P_inf - k k' / f`: regressors such as calendar years lose half of the digits otherwise. It
-also gives the number of diffuse directions left without a tolerance on a matrix.
+`X` holds the equations. Rotations keep its triangular factor `R`, so no cross product is formed. With the
+estimate `d` and its covariance `S = (R'R)^-1`, the reported states are `a + A d` with covariance
+`P + A S A'`.
 
-- `b` counts as zero if `|b| <= 1e-10 sum_j |z_j| |B_j|`.
+- **Equations without error** (`F = 0`, such as the first values of a differenced series): `W delta = v` is
+  imposed exactly. The remaining directions are orthogonal to `W`, the likelihood gets
+  `-1/2 (log 2 pi + log W W')`.
+- **Directions without information**: an orthonormal basis `G` of them is kept, together with `B = A G`,
+  which only the transitions change. An observation finds a new direction if `|z B| > 1e-10` times the size
+  of its terms. Unknown directions count as zero in the estimate. The result is the limit of a normal
+  distribution of `delta` whose variance grows, without the part that grows.
 - `F` counts as zero if `F <= 1e-13` times the size of its terms, with the largest variance that each state
-  had so far. The observation is then implied by earlier ones: it is skipped and counted, or refused if
-  `|v| > 1e-6 (|y| + sum_j |z_j a_j|)`.
+  had so far. An equation without error and without effect on `delta` is implied by earlier ones: it is
+  skipped and counted, or refused if its error exceeds `1e-6` of its terms.
 - The likelihood includes `log 2 pi` for every observation, as in Stata. KFAS 1.3.1 omits it for the
   observations that end the diffuse phase.
 - The diffuse likelihood may be compared between parameters only if `B`, and `Z` and `T` in its directions,
@@ -86,26 +91,31 @@ also gives the number of diffuse directions left without a tolerance on a matrix
 
 ### Smoother
 
-Backward from `r0 = r1 = 0`, `N0 = N1 = N2 = 0`. Between times `r <- T' r` and `N <- T' N T`. For each
-observation in reverse order, with `l = I - k z / f` and `g = (k F / f - K) z / f`:
+Backward from `r = 0`, `Q = 0`, `N = 0`; between times `r <- T' r`, `Q <- T' Q`, `N <- T' N T`. For each
+observation with `F > 0` in reverse order, with `l = I - K z / F`:
 
 ```text
-b != 0:  r1 <- z' v / f + g' r0 + l' r1
-         r0 <- l' r0
-         N2 <- -z'z F / f^2 + l' N2 l + l' N1' g + g' N1 l + g' N0 g
-         N1 <- z'z / f + l' N1 l + l' N0 g
-         N0 <- l' N0 l
-else, with l = I - K z / F:
-         r0 <- z' v / F + l' r0,   r1 <- l' r1
-         N0 <- z'z / F + l' N0 l,  N1 <- l' N1 l,  N2 <- l' N2 l
-state    = a + P r0 + B B' r1
-variance = P - P N0 P - P N1 B B' - B B' N1' P - B B' N2 B B'
+r <- z' v / F + l' r,   Q <- z' W / F + l' Q,   N <- z'z / F + l' N l
+J        = A - P Q
+state    = a + P r + J d
+variance = P - P N P + J S J'
 ```
 
-The right-hand sides use the old values. `N1` is not symmetric: it belongs to the pair `(r0, r1)`.
-
-If diffuse directions are left at the end, some states are not identified. Their estimates are arbitrary
+If unknown directions are left at the end, some states are not identified. Their estimates are arbitrary
 and their variances infinite; the result counts these directions.
+
+### Why not the recursions of Koopman and Durbin
+
+The first version used the exact initial filter of Koopman and Durbin (2000, 2003). It passed all published
+values but failed the comparison with the definition on 20,000 random models. Each step divides by the
+diffuse variance `f` of a single observation, and smoothed variances lose about `eps / f^2`. If one
+observation is nearly useless for the start, `f` is tiny although the whole series determines `delta` well:
+with `f = 3e-8` a variance of 44 was wrong by 30, without any sign of it. The regression depends only on
+the condition of the whole problem. On the same 18,764 models the largest error of a variance fell from 30
+to `3e-12`.
+
+De Jong and Chu-Chun-Lin (1994, 2003) replace the regression by the ordinary filter as soon as `delta` is
+determined. That saves time but brings the problem back, so it is not done.
 
 ### Starting values
 
@@ -133,6 +143,7 @@ Every result is also compared with its definition: all states and observations a
 
 ## Limits
 
+- The regression is carried through the whole series, which costs `q` extra columns per observation.
 - No smoothed disturbances, covariances between neighbouring states or simulation smoother yet; they
   belong to the methods and to C-013.
 - No shortcut for models that reach a steady state; speed is measured in C-036.

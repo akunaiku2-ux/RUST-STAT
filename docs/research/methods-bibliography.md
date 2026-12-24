@@ -137,6 +137,7 @@ What this list does and does not establish:
 |---|---|---|---|---|
 | Kalman | 1960 | A New Approach to Linear Filtering and Prediction Problems | J. Basic Engineering 82, 35-45 | `10.1115/1.3662552` |
 | Gardner, Harvey, Phillips | 1980 | Algorithm AS 154: An Algorithm for Exact Maximum Likelihood Estimation of Autoregressive-Moving Average Models by Means of Kalman Filtering | Applied Statistics 29, 311 | `10.2307/2346910` |
+| De Jong | 1991 | The Diffuse Kalman Filter | Annals of Statistics 19, 1073-1083 | `10.1214/aos/1176348139` |
 | Koopman | 1997 | Exact Initial Kalman Filtering and Smoothing for Nonstationary Time Series Models | JASA 92, 1630-1638 | `10.1080/01621459.1997.10473685` |
 | Koopman, Durbin | 2000 | Fast Filtering and Smoothing for Multivariate State Space Models | J. Time Series Analysis 21, 281-296 | `10.1111/1467-9892.00186` |
 | Koopman, Durbin | 2003 | Filtering and smoothing of state vector for diffuse state-space models | J. Time Series Analysis 24, 85-98 | `10.1111/1467-9892.00294` |
@@ -394,4 +395,4 @@ Three DOIs guessed from memory did not match and were discarded: `10.3982/QE1675
 `10.1093/ectj/utaa015` (an unrelated erratum) and `10.1111/j.2517-6161.1976.tb01599.x` (a paper on
 sequential binomial tests). Nothing may enter the catalogue with `verified: true` without a lookup.
 
-Total: 286 verified records.
+Total: 287 verified records.
