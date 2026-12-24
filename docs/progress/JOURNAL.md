@@ -651,3 +651,24 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   catatan AGEN-2/prompt beku tidak berubah, serta bukti ledger dan TRACEABILITY lengkap.
   `git diff --check` lulus. Ini pra-pemeriksaan statis, bukan kompilasi atau tes Rust lokal; penerimaan
   tetap menunggu `autofix` dan GitHub Actions.
+
+## 2026-12-24 11:06 UTC, draf A-006 dan log riset diverifikasi lokal
+
+- `docs/design/references/stat-suites-workflow.md` kini memuat alur kerja, istilah, state data/hasil,
+  dan skema ASCII orisinal untuk SmartPLS 4, EViews 15, Stata, serta IBM SPSS Statistics. Kelas bukti
+  L/M/H/V/D/N, batas versi, lisensi, 16 konflik, crosswalk, dan pertanyaan Nalar dipisahkan dari
+  keputusan adopsi. Tidak ada aplikasi yang dipasang/dijalankan, kode sumber proprietary/GPL yang
+  dibaca-ditulis ulang, atau kode/gambar/ikon/font/dataset/artwork pihak ketiga yang disalin.
+- `docs/research/stat-suites-workflow.md` mencatat Q01–Q45, URL yang dibuka, cakupan chunk yang
+  sebenarnya, sumber discovery/gagal/dikecualikan, temuan, sembilan keputusan, keyakinan, dan
+  pertanyaan terbuka. Indeks `docs/research/README.md` diperbarui. Konflik yang dipertahankan antara
+  lain label workspace SmartPLS pada badan halaman versus snippet, placeholder/nama penulis pada halaman
+  missing-value, cakupan Command Capture, fokus frame Stata, serta perbedaan Viewer dan versi SPSS.
+- Probe `/tmp/verify-a006.py` lulus 558 assertion untuk struktur, register sumber S/E/T/I, Q01–Q45,
+  X01–X16, tabel Markdown, schematic ASCII, dan batas aset/placeholder. `rumdl` 0.4.3 yang dipin repo
+  lulus tanpa temuan untuk referensi, log, dan indeks; `git diff --check` juga lulus. Ini precheck lokal,
+  bukan kompilasi/tes Rust atau bukti GitHub Actions.
+- A-006 tetap `IN_PROGRESS` dan baris TRACEABILITY tetap `sebagian`: belum ada PR, SHA final, `autofix`,
+  maupun run merged-`main` untuk draf ini. Dokumen status turunan tidak diedit manual; prompt beku dan
+  artefak AGEN-2 tidak disentuh. Langkah berikutnya adalah review akhir, commit/push branch ini, query
+  PR terbuka eksplisit, `autofix`, lalu bukti CI pada SHA final dan merged-`main` sebelum closeout.
