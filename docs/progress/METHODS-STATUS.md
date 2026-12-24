@@ -8,7 +8,7 @@ Katalog mesin (`contracts/v1/method-registry.json`) dan hasil verifikasi referen
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 173 | 0 | 9 | 0 | 0 |
+| AGEN-2 | 172 | 0 | 10 | 0 | 0 |
 
 ## Aktif
 
@@ -27,3 +27,4 @@ Tidak ada.
 | C-012 | Pustaka fondasi: resampling dan RNG | PR #49, `docs/literature/resampling.md`; CI 51528329736, `dev-rust` 51528368069 dan 51528403204 |
 | C-014 | Pustaka fondasi: inti deret waktu | PR #52, `docs/literature/time-series.md`; CI 51534787076, `dev-rust` 51534389664 |
 | C-010 | Pustaka fondasi: formula dan matriks desain | PR #55, `docs/literature/design.md`; `dev-rust` 51538808216 |
+| C-015 | Pustaka fondasi: pembangun hasil dan generator dokumen metode | PR #58, `docs/literature/reporting.md`; `dev-rust` 51541484923 dan 51541610143 |
