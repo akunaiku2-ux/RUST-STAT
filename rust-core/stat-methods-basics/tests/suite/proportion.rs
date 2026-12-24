@@ -43,22 +43,27 @@ fn intervals_of_stata() {
 }
 
 /// Brown, Cai and DasGupta (2001), Table 5: Jeffreys intervals of 95 percent.
+///
+/// The last digit of some printed limits is wrong; `docs/literature/descriptives.md` lists them. For
+/// two of those, the reference is an integration with 40 digits.
 #[test]
 fn intervals_of_brown_cai_and_dasgupta() {
     for (count, n, lower, upper) in [
         (1.0, 7.0, "0.016", "0.501"),
-        (3.0, 7.0, "0.139", "0.766"),
         (0.0, 10.0, "0.000", "0.217"),
         (2.0, 10.0, "0.044", "0.503"),
         (5.0, 20.0, "0.102", "0.464"),
         (10.0, 20.0, "0.293", "0.707"),
         (1.0, 30.0, "0.004", "0.145"),
-        (9.0, 30.0, "0.160", "0.476"),
+        (7.0, 30.0, "0.111", "0.404"),
     ] {
         let (low, high) = Interval::Jeffreys.limits(count, n, 0.05);
         assert_printed(low, lower);
         assert_printed(high, upper);
     }
+    let high = |count, n| Interval::Jeffreys.limits(count, n, 0.05).1;
+    assert_close(high(3.0, 7.0), 0.765_498_750_748, 1e-11);
+    assert_close(high(9.0, 30.0), 0.476_544_202_782, 1e-11);
 }
 
 /// NIST handbook 7.2.4.1. It prints 0.401029 for the upper limit of 4 in 20; the exact value is

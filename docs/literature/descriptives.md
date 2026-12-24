@@ -147,6 +147,11 @@ weight are left out with a warning. Each split group has its own rows in every t
 Pindling prints statistics, not data. The ten integers were rebuilt from the printed percentiles, mean and
 variance; the other printed statistics then agree. The hsb2 values were rebuilt from value counts.
 
+Table 5 of Brown, Cai and DasGupta (2001) has rounding errors in the last digit. Of the 127 limits for n = 7
+to 12, 19, 20 and 30 (x up to 9 for n = 30), seven differ from the value computed with 40 digits: n = 7, x = 3
+upper (printed 0.766, exact 0.765499) and x = 4 lower; n = 11, x = 3 lower; n = 12, x = 4 lower; n = 19, x = 2
+lower; n = 30, x = 4 upper and x = 9 upper (printed 0.476, exact 0.476544). The tests use the exact values there.
+
 The exact Clopper-Pearson upper limit is 0.4010281173, so the last printed NIST digit is not
 reproduced. The recomputed value is the reference and the difference is documented; the tolerance is
 not loosened.
