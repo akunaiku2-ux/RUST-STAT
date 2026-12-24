@@ -6,8 +6,8 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-1 | 89 | 0 | 21 | 0 | 182 |
-| AGEN-2 | 174 | 1 | 7 | 0 | 0 |
+| AGEN-1 | 88 | 1 | 21 | 0 | 182 |
+| AGEN-2 | 173 | 0 | 9 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -24,17 +24,17 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Agen | Aktif | Berikutnya |
 |---|---|---|
-| AGEN-1 | - | A-004 Studi desain: WinUI 3 Gallery dan Fluent UI; A-005 Studi desain: JASP dan jamovi; A-006 Studi desain: SmartPLS, EViews, Stata, SPSS |
-| AGEN-2 | C-014 Pustaka fondasi: inti deret waktu | C-010 Pustaka fondasi: formula dan matriks desain; C-015 Pustaka fondasi: pembangun hasil dan generator dokumen metode; C-101 Metode `general.descriptives` [P1]: 4 ID |
+| AGEN-1 | A-004 Studi desain: WinUI 3 Gallery dan Fluent UI | A-005 Studi desain: JASP dan jamovi; A-006 Studi desain: SmartPLS, EViews, Stata, SPSS; A-007 Studi desain: aplikasi desktop Rust modern |
+| AGEN-2 | - | C-015 Pustaka fondasi: pembangun hasil dan generator dokumen metode; C-101 Metode `general.descriptives` [P1]: 4 ID; C-102 Metode `general.crosstabs` [P1]: 2 ID |
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-24 07:59 UTC, draf A-004 diverifikasi lokal
+- AGEN-1: 2026-12-24 07:45 UTC, A-004 dimulai
 - AGEN-1: 2026-12-24 07:37 UTC, A-003 selesai
-- AGEN-1: 2026-12-24 07:26 UTC, A-003 dimulai
-- AGEN-1: 2026-12-24 07:16 UTC, A-002 selesai
+- AGEN-2: 2026-12-24 07:46 UTC, C-010: selesai
 - AGEN-2: 2026-12-24 07:18 UTC, C-014: selesai
 - AGEN-2: 2026-12-24 07:03 UTC, C-014: inti deret waktu (dimulai)
-- AGEN-2: 2026-12-24 06:42 UTC, C-012: selesai
 
 ## Mutu
 
