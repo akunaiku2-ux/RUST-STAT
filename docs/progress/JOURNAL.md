@@ -506,3 +506,21 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   dan `variabel` yang sudah ada, `respons = "respons"` ditambahkan ke `_typos.toml` crate daripada
   mengubah makna tes. SHA dan CI final harus diperbarui; run otomatis berikutnya dari `autofix` akan dipakai
   tanpa dispatch manual duplikat.
+
+## 2026-12-24 08:42 UTC, sumber C-002.3 terbukti di `main`
+
+- PR #60 di-squash sebagai `052881c6d6b1fb3a8530c8a80fa1201c1eed9ac7`. SHA final
+  `b966d2243c1afd1ac91418a931c23907956644a7` lulus dispatch otomatis 51546350139 (`ci`, termasuk
+  Windows x64/ARM64 dan digest) serta 51546354285 (`ci-guard`, nol temuan). Run push `main`
+  51547239946 (`ci`) dan 51547240039 (`ci-guard`) juga hijau; tree merge dan tree yang diuji sama,
+  `4aba1fff46c94168e5a11928b381f7c8dad1e545`.
+- Sinkronisasi `add749bed1336621d1e9a4d6d9acc57ccb2d1671` dipush dengan delta kosong terhadap
+  `origin/main`. Probe akhir lulus 67 assertion, scope kedua autofix dan parsing TOML terverifikasi,
+  formatter Rust WASM serta rumdl enam dokumen bersih, dan `git diff --check` lulus.
+- Issue #57 ditutup dengan tautan PR #60 dan keputusan kontrak. Issue #61 (`for:agent2`, `handover`)
+  menyerahkan adopsi `text_id`/`bounded`, tes builder, dan pembaruan laporan C-015 kepada AGEN-2.
+  Status `DONE` di closeout ini hanya untuk scope kontrak AGEN-1: builder masih berbahasa Inggris
+  sampai adopsi tersebut, dan tidak ada klaim UI, renderer, atau formatter sudah berubah.
+- Closeout menandai C-002.3 `DONE`, menambah baris TRACEABILITY untuk kontrak, serta mencatat bahwa
+  `autofix` otomatis men-dispatch CI bila membuat bot commit. Berikutnya A-005 setelah closeout ini
+  ter-merge dan terbukti hijau di `main`.
