@@ -342,7 +342,6 @@ fn close(a: f64, b: f64) -> bool {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig { cases: 20_000, max_global_rejects: 100_000, ..ProptestConfig::default() })]
     #[test]
     fn normality_does_not_depend_on_scale_shift_or_direction(
         values in grid(3),

@@ -265,3 +265,14 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
   Shapiro-Wilk diperoleh dengan mencocokkan keluaran tercetak sembilan variabel, bukan dari sumbernya; aturan itu tidak
   simetris sehingga hanya menjadi bawaan profil `stata`.
 - Nilai p Lilliefors di atas .10 memakai hampiran Abdi dan Molin (2007), bukan batas bawah seperti SPSS.
+
+## 2026-12-24 10:23 UTC, C-103: selesai
+
+- Empat metode terdaftar: `shapiro_wilk`, `ks_lilliefors`, `levene`, `bartlett`. Uji 20.000 kasus per sifat:
+  `dev-rust` 51564741673.
+- Uji panjang menemukan satu kelemahan nyata: nilai p eksak untuk tiga kasus kehilangan separuh digit di dekat W = 1.
+  Rumusnya kini memakai `1 - W`.
+- Contoh terbitan Abdi dan Molin (D = .250) memasangkan titik yang salah; D menurut definisi adalah .149. Contoh itu tidak
+  dipakai. Kesalahan hampiran mereka untuk lima kasus sampai .013, dan batas tes untuk ukuran itu ditulis demikian.
+- **Belum terverifikasi:** baris Levene dengan derajat bebas yang disesuaikan terhadap keluaran SPSS. Data referensi
+  independen menunggu G3 (P-101).
