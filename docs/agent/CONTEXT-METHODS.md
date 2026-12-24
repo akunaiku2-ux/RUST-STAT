@@ -61,4 +61,4 @@
   `stat_model::WildCluster`. Satu aliran per replikasi, `for_step` untuk tiap langkah acak dalam satu metode.
   Laporkan `limited`, `failed`, `undefined`, dan `ties` bila tidak nol.
 - Nilai cetak yang tidak cocok dengan rumus dicatat dan dikeluarkan dari tes, tidak pernah diganti.
-- Berikutnya `C-014` (EM dan MCMC).
+- Berikutnya `C-014` (inti deret waktu).
