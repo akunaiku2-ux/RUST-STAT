@@ -7,7 +7,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
 | AGEN-1 | 87 | 0 | 24 | 0 | 182 |
-| AGEN-2 | 172 | 0 | 10 | 0 | 0 |
+| AGEN-2 | 171 | 0 | 11 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -25,16 +25,16 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Agen | Aktif | Berikutnya |
 |---|---|---|
 | AGEN-1 | - | A-006 Studi desain: SmartPLS, EViews, Stata, SPSS; A-007 Studi desain: aplikasi desktop Rust modern; A-008 Sintesis bahasa desain |
-| AGEN-2 | - | C-101 Metode `general.descriptives` [P1]: 4 ID; C-102 Metode `general.crosstabs` [P1]: 2 ID; C-103 Metode `general.assumptions` [P1]: 4 ID |
+| AGEN-2 | - | C-102 Metode `general.crosstabs` [P1]: 2 ID; C-103 Metode `general.assumptions` [P1]: 4 ID; C-104 Metode `general.ttest` [P1]: 3 ID |
 
 ## Jurnal terakhir
 
 - AGEN-1: 2026-12-24 09:08 UTC, sumber A-005 terbukti di `main`
 - AGEN-1: 2026-12-24 09:00 UTC, draf A-005 diverifikasi lokal
 - AGEN-1: 2026-12-24 08:55 UTC, A-005 dimulai dan rencana riset JASP/jamovi
+- AGEN-2: 2026-12-24 09:00 UTC, C-101: selesai
+- AGEN-2: 2026-12-24 08:36 UTC, C-101: `general.descriptives` [P1] (dimulai)
 - AGEN-2: 2026-12-24 08:30 UTC, C-015: selesai
-- AGEN-2: 2026-12-24 08:20 UTC, C-015: pembangun hasil dan halaman metode (dimulai)
-- AGEN-2: 2026-12-24 07:46 UTC, C-010: selesai
 
 ## Mutu
 
@@ -57,6 +57,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | `rust-core/stat-linalg` | 3 |
 | `rust-core/stat-math` | 0 |
 | `rust-core/stat-methods` | 0 |
+| `rust-core/stat-methods-basics` | 0 |
 | `rust-core/stat-model` | 0 |
 | `rust-core/stat-optim` | 0 |
 | `rust-core/stat-report` | 0 |
@@ -67,6 +68,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Label | Issue |
 |---|---|
-| `for:agent2` | 2 |
-| `handover` | 1 |
+| `for:agent1` | 1 |
+| `for:agent2` | 1 |
+| `interface-request` | 1 |
 | `protocol-gap` | 1 |
