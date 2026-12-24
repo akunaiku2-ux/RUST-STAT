@@ -25,3 +25,6 @@ tugas; diaudit penuh pada U-001 dan U-002.
 | B.6, A.14.3: pustaka data murni Rust (C-001) | `rust-core/stat-data`, ADR `CORE-0001` | PR #37; run 51294639207 (`main`) | sebagian |
 | A.7 tipe kontrak mesin v1 (C-002.1) | `rust-core/stat-contract` | PR #41; run 51307444216 (`main`) | sebagian |
 | A.7.3 data dan P.6 antarmuka metode (C-002.2) | `rust-core/stat-data` | PR #42; run 51311537941 (`main`) | sebagian |
+| P.5 gerbang G2 dan walking skeleton (C-002) | `rust-core/stat-{contract,data,api,methods}`, `docs/agent/INTERFACE_METHODS.md`, ADR `CORE-0002` | PR #44; run 51321211745 dan 51321211595 (`main`); Issue #45 | terbukti |
+| C.2 audit lingkungan dan kandidat UI (A-001) | `docs/adr/APP-0001-ui-environment-and-framework-candidates.md` | PR #47; run 51527494927 dan 51527495008 (`main`); indeks crate dan `gh` diperiksa 2026-12-24 | terbukti |
+| C.2 G1-G12 dan pilihan kerangka UI (A-009) | `app/*`, ADR `APP-0002` | prototipe dan run Windows belum ada | belum |

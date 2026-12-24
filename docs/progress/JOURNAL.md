@@ -331,3 +331,25 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   galat baku sampai tugasnya.
 - Walker data acuan (B.10) gagal bila ada kasus selama skema kasus (P-011) belum ada, supaya tidak
   ada kasus yang dilewati diam-diam.
+
+## 2026-12-24 06:28 UTC, C-002 selesai dan A-001 dimulai
+
+- PR #44 di-merge sebagai `7906048`; run `main` 51321211745 (`ci`) dan 51321211595 (`ci-guard`)
+  hijau. Issue #45 menyerahkan `rust-core/stat-methods/**` kepada AGEN-2, sehingga G2 terbuka.
+  `main` terbaru `2b82c73` juga hijau pada run 51324353882 dan 51324353857.
+- A-001 menyusun ADR `APP-0001`. Versi dan MSRV diperiksa ulang dari indeks crates.io melalui
+  GitHub pada 2026-12-24; `winit` stabil 0.30.13 dibedakan dari beta 0.31.0-beta.5, dan `wgpu` 30.0.2
+  dibedakan dari 31.0.1 agar API antar-major tidak tercampur. Kapabilitas `gh`, workflow, PR, Issue,
+  serta batas akses log dan pengaturan juga diperiksa ulang.
+- Pre-screen menempatkan `eframe` pertama, `xilem`/`masonry` kedua, `winsafe` sebagai pembanding,
+  dan toolkit sendiri sebagai cadangan. GPUI tertahan oleh `vswhom-sys`/`cc`; Slint oleh lisensi.
+  Ini bukan pilihan akhir atau bukti kemurnian: prototipe, `cargo deny`, `purity deps`/`exe`, dan
+  G1-G12 tetap dibuktikan di A-009.
+
+## 2026-12-24 06:34 UTC, A-001 selesai
+
+- PR #47 di-merge sebagai `7c1b500`; ADR `APP-0001` sekarang ada di `main`. Run `main` 51527494927
+  (`ci`) dan 51527495008 (`ci-guard`) hijau, sehingga A-001 ditandai `DONE` dan baris traceability-nya
+  `terbukti`.
+- C-002 juga sudah `DONE` dan G2 terbuka. Berikutnya A-002; pilihan kerangka UI dan bukti G1-G12
+  tetap berada di A-009, bukan dianggap selesai oleh audit dokumen ini.
