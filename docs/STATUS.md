@@ -6,8 +6,8 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-1 | 86 | 1 | 25 | 0 | 182 |
-| AGEN-2 | 169 | 0 | 13 | 0 | 0 |
+| AGEN-1 | 86 | 0 | 26 | 0 | 182 |
+| AGEN-2 | 168 | 0 | 14 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -17,24 +17,24 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | MIGRASI | 1 | 0 |
 | RISET | 1 | 0 |
 | CORE | 6 | 5 |
-| APP | 5 | 47 |
+| APP | 6 | 46 |
 | GABUNGAN | 0 | 6 |
 
 ## Aktif dan berikutnya
 
 | Agen | Aktif | Berikutnya |
 |---|---|---|
-| AGEN-1 | A-006 Studi desain: SmartPLS, EViews, Stata, SPSS | A-007 Studi desain: aplikasi desktop Rust modern; A-008 Sintesis bahasa desain; A-044 Sistem ikon dan identitas visual Nalar |
-| AGEN-2 | - | C-104 Metode `general.ttest` [P1]: 3 ID; C-105 Metode `general.anova` [P1]: 4 ID; C-106 Metode `general.posthoc` [P1]: 3 ID |
+| AGEN-1 | - | A-007 Studi desain: aplikasi desktop Rust modern; A-008 Sintesis bahasa desain; A-044 Sistem ikon dan identitas visual Nalar |
+| AGEN-2 | - | C-105 Metode `general.anova` [P1]: 4 ID; C-106 Metode `general.posthoc` [P1]: 3 ID; C-107 Metode `general.nonpar` [P1]: 5 ID |
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-24 12:05 UTC, sumber A-006 terbukti di `main`
 - AGEN-1: 2026-12-24 11:06 UTC, draf A-006 dan log riset diverifikasi lokal
 - AGEN-1: 2026-12-24 10:40 UTC, closeout C-002.4 diverifikasi lokal
-- AGEN-1: 2026-12-24 10:39 UTC, sumber C-002.4 terbukti di `main`
+- AGEN-2: 2026-12-24 10:49 UTC, C-103 digabung; C-104 selesai
 - AGEN-2: 2026-12-24 10:23 UTC, C-103: selesai
 - AGEN-2: 2026-12-24 10:09 UTC, C-103: `general.assumptions` [P1] (dimulai)
-- AGEN-2: 2026-12-24 09:52 UTC, C-102: `general.crosstabs` [P1] selesai
 
 ## Mutu
 

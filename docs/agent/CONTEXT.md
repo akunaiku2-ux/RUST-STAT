@@ -26,10 +26,10 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 25, TODO 86, BLOCKED_EXTERNAL 0; aktif: A-006; berikutnya: A-007, A-008, A-044.
-- AGEN-2: DONE 13, TODO 169, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-104, C-105, C-106.
-- Jurnal terakhir AGEN-1: 2026-12-24 11:06 UTC, draf A-006 dan log riset diverifikasi lokal.
-- Jurnal terakhir AGEN-2: 2026-12-24 10:23 UTC, C-103: selesai.
+- AGEN-1: DONE 26, TODO 86, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: A-007, A-008, A-044.
+- AGEN-2: DONE 14, TODO 168, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-105, C-106, C-107.
+- Jurnal terakhir AGEN-1: 2026-12-24 12:05 UTC, sumber A-006 terbukti di `main`.
+- Jurnal terakhir AGEN-2: 2026-12-24 10:49 UTC, C-103 digabung; C-104 selesai.
 
 <!-- status:end -->
 
@@ -93,9 +93,11 @@
   yang memiliki celah versus klaim command Stata; log SPSS yang opt-in dan transformasi pending; serta
   Data/Variable/Over View SPSS yang harus dibedakan menurut versi 28/30/32.
 - Tidak ada runtime, rendering, numerik, usability, aksesibilitas, atau verifikasi performa. Lisensi hanya
-  dicatat dari klausul yang benar-benar di-fetch; tidak ada izin reuse yang disimpulkan. Status masih
-  `IN_PROGRESS`/`sebagian` sampai PR SHA final dan run merged-`main` hijau; C-002.4 tidak memberi adopsi
-  producer, renderer, formatter, atau UI.
+  dicatat dari klausul yang benar-benar di-fetch; tidak ada izin reuse yang disimpulkan. Sumber PR #74
+  merge sebagai `8da5aa9`; SHA final `27141fe` dan run merged-`main` 51580863236/51580863373 hijau,
+  dengan sinkronisasi `6bcf41b` delta kosong. Closeout menandai DONE/`terbukti` hanya untuk studi
+  dokumentasi, bukan adopsi producer, renderer, formatter, UI, atau perilaku Nalar. A-007 berikutnya;
+  A-025 dan AGEN-2 Issue #71 tetap terpisah.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 

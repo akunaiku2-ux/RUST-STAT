@@ -672,3 +672,25 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   maupun run merged-`main` untuk draf ini. Dokumen status turunan tidak diedit manual; prompt beku dan
   artefak AGEN-2 tidak disentuh. Langkah berikutnya adalah review akhir, commit/push branch ini, query
   PR terbuka eksplisit, `autofix`, lalu bukti CI pada SHA final dan merged-`main` sebelum closeout.
+
+## 2026-12-24 12:05 UTC, sumber A-006 terbukti di `main`
+
+- PR sumber #74 merge sebagai `8da5aa97cbf266b9f72c219d889ddc753574c486` pada 2026-12-24T12:02:29Z.
+  SHA final sumber `27141fef746b69f42a0f7b74e992cf14b2e47282` dan tree `0509b5349d96fe4c9648103dccac3888270c4128`
+  lulus autofix 51572250383, dispatch `ci` 51572436122, dispatch `ci-guard` 51572439831, serta PR guard
+  51572989316. `gh pr checks 74` exit 0; job Windows diskip karena perubahan hanya dokumentasi.
+- Merged-`main` pada `8da5aa97cbf266b9f72c219d889ddc753574c486` lulus `ci` 51580863236 dan `ci-guard`
+  51580863373. Tree `main` `31038a726eef267cf3007c6deb3987078dbd17d5` berbeda dari tree sumber karena
+  PR AGEN-2 #73/C-104 sudah lebih dulu masuk; seluruh berkas A-006 tetap byte-identik. Sinkronisasi
+  `6bcf41b70d19f89ebf89e501c65bb44495ea3e40` mempunyai parent sumber dan merged-`main`, tree identik
+  dengan `origin/main`, serta delta kosong.
+- Closeout mengubah tepat empat record manual: LEDGER, JOURNAL, bagian keputusan CONTEXT, dan
+  TRACEABILITY. Referensi serta log riset tidak diubah dari artefak sumber yang sudah di-merge; prompt
+  beku dan berkas AGEN-2 tidak disentuh. Dokumen/blok status turunan hanya boleh berubah melalui
+  `autofix`. Penerimaan closeout masih memerlukan CI pada SHA final dan run merged-`main` berikutnya.
+  A-007 mengikuti setelah closeout; A-025 dan AGEN-2 Issue #71 tetap terpisah.
+- Probe closeout `/tmp/verify-a006-closeout.py` lulus 66 assertion: tepat empat berkas manual berubah,
+  JOURNAL hanya bertambah, blok status CONTEXT byte-identik, artefak sumber identik dengan merge #74,
+  bukti ledger/TRACEABILITY lengkap, serta prompt beku dan path AGEN-2 tidak berubah. Probe sumber tetap
+  558 assertion dan enam schematic ASCII; `rumdl` 0.4.3 seluruh repo nol temuan serta `git diff --check`
+  lulus. Ini precheck lokal, bukan pengganti CI closeout pada SHA final dan merged-`main`.
