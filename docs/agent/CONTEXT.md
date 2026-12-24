@@ -26,10 +26,10 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 25, TODO 86, BLOCKED_EXTERNAL 0; aktif: A-006; berikutnya: A-007, A-008, A-044.
-- AGEN-2: DONE 13, TODO 169, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-104, C-105, C-106.
-- Jurnal terakhir AGEN-1: 2026-12-24 11:06 UTC, draf A-006 dan log riset diverifikasi lokal.
-- Jurnal terakhir AGEN-2: 2026-12-24 10:23 UTC, C-103: selesai.
+- AGEN-1: DONE 26, TODO 86, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: A-007, A-008, A-044.
+- AGEN-2: DONE 14, TODO 168, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-105, C-106, C-107.
+- Jurnal terakhir AGEN-1: 2026-12-24 12:05 UTC, sumber A-006 terbukti di `main`.
+- Jurnal terakhir AGEN-2: 2026-12-24 10:49 UTC, C-103 digabung; C-104 selesai.
 
 <!-- status:end -->
 
