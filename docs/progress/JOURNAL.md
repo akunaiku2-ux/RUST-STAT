@@ -353,3 +353,16 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   `terbukti`.
 - C-002 juga sudah `DONE` dan G2 terbuka. Berikutnya A-002; pilihan kerangka UI dan bukti G1-G12
   tetap berada di A-009, bukan dianggap selesai oleh audit dokumen ini.
+
+## 2026-12-24 07:05 UTC, A-002 dimulai
+
+- Merge sinkronisasi `b59900e` membawa `main` `f7ce9ce` (C-012 milik AGEN-2) dan sudah didorong.
+  `git diff --name-status origin/main..HEAD` kosong sebelum pekerjaan A-002; tidak ada suntingan metode.
+- Sumber resmi Fluent 2 dibaca untuk token, tipografi, warna, bentuk/elevasi, gerak, dan tata letak.
+  Nilai konkret dipin pada commit `microsoft/fluentui` `2a7b620d972da33efc97f8f19030cb7d6e41910b`;
+  paket npm `@fluentui/react-theme` 9.2.3 dan `@fluentui/tokens` 1.0.0-alpha.25 dijalankan hanya sebagai
+  probe data Node untuk memeriksa ekspor tema. Ini bukan build/test Rust atau bukti framework UI.
+- Temuan yang wajib dipisahkan: Subtitle 1 situs 20/26 px versus React 20/28 px; nama radius dan ujung
+  ramp spasi berbeda; komentar hex hasil-generate tidak selalu sesuai `brandWeb`; durasi React 50–500 ms
+  bukan skala WinUI. Nilai 83–400 ms pada C.3b tetap usulan awal Nalar yang boleh disetel, bukan fakta
+  Fluent. Dokumen referensi sedang disusun; sintesis tetap A-008 dan katalog gerak tetap A-045.
