@@ -174,3 +174,12 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
 - Koreksi: draf tes memuat 10,29 sebagai nilai terbitan Tabel 1 Patton, Politis, dan White (2009), padahal makalah
   mencetak 10,23; 10,29 adalah hasil rumus. Sumber asli dibaca ulang. Nilai cetak itu tidak cocok dengan rumus makalah
   sendiri, jadi tidak dipakai sebagai acuan dan perbedaannya dicatat di spesifikasi.
+
+## 2026-12-24 06:42 UTC, C-012: selesai
+
+- Bukti: PR #49. Nilai R `boot`, SciPy, RFC 8439, dan perhitungan eksak cocok. Wild cluster bootstrap sama dengan
+  pencocokan ulang untuk setiap pola tanda, pada empat varian. 20.000 kasus per properti.
+- Nilai kedua di Tabel 1 makalah koreksi blok juga tidak cocok dengan rumusnya (2,31 terhadap 2,3048), ditemukan
+  oleh tes. Toleransi tidak dilonggarkan; kedua nilai dikeluarkan dan dicatat.
+- Batas: wild cluster bootstrap tanpa nilai acuan terbitan; belum ada interval dari inversi uji terbatas, hipotesis
+  gabungan, atau klaster multi-arah. Kecepatan belum diukur (C-036).
