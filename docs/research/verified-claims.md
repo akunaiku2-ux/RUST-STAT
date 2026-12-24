@@ -44,7 +44,7 @@ our runners are proven by the named task.
 | `polars-readstat-rs` is MIT | B.6 (1642) | dibantah | Apache-2.0, and its closure compiles C |
 | Fluent System Icons are MIT; fallbacks Lucide ISC, Phosphor MIT, Tabler MIT | C.3b (1788) | dikonfirmasi | repository licences |
 | `usvg`/`resvg` are permissive and pure Rust | C.3b (1790) | dikonfirmasi | Apache-2.0 OR MIT; clean closure |
-| Fluent motion: 83 to 100, 167 to 200, 250 to 300, at most 400 ms | C.3b (1798) | dikonfirmasi | WinUI 83/167/250 ms; Fluent 2 tokens 50 to 500 ms |
+| Initial Nalar motion tokens (83–100, 167–200, 250–300, maximum 400 ms) are proposals that may be tuned after Fluent 2 verification | C.3b (1798) | dikonfirmasi as prompt guidance, not as Fluent token values | Pinned Fluent UI React durations span 50–500 ms in eight named steps; WinUI is separate and remains A-003/A-004. This study does not auto-tune C.3b; final Nalar values belong to A-008/A-045 and an ADR. See `docs/design/references/fluent2.md` |
 | High DPI needs `PerMonitorV2`; unaware windows are bitmap-stretched | A.15 (1535) | dikonfirmasi | Microsoft High DPI docs; proof at A-009, A-034 |
 | Windows IME works through the window library; bidi and complex scripts are limited in Rust text engines | A.15 (1536) | berubah | `winit` has IME events; `cosmic-text` uses `unicode-bidi`, `epaint` does not; RTL stays unsupported |
 | Segoe UI Variable may not be bundled | A.15 (1537) | dikonfirmasi | Microsoft font FAQ; load at run time (A-011) |
