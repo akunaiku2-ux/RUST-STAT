@@ -1,0 +1,19 @@
+[package]
+name = "stat-report"
+description = "Builders for result blocks and generator of the method pages"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+stat-contract = { path = "../stat-contract" }
+
+[dev-dependencies]
+proptest = { version = "1.12", default-features = false, features = ["std"] }
+
+[lints]
+workspace = true

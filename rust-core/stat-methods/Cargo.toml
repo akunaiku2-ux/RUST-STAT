@@ -11,5 +11,9 @@ publish.workspace = true
 [dependencies]
 stat-data = { path = "../stat-data" }
 
+[dev-dependencies]
+serde_json.workspace = true
+stat-report = { path = "../stat-report" }
+
 [lints]
 workspace = true
