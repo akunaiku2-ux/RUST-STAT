@@ -874,6 +874,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
+name = "ppv-lite86"
+version = "0.2.21"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "85eae3c4ed2f50dcfe72643da4befc30deadb458a9b590d720cde2f2b1e97da9"
+dependencies = [
+ "zerocopy",
+]
+
+[[package]]
 name = "proc-macro2"
 version = "1.0.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -930,6 +939,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c3c39e495a89562f371647a166266ac5e2e5e1734a9961edbf41222eab2697d7"
 dependencies = [
  "getrandom",
+ "rand_core",
+]
+
+[[package]]
+name = "rand_chacha"
+version = "0.10.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "436542124ba846055e06bed3f40c2705a86c310daa8bb89c8304ff34f0e4a69c"
+dependencies = [
+ "ppv-lite86",
  "rand_core",
 ]
 
@@ -1184,6 +1203,7 @@ dependencies = [
  "serde_json",
  "stat-linalg",
  "stat-math",
+ "stat-resample",
 ]
 
 [[package]]
@@ -1194,6 +1214,17 @@ dependencies = [
  "proptest",
  "serde_json",
  "stat-linalg",
+]
+
+[[package]]
+name = "stat-resample"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "proptest",
+ "rand_chacha",
+ "rayon",
+ "stat-math",
 ]
 
 [[package]]

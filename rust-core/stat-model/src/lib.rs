@@ -5,6 +5,7 @@
 //!   cross-sectional dependence, and small-sample degrees of freedom
 //! - [`PolynomialFit`]: polynomials of high degree without loss of digits
 //! - [`wald`]: joint tests of linear hypotheses
+//! - [`WildCluster`]: wild cluster bootstrap for few clusters
 //!
 //! Formulas and sources: `docs/literature/linear-model.md`.
 
@@ -17,6 +18,7 @@ mod linear;
 mod polynomial;
 mod sandwich;
 mod wald;
+mod wild;
 
 pub use error::ModelError;
 pub use hac::{Hac, Kernel};
@@ -24,3 +26,4 @@ pub use linear::LinearModel;
 pub use polynomial::PolynomialFit;
 pub use sandwich::{ClusterCorrection, HcCorrection, RobustCovariance, Sandwich};
 pub use wald::{Wald, wald};
+pub use wild::{WildCluster, WildScores, WildTest};

@@ -1,6 +1,7 @@
 use std::fmt;
 
 use stat_linalg::LinalgError;
+use stat_resample::ResampleError;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ModelError {
@@ -27,7 +28,12 @@ pub enum ModelError {
     /// The hypotheses cannot be tested jointly: they are redundant, or there are more of them than
     /// the covariance matrix supports (for example, more than the number of clusters minus one).
     SingularHypotheses,
+    /// Without this cluster the hypothesis cannot be tested at all.
+    DecisiveCluster {
+        label: usize,
+    },
     Linalg(LinalgError),
+    Resample(ResampleError),
 }
 
 impl fmt::Display for ModelError {
@@ -54,6 +60,13 @@ impl fmt::Display for ModelError {
                 write!(f, "a unit is observed more than once at time {time}")
             }
             Self::SingularHypotheses => write!(f, "the hypotheses cannot be tested jointly"),
+            Self::DecisiveCluster { label } => {
+                write!(
+                    f,
+                    "the coefficients cannot be estimated without cluster {label}"
+                )
+            }
+            Self::Resample(error) => write!(f, "{error}"),
             Self::Linalg(error) => write!(f, "{error}"),
         }
     }
@@ -64,5 +77,11 @@ impl std::error::Error for ModelError {}
 impl From<LinalgError> for ModelError {
     fn from(error: LinalgError) -> Self {
         Self::Linalg(error)
+    }
+}
+
+impl From<ResampleError> for ModelError {
+    fn from(error: ResampleError) -> Self {
+        Self::Resample(error)
     }
 }
