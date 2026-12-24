@@ -57,4 +57,8 @@
   klaster, HAC, Driscoll-Kraay, dan derajat bebas `satterthwaite`. Metode wajib memperingatkan bila `saturated > 0`
   atau `truncated`. Polinomial selalu lewat `PolynomialFit`.
 - Jumlah atas banyak baris: pakai `stat_math::summation` atau jumlah per blok, bukan `iter().sum()`.
-- Berikutnya `C-012` (resampling), lalu C-014.
+- `C-012` selesai (PR #49): `stat_resample::{Streams, replicate, Scheme, Bootstrap, permutation_test, block_length}` dan
+  `stat_model::WildCluster`. Satu aliran per replikasi, `for_step` untuk tiap langkah acak dalam satu metode.
+  Laporkan `limited`, `failed`, `undefined`, dan `ties` bila tidak nol.
+- Nilai cetak yang tidak cocok dengan rumus dicatat dan dikeluarkan dari tes, tidak pernah diganti.
+- Berikutnya `C-014` (inti deret waktu).

@@ -165,3 +165,21 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
 - Batas: CR2 dan derajat bebasnya belum punya nilai terbitan, hanya definisi langsung dan kasus yang dihitung tangan.
   CR2 dan CR3 hanya untuk satu arah klaster. Pemilihan bandwidth otomatis belum ada (C-119). Kecepatan belum diukur
   (C-036).
+
+## 2026-12-23 06:30 UTC, C-012: resampling dan RNG (dimulai)
+
+- Riset dan log pencarian di `docs/literature/resampling.md`; 14 karya baru masuk bibliografi (total 278).
+- Penyimpangan dari B.3: draf kode `stat-resample` ditulis sebelum spesifikasinya. Spesifikasi menyusul sebelum
+  commit pertama dan kode diperiksa terhadapnya.
+- Koreksi: draf tes memuat 10,29 sebagai nilai terbitan Tabel 1 Patton, Politis, dan White (2009), padahal makalah
+  mencetak 10,23; 10,29 adalah hasil rumus. Sumber asli dibaca ulang. Nilai cetak itu tidak cocok dengan rumus makalah
+  sendiri, jadi tidak dipakai sebagai acuan dan perbedaannya dicatat di spesifikasi.
+
+## 2026-12-24 06:42 UTC, C-012: selesai
+
+- Bukti: PR #49. Nilai R `boot`, SciPy, RFC 8439, dan perhitungan eksak cocok. Wild cluster bootstrap sama dengan
+  pencocokan ulang untuk setiap pola tanda, pada empat varian. 20.000 kasus per properti.
+- Nilai kedua di Tabel 1 makalah koreksi blok juga tidak cocok dengan rumusnya (2,31 terhadap 2,3048), ditemukan
+  oleh tes. Toleransi tidak dilonggarkan; kedua nilai dikeluarkan dan dicatat.
+- Batas: wild cluster bootstrap tanpa nilai acuan terbitan; belum ada interval dari inversi uji terbatas, hipotesis
+  gabungan, atau klaster multi-arah. Kecepatan belum diukur (C-036).
