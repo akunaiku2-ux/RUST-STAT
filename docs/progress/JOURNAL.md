@@ -865,3 +865,44 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   aset, prompt beku, referensi lama, atau artefak AGEN-2 yang ditambahkan/diubah.
 - A-008 masih `IN_PROGRESS`/`sebagian`; commit sumber dan PR bukan bukti penerimaan. Autofix, CI pada
   SHA final, merged-`main`, closeout, dan sinkronisasi delta kosong masih wajib sebelum DONE/`terbukti`.
+
+## 2026-12-22 UTC, sumber A-008 terbukti di `main`; closeout disiapkan
+
+- PR sumber #80 merge squash sebagai `38dadcf487ad3da6f61157c59a60f5cb2e273cff` pada stempel GitHub
+  `2026-12-25T07:51:25Z`. SHA final sumber `9109bf32889e15957d8c5310e553882b8b237e81` dan tree
+  `9c588bb59cd5efc8306633be062229d07acfb8d0` lulus autofix 51750056174, dispatch `ci` 51750187658,
+  dan `ci-guard` 51750190256. Job Windows diskip sesuai aturan docs-only dan status check melaporkan
+  sukses; `gh pr checks 80` exit 0. Run PR-event `action_required` tidak dipakai sebagai bukti kelulusan.
+- Run push-`main` pada `38dadcf` lulus `ci` 51750515881 dan `ci-guard` 51750515896. Sinkronisasi
+  `22dd1569b5dd003d5820d1297350db45aee42dec` mempunyai parent `9109bf3` dan `38dadcf`, tree identik
+  dengan `origin/main`, serta delta konten kosong; commit sinkronisasi sudah dipush.
+- Koreksi penanggalan: metadata artefak dan entri A-008 memakai tanggal sesi yang diberikan,
+  **2026-12-22**. Clock sandbox dan stempel GitHub Actions/API yang diamati menunjukkan **2026-12-25**;
+  perbedaan clock eksternal ini dicatat apa adanya, termasuk stempel merge di atas. Riwayat append-only
+  tidak ditulis ulang dan ID/stempel run tetap dikutip persis.
+- Probe sumber pada baseline sinkronisasi lulus 1.820 assertion termasuk 148 kontras dan audit binary
+  font; `rumdl` 0.4.3 lulus pada sembilan file dan `git diff --check` lulus. Probe closeout dijalankan
+  setelah record manual ditulis; hasilnya dicatat pada entri berikutnya.
+- Closeout mengubah tepat empat record manual: LEDGER, JOURNAL, bagian keputusan CONTEXT, dan
+  TRACEABILITY. Spesifikasi, log riset, indeks, ADR, prompt beku, referensi lama, dan artefak AGEN-2
+  tidak diubah; dokumen/blok status turunan menunggu `autofix`. Baseline `22dd156` sudah memuat
+  finalisasi record A-007 dari start-record `b90f4bd`; closeout ini tidak mengubah baris atau artefak
+  A-007.
+- LEDGER menandai A-008 DONE dan TRACEABILITY `terbukti` hanya untuk sintesis dokumentasi C.3, bukan
+  implementasi/runtime atau klaim kualitas yang belum diuji. Penerimaan closeout masih memerlukan CI
+  pada SHA final closeout, run merged-`main` berikutnya, sinkronisasi akhir delta kosong, dan komentar
+  penerimaan. A-009 tidak dipilih dalam tugas ini; A-045, A-025, dan AGEN-2 tetap terpisah.
+
+## 2026-12-22 UTC, closeout A-008 diverifikasi lokal
+
+- Probe `/tmp/a008_closeout_probe.py` lulus **1.864 assertion**, termasuk seluruh 1.820 pemeriksaan
+  artefak sumber, 148 assertion kontras, audit binary font, tepat empat record manual, JOURNAL
+  append-only, blok status CONTEXT byte-identik, artefak sumber identik dengan merge #80, serta prompt
+  beku/path AGEN-2 tidak berubah. Baris A-007 juga dibandingkan byte-for-byte dengan baseline.
+- `rumdl` 0.4.3 lulus untuk sembilan file yang diperiksa dan `git diff --check` lulus. Diff closeout
+  berisi 47 penambahan dan 15 penghapusan pada CONTEXT/JOURNAL/LEDGER/TRACEABILITY saja. Ini precheck
+  lokal, bukan pengganti autofix, CI SHA final closeout, atau run merged-`main`.
+- A-008 ditandai DONE/`terbukti` hanya untuk sintesis dokumentasi yang sudah hijau di `main`; penerimaan
+  closeout tetap menunggu PR closeout, autofix, exact-head CI/guard, merged-`main`, sinkronisasi akhir
+  delta kosong, dan komentar penerimaan. Tidak ada framework A-009 yang dipilih atau implementasi yang
+  diklaim.
