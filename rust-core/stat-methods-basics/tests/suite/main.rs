@@ -7,6 +7,7 @@ mod assumptions;
 mod explore;
 mod frequencies;
 mod properties;
+mod posthoc;
 mod proportion;
 mod risk;
 mod sample;
