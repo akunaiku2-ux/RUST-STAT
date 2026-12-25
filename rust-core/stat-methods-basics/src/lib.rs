@@ -5,6 +5,7 @@
 
 mod anova;
 mod assumptions;
+pub mod cluster;
 mod comparison;
 pub mod corr;
 mod crosstabs;
@@ -37,4 +38,5 @@ pub fn register(registry: &mut MethodRegistry) {
     corr::register(registry);
     reliability::register(registry);
     dimred::register(registry);
+    cluster::register(registry);
 }

@@ -4,6 +4,7 @@
 mod anova;
 mod association;
 mod assumptions;
+mod cluster;
 mod corr;
 mod dimred;
 mod explore;
