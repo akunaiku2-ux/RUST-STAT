@@ -6,6 +6,7 @@ mod association;
 mod assumptions;
 mod explore;
 mod frequencies;
+mod posthoc;
 mod properties;
 mod proportion;
 mod risk;

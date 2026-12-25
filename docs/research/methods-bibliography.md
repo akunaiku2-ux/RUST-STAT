@@ -239,6 +239,9 @@ What this list does and does not establish:
 | Okada | 2013 | Is Omega Squared Less Biased? a Comparison of Three Major Effect Size Indices in One-Way Anova | Behaviormetrika 40, 129-147 | `10.2333/bhmk.40.129` |
 | Olejnik, Algina | 2003 | Generalized Eta and Omega Squared Statistics: Measures of Effect Size for Some Common Research Designs | Psychological Methods 8, 434-447 | `10.1037/1082-989X.8.4.434` |
 | Searle, Speed, Milliken | 1980 | Population Marginal Means in the Linear Model: An Alternative to Least Squares Means | The American Statistician 34, 216-221 | `10.1080/00031305.1980.10483031` |
+| Dunn | 1961 | Multiple Comparisons among Means | Journal of the American Statistical Association 56, 52-64 | `10.1080/01621459.1961.10482090` |
+| Sauder, DeMars | 2019 | An Updated Recommendation for Multiple Comparisons | Advances in Methods and Practices in Psychological Science 2, 26-44 | `10.1177/2515245918808784` |
+| Lee, Lee | 2018 | What is the proper way to apply the multiple comparison test? | Korean Journal of Anesthesiology 71, 353-360 | `10.4097/kja.d.18.00242` |
 
 ## C-107, C-108: general.nonpar, general.corr
 
@@ -437,4 +440,4 @@ Three DOIs guessed from memory did not match and were discarded: `10.3982/QE1675
 `10.1093/ectj/utaa015` (an unrelated erratum) and `10.1111/j.2517-6161.1976.tb01599.x` (a paper on
 sequential binomial tests). Nothing may enter the catalogue with `verified: true` without a lookup.
 
-Total: 319 verified records.
+Total: 322 verified records.
