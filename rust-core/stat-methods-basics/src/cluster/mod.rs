@@ -200,6 +200,7 @@ fn build_cases(
             labels.push(variable(&cx.data, name));
             columns.push(values.values);
         }
+        let constant = is_constant(&columns);
         found.push(CaseData {
             lead: split_cells(&group.split),
             labels,
@@ -208,7 +209,7 @@ fn build_cases(
             n: complete_count,
             missing: (complete.len() - complete_count) as f64,
             weighted,
-            constant: is_constant(&columns),
+            constant,
         });
     }
     Ok(found)
