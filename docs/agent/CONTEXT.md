@@ -26,9 +26,9 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 27, TODO 85, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: A-008, A-044, A-045.
+- AGEN-1: DONE 27, TODO 84, BLOCKED_EXTERNAL 0; aktif: A-008; berikutnya: A-044, A-045, P-008.
 - AGEN-2: DONE 15, TODO 167, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-106, C-107, C-108.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC, sumber A-007 terbukti di `main`; closeout disiapkan.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC, hasil pre-commit A-008 setelah koreksi.
 - Jurnal terakhir AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai.
 
 <!-- status:end -->
@@ -121,11 +121,44 @@
   2.617 assertion dan 179/179 blob SHA-1 lokal. `rumdl` 0.4.3 dan `typos` CI hijau.
   Sumber PR #78 merge sebagai `5d0cb87`; SHA final `1b9c4ba`, autofix 51746007171,
   dispatch 51746158966/51746162071, dan run merged-`main` 51746539590/51746539439 hijau.
-  Sinkronisasi `813cddd` mempunyai tree identik dan delta kosong. Record closeout menandai
-  DONE/`terbukti` hanya untuk studi dokumentasi, bukan runtime, rendering, numerik, usability,
-  aksesibilitas, performa, atau adopsi framework. Penerimaan closeout masih memerlukan CI
-  pada SHA final closeout dan run merged-`main` berikutnya. A-008 mengikuti setelah closeout;
-  A-025 dan AGEN-2 Issue #71 tetap terpisah.
+  Sinkronisasi `813cddd` mempunyai tree identik dan delta kosong. Closeout PR #79 merge sebagai
+  `de7ed660789c15268aa06e49e196419d10be9ebc`; dispatch head final 51747167611/51747170065 lulus.
+  Run merged-`main` guard 51747537248 lulus; ci 51747537173 attempt 1 gagal pada property test
+  numerik yang sudah ada dan attempt 2 lulus pada SHA tanpa perubahan kode. Kegagalan awal dan batas
+  klaim dicatat di PR, bukan dianggap bukti korektnya numerik. Sinkronisasi akhir `ddd10d9512b6b18d9e9f53203ad5b3e4da2391d3`
+  mempunyai tree identik dan delta kosong; probe penerimaan lulus 1.654 assertion. Penerimaan akhir
+  `issuecomment-8059815637` hanya untuk studi dokumentasi dan record, bukan runtime, rendering,
+  numerik, usability, aksesibilitas, performa, atau adopsi framework. A-025 dan AGEN-2 Issue #71
+  tetap terpisah.
+
+## Sintesis bahasa desain (A-008, aktif)
+
+- Draft artefak: `docs/design/design-language.md`, `docs/research/design-language.md`, indeks riset,
+  dan ADR `APP-0004`. Spesifikasi memuat D01–D15, X01–X18, token C.3, komponen, state asinkron,
+  persistensi, dan peta Rust. A-009 tetap memilih framework; A-045 tetap memiliki katalog/tes animasi.
+- Keputusan draft: ramp native Windows; Segoe hanya terpasang; fallback OFL Inter dan JetBrains Mono;
+  `tnum` eksplisit; palet semantic Light/Dark dengan fallback aksen; radius 0/2/4/8; material opsional
+  dengan fallback solid; breakpoint `<=640`, `640 < w < 1008`, `>=1008`; minimum window 500×360 lp dan central 360×160 lp;
+  tepat dua densitas (data 40/24 lp, kontrol 32/28 lp, compact awal); gerak maksimum 400 ms dan
+  reduced-motion 0 ms; grid/chart/Model Canvas menjadi kanvas kustom Nalar.
+- Audit Inter pada commit `353b61b9f4430d5f420d56605a6e7993e0941470`: lisensi OFL-1.1, blob font
+  `4ab79e0102bbe0ffa1ed879b13e52ac8c6487833`, SHA-256
+  `4989b125924991b90d05b2d16e0e388c48f7d5bb8b30539bbf9c755278d0ccaf`. fontTools 4.60.1 menemukan
+  `tnum`; uharfbuzz 0.57.0 memberi advance 1.328 unit untuk setiap digit dengan `tnum`, sedangkan
+  default proporsional. Audit JetBrains Mono pada commit
+  `19371302b95d218af43299bce79ddbddd0bc364d`: OFL-1.1, blob
+  `711830ede02a366f8b99f88e52f3148405e67eaf`, SHA-256
+  `e6fd0d7e91550b3ed2b735d4312474362c4716edc4fc0577a0f61ed782d5aed1`; digit 0–9 masing-masing 600
+  unit pada 1000 unit/em. Font hanya diaudit di `/tmp`, tidak disalin; tidak ada klaim renderer Nalar,
+  DPI, cakupan menyeluruh, atau skrip kompleks.
+- Palet akhir memakai tertiary Light `#52616C` dan Dark `#ADBEC9` setelah kandidat awal gagal ambang
+  pada pressed/selected surface. Audit independen lulus 148 assertion kontras. Probe artefak awal lulus
+  1.796 assertion, final-draft 1.804 assertion, dan pasca-koreksi 1.820 assertion; `rumdl` 0.4.3 nol
+  temuan pada delapan file;
+  link/tabel/whitespace lulus.
+- A-008 masih `IN_PROGRESS`, TRACEABILITY `sebagian`: belum ada PR, autofix, CI, merged-`main`, atau
+  closeout. Semua token adalah keputusan dokumen, bukan implementasi; tidak ada klaim runtime,
+  rendering, numerik, accessibility, usability, performa, atau adopsi framework.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 

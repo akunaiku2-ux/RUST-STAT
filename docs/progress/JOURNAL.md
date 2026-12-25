@@ -767,3 +767,101 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   AnovaCraft tetap inventaris/lisensi saja dan `variance` tidak diteliti. Penerimaan closeout
   masih memerlukan CI pada SHA final closeout dan run merged-`main` berikutnya; A-008/A-025
   dan AGEN-2 Issue #71 tetap terpisah.
+
+## 2026-12-22 UTC, A-007 diterima dan A-008 dimulai
+
+- Closeout A-007 telah selesai sebelum tugas berikutnya dimulai. PR #79 merge sebagai
+  `de7ed660789c15268aa06e49e196419d10be9ebc`; head final `f2f1576` lulus dispatch
+  51747167611/51747170065. Run merged-`main` guard 51747537248 lulus. Run ci 51747537173 attempt 1
+  gagal pada property test numerik `normality_does_not_depend_on_scale_shift_or_direction`; rerun
+  penuh attempt 2 lulus pada commit yang sama tanpa perubahan kode. Kegagalan awal dicatat dalam
+  komentar PR 8059772255 dan tidak dijadikan klaim diagnosis atau korektnya numerik.
+- Sinkronisasi akhir `ddd10d9512b6b18d9e9f53203ad5b3e4da2391d3` mempunyai parent head teruji dan
+  merge closeout, tree identik dengan `origin/main`, serta delta kosong. Probe penerimaan lulus
+  1.654 assertion untuk 179 sumber, 132 sitasi, record, parent/tree, dan working tree bersih.
+  Penerimaan akhir diposting sebagai `issuecomment-8059815637`, hanya untuk studi dokumentasi A-007.
+- A-008 kini satu-satunya tugas AGEN-1 `IN_PROGRESS`. Scope adalah sintesis C.3 menjadi token Nalar
+  yang tegas, alasan, konflik yang diselesaikan, dan peta implementasi Rust; framework tetap A-009,
+  katalog/tes gerak tetap A-045, dan implementasi desain tetap tugas berikutnya.
+- Enam referensi yang sudah merge dibaca untuk rekonsiliasi. Audit tambahan font Inter memakai commit
+  `353b61b9f4430d5f420d56605a6e7993e0941470`, lisensi `LICENSE.txt` blob
+  `9b2ca37b3ffc77391d8b2ebef4a974ef32bf46ea`, dan font `docs/font-files/InterVariable.ttf` blob
+  `4ab79e0102bbe0ffa1ed879b13e52ac8c6487833` dengan SHA-256
+  `4989b125924991b90d05b2d16e0e388c48f7d5bb8b30539bbf9c755278d0ccaf`.
+  Lisensi menyatakan SIL OFL 1.1. fontTools 4.60.1 menemukan `tnum`; uharfbuzz 0.57.0 mengukur advance
+  1.328 unit untuk setiap digit 0–9 ketika `tnum` aktif, sedangkan default proporsional. Audit hanya
+  membaca berkas di `/tmp`; tidak ada font atau aset pihak ketiga yang disalin ke repo. Ini bukan uji
+  shaping/rendering Nalar, DPI, atau dukungan skrip kompleks.
+- Belum ada spesifikasi final, log sintesis, ADR, PR, autofix, atau bukti CI untuk A-008. LEDGER
+  menandai `IN_PROGRESS` dan TRACEABILITY tetap `belum`; blok status turunan tidak diedit manual.
+
+## 2026-12-22 UTC, draf sintesis A-008 diverifikasi lokal
+
+- Start record A-008 `b90f4bdad737abb0c5441faad7e87eba946465ef` sudah dipush sebelum artefak substantif.
+  Draft kini menambah `docs/design/design-language.md`, `docs/research/design-language.md`, indeks riset,
+  dan `docs/adr/APP-0004-design-language.md`. Spesifikasi memuat D01–D15, X01–X18, seluruh keluarga token
+  C.3, komponen wajib, grid/output/Model Canvas, state asinkron/persistensi, dan peta implementasi Rust.
+- Keputusan dokumen dibuat tegas: semantic token; ramp native Windows; Segoe terpasang tanpa redistribusi;
+  fallback OFL Inter/JetBrains Mono dengan `tnum` eksplisit; palet semantic dan fallback aksen sistem;
+  radius 0/2/4/8 lp; material opsional dengan fallback solid; breakpoint `<=640`, `640 < w < 1008`,
+  `>=1008`; minimum window 500×320 lp; tepat dua densitas dengan data 40/24 lp dan kontrol 32/28 lp;
+  compact sebagai awal; gerak 0/100/200/250/300/400 ms; grid/chart/Model Canvas sebagai kanvas kustom.
+  Semua adalah keputusan spesifikasi, bukan hasil implementasi atau pengukuran runtime.
+- Cakupan bacaan enam referensi dicatat per rentang, bukan diklaim sebagai audit ulang seluruh berkas.
+  Query Inter `main` yang gagal dicatat dan dikoreksi ke default branch `master`. Audit Inter pin
+  `353b61b9f4430d5f420d56605a6e7993e0941470` dan JetBrains Mono pin
+  `19371302b95d218af43299bce79ddbddd0bc364d` memverifikasi teks OFL-1.1, Git blob SHA-1, SHA-256,
+  tabel font, dan shaping terbatas dengan fontTools 4.60.1/uharfbuzz 0.57.0. Inter memerlukan `tnum`
+  untuk advance digit yang sama; JetBrains Mono menghasilkan 600 unit per digit pada font yang diaudit.
+  Binary hanya berada di `/tmp` dan tidak menjadi dependensi atau aset repo.
+- Audit warna independen lulus 148 assertion. Kandidat tertiary Light `#5B6B76` gagal pada pressed surface
+  (4.3535:1) sehingga diganti `#52616C`; kandidat Dark `#9FB0BC` gagal pada selected surface (4.3566:1)
+  sehingga diganti `#ADBEC9`. Seluruh audit diulang setelah koreksi. Rasio tetap kalkulasi statis, bukan
+  konformansi aksesibilitas atau pengukuran rendering.
+- Probe `/tmp/a008_probe.py` lulus 1.796 assertion untuk register, URL, nilai palet, perhitungan ulang
+  kontras, hash/tabel/shaping font, aritmetika densitas/pegas, partition breakpoint, link relatif, struktur
+  tabel Markdown, path yang diizinkan, dan file beku. `rumdl` 0.4.3 nol temuan pada spesifikasi, log, dan
+  ADR; `git diff --check` lulus. Ini pra-pemeriksaan lokal MODE-GH, bukan kompilasi/tes Rust atau CI.
+- A-008 tetap `IN_PROGRESS` dan TRACEABILITY `sebagian`: belum ada PR, autofix, CI, merged-`main`, atau
+  closeout. Blok status turunan tidak diedit manual. Tidak ada runtime, rendering, numerik, aksesibilitas,
+  usability, performa, adopsi framework, atau penyelesaian redistribusi font yang diklaim. A-009/A-045,
+  A-025, AnovaCraft/`variance`, dan seluruh pekerjaan AGEN-2 tetap terpisah.
+
+## 2026-12-22 UTC, final-draft A-008 sebelum PR sumber
+
+- Setelah LEDGER, TRACEABILITY, JOURNAL, dan bagian manual CONTEXT diperbarui, probe penuh diulang dan
+  lulus 1.804 assertion dengan delapan path dokumentasi yang dimaksud. Hasil awal 1.796 assertion tetap
+  dicatat; kenaikan berasal dari pemeriksaan status final-draft dan penghapusan placeholder, bukan dari
+  klaim runtime baru. `rumdl` 0.4.3 juga lulus untuk delapan file.
+- Probe record dipisahkan dari probe artefak agar perubahan blok status oleh `autofix` nanti tidak
+  disalahartikan sebagai edit manual. Sebelum commit sumber, blok status harus byte-identik dengan start
+  record, JOURNAL harus append-only, enam referensi A-002–A-007 harus byte-identik dengan `origin/main`,
+  dan prompt/artefak AGEN-2 tidak boleh berubah.
+- Belum ada commit substantif, PR, autofix, atau CI untuk draf ini. A-008 tetap `IN_PROGRESS`/
+  `sebagian`; langkah berikutnya adalah audit record, commit/push delapan path secara eksplisit, query PR
+  dengan head yang tepat, lalu autofix dan bukti SHA final serta merged-`main` sebelum closeout.
+
+## 2026-12-22 UTC, koreksi konsistensi minimum vertikal A-008
+
+- Review sebelum commit menemukan bahwa proposal awal window 500×320 lp tidak konsisten dengan central
+  minimum 360×240 lp setelah chrome dan margin diperhitungkan. Nilai awal tetap tersimpan pada entri
+  append-only sebelumnya; draf kini memakai window **500×360 lp** dan central **360×160 lp**.
+- Menu bar dieksplisitkan 32/28 lp. Dengan asumsi konservatif menu dan command bar ditumpuk serta margin
+  Narrow vertikal total 24 lp, budget nyaman adalah `32+32+40+32+28+160+24 = 348 lp` dan ringkas
+  `32+28+32+28+24+160+24 = 328 lp`; keduanya muat dalam 360 lp. Dock tambahan menjadi overlay bila tidak
+  muat. Ini pemeriksaan aritmetika layout, bukan pengukuran jendela/rendering.
+- Spesifikasi, log, ADR, CONTEXT, dan probe diperbarui sebelum commit substantif. Hasil probe pada entri
+  sebelumnya tetap merupakan hasil historis yang benar pada saat itu; hasil setelah koreksi akan dicatat
+  pada bukti PR/head final.
+
+## 2026-12-22 UTC, hasil pre-commit A-008 setelah koreksi
+
+- Probe artefak setelah koreksi minimum vertikal dan pembaruan bukti lulus **1.820 assertion**, termasuk
+  148 assertion kontras, audit binary font, aritmetika vertikal 348/328 lp, dan tepat delapan path.
+  Probe record terpisah lulus **46 assertion**; `rumdl` 0.4.3 lulus untuk delapan file dan
+  `git diff --check` lulus. Angka 1.796/1.804 pada entri sebelumnya dipertahankan sebagai riwayat.
+- Delapan path yang akan di-commit secara eksplisit adalah spesifikasi desain, log riset, indeks riset,
+  ADR APP-0004, CONTEXT, JOURNAL, LEDGER, dan TRACEABILITY. Belum ada file generated, kode Rust, font,
+  aset, prompt beku, referensi lama, atau artefak AGEN-2 yang ditambahkan/diubah.
+- A-008 masih `IN_PROGRESS`/`sebagian`; commit sumber dan PR bukan bukti penerimaan. Autofix, CI pada
+  SHA final, merged-`main`, closeout, dan sinkronisasi delta kosong masih wajib sebelum DONE/`terbukti`.
