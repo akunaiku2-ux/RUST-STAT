@@ -83,18 +83,22 @@ Exact-version documentation was checked before selecting APIs:
 - `resvg` 0.51.0: `render(tree, transform, &mut PixmapMut)` has three arguments, not the older
   two-argument form. `usvg` 0.51.0: `Tree::from_data(data, &Options, &Resolvers)` and `from_str`
   require resolver arguments. These are comparison-only findings, not production suitability claims.
-- `ico` 0.6.0 and `png` 0.18.1 APIs were inspected as alternatives. A-044 instead uses a small
-  deterministic Rust PNG/ICO encoder so the identity build does not add those encoding dependency
-  graphs. The encoder must be tested structurally and its artifacts inspected; writing a format
-  ourselves is not evidence of decoder compatibility by itself.
+- `ico` 0.6.0 and `png` 0.18.1 APIs were inspected as alternatives. A-044 uses a small deterministic
+  Rust PNG/ICO container encoder with `miniz_oxide` 0.9.1 for zlib/DEFLATE level 6. The crate was
+  already in the workspace graph; its exact source at `760072554b0e80efc832a681e3affba1e652a030`
+  declares MSRV 1.60 and `MIT OR Zlib OR Apache-2.0`. PNG output remains RGBA8/filter 0, while the
+  bounded decoder accepts standard compressed zlib streams rather than only stored blocks. Structural
+  tests, an independent Python-zlib fixture, and artifact inspection are still required; writing the
+  container ourselves is not evidence of decoder compatibility by itself.
 
 ## 5. Dependency and purity pre-screen
 
 The crates.io index was queried through the pinned GitHub index repository. Important selected
 releases are `roxmltree` 0.21.3 (MSRV 1.60), `svgtypes` 0.15.3 (MSRV 1.65), `tiny-skia` 0.12.0 (no
-declared MSRV), and `tiny-skia-path` 0.12.0 (no declared MSRV), all below or absent relative to the
-workspace Rust 1.100 requirement. Default `tiny-skia` features include `std`, `simd`, and `png-format`;
-the production dependency disables defaults and enables only `std`. `roxmltree` defaults are limited
+declared MSRV), `tiny-skia-path` 0.12.0 (no declared MSRV), and `miniz_oxide` 0.9.1 (MSRV 1.60), all
+below or absent relative to the workspace Rust 1.100 requirement. Default `tiny-skia` features
+include `std`, `simd`, and `png-format`; the production dependency disables defaults and enables only
+`std`. `roxmltree` defaults are limited
 to `std` and `positions`.
 
 This is an index-level pre-screen, **not** a completed package licence/MSRV/purity audit. The resolved

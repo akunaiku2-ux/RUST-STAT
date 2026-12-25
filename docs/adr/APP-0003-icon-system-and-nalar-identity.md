@@ -55,6 +55,11 @@ pixels. Parsed vectors and rendered RGBA images have bounded caches; every raste
 asset variant, output geometry, tint, and direction so theme/accent/DPI changes cannot reuse a stale
 image. Cache hits are mechanism tests, not performance benchmarks.
 
+PNG/ICO container encoding stays in Nalar's Rust source and uses the already-resolved pure-Rust
+`miniz_oxide` 0.9.1 (`MIT OR Zlib OR Apache-2.0`, MSRV 1.60) for deterministic zlib level 6. The
+decoder is limited to non-interlaced RGBA8/filter-0 Nalar PNGs, bounds output from validated
+dimensions, and checks chunk CRCs plus zlib Adler-32. It is not presented as a general PNG decoder.
+
 ### 3. Semantic tint and consumption contracts stay independent of a UI framework
 
 `IconId`, `IconSize`, `IconStyle`, and `IconState` are typed. Regular is the ordinary variant and

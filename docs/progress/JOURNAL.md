@@ -956,3 +956,25 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - ADR APP-0003 berstatus proposed dan log riset mencatat batas bukti. Belum ada kode produksi, klaim
   render/16 px/DPI/aksesibilitas/performa, shell, About, framework, atau integrasi Windows. Artefak
   Rust dan inspeksi visual tetap wajib sebelum A-044 dapat dinyatakan selesai.
+
+## 2026-12-22 UTC, validasi render dan diagnostik artefak A-044
+
+- Head `12b7c4db97e74749943227c85c54047c86dfc752` memperoleh dispatch `ci` 51757079137 dan `ci-guard`
+  51757082312 yang keduanya sukses. Ini bukan bukti untuk head berikutnya. Pada `e8e93ee`, dev-run
+  51758051544 dan exact CI 51758054522 menemukan deklarasi shade 8 byte untuk sembilan karakter;
+  perbaikan satu baris berada di `3ab8ae9b646c02583b342da8759c26ede0188bf1`.
+- Dev-run 51758783614 pada `616dfa54e4f82db7db5cbffae71c362a7e9f00f0` lulus dan menerbitkan hex PNG
+  aktual melalui anotasi. Rekonstruksi langsung dari HTML job menghasilkan brand 16×16/1.108 byte dan
+  wordmark 42×16/2.772 byte; signature, dimensi, seluruh CRC chunk, zlib, dan panjang scanline lulus
+  pemeriksaan independen sebelum gambar dibuka. Mark terbaca sebagai N dan wordmark sebagai Nalar;
+  detail regresi/pita pada 16 px tetap terbatas dan bukan sertifikasi aksesibilitas atau DPI.
+- `ci-fast` pada run 51758786446 untuk head yang sama lulus: rustfmt, clippy Linux/Windows-target,
+  test workspace termasuk pembuatan/decoding galeri, doc, purity, registry, dan lockfile. Guard dispatch
+  51758789220 juga lulus. Saat catatan ini ditulis job Windows/full run belum terminal, sehingga head
+  tersebut belum memenuhi gerbang exact-head penuh. Artefak `digest-ci-fast` ID 17837927482 terdaftar
+  dengan SHA-256 `89b587cfe3e5f4690e3f7e7937166b3a7a93433416e5fdab501b2b0870e6707f`, tetapi unduhan
+  blob selalu EOF di sandbox; artefak ZIP tidak diklaim sudah dibuka.
+- Increment kerja berikutnya menambahkan kompresi zlib melalui `miniz_oxide` 0.9.1 yang sudah ada di
+  graph, fixture zlib independen, validasi dimensi sebelum alokasi, tiga sheet kontak seluruh varian,
+  dan sheet review identitas lima palet. Galeri direncanakan menjadi 13 file/1.044 render. Perubahan
+  ini belum dikompilasi dan belum menjadi bukti; baseline snapshot serta hasil exact-head menyusul.

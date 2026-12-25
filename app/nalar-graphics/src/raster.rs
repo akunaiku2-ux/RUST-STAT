@@ -330,7 +330,7 @@ fn shared_hue(layers: &[(&VectorGraphic, Rgba)]) -> Option<Rgba> {
     hue
 }
 
-fn image_byte_len(width: u32, height: u32) -> Option<usize> {
+pub(crate) fn image_byte_len(width: u32, height: u32) -> Option<usize> {
     if width == 0 || height == 0 || width > MAX_RASTER_DIMENSION || height > MAX_RASTER_DIMENSION {
         return None;
     }

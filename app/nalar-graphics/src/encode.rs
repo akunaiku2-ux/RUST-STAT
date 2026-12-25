@@ -1,16 +1,20 @@
 //! Deterministic PNG and ICO encoding for Nalar-generated artwork.
 //!
-//! PNG uses RGBA8, filter 0, and zlib stored (uncompressed) DEFLATE blocks. The matching decoder is
-//! intentionally limited to that representation and exists for round-trip/artifact verification; it
-//! is not a general PNG decoder. ICO entries contain those PNG images.
+//! PNG uses RGBA8, filter 0, and deterministic zlib/DEFLATE compression through `miniz_oxide`.
+//! The matching decoder accepts that non-interlaced RGBA/filter-0 profile with bounded output; it is
+//! not a general PNG decoder. ICO entries contain those PNG images.
 
 use std::error::Error;
 use std::fmt::{Display, Formatter};
 
+use miniz_oxide::deflate::compress_to_vec_zlib;
+use miniz_oxide::inflate::decompress_to_vec_zlib_with_limit;
+
 use crate::RasterImage;
+use crate::raster::image_byte_len;
 
 const PNG_SIGNATURE: &[u8; 8] = b"\x89PNG\r\n\x1a\n";
-const MAX_STORED_BLOCK: usize = 65_535;
+const PNG_COMPRESSION_LEVEL: u8 = 6;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct EncodeError {
@@ -50,7 +54,7 @@ pub fn encode_png(image: &RasterImage) -> Result<Vec<u8>, EncodeError> {
         raw.push(0); // PNG filter type None.
         raw.extend_from_slice(row);
     }
-    let compressed = encode_zlib_stored(&raw);
+    let compressed = compress_to_vec_zlib(&raw, PNG_COMPRESSION_LEVEL);
 
     let mut output = Vec::new();
     output.extend_from_slice(PNG_SIGNATURE);
@@ -64,7 +68,7 @@ pub fn encode_png(image: &RasterImage) -> Result<Vec<u8>, EncodeError> {
     Ok(output)
 }
 
-/// Decodes only PNG images produced by `encode_png`, verifying chunk CRCs and zlib Adler-32.
+/// Decodes the bounded Nalar PNG profile, verifying chunk CRCs and zlib Adler-32.
 pub fn decode_nalar_png(data: &[u8]) -> Result<RasterImage, EncodeError> {
     if data.get(..8) != Some(PNG_SIGNATURE) {
         return Err(EncodeError::new("invalid PNG signature"));
@@ -90,7 +94,10 @@ pub fn decode_nalar_png(data: &[u8]) -> Result<RasterImage, EncodeError> {
             .get(content_start..content_end)
             .ok_or_else(|| EncodeError::new("truncated PNG chunk"))?;
         let expected_crc = read_u32(data, content_end)?;
-        let actual_crc = crc32(data.get(cursor + 4..content_end).unwrap());
+        let actual_crc = crc32(
+            data.get(cursor + 4..content_end)
+                .ok_or_else(|| EncodeError::new("truncated PNG chunk CRC input"))?,
+        );
         if expected_crc != actual_crc {
             return Err(EncodeError::new("PNG chunk CRC mismatch"));
         }
@@ -106,7 +113,11 @@ pub fn decode_nalar_png(data: &[u8]) -> Result<RasterImage, EncodeError> {
                         "only non-interlaced RGBA8 PNG is supported",
                     ));
                 }
-                dimensions = Some((width, height));
+                // Reject excessive dimensions before IDAT buffering or output allocation.
+                let expected_raw = image_byte_len(width, height)
+                    .and_then(|pixels| pixels.checked_add(height as usize))
+                    .ok_or_else(|| EncodeError::new("PNG dimensions exceed the raster budget"))?;
+                dimensions = Some((width, height, expected_raw));
             }
             b"IDAT" => {
                 if dimensions.is_none() || ended {
@@ -129,10 +140,10 @@ pub fn decode_nalar_png(data: &[u8]) -> Result<RasterImage, EncodeError> {
     if !ended || cursor != data.len() {
         return Err(EncodeError::new("PNG must end immediately after IEND"));
     }
-    let (width, height) = dimensions.ok_or_else(|| EncodeError::new("missing PNG IHDR"))?;
+    let (width, height, expected_raw) =
+        dimensions.ok_or_else(|| EncodeError::new("missing PNG IHDR"))?;
     let row_bytes = width as usize * 4;
-    let expected_raw = height as usize * (row_bytes + 1);
-    let raw = decode_zlib_stored(&compressed, expected_raw)?;
+    let raw = decode_zlib(&compressed, expected_raw)?;
     let mut pixels = Vec::with_capacity(width as usize * height as usize * 4);
     for row in raw.chunks_exact(row_bytes + 1) {
         if row[0] != 0 {
@@ -263,27 +274,7 @@ fn push_chunk(output: &mut Vec<u8>, kind: &[u8; 4], content: &[u8]) -> Result<()
     Ok(())
 }
 
-fn encode_zlib_stored(raw: &[u8]) -> Vec<u8> {
-    let mut output = vec![0x78, 0x01];
-    let mut cursor = 0_usize;
-    loop {
-        let remaining = raw.len() - cursor;
-        let length = remaining.min(MAX_STORED_BLOCK);
-        let final_block = cursor + length == raw.len();
-        output.push(u8::from(final_block));
-        output.extend_from_slice(&(length as u16).to_le_bytes());
-        output.extend_from_slice(&(!(length as u16)).to_le_bytes());
-        output.extend_from_slice(&raw[cursor..cursor + length]);
-        cursor += length;
-        if final_block {
-            break;
-        }
-    }
-    output.extend_from_slice(&adler32(raw).to_be_bytes());
-    output
-}
-
-fn decode_zlib_stored(data: &[u8], expected_length: usize) -> Result<Vec<u8>, EncodeError> {
+fn decode_zlib(data: &[u8], expected_length: usize) -> Result<Vec<u8>, EncodeError> {
     if data.len() < 6 {
         return Err(EncodeError::new("truncated zlib stream"));
     }
@@ -292,43 +283,12 @@ fn decode_zlib_stored(data: &[u8], expected_length: usize) -> Result<Vec<u8>, En
     {
         return Err(EncodeError::new("unsupported zlib header"));
     }
-    let payload_end = data.len() - 4;
-    let payload = &data[2..payload_end];
-    let mut cursor = 0_usize;
-    let mut output = Vec::with_capacity(expected_length);
-    loop {
-        let header = *payload
-            .get(cursor)
-            .ok_or_else(|| EncodeError::new("truncated DEFLATE block"))?;
-        cursor += 1;
-        if header > 1 {
-            return Err(EncodeError::new("only stored DEFLATE blocks are supported"));
-        }
-        let length = read_u16(payload, cursor)? as usize;
-        let complement = read_u16(payload, cursor + 2)?;
-        if complement != !(length as u16) {
-            return Err(EncodeError::new("DEFLATE length complement mismatch"));
-        }
-        cursor += 4;
-        let end = cursor
-            .checked_add(length)
-            .ok_or_else(|| EncodeError::new("DEFLATE length overflow"))?;
-        let content = payload
-            .get(cursor..end)
-            .ok_or_else(|| EncodeError::new("truncated DEFLATE content"))?;
-        if output.len() + content.len() > expected_length {
-            return Err(EncodeError::new("DEFLATE output exceeds PNG dimensions"));
-        }
-        output.extend_from_slice(content);
-        cursor = end;
-        if header == 1 {
-            break;
-        }
+    let expected_adler = read_u32(data, data.len() - 4)?;
+    let output = decompress_to_vec_zlib_with_limit(data, expected_length)
+        .map_err(|_| EncodeError::new("invalid or oversized zlib stream"))?;
+    if output.len() != expected_length {
+        return Err(EncodeError::new("zlib output length mismatch"));
     }
-    if cursor != payload.len() || output.len() != expected_length {
-        return Err(EncodeError::new("DEFLATE stream length mismatch"));
-    }
-    let expected_adler = read_u32(data, payload_end)?;
     if adler32(&output) != expected_adler {
         return Err(EncodeError::new("zlib Adler-32 mismatch"));
     }
@@ -358,11 +318,17 @@ fn read_u32_le(data: &[u8], offset: usize) -> Result<u32, EncodeError> {
 
 fn adler32(data: &[u8]) -> u32 {
     const MODULUS: u32 = 65_521;
+    // 5,552 is the standard NMAX: sums cannot overflow u32 within one chunk.
+    const NMAX: usize = 5_552;
     let mut a = 1_u32;
     let mut b = 0_u32;
-    for byte in data {
-        a = (a + u32::from(*byte)) % MODULUS;
-        b = (b + a) % MODULUS;
+    for chunk in data.chunks(NMAX) {
+        for byte in chunk {
+            a += u32::from(*byte);
+            b += a;
+        }
+        a %= MODULUS;
+        b %= MODULUS;
     }
     (b << 16) | a
 }
@@ -389,7 +355,8 @@ const fn make_crc_table() -> [u32; 256] {
 
 const CRC_TABLE: [u32; 256] = make_crc_table();
 
-fn crc32(data: &[u8]) -> u32 {
+/// CRC-32/ISO-HDLC fingerprint for snapshots and PNG chunks; this is not a cryptographic hash.
+pub fn crc32(data: &[u8]) -> u32 {
     let mut crc = !0_u32;
     for byte in data {
         let index = ((crc ^ u32::from(*byte)) & 0xff) as usize;
@@ -400,8 +367,16 @@ fn crc32(data: &[u8]) -> u32 {
 
 #[cfg(test)]
 mod tests {
-    use super::{decode_nalar_png, encode_ico, encode_png, ico_entries};
+    use super::{
+        PNG_SIGNATURE, crc32, decode_nalar_png, decode_zlib, encode_ico, encode_png, ico_entries,
+        push_chunk,
+    };
     use crate::{RasterImage, Rgba};
+
+    // Independently produced by Python zlib 1.2.13 at level 9 for [0, 1, 2, 3, 4].
+    const ZLIB_FIXTURE: &[u8] = &[
+        0x78, 0xda, 0x63, 0x60, 0x64, 0x62, 0x66, 0x01, 0x00, 0x00, 0x19, 0x00, 0x0b,
+    ];
 
     fn sample(width: u32, height: u32) -> RasterImage {
         let mut pixels = Vec::new();
@@ -431,10 +406,42 @@ mod tests {
     }
 
     #[test]
-    fn stored_blocks_cross_the_65535_byte_boundary() {
-        let image = sample(256, 256);
+    fn compressed_png_is_small_and_round_trips_large_images() {
+        let image = RasterImage::solid(256, 256, Rgba::opaque(1, 2, 3)).unwrap();
         let encoded = encode_png(&image).unwrap();
+        assert!(encoded.len() < 2_048, "PNG size {}", encoded.len());
         assert_eq!(decode_nalar_png(&encoded).unwrap(), image);
+        let varied = sample(256, 256);
+        let encoded = encode_png(&varied).unwrap();
+        assert_eq!(decode_nalar_png(&encoded).unwrap(), varied);
+    }
+
+    #[test]
+    fn independent_zlib_fixture_and_adler_are_checked() {
+        assert_eq!(decode_zlib(ZLIB_FIXTURE, 5).unwrap(), [0, 1, 2, 3, 4]);
+        assert!(decode_zlib(ZLIB_FIXTURE, 4).is_err());
+        let mut damaged = ZLIB_FIXTURE.to_vec();
+        let last = damaged.len() - 1;
+        damaged[last] ^= 1;
+        assert!(decode_zlib(&damaged, 5).is_err());
+    }
+
+    #[test]
+    fn excessive_dimensions_are_rejected_before_decompression() {
+        let mut png = PNG_SIGNATURE.to_vec();
+        let mut header = Vec::new();
+        header.extend_from_slice(&u32::MAX.to_be_bytes());
+        header.extend_from_slice(&u32::MAX.to_be_bytes());
+        header.extend_from_slice(&[8, 6, 0, 0, 0]);
+        push_chunk(&mut png, b"IHDR", &header).unwrap();
+        push_chunk(&mut png, b"IDAT", ZLIB_FIXTURE).unwrap();
+        push_chunk(&mut png, b"IEND", &[]).unwrap();
+        assert!(decode_nalar_png(&png).is_err());
+    }
+
+    #[test]
+    fn crc32_matches_the_standard_check_vector() {
+        assert_eq!(crc32(b"123456789"), 0xcbf4_3926);
     }
 
     #[test]

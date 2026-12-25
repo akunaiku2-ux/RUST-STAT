@@ -11,16 +11,20 @@ use nalar_identity::ICO_SIZES;
 fn generate_and_decode_headless_gallery() {
     let output = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/digest/a044-gallery");
     let report = write_gallery(&output).expect("write A-044 gallery");
-    assert_eq!((report.files, report.renders), (9, 844));
+    assert_eq!((report.files, report.renders), (13, 1_044));
 
     let expected = [
         ("variants.png", 168, 840),
+        ("icons-16-contact.png", 32, 480),
+        ("icons-20-contact.png", 40, 600),
+        ("icons-24-contact.png", 48, 720),
         ("icons-light.png", 840, 140),
         ("icons-dark.png", 840, 140),
         ("icons-high-contrast.png", 840, 140),
         ("dpi.png", 400, 2400),
         ("identity-sizes.png", 2376, 1320),
         ("identity-16.png", 640, 700),
+        ("identity-review.png", 224, 480),
     ];
     for (name, width, height) in expected {
         let bytes = std::fs::read(output.join(name)).expect("gallery PNG");

@@ -5,7 +5,7 @@ use std::fmt::{Display, Formatter};
 use std::path::Path;
 use std::sync::Arc;
 
-use nalar_graphics::encode::{EncodeError, encode_png};
+use nalar_graphics::encode::{EncodeError, crc32, encode_png};
 use nalar_graphics::raster::RasterError;
 use nalar_graphics::{DpiScale, RasterImage, Rgba, SvgError};
 use nalar_identity::{
@@ -99,6 +99,12 @@ pub fn write_gallery(output: &Path) -> Result<GalleryReport, GalleryError> {
     let wordmark = Wordmark::new()?;
 
     write_png(&output.join("variants.png"), &variants_sheet(&renderer)?)?;
+    for size in IconSize::ALL {
+        write_png(
+            &output.join(format!("icons-{}-contact.png", size.pixels())),
+            &icon_contact_sheet(&renderer, size)?,
+        )?;
+    }
     for theme in IconTheme::ALL {
         write_png(
             &output.join(format!("icons-{}.png", theme_name(theme))),
@@ -114,6 +120,10 @@ pub fn write_gallery(output: &Path) -> Result<GalleryReport, GalleryError> {
         &output.join("identity-16.png"),
         &identity_16_sheet(&geometry, &wordmark)?,
     )?;
+    write_png(
+        &output.join("identity-review.png"),
+        &identity_review_sheet(&geometry, &wordmark)?,
+    )?;
     write_ico(
         &output.join("nalar.ico"),
         &geometry,
@@ -122,8 +132,8 @@ pub fn write_gallery(output: &Path) -> Result<GalleryReport, GalleryError> {
     std::fs::write(output.join("gallery-manifest.md"), MANIFEST)?;
 
     Ok(GalleryReport {
-        files: 9,
-        renders: 844,
+        files: 13,
+        renders: 1_044,
     })
 }
 
@@ -144,6 +154,28 @@ fn variants_sheet(renderer: &IconRenderer) -> Result<RasterImage, GalleryError> 
                     CELL,
                 )?;
             }
+        }
+    }
+    Ok(canvas)
+}
+
+/// Packs every regular/filled variant at one native size without decorative cell padding.
+/// Rows follow `IconId::ALL`; columns are regular then filled.
+fn icon_contact_sheet(
+    renderer: &IconRenderer,
+    size: IconSize,
+) -> Result<RasterImage, GalleryError> {
+    let pixels = size.pixels();
+    let mut canvas = canvas(pixels * 2, pixels * IconId::ALL.len() as u32, Rgba::WHITE)?;
+    for (row, id) in IconId::ALL.into_iter().enumerate() {
+        for style in IconStyle::ALL {
+            let rendered =
+                renderer.render(IconRequest::new(id, size, IconState::Normal).with_style(style))?;
+            canvas.blit_over_opaque(
+                rendered.image(),
+                style_column(style) as i32 * pixels as i32,
+                row as i32 * pixels as i32,
+            )?;
         }
     }
     Ok(canvas)
@@ -251,6 +283,28 @@ fn identity_16_sheet(
     Ok(canvas)
 }
 
+/// Compact native-pixel review: each row contains 64 px and 16 px marks plus 32 px-high and
+/// 16 px-high wordmarks for one palette. Rows follow `identity_rows()`.
+fn identity_review_sheet(
+    geometry: &MarkGeometry,
+    wordmark: &Wordmark,
+) -> Result<RasterImage, GalleryError> {
+    const WIDTH: u32 = 224;
+    const ROW_HEIGHT: u32 = 96;
+    let rows = identity_rows();
+    let mut canvas = canvas(WIDTH, rows.len() as u32 * ROW_HEIGHT, Rgba::WHITE)?;
+    for (row, (palette, background, wordmark_tint)) in rows.into_iter().enumerate() {
+        let mut tile = RasterImage::solid(WIDTH, ROW_HEIGHT, background)
+            .ok_or_else(|| GalleryError::Image("invalid identity review tile".into()))?;
+        tile.blit_over_opaque(&geometry.render(64, palette)?, 8, 16)?;
+        tile.blit_over_opaque(&geometry.render(16, palette)?, 80, 40)?;
+        tile.blit_over_opaque(&wordmark.render(32, wordmark_tint)?, 112, 8)?;
+        tile.blit_over_opaque(&wordmark.render(16, wordmark_tint)?, 112, 64)?;
+        canvas.blit_over_opaque(&tile, 0, row as i32 * ROW_HEIGHT as i32)?;
+    }
+    Ok(canvas)
+}
+
 fn identity_rows() -> [(MarkPalette, Rgba, Rgba); 5] {
     [
         (
@@ -345,15 +399,17 @@ fn write_png(path: &Path, image: &RasterImage) -> Result<(), GalleryError> {
 
 const MANIFEST: &str = r#"# A-044 headless gallery
 
-Schema: `nalar-a044-gallery-v1`; nine files and 844 renders.
+Schema: `nalar-a044-gallery-v2`; thirteen files and 1,044 renders.
 
 | Artifact | Contents |
 | --- | --- |
 | `variants.png` | 30 rows (`IconId::ALL`), columns 16/20/24 × regular/filled, 28 px cells |
+| `icons-16-contact.png`, `icons-20-contact.png`, `icons-24-contact.png` | Compact native-pixel review of all 30 IDs × regular/filled at each size; rows follow `IconId::ALL` |
 | `icons-light.png`, `icons-dark.png`, `icons-high-contrast.png` | Five state rows × 30 icons, 24 px |
 | `dpi.png` | Five navigation icons × three sizes × two styles; 100/125/150/200/300%, 80 px cells |
 | `identity-sizes.png` | Five palettes × ICO sizes 16/20/24/32/40/48/64/128/256, 264 px cells |
 | `identity-16.png` | Per row: native 16 px mark at (8,62), 8× mark zoom at (40,6), native 16 px-high wordmark at (192,118), 2× wordmark zoom at (192,6) |
+| `identity-review.png` | Five compact rows with native 64/16 px marks and 32/16 px-high wordmarks |
 | `nalar.ico` | Brand-light ICO with all nine sizes |
 | `gallery-manifest.md` | This inventory and limitations |
 
@@ -392,23 +448,33 @@ fn ascii_preview(image: &RasterImage) -> String {
 fn print_png_hex(label: &str, image: &RasterImage) {
     use std::fmt::Write as _;
 
+    const MAX_HEX_CHARS: usize = 24_000;
+    const HEX_CHUNK_CHARS: usize = 3_000;
     let bytes = nalar_graphics::encode::encode_png(image).unwrap();
     let mut hex = String::with_capacity(bytes.len() * 2);
     for byte in &bytes {
         write!(&mut hex, "{byte:02x}").unwrap();
     }
-    for (index, chunk) in hex.as_bytes().chunks(128).enumerate() {
+    assert!(
+        hex.len() <= MAX_HEX_CHARS,
+        "{label} needs {} hex characters; split the review sheet",
+        hex.len()
+    );
+    for (index, chunk) in hex.as_bytes().chunks(HEX_CHUNK_CHARS).enumerate() {
         println!(
             "A044PNG {label} {index:03} {}",
             std::str::from_utf8(chunk).unwrap()
         );
     }
-    println!("A044PNG {label} END {}", bytes.len());
+    println!("A044PNG {label} END {} {:08x}", bytes.len(), crc32(&bytes));
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{ascii_preview, identity_16_sheet, print_png_hex, theme_sheet, variants_sheet};
+    use super::{
+        ascii_preview, icon_contact_sheet, identity_16_sheet, identity_review_sheet, print_png_hex,
+        theme_sheet, variants_sheet,
+    };
     use crate::{IconId, IconRenderer, IconRequest, IconSize, IconState, IconTheme};
     use nalar_graphics::Rgba;
     use nalar_identity::{BrandTokens, MarkGeometry, MarkPalette, Wordmark};
@@ -421,6 +487,15 @@ mod tests {
         assert_eq!(variants, variants_sheet(&renderer).unwrap());
         let dark = theme_sheet(&renderer, IconTheme::Dark).unwrap();
         assert_eq!((dark.width(), dark.height()), (840, 140));
+        for size in IconSize::ALL {
+            let contact = icon_contact_sheet(&renderer, size).unwrap();
+            let pixels = size.pixels();
+            assert_eq!(
+                (contact.width(), contact.height()),
+                (pixels * 2, pixels * 30)
+            );
+            assert_eq!(contact, icon_contact_sheet(&renderer, size).unwrap());
+        }
     }
 
     #[test]
@@ -431,6 +506,9 @@ mod tests {
         let second = identity_16_sheet(&geometry, &wordmark).unwrap();
         assert_eq!((first.width(), first.height()), (640, 700));
         assert_eq!(first, second);
+        let review = identity_review_sheet(&geometry, &wordmark).unwrap();
+        assert_eq!((review.width(), review.height()), (224, 480));
+        assert_eq!(review, identity_review_sheet(&geometry, &wordmark).unwrap());
     }
 
     #[test]
@@ -480,5 +558,56 @@ mod tests {
         assert!(wordmark.is_nonempty());
         print_png_hex("brand16", &brand);
         print_png_hex("wordmark16", &wordmark);
+    }
+
+    fn print_icon_contact_hex(size: IconSize) {
+        let renderer = IconRenderer::default();
+        let sheet = icon_contact_sheet(&renderer, size).unwrap();
+        print_png_hex(&format!("icons-{}", size.pixels()), &sheet);
+    }
+
+    #[test]
+    fn png_hex_icon_contact_16() {
+        print_icon_contact_hex(IconSize::Dense);
+    }
+
+    #[test]
+    fn png_hex_icon_contact_20() {
+        print_icon_contact_hex(IconSize::Button);
+    }
+
+    #[test]
+    fn png_hex_icon_contact_24() {
+        print_icon_contact_hex(IconSize::Navigation);
+    }
+
+    #[test]
+    fn png_hex_identity_review() {
+        let geometry = MarkGeometry::new().unwrap();
+        let wordmark = Wordmark::new().unwrap();
+        print_png_hex(
+            "identity-review",
+            &identity_review_sheet(&geometry, &wordmark).unwrap(),
+        );
+    }
+
+    fn print_theme_hex(theme: IconTheme, label: &str) {
+        let renderer = IconRenderer::default();
+        print_png_hex(label, &theme_sheet(&renderer, theme).unwrap());
+    }
+
+    #[test]
+    fn png_hex_theme_light() {
+        print_theme_hex(IconTheme::Light, "theme-light");
+    }
+
+    #[test]
+    fn png_hex_theme_dark() {
+        print_theme_hex(IconTheme::Dark, "theme-dark");
+    }
+
+    #[test]
+    fn png_hex_theme_high_contrast() {
+        print_theme_hex(IconTheme::HighContrast, "theme-high-contrast");
     }
 }
