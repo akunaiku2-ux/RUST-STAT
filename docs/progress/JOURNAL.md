@@ -968,13 +968,18 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   wordmark 42×16/2.772 byte; signature, dimensi, seluruh CRC chunk, zlib, dan panjang scanline lulus
   pemeriksaan independen sebelum gambar dibuka. Mark terbaca sebagai N dan wordmark sebagai Nalar;
   detail regresi/pita pada 16 px tetap terbatas dan bukan sertifikasi aksesibilitas atau DPI.
-- `ci-fast` pada run 51758786446 untuk head yang sama lulus: rustfmt, clippy Linux/Windows-target,
-  test workspace termasuk pembuatan/decoding galeri, doc, purity, registry, dan lockfile. Guard dispatch
-  51758789220 juga lulus. Saat catatan ini ditulis job Windows/full run belum terminal, sehingga head
-  tersebut belum memenuhi gerbang exact-head penuh. Artefak `digest-ci-fast` ID 17837927482 terdaftar
-  dengan SHA-256 `89b587cfe3e5f4690e3f7e7937166b3a7a93433416e5fdab501b2b0870e6707f`, tetapi unduhan
-  blob selalu EOF di sandbox; artefak ZIP tidak diklaim sudah dibuka.
-- Increment kerja berikutnya menambahkan kompresi zlib melalui `miniz_oxide` 0.9.1 yang sudah ada di
-  graph, fixture zlib independen, validasi dimensi sebelum alokasi, tiga sheet kontak seluruh varian,
-  dan sheet review identitas lima palet. Galeri direncanakan menjadi 13 file/1.044 render. Perubahan
-  ini belum dikompilasi dan belum menjadi bukti; baseline snapshot serta hasil exact-head menyusul.
+- Full run 51758786446 untuk `616dfa5` kemudian berstatus **Success** (6m53s): `ci-fast`, Windows x64,
+  Windows ARM64, serta `ci-digest` lulus; guard 51758789220 juga lulus. Ini mencakup kompilasi/tes
+  workspace dan pembuatan/decoding galeri 9 file/844 render pada head tersebut, bukan sertifikasi UI,
+  UIA, DPI fisik, aksesibilitas, atau performa. Empat artefak digest terdaftar; `digest-ci-fast` ID
+  17837927482 berukuran 241.197 byte dengan SHA-256
+  `89b587cfe3e5f4690e3f7e7937166b3a7a93433416e5fdab501b2b0870e6707f`.
+- Unduhan ZIP tetap gagal EOF ke blob Azure dari sandbox, sehingga isi galeri/ICO dalam ZIP belum
+  dapat diklaim dibuka. Ini adalah batas lingkungan yang harus diatasi atau dinyatakan dengan jujur,
+  bukan digantikan oleh keberhasilan tes internal.
+- Increment `b0c79bff5de8389fe5b3ac75fd0134f3f324fa46` menambahkan kompresi zlib melalui
+  `miniz_oxide` 0.9.1 yang sudah ada di graph, fixture zlib independen, validasi dimensi saat IHDR
+  sebelum buffering IDAT/alokasi, tiga sheet kontak seluruh varian, dan sheet review identitas lima
+  palet. Galeri menjadi 13 file/1.044 render. Formatting dan `git diff --check` lokal lulus; belum
+  ada toolchain Cargo lokal. PR-event CI 51759844225 dan guard 51759844220 berjalan pada head ini
+  ketika catatan ditulis. Hasil akhir dan inspeksi visual artefak baru masih wajib sebelum closeout.
