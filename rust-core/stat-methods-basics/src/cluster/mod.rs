@@ -93,7 +93,7 @@ fn murtagh_legendre_2014() -> Reference {
          method: Which algorithms implement Ward's criterion? Journal of Classification, \
          31, 274-295.",
         "10.1007/s00357-014-9161-z",
-        "Varian ward.D2 yang mengimplementasikan kriteria Ward 1963.",
+        "Bentuk ward.D2 yang mengimplementasikan kriteria Ward 1963.",
         "The ward.D2 variant that implements Ward's 1963 criterion.",
     )
 }
