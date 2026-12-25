@@ -179,9 +179,11 @@
   tanpa jendela; identitas N/wordmark dari kode Rust dalam varian warna, monokrom, dan kontras tinggi;
   serta ICO multi-ukuran yang dihasilkan ke `target/`, bukan di-commit.
 - Implementasi sumber kini ada: 180 SVG Fluent terpin, registri/renderer/cache/tint/DPI, identitas dan
-  wordmark vektor, ICO build, data About, galeri headless, serta tes aset/render/artefak. Head kode saat ini
+  wordmark vektor, ICO build, data About, galeri headless, serta tes aset/render/artefak. Source head
   `a66c81511aa7b6ec3959465381763640b8db5748` hanya membersihkan komentar tes dan teks batas review manifest
-  sejak `37ae4d8`; PR CI 51782723804 (`ci-fast`, Windows x64/ARM64, `ci-digest`) dan guard 51782723812 lulus.
+  sejak `37ae4d8`. PR CI 51782723804 dan guard 51782723812 lulus sebagai bukti merge-PR, bukan exact-head.
+  Record head `20945662674ac2945a73903e09d96002b6dc418b` mempunyai tree `app/` identik; dispatch CI
+  51784761649 (`ci-fast`, Windows x64/ARM64, `ci-digest`) dan guard 51784764091 lulus sebagai bukti exact-head.
   Head sebelumnya `37ae4d81a8f5060c59bd029419e88240d717a6fb` lulus autofix 51771245850, dispatch CI
   51771439989 dan guard 51771442901. Dev-run 51770619199 pada parent `820243f` lulus 16 tes app-designsystem.
   Audit menemukan hitungan galeri sebelumnya hardcoded; kini file dan render request dihitung pada operasi
@@ -191,9 +193,10 @@
   diekspor melalui relay runner terautentikasi sementara, lulus verifikasi ukuran/SHA-256 dan integritas ZIP,
   lalu dibuka untuk inspeksi terbatas agen: seluruh 11 PNG, sembilan payload ICO, manifest, dan JSON
   lane/digest diperiksa; galeri antar-lane byte-identik. Relay dan chunk diagnostik telah dihapus. Artefak
-  head `a66c815` dari run 51782723804 telah ditautkan di PR #82 `issuecomment-8065943249`, tetapi ZIP tersebut
-  belum diunduh/dibuka agen maupun pemilik; metadata SHA-256 bukan bukti isi atau penerimaan visual. Relay
-  tidak diaktifkan kembali dan bukti buka ZIP head lama tidak dipindahkan ke head baru.
+  exact record-head `2094566` dari dispatch 51784761649 telah ditautkan di PR #82 `issuecomment-8065943249`,
+  tetapi ZIP tersebut belum diunduh/dibuka agen maupun pemilik; metadata SHA-256 bukan bukti isi atau
+  penerimaan visual. Artefak run PR 51782723804 tidak diklaim exact-head karena checkout PR dapat memuat
+  merge dengan `main`. Relay tidak diaktifkan kembali dan bukti buka ZIP head lama tidak dipindahkan.
 - Unduhan langsung ZIP artefak ke Azure blob tetap gagal dari sandbox, termasuk `gh run download` untuk
   `digest-ci-fast` 17842858824 pada head `37ae4d8` (TLS EOF ke `productionresultssa10`). Namun aspek
   unduh/buka artefak CI aktual exact-head kini terbukti melalui relay terautentikasi, bukan melalui

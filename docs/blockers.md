@@ -12,11 +12,12 @@ bisa dilakukan manusia.
   sementara, diverifikasi ukuran/SHA-256 dan integritas ZIP, lalu dibuka; ini bukan klaim bahwa route
   direct dari sandbox berhasil. Status tetap `IN_PROGRESS` sesuai instruksi sesi yang melarang berpindah
   ke A-045 sebelum penerimaan genuine; ini bukan klaim DONE atau alasan merge.
-- **Head sumber terbaru `a66c815`: CI hijau, review artefak baru tetap terbuka.** PR CI 51782723804 dan
-  guard 51782723812 lulus. Keempat artefak run tersebut telah ditautkan di PR #82 `issuecomment-8065943249`,
-  tetapi ZIP head baru belum diunduh/dibuka agen maupun pemilik; metadata SHA-256 bukan bukti visual. Bukti
-  buka ZIP sebelumnya hanya berlaku untuk `37ae4d8`. Route direct tidak dicoba ulang dan relay tidak
-  diaktifkan kembali; Issue #84 tetap terbuka untuk review pemilik atas artefak CI terbaru.
+- **Record head `2094566`: dispatch exact-head hijau, review artefak baru tetap terbuka.** Dispatch CI
+  51784761649 dan guard 51784764091 lulus; tree `app/` identik dengan source head `a66c815`. PR CI 51782723804
+  hanya menjadi bukti merge-PR karena checkout PR dapat memuat `main`. Keempat artefak dispatch telah
+  ditautkan di PR #82 `issuecomment-8065943249`, tetapi ZIP head baru belum diunduh/dibuka agen maupun pemilik;
+  metadata SHA-256 bukan bukti visual. Bukti buka ZIP sebelumnya hanya berlaku untuk `37ae4d8`. Route direct
+  tidak dicoba ulang dan relay tidak diaktifkan kembali; Issue #84 tetap terbuka untuk review pemilik.
 - Lima pendekatan direct yang gagal tetap tercatat: (1) `gh run download` pada run 51768513678 dan
   51771439989 mengikuti redirect lalu TLS EOF dari `productionresultssa32` dan `productionresultssa10`;
   (2) API ZIP berheader GitHub/auth benar memberi 303 lalu TLS EOF; (3) curl langsung ke Azure pada

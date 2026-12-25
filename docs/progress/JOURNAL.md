@@ -1165,23 +1165,31 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - Commit `a66c81511aa7b6ec3959465381763640b8db5748` membersihkan komentar transisi pada tes galeri dan
   membedakan inspeksi agen dari review pemilik pada manifest. Diff aplikasi terhadap `37ae4d8` hanya dua
   blok komentar/teks tersebut; renderer, registri, ICO, dependensi, dan baseline piksel tidak berubah. PR CI
-  **51782723804** lulus `ci-fast`, Windows X64/ARM64, dan `ci-digest`; guard **51782723812** juga lulus.
-  CI fast mencakup rustfmt, clippy Linux/Windows, seluruh test workspace, doc, purity, registry-check, dan
-  lockfile. Ini bukti branch exact-head, bukan merged-main atau penerimaan visual.
-- Artefak run 51782723804 yang ditautkan untuk review pemilik, dengan SHA-256 **metadata API**:
-  - `digest-ci-fast` **17847676302**, 236.912 byte,
-    `0a457e8ddd983fd4cff61a806283b7a558e46f0374ed71b8eaa59529e6bc0eb9`;
-  - `digest-ci-windows-X64` **17846694632**, 236.558 byte,
-    `a9b0144362c53f6dd6d486cd078e283c75eb6ad1a929ec4dcb757d65bf9d6dd0`;
-  - `digest-ci-windows-ARM64` **17848420355**, 236.550 byte,
-    `5422ef151288ff855239c24e0776b412687869c68c99abe377c9f6c462a10ed6`; dan
-  - `ci-digest` **17848580016**, 2.080 byte,
-    `2b8b642ce5fbfdd33c6ef3ebf5738d34b6e04b8cfc1c5ef8de6c0a65e66203f7`.
-- Metadata tersebut bukan bukti bahwa ZIP `a66c815` telah diunduh, lulus CRC, atau dibuka. ZIP head baru
+  **51782723804** dan guard **51782723812** lulus sebagai bukti merge-PR. Checkout PR dapat memuat merge
+  dengan `main`, sedangkan digest memilih `pull_request.head.sha`; label SHA itu tidak membuktikan tree yang
+  dieksekusi hanya berisi head branch. Perbedaan 588 versus 566 tracked files antara PR dan dispatch
+  konsisten dengan cakupan tree berbeda, sehingga artefak PR tidak diklaim sebagai exact-source-head.
+- Record head `20945662674ac2945a73903e09d96002b6dc418b` mempunyai `git diff a66c815..2094566 -- app`
+  kosong; delta hanya dokumentasi/generated status. Dispatch CI **51784761649** lulus `ci-fast`, Windows
+  X64/ARM64, dan `ci-digest` pada head branch tersebut; guard **51784764091** juga lulus. CI fast dispatch
+  mencakup rustfmt, clippy Linux/Windows, seluruh test workspace pada tree itu, doc, purity, registry-check,
+  dan lockfile. Ini bukti exact record-head, bukan merged-main atau penerimaan visual. Koreksi identitas
+  checkout ini menggantikan penafsiran awal pada versi sebelumnya dari komentar PR yang sama.
+- Artefak dispatch exact record-head 51784761649 yang ditautkan untuk review pemilik, dengan SHA-256
+  **metadata API**:
+  - `digest-ci-fast` **17848303077**, 236.910 byte,
+    `7a637a5353e0124cb3cda1be5570991fe819b985b540c5737089a735156a87de`;
+  - `digest-ci-windows-X64` **17848456321**, 236.553 byte,
+    `7282f5012953497e6adbad8e7ac817b5f995174d2da5178f0a4ed3c56c937cd9`;
+  - `digest-ci-windows-ARM64` **17848746651**, 236.541 byte,
+    `559f92eb6b90292838fedea938756faf92e31da7ad74362c3bdcdf849a1614ac`; dan
+  - `ci-digest` **17847289548**, 2.054 byte,
+    `7e884efe2b3f4af89a12b0cd1c38f3c3d24958a4180828c2b3b3ff551f86e802`.
+- Metadata tersebut bukan bukti bahwa ZIP `2094566` telah diunduh, lulus CRC, atau dibuka. ZIP head baru
   belum dibuka agen maupun pemilik; route direct tidak dicoba ulang dan relay sementara tidak diaktifkan
   kembali. Bukti rekonstruksi/integritas/buka ZIP tetap berlaku hanya untuk head `37ae4d8` dan record-head
-  yang disebut pada entri sebelumnya. Tautan artefak terbaru dan batas ini diposting di PR #82
-  `issuecomment-8065943249`; bukti head lama tetap di `issuecomment-8065024409`.
+  yang disebut pada entri sebelumnya. Komentar PR #82 `issuecomment-8065943249` telah diperbarui dengan
+  koreksi checkout, tautan artefak dispatch, dan batas ini; bukti head lama tetap di `issuecomment-8065024409`.
 - Status tetap **IN_PROGRESS** dan TRACEABILITY tetap **sebagian**. Pemilik masih harus membuka artefak CI
   terbaru serta memutuskan visual/accessibility/usability, termasuk native 16 px, fine regression points,
   confidence band, realized contrast, hardware DPI, UIA, performa, About shell, dan resource Windows.

@@ -147,9 +147,12 @@ entries. The gallery test checked encoded-byte and decoded-pixel CRC-32 baseline
 PNG, the ICO, and all nine ICO entries; all remained identical.
 
 Follow-up source head `a66c81511aa7b6ec3959465381763640b8db5748` changed only gallery review wording
-and a stale test comment. PR CI 51782723804 (fast, Windows x64/ARM64, and digest) and guard 51782723812
-passed. Its artifacts are linked in PR #82 `issuecomment-8065943249`; the new ZIPs have not been opened
-by the agent or owner, and their metadata hashes are not visual inspection evidence.
+and a stale test comment. PR CI 51782723804 and guard 51782723812 passed as merge-PR evidence, not as
+proof that the checkout contained only that head. Record head
+`20945662674ac2945a73903e09d96002b6dc418b` has an identical `app/` tree; dispatch CI 51784761649 (fast,
+Windows x64/ARM64, and digest) and guard 51784764091 passed on that SHA. Its exact-head artifacts are
+linked in PR #82 `issuecomment-8065943249`; the new ZIPs have not been opened by the agent or owner, and
+their metadata hashes are not visual inspection evidence.
 
 An independent local probe recomputed all 180 asset lengths, SHA-256 values, and upstream Git blob
 SHA-1 identities: 30 semantic names × 16/20/24 × regular/filled, 132,085 bytes, with no missing or
@@ -198,7 +201,7 @@ artifacts were removed, and no token or ZIP was committed. Full links and the ev
 
 **Acceptance remains open.** Actual artifact download/open evidence exists for the earlier `37ae4d8`
 head, but it does not constitute human visual approval or realized application acceptance for that head
-or the current `a66c815` head. The current-head ZIPs still require owner opening/review. Native 16 px fine
+or record head `2094566`. The exact record-head ZIPs still require owner opening/review. Native 16 px fine
 regression points and the confidence band remain unresolved, and zoom adds no detail. About presentation,
 framework integration, live host theme/DPI, UIA, realized contrast, Windows resource embedding, performance,
 and final visual acceptance are not claimed. A-044 therefore remains IN_PROGRESS; no DONE, merge,

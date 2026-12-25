@@ -121,9 +121,11 @@ insertion belongs to P-009/PLATFORM-0003, not this foundation.
   with 13 directory entries. All encoded/pixel CRC baselines remain unchanged. These are branch results,
   not merged-main acceptance.
 - Follow-up source head `a66c81511aa7b6ec3959465381763640b8db5748` changed only the gallery review
-  wording and a stale test comment. PR CI 51782723804 (fast, Windows x64/ARM64, digest) and guard
-  51782723812 passed. Its four artifacts are linked in PR #82 `issuecomment-8065943249`, but those new
-  ZIPs have not been opened by the agent or owner; metadata hashes are not visual inspection evidence.
+  wording and a stale test comment. PR CI 51782723804 and guard 51782723812 passed as merge-PR evidence,
+  not exact-head evidence. Record head `20945662674ac2945a73903e09d96002b6dc418b` has an identical `app/`
+  tree; dispatch CI 51784761649 (fast, Windows x64/ARM64, digest) and guard 51784764091 passed on that SHA.
+  Its four exact-head artifacts are linked in PR #82 `issuecomment-8065943249`, but those ZIPs have not been
+  opened by the agent or owner; metadata hashes are not visual inspection evidence.
 - The locked dependency graph, `purity deps`, and Windows x64/ARM64 builds passed in that CI run.
   No `cargo deny` invocation was found in the current workflows/xtask. The exact miniz_oxide 0.9.1
   crate tarball has not been independently downloaded for licence/MSRV inspection; upstream master and
