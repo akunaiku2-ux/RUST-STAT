@@ -28,7 +28,7 @@
 
 - AGEN-1: DONE 28, TODO 83, BLOCKED_EXTERNAL 0; aktif: A-044; berikutnya: A-045, P-008, P-042.
 - AGEN-2: DONE 15, TODO 167, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-106, C-107, C-108.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC, riset dan subset aset A-044.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC, validasi render dan diagnostik artefak A-044.
 - Jurnal terakhir AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai.
 
 <!-- status:end -->
@@ -178,9 +178,17 @@
   tint dan skala 100–300%; registri `IconId` tanpa aset yatim dan render tidak kosong; galeri snapshot
   tanpa jendela; identitas N/wordmark dari kode Rust dalam varian warna, monokrom, dan kontras tinggi;
   serta ICO multi-ukuran yang dihasilkan ke `target/`, bukan di-commit.
-- Belum ada riset sumber/API, aset, kode, snapshot, ICO, runtime Windows, UIA, atau CI untuk A-044.
-  Galeri interaktif dan integrasi framework tetap menunggu tugasnya; tidak ada klaim aksesibilitas,
-  ketajaman rendering aktual, performa, atau adopsi framework dari pemeriksaan statis.
+- Implementasi sumber kini ada: 180 SVG Fluent terpin, registri/renderer/cache/tint/DPI, identitas dan
+  wordmark vektor, ICO build, data About, galeri headless, serta tes aset/render/artefak. Full CI
+  51758786446 (Linux, Windows x64/ARM64, digest) dan guard 51758789220 lulus pada `616dfa5`; PNG brand
+  dan wordmark dari anotasi dev-run 51758783614 telah diverifikasi CRC/zlib serta dibuka. Head
+  `b0c79bf` menambah kompresi `miniz_oxide`, hardening decoder, dan galeri 13 file/1.044 render;
+  `7cbf4ac` mengoreksi kronologi bukti. CI/guard head terbaru dan inspeksi seluruh artefak masih
+  berjalan/terbuka ketika konteks ini diperbarui.
+- Unduhan ZIP artefak ke Azure blob gagal dari sandbox; jangan dianggap sebagai ZIP yang sudah
+  dibuka. Galeri interaktif, About screen, integrasi framework, runtime UIA/live-DPI, dan resource
+  Windows tetap menunggu tugasnya. Tidak ada klaim aksesibilitas, performa, atau adopsi framework
+  dari kompilasi maupun gambar headless.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 

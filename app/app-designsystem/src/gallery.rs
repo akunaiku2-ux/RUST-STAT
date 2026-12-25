@@ -5,7 +5,7 @@ use std::fmt::{Display, Formatter};
 use std::path::Path;
 use std::sync::Arc;
 
-use nalar_graphics::encode::{EncodeError, crc32, encode_png};
+use nalar_graphics::encode::{EncodeError, encode_png};
 use nalar_graphics::raster::RasterError;
 use nalar_graphics::{DpiScale, RasterImage, Rgba, SvgError};
 use nalar_identity::{
@@ -446,6 +446,7 @@ fn ascii_preview(image: &RasterImage) -> String {
 
 #[cfg(test)]
 fn print_png_hex(label: &str, image: &RasterImage) {
+    use nalar_graphics::encode::crc32;
     use std::fmt::Write as _;
 
     const MAX_HEX_CHARS: usize = 24_000;

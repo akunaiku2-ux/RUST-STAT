@@ -85,8 +85,11 @@ Exact-version documentation was checked before selecting APIs:
   require resolver arguments. These are comparison-only findings, not production suitability claims.
 - `ico` 0.6.0 and `png` 0.18.1 APIs were inspected as alternatives. A-044 uses a small deterministic
   Rust PNG/ICO container encoder with `miniz_oxide` 0.9.1 for zlib/DEFLATE level 6. The crate was
-  already in the workspace graph; its exact source at `760072554b0e80efc832a681e3affba1e652a030`
-  declares MSRV 1.60 and `MIT OR Zlib OR Apache-2.0`. PNG output remains RGBA8/filter 0, while the
+  already in the workspace graph. Upstream source inspected at
+  `760072554b0e80efc832a681e3affba1e652a030` declares MSRV 1.60 and `MIT OR Zlib OR Apache-2.0`;
+  this is source provenance, not a substitute for validating the locked crates.io tarball. The
+  lockfile pins checksum `b63fbc4a50860e98e7b2aa7804ded1db5cbc3aff9193adaff57a6931bf7c4b4c`.
+  PNG output remains RGBA8/filter 0, while the
   bounded decoder accepts standard compressed zlib streams rather than only stored blocks. Structural
   tests, an independent Python-zlib fixture, and artifact inspection are still required; writing the
   container ourselves is not evidence of decoder compatibility by itself.
