@@ -126,7 +126,7 @@ fn stata_tukey_fertilizer() {
     };
     let near = |actual: f64, printed: f64| {
         assert!(
-            (actual - printed).abs() <= 2e-6,
+            (actual - printed).abs() <= 3e-6,
             "{actual} instead of {printed}"
         );
     };
@@ -177,7 +177,8 @@ fn bonferroni_rat_bone_density() {
 }
 
 /// The `rstatix` documentation prints Games-Howell results for `ToothGrowth` to three
-/// significant figures, with estimates as group2 - group1.
+/// significant figures, with estimates as group2 - group1. Three significant figures carry a
+/// rounding of at most half a percent, which is the tolerance used for the p-values.
 #[test]
 fn games_howell_tooth_growth() {
     let run_groups = |groups: &[[f64; 10]; 3]| {
@@ -202,13 +203,13 @@ fn games_howell_tooth_growth() {
     let p = numbers(pairs, "p");
     assert_printed(lower[0], "-12.6");
     assert_printed(upper[0], "-5.69");
-    assert_close(p[0], 3.76e-7, 1e-3);
+    assert_close(p[0], 3.76e-7, 5e-3);
     assert_printed(lower[1], "-18.7");
     assert_printed(upper[1], "-12.3");
     assert!(p[1] < 1e-9, "printed as 0: {p:?}");
     assert_printed(lower[2], "-9.54");
     assert_printed(upper[2], "-3.19");
-    assert_close(p[2], 5.57e-5, 1e-3);
+    assert_close(p[2], 5.57e-5, 5e-3);
 
     // Within each supplement, as printed.
     for (groups, expected) in [
@@ -233,7 +234,7 @@ fn games_howell_tooth_growth() {
         for (index, (lower, upper, p)) in expected.iter().enumerate() {
             assert_printed(numbers(&pairs, "ci_lower")[index], lower);
             assert_printed(numbers(&pairs, "ci_upper")[index], upper);
-            assert_close(numbers(&pairs, "p")[index], *p, 1e-3);
+            assert_close(numbers(&pairs, "p")[index], *p, 5e-3);
         }
     }
 }

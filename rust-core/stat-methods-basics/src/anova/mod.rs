@@ -52,7 +52,7 @@ fn variance_cells(ss: f64, df: f64, test: Option<(&Test, &Words)>) -> [Cell; 5] 
     [ss.into(), df.into(), (ss / df).into(), f, p]
 }
 
-fn no_error() -> Words {
+pub(crate) fn no_error() -> Words {
     w(
         "tidak ada variasi di dalam kelompok",
         "there is no variation within the groups",

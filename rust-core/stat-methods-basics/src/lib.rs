@@ -9,6 +9,7 @@ mod comparison;
 mod crosstabs;
 mod descriptives;
 mod frame;
+pub mod posthoc;
 pub mod sample;
 mod ttest;
 
@@ -27,4 +28,5 @@ pub fn register(registry: &mut MethodRegistry) {
     assumptions::register(registry);
     ttest::register(registry);
     anova::register(registry);
+    posthoc::register(registry);
 }
