@@ -1,0 +1,112 @@
+# APP-0003: Icon system and Nalar visual identity
+
+- Status: proposed; framework-independent implementation and visual verification in progress
+- Date: 2026-12-22
+- Task: A-044
+- Related: C.3b, C.3d, A-008, A-009, A-011, A-013, A-032, A-033, APP-0001, APP-0002, APP-0004
+- Evidence log: [`docs/research/icon-system.md`](../research/icon-system.md)
+
+## Context
+
+C.3b requires one icon family, a typed asset registry, a pure-Rust render/cache/tint path, headless
+snapshots, and a Nalar application icon and wordmark drawn by Rust code. APP-0001 and APP-0004 reserve
+framework selection and the production shell for A-009; they do not prevent framework-independent
+asset and rendering foundations in A-044.
+
+The design must not turn source availability, static colour calculations, or a successful compile into
+claims about realized legibility, accessibility, DPI behaviour, performance, or framework adoption.
+
+## Decision
+
+### 1. Use only Fluent System Icons at an exact upstream pin
+
+Nalar selects **Fluent System Icons**, licensed under MIT, from
+`microsoft/fluentui-system-icons` commit
+`acc9fdaa5aa29883ff9acf9b5c944c18d2eb7331` (committer date `2026-12-14T12:07:22Z`).
+The raw `LICENSE` at that commit grants MIT permission and carries `Copyright (c) 2020 Microsoft
+Corporation`. No Lucide, Phosphor, Tabler, emoji, or other icon family is mixed into this system.
+
+The initial semantic subset contains 30 icons × three sizes (16/20/24) × two styles
+(regular/filled) = **180 unmodified SVG files**. `Panel Bottom` and `Diagram` are excluded because the
+pin does not provide all six required variants; missing sizes must never be synthesized from another
+size. The complete names, hashes, sizes, and upstream blob identities are recorded beside the assets.
+The initial subset is a foundation, not a claim that every future command already has an icon.
+
+Folder Open, Arrow Undo, and Arrow Redo have upstream `directionType: "mirror"` metadata. Their typed
+registry entries retain that fact so a later RTL host can mirror them deliberately. Missing metadata
+on other icons is not evidence that mirroring is safe or unsafe.
+
+### 2. Parse a deliberately narrow SVG profile and tessellate with tiny-skia
+
+The production path uses `roxmltree` for XML, `svgtypes` 0.15.3 for path-token parsing, and
+`tiny-skia` 0.12.0 for CPU vector rasterization. Default features that pull image, font, system-font,
+or native dependencies are disabled. The SVG loader accepts only the audited Nalar profile: one square
+`svg`, one `path`, solid fill, no DTD/external entities/scripts/images/text/transforms/gradients, and
+absolute `M/L/H/V/C/Z` path commands. Unsupported input fails closed rather than being partially
+rendered. SVG default nonzero fill corresponds to `FillRule::Winding`.
+
+This is a pure-Rust vector tessellation/raster path, not a claim that the loader is a general SVG
+implementation. `resvg`/`usvg` 0.51 may be used only as an independent development comparison; their
+API and feature suitability are not assumed for production.
+
+Raster requests include logical size, integer DPI percentage from 100 through 300, tint, style, and
+mirror direction. Output dimensions and physical origins are rounded explicitly to whole device
+pixels. Parsed vectors and rendered RGBA images have bounded caches; every raster key includes the
+asset variant, output geometry, tint, and direction so theme/accent/DPI changes cannot reuse a stale
+image. Cache hits are mechanism tests, not performance benchmarks.
+
+### 3. Semantic tint and consumption contracts stay independent of a UI framework
+
+`IconId`, `IconSize`, `IconStyle`, and `IconState` are typed. Regular is the ordinary variant and
+filled is the selected/active variant. Light/Dark semantic colours come from APP-0004; accent and
+Windows high-contrast colours are inputs rather than invented fixed substitutions. Disabled, hover,
+pressed, and selected states have explicit tint resolution and cache-key coverage.
+
+Framework-independent descriptors require navigation items to pair a 24 lp icon with a visible label,
+icon-only buttons to pair a 20 lp icon with both tooltip and accessible name, and dense-row icons to
+use 16 lp. These descriptors do not prove that a future framework control exposes the correct UIA
+tree. A-009/A-013/A-032/A-035 retain realized keyboard, tooltip, UIA, contrast, and live-theme tests.
+
+### 4. Draw Nalar identity as Rust vector geometry
+
+The application mark is original Nalar geometry: a bold `N`, data points, a diagonal regression stroke
+through them, and a thin confidence band. It has colour, monochrome, and explicit high-contrast
+variants. The wordmark uses vector outlines derived from the same Inter UI fallback selected by
+A-008/APP-0004, with its exact source pin, variable-font instance, licence, and outline provenance
+recorded. No font or icon binary is needed to draw the identity at runtime.
+
+`build.rs` renders multiple sizes and encodes a deterministic multi-image `.ico` into Cargo's
+`target/.../out/` directory. ICO/PNG bytes are generated artifacts and are never committed. A headless
+binary writes PNG galleries and the ICO under `target/` for CI artifact upload and human inspection.
+
+The 16 px design is accepted only after actual rendered-artifact inspection. Geometry intent, nonempty
+alpha tests, and image dimensions alone do not establish legibility. realised Windows icon-resource
+insertion belongs to P-009/PLATFORM-0003, not this foundation.
+
+## Alternatives considered
+
+1. **Use a full SVG renderer with default features:** rejected for this narrow, audited asset profile
+   because font/image/system integrations enlarge the graph and obscure the supported-input boundary.
+2. **Copy missing sizes or mix icon families:** rejected; it would falsify variant provenance and
+   violate C.3b.
+3. **Store a prebuilt ICO, font, or PNG identity asset:** rejected; C.3b requires Rust-drawn identity
+   and build-time ICO generation.
+4. **Treat nonempty rendering as proof of visual quality or accessibility:** rejected; C.3d/C.7
+   require artifact inspection and later realized application tests.
+5. **Select a UI framework or production shell here:** rejected; those decisions remain in A-009 and
+   APP-0002.
+
+## Consequences and open verification
+
+- The asset subset is reproducible and licence notices travel with the SVGs and
+  `app/app-designsystem/THIRD_PARTY_LICENSES.md`. Aggregation into the release-level root
+  `THIRD_PARTY_LICENSES.txt` remains platform-owned P-014.
+- Unsupported future SVGs require an explicit profile extension and new comparison tests; they must
+  not be silently simplified.
+- Bounded caching costs memory and requires invalidation tests; no latency or memory target is claimed
+  without A-034 measurements.
+- Exact dependency licence/MSRV/package purity must be established by the resolved lockfile,
+  `cargo deny`, `purity deps`, and Windows x64/ARM64 builds. Index metadata alone is insufficient.
+- About-screen presentation, live host colour/DPI changes, UIA, realized contrast, Windows resource
+  embedding, and final visual acceptance remain open. A-044 must not be marked DONE from this ADR or
+  from static checks alone.

@@ -934,3 +934,25 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - Start record mengubah tepat empat record manual: LEDGER, TRACEABILITY, JOURNAL, dan bagian manual
   CONTEXT. Blok status turunan menunggu `autofix`. Master prompt, protokol, referensi/artefak A-008,
   seluruh path AGEN-2, dan pekerjaan A-009/A-045 tidak diubah.
+
+## 2026-12-22 UTC, riset dan subset aset A-044
+
+- Watcher yang sudah ada menyelesaikan dispatch start-record `ci` 51753430887 dan `ci-guard`
+  51753433669 dengan hasil lulus; run PR-event `action_required` tidak dihitung. Ini hanya bukti start
+  record `a30b65a`, bukan bukti implementasi A-044.
+- Fluent dipin pada `acc9fdaa5aa29883ff9acf9b5c944c18d2eb7331`; raw LICENSE/NOTICE pada ref tersebut
+  diverifikasi. Inventaris awal memilih 30 nama semantik × enam varian = 180 SVG / 132.085 byte.
+  Panel Bottom dan Diagram dikeluarkan karena varian wajib tidak lengkap; tidak ada ukuran sintetis.
+- Audit XML dan Git pada 180 file menemukan tepat satu path per SVG, hanya perintah absolut
+  M/C/V/H/L/Z, tanpa skrip/gambar/teks/transform/gradien/stroke, viewBox yang sesuai, serta 180/180
+  blob SHA-1 identik dengan upstream. Folder termasuk lisensi/provenance tetap di bawah 1 MB.
+  Probe lokal mengulang seluruh SHA-256, blob, ukuran file, dan batas folder dengan hasil lulus.
+- Metadata eksplisit `mirror` hanya ditemukan pada Folder Open, Arrow Undo, dan Arrow Redo dalam
+  subset; ketiadaan metadata lain dicatat sebagai tidak diketahui, bukan keputusan RTL.
+- Riset API exact-version mencakup roxmltree 0.21.3, svgtypes 0.15.3/0.16.2, tiny-skia 0.12.0,
+  resvg/usvg 0.51.0, ico 0.6.0, dan png 0.18.1. Keputusan sementara ialah profil SVG ketat dengan
+  roxmltree + svgtypes 0.15.3 + tiny-skia, cache bertint/DPI, dan encoder PNG/ICO Rust sendiri.
+  Metadata indeks bukan audit paket/lisensi/purity final; lockfile, deny, purity, dan CI masih wajib.
+- ADR APP-0003 berstatus proposed dan log riset mencatat batas bukti. Belum ada kode produksi, klaim
+  render/16 px/DPI/aksesibilitas/performa, shell, About, framework, atau integrasi Windows. Artefak
+  Rust dan inspeksi visual tetap wajib sebelum A-044 dapat dinyatakan selesai.
