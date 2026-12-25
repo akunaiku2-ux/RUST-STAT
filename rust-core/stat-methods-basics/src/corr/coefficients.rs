@@ -45,7 +45,8 @@ fn correlation(first: &[f64], second: &[f64]) -> f64 {
 /// The t statistic and two-sided p-value of a correlation with `df` degrees of freedom;
 /// `1 - r^2` is formed as `(1 - r)(1 + r)` so that near-perfect correlations stay accurate.
 fn t_test(r: f64, df: f64) -> (f64, f64) {
-    if r.is_nan() || !(df > 0.0) {
+    let df_ok = df > 0.0;
+    if r.is_nan() || !df_ok {
         return (f64::NAN, f64::NAN);
     }
     let t = r * (df / ((1.0 - r) * (1.0 + r))).sqrt();
@@ -56,12 +57,13 @@ fn t_test(r: f64, df: f64) -> (f64, f64) {
 /// The Fisher-z interval of a correlation with the given variance on the z scale at the
 /// given outside probability `alpha`; `NaN` bounds when the variance is unusable.
 pub(crate) fn fisher_interval(r: f64, variance_z: f64, alpha: f64) -> (f64, f64) {
-    if r.is_nan() || !(variance_z > 0.0) || !variance_z.is_finite() {
+    let variance_ok = variance_z > 0.0 && variance_z.is_finite();
+    if r.is_nan() || !variance_ok {
         return (f64::NAN, f64::NAN);
     }
     let reach = Normal::standard().upper_quantile(alpha / 2.0) * variance_z.sqrt();
-    let centre = r.atanh();
-    ((centre - reach).tanh(), (centre + reach).tanh())
+    let centre = libm::atanh(r);
+    (libm::tanh(centre - reach), libm::tanh(centre + reach))
 }
 
 /// Pearson's product-moment correlation, its t test included.
