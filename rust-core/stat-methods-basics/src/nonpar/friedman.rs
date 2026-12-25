@@ -421,7 +421,10 @@ impl Method for Friedman {
         let split_groups = groups(cx, &mut result);
         let lead = split_columns(&cx.data);
         let mut cases = table("cases", w("Kasus", "Cases"), &lead)
-            .column(Column::int("blocks", w("Kelompok lengkap", "Complete blocks")))
+            .column(Column::int(
+                "blocks",
+                w("Kelompok lengkap", "Complete blocks"),
+            ))
             .column(Column::int("dropped", w("Dibuang", "Dropped")));
         let mut ranks_table = table("ranks", w("Peringkat", "Ranks"), &lead)
             .column(Column::text("treatment", w("Perlakuan", "Treatment")))
