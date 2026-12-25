@@ -2,7 +2,9 @@
 
 mod coefficients;
 
-pub use coefficients::{Kendall, Partial, Pearson, Spearman, kendall_tau_b, partial, pearson, spearman};
+pub use coefficients::{
+    Kendall, Partial, Pearson, Spearman, kendall_tau_b, partial, pearson, spearman,
+};
 
 use stat_contract::{
     EngineError, ErrorCode, Issue, MethodDescriptor, MethodRequest, MethodResult, OptionSpec,
@@ -12,12 +14,12 @@ use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
 use stat_report::{Cell, Column, Words, decimals_for};
 use stat_resample::{Bootstrap, Interval, Scheme, Streams, replicate};
 
-use coefficients::fisher_interval;
 use crate::descriptives::{Unit, limit_columns, no_values, table};
 use crate::frame::{
     Values, alpha, check_numeric, groups, level, level_option, listwise, missing_option,
     numeric_slot, result_of, split_cells, split_columns, variable, w,
 };
+use coefficients::fisher_interval;
 
 const FIRST: &str = "first";
 const SECOND: &str = "second";
@@ -95,10 +97,7 @@ fn reason_constant() -> Words {
 }
 
 fn reason_no_exact() -> Words {
-    w(
-        "nilai-p eksak tidak diminta",
-        "exact p-value not requested",
-    )
+    w("nilai-p eksak tidak diminta", "exact p-value not requested")
 }
 
 /// One variable pair (and the shared controls of the partial method) of one split group.
@@ -170,10 +169,21 @@ fn build_pairs(
     } else {
         Vec::new()
     };
-    let control_labels: Vec<Words> = controls.iter().map(|name| variable(&cx.data, name)).collect();
+    let control_labels: Vec<Words> = controls
+        .iter()
+        .map(|name| variable(&cx.data, name))
+        .collect();
     let controls_words = Words::new(
-        control_labels.iter().map(|label| label.id.clone()).collect::<Vec<_>>().join(", "),
-        control_labels.iter().map(|label| label.en.clone()).collect::<Vec<_>>().join(", "),
+        control_labels
+            .iter()
+            .map(|label| label.id.clone())
+            .collect::<Vec<_>>()
+            .join(", "),
+        control_labels
+            .iter()
+            .map(|label| label.en.clone())
+            .collect::<Vec<_>>()
+            .join(", "),
     );
     let mut found = Vec::new();
     for (index, group) in groups.iter().enumerate() {
@@ -248,10 +258,7 @@ fn cases_table(cx: &RunCx<'_>, pairs: &[PairData], with_controls: bool) -> Table
         cases.row(row_of(
             pair,
             with_controls,
-            vec![
-                Cell::Number(pair.n() as f64),
-                Cell::Number(pair.missing()),
-            ],
+            vec![Cell::Number(pair.n() as f64), Cell::Number(pair.missing())],
         ));
     }
     cases.build()
@@ -367,16 +374,8 @@ fn cell(value: f64, blocked: &Option<Words>) -> Cell {
 
 fn pair_slots(descriptor: MethodDescriptor) -> MethodDescriptor {
     descriptor
-        .with_slot(numeric_slot(
-            FIRST,
-            "Variabel pertama",
-            "First variable",
-        ))
-        .with_slot(numeric_slot(
-            SECOND,
-            "Variabel kedua",
-            "Second variable",
-        ))
+        .with_slot(numeric_slot(FIRST, "Variabel pertama", "First variable"))
+        .with_slot(numeric_slot(SECOND, "Variabel kedua", "Second variable"))
 }
 
 fn validate_bivariate(cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
@@ -511,13 +510,17 @@ impl Method for PearsonMethod {
         let level = level(request);
         let outside = alpha(level);
         let [lower, upper] = limit_columns(level, 3);
-        let mut tests = table("tests", w("Korelasi Pearson", "Pearson correlation"), &pair_lead(cx, false))
-            .column(Column::num("r", w("r", "r"), 3).bounded())
-            .column(lower)
-            .column(upper)
-            .column(Column::num("t", w("t", "t"), 3))
-            .column(Column::int("df", w("db", "df")))
-            .column(Column::p("p", w("p", "p")));
+        let mut tests = table(
+            "tests",
+            w("Korelasi Pearson", "Pearson correlation"),
+            &pair_lead(cx, false),
+        )
+        .column(Column::num("r", w("r", "r"), 3).bounded())
+        .column(lower)
+        .column(upper)
+        .column(Column::num("t", w("t", "t"), 3))
+        .column(Column::int("df", w("db", "df")))
+        .column(Column::p("p", w("p", "p")));
         tests.note(w(
             "Intervalnya memakai transformasi Fisher-z dan memerlukan sedikitnya empat kasus.",
             "The interval uses the Fisher z transformation and needs at least four cases.",
@@ -683,7 +686,13 @@ impl Method for SpearmanMethod {
             let (headline, method) = if let Some(p) = found.p_exact {
                 (p, w("permutasi eksak", "exact permutation"))
             } else if let Some(p) = found.p_beta {
-                (p, w("aproksimasi beta momen Stata", "Stata moment-beta approximation"))
+                (
+                    p,
+                    w(
+                        "aproksimasi beta momen Stata",
+                        "Stata moment-beta approximation",
+                    ),
+                )
             } else {
                 (found.p_t, w("aproksimasi t", "t approximation"))
             };
@@ -697,10 +706,22 @@ impl Method for SpearmanMethod {
             let (lo, hi) = if blocked.is_some() {
                 (f64::NAN, f64::NAN)
             } else if analytic {
-                fisher_interval(found.rho, (1.0 + found.rho * found.rho / 2.0) / (pair.n() - 3) as f64, outside)
+                fisher_interval(
+                    found.rho,
+                    (1.0 + found.rho * found.rho / 2.0) / (pair.n() - 3) as f64,
+                    outside,
+                )
             } else {
-                bootstrap_bounds(cx, step as u64, pair.first(), pair.second(), found.rho, level / 100.0, spearman_statistic)?
-                    .unwrap_or((f64::NAN, f64::NAN))
+                bootstrap_bounds(
+                    cx,
+                    step as u64,
+                    pair.first(),
+                    pair.second(),
+                    found.rho,
+                    level / 100.0,
+                    spearman_statistic,
+                )?
+                .unwrap_or((f64::NAN, f64::NAN))
             };
             let bound = |value: f64| match &blocked {
                 Some(reason) => Cell::Undefined(reason.clone()),
@@ -772,12 +793,15 @@ impl Method for KendallMethod {
                 .with_default_for(Profile::Spss, false)
                 .with_default_for(Profile::Stata, false),
         )
-        .with_option(OptionSpec::boolean(
-            "continuity_correction",
-            "Koreksi kontinuitas",
-            "Continuity correction",
-            false,
-        ).with_default_for(Profile::Stata, true))
+        .with_option(
+            OptionSpec::boolean(
+                "continuity_correction",
+                "Koreksi kontinuitas",
+                "Continuity correction",
+                false,
+            )
+            .with_default_for(Profile::Stata, true),
+        )
         .with_option(missing_option("pairwise"))
         .with_verification(
             VerificationLevel::Published,
@@ -863,7 +887,10 @@ impl Method for KendallMethod {
                     ),
                 )
             } else {
-                (found.p_normal, w("aproksimasi normal", "normal approximation"))
+                (
+                    found.p_normal,
+                    w("aproksimasi normal", "normal approximation"),
+                )
             };
             let exact_cell = match (found.p_exact, &blocked) {
                 (Some(p), None) => Cell::Number(p),
@@ -880,8 +907,16 @@ impl Method for KendallMethod {
             } else if analytic {
                 fisher_interval(found.tau_b, 0.437 / (pair.n() - 4) as f64, outside)
             } else {
-                bootstrap_bounds(cx, step as u64, pair.first(), pair.second(), found.tau_b, level / 100.0, kendall_statistic)?
-                    .unwrap_or((f64::NAN, f64::NAN))
+                bootstrap_bounds(
+                    cx,
+                    step as u64,
+                    pair.first(),
+                    pair.second(),
+                    found.tau_b,
+                    level / 100.0,
+                    kendall_statistic,
+                )?
+                .unwrap_or((f64::NAN, f64::NAN))
             };
             let bound = |value: f64| match &blocked {
                 Some(reason) => Cell::Undefined(reason.clone()),
@@ -918,11 +953,7 @@ impl Method for PartialMethod {
             "Korelasi parsial",
             "Partial correlation",
         ))
-        .with_slot(numeric_slot(
-            CONTROLS,
-            "Pengendali",
-            "Controls",
-        ))
+        .with_slot(numeric_slot(CONTROLS, "Pengendali", "Controls"))
         .with_description(
             "Korelasi antara dua variabel setelah pengaruh linear pengendali dibuang dari \
              keduanya lewat regresi, dengan uji t dan interval Fisher.",

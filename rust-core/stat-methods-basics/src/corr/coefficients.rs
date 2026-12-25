@@ -135,7 +135,11 @@ pub fn spearman(first: &[f64], second: &[f64], exact: bool, beta: bool) -> Spear
 fn power_sums(centred: &[f64]) -> (f64, f64, f64) {
     let square: Vec<f64> = centred.iter().map(|x| x * x).collect();
     let a2 = sum(&square);
-    let a3 = sum(&centred.iter().zip(&square).map(|(x, s)| x * s).collect::<Vec<f64>>());
+    let a3 = sum(&centred
+        .iter()
+        .zip(&square)
+        .map(|(x, s)| x * s)
+        .collect::<Vec<f64>>());
     let a4 = sum(&square.iter().map(|s| s * s).collect::<Vec<f64>>());
     (a2, a3, a4)
 }
@@ -281,10 +285,7 @@ fn tie_sizes(values: &[f64]) -> Vec<i64> {
 /// The number of pairs tied in both variables.
 fn joint_tie_pairs(first: &[f64], second: &[f64]) -> i64 {
     let mut pairs: Vec<(f64, f64)> = first.iter().copied().zip(second.iter().copied()).collect();
-    pairs.sort_unstable_by(|p, q| {
-        p.0.total_cmp(&q.0)
-            .then_with(|| p.1.total_cmp(&q.1))
-    });
+    pairs.sort_unstable_by(|p, q| p.0.total_cmp(&q.0).then_with(|| p.1.total_cmp(&q.1)));
     let mut total = 0_i64;
     let mut at = 0;
     while at < pairs.len() {
@@ -367,10 +368,7 @@ pub fn kendall_tau_b(first: &[f64], second: &[f64], continuity: bool, exact: boo
         return none;
     }
     let mut pairs: Vec<(f64, f64)> = first.iter().copied().zip(second.iter().copied()).collect();
-    pairs.sort_unstable_by(|p, q| {
-        p.0.total_cmp(&q.0)
-            .then_with(|| p.1.total_cmp(&q.1))
-    });
+    pairs.sort_unstable_by(|p, q| p.0.total_cmp(&q.0).then_with(|| p.1.total_cmp(&q.1)));
     let mut ys: Vec<f64> = pairs.iter().map(|pair| pair.1).collect();
     let mut aux = vec![0.0; n];
     let discordant = inversions(&mut ys, &mut aux);
@@ -438,11 +436,12 @@ pub fn kendall_tau_b(first: &[f64], second: &[f64], continuity: bool, exact: boo
         (f64::NAN, f64::NAN)
     };
 
-    let p_exact = if exact && sizes_first.is_empty() && sizes_second.is_empty() && n <= EXACT_KENDALL_MAX {
-        Some(mahonian_p(n, s))
-    } else {
-        None
-    };
+    let p_exact =
+        if exact && sizes_first.is_empty() && sizes_second.is_empty() && n <= EXACT_KENDALL_MAX {
+            Some(mahonian_p(n, s))
+        } else {
+            None
+        };
     Kendall {
         s,
         tau_b,
