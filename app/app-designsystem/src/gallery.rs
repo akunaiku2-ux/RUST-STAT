@@ -603,6 +603,114 @@ mod tests {
         println!("A044SIZE nalar-ico {}", ico.len());
     }
 
+    fn diagnostic_bytes(label: &str) -> Vec<u8> {
+        let renderer = IconRenderer::default();
+        let geometry = MarkGeometry::new().unwrap();
+        let wordmark = Wordmark::new().unwrap();
+        match label {
+            "variants" => {
+                nalar_graphics::encode::encode_png(&variants_sheet(&renderer).unwrap()).unwrap()
+            }
+            "identity-sizes" => {
+                nalar_graphics::encode::encode_png(&identity_sizes_sheet(&geometry).unwrap())
+                    .unwrap()
+            }
+            "identity-16" => nalar_graphics::encode::encode_png(
+                &identity_16_sheet(&geometry, &wordmark).unwrap(),
+            )
+            .unwrap(),
+            "identity-review" => nalar_graphics::encode::encode_png(
+                &identity_review_sheet(&geometry, &wordmark).unwrap(),
+            )
+            .unwrap(),
+            "dpi" => nalar_graphics::encode::encode_png(&dpi_sheet(&renderer).unwrap()).unwrap(),
+            "theme-Light" => nalar_graphics::encode::encode_png(
+                &theme_sheet(&renderer, IconTheme::Light).unwrap(),
+            )
+            .unwrap(),
+            "theme-Dark" => nalar_graphics::encode::encode_png(
+                &theme_sheet(&renderer, IconTheme::Dark).unwrap(),
+            )
+            .unwrap(),
+            "theme-HighContrast" => nalar_graphics::encode::encode_png(
+                &theme_sheet(&renderer, IconTheme::HighContrast).unwrap(),
+            )
+            .unwrap(),
+            "nalar-ico" => {
+                nalar_identity::generate_ico(&geometry, MarkPalette::brand(BrandTokens::LIGHT))
+                    .unwrap()
+            }
+            _ => panic!("unknown diagnostic artifact {label}"),
+        }
+    }
+
+    fn print_diagnostic_chunk(label: &str, bytes: &[u8], index: usize) {
+        use nalar_graphics::encode::crc32;
+        use std::fmt::Write as _;
+
+        const CHUNK_BYTES: usize = 12_000;
+        const HEX_CHUNK_CHARS: usize = 3_000;
+        let chunk_count = (bytes.len() + CHUNK_BYTES - 1) / CHUNK_BYTES;
+        assert!(index < chunk_count, "diagnostic chunk out of range");
+        let start = index * CHUNK_BYTES;
+        let end = (start + CHUNK_BYTES).min(bytes.len());
+        let chunk = &bytes[start..end];
+        let mut hex = String::with_capacity(chunk.len() * 2);
+        for byte in chunk {
+            write!(&mut hex, "{byte:02x}").unwrap();
+        }
+        for (line_index, part) in hex.as_bytes().chunks(HEX_CHUNK_CHARS).enumerate() {
+            println!(
+                "A044CHUNK {label} {index:03} {chunk_count:03} {start} {line_index:03} {}",
+                std::str::from_utf8(part).unwrap()
+            );
+        }
+        println!(
+            "A044CHUNK {label} END {} {:08x} {index:03} {chunk_count:03} {start} {} {:08x}",
+            bytes.len(),
+            crc32(bytes),
+            chunk.len(),
+            crc32(chunk),
+        );
+    }
+
+    macro_rules! diagnostic_chunk_test {
+        ($name:ident, $label:literal, $index:expr) => {
+            #[test]
+            fn $name() {
+                let bytes = diagnostic_bytes($label);
+                print_diagnostic_chunk($label, &bytes, $index);
+            }
+        };
+    }
+
+    diagnostic_chunk_test!(png_hex_variants_0, "variants", 0);
+    diagnostic_chunk_test!(png_hex_variants_1, "variants", 1);
+    diagnostic_chunk_test!(png_hex_identity_sizes_0, "identity-sizes", 0);
+    diagnostic_chunk_test!(png_hex_identity_sizes_1, "identity-sizes", 1);
+    diagnostic_chunk_test!(png_hex_identity_sizes_2, "identity-sizes", 2);
+    diagnostic_chunk_test!(png_hex_identity_sizes_3, "identity-sizes", 3);
+    diagnostic_chunk_test!(png_hex_identity_sizes_4, "identity-sizes", 4);
+    diagnostic_chunk_test!(png_hex_identity_sizes_5, "identity-sizes", 5);
+    diagnostic_chunk_test!(png_hex_identity_sizes_6, "identity-sizes", 6);
+    diagnostic_chunk_test!(png_hex_identity_16_0, "identity-16", 0);
+    diagnostic_chunk_test!(png_hex_identity_16_1, "identity-16", 1);
+    diagnostic_chunk_test!(png_hex_identity_review_0, "identity-review", 0);
+    diagnostic_chunk_test!(png_hex_identity_review_1, "identity-review", 1);
+    diagnostic_chunk_test!(png_hex_dpi_0, "dpi", 0);
+    diagnostic_chunk_test!(png_hex_dpi_1, "dpi", 1);
+    diagnostic_chunk_test!(png_hex_dpi_2, "dpi", 2);
+    diagnostic_chunk_test!(png_hex_dpi_3, "dpi", 3);
+    diagnostic_chunk_test!(png_hex_dpi_4, "dpi", 4);
+    diagnostic_chunk_test!(png_hex_theme_light_0, "theme-Light", 0);
+    diagnostic_chunk_test!(png_hex_theme_light_1, "theme-Light", 1);
+    diagnostic_chunk_test!(png_hex_theme_dark_0, "theme-Dark", 0);
+    diagnostic_chunk_test!(png_hex_theme_dark_1, "theme-Dark", 1);
+    diagnostic_chunk_test!(png_hex_theme_high_contrast_0, "theme-HighContrast", 0);
+    diagnostic_chunk_test!(png_hex_theme_high_contrast_1, "theme-HighContrast", 1);
+    diagnostic_chunk_test!(png_hex_nalar_ico_0, "nalar-ico", 0);
+    diagnostic_chunk_test!(png_hex_nalar_ico_1, "nalar-ico", 1);
+
     fn print_icon_contact_hex(size: IconSize) {
         let renderer = IconRenderer::default();
         let sheet = icon_contact_sheet(&renderer, size).unwrap();
@@ -622,35 +730,5 @@ mod tests {
     #[test]
     fn png_hex_icon_contact_24() {
         print_icon_contact_hex(IconSize::Navigation);
-    }
-
-    #[test]
-    fn png_hex_identity_review() {
-        let geometry = MarkGeometry::new().unwrap();
-        let wordmark = Wordmark::new().unwrap();
-        print_png_hex(
-            "identity-review",
-            &identity_review_sheet(&geometry, &wordmark).unwrap(),
-        );
-    }
-
-    fn print_theme_hex(theme: IconTheme, label: &str) {
-        let renderer = IconRenderer::default();
-        print_png_hex(label, &theme_sheet(&renderer, theme).unwrap());
-    }
-
-    #[test]
-    fn png_hex_theme_light() {
-        print_theme_hex(IconTheme::Light, "theme-light");
-    }
-
-    #[test]
-    fn png_hex_theme_dark() {
-        print_theme_hex(IconTheme::Dark, "theme-dark");
-    }
-
-    #[test]
-    fn png_hex_theme_high_contrast() {
-        print_theme_hex(IconTheme::HighContrast, "theme-high-contrast");
     }
 }
