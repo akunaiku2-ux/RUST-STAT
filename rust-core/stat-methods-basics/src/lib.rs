@@ -7,6 +7,7 @@ mod anova;
 mod assumptions;
 mod comparison;
 pub mod corr;
+pub mod dimred;
 mod crosstabs;
 mod descriptives;
 mod frame;
@@ -35,4 +36,5 @@ pub fn register(registry: &mut MethodRegistry) {
     nonpar::register(registry);
     corr::register(registry);
     reliability::register(registry);
+    dimred::register(registry);
 }

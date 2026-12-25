@@ -5,6 +5,8 @@ mod coefficients;
 
 pub use coefficients::{Alpha, Omega, cronbach_alpha, mcdonald_omega};
 
+pub(crate) use coefficients::{covariance, total};
+
 use stat_contract::{
     EngineError, ErrorCode, Issue, MethodDescriptor, MethodRequest, MethodResult, Profile,
     Reference, Table, ValidationReport, VerificationLevel,
