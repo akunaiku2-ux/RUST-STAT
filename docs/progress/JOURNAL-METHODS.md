@@ -304,3 +304,20 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
   sama (proporsi varians di populasi), dan hanya profil `spss` yang mengoreksi batasnya seperti taksirannya.
 - `stat-linalg`: `ColumnSpace::with_tolerance` untuk segitiga hasil reduksi bertahap.
 - **Belum terverifikasi:** interval eta kuadrat parsial pada rancangan dengan beberapa pengaruh terhadap nilai terbitan.
+
+## 2026-12-25 08:14 UTC, C-106: `general.posthoc` [P1] selesai
+
+- Urutan B.3 dipatuhi: spesifikasi (`docs/literature/posthoc.md`) dikomit lebih dulu, lalu tes, lalu kode.
+- Tiga metode terdaftar: `tukey` (Tukey-Kramer), `bonferroni`, `games_howell`. Bibliografi 319 menjadi 322
+  (Dunn 1961, Sauder dan DeMars 2019, Lee dan Lee 2018; DOI terverifikasi Crossref).
+- Bukti: interval Tukey NIST cocok pada digit terakhir yang tercetak; nilai-p Tukey Stata cocok pada 3 desimal
+  (intervalnya dengan toleransi 3e-6 karena rata-rata tercetak hanya 6 desimal); Bonferroni terhadap tabel SPSS
+  tercetak (handout Purdue, nilai dari ekstrak halaman yang gagal diambil langsung, diperiksa ulang aritmetikanya);
+  Games-Howell terhadap dokumentasi `rstatix` pada `ToothGrowth` (3 angka signifikan).
+- Sifat `p < alpha` tepat bila interval menyingkirkan nol lulus 256 kasus (`dev-rust` 51745487566). Konfigurasi
+  terkomit sengaja 32 kasus: kuantil studentized range mahal, percobaan 1500 kasus release dibatalkan setelah
+  lebih dari 25 menit.
+- Uji penuh crate: 121 lulus, 1 gagal flaky lama pada `assumptions` (seed acak); lulus saat diulang
+  (51752928750). Bukan akibat perubahan ini.
+- Lingkup dibatasi pada kelompok independen satu faktor. Perbandingan rata-rata majinal (cara `pwcompare`)
+  menunggu metode tersendiri; Scheffe, Dunnett, dan kawan-kawan adalah P2.

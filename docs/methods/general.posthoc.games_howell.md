@@ -2,8 +2,7 @@
 
 Method ID: `general.posthoc.games_howell`. Profiles: `neutral`, `spss`, `stata`.
 
-Compares all pairs of group means without assuming equal variances, with Welch \\
-                 degrees of freedom for each pair.
+Compares all pairs of group means without assuming equal variances, with Welch degrees of freedom for each pair.
 
 ## When to use it
 
@@ -49,16 +48,11 @@ only the p-values.
 
 ## References
 
-- Games, P. A., & Howell, J. F. (1976). Pairwise multiple comparison procedures with \\
-         unequal N's and/or variances: A Monte Carlo study. Journal of Educational Statistics, \\
-         1(2), 113-125. <https://doi.org/10.3102/10769986001002113> Used for: The procedure for unequal group sizes and variances.
-- Sauder, D. C., & DeMars, C. E. (2019). An updated recommendation for multiple \\
-         comparisons. Advances in Methods and Practices in Psychological Science, 2(1), 26-44. <https://doi.org/10.1177/2515245918808784> Used for: The recommendation of this procedure when assumptions are violated, and its liberal \\
-         tendency with very small groups.
+- Games, P. A., & Howell, J. F. (1976). Pairwise multiple comparison procedures with unequal N's and/or variances: A Monte Carlo study. Journal of Educational Statistics, 1(2), 113-125. <https://doi.org/10.3102/10769986001002113> Used for: The procedure for unequal group sizes and variances.
+- Sauder, D. C., & DeMars, C. E. (2019). An updated recommendation for multiple comparisons. Advances in Methods and Practices in Psychological Science, 2(1), 26-44. <https://doi.org/10.1177/2515245918808784> Used for: The recommendation of this procedure when assumptions are violated, and its liberal tendency with very small groups.
 
 ## Verification
 
 T2, compared with published values.
 
-- rstatix manual, games\_howell\_test: ToothGrowth results by dose and within \\
-                     supplement (printed to three significant figures)
+- rstatix manual, games\_howell\_test: ToothGrowth results by dose and within supplement (printed to three significant figures)

@@ -2,8 +2,7 @@
 
 Method ID: `general.posthoc.bonferroni`. Profiles: `neutral`, `spss`, `stata`.
 
-Compares all pairs of group means with the pooled error of the one-way model, \\
-                 multiplying each p-value by the number of pairs.
+Compares all pairs of group means with the pooled error of the one-way model, multiplying each p-value by the number of pairs.
 
 ## When to use it
 
@@ -49,12 +48,10 @@ the groups present.
 
 ## References
 
-- Dunn, O. J. (1961). Multiple comparisons among means. Journal of the American Statistical \\
-         Association, 56(293), 52-64. <https://doi.org/10.1080/01621459.1961.10482090> Used for: Bonferroni-adjusted comparisons of all pairs of means.
+- Dunn, O. J. (1961). Multiple comparisons among means. Journal of the American Statistical Association, 56(293), 52-64. <https://doi.org/10.1080/01621459.1961.10482090> Used for: Bonferroni-adjusted comparisons of all pairs of means.
 
 ## Verification
 
 T2, compared with published values.
 
-- Printed SPSS Bonferroni output (Purdue course handout): adjusted significances \\
-                     and intervals, from the printed differences and within-group mean square
+- Printed SPSS Bonferroni output (Purdue course handout): adjusted significances and intervals, from the printed differences and within-group mean square

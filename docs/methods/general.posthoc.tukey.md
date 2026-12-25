@@ -2,9 +2,7 @@
 
 Method ID: `general.posthoc.tukey`. Profiles: `neutral`, `spss`, `stata`.
 
-Compares all pairs of group means simultaneously with the studentized range \\
-                 distribution and gives simultaneous confidence intervals; the Tukey-Kramer form \\
-                 is used for unequal group sizes.
+Compares all pairs of group means simultaneously with the studentized range distribution and gives simultaneous confidence intervals; the Tukey-Kramer form is used for unequal group sizes.
 
 ## When to use it
 
@@ -51,10 +49,8 @@ because the procedure controls the error rate by itself.
 
 ## References
 
-- Kramer, C. Y. (1956). Extension of multiple range tests to group means with unequal \\
-         numbers of replications. Biometrics, 12(3), 307. <https://doi.org/10.2307/3001469> Used for: The Tukey-Kramer form for unequal group sizes.
-- Hayter, A. J. (1984). A proof of the conjecture that the Tukey-Kramer multiple \\
-         comparisons procedure is conservative. Annals of Statistics, 12(1), 61-75. <https://doi.org/10.1214/aos/1176346392> Used for: The procedure is conservative for unequal group sizes and needs no preceding F test.
+- Kramer, C. Y. (1956). Extension of multiple range tests to group means with unequal numbers of replications. Biometrics, 12(3), 307. <https://doi.org/10.2307/3001469> Used for: The Tukey-Kramer form for unequal group sizes.
+- Hayter, A. J. (1984). A proof of the conjecture that the Tukey-Kramer multiple comparisons procedure is conservative. Annals of Statistics, 12(1), 61-75. <https://doi.org/10.1214/aos/1176346392> Used for: The procedure is conservative for unequal group sizes and needs no preceding F test.
 
 ## Verification
 

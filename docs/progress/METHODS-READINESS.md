@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 17 | 0 | 143 |
+| P1 | `not_ready` | 20 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -32,6 +32,9 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `general.anova.twoway` | T2 | Manual SAS dan Stata (58 pasien; jenis I, II, III) | belum |
 | `general.anova.ancova` | T2 | SPSS (Field) | belum |
 | `general.anova.manova` | T2 | Stata `manova` (kain), SAS (tembikar) | belum |
+| `general.posthoc.tukey` | T2 | NIST 7.4.7.1, Stata `pwcompare` | belum |
+| `general.posthoc.bonferroni` | T2 | SPSS (handout Purdue) | belum |
+| `general.posthoc.games_howell` | T2 | Dokumentasi `rstatix` (`ToothGrowth`) | belum |
 
 ## Keterbatasan
 
@@ -51,3 +54,10 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 - `twoway`, `ancova`, `manova`: interval eta kuadrat parsial hanya diturunkan untuk rancangan seimbang dan belum punya nilai
   terbitan di sini. Sel kosong ditolak bila ada interaksi (tanpa jenis IV).
 - `manova`: tanpa kovariat, uji Box M, dan F McKeon untuk Hotelling-Lawley.
+- `posthoc` ketiga metode: hanya untuk kelompok independen satu faktor; perbandingan rata-rata majinal dari model
+  faktorial atau kovariat belum ada.
+- `tukey`: interval Stata dibandingkan dengan toleransi 3e-6 karena rata-rata yang tercetak hanya enam desimal.
+- `bonferroni`: nilai acuan berasal dari ringkasan tercetak SPSS (selisih, MSE, db), bukan data mentah; halaman
+  aslinya gagal diambil (500) sehingga angka diambil dari ekstrak halaman yang sama dan diverifikasi ulang secara
+  aritmetika.
+- `games_howell`: nilai acuan tercetak tiga angka signifikan.

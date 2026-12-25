@@ -99,4 +99,11 @@
   jenis I sampai III, rata-rata disesuaikan, dan uji multivariat; dapat dipakai `posthoc` (galat gabungan, `level_mean`).
 - `crosstabs::check_different` hanya membandingkan nama pertama dari kedua daftar; panggil per pasangan bila ada banyak.
 - `pip download` dari sumber (`--no-binary`) dapat macet; ambil *wheel* saja.
-- Berikutnya: `C-106`.
+- `C-106` selesai: `stat_methods_basics::posthoc` (`tukey`, `bonferroni`, `games_howell`) untuk kelompok independen
+  satu faktor, di atas `comparison`. Inti murni menerima `ttest::means::Group` dan, untuk dua prosedur pertama,
+  `mse` dan `df` dari `variation::one_way`. Kolom `statistic` berisi `q` (Tukey, Games-Howell) atau `t` (Bonferroni).
+- Kuantil studentized range mahal: properti posthoc hanya 32 kasus di CI (lulus 256 kasus di run 51745487566);
+  percobaan release 1500 kasus dibatalkan karena >25 menit. Jangan menaikkan tanpa mengukur.
+- Ada flaky lama `assumptions::normality_does_not_depend_on_scale_shift_or_direction` (seed proptest acak):
+  gagal di run penuh 51752515169, lulus saat diulang 51752928750.
+- Berikutnya: `C-107`.
