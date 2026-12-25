@@ -63,7 +63,7 @@ fn kaiser_1958() -> Reference {
         "Kaiser, H. F. (1958). The varimax criterion for analytic rotation in factor \
          analysis. Psychometrika, 23, 187-200.",
         "10.1007/BF02289233",
-        "Kriteria varimax dan normalisasi Kaiser untuk rotasi ortogonal.",
+        "Kriteria varimax dan normalisasi Kaiser untuk rotasi faktor.",
         "The varimax criterion and Kaiser normalisation for orthogonal rotation.",
     )
 }
@@ -106,7 +106,7 @@ fn reason_few() -> Words {
 
 fn reason_constant() -> Words {
     w(
-        "sebuah variabel konstan; analisis ini tidak dapat dihitung",
+        "sebuah variabel konstan; hitungan ini tidak tersedia",
         "a variable is constant; this analysis cannot be computed",
     )
 }
@@ -274,7 +274,7 @@ impl Method for PcaMethod {
     fn descriptor(&self) -> MethodDescriptor {
         MethodDescriptor::new(
             "general.dimred.pca",
-            "Analisis komponen utama",
+            "Komponen utama",
             "Principal component analysis",
         )
         .with_description(
@@ -461,7 +461,7 @@ impl Method for EfaMethod {
     fn descriptor(&self) -> MethodDescriptor {
         MethodDescriptor::new(
             "general.dimred.efa",
-            "Analisis faktor eksploratori",
+            "Faktor eksploratori",
             "Exploratory factor analysis",
         )
         .with_description(
