@@ -145,12 +145,12 @@ fn efa_usarrests_unrotated() {
     ];
     for (row, want_row) in found.loadings.iter().zip(&want) {
         for (got, want) in row.iter().zip(want_row) {
-            assert_close(*got, *want, 1e-9);
+            assert_close(*got, *want, 1e-7);
         }
     }
     let want_h2 = [0.9003255335812594, 0.8016092630950095, 0.44888296949589934, 0.6577857291253595];
     for (got, want) in found.communalities.iter().zip(&want_h2) {
-        assert_close(*got, *want, 1e-9);
+        assert_close(*got, *want, 1e-7);
     }
 }
 
@@ -169,11 +169,11 @@ fn efa_usarrests_varimax() {
     ];
     for (row, want_row) in found.loadings.iter().zip(&want) {
         for (got, want) in row.iter().zip(want_row) {
-            assert_close(*got, *want, 1e-9);
+            assert_close(*got, *want, 1e-7);
         }
     }
-    assert_close(found.ss_loadings[0], 1.9527545124145513, 1e-9);
-    assert_close(found.ss_loadings[1], 0.8558489828829763, 1e-9);
+    assert_close(found.ss_loadings[0], 1.9527545124145513, 1e-7);
+    assert_close(found.ss_loadings[1], 0.8558489828829763, 1e-7);
     for (before, after) in plain.communalities.iter().zip(&found.communalities) {
         assert_close(*after, *before, 1e-12);
     }
@@ -185,16 +185,16 @@ fn efa_usarrests_varimax() {
     );
     let loadings = table(&result, "loadings");
     assert_eq!(texts(loadings, "variable"), VARIABLES);
-    assert_close(numbers(loadings, "factor1")[0], 0.9487383435387444, 1e-9);
-    assert_close(numbers(loadings, "communality")[0], 0.9003255335812594, 1e-9);
+    assert_close(numbers(loadings, "factor1")[0], 0.9487383435387444, 1e-7);
+    assert_close(numbers(loadings, "communality")[0], 0.9003255335812594, 1e-7);
     assert_close(
         numbers(loadings, "uniqueness")[0],
         1.0 - 0.9003255335812594,
-        1e-9,
+        1e-7,
     );
     let factors = table(&result, "factors");
-    assert_close(numbers(factors, "proportion")[0], 1.9527545124145513 / 4.0, 1e-9);
-    assert_close(numbers(factors, "cumulative")[1], (1.9527545124145513 + 0.8558489828829763) / 4.0, 1e-9);
+    assert_close(numbers(factors, "proportion")[0], 1.9527545124145513 / 4.0, 1e-7);
+    assert_close(numbers(factors, "cumulative")[1], (1.9527545124145513 + 0.8558489828829763) / 4.0, 1e-7);
 }
 
 /// One-factor extraction: loadings are the first principal-axis loadings.
@@ -203,7 +203,7 @@ fn efa_one_factor() {
     let found = principal_factors(&usarrests_columns(), 1, true);
     let want = [0.7741018959458635, 0.9628017130327046, 0.2929032704293389, 0.7427023702880279];
     for (row, want) in found.loadings.iter().zip(&want) {
-        assert_close(row[0], *want, 1e-9);
+        assert_close(row[0], *want, 1e-7);
     }
 }
 

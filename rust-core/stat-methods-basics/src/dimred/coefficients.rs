@@ -220,7 +220,9 @@ pub fn principal_factors(columns: &[&[f64]], factors: usize, rotate: bool) -> Fa
     }
     let communalities: Vec<f64> = loadings
         .iter()
-        .map(|row| total(row.iter().copied().map(|value| value * value)))
+        .map(|row| {
+            total(row.iter().copied().map(|value| value * value)).clamp(0.0, COMMUNALITY_CAP)
+        })
         .collect();
     let ss_loadings: Vec<f64> = (0..factors)
         .map(|j| total(loadings.iter().map(|row| row[j] * row[j])))
