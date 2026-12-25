@@ -17,7 +17,7 @@ use crate::frame::{
     Values, check_numeric, groups, numeric_slot, result_of, split_cells, split_columns,
     variable, w,
 };
-use crate::reliability::coefficients::{covariance, total};
+use crate::reliability::{covariance, total};
 
 const VARIABLES: &str = "variables";
 const CORRELATION: &str = "correlation";

@@ -5,7 +5,7 @@
 use stat_linalg::{Cholesky, Matrix, SymmetricEigen};
 use stat_math::summation::sum;
 
-use crate::reliability::coefficients::{covariance, total};
+use crate::reliability::{covariance, total};
 
 /// Principal-axis iterations before giving up.
 const MAX_ITERATIONS: usize = 1000;
@@ -309,6 +309,8 @@ fn varimax(loadings: &mut [Vec<f64>]) {
         .iter()
         .map(|row| order.iter().map(|&j| row[j]).collect())
         .collect();
-    loadings.clone_from(&reordered);
+    for (target, source) in loadings.iter_mut().zip(reordered) {
+        *target = source;
+    }
     orient(loadings);
 }
