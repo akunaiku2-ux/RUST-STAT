@@ -29,9 +29,9 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-22 UTC, riset dan subset aset A-044
 - AGEN-1: 2026-12-22 UTC, penerimaan A-008 selesai; A-044 dimulai
 - AGEN-1: 2026-12-22 UTC, closeout A-008 diverifikasi lokal
-- AGEN-1: 2026-12-22 UTC, sumber A-008 terbukti di `main`; closeout disiapkan
 - AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai
 - AGEN-2: 2026-12-24 10:49 UTC, C-103 digabung; C-104 selesai
 - AGEN-2: 2026-12-24 10:23 UTC, C-103: selesai
@@ -50,6 +50,9 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Crate | Jumlah |
 |---|---|
+| `app/app-designsystem` | 0 |
+| `app/nalar-graphics` | 0 |
+| `app/nalar-identity` | 0 |
 | `platform/xtask` | 0 |
 | `rust-core/stat-api` | 0 |
 | `rust-core/stat-contract` | 0 |

@@ -85,11 +85,11 @@ impl<K: Eq + Hash + Clone> RasterCache<K> {
             return image;
         }
         while state.bytes + image_bytes > self.capacity_bytes && !state.lru.is_empty() {
-            if let Some(oldest) = state.lru.pop_front() {
-                if let Some(removed) = state.entries.remove(&oldest) {
-                    state.bytes -= removed.bytes;
-                    state.evictions += 1;
-                }
+            if let Some(oldest) = state.lru.pop_front()
+                && let Some(removed) = state.entries.remove(&oldest)
+            {
+                state.bytes -= removed.bytes;
+                state.evictions += 1;
             }
         }
         state.bytes += image_bytes;

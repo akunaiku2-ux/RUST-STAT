@@ -288,7 +288,8 @@ fn decode_zlib_stored(data: &[u8], expected_length: usize) -> Result<Vec<u8>, En
         return Err(EncodeError::new("truncated zlib stream"));
     }
     let header = u16::from_be_bytes([data[0], data[1]]);
-    if data[0] & 0x0f != 8 || data[0] >> 4 > 7 || header % 31 != 0 || data[1] & 0x20 != 0 {
+    if data[0] & 0x0f != 8 || data[0] >> 4 > 7 || !header.is_multiple_of(31) || data[1] & 0x20 != 0
+    {
         return Err(EncodeError::new("unsupported zlib header"));
     }
     let payload_end = data.len() - 4;

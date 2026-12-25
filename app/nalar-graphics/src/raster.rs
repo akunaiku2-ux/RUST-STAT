@@ -108,7 +108,9 @@ impl RasterImage {
 
     pub fn alpha_pixel_count(&self) -> usize {
         self.pixels
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .filter(|pixel| pixel[3] != 0)
             .count()
     }
@@ -187,7 +189,7 @@ impl RasterImage {
             return None;
         }
         let mut pixels = Vec::with_capacity(self.pixels.len());
-        for source in self.pixels.chunks_exact(4) {
+        for source in self.pixels.as_chunks::<4>().0 {
             let source = Rgba::new(source[0], source[1], source[2], source[3]);
             let result = source.over_opaque(background);
             pixels.extend_from_slice(&[result.r, result.g, result.b, result.a]);
