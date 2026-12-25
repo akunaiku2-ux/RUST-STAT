@@ -31,9 +31,8 @@ fn generate_and_decode_headless_gallery() {
         .len();
     assert_eq!((report.files, actual_files), (13, 13));
 
-    // Diagnostic renders reconstructed from CI annotations were visually reviewed; the required
-    // current-head CI artifact ZIP has not been downloaded. CRC-32 is a regression fingerprint,
-    // not cryptographic provenance or visual acceptance; diagnostic SHA-256 values are in JOURNAL.
+    // CRC-32 is a regression fingerprint, not cryptographic provenance or visual acceptance.
+    // CI artifact digest/opening evidence and remaining owner acceptance are recorded in JOURNAL.
     let expected = [
         ("variants.png", 168, 840, 0x5aaf151f, 0xa01cd53f),
         ("icons-16-contact.png", 32, 480, 0x614869fa, 0x62b0f5f6),

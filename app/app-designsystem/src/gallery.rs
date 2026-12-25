@@ -460,9 +460,9 @@ Render requests include cache hits; nearest-neighbor zoom copies are not additio
 - High-contrast colours are explicit sample inputs, not a captured Windows theme.
 - Nearest-neighbor zoom adds no detail and is not hardware DPI evidence.
 - Nonempty rendering and these artifacts do not prove accessibility, performance,
-  or final 16 px legibility. Human visual inspection remains required for every baseline change.
-- Reviewed native 16 px artifacts preserve the major N and Nalar shapes; fine regression points and
-  the confidence band are not reliably resolvable at that size. Zoomed sheets add no new detail.
+  or final 16 px legibility. Human visual inspection remains required for every baseline change;
+  agent inspection is evidence only. At native 16 px, review major N/Nalar shapes, fine regression
+  points, and the confidence band; zoomed sheets add no new detail.
 "#;
 
 #[cfg(test)]
