@@ -1,6 +1,7 @@
 # Rust desktop applications as UI references (R-001 topic e)
 
-Date: 2026-12-23. This is only the shortlist; A-007 studies each source and writes
+Date: 2026-12-23. This is the original shortlist; A-007 studies the required
+targets within the bounded scope recorded below and writes
 `docs/design/references/rust-desktop-apps.md`.
 
 ## Queries
@@ -34,7 +35,32 @@ as proof.
 - GPL, AGPL and MPL sources: study patterns only, copy no code (A.9, `deny.toml`).
 - Permissive sources may be quoted only with attribution and only when the code is really needed.
 
+## A-007 reconciliation (2026-12-24)
+
+The licence cells above are R-001 discovery shorthand, not the final A-007 licence
+analysis. The pinned manifests, licence texts, lockfiles, and component notices
+support these corrections:
+
+- Rerun is `MIT OR Apache-2.0`, not Apache-2.0 only.
+- Halloy is `GPL-3.0-or-later`; COSMIC Files is `GPL-3.0-only`; libcosmic is
+  MPL-2.0 with separate COSMIC trademark terms.
+- Zed is primarily GPL-3.0-or-later with marked Apache-2.0 components. The GPUI
+  crate is Apache-2.0, but its fonts and example artwork have separate terms.
+- Floem's root MIT label is not blanket permission for copied subcrates or
+  assets; the actual component notices must be reviewed separately.
+- AnovaCraft is inventory/root-licence evidence only. `variance` was not pinned,
+  fetched, or studied, and its shortlist licence label was not re-verified.
+
+Exact pins, blob IDs, component boundaries, and conflicts are in
+`docs/design/references/rust-desktop-apps.md` §§2 and 10–12 and
+`docs/research/rust-desktop-apps.md`. No third-party code or asset was copied.
+No target application, test, benchmark, accessibility audit, or performance
+measurement was run.
+
 ## Confidence and uncertainties
 
-Licences come from the repositories: high. Quality judgements are not made yet; A-007 runs or reads
-each one before drawing a design conclusion.
+Exact pin/blob integrity is high for the recorded A-007 inputs. Licence
+identification is limited to the artifacts actually read and is not a complete
+legal or transitive-dependency audit. Derived quality judgements and runtime
+claims are not established; AnovaCraft and `variance` support no substantive UX
+conclusion.

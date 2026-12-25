@@ -99,6 +99,29 @@
   dokumentasi, bukan adopsi producer, renderer, formatter, UI, atau perilaku Nalar. A-007 berikutnya;
   A-025 dan AGEN-2 Issue #71 tetap terpisah.
 
+## Riset aplikasi desktop Rust (A-007)
+
+- Draft referensi: `docs/design/references/rust-desktop-apps.md`; log Q01–Q08,
+  cakupan 179 sumber, pin/tree, konflik, koreksi, dan keyakinan:
+  `docs/research/rust-desktop-apps.md`. Sembilan studi substantif: Rerun, Halloy,
+  libcosmic, COSMIC Files, Zed, GPUI, Lapce, Floem, dan GridCraft. AnovaCraft hanya
+  inventaris/lisensi akar; `variance` tidak diteliti. Pin libcosmic untuk studi API
+  dan yang dikunci COSMIC Files tidak disamakan.
+- Bedakan state windowing (dock/panel/tab/split), display (font/wrap/geometri), dan
+  query/cache (baris yang diminta, generasi, invalidasi). Render visible-range,
+  query data, retensi history, dan memori proses bukan klaim yang sama. Rerun
+  penuh-cache, Tabel libcosmic masih PLACEHOLDER, UniformList mengukur satu item
+  yang ditunjuk, dan line breaking GPUI dibatasi untuk skrip non-kompleks.
+- Konflik dipertahankan: label lisensi shortlist, dukungan non-Latin/readiness
+  GridCraft, serta `wrap-column = 80` pada default Lapce versus varian/field yang
+  dikomentari. Tidak ada runtime, rendering, numerik, usability, aksesibilitas,
+  atau verifikasi performa; kode dan aset pihak ketiga tidak disalin.
+- Probe lokal lulus 2.617 assertion untuk 179/179 blob SHA-1 dan tree entry,
+  132 sitasi, struktur, konflik X01–X14, serta pertanyaan N01–N12; `rumdl` 0.4.3
+  bersih. `typos` lokal tidak jalan karena unduhan rilis EOF. Status tetap
+  `IN_PROGRESS`/`sebagian` sampai PR SHA final, `autofix`, dan run merged-`main`
+  hijau. A-008, A-025, dan AGEN-2 Issue #71 tidak dimulai oleh studi ini.
+
 ## Riset fondasi (R-001): keputusan dan jebakan
 
 Rincian di `docs/research/` (indeks di `README.md`); klaim prompt di `verified-claims.md`;
