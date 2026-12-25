@@ -473,8 +473,8 @@ fn print_png_hex(label: &str, image: &RasterImage) {
 #[cfg(test)]
 mod tests {
     use super::{
-        ascii_preview, icon_contact_sheet, identity_16_sheet, identity_review_sheet, print_png_hex,
-        theme_sheet, variants_sheet,
+        ascii_preview, dpi_sheet, icon_contact_sheet, identity_16_sheet, identity_review_sheet,
+        identity_sizes_sheet, print_png_hex, theme_sheet, variants_sheet,
     };
     use crate::{IconId, IconRenderer, IconRequest, IconSize, IconState, IconTheme};
     use nalar_graphics::Rgba;
@@ -559,6 +559,48 @@ mod tests {
         assert!(wordmark.is_nonempty());
         print_png_hex("brand16", &brand);
         print_png_hex("wordmark16", &wordmark);
+    }
+
+    #[test]
+    fn png_hex_sizes() {
+        let renderer = IconRenderer::default();
+        let geometry = MarkGeometry::new().unwrap();
+        let wordmark = Wordmark::new().unwrap();
+        let mut sheets = vec![
+            ("variants".to_string(), variants_sheet(&renderer).unwrap()),
+            (
+                "identity-sizes".to_string(),
+                identity_sizes_sheet(&geometry).unwrap(),
+            ),
+            (
+                "identity-16".to_string(),
+                identity_16_sheet(&geometry, &wordmark).unwrap(),
+            ),
+            (
+                "identity-review".to_string(),
+                identity_review_sheet(&geometry, &wordmark).unwrap(),
+            ),
+            ("dpi".to_string(), dpi_sheet(&renderer).unwrap()),
+        ];
+        for size in IconSize::ALL {
+            sheets.push((
+                format!("icons-{}", size.pixels()),
+                icon_contact_sheet(&renderer, size).unwrap(),
+            ));
+        }
+        for theme in IconTheme::ALL {
+            sheets.push((
+                format!("theme-{theme:?}"),
+                theme_sheet(&renderer, theme).unwrap(),
+            ));
+        }
+        for (label, image) in sheets {
+            let bytes = nalar_graphics::encode::encode_png(&image).unwrap();
+            println!("A044SIZE {label} {}", bytes.len());
+        }
+        let ico = nalar_identity::generate_ico(&geometry, MarkPalette::brand(BrandTokens::LIGHT))
+            .unwrap();
+        println!("A044SIZE nalar-ico {}", ico.len());
     }
 
     fn print_icon_contact_hex(size: IconSize) {
