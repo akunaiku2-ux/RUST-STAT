@@ -26,10 +26,10 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 26, TODO 86, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: A-007, A-008, A-044.
-- AGEN-2: DONE 14, TODO 168, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-105, C-106, C-107.
-- Jurnal terakhir AGEN-1: 2026-12-24 12:05 UTC, sumber A-006 terbukti di `main`.
-- Jurnal terakhir AGEN-2: 2026-12-24 10:49 UTC, C-103 digabung; C-104 selesai.
+- AGEN-1: DONE 26, TODO 85, BLOCKED_EXTERNAL 0; aktif: A-007; berikutnya: A-008, A-044, A-045.
+- AGEN-2: DONE 15, TODO 167, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-106, C-107, C-108.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC, kelanjutan A-007 setelah reset sandbox.
+- Jurnal terakhir AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai.
 
 <!-- status:end -->
 

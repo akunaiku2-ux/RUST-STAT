@@ -6,8 +6,8 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-1 | 86 | 0 | 26 | 0 | 182 |
-| AGEN-2 | 168 | 0 | 14 | 0 | 0 |
+| AGEN-1 | 85 | 1 | 26 | 0 | 182 |
+| AGEN-2 | 167 | 0 | 15 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -24,17 +24,17 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Agen | Aktif | Berikutnya |
 |---|---|---|
-| AGEN-1 | - | A-007 Studi desain: aplikasi desktop Rust modern; A-008 Sintesis bahasa desain; A-044 Sistem ikon dan identitas visual Nalar |
-| AGEN-2 | - | C-105 Metode `general.anova` [P1]: 4 ID; C-106 Metode `general.posthoc` [P1]: 3 ID; C-107 Metode `general.nonpar` [P1]: 5 ID |
+| AGEN-1 | A-007 Studi desain: aplikasi desktop Rust modern | A-008 Sintesis bahasa desain; A-044 Sistem ikon dan identitas visual Nalar; A-045 Sistem animasi dan jam uji deterministik |
+| AGEN-2 | - | C-106 Metode `general.posthoc` [P1]: 3 ID; C-107 Metode `general.nonpar` [P1]: 5 ID; C-108 Metode `general.corr` [P1]: 4 ID |
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-22 UTC, kelanjutan A-007 setelah reset sandbox
+- AGEN-1: 2026-12-24 12:38 UTC, draf A-007 dan log riset diverifikasi lokal
 - AGEN-1: 2026-12-24 12:05 UTC, sumber A-006 terbukti di `main`
-- AGEN-1: 2026-12-24 11:06 UTC, draf A-006 dan log riset diverifikasi lokal
-- AGEN-1: 2026-12-24 10:40 UTC, closeout C-002.4 diverifikasi lokal
+- AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai
 - AGEN-2: 2026-12-24 10:49 UTC, C-103 digabung; C-104 selesai
 - AGEN-2: 2026-12-24 10:23 UTC, C-103: selesai
-- AGEN-2: 2026-12-24 10:09 UTC, C-103: `general.assumptions` [P1] (dimulai)
 
 ## Mutu
 
