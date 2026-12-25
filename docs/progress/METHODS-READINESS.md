@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 29 | 0 | 143 |
+| P1 | `not_ready` | 31 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -44,6 +44,8 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `general.corr.spearman` | T2 | Stata `spearman` (beta momen), manual SciPy `spearmanr`, data tuna Hollander & Wolfe | belum |
 | `general.corr.kendall_tau_b` | T2 | Manual Stata `ktau`, manual SciPy `kendalltau`, data tuna Hollander & Wolfe | belum |
 | `general.corr.partial` | T2 | Stata `pcorr` pada dataset `auto` | belum |
+| `general.reliability.cronbach_alpha` | T2 | MBESS pada data `attitude` R (alpha dan interval Feldt) | belum |
+| `general.reliability.mcdonald_omega` | T2 | MBESS pada data `attitude` R (omega satu faktor ML) | belum |
 
 ## Keterbatasan
 
@@ -80,3 +82,8 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
   aproksimasi normal dengan koreksi varians ties.
 - `corr.partial`: hanya kasus lengkap untuk semua variabel yang terlibat; kovariat kolinear saling menghilangkan dan
   derajat bebas efektif dinyatakan dalam output.
+- `reliability.cronbach_alpha`: butir yang berbalik skornya tidak dibalik otomatis; interval Feldt mengasumsikan
+  tau-ekuivalensi esensial dan tidak tersedia bila alpha mencapai 1.
+- `reliability.mcdonald_omega`: model satu faktor kongenerik diestimasi dengan likelihood maksimum (Nelder-Mead
+  deterministik dari awal sumbu-prinsipal); omega memerlukan sedikitnya tiga butir dan intervalnya bootstrap
+  persentil 500 resample.

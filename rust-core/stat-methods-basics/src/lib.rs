@@ -12,6 +12,7 @@ mod descriptives;
 mod frame;
 pub mod nonpar;
 pub mod posthoc;
+pub mod reliability;
 pub mod sample;
 mod ttest;
 
@@ -33,4 +34,5 @@ pub fn register(registry: &mut MethodRegistry) {
     posthoc::register(registry);
     nonpar::register(registry);
     corr::register(registry);
+    reliability::register(registry);
 }
