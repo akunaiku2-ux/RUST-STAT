@@ -389,8 +389,26 @@ fn ascii_preview(image: &RasterImage) -> String {
 }
 
 #[cfg(test)]
+fn print_png_hex(label: &str, image: &RasterImage) {
+    use std::fmt::Write as _;
+
+    let bytes = nalar_graphics::encode::encode_png(image).unwrap();
+    let mut hex = String::with_capacity(bytes.len() * 2);
+    for byte in &bytes {
+        write!(&mut hex, "{byte:02x}").unwrap();
+    }
+    for (index, chunk) in hex.as_bytes().chunks(128).enumerate() {
+        println!(
+            "A044PNG {label} {index:03} {}",
+            std::str::from_utf8(chunk).unwrap()
+        );
+    }
+    println!("A044PNG {label} END {}", bytes.len());
+}
+
+#[cfg(test)]
 mod tests {
-    use super::{ascii_preview, identity_16_sheet, theme_sheet, variants_sheet};
+    use super::{ascii_preview, identity_16_sheet, print_png_hex, theme_sheet, variants_sheet};
     use crate::{IconId, IconRenderer, IconRequest, IconSize, IconState, IconTheme};
     use nalar_graphics::Rgba;
     use nalar_identity::{BrandTokens, MarkGeometry, MarkPalette, Wordmark};
@@ -449,5 +467,18 @@ mod tests {
             );
         }
         assert_ne!(brand_ascii, monochrome_ascii);
+    }
+
+    #[test]
+    fn png_hex_diagnostic() {
+        let geometry = MarkGeometry::new().unwrap();
+        let brand = geometry
+            .render(16, MarkPalette::brand(BrandTokens::LIGHT))
+            .unwrap();
+        let wordmark = Wordmark::new().unwrap().render(16, Rgba::BLACK).unwrap();
+        assert!(brand.is_nonempty());
+        assert!(wordmark.is_nonempty());
+        print_png_hex("brand16", &brand);
+        print_png_hex("wordmark16", &wordmark);
     }
 }
