@@ -1,6 +1,6 @@
 # APP-0003: Icon system and Nalar visual identity
 
-- Status: proposed; framework-independent implementation and visual verification in progress
+- Status: implemented on PR branch; CI-artifact visual acceptance open
 - Date: 2026-12-22
 - Task: A-044
 - Related: C.3b, C.3d, A-008, A-009, A-011, A-013, A-032, A-033, APP-0001, APP-0002, APP-0004
@@ -40,10 +40,12 @@ on other icons is not evidence that mirroring is safe or unsafe.
 
 The production path uses `roxmltree` for XML, `svgtypes` 0.15.3 for path-token parsing, and
 `tiny-skia` 0.12.0 for CPU vector rasterization. Default features that pull image, font, system-font,
-or native dependencies are disabled. The SVG loader accepts only the audited Nalar profile: one square
-`svg`, one `path`, solid fill, no DTD/external entities/scripts/images/text/transforms/gradients, and
-absolute `M/L/H/V/C/Z` path commands. Unsupported input fails closed rather than being partially
-rendered. SVG default nonzero fill corresponds to `FillRule::Winding`.
+or native dependencies are disabled. The Fluent SVG loader accepts only the audited Nalar profile: one
+square `svg`, one `path`, solid fill, no DTD/external entities/scripts/images/text/transforms/gradients,
+and absolute `M/L/H/V/C/Z` path commands. A separate Nalar-owned Rust geometry constructor additionally
+accepts absolute `Q` for quadratic curves in code-drawn identity and font outlines. Unsupported input
+fails closed rather than being partially rendered. SVG default nonzero fill corresponds to
+`FillRule::Winding`.
 
 This is a pure-Rust vector tessellation/raster path, not a claim that the loader is a general SVG
 implementation. `resvg`/`usvg` 0.51 may be used only as an independent development comparison; their
@@ -111,8 +113,25 @@ insertion belongs to P-009/PLATFORM-0003, not this foundation.
   not be silently simplified.
 - Bounded caching costs memory and requires invalidation tests; no latency or memory target is claimed
   without A-034 measurements.
-- Exact dependency licence/MSRV/package purity must be established by the resolved lockfile,
-  `cargo deny`, `purity deps`, and Windows x64/ARM64 builds. Index metadata alone is insufficient.
+- Exact code head `37ae4d81a8f5060c59bd029419e88240d717a6fb` passed autofix 51771245850, CI
+  51771439989 (Linux, Windows x64/ARM64, digest), and guard 51771442901. Dev-run 51770619199 on parent
+  `820243f` passed 16 app-designsystem tests. An audit found that the earlier gallery totals were
+  hardcoded; the final implementation counts successful file writes and render requests, tests each
+  sheet, independently derives 1,044 requests from the public inventory, and compares 13 reported files
+  with 13 directory entries. All encoded/pixel CRC baselines remain unchanged. These are branch results,
+  not merged-main acceptance.
+- The locked dependency graph, `purity deps`, and Windows x64/ARM64 builds passed in that CI run.
+  No `cargo deny` invocation was found in the current workflows/xtask. The exact miniz_oxide 0.9.1
+  crate tarball has not been independently downloaded for licence/MSRV inspection; upstream master and
+  index metadata are not substitutes for that check.
+- Diagnostic PNGs reconstructed from successful CI annotations and all nine ICO payloads passed
+  independent structure/CRC/zlib checks and were opened for limited visual review. However, the actual
+  current-head CI artifact ZIPs could not be downloaded because Azure storage TLS connections ended
+  with EOF. C.3b/C.7 artifact download/link/open review therefore remains incomplete; reconstructed
+  diagnostics are not a substitute.
+- The 16 px review found recognizable major N/Nalar shapes but could not reliably resolve the fine
+  regression points or confidence band. Zooming the raster adds no detail. This is an explicit visual
+  limitation, not a passed legibility or accessibility assessment.
 - About-screen presentation, live host colour/DPI changes, UIA, realized contrast, Windows resource
-  embedding, and final visual acceptance remain open. A-044 must not be marked DONE from this ADR or
-  from static checks alone.
+  embedding, performance, and final visual acceptance remain open. A-044 must remain IN_PROGRESS and
+  must not be merged as complete until the required CI artifacts are downloaded and reviewed.

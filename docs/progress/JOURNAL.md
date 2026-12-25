@@ -983,3 +983,127 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   palet. Galeri menjadi 13 file/1.044 render. Formatting dan `git diff --check` lokal lulus; belum
   ada toolchain Cargo lokal. PR-event CI 51759844225 dan guard 51759844220 berjalan pada head ini
   ketika catatan ditulis. Hasil akhir dan inspeksi visual artefak baru masih wajib sebelum closeout.
+
+## 2026-12-22 UTC, validasi exact-head dan batas artefak A-044
+
+- Head `ccea545968a600300de57fbe4ea055d09e49bb5b` menghapus diagnostik sementara dan menetapkan
+  baseline deterministik. Dev-run `app-designsystem` 51768090855 lulus 15 tes (6 unit + 3 aset + 1
+  galeri + 5 render), `nalar-graphics` 51768127192 lulus 18 tes, dan `nalar-identity` 51768130087
+  lulus 4 tes. Tes galeri mengeksekusi 13 file/1.044 render serta memeriksa dimensi, CRC-32 byte
+  terenkode dan piksel untuk 11 PNG, seluruh ICO, dan sembilan entri PNG-nya. Ini bukti tes GitHub,
+  bukan pengunduhan ZIP maupun sertifikasi visual.
+- Autofix 51768347961 sukses dan membuat commit bot `b7915ddd73395d4c16171be2e4d867983bc35175`
+  yang hanya memutakhirkan `docs/STATUS.md`. Dispatch exact-head CI 51768513678 berstatus success:
+  `ci-fast`, Windows x64, Windows ARM64, dan `ci-digest`; guard 51768516617 juga success. Run PR-event
+  `action_required` tidak dipakai sebagai bukti. Artefak yang terdaftar ialah `digest-ci-fast`
+  17842046053 (236.889 byte), `digest-ci-windows-X64` 17841173932 (236.531), `digest-ci-windows-ARM64`
+  17841769502 (236.532), dan `ci-digest` 17841818015 (2.068).
+- `gh run download 51768513678` gagal dengan EOF saat mengunduh `digest-ci-fast` dari
+  `productionresultssa32.blob.core.windows.net`; permintaan API Python dengan header GitHub yang benar
+  mengikuti redirect lalu mengalami TLS EOF yang sama. Jadi keempat ZIP **belum diunduh atau dibuka**,
+  dan kriteria C.3b/C.7 untuk artefak CI aktual tetap terbuka. A-044 tetap IN_PROGRESS.
+- Sebagai evidence terpisah, 26 dev-run chunk pada `afe7db1` berhasil dan anotasi mereka direkonstruksi
+  menjadi seluruh sembilan artefak besar plus ICO; lima PNG kecil berasal dari diagnostik sebelumnya.
+  Validator independen Python memeriksa signature/chunk/CRC, zlib dan Adler, filter/scanline, dimensi,
+  direktori ICO, serta seluruh payload. Semua 13 PNG dan sembilan entri ICO dibuka dengan image viewer.
+  Sheet memperlihatkan aset terisi, tema/DPI, dan bentuk N/Nalar yang dikenali; titik regresi dan pita
+  kepercayaan 16 px asli tidak dapat dinilai andal, dan zoom tidak menambah detail. Ini bukan persetujuan
+  legibilitas akhir, aksesibilitas, kontras nyata, DPI perangkat keras, UIA, atau performa.
+- SHA-256 diagnostik berikut adalah identitas byte hasil rekonstruksi anotasi, **bukan hash ZIP CI**:
+
+| Artefak diagnostik | Dimensi | Byte | SHA-256 |
+| --- | ---: | ---: | --- |
+| `variants.png` | 168×840 | 18.794 | `7cca48bc39c58c2a3fab7a4aa2403af8882b3aa6e9348ff47742bf93cbfe3c68` |
+| `icons-16-contact.png` | 32×480 | 4.364 | `50c04448760bdaf873b87181a92becfc9d7b0d05507a109b4e5663c82d349243` |
+| `icons-20-contact.png` | 40×600 | 5.546 | `a05b8e6863732820976c4bd414c0c87f2bfc64e9c5fdb181cf01be76f550bb8f` |
+| `icons-24-contact.png` | 48×720 | 7.168 | `ef96df31dc1a0b28baff4cf60c591a53d4a23a7dffb7bef01d1f8b13b3402461` |
+| `icons-light.png` | 840×140 | 19.998 | `7fd310a3640bdde6eea5987d705519d53626d7d1405fbcebb01450ac8018f9f9` |
+| `icons-dark.png` | 840×140 | 20.452 | `5ef3cccbc0d970000118455a36316d1e878188c2e3728af7f464c127b71a1da2` |
+| `icons-high-contrast.png` | 840×140 | 20.214 | `62da44f1b84238dd1a709108755f2be76aeeead0c196d4565e26b0c081b8c734` |
+| `dpi.png` | 400×2400 | 54.645 | `2657190f8faf72a398dc1675e973937e8ccce9a451540486b09186ac37739d6a` |
+| `identity-sizes.png` | 2376×1320 | 78.459 | `3ec67f855de3aa3630d3f407a1fcf55506bba8471b2bdcd8649c35f0ff5e42e7` |
+| `identity-16.png` | 640×700 | 13.151 | `12dbc76c1a8ec03da5aff85e94cea58263ad05707c684dd46e5982a17956b2bd` |
+| `identity-review.png` | 224×480 | 13.579 | `0a46a303b47993dde99bd3e0aa7b91c0865de76932fb16ae9232bb60a3a33384` |
+| mark 16 px | 16×16 | 370 | `51180e01835a259f3245c84304ed02c2e748fdc74e4d774f687e4547b2416ed3` |
+| wordmark 16 px | 42×16 | 389 | `66c7858e7ec6d9924af7c7c9c5b7f28db9b80d227eca3abc72a1ec5bc7ef3a57` |
+| `nalar.ico` | sembilan entri | 12.410 | `3380f334544a3cec149f88a60c739a21cfaf66eff8bc9c7b723d6cda66280ee7` |
+
+- SHA-256 sembilan payload PNG dalam ICO diagnostik, berurutan 16/20/24/32/40/48/64/128/256 px:
+  `51180e01835a259f3245c84304ed02c2e748fdc74e4d774f687e4547b2416ed3`,
+  `718f7bc06e04964cdf047d9cffe841553e367ab8a2be8e922871887be3e10e1c`,
+  `2d70ddd3503b7d0a4a52180353394e9d13e775c17d964fb88d3b2916a47dc5ed`,
+  `3d1bf645dfdbad1472fea14758aa5ac065cb35a469941bf6c57e9743e38799d4`,
+  `c1d583a5f685b2c0bad01ba651444aac388652db0ce0256e1cdebcc56772fc30`,
+  `e28654d3fa7d5e425c30119a2e407935012263a16dfeb2c38d180cd0fc3c9d66`,
+  `2bf5cb01460b81df4bdac524a2bf10062e84618e11dcbfd1dc8198039b9e28dd`,
+  `0c3afcd6a05d9cf6d13f840ed88ef62982be9d6af5481a82203ad26d8f4611fe`, dan
+  `5588bef20525706e25b1edc2f49e2ece223e268b9a2509235201ae35509cbf89`.
+- Probe statis independen pada `b7915dd` lulus: tepat 180 SVG/30 nama/semua enam varian/132.085 byte;
+  setiap SHA-256, panjang, Git blob SHA-1 upstream, dan himpunan file cocok; tidak ada PNG/ICO/font
+  binary yang di-track; diagnostik sementara hilang; lockfile menunjuk `miniz_oxide` 0.9.1 dengan
+  checksum `b63fbc4a50860e98e7b2aa7804ded1db5cbc3aff9193adaff57a6931bf7c4b4c`. CI `purity deps`
+  dan build Windows lulus; tidak ditemukan pemanggilan `cargo deny` pada workflow/xtask saat ini.
+  Tarball crate exact-version belum diperoleh untuk audit lisensi/
+  MSRV independen; inspeksi upstream master tidak dihitung sebagai verifikasi tarball terkunci.
+- Koreksi dokumentasi menyertai bukti ini: komentar tes tidak lagi menyebut rekonstruksi sebagai ZIP
+  CI yang telah direview; ADR membedakan loader Fluent `M/L/H/V/C/Z` dari konstruktor geometri Rust
+  yang juga menerima `Q` untuk identitas/font; CONTEXT/LEDGER/TRACEABILITY mencatat exact-head hijau
+  sekaligus blocker ZIP. Tidak ada status DONE, merge, atau pelompatan ke A-045 yang diklaim pada
+  entri ini.
+
+## 2026-12-22 UTC, Issue blocker artefak A-044
+
+- Issue **#84** dibuka dengan label `for:agent1` dan `blocker`:
+  <https://github.com/akunaiku2-ux/RUST-STAT/issues/84>. Isinya menautkan run 51768513678, empat ID
+  artefak, lima pendekatan unduh yang gagal, dan tindakan tersisa bagi pemilik/perantara jaringan.
+  Route web dan API current-head sama-sama mengarah ke Azure; tidak ada proxy HTTP(S) yang
+  dikonfigurasi di sandbox.
+- `docs/blockers.md` mencatat hambatan dan lima pendekatan tersebut. Berbeda dari eskalasi umum A.3.2,
+  status LEDGER sengaja tetap **IN_PROGRESS**, bukan BLOCKED_EXTERNAL untuk berpindah tugas, karena
+  instruksi sesi secara eksplisit mensyaratkan penerimaan genuine sebelum A-045. Tidak ada pekerjaan
+  A-045 yang dimulai, tidak ada merge, dan tidak ada status DONE.
+
+## 2026-12-22 UTC, instrumentasi hitung galeri dan CI kode final A-044
+
+- Audit source menemukan bahwa `GalleryReport` sebelumnya mengembalikan literal `files: 13` dan
+  `renders: 1_044`; assertion lama karena itu bukan bukti independen jumlah operasi. Entri sebelumnya
+  tetap dipertahankan sebagai riwayat, tetapi tidak boleh dibaca sebagai audit hitung aktual. Commit
+  `580f21a15a2b746b6ac2a4db1d0faccb35092631` menggantinya dengan penghitung pada operasi berhasil,
+  manifest dinamis, hitung per sheet, serta ekspektasi integrasi yang diturunkan dari registri publik.
+  Render request mencakup cache hit dan mengecualikan salinan zoom nearest-neighbor.
+- Dev 51770149389 pada `580f21a` gagal hanya pada tes integrasi; seluruh tujuh unit baru lulus. Run
+  terfilter 51770292008 masih kehilangan panic karena reporter menyimpan 40 baris terakhir. Diagnostik
+  sementara pada `8010bcd43ab2c00da8fb9f7cdabdc4178c07c676` membuat run 51770483611 memperlihatkan
+  expected/actual render **1044/1044**, file report/direktori **13/13**, seluruh CRC PNG dan sembilan
+  entri ICO identik, serta satu-satunya mismatch: manifest menulis `1044` sedangkan tes meminta
+  `1,044`. Diagnostik kemudian dihapus; `820243f38a74659a8aa586ed6147c7ec604697b3` memperbaiki
+  ekspektasi string tanpa mengubah pixel/hitung. Dev 51770619199 lulus **16 tes**: 7 unit + 3 aset +
+  1 galeri + 5 render.
+- Autofix 51770741599 sukses dan membuat `5fdb46edf3fff4b4bfbaed28887b25625b43ab14` hanya untuk
+  `docs/STATUS.md`. CI 51770902494 pada head itu menemukan `clippy::suspicious_map` pada
+  `map(...).count()`; seluruh tes workspace tetap lulus dan guard 51770904881 hijau. Commit
+  `37ae4d81a8f5060c59bd029419e88240d717a6fb` mengganti penghitungan dengan
+  `collect::<Result<Vec<_>, std::io::Error>>()` sehingga error I/O tetap diperiksa. Autofix 51771245850
+  sukses tanpa delta. Dispatch CI **51771439989** lalu success untuk `ci-fast`, Windows x64, Windows
+  ARM64, dan `ci-digest`; guard **51771442901** juga success. Ini head kode final, bukan head commit
+  record yang memuat entri ini.
+- Tes final kini membuktikan hitung, bukan mengulangi konstanta laporan: variants 180; tiga contact
+  sheet 180; tiga tema 450; DPI 150; identity-sizes 45; identity-16 10; identity-review 20; dan ICO 9,
+  total **1.044**. Integrasi juga menghitung entri direktori aktual dan memvalidasi manifest dinamis.
+  Seluruh encoded-byte/decode-pixel CRC baseline tetap sama, sehingga instrumentasi tidak mengubah
+  artefak gambar. Probe lokal memastikan tidak ada literal total pada `GalleryReport` atau diagnostik
+  `A044-DEBUG` yang tersisa; bukti kompilasi/tes tetap run GitHub di atas.
+- Artefak CI head `37ae4d8` yang terdaftar dan digest metadatanya:
+  `digest-ci-fast` **17842858824**, 236.936 byte, SHA-256
+  `fbc2d391825f36f5bc9bed5750fa9d3cd939a1321f3e886157a6ce98bd33d585`;
+  `digest-ci-windows-X64` **17843321003**, 236.565 byte, SHA-256
+  `f2df183ac7592a1328c1d6b2e14d81e549c29451d2f035fd0adf326a135d2467`;
+  `digest-ci-windows-ARM64` **17843287709**, 236.571 byte, SHA-256
+  `b88309511c1d10ef182b35f52b343f3baaf775eb2495702a168e97c3fc825738`; dan
+  `ci-digest` **17843211507**, 2.082 byte, SHA-256
+  `16a100cf0c074eba842f6a1ac24afe2deef57fe2b3b1de3b1c940942321835a7`.
+- `gh run download 51771439989 --pattern digest-ci-fast` tetap gagal dengan TLS EOF dari
+  `productionresultssa10.blob.core.windows.net`. Hash metadata bukan bukti isi ZIP telah dibuka.
+  Issue #84 tetap terbuka dan A-044 tetap **IN_PROGRESS**; tidak ada DONE, merge, closeout, atau
+  perpindahan ke A-045. Daftar tag upstream yang diperiksa tidak memuat tag 0.9.1 (tag 0.9.0
+  ditemukan); tarball exact-version miniz_oxide tetap belum diaudit independen.

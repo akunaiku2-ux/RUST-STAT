@@ -134,3 +134,40 @@ hashes, cache statistics, and static tint tests do not prove 16 px legibility, v
 correctness on hardware, accessibility conformance, or performance. C.3d/C.7 require the generated
 Rust PNG/ICO artifacts to be downloaded and inspected before final acceptance; if artifact access
 fails, that limitation must remain explicit.
+
+## 8. Implementation verification and remaining acceptance boundary
+
+The framework-independent implementation now exists on PR #82. Exact code head
+`37ae4d81a8f5060c59bd029419e88240d717a6fb` passed autofix 51771245850, CI 51771439989 (Linux,
+Windows x64/ARM64, and digest), and guard 51771442901. Dev-run 51770619199 on parent `820243f` passed
+16 app-designsystem tests. An audit found that the earlier 13-file/1,044-render report was hardcoded.
+The final gallery counts successful writes and render requests, asserts per-sheet counts, independently
+derives the total from public registry dimensions, and compares the report with actual directory
+entries. The gallery test checked encoded-byte and decoded-pixel CRC-32 baselines for every gallery
+PNG, the ICO, and all nine ICO entries; all remained identical.
+
+An independent local probe recomputed all 180 asset lengths, SHA-256 values, and upstream Git blob
+SHA-1 identities: 30 semantic names × 16/20/24 × regular/filled, 132,085 bytes, with no missing or
+orphaned SVG and no tracked PNG/ICO/font binary. These local checks supplement rather than replace
+GitHub CI. The resolved build passed `purity deps` and Windows builds; no `cargo deny` invocation was
+found in the current workflows/xtask. The exact miniz_oxide 0.9.1 crate tarball still has not been
+independently downloaded for licence/MSRV inspection, so upstream master is not cited as crate-tarball
+proof.
+
+For limited visual review only, successful diagnostic dev-run annotations were reconstructed into 13
+PNG sheets plus the ICO. Independent Python validation checked PNG chunks/CRCs, zlib/Adler, scanlines,
+ICO directory entries, and payload hashes; every sheet and all nine extracted ICO PNG entries were
+opened. The sheets show populated icons, theme/DPI variants, and recognizable major N/Nalar shapes.
+Fine regression points and the confidence band at native 16 px are not reliably resolvable, and zoom
+adds no detail. This is not final legibility, accessibility, realized-contrast, hardware-DPI, UIA, or
+performance approval.
+
+**Acceptance remains open.** The actual current-head CI artifact ZIPs were listed but could not be
+downloaded: `gh run download 51771439989` followed the GitHub redirect and failed with TLS EOF at
+`productionresultssa10.blob.core.windows.net`; earlier API/request routes failed similarly. In
+particular, `digest-ci-fast` artifact 17842858824 (metadata SHA-256
+`fbc2d391825f36f5bc9bed5750fa9d3cd939a1321f3e886157a6ce98bd33d585`) was not opened. Issue #84 records
+the blocker and attempted routes. Reconstructed annotations are not a substitute for the C.3b/C.7
+requirement to download, link, and inspect the real CI artifact ZIP. A-044 therefore remains
+IN_PROGRESS; About presentation, framework integration, live host theme/DPI, UIA, Windows resource
+embedding, and final visual acceptance are not claimed.

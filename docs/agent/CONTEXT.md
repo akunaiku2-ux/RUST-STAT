@@ -179,16 +179,20 @@
   tanpa jendela; identitas N/wordmark dari kode Rust dalam varian warna, monokrom, dan kontras tinggi;
   serta ICO multi-ukuran yang dihasilkan ke `target/`, bukan di-commit.
 - Implementasi sumber kini ada: 180 SVG Fluent terpin, registri/renderer/cache/tint/DPI, identitas dan
-  wordmark vektor, ICO build, data About, galeri headless, serta tes aset/render/artefak. Full CI
-  51758786446 (Linux, Windows x64/ARM64, digest) dan guard 51758789220 lulus pada `616dfa5`; PNG brand
-  dan wordmark dari anotasi dev-run 51758783614 telah diverifikasi CRC/zlib serta dibuka. Head
-  `b0c79bf` menambah kompresi `miniz_oxide`, hardening decoder, dan galeri 13 file/1.044 render;
-  `7cbf4ac` mengoreksi kronologi bukti. CI/guard head terbaru dan inspeksi seluruh artefak masih
-  berjalan/terbuka ketika konteks ini diperbarui.
-- Unduhan ZIP artefak ke Azure blob gagal dari sandbox; jangan dianggap sebagai ZIP yang sudah
-  dibuka. Galeri interaktif, About screen, integrasi framework, runtime UIA/live-DPI, dan resource
-  Windows tetap menunggu tugasnya. Tidak ada klaim aksesibilitas, performa, atau adopsi framework
-  dari kompilasi maupun gambar headless.
+  wordmark vektor, ICO build, data About, galeri headless, serta tes aset/render/artefak. Head kode
+  `37ae4d81a8f5060c59bd029419e88240d717a6fb` lulus autofix 51771245850, dispatch CI 51771439989
+  (`ci-fast`, Windows x64/ARM64, `ci-digest`) dan guard 51771442901. Dev-run 51770619199 pada parent
+  `820243f` lulus 16 tes app-designsystem. Audit menemukan hitungan galeri sebelumnya hardcoded; kini
+  file dan render request dihitung pada operasi berhasil, diuji per sheet dan terhadap inventaris publik,
+  serta cocok dengan 13 entri direktori dan 1.044 permintaan. Seluruh baseline CRC gambar/ICO tetap
+  identik. Semua 13 sheet rekonstruksi diagnostik dan sembilan entri ICO telah dibuka; ini bukan ZIP CI.
+- Unduhan ZIP artefak ke Azure blob tetap gagal dari sandbox, termasuk `gh run download` untuk
+  `digest-ci-fast` 17842858824 pada head `37ae4d8` (TLS EOF ke `productionresultssa10`). Kriteria
+  C.3b/C.7 unduh, tautkan, dan buka artefak CI aktual **belum terpenuhi**; Issue #84 mendokumentasikan
+  pendekatan gagal. A-044 tetap IN_PROGRESS sesuai instruksi sesi dan tidak boleh digabung sebagai
+  selesai atau dilompati ke A-045. Galeri interaktif, About screen, integrasi framework, runtime
+  UIA/live-DPI, dan resource Windows tetap menunggu tugasnya. Tidak ada klaim aksesibilitas, performa,
+  atau adopsi framework dari kompilasi maupun gambar headless.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 
