@@ -14,7 +14,7 @@ use nalar_graphics::raster::RasterError;
 use nalar_graphics::{RasterImage, SvgError};
 
 pub use mark::{BrandTokens, MarkGeometry, MarkPalette};
-pub use wordmark::Wordmark;
+pub use wordmark::{PATH_SHA256, Wordmark};
 
 pub const ICO_SIZES: [u32; 9] = [16, 20, 24, 32, 40, 48, 64, 128, 256];
 

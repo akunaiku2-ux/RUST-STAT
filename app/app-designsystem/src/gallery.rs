@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use nalar_graphics::encode::{EncodeError, encode_png};
 use nalar_graphics::raster::RasterError;
-use nalar_graphics::{DpiScale, RasterImage, Rgba};
+use nalar_graphics::{DpiScale, RasterImage, Rgba, SvgError};
 use nalar_identity::{
     BrandTokens, ICO_SIZES, IdentityError, MarkGeometry, MarkPalette, Wordmark, write_ico,
 };
@@ -31,6 +31,7 @@ pub struct GalleryReport {
 #[derive(Debug)]
 pub enum GalleryError {
     Icon(IconError),
+    Svg(SvgError),
     Identity(IdentityError),
     Encode(EncodeError),
     Raster(RasterError),
@@ -42,6 +43,7 @@ impl Display for GalleryError {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Icon(error) => write!(formatter, "gallery icon: {error}"),
+            Self::Svg(error) => write!(formatter, "gallery SVG: {error}"),
             Self::Identity(error) => write!(formatter, "gallery identity: {error}"),
             Self::Encode(error) => write!(formatter, "gallery encoding: {error}"),
             Self::Raster(error) => write!(formatter, "gallery raster: {error}"),
@@ -56,6 +58,12 @@ impl Error for GalleryError {}
 impl From<IconError> for GalleryError {
     fn from(error: IconError) -> Self {
         Self::Icon(error)
+    }
+}
+
+impl From<SvgError> for GalleryError {
+    fn from(error: SvgError) -> Self {
+        Self::Svg(error)
     }
 }
 
