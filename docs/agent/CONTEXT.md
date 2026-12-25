@@ -26,9 +26,9 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 27, TODO 84, BLOCKED_EXTERNAL 0; aktif: A-008; berikutnya: A-044, A-045, P-008.
+- AGEN-1: DONE 28, TODO 84, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: A-044, A-045, P-008.
 - AGEN-2: DONE 15, TODO 167, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-106, C-107, C-108.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC, hasil pre-commit A-008 setelah koreksi.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC, closeout A-008 diverifikasi lokal.
 - Jurnal terakhir AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai.
 
 <!-- status:end -->
@@ -131,16 +131,16 @@
   numerik, usability, aksesibilitas, performa, atau adopsi framework. A-025 dan AGEN-2 Issue #71
   tetap terpisah.
 
-## Sintesis bahasa desain (A-008, aktif)
+## Sintesis bahasa desain (A-008)
 
-- Draft artefak: `docs/design/design-language.md`, `docs/research/design-language.md`, indeks riset,
+- Artefak sumber: `docs/design/design-language.md`, `docs/research/design-language.md`, indeks riset,
   dan ADR `APP-0004`. Spesifikasi memuat D01–D15, X01–X18, token C.3, komponen, state asinkron,
   persistensi, dan peta Rust. A-009 tetap memilih framework; A-045 tetap memiliki katalog/tes animasi.
-- Keputusan draft: ramp native Windows; Segoe hanya terpasang; fallback OFL Inter dan JetBrains Mono;
+- Keputusan desain: ramp native Windows; Segoe hanya terpasang; fallback OFL Inter dan JetBrains Mono;
   `tnum` eksplisit; palet semantic Light/Dark dengan fallback aksen; radius 0/2/4/8; material opsional
-  dengan fallback solid; breakpoint `<=640`, `640 < w < 1008`, `>=1008`; minimum window 500×360 lp dan central 360×160 lp;
-  tepat dua densitas (data 40/24 lp, kontrol 32/28 lp, compact awal); gerak maksimum 400 ms dan
-  reduced-motion 0 ms; grid/chart/Model Canvas menjadi kanvas kustom Nalar.
+  dengan fallback solid; breakpoint `<=640`, `640 < w < 1008`, `>=1008`; minimum window 500×360 lp dan
+  central 360×160 lp; tepat dua densitas (data 40/24 lp, kontrol 32/28 lp, compact awal); gerak maksimum
+  400 ms dan reduced-motion 0 ms; grid/chart/Model Canvas menjadi kanvas kustom Nalar.
 - Audit Inter pada commit `353b61b9f4430d5f420d56605a6e7993e0941470`: lisensi OFL-1.1, blob font
   `4ab79e0102bbe0ffa1ed879b13e52ac8c6487833`, SHA-256
   `4989b125924991b90d05b2d16e0e388c48f7d5bb8b30539bbf9c755278d0ccaf`. fontTools 4.60.1 menemukan
@@ -152,13 +152,18 @@
   unit pada 1000 unit/em. Font hanya diaudit di `/tmp`, tidak disalin; tidak ada klaim renderer Nalar,
   DPI, cakupan menyeluruh, atau skrip kompleks.
 - Palet akhir memakai tertiary Light `#52616C` dan Dark `#ADBEC9` setelah kandidat awal gagal ambang
-  pada pressed/selected surface. Audit independen lulus 148 assertion kontras. Probe artefak awal lulus
-  1.796 assertion, final-draft 1.804 assertion, dan pasca-koreksi 1.820 assertion; `rumdl` 0.4.3 nol
-  temuan pada delapan file;
-  link/tabel/whitespace lulus.
-- A-008 masih `IN_PROGRESS`, TRACEABILITY `sebagian`: belum ada PR, autofix, CI, merged-`main`, atau
-  closeout. Semua token adalah keputusan dokumen, bukan implementasi; tidak ada klaim runtime,
-  rendering, numerik, accessibility, usability, performa, atau adopsi framework.
+  pada pressed/selected surface. Audit independen lulus 148 assertion kontras. Probe artefak sumber
+  lulus 1.820 assertion; `rumdl` 0.4.3 serta pemeriksaan link/tabel/whitespace lulus. Ini bukti statis,
+  bukan konformansi aksesibilitas atau pengukuran rendering.
+- Sumber PR #80 merge squash sebagai `38dadcf487ad3da6f61157c59a60f5cb2e273cff`; SHA final `9109bf3`
+  lulus autofix 51750056174 dan dispatch 51750187658/51750190256. Run merged-`main` 51750515881 dan
+  51750515896 lulus pada `38dadcf`. Sinkronisasi `22dd1569b5dd003d5820d1297350db45aee42dec` mempunyai
+  parent head sumber dan merged-`main`, tree identik, serta delta kosong.
+- Record closeout menandai DONE/`terbukti` hanya untuk sintesis dokumentasi C.3 dan recordnya, bukan
+  implementasi, runtime, rendering, numerik, accessibility, usability, performa, adopsi framework, atau
+  redistribusi font. Penerimaan closeout masih memerlukan autofix, CI pada SHA final closeout, run
+  merged-`main` berikutnya, sinkronisasi akhir, dan komentar penerimaan. Blok status turunan menunggu
+  autofix. A-009 belum dipilih; A-045, A-025, dan pekerjaan AGEN-2 tetap terpisah.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 
