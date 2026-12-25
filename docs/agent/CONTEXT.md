@@ -133,22 +133,32 @@
 
 ## Sintesis bahasa desain (A-008, aktif)
 
-- Scope C.3: `docs/design/design-language.md` harus menetapkan token tipografi, warna, bentuk,
-  elevasi/material, dua kerapatan, gerak, komponen, alasan, dan peta implementasi Rust. Rencana
-  artefak: spesifikasi, `docs/research/design-language.md`, dan ADR `APP-0004`; A-009 tetap memilih
-  framework dan A-045 tetap memiliki katalog/tes animasi.
-- Enam referensi A-002 sampai A-007 telah dibaca untuk rekonsiliasi. Keputusan harus memisahkan
-  nilai sumber dari nilai yang memang dipilih untuk Nalar, terutama konflik Subtitle 20/26 versus
-  20/28, nama radius web versus native, tinggi command bar, breakpoint, dan densitas kontrol/grid.
-- Audit tambahan Inter pada commit `353b61b9f4430d5f420d56605a6e7993e0941470`: `LICENSE.txt`
-  menyatakan SIL OFL 1.1; blob `docs/font-files/InterVariable.ttf` adalah
+- Draft artefak: `docs/design/design-language.md`, `docs/research/design-language.md`, indeks riset,
+  dan ADR `APP-0004`. Spesifikasi memuat D01–D15, X01–X18, token C.3, komponen, state asinkron,
+  persistensi, dan peta Rust. A-009 tetap memilih framework; A-045 tetap memiliki katalog/tes animasi.
+- Keputusan draft: ramp native Windows; Segoe hanya terpasang; fallback OFL Inter dan JetBrains Mono;
+  `tnum` eksplisit; palet semantic Light/Dark dengan fallback aksen; radius 0/2/4/8; material opsional
+  dengan fallback solid; breakpoint `<=640`, `640 < w < 1008`, `>=1008`; minimum window 500×360 lp dan central 360×160 lp;
+  tepat dua densitas (data 40/24 lp, kontrol 32/28 lp, compact awal); gerak maksimum 400 ms dan
+  reduced-motion 0 ms; grid/chart/Model Canvas menjadi kanvas kustom Nalar.
+- Audit Inter pada commit `353b61b9f4430d5f420d56605a6e7993e0941470`: lisensi OFL-1.1, blob font
   `4ab79e0102bbe0ffa1ed879b13e52ac8c6487833`, SHA-256
-  `4989b125924991b90d05b2d16e0e388c48f7d5bb8b30539bbf9c755278d0ccaf`.
-  fontTools 4.60.1 menemukan fitur `tnum`; uharfbuzz 0.57.0 memberi advance 1.328 unit untuk setiap
-  digit 0–9 dengan `tnum`, sedangkan default proporsional. Font hanya diaudit di `/tmp`, tidak
-  disalin ke repo. Ini bukan bukti shaping/rendering Nalar, DPI, atau skrip kompleks.
-- A-008 masih `IN_PROGRESS`, TRACEABILITY `belum`: spesifikasi, log, ADR, probe, PR, autofix, CI,
-  dan closeout belum selesai. Tidak ada token yang boleh dianggap diimplementasikan.
+  `4989b125924991b90d05b2d16e0e388c48f7d5bb8b30539bbf9c755278d0ccaf`. fontTools 4.60.1 menemukan
+  `tnum`; uharfbuzz 0.57.0 memberi advance 1.328 unit untuk setiap digit dengan `tnum`, sedangkan
+  default proporsional. Audit JetBrains Mono pada commit
+  `19371302b95d218af43299bce79ddbddd0bc364d`: OFL-1.1, blob
+  `711830ede02a366f8b99f88e52f3148405e67eaf`, SHA-256
+  `e6fd0d7e91550b3ed2b735d4312474362c4716edc4fc0577a0f61ed782d5aed1`; digit 0–9 masing-masing 600
+  unit pada 1000 unit/em. Font hanya diaudit di `/tmp`, tidak disalin; tidak ada klaim renderer Nalar,
+  DPI, cakupan menyeluruh, atau skrip kompleks.
+- Palet akhir memakai tertiary Light `#52616C` dan Dark `#ADBEC9` setelah kandidat awal gagal ambang
+  pada pressed/selected surface. Audit independen lulus 148 assertion kontras. Probe artefak awal lulus
+  1.796 assertion, final-draft 1.804 assertion, dan pasca-koreksi 1.820 assertion; `rumdl` 0.4.3 nol
+  temuan pada delapan file;
+  link/tabel/whitespace lulus.
+- A-008 masih `IN_PROGRESS`, TRACEABILITY `sebagian`: belum ada PR, autofix, CI, merged-`main`, atau
+  closeout. Semua token adalah keputusan dokumen, bukan implementasi; tidak ada klaim runtime,
+  rendering, numerik, accessibility, usability, performa, atau adopsi framework.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 
