@@ -356,16 +356,16 @@ proptest! {
     #[test]
     fn p_values_agree_with_intervals(groups in group_sets()) {
         let alpha = 0.05;
-        let summaries = summaries(&groups);
+        let sums = summaries(&groups);
         let (mse, df) = pooled(&groups);
         prop_assume!(mse > 0.0);
         let mut reversed: Vec<Vec<f64>> = groups.clone();
         reversed.reverse();
         let (rmse, rdf) = pooled(&reversed);
         for (pairs, other) in [
-            (tukey(&summaries, mse, df, alpha), tukey(&summaries(&reversed), rmse, rdf, alpha)),
-            (bonferroni(&summaries, mse, df, alpha), bonferroni(&summaries(&reversed), rmse, rdf, alpha)),
-            (games_howell(&summaries, alpha), games_howell(&summaries(&reversed), alpha)),
+            (tukey(&sums, mse, df, alpha), tukey(&summaries(&reversed), rmse, rdf, alpha)),
+            (bonferroni(&sums, mse, df, alpha), bonferroni(&summaries(&reversed), rmse, rdf, alpha)),
+            (games_howell(&sums, alpha), games_howell(&summaries(&reversed), alpha)),
         ] {
             let mut sorted: Vec<f64> = pairs.iter().map(|p| p.p).filter(|p| p.is_finite()).collect();
             let mut sorted_other: Vec<f64> = other.iter().map(|p| p.p).filter(|p| p.is_finite()).collect();
@@ -392,9 +392,9 @@ proptest! {
         let (mmse, mdf) = pooled(&moved);
         let moved = summaries(&moved);
         for (pairs, other) in [
-            (tukey(&summaries, mse, df, alpha), tukey(&moved, mmse, mdf, alpha)),
-            (bonferroni(&summaries, mse, df, alpha), bonferroni(&moved, mmse, mdf, alpha)),
-            (games_howell(&summaries, alpha), games_howell(&moved, alpha)),
+            (tukey(&sums, mse, df, alpha), tukey(&moved, mmse, mdf, alpha)),
+            (bonferroni(&sums, mse, df, alpha), bonferroni(&moved, mmse, mdf, alpha)),
+            (games_howell(&sums, alpha), games_howell(&moved, alpha)),
         ] {
             prop_assert_eq!(pairs.len(), other.len());
             for (a, b) in pairs.iter().zip(&other) {
