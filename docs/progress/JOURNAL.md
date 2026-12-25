@@ -767,3 +767,30 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   AnovaCraft tetap inventaris/lisensi saja dan `variance` tidak diteliti. Penerimaan closeout
   masih memerlukan CI pada SHA final closeout dan run merged-`main` berikutnya; A-008/A-025
   dan AGEN-2 Issue #71 tetap terpisah.
+
+## 2026-12-22 UTC, A-007 diterima dan A-008 dimulai
+
+- Closeout A-007 telah selesai sebelum tugas berikutnya dimulai. PR #79 merge sebagai
+  `de7ed660789c15268aa06e49e196419d10be9ebc`; head final `f2f1576` lulus dispatch
+  51747167611/51747170065. Run merged-`main` guard 51747537248 lulus. Run ci 51747537173 attempt 1
+  gagal pada property test numerik `normality_does_not_depend_on_scale_shift_or_direction`; rerun
+  penuh attempt 2 lulus pada commit yang sama tanpa perubahan kode. Kegagalan awal dicatat dalam
+  komentar PR 8059772255 dan tidak dijadikan klaim diagnosis atau korektnya numerik.
+- Sinkronisasi akhir `ddd10d9512b6b18d9e9f53203ad5b3e4da2391d3` mempunyai parent head teruji dan
+  merge closeout, tree identik dengan `origin/main`, serta delta kosong. Probe penerimaan lulus
+  1.654 assertion untuk 179 sumber, 132 sitasi, record, parent/tree, dan working tree bersih.
+  Penerimaan akhir diposting sebagai `issuecomment-8059815637`, hanya untuk studi dokumentasi A-007.
+- A-008 kini satu-satunya tugas AGEN-1 `IN_PROGRESS`. Scope adalah sintesis C.3 menjadi token Nalar
+  yang tegas, alasan, konflik yang diselesaikan, dan peta implementasi Rust; framework tetap A-009,
+  katalog/tes gerak tetap A-045, dan implementasi desain tetap tugas berikutnya.
+- Enam referensi yang sudah merge dibaca untuk rekonsiliasi. Audit tambahan font Inter memakai commit
+  `353b61b9f4430d5f420d56605a6e7993e0941470`, lisensi `LICENSE.txt` blob
+  `9b2ca37b3ffc77391d8b2ebef4a974ef32bf46ea`, dan font `docs/font-files/InterVariable.ttf` blob
+  `4ab79e0102bbe0ffa1ed879b13e52ac8c6487833` dengan SHA-256
+  `4989b125924991b90d05b2d16e0e388c48f7d5bb8b30539bbf9c755278d0ccaf`.
+  Lisensi menyatakan SIL OFL 1.1. fontTools 4.60.1 menemukan `tnum`; uharfbuzz 0.57.0 mengukur advance
+  1.328 unit untuk setiap digit 0–9 ketika `tnum` aktif, sedangkan default proporsional. Audit hanya
+  membaca berkas di `/tmp`; tidak ada font atau aset pihak ketiga yang disalin ke repo. Ini bukan uji
+  shaping/rendering Nalar, DPI, atau dukungan skrip kompleks.
+- Belum ada spesifikasi final, log sintesis, ADR, PR, autofix, atau bukti CI untuk A-008. LEDGER
+  menandai `IN_PROGRESS` dan TRACEABILITY tetap `belum`; blok status turunan tidak diedit manual.

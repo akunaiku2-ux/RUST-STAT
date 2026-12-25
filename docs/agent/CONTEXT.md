@@ -121,11 +121,34 @@
   2.617 assertion dan 179/179 blob SHA-1 lokal. `rumdl` 0.4.3 dan `typos` CI hijau.
   Sumber PR #78 merge sebagai `5d0cb87`; SHA final `1b9c4ba`, autofix 51746007171,
   dispatch 51746158966/51746162071, dan run merged-`main` 51746539590/51746539439 hijau.
-  Sinkronisasi `813cddd` mempunyai tree identik dan delta kosong. Record closeout menandai
-  DONE/`terbukti` hanya untuk studi dokumentasi, bukan runtime, rendering, numerik, usability,
-  aksesibilitas, performa, atau adopsi framework. Penerimaan closeout masih memerlukan CI
-  pada SHA final closeout dan run merged-`main` berikutnya. A-008 mengikuti setelah closeout;
-  A-025 dan AGEN-2 Issue #71 tetap terpisah.
+  Sinkronisasi `813cddd` mempunyai tree identik dan delta kosong. Closeout PR #79 merge sebagai
+  `de7ed660789c15268aa06e49e196419d10be9ebc`; dispatch head final 51747167611/51747170065 lulus.
+  Run merged-`main` guard 51747537248 lulus; ci 51747537173 attempt 1 gagal pada property test
+  numerik yang sudah ada dan attempt 2 lulus pada SHA tanpa perubahan kode. Kegagalan awal dan batas
+  klaim dicatat di PR, bukan dianggap bukti korektnya numerik. Sinkronisasi akhir `ddd10d9512b6b18d9e9f53203ad5b3e4da2391d3`
+  mempunyai tree identik dan delta kosong; probe penerimaan lulus 1.654 assertion. Penerimaan akhir
+  `issuecomment-8059815637` hanya untuk studi dokumentasi dan record, bukan runtime, rendering,
+  numerik, usability, aksesibilitas, performa, atau adopsi framework. A-025 dan AGEN-2 Issue #71
+  tetap terpisah.
+
+## Sintesis bahasa desain (A-008, aktif)
+
+- Scope C.3: `docs/design/design-language.md` harus menetapkan token tipografi, warna, bentuk,
+  elevasi/material, dua kerapatan, gerak, komponen, alasan, dan peta implementasi Rust. Rencana
+  artefak: spesifikasi, `docs/research/design-language.md`, dan ADR `APP-0004`; A-009 tetap memilih
+  framework dan A-045 tetap memiliki katalog/tes animasi.
+- Enam referensi A-002 sampai A-007 telah dibaca untuk rekonsiliasi. Keputusan harus memisahkan
+  nilai sumber dari nilai yang memang dipilih untuk Nalar, terutama konflik Subtitle 20/26 versus
+  20/28, nama radius web versus native, tinggi command bar, breakpoint, dan densitas kontrol/grid.
+- Audit tambahan Inter pada commit `353b61b9f4430d5f420d56605a6e7993e0941470`: `LICENSE.txt`
+  menyatakan SIL OFL 1.1; blob `docs/font-files/InterVariable.ttf` adalah
+  `4ab79e0102bbe0ffa1ed879b13e52ac8c6487833`, SHA-256
+  `4989b125924991b90d05b2d16e0e388c48f7d5bb8b30539bbf9c755278d0ccaf`.
+  fontTools 4.60.1 menemukan fitur `tnum`; uharfbuzz 0.57.0 memberi advance 1.328 unit untuk setiap
+  digit 0–9 dengan `tnum`, sedangkan default proporsional. Font hanya diaudit di `/tmp`, tidak
+  disalin ke repo. Ini bukan bukti shaping/rendering Nalar, DPI, atau skrip kompleks.
+- A-008 masih `IN_PROGRESS`, TRACEABILITY `belum`: spesifikasi, log, ADR, probe, PR, autofix, CI,
+  dan closeout belum selesai. Tidak ada token yang boleh dianggap diimplementasikan.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 
