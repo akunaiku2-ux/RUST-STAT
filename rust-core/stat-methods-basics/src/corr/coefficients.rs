@@ -177,14 +177,16 @@ fn beta_moment_p(ranks_first: &[f64], ranks_second: &[f64]) -> Option<f64> {
     let g3 = e3 / (sd * sd * sd);
     let g4 = e4 / (e2 * e2);
     let shape_sum = 6.0 * (g4 - g3 * g3 - 1.0) / (6.0 + 3.0 * g3 * g3 - 2.0 * g4);
-    if !(shape_sum > 0.0) || !shape_sum.is_finite() {
+    let shape_ok = shape_sum.is_finite() && shape_sum > 0.0;
+    if !shape_ok {
         return None;
     }
     let spread = 1.0
         - 24.0 * (shape_sum + 1.0)
             / ((shape_sum + 2.0) * (shape_sum + 3.0) * g4
                 - 3.0 * (shape_sum - 6.0) * (shape_sum + 1.0));
-    if !(0.0..1.0).contains(&spread) {
+    let spread_ok = (0.0..1.0).contains(&spread);
+    if !spread_ok {
         return None;
     }
     let root = spread.sqrt();
@@ -197,13 +199,15 @@ fn beta_moment_p(ranks_first: &[f64], ranks_second: &[f64]) -> Option<f64> {
     } else {
         (upper_shape, lower_shape)
     };
-    if !(alpha > 0.0 && beta > 0.0) {
+    let shapes_ok = alpha > 0.0 && beta > 0.0;
+    if !shapes_ok {
         return None;
     }
     let width = (e2 * (alpha + beta + 1.0) / (alpha * beta)).sqrt();
     let (low, high) = (-alpha * width, beta * width);
     let scaled = (observed - low) / (high - low);
-    if !(0.0..=1.0).contains(&scaled) {
+    let scaled_ok = (0.0..=1.0).contains(&scaled);
+    if !scaled_ok {
         return None;
     }
     let law = Beta::new(alpha, beta).ok()?;
