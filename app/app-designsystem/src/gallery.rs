@@ -369,7 +369,7 @@ Schema: `nalar-a044-gallery-v1`; nine files and 844 renders.
 fn ascii_preview(image: &RasterImage) -> String {
     // Diagnostic only: this is a text rendering of actual RGBA pixels, not a substitute
     // for opening the PNG artifact or a claim about final visual legibility.
-    const SHADES: [u8; 8] = *b"@#*+=-:. ";
+    const SHADES: [u8; 9] = *b"@#*+=-:. ";
     let flattened = image.composite_over(Rgba::WHITE).unwrap();
     let mut output = String::new();
     for y in 0..flattened.height() {
