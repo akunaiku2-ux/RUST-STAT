@@ -9,6 +9,7 @@ mod comparison;
 pub mod corr;
 mod crosstabs;
 mod descriptives;
+pub mod dimred;
 mod frame;
 pub mod nonpar;
 pub mod posthoc;
@@ -35,4 +36,5 @@ pub fn register(registry: &mut MethodRegistry) {
     nonpar::register(registry);
     corr::register(registry);
     reliability::register(registry);
+    dimred::register(registry);
 }
