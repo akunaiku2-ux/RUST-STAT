@@ -71,5 +71,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Label | Issue |
 |---|---|
+| `blocker` | 1 |
+| `for:agent1` | 1 |
 | `for:agent2` | 1 |
 | `protocol-gap` | 1 |
