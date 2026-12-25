@@ -28,7 +28,7 @@
 
 - AGEN-1: DONE 28, TODO 83, BLOCKED_EXTERNAL 0; aktif: A-044; berikutnya: A-045, P-008, P-042.
 - AGEN-2: DONE 15, TODO 167, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-106, C-107, C-108.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC, artefak exact-head A-044 berhasil diverifikasi melalui relay.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC, head sumber A-044 hijau dan batas review terbaru.
 - Jurnal terakhir AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai.
 
 <!-- status:end -->
