@@ -9,6 +9,7 @@ mod comparison;
 mod crosstabs;
 mod descriptives;
 mod frame;
+pub mod nonpar;
 pub mod posthoc;
 pub mod sample;
 mod ttest;
@@ -29,4 +30,5 @@ pub fn register(registry: &mut MethodRegistry) {
     ttest::register(registry);
     anova::register(registry);
     posthoc::register(registry);
+    nonpar::register(registry);
 }
