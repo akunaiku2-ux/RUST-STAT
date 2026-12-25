@@ -101,7 +101,7 @@
 
 ## Riset aplikasi desktop Rust (A-007)
 
-- Draft referensi: `docs/design/references/rust-desktop-apps.md`; log Q01–Q08,
+- Referensi: `docs/design/references/rust-desktop-apps.md`; log Q01–Q08,
   cakupan 179 sumber, pin/tree, konflik, koreksi, dan keyakinan:
   `docs/research/rust-desktop-apps.md`. Sembilan studi substantif: Rerun, Halloy,
   libcosmic, COSMIC Files, Zed, GPUI, Lapce, Floem, dan GridCraft. AnovaCraft hanya
@@ -116,11 +116,16 @@
   GridCraft, serta `wrap-column = 80` pada default Lapce versus varian/field yang
   dikomentari. Tidak ada runtime, rendering, numerik, usability, aksesibilitas,
   atau verifikasi performa; kode dan aset pihak ketiga tidak disalin.
-- Probe lokal lulus 2.617 assertion untuk 179/179 blob SHA-1 dan tree entry,
-  132 sitasi, struktur, konflik X01–X14, serta pertanyaan N01–N12; `rumdl` 0.4.3
-  bersih. `typos` lokal tidak jalan karena unduhan rilis EOF. Status tetap
-  `IN_PROGRESS`/`sebagian` sampai PR SHA final, `autofix`, dan run merged-`main`
-  hijau. A-008, A-025, dan AGEN-2 Issue #71 tidak dimulai oleh studi ini.
+- Probe head final lulus 1.618 assertion untuk 179 sumber, 132 sitasi, sepuluh tree,
+  struktur, konflik X01–X14, serta pertanyaan N01–N12; pemeriksaan sebelumnya mencatat
+  2.617 assertion dan 179/179 blob SHA-1 lokal. `rumdl` 0.4.3 dan `typos` CI hijau.
+  Sumber PR #78 merge sebagai `5d0cb87`; SHA final `1b9c4ba`, autofix 51746007171,
+  dispatch 51746158966/51746162071, dan run merged-`main` 51746539590/51746539439 hijau.
+  Sinkronisasi `813cddd` mempunyai tree identik dan delta kosong. Record closeout menandai
+  DONE/`terbukti` hanya untuk studi dokumentasi, bukan runtime, rendering, numerik, usability,
+  aksesibilitas, performa, atau adopsi framework. Penerimaan closeout masih memerlukan CI
+  pada SHA final closeout dan run merged-`main` berikutnya. A-008 mengikuti setelah closeout;
+  A-025 dan AGEN-2 Issue #71 tetap terpisah.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 
