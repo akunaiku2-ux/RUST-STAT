@@ -739,3 +739,31 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - Belum ada commit/PR baru pada kelanjutan ini. A-007 tetap `IN_PROGRESS` dan TRACEABILITY `sebagian`;
   langkah berikutnya adalah commit/push delapan file, sinkronisasi dengan `origin/main`, PR eksplisit,
   `autofix`, serta bukti SHA final dan merged-`main` sebelum closeout.
+
+## 2026-12-22 UTC, sumber A-007 terbukti di `main`; closeout disiapkan
+
+- PR sumber #78 merge dengan squash sebagai `5d0cb877bc953a61680ef776c92d0b234ebfaf5f`.
+  SHA final sumber `1b9c4baf4fb422700b909d887e91cb3159d17e0f` lulus autofix 51746007171,
+  dispatch `ci` 51746158966 dan `ci-guard` 51746162071. Job Windows diskip karena perubahan
+  dokumentasi dan statusnya sukses; guard memuat typos, rumdl, actionlint, purity, dan ledger.
+- Run push-`main` pada `5d0cb87` lulus `ci` 51746539590 dan `ci-guard` 51746539439.
+  Sinkronisasi pertama `813cddd825017b3f2b4eee7bc0db06c2b6721360` mempunyai parent kepala
+  sumber dan merged-`main`, tree `f1f40277bb7bd0239f8630b507a0c5011b482b39` identik dengan
+  `origin/main`, serta delta kosong; commit sinkronisasi sudah dipush.
+- Probe head final `/tmp/a007_final_probe.py` lulus 1.618 assertion: 179 sumber, 132 sitasi,
+  sepuluh tree, delta dokumentasi yang diizinkan, dan hanya tiga file turunan berubah oleh
+  autofix. Pemeriksaan sebelumnya tetap tercatat: 2.617 assertion working-tree dengan
+  179/179 hash blob lokal dan 1.607 assertion register/tree setelah reset sandbox.
+- Closeout mengubah tepat empat record manual: LEDGER, JOURNAL, bagian keputusan CONTEXT,
+  dan TRACEABILITY. Referensi serta log riset tidak diubah dari artefak sumber yang sudah
+  di-merge; prompt beku dan berkas AGEN-2 tidak disentuh. Dokumen/blok status turunan hanya
+  boleh berubah melalui `autofix`.
+- Probe closeout `/tmp/a007_closeout_probe.py` lulus 1.644 assertion: tepat empat record manual,
+  JOURNAL append-only, blok status CONTEXT byte-identik, artefak sumber identik dengan merge #78,
+  bukti ledger/TRACEABILITY lengkap, serta prompt beku dan path AGEN-2 tidak berubah.
+  `rumdl` 0.4.3 lulus untuk delapan file yang diperiksa dan `git diff --check` lulus.
+- LEDGER menandai A-007 DONE dan TRACEABILITY `terbukti` hanya untuk studi dokumentasi C.3f,
+  bukan runtime, rendering, numerik, usability, aksesibilitas, performa, atau adopsi framework.
+  AnovaCraft tetap inventaris/lisensi saja dan `variance` tidak diteliti. Penerimaan closeout
+  masih memerlukan CI pada SHA final closeout dan run merged-`main` berikutnya; A-008/A-025
+  dan AGEN-2 Issue #71 tetap terpisah.
