@@ -200,12 +200,18 @@ pub fn principal_factors(columns: &[&[f64]], factors: usize, rotate: bool) -> Fa
             return Factors::empty();
         }
         loadings = (0..k)
-            .map(|i| (0..factors).map(|j| vectors[(i, j)] * values[j].sqrt()).collect())
+            .map(|i| {
+                (0..factors)
+                    .map(|j| vectors[(i, j)] * values[j].sqrt())
+                    .collect()
+            })
             .collect();
         orient(&mut loadings);
         let updated: Vec<f64> = loadings
             .iter()
-            .map(|row| total(row.iter().copied().map(|value| value * value)).clamp(0.0, COMMUNALITY_CAP))
+            .map(|row| {
+                total(row.iter().copied().map(|value| value * value)).clamp(0.0, COMMUNALITY_CAP)
+            })
             .collect();
         let change = communalities
             .iter()
@@ -253,11 +259,7 @@ fn varimax(loadings: &mut [Vec<f64>]) {
         .iter()
         .map(|row| {
             let norm = total(row.iter().copied().map(|value| value * value)).sqrt();
-            if norm == 0.0 {
-                1.0
-            } else {
-                norm
-            }
+            if norm == 0.0 { 1.0 } else { norm }
         })
         .collect();
     let mut rotated: Vec<Vec<f64>> = loadings
@@ -271,27 +273,18 @@ fn varimax(loadings: &mut [Vec<f64>]) {
             for q in (p + 1)..m {
                 let x: Vec<f64> = rotated.iter().map(|row| row[p]).collect();
                 let y: Vec<f64> = rotated.iter().map(|row| row[q]).collect();
-                let u: Vec<f64> = x
-                    .iter()
-                    .zip(&y)
-                    .map(|(&a, &b)| a * a - b * b)
-                    .collect();
+                let u: Vec<f64> = x.iter().zip(&y).map(|(&a, &b)| a * a - b * b).collect();
                 let v: Vec<f64> = x.iter().zip(&y).map(|(&a, &b)| 2.0 * a * b).collect();
                 let a_sum = sum(&u);
                 let b_sum = sum(&v);
-                let c_sum = total(
-                    u.iter()
-                        .zip(&v)
-                        .map(|(&ui, &vi)| ui * ui - vi * vi),
-                );
-                let d_term =
-                    2.0 * total(u.iter().zip(&v).map(|(&ui, &vi)| ui * vi));
+                let c_sum = total(u.iter().zip(&v).map(|(&ui, &vi)| ui * ui - vi * vi));
+                let d_term = 2.0 * total(u.iter().zip(&v).map(|(&ui, &vi)| ui * vi));
                 let count = k as f64;
                 let phi = 0.25
                     * libm::atan2(
-                    d_term - 2.0 * a_sum * b_sum / count,
-                    c_sum - (a_sum * a_sum - b_sum * b_sum) / count,
-                );
+                        d_term - 2.0 * a_sum * b_sum / count,
+                        c_sum - (a_sum * a_sum - b_sum * b_sum) / count,
+                    );
                 largest = largest.max(phi.abs());
                 let (cosine, sine) = (libm::cos(phi), libm::sin(phi));
                 for (row, (&xi, &yi)) in rotated.iter_mut().zip(x.iter().zip(&y)) {

@@ -14,8 +14,7 @@ use stat_report::{Cell, Column, Words};
 
 use crate::descriptives::table;
 use crate::frame::{
-    Values, check_numeric, groups, numeric_slot, result_of, split_cells, split_columns,
-    variable, w,
+    Values, check_numeric, groups, numeric_slot, result_of, split_cells, split_columns, variable, w,
 };
 use crate::reliability::{covariance, total};
 
@@ -185,7 +184,8 @@ fn build_variables(
         }
         let constant = if complete_count >= 2 {
             let cov = covariance(&columns.iter().map(Vec::as_slice).collect::<Vec<_>>());
-            (0..cov.rows()).any(|i| cov[(i, i)].partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater))
+            (0..cov.rows())
+                .any(|i| cov[(i, i)].partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater))
         } else {
             false
         };
@@ -285,14 +285,12 @@ impl Method for PcaMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(numeric_slot(VARIABLES, "Variabel", "Variables"))
-        .with_option(
-            stat_contract::OptionSpec::boolean(
-                CORRELATION,
-                "Berdasarkan matriks korelasi",
-                "Based on the correlation matrix",
-                true,
-            ),
-        )
+        .with_option(stat_contract::OptionSpec::boolean(
+            CORRELATION,
+            "Berdasarkan matriks korelasi",
+            "Based on the correlation matrix",
+            true,
+        ))
         .with_option(
             stat_contract::OptionSpec::integer(
                 COMPONENTS,
@@ -348,22 +346,16 @@ impl Method for PcaMethod {
         )
         .column(Column::int("component", w("Komponen", "Component")))
         .column(Column::num("eigenvalue", w("Nilai eigen", "Eigenvalue"), 4))
-        .column(
-            Column::num("proportion", w("Proporsi", "Proportion"), 4).bounded(),
-        )
-        .column(
-            Column::num("cumulative", w("Kumulatif", "Cumulative"), 4).bounded(),
-        );
+        .column(Column::num("proportion", w("Proporsi", "Proportion"), 4).bounded())
+        .column(Column::num("cumulative", w("Kumulatif", "Cumulative"), 4).bounded());
 
-        let retained_hint = groups_data
-            .first()
-            .map_or(0, |data| {
-                if shown_option <= 0 || shown_option as usize > data.count() {
-                    data.count()
-                } else {
-                    shown_option as usize
-                }
-            });
+        let retained_hint = groups_data.first().map_or(0, |data| {
+            if shown_option <= 0 || shown_option as usize > data.count() {
+                data.count()
+            } else {
+                shown_option as usize
+            }
+        });
         let mut loadings = table(
             "loadings",
             w("Loadings komponen", "Component loadings"),
@@ -474,13 +466,8 @@ impl Method for EfaMethod {
         .with_profiles(&PROFILES)
         .with_slot(numeric_slot(VARIABLES, "Variabel", "Variables"))
         .with_option(
-            stat_contract::OptionSpec::integer(
-                FACTORS,
-                "Jumlah faktor",
-                "Number of factors",
-                1,
-            )
-            .with_range(Some(1.0), None),
+            stat_contract::OptionSpec::integer(FACTORS, "Jumlah faktor", "Number of factors", 1)
+                .with_range(Some(1.0), None),
         )
         .with_option(stat_contract::OptionSpec::choice(
             ROTATION,
@@ -540,15 +527,15 @@ impl Method for EfaMethod {
         .column(Column::num("proportion", w("Proporsi", "Proportion"), 4).bounded())
         .column(Column::num("cumulative", w("Kumulatif", "Cumulative"), 4).bounded());
 
-        let mut factors_table = table(
-            "factors",
-            w("Faktor", "Factors"),
-            &scale_lead(cx),
-        )
-        .column(Column::int("factor", w("Faktor", "Factor")))
-        .column(Column::num("ss_loadings", w("Jumlah kuadrat loadings", "Sum of squared loadings"), 4))
-        .column(Column::num("proportion", w("Proporsi", "Proportion"), 4).bounded())
-        .column(Column::num("cumulative", w("Kumulatif", "Cumulative"), 4).bounded());
+        let mut factors_table = table("factors", w("Faktor", "Factors"), &scale_lead(cx))
+            .column(Column::int("factor", w("Faktor", "Factor")))
+            .column(Column::num(
+                "ss_loadings",
+                w("Jumlah kuadrat loadings", "Sum of squared loadings"),
+                4,
+            ))
+            .column(Column::num("proportion", w("Proporsi", "Proportion"), 4).bounded())
+            .column(Column::num("cumulative", w("Kumulatif", "Cumulative"), 4).bounded());
 
         let factor_hint = groups_data.first().map_or(0, |data| {
             if factors_wanted == 0 || factors_wanted >= data.count() {
@@ -649,7 +636,12 @@ impl Method for EfaMethod {
                 let mut row = data.lead.clone();
                 row.push(label.clone().into());
                 for j in 0..shown {
-                    let value = found.loadings.get(i).and_then(|row| row.get(j)).copied().unwrap_or(f64::NAN);
+                    let value = found
+                        .loadings
+                        .get(i)
+                        .and_then(|row| row.get(j))
+                        .copied()
+                        .unwrap_or(f64::NAN);
                     row.push(cell(value, &blocked));
                 }
                 let communality = found.communalities.get(i).copied().unwrap_or(f64::NAN);

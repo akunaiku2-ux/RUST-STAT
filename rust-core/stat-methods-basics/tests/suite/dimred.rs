@@ -5,10 +5,29 @@ use stat_methods_basics::dimred::{principal_components, principal_factors};
 
 use crate::{assert_close, assert_printed, dataset, issues, numbers, run, table, texts};
 
-const MURDER: [f64; 50] = [13.2, 10.0, 8.1, 8.8, 9.0, 7.9, 3.3, 5.9, 15.4, 17.4, 5.3, 2.6, 10.4, 7.2, 2.2, 6.0, 9.7, 15.4, 2.1, 11.3, 4.4, 12.1, 2.7, 16.1, 9.0, 6.0, 4.3, 12.2, 2.1, 7.4, 11.4, 11.1, 13.0, 0.8, 7.3, 6.6, 4.9, 6.3, 3.4, 14.4, 3.8, 13.2, 12.7, 3.2, 2.2, 8.5, 4.0, 5.7, 2.6, 6.8];
-const ASSAULT: [f64; 50] = [236.0, 263.0, 294.0, 190.0, 276.0, 204.0, 110.0, 238.0, 335.0, 211.0, 46.0, 120.0, 249.0, 113.0, 56.0, 115.0, 109.0, 249.0, 83.0, 300.0, 149.0, 255.0, 72.0, 259.0, 178.0, 109.0, 102.0, 252.0, 57.0, 159.0, 285.0, 254.0, 337.0, 45.0, 120.0, 151.0, 159.0, 106.0, 174.0, 279.0, 86.0, 188.0, 201.0, 120.0, 48.0, 156.0, 145.0, 81.0, 53.0, 161.0];
-const URBANPOP: [f64; 50] = [58.0, 48.0, 80.0, 50.0, 91.0, 78.0, 77.0, 72.0, 80.0, 60.0, 83.0, 54.0, 83.0, 65.0, 57.0, 66.0, 52.0, 66.0, 51.0, 67.0, 85.0, 74.0, 66.0, 44.0, 70.0, 53.0, 62.0, 81.0, 56.0, 89.0, 70.0, 86.0, 45.0, 44.0, 75.0, 68.0, 67.0, 72.0, 87.0, 48.0, 45.0, 59.0, 80.0, 80.0, 32.0, 63.0, 73.0, 39.0, 66.0, 60.0];
-const RAPE: [f64; 50] = [21.2, 44.5, 31.0, 19.5, 40.6, 38.7, 11.1, 15.8, 31.9, 25.8, 20.2, 14.2, 24.0, 21.0, 11.3, 18.0, 16.3, 22.2, 7.8, 27.8, 16.3, 35.1, 14.9, 17.1, 28.2, 16.4, 16.5, 46.0, 9.5, 18.8, 32.1, 26.1, 16.1, 7.3, 21.4, 20.0, 29.3, 14.9, 8.3, 22.5, 12.8, 26.9, 25.5, 22.9, 11.2, 20.7, 26.2, 9.3, 10.8, 15.6];
+const MURDER: [f64; 50] = [
+    13.2, 10.0, 8.1, 8.8, 9.0, 7.9, 3.3, 5.9, 15.4, 17.4, 5.3, 2.6, 10.4, 7.2, 2.2, 6.0, 9.7, 15.4,
+    2.1, 11.3, 4.4, 12.1, 2.7, 16.1, 9.0, 6.0, 4.3, 12.2, 2.1, 7.4, 11.4, 11.1, 13.0, 0.8, 7.3,
+    6.6, 4.9, 6.3, 3.4, 14.4, 3.8, 13.2, 12.7, 3.2, 2.2, 8.5, 4.0, 5.7, 2.6, 6.8,
+];
+const ASSAULT: [f64; 50] = [
+    236.0, 263.0, 294.0, 190.0, 276.0, 204.0, 110.0, 238.0, 335.0, 211.0, 46.0, 120.0, 249.0,
+    113.0, 56.0, 115.0, 109.0, 249.0, 83.0, 300.0, 149.0, 255.0, 72.0, 259.0, 178.0, 109.0, 102.0,
+    252.0, 57.0, 159.0, 285.0, 254.0, 337.0, 45.0, 120.0, 151.0, 159.0, 106.0, 174.0, 279.0, 86.0,
+    188.0, 201.0, 120.0, 48.0, 156.0, 145.0, 81.0, 53.0, 161.0,
+];
+const URBANPOP: [f64; 50] = [
+    58.0, 48.0, 80.0, 50.0, 91.0, 78.0, 77.0, 72.0, 80.0, 60.0, 83.0, 54.0, 83.0, 65.0, 57.0, 66.0,
+    52.0, 66.0, 51.0, 67.0, 85.0, 74.0, 66.0, 44.0, 70.0, 53.0, 62.0, 81.0, 56.0, 89.0, 70.0, 86.0,
+    45.0, 44.0, 75.0, 68.0, 67.0, 72.0, 87.0, 48.0, 45.0, 59.0, 80.0, 80.0, 32.0, 63.0, 73.0, 39.0,
+    66.0, 60.0,
+];
+const RAPE: [f64; 50] = [
+    21.2, 44.5, 31.0, 19.5, 40.6, 38.7, 11.1, 15.8, 31.9, 25.8, 20.2, 14.2, 24.0, 21.0, 11.3, 18.0,
+    16.3, 22.2, 7.8, 27.8, 16.3, 35.1, 14.9, 17.1, 28.2, 16.4, 16.5, 46.0, 9.5, 18.8, 32.1, 26.1,
+    16.1, 7.3, 21.4, 20.0, 29.3, 14.9, 8.3, 22.5, 12.8, 26.9, 25.5, 22.9, 11.2, 20.7, 26.2, 9.3,
+    10.8, 15.6,
+];
 
 const PCA: &str = "general.dimred.pca";
 const EFA: &str = "general.dimred.efa";
@@ -36,7 +55,12 @@ fn variables_request(id: &str, variables: &[&str]) -> MethodRequest {
 #[test]
 fn pca_usarrests_correlation_printed() {
     let found = principal_components(&usarrests_columns(), true);
-    let want_eigenvalues = [2.480241579149493, 0.9897651525398417, 0.35656318058082986, 0.1734300877298358];
+    let want_eigenvalues = [
+        2.480241579149493,
+        0.9897651525398417,
+        0.35656318058082986,
+        0.1734300877298358,
+    ];
     assert_eq!(found.eigenvalues.len(), 4);
     for (got, want) in found.eigenvalues.iter().zip(&want_eigenvalues) {
         assert_close(*got, *want, 1e-9);
@@ -58,7 +82,11 @@ fn pca_usarrests_correlation_printed() {
     );
     // Murder loading on PC1: eigenvector absolute value 0.536 as printed, scaled by sdev.
     assert_close(found.loadings[0][0], 0.8439764403377671, 1e-9);
-    assert_close((found.loadings[0][0] / found.eigenvalues[0].sqrt()).abs(), 0.536, 2e-3);
+    assert_close(
+        (found.loadings[0][0] / found.eigenvalues[0].sqrt()).abs(),
+        0.536,
+        2e-3,
+    );
 
     let data = usarrests();
     let result = run(&data, &variables_request(PCA, &VARIABLES));
@@ -66,7 +94,11 @@ fn pca_usarrests_correlation_printed() {
     assert_close(numbers(cases, "n")[0], 50.0, 1e-12);
     assert_close(numbers(cases, "missing")[0], 0.0, 1e-12);
     let eigenvalues = table(&result, "eigenvalues");
-    assert_close(numbers(eigenvalues, "eigenvalue")[0], 2.480241579149493, 1e-9);
+    assert_close(
+        numbers(eigenvalues, "eigenvalue")[0],
+        2.480241579149493,
+        1e-9,
+    );
     assert_close(numbers(eigenvalues, "proportion")[0], 0.620060, 1e-5);
     assert_close(numbers(eigenvalues, "cumulative")[1], 0.867500, 1e-5);
     assert_close(numbers(eigenvalues, "cumulative")[3], 1.0, 1e-12);
@@ -81,7 +113,12 @@ fn pca_usarrests_correlation_printed() {
 #[test]
 fn pca_usarrests_covariance_printed() {
     let found = principal_components(&usarrests_columns(), false);
-    let want = [7011.114851023598, 201.99236632261423, 42.11265075533867, 6.164246184163199];
+    let want = [
+        7011.114851023598,
+        201.99236632261423,
+        42.11265075533867,
+        6.164246184163199,
+    ];
     for (got, want) in found.eigenvalues.iter().zip(&want) {
         assert_close(*got, *want, 1e-9);
     }
@@ -148,7 +185,12 @@ fn efa_usarrests_unrotated() {
             assert_close(*got, *want, 1e-7);
         }
     }
-    let want_h2 = [0.9003255335812594, 0.8016092630950095, 0.44888296949589934, 0.6577857291253595];
+    let want_h2 = [
+        0.9003255335812594,
+        0.8016092630950095,
+        0.44888296949589934,
+        0.6577857291253595,
+    ];
     for (got, want) in found.communalities.iter().zip(&want_h2) {
         assert_close(*got, *want, 1e-7);
     }
@@ -186,22 +228,39 @@ fn efa_usarrests_varimax() {
     let loadings = table(&result, "loadings");
     assert_eq!(texts(loadings, "variable"), VARIABLES);
     assert_close(numbers(loadings, "factor1")[0], 0.9487383435387444, 1e-7);
-    assert_close(numbers(loadings, "communality")[0], 0.9003255335812594, 1e-7);
+    assert_close(
+        numbers(loadings, "communality")[0],
+        0.9003255335812594,
+        1e-7,
+    );
     assert_close(
         numbers(loadings, "uniqueness")[0],
         1.0 - 0.9003255335812594,
         1e-7,
     );
     let factors = table(&result, "factors");
-    assert_close(numbers(factors, "proportion")[0], 1.9527545124145513 / 4.0, 1e-7);
-    assert_close(numbers(factors, "cumulative")[1], (1.9527545124145513 + 0.8558489828829763) / 4.0, 1e-7);
+    assert_close(
+        numbers(factors, "proportion")[0],
+        1.9527545124145513 / 4.0,
+        1e-7,
+    );
+    assert_close(
+        numbers(factors, "cumulative")[1],
+        (1.9527545124145513 + 0.8558489828829763) / 4.0,
+        1e-7,
+    );
 }
 
 /// One-factor extraction: loadings are the first principal-axis loadings.
 #[test]
 fn efa_one_factor() {
     let found = principal_factors(&usarrests_columns(), 1, true);
-    let want = [0.7741018959458635, 0.9628017130327046, 0.2929032704293389, 0.7427023702880279];
+    let want = [
+        0.7741018959458635,
+        0.9628017130327046,
+        0.2929032704293389,
+        0.7427023702880279,
+    ];
     for (row, want) in found.loadings.iter().zip(&want) {
         assert_close(row[0], *want, 1e-7);
     }
@@ -234,20 +293,21 @@ fn efa_recovers_simple_structure() {
     assert_eq!(found.loadings.len(), 6);
     for row in &found.loadings {
         let dominant = row.iter().map(|value| value.abs()).fold(0.0_f64, f64::max);
-        let minor = row.iter().map(|value| value.abs()).fold(f64::INFINITY, f64::min);
+        let minor = row
+            .iter()
+            .map(|value| value.abs())
+            .fold(f64::INFINITY, f64::min);
         assert!(dominant > 0.7 && minor < 0.35, "row {row:?}");
     }
     let first_block_factors: Vec<usize> = found.loadings[..3]
         .iter()
-        .map(|row| {
-            if row[0].abs() >= row[1].abs() {
-                0
-            } else {
-                1
-            }
-        })
+        .map(|row| if row[0].abs() >= row[1].abs() { 0 } else { 1 })
         .collect();
-    assert!(first_block_factors.iter().all(|&factor| factor == first_block_factors[0]));
+    assert!(
+        first_block_factors
+            .iter()
+            .all(|&factor| factor == first_block_factors[0])
+    );
 }
 
 /// A constant variable, a single complete case, and weighted cases.
@@ -261,9 +321,17 @@ fn undefined_cases() {
     );
     // Correlation form and EFA need every variable to vary.
     let found = run(&constant, &variables_request(PCA, &["a", "b", "c"]));
-    assert!(numbers(table(&found, "eigenvalues"), "eigenvalue").iter().all(|v| v.is_nan()));
+    assert!(
+        numbers(table(&found, "eigenvalues"), "eigenvalue")
+            .iter()
+            .all(|v| v.is_nan())
+    );
     let found = run(&constant, &variables_request(EFA, &["a", "b", "c"]));
-    assert!(numbers(table(&found, "loadings"), "factor1").iter().all(|v| v.is_nan()));
+    assert!(
+        numbers(table(&found, "loadings"), "factor1")
+            .iter()
+            .all(|v| v.is_nan())
+    );
     // Covariance form still runs.
     let found = run(
         &constant,
@@ -320,7 +388,13 @@ fn missing_values_are_listwise() {
 fn requests_that_make_no_sense() {
     let data = usarrests();
     assert!(!issues(&data, &variables_request(PCA, &["Murder"])).is_empty());
-    assert!(!issues(&data, &variables_request(PCA, &["Murder", "Murder", "Rape"])).is_empty());
+    assert!(
+        !issues(
+            &data,
+            &variables_request(PCA, &["Murder", "Murder", "Rape"])
+        )
+        .is_empty()
+    );
     assert!(!issues(&data, &variables_request(EFA, &[])).is_empty());
     let four_factors = variables_request(EFA, &VARIABLES).with_option("factors", 4);
     assert!(!issues(&data, &four_factors).is_empty());
@@ -332,7 +406,10 @@ fn requests_that_make_no_sense() {
 #[test]
 fn profiles_agree() {
     let data = usarrests();
-    let neutral = run(&data, &variables_request(EFA, &VARIABLES).with_option("factors", 2));
+    let neutral = run(
+        &data,
+        &variables_request(EFA, &VARIABLES).with_option("factors", 2),
+    );
     for profile in [Profile::Spss, Profile::Stata] {
         let other = run(
             &data,
@@ -349,16 +426,18 @@ fn profiles_agree() {
 }
 
 fn small_columns() -> impl Strategy<Value = Vec<Vec<f64>>> {
-    prop::collection::vec((-9_i64..=9, -9_i64..=9, -9_i64..=9, -9_i64..=9), 6..16).prop_map(|rows| {
-        let mut cols: Vec<Vec<f64>> = vec![Vec::new(), Vec::new(), Vec::new(), Vec::new()];
-        for (a, b, c, d) in rows {
-            cols[0].push(a as f64);
-            cols[1].push(b as f64);
-            cols[2].push(c as f64);
-            cols[3].push(d as f64);
-        }
-        cols
-    })
+    prop::collection::vec((-9_i64..=9, -9_i64..=9, -9_i64..=9, -9_i64..=9), 6..16).prop_map(
+        |rows| {
+            let mut cols: Vec<Vec<f64>> = vec![Vec::new(), Vec::new(), Vec::new(), Vec::new()];
+            for (a, b, c, d) in rows {
+                cols[0].push(a as f64);
+                cols[1].push(b as f64);
+                cols[2].push(c as f64);
+                cols[3].push(d as f64);
+            }
+            cols
+        },
+    )
 }
 
 proptest! {
