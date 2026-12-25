@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 31 | 0 | 143 |
+| P1 | `not_ready` | 33 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -46,6 +46,8 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `general.corr.partial` | T2 | Stata `pcorr` pada dataset `auto` | belum |
 | `general.reliability.cronbach_alpha` | T2 | MBESS pada data `attitude` R (alpha dan interval Feldt) | belum |
 | `general.reliability.mcdonald_omega` | T2 | MBESS pada data `attitude` R (omega satu faktor ML) | belum |
+| `general.dimred.pca` | T2 | R `prcomp` pada data `USArrests` (terstandar dan tak terstandar) | belum |
+| `general.dimred.efa` | T4 | invariansi rotasi dan pemulihan struktur sederhana; fixture replikasi algoritma PAF/varimax | belum |
 
 ## Keterbatasan
 
@@ -87,3 +89,6 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 - `reliability.mcdonald_omega`: model satu faktor kongenerik diestimasi dengan likelihood maksimum (Nelder-Mead
   deterministik dari awal sumbu-prinsipal); omega memerlukan sedikitnya tiga butir dan intervalnya bootstrap
   persentil 500 resample.
+- `dimred.pca`: hanya komponen tanpa skor; tanda loadings mengikuti konvensi eigensolver (unsur terbesar mutlak positif).
+- `dimred.efa`: faktorisasi poros utama dengan rotasi ortogonal saja (tanpa oblimin/promax dan tanpa skor faktor); tanpa jangkar
+  tercetak yang dapat direproduksi, verifikasi hanya T4.
