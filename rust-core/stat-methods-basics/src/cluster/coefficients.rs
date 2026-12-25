@@ -150,7 +150,7 @@ fn lloyd(points: &[Vec<f64>], init: &[Vec<f64>]) -> (Vec<usize>, Vec<Vec<f64>>, 
                 centers[j] = points[farthest].clone();
             }
         }
-        for j in 0..k {
+        for (j, centre) in centers.iter_mut().enumerate() {
             let members: Vec<&Vec<f64>> = points
                 .iter()
                 .zip(&assignments)
@@ -159,7 +159,7 @@ fn lloyd(points: &[Vec<f64>], init: &[Vec<f64>]) -> (Vec<usize>, Vec<Vec<f64>>, 
                 .collect();
             if !members.is_empty() {
                 let width = members[0].len();
-                centers[j] = (0..width)
+                *centre = (0..width)
                     .map(|v| total(members.iter().map(|point| point[v])) / members.len() as f64)
                     .collect();
             }
@@ -234,6 +234,14 @@ fn start_sets(points: &[Vec<f64>], clusters: usize) -> Vec<Vec<usize>> {
     starts
 }
 
+/// One finished Lloyd run competing across starts.
+struct StartSolution {
+    within: f64,
+    assignments: Vec<usize>,
+    centers: Vec<Vec<f64>>,
+    iterations: usize,
+}
+
 /// K-means clustering of complete-case columns into `clusters` groups.
 ///
 /// Deterministic multi-start Lloyd iteration (see the specification);
@@ -267,7 +275,7 @@ pub fn kmeans(columns: &[&[f64]], clusters: usize, standardize: bool) -> Kmeans 
             iterations: 1,
         };
     }
-    let mut best: Option<(f64, Vec<usize>, Vec<Vec<f64>>, usize)> = None;
+    let mut best: Option<StartSolution> = None;
     for start in start_sets(&points, clusters) {
         let init: Vec<Vec<f64>> = start.iter().map(|&i| points[i].clone()).collect();
         let (assignments, centers, iterations) = lloyd(&points, &init);
@@ -277,14 +285,21 @@ pub fn kmeans(columns: &[&[f64]], clusters: usize, standardize: bool) -> Kmeans 
                 .zip(&assignments)
                 .map(|(point, &c)| squared_distance(point, &centers[c])),
         );
-        if best
-            .as_ref()
-            .is_none_or(|(best_within, _, _, _)| within < *best_within)
-        {
-            best = Some((within, assignments, centers, iterations));
+        if best.as_ref().is_none_or(|current| within < current.within) {
+            best = Some(StartSolution {
+                within,
+                assignments,
+                centers,
+                iterations,
+            });
         }
     }
-    let (tot_withinss, assignments, centers, iterations) = best.expect("starts exist");
+    let StartSolution {
+        within: tot_withinss,
+        assignments,
+        centers,
+        iterations,
+    } = best.expect("starts exist");
     let k = clusters;
     let mut sizes = vec![0usize; k];
     let mut withinss = vec![0.0; k];
@@ -498,8 +513,8 @@ fn cut(merges: &[Merge], n: usize, clusters: usize) -> Vec<usize> {
     }
     let width = 2 * n + 1;
     let mut groups: Vec<Option<Vec<usize>>> = (0..width).map(|_| None).collect();
-    for i in 1..=n {
-        groups[i] = Some(vec![i - 1]);
+    for (i, group) in groups.iter_mut().enumerate().skip(1).take(n) {
+        *group = Some(vec![i - 1]);
     }
     let mut remaining = n;
     for (step, merge) in merges.iter().enumerate() {
