@@ -1,6 +1,10 @@
-# Tukey’s test
+# Tukey's test
 
-Method ID: `general.posthoc.tukey`.
+Method ID: `general.posthoc.tukey`. Profiles: `neutral`, `spss`, `stata`.
+
+Compares all pairs of group means simultaneously with the studentized range \\
+                 distribution and gives simultaneous confidence intervals; the Tukey-Kramer form \\
+                 is used for unequal group sizes.
 
 ## When to use it
 
@@ -19,6 +23,21 @@ because the procedure controls the error rate by itself.
 - All groups have the same variance: the comparisons use the pooled error of the one-way model.
 - Case weights are frequencies.
 
+## Variables
+
+| Role | Key | Columns | Measurement level | Storage type |
+|---|---|---|---|---|
+| Variables | `variables` | 1 or more | any | number, whole number, true or false |
+| Group | `group` | 1 | any | any |
+
+## Options
+
+| Option | Key | Values | Default |
+|---|---|---|---|
+| Confidence level (%) | `confidence_level` | number, 1 to 99.999 | `95.0` |
+| Missing values | `missing` | `pairwise`, `listwise` | `pairwise` |
+| Charts | `charts` | `true` or `false` | `true` |
+
 ## Output
 
 - `cases`: valid and missing cases, number of groups, and the largest variance divided by the smallest.
@@ -29,3 +48,17 @@ because the procedure controls the error rate by itself.
 - Group means with fewer cases than groups, or without variation within the groups, keep their differences but get
   no test.
 - The charts show the box plots and, for at most 12 pairs of a set, the differences with their intervals.
+
+## References
+
+- Kramer, C. Y. (1956). Extension of multiple range tests to group means with unequal \\
+         numbers of replications. Biometrics, 12(3), 307. <https://doi.org/10.2307/3001469> Used for: The Tukey-Kramer form for unequal group sizes.
+- Hayter, A. J. (1984). A proof of the conjecture that the Tukey-Kramer multiple \\
+         comparisons procedure is conservative. Annals of Statistics, 12(1), 61-75. <https://doi.org/10.1214/aos/1176346392> Used for: The procedure is conservative for unequal group sizes and needs no preceding F test.
+
+## Verification
+
+T2, compared with published values.
+
+- NIST e-Handbook 7.4.7.1: simultaneous intervals for the four-group example
+- Stata manual, pwcompare: Tukey adjusted p-values and intervals for fertilizer data

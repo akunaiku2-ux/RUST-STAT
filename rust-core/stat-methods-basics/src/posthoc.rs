@@ -260,21 +260,21 @@ impl Posthoc {
     fn note(&self) -> Words {
         match self.0 {
             Kind::Tukey => w(
-                "Memakai galat gabungan semua kelompok, sehingga menganggap variansnya sama. \\
+                "Memakai galat gabungan semua kelompok, sehingga menganggap variansnya sama. \
                  Dengan ukuran kelompok yang tidak sama, prosedur Tukey-Kramer bersifat konservatif.",
-                "Uses the pooled error of all groups, so it assumes equal variances. With unequal \\
+                "Uses the pooled error of all groups, so it assumes equal variances. With unequal \
                  group sizes the Tukey-Kramer procedure is conservative.",
             ),
             Kind::Bonferroni => w(
-                "Memakai galat gabungan semua kelompok, sehingga menganggap variansnya sama. \\
+                "Memakai galat gabungan semua kelompok, sehingga menganggap variansnya sama. \
                  Setiap nilai-p dikalikan banyaknya pasangan dalam himpunannya dan dibatasi 1.",
-                "Uses the pooled error of all groups, so it assumes equal variances. Each p-value \\
+                "Uses the pooled error of all groups, so it assumes equal variances. Each p-value \
                  is multiplied by the number of pairs in its set and capped at 1.",
             ),
             Kind::GamesHowell => w(
-                "Setiap pasangan memakai varians kedua kelompoknya sendiri dan derajat bebas \\
+                "Setiap pasangan memakai varians kedua kelompoknya sendiri dan derajat bebas \
                  Welch. Dengan kelompok yang sangat kecil, prosedur ini cenderung liberal.",
-                "Each pair uses the variances of its own two groups and Welch degrees of freedom. \\
+                "Each pair uses the variances of its own two groups and Welch degrees of freedom. \
                  With very small groups this procedure tends to be liberal.",
             ),
         }
@@ -303,11 +303,11 @@ impl Method for Posthoc {
                 "general.posthoc.tukey",
                 "Uji Tukey",
                 "Tukey's test",
-                "Membandingkan semua pasangan rata-rata kelompok secara simultan dengan distribusi \\
-                 jangkuan pelajar dan memberi interval kepercayaan serentak; untuk ukuran kelompok \\
+                "Membandingkan semua pasangan rata-rata kelompok secara simultan dengan distribusi \
+                 jangkuan pelajar dan memberi interval kepercayaan serentak; untuk ukuran kelompok \
                  yang tidak sama dipakai bentuk Tukey-Kramer.",
-                "Compares all pairs of group means simultaneously with the studentized range \\
-                 distribution and gives simultaneous confidence intervals; the Tukey-Kramer form \\
+                "Compares all pairs of group means simultaneously with the studentized range \
+                 distribution and gives simultaneous confidence intervals; the Tukey-Kramer form \
                  is used for unequal group sizes.",
                 VerificationLevel::Published,
                 vec![
@@ -319,13 +319,13 @@ impl Method for Posthoc {
                 "general.posthoc.bonferroni",
                 "Uji Bonferroni",
                 "Bonferroni's test",
-                "Membandingkan semua pasangan rata-rata kelompok dengan galat gabungan model satu \\
+                "Membandingkan semua pasangan rata-rata kelompok dengan galat gabungan model satu \
                  arah, mengalikan nilai-p setiap pasangan dengan banyaknya pasangan.",
-                "Compares all pairs of group means with the pooled error of the one-way model, \\
+                "Compares all pairs of group means with the pooled error of the one-way model, \
                  multiplying each p-value by the number of pairs.",
                 VerificationLevel::Published,
                 vec![
-                    "Printed SPSS Bonferroni output (Purdue course handout): adjusted significances \\
+                    "Printed SPSS Bonferroni output (Purdue course handout): adjusted significances \
                      and intervals, from the printed differences and within-group mean square",
                 ],
             ),
@@ -333,13 +333,13 @@ impl Method for Posthoc {
                 "general.posthoc.games_howell",
                 "Uji Games-Howell",
                 "Games-Howell test",
-                "Membandingkan semua pasangan rata-rata kelompok tanpa menganggap varians sama, \\
+                "Membandingkan semua pasangan rata-rata kelompok tanpa menganggap varians sama, \
                  dengan derajat bebas Welch untuk setiap pasangan.",
-                "Compares all pairs of group means without assuming equal variances, with Welch \\
+                "Compares all pairs of group means without assuming equal variances, with Welch \
                  degrees of freedom for each pair.",
                 VerificationLevel::Published,
                 vec![
-                    "rstatix manual, games_howell_test: ToothGrowth results by dose and within \\
+                    "rstatix manual, games_howell_test: ToothGrowth results by dose and within \
                      supplement (printed to three significant figures)",
                 ],
             ),
@@ -500,7 +500,7 @@ impl Method for Posthoc {
 fn kramer() -> Reference {
     Reference::new(
         "kramer_1956",
-        "Kramer, C. Y. (1956). Extension of multiple range tests to group means with unequal \\
+        "Kramer, C. Y. (1956). Extension of multiple range tests to group means with unequal \
          numbers of replications. Biometrics, 12(3), 307.",
         "Bentuk Tukey-Kramer untuk ukuran kelompok yang tidak sama.",
         "The Tukey-Kramer form for unequal group sizes.",
@@ -512,7 +512,7 @@ fn kramer() -> Reference {
 fn hayter() -> Reference {
     Reference::new(
         "hayter_1984",
-        "Hayter, A. J. (1984). A proof of the conjecture that the Tukey-Kramer multiple \\
+        "Hayter, A. J. (1984). A proof of the conjecture that the Tukey-Kramer multiple \
          comparisons procedure is conservative. Annals of Statistics, 12(1), 61-75.",
         "Prosedur ini konservatif untuk ukuran kelompok yang tidak sama dan tidak memerlukan uji F sebelumnya.",
         "The procedure is conservative for unequal group sizes and needs no preceding F test.",
@@ -524,7 +524,7 @@ fn hayter() -> Reference {
 fn dunn() -> Reference {
     Reference::new(
         "dunn_1961",
-        "Dunn, O. J. (1961). Multiple comparisons among means. Journal of the American Statistical \\
+        "Dunn, O. J. (1961). Multiple comparisons among means. Journal of the American Statistical \
          Association, 56(293), 52-64.",
         "Perbandingan semua pasangan rata-rata dengan penyesuaian Bonferroni.",
         "Bonferroni-adjusted comparisons of all pairs of means.",
@@ -536,8 +536,8 @@ fn dunn() -> Reference {
 fn games_howell_ref() -> Reference {
     Reference::new(
         "games_howell_1976",
-        "Games, P. A., & Howell, J. F. (1976). Pairwise multiple comparison procedures with \\
-         unequal N's and/or variances: A Monte Carlo study. Journal of Educational Statistics, \\
+        "Games, P. A., & Howell, J. F. (1976). Pairwise multiple comparison procedures with \
+         unequal N's and/or variances: A Monte Carlo study. Journal of Educational Statistics, \
          1(2), 113-125.",
         "Prosedur untuk ukuran kelompok dan varians yang tidak sama.",
         "The procedure for unequal group sizes and variances.",
@@ -549,10 +549,10 @@ fn games_howell_ref() -> Reference {
 fn sauder() -> Reference {
     Reference::new(
         "sauder_demars_2019",
-        "Sauder, D. C., & DeMars, C. E. (2019). An updated recommendation for multiple \\
+        "Sauder, D. C., & DeMars, C. E. (2019). An updated recommendation for multiple \
          comparisons. Advances in Methods and Practices in Psychological Science, 2(1), 26-44.",
         "Rekomendasi prosedur ini bila asumsi dilanggar, dan kecenderungannya yang liberal untuk kelompok yang sangat kecil.",
-        "The recommendation of this procedure when assumptions are violated, and its liberal \\
+        "The recommendation of this procedure when assumptions are violated, and its liberal \
          tendency with very small groups.",
     )
     .with_doi("10.1177/2515245918808784")
