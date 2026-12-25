@@ -113,13 +113,17 @@ insertion belongs to P-009/PLATFORM-0003, not this foundation.
   not be silently simplified.
 - Bounded caching costs memory and requires invalidation tests; no latency or memory target is claimed
   without A-034 measurements.
-- Exact code head `37ae4d81a8f5060c59bd029419e88240d717a6fb` passed autofix 51771245850, CI
+- Earlier code head `37ae4d81a8f5060c59bd029419e88240d717a6fb` passed autofix 51771245850, CI
   51771439989 (Linux, Windows x64/ARM64, digest), and guard 51771442901. Dev-run 51770619199 on parent
   `820243f` passed 16 app-designsystem tests. An audit found that the earlier gallery totals were
   hardcoded; the final implementation counts successful file writes and render requests, tests each
   sheet, independently derives 1,044 requests from the public inventory, and compares 13 reported files
   with 13 directory entries. All encoded/pixel CRC baselines remain unchanged. These are branch results,
   not merged-main acceptance.
+- Follow-up source head `a66c81511aa7b6ec3959465381763640b8db5748` changed only the gallery review
+  wording and a stale test comment. PR CI 51782723804 (fast, Windows x64/ARM64, digest) and guard
+  51782723812 passed. Its four artifacts are linked in PR #82 `issuecomment-8065943249`, but those new
+  ZIPs have not been opened by the agent or owner; metadata hashes are not visual inspection evidence.
 - The locked dependency graph, `purity deps`, and Windows x64/ARM64 builds passed in that CI run.
   No `cargo deny` invocation was found in the current workflows/xtask. The exact miniz_oxide 0.9.1
   crate tarball has not been independently downloaded for licence/MSRV inspection; upstream master and
@@ -132,10 +136,10 @@ insertion belongs to P-009/PLATFORM-0003, not this foundation.
   the lane/digest JSON were inspected; galleries across lanes are byte-identical. Direct Azure downloads
   from the sandbox still fail with EOF, so this is evidence obtained by the relay, not a claim that the
   direct route was fixed. Links and digests are recorded in PR #82 `issuecomment-8065024409`.
-- The 16 px review found recognizable major N/Nalar shapes but could not reliably resolve the fine
-  regression points or confidence band at native size. Zooming the raster adds no detail. This is an
-  explicit visual limitation, not a passed legibility or accessibility assessment; human review of the
-  actual artifact images remains required.
+- Limited agent inspection of the earlier `37ae4d8` artifacts found recognizable major N/Nalar shapes
+  but could not reliably resolve the fine regression points or confidence band at native size. Zooming
+  the raster adds no detail. This is not owner acceptance or a passed legibility/accessibility assessment;
+  human review of the current-head CI artifact images remains required.
 - About-screen presentation, live host colour/DPI changes, UIA, realized contrast, Windows resource
   embedding, performance, and final visual acceptance remain open. A-044 must remain IN_PROGRESS and
   must not be merged as complete until human visual acceptance and the remaining realized application

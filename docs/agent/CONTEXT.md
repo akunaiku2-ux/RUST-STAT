@@ -179,26 +179,30 @@
   tanpa jendela; identitas N/wordmark dari kode Rust dalam varian warna, monokrom, dan kontras tinggi;
   serta ICO multi-ukuran yang dihasilkan ke `target/`, bukan di-commit.
 - Implementasi sumber kini ada: 180 SVG Fluent terpin, registri/renderer/cache/tint/DPI, identitas dan
-  wordmark vektor, ICO build, data About, galeri headless, serta tes aset/render/artefak. Head kode
-  `37ae4d81a8f5060c59bd029419e88240d717a6fb` lulus autofix 51771245850, dispatch CI 51771439989
-  (`ci-fast`, Windows x64/ARM64, `ci-digest`) dan guard 51771442901. Dev-run 51770619199 pada parent
-  `820243f` lulus 16 tes app-designsystem. Audit menemukan hitungan galeri sebelumnya hardcoded; kini
-  file dan render request dihitung pada operasi berhasil, diuji per sheet dan terhadap inventaris publik,
-  serta cocok dengan 13 entri direktori dan 1.044 permintaan. Seluruh baseline CRC gambar/ICO tetap
-  identik. Artefak CI aktual exact-head juga telah diekspor melalui relay runner terautentikasi
-  sementara dan dibuka: keempat ZIP run 51771439989 (Linux, Windows x64/ARM64, digest) lulus verifikasi
-  ukuran/SHA-256 dan integritas ZIP; seluruh 11 PNG, sembilan payload ICO, manifest, dan JSON
-  lane/digest diperiksa. Galeri antar-lane byte-identik. Relay dan chunk diagnostik telah dihapus;
-  bukti dan tautan run tercatat di PR #82 `issuecomment-8065024409`.
+  wordmark vektor, ICO build, data About, galeri headless, serta tes aset/render/artefak. Head kode saat ini
+  `a66c81511aa7b6ec3959465381763640b8db5748` hanya membersihkan komentar tes dan teks batas review manifest
+  sejak `37ae4d8`; PR CI 51782723804 (`ci-fast`, Windows x64/ARM64, `ci-digest`) dan guard 51782723812 lulus.
+  Head sebelumnya `37ae4d81a8f5060c59bd029419e88240d717a6fb` lulus autofix 51771245850, dispatch CI
+  51771439989 dan guard 51771442901. Dev-run 51770619199 pada parent `820243f` lulus 16 tes app-designsystem.
+  Audit menemukan hitungan galeri sebelumnya hardcoded; kini file dan render request dihitung pada operasi
+  berhasil, diuji per sheet dan terhadap inventaris publik, serta cocok dengan 13 entri direktori dan 1.044
+  permintaan. Seluruh baseline CRC gambar/ICO tetap identik.
+- Bukti artefak harus dibedakan per head. Keempat ZIP exact-head `37ae4d8` dari run 51771439989 telah
+  diekspor melalui relay runner terautentikasi sementara, lulus verifikasi ukuran/SHA-256 dan integritas ZIP,
+  lalu dibuka untuk inspeksi terbatas agen: seluruh 11 PNG, sembilan payload ICO, manifest, dan JSON
+  lane/digest diperiksa; galeri antar-lane byte-identik. Relay dan chunk diagnostik telah dihapus. Artefak
+  head `a66c815` dari run 51782723804 telah ditautkan di PR #82 `issuecomment-8065943249`, tetapi ZIP tersebut
+  belum diunduh/dibuka agen maupun pemilik; metadata SHA-256 bukan bukti isi atau penerimaan visual. Relay
+  tidak diaktifkan kembali dan bukti buka ZIP head lama tidak dipindahkan ke head baru.
 - Unduhan langsung ZIP artefak ke Azure blob tetap gagal dari sandbox, termasuk `gh run download` untuk
   `digest-ci-fast` 17842858824 pada head `37ae4d8` (TLS EOF ke `productionresultssa10`). Namun aspek
   unduh/buka artefak CI aktual exact-head kini terbukti melalui relay terautentikasi, bukan melalui
-  route direct yang gagal; Issue #84 dan `issuecomment-8065027990` menyimpan kedua fakta tersebut.
+  route direct yang gagal; Issue #84 dan `issuecomment-8065027990` menyimpan kedua fakta untuk head lama.
   A-044 tetap IN_PROGRESS sesuai instruksi sesi dan tidak boleh digabung sebagai selesai atau dilompati
-  ke A-045. Penerimaan visual/manual C.3b/C.7 belum selesai: detail halus native 16 px, review manusia,
-  galeri interaktif, About screen, integrasi framework, runtime UIA/live-DPI, realized contrast,
-  performa, dan resource Windows tetap terbuka. Tidak ada klaim aksesibilitas, performa, atau adopsi
-  framework dari kompilasi maupun gambar headless.
+  ke A-045. Penerimaan visual/manual C.3b/C.7 belum selesai: detail halus native 16 px, review pemilik atas
+  artefak CI head terbaru, galeri interaktif, About screen, integrasi framework, runtime UIA/live-DPI,
+  realized contrast, performa, dan resource Windows tetap terbuka. Tidak ada klaim aksesibilitas, performa,
+  atau adopsi framework dari kompilasi maupun gambar headless.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 

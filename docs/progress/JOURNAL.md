@@ -1146,3 +1146,44 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   native 16 px, legibility/accessibility, realized contrast, hardware DPI, UIA, performa, About shell,
   resource Windows, dan closeout exact-head/merged-main belum disetujui. Tidak ada DONE, merge PR #82,
   atau pekerjaan A-045 yang diklaim.
+
+## 2026-12-22 UTC, head sumber A-044 hijau dan batas review terbaru
+
+- Guard 51780045872 menemukan bahwa commit manual `f5dc8c4` kurang trailer `Workstream: app` dan
+  `Agent: 1`; seluruh pemeriksaan Markdown/actionlint lain lulus. Commit diamendemen menjadi `326ca490`,
+  commit autofix `a7c6910` diterapkan ulang sebagai `88e2edd16d6c0685150e8ad41433742b2529d04d`, dan tree
+  sebelum/sesudah rewrite diverifikasi identik sebelum force-with-lease. Run yang menjadi obsolete
+  dibatalkan; tidak ada workflow relay yang dipulihkan. Guard PR 51780298932 dan dispatch 51780323594
+  kemudian lulus pada `88e2edd`.
+- Dispatch CI 51780321400 pada `88e2edd` lulus fast, Windows x64/ARM64, dan digest. PR CI 51780298936
+  attempt 1 gagal hanya pada Windows X64 property test acak
+  `assumptions::normality_does_not_depend_on_scale_shift_or_direction`; input minimal yang dilaporkan ialah
+  values `[-2.625, -2.125, -2.375]`, scale `51.0415321683834`, shift `30.440611752823326`. Diff A-044 tidak
+  menyentuh `rust-core/stat-methods-basics` atau `rust-core/stat-math`. Satu rerun bertarget hanya untuk job
+  gagal pada attempt 2 lulus, lalu digest lulus sehingga run PR menjadi success. Ini dicatat sebagai
+  kegagalan transient yang diamati, bukan perbaikan kode numerik; tidak ada kode statistik yang diubah.
+- Commit `a66c81511aa7b6ec3959465381763640b8db5748` membersihkan komentar transisi pada tes galeri dan
+  membedakan inspeksi agen dari review pemilik pada manifest. Diff aplikasi terhadap `37ae4d8` hanya dua
+  blok komentar/teks tersebut; renderer, registri, ICO, dependensi, dan baseline piksel tidak berubah. PR CI
+  **51782723804** lulus `ci-fast`, Windows X64/ARM64, dan `ci-digest`; guard **51782723812** juga lulus.
+  CI fast mencakup rustfmt, clippy Linux/Windows, seluruh test workspace, doc, purity, registry-check, dan
+  lockfile. Ini bukti branch exact-head, bukan merged-main atau penerimaan visual.
+- Artefak run 51782723804 yang ditautkan untuk review pemilik, dengan SHA-256 **metadata API**:
+  - `digest-ci-fast` **17847676302**, 236.912 byte,
+    `0a457e8ddd983fd4cff61a806283b7a558e46f0374ed71b8eaa59529e6bc0eb9`;
+  - `digest-ci-windows-X64` **17846694632**, 236.558 byte,
+    `a9b0144362c53f6dd6d486cd078e283c75eb6ad1a929ec4dcb757d65bf9d6dd0`;
+  - `digest-ci-windows-ARM64` **17848420355**, 236.550 byte,
+    `5422ef151288ff855239c24e0776b412687869c68c99abe377c9f6c462a10ed6`; dan
+  - `ci-digest` **17848580016**, 2.080 byte,
+    `2b8b642ce5fbfdd33c6ef3ebf5738d34b6e04b8cfc1c5ef8de6c0a65e66203f7`.
+- Metadata tersebut bukan bukti bahwa ZIP `a66c815` telah diunduh, lulus CRC, atau dibuka. ZIP head baru
+  belum dibuka agen maupun pemilik; route direct tidak dicoba ulang dan relay sementara tidak diaktifkan
+  kembali. Bukti rekonstruksi/integritas/buka ZIP tetap berlaku hanya untuk head `37ae4d8` dan record-head
+  yang disebut pada entri sebelumnya. Tautan artefak terbaru dan batas ini diposting di PR #82
+  `issuecomment-8065943249`; bukti head lama tetap di `issuecomment-8065024409`.
+- Status tetap **IN_PROGRESS** dan TRACEABILITY tetap **sebagian**. Pemilik masih harus membuka artefak CI
+  terbaru serta memutuskan visual/accessibility/usability, termasuk native 16 px, fine regression points,
+  confidence band, realized contrast, hardware DPI, UIA, performa, About shell, dan resource Windows.
+  Audit tarball exact-version `miniz_oxide` 0.9.1 untuk lisensi/MSRV juga tetap terbuka. Tidak ada DONE,
+  merge PR #82, penutupan Issue #84, closeout, atau pekerjaan A-045 yang diklaim.
