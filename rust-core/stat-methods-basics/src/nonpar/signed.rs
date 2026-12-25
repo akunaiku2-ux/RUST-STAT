@@ -16,8 +16,8 @@ use crate::frame::{
 };
 
 use super::{
-    WORK, average_ranks, critical_high, critical_low, critical_bounds, distance_p, doubled, interval,
-    median_sorted, reason_weighted, reference, sign_distribution, standardize, weighted,
+    WORK, average_ranks, critical_bounds, critical_high, critical_low, distance_p, doubled,
+    interval, median_sorted, reason_weighted, reference, sign_distribution, standardize, weighted,
 };
 
 const FIRST: &str = "first";
