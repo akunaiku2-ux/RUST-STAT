@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 33 | 0 | 143 |
+| P1 | `not_ready` | 35 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -48,6 +48,8 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `general.reliability.mcdonald_omega` | T2 | MBESS pada data `attitude` R (omega satu faktor ML) | belum |
 | `general.dimred.pca` | T2 | R `prcomp` pada data `USArrests` (terstandar dan tak terstandar) | belum |
 | `general.dimred.efa` | T4 | invariansi rotasi dan pemulihan struktur sederhana; fixture replikasi algoritma PAF/varimax | belum |
+| `general.cluster.kmeans` | T2 | R `kmeans` pada `USArrests` terstandardisasi (ukuran dan pusat tercetak Datanovia) | belum |
+| `general.cluster.hierarchical` | T2 | contoh Ward enam titik terhitung tangan (tinggi `ward.D2` eksak) | belum |
 
 ## Keterbatasan
 
@@ -92,3 +94,5 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 - `dimred.pca`: hanya komponen tanpa skor; tanda loadings mengikuti konvensi eigensolver (unsur terbesar mutlak positif).
 - `dimred.efa`: faktorisasi poros utama dengan rotasi ortogonal saja (tanpa oblimin/promax dan tanpa skor faktor); tanpa jangkar
   tercetak yang dapat direproduksi, verifikasi hanya T4.
+- `cluster.kmeans`: mulai deterministik multi-start (bukan acak seperti `nstart` R); optimum lokal terbaik dari start terdaftar, bukan optimum global terbukti.
+- `cluster.hierarchical`: hanya tautan ward/complete/single/average dengan jarak euclidean/manhattan; tanpa centroid/median (pola balik) dan tanpa potongan pada tinggi tertentu.
