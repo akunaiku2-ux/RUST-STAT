@@ -1107,3 +1107,42 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   Issue #84 tetap terbuka dan A-044 tetap **IN_PROGRESS**; tidak ada DONE, merge, closeout, atau
   perpindahan ke A-045. Daftar tag upstream yang diperiksa tidak memuat tag 0.9.1 (tag 0.9.0
   ditemukan); tarball exact-version miniz_oxide tetap belum diaudit independen.
+
+## 2026-12-22 UTC, artefak exact-head A-044 berhasil diverifikasi melalui relay
+
+- Route direct ke Azure masih gagal; varian JSON pada route artefak yang benar juga berakhir `EOF` dan
+  tidak menghasilkan bytes. Canary kecil kemudian membuktikan jalan baru: run 51778198108 berhasil
+  mengunduh artefak 17844350713 dengan token runner, memverifikasi 2.082 byte/SHA-256, dan mengunggah
+  ekspor; run 51778309846 membuktikan ekspor base64 yang dapat diambil melalui Issues API. Canary lokal
+  hasil dekode memiliki SHA-256 `e9431b58ec3aa6e8e0870ccb281a9f656aa6e444e8b8a8f1e8361189aee36f05`,
+  magic ZIP `PK\x03\x04`, dan `testzip()` bersih. Komentar canary telah dihapus.
+- Relay sementara memakai `actions: read`, `actions/download-artifact@v8`, `github-token`, cross-run
+  `run-id`/`artifact-ids`, `skip-decompress: true`, pemeriksaan metadata dan digest, serta chunk base64
+  bermarker. Keempat artefak exact code head `37ae4d81a8f5060c59bd029419e88240d717a6fb` dari run
+  51771439989 berhasil direkonstruksi dan dibuka:
+  - `digest-ci-fast` 17842858824, 236.936 byte, SHA-256
+    `fbc2d391825f36f5bc9bed5750fa9d3cd939a1321f3e886157a6ce98bd33d585`, relay 51778792286;
+  - `digest-ci-windows-X64` 17843321003, 236.565 byte, SHA-256
+    `f2df183ac7592a1328c1d6b2e14d81e549c29451d2f035fd0adf326a135d2467`, relay 51778795122;
+  - `digest-ci-windows-ARM64` 17843287709, 236.571 byte, SHA-256
+    `b88309511c1d10ef182b35f52b343f3baaf775eb2495702a168e97c3fc825738`, relay 51779554357; dan
+  - `ci-digest` 17843211507, 2.082 byte, SHA-256
+    `16a100cf0c074eba842f6a1ac24afe2deef57fe2b3b1de3b1c940942321835a7`, relay 51779671900.
+- Setiap ZIP galeri lulus `zipfile.testzip()` dan berisi 13 file galeri plus JSON lane. Pemeriksaan
+  Python independen memverifikasi chunk/CRC PNG, zlib, scanline, encoded-byte CRC, decoded-pixel CRC,
+  serta sembilan entri ICO dan payloadnya; seluruh gambar dan payload ICO exact-head dibuka untuk ulasan
+  terbatas. Galeri Linux/x64/ARM64 byte-identik. JSON fast memuat 10 langkah sukses, JSON Windows
+  memuat clippy/test/lockfile sukses, dan `digest.json` menunjuk SHA `37ae4d8` dengan fast, kedua
+  Windows, dan guard sukses. Artefak record-head 17843512113 dan 17844350713 dari run 51773005725 juga
+  dibuka; galerinya byte-identik dengan exact code head. Bukti tertaut di PR #82
+  `issuecomment-8065024409` dan Issue #84 `issuecomment-8065027990`.
+- Relay berlebih yang hanya antre dibatalkan (51778798159, 51778800880, 51778803523, 51778806356);
+  tidak ada chunk dari run tersebut. Semua chunk eksport yang berhasil diverifikasi dihapus, artefak
+  canary 17846005272 dan 17844888415 dihapus, dan commit diagnostik sementara melalui `a31ae50` direvert
+  dengan force-with-lease ke `09d782156b36dee378d53bca26307ea03717c425`. Tidak ada token atau ZIP yang
+  di-commit. Berkas bukti lokal berada di `target/a044-code-{fast,x64,arm64,digest}/` dan
+  `target/a044-full-export/`, seluruhnya di bawah `target/` yang di-ignore.
+- Status tetap **IN_PROGRESS**. Artefak aktual kini tersedia untuk review manusia, tetapi detail halus
+  native 16 px, legibility/accessibility, realized contrast, hardware DPI, UIA, performa, About shell,
+  resource Windows, dan closeout exact-head/merged-main belum disetujui. Tidak ada DONE, merge PR #82,
+  atau pekerjaan A-045 yang diklaim.

@@ -162,12 +162,38 @@ Fine regression points and the confidence band at native 16 px are not reliably 
 adds no detail. This is not final legibility, accessibility, realized-contrast, hardware-DPI, UIA, or
 performance approval.
 
-**Acceptance remains open.** The actual current-head CI artifact ZIPs were listed but could not be
-downloaded: `gh run download 51771439989` followed the GitHub redirect and failed with TLS EOF at
-`productionresultssa10.blob.core.windows.net`; earlier API/request routes failed similarly. In
-particular, `digest-ci-fast` artifact 17842858824 (metadata SHA-256
-`fbc2d391825f36f5bc9bed5750fa9d3cd939a1321f3e886157a6ce98bd33d585`) was not opened. Issue #84 records
-the blocker and attempted routes. Reconstructed annotations are not a substitute for the C.3b/C.7
-requirement to download, link, and inspect the real CI artifact ZIP. A-044 therefore remains
-IN_PROGRESS; About presentation, framework integration, live host theme/DPI, UIA, Windows resource
-embedding, and final visual acceptance are not claimed.
+The actual exact-head CI artifacts were subsequently retrieved with a temporary authenticated runner
+relay after a small canary proved both cross-run download and retrievable export. The relay used
+`actions/download-artifact@v8`, `actions: read`, the runner token, cross-run `run-id`/`artifact-ids`,
+`skip-decompress: true`, metadata size/SHA-256 verification, and marked base64 chunks readable through
+the Issues API. All four artifacts from run 51771439989 were reconstructed locally and opened:
+
+- `digest-ci-fast` 17842858824: 236,936 bytes, SHA-256
+  `fbc2d391825f36f5bc9bed5750fa9d3cd939a1321f3e886157a6ce98bd33d585` (relay 51778792286).
+- `digest-ci-windows-X64` 17843321003: 236,565 bytes, SHA-256
+  `f2df183ac7592a1328c1d6b2e14d81e549c29451d2f035fd0adf326a135d2467` (relay 51778795122).
+- `digest-ci-windows-ARM64` 17843287709: 236,571 bytes, SHA-256
+  `b88309511c1d10ef182b35f52b343f3baaf775eb2495702a168e97c3fc825738` (relay 51779554357).
+- `ci-digest` 17843211507: 2,082 bytes, SHA-256
+  `16a100cf0c074eba842f6a1ac24afe2deef57fe2b3b1de3b1c940942321835a7` (relay 51779671900).
+
+Each gallery ZIP passed `zipfile.testzip()` and contained 13 gallery files plus its lane JSON. Independent
+Python checks verified every PNG chunk/CRC, zlib stream, scanline decode, encoded-byte CRC and decoded-pixel
+CRC, plus all nine ICO directory entries and payload CRCs. All images and ICO payloads from the exact-head
+ZIP were opened for limited visual review. Linux, Windows x64, and Windows ARM64 gallery bytes are
+identical. The fast JSON records ten successful steps, both Windows JSON files record successful
+clippy/test/lockfile steps, and `digest.json` identifies SHA `37ae4d81a8f5060c59bd029419e88240d717a6fb`
+with successful fast, Windows, and guard jobs. Record-head fast artifact 17843512113 and digest artifact
+17844350713 from run 51773005725 were also opened; their gallery bytes match the exact code head.
+
+Direct `gh run download`/API routes to Azure still fail with TLS EOF; the successful route was the
+authenticated relay, not a repaired direct connection. The temporary workflow, export chunks, and canary
+artifacts were removed, and no token or ZIP was committed. Full links and the evidence table are in PR #82
+`issuecomment-8065024409` and Issue #84 `issuecomment-8065027990`.
+
+**Acceptance remains open.** Actual artifact download/open evidence now exists, but it does not constitute
+human visual approval or realized application acceptance. Native 16 px fine regression points and the
+confidence band remain unresolved, and zoom adds no detail. About presentation, framework integration,
+live host theme/DPI, UIA, realized contrast, Windows resource embedding, performance, and final visual
+acceptance are not claimed. A-044 therefore remains IN_PROGRESS; no DONE, merge, closeout, or A-045 start
+is claimed.

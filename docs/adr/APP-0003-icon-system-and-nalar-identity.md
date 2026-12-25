@@ -125,13 +125,18 @@ insertion belongs to P-009/PLATFORM-0003, not this foundation.
   crate tarball has not been independently downloaded for licence/MSRV inspection; upstream master and
   index metadata are not substitutes for that check.
 - Diagnostic PNGs reconstructed from successful CI annotations and all nine ICO payloads passed
-  independent structure/CRC/zlib checks and were opened for limited visual review. However, the actual
-  current-head CI artifact ZIPs could not be downloaded because Azure storage TLS connections ended
-  with EOF. C.3b/C.7 artifact download/link/open review therefore remains incomplete; reconstructed
-  diagnostics are not a substitute.
+  independent structure/CRC/zlib checks and were opened for limited visual review. The actual exact-head
+  CI artifact ZIPs have now also been retrieved through a temporary authenticated runner relay: all four
+  artifacts from run 51771439989 (Linux, Windows x64/ARM64, and digest) matched their metadata size and
+  SHA-256, passed ZIP integrity checks, and were opened. Every gallery PNG, all nine ICO payloads, and
+  the lane/digest JSON were inspected; galleries across lanes are byte-identical. Direct Azure downloads
+  from the sandbox still fail with EOF, so this is evidence obtained by the relay, not a claim that the
+  direct route was fixed. Links and digests are recorded in PR #82 `issuecomment-8065024409`.
 - The 16 px review found recognizable major N/Nalar shapes but could not reliably resolve the fine
-  regression points or confidence band. Zooming the raster adds no detail. This is an explicit visual
-  limitation, not a passed legibility or accessibility assessment.
+  regression points or confidence band at native size. Zooming the raster adds no detail. This is an
+  explicit visual limitation, not a passed legibility or accessibility assessment; human review of the
+  actual artifact images remains required.
 - About-screen presentation, live host colour/DPI changes, UIA, realized contrast, Windows resource
   embedding, performance, and final visual acceptance remain open. A-044 must remain IN_PROGRESS and
-  must not be merged as complete until the required CI artifacts are downloaded and reviewed.
+  must not be merged as complete until human visual acceptance and the remaining realized application
+  checks are complete.

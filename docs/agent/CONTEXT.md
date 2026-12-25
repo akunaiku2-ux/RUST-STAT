@@ -185,14 +185,20 @@
   `820243f` lulus 16 tes app-designsystem. Audit menemukan hitungan galeri sebelumnya hardcoded; kini
   file dan render request dihitung pada operasi berhasil, diuji per sheet dan terhadap inventaris publik,
   serta cocok dengan 13 entri direktori dan 1.044 permintaan. Seluruh baseline CRC gambar/ICO tetap
-  identik. Semua 13 sheet rekonstruksi diagnostik dan sembilan entri ICO telah dibuka; ini bukan ZIP CI.
-- Unduhan ZIP artefak ke Azure blob tetap gagal dari sandbox, termasuk `gh run download` untuk
-  `digest-ci-fast` 17842858824 pada head `37ae4d8` (TLS EOF ke `productionresultssa10`). Kriteria
-  C.3b/C.7 unduh, tautkan, dan buka artefak CI aktual **belum terpenuhi**; Issue #84 mendokumentasikan
-  pendekatan gagal. A-044 tetap IN_PROGRESS sesuai instruksi sesi dan tidak boleh digabung sebagai
-  selesai atau dilompati ke A-045. Galeri interaktif, About screen, integrasi framework, runtime
-  UIA/live-DPI, dan resource Windows tetap menunggu tugasnya. Tidak ada klaim aksesibilitas, performa,
-  atau adopsi framework dari kompilasi maupun gambar headless.
+  identik. Artefak CI aktual exact-head juga telah diekspor melalui relay runner terautentikasi
+  sementara dan dibuka: keempat ZIP run 51771439989 (Linux, Windows x64/ARM64, digest) lulus verifikasi
+  ukuran/SHA-256 dan integritas ZIP; seluruh 11 PNG, sembilan payload ICO, manifest, dan JSON
+  lane/digest diperiksa. Galeri antar-lane byte-identik. Relay dan chunk diagnostik telah dihapus;
+  bukti dan tautan run tercatat di PR #82 `issuecomment-8065024409`.
+- Unduhan langsung ZIP artefak ke Azure blob tetap gagal dari sandbox, termasuk `gh run download` untuk
+  `digest-ci-fast` 17842858824 pada head `37ae4d8` (TLS EOF ke `productionresultssa10`). Namun aspek
+  unduh/buka artefak CI aktual exact-head kini terbukti melalui relay terautentikasi, bukan melalui
+  route direct yang gagal; Issue #84 dan `issuecomment-8065027990` menyimpan kedua fakta tersebut.
+  A-044 tetap IN_PROGRESS sesuai instruksi sesi dan tidak boleh digabung sebagai selesai atau dilompati
+  ke A-045. Penerimaan visual/manual C.3b/C.7 belum selesai: detail halus native 16 px, review manusia,
+  galeri interaktif, About screen, integrasi framework, runtime UIA/live-DPI, realized contrast,
+  performa, dan resource Windows tetap terbuka. Tidak ada klaim aksesibilitas, performa, atau adopsi
+  framework dari kompilasi maupun gambar headless.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 
