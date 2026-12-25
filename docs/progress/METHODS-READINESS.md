@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 25 | 0 | 143 |
+| P1 | `not_ready` | 29 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -35,6 +35,15 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `general.posthoc.tukey` | T2 | NIST 7.4.7.1, Stata `pwcompare` | belum |
 | `general.posthoc.bonferroni` | T2 | SPSS (handout Purdue) | belum |
 | `general.posthoc.games_howell` | T2 | Dokumentasi `rstatix` (`ToothGrowth`) | belum |
+| `general.nonpar.mann_whitney` | T2 | SciPy `mannwhitneyu`, Stata `ranksum`, Hollander & Wolfe (rank-sum) | belum |
+| `general.nonpar.wilcoxon` | T2 | SciPy `wilcoxon`, Stata `signrank`, Hollander & Wolfe (assembly) | belum |
+| `general.nonpar.chi_square_goodness_of_fit` | T2 | R `chisq.test`, NIST StRD (SmLs02) | belum |
+| `general.nonpar.kruskal_wallis` | T2 | NIST StRD (Chrysler), data Hollander & Wolfe (rank-sum), SAS `NPAR1WAY` | belum |
+| `general.nonpar.friedman` | T2 | Hollander & Wolfe (tuna), Stata `friedman`, SciPy `friedmanchisquare` | belum |
+| `general.corr.pearson` | T2 | Stata `correlate` dan `pcorr` pada dataset `auto`, data tuna Hollander & Wolfe | belum |
+| `general.corr.spearman` | T2 | Stata `spearman` (beta momen), manual SciPy `spearmanr`, data tuna Hollander & Wolfe | belum |
+| `general.corr.kendall_tau_b` | T2 | Manual Stata `ktau`, manual SciPy `kendalltau`, data tuna Hollander & Wolfe | belum |
+| `general.corr.partial` | T2 | Stata `pcorr` pada dataset `auto` | belum |
 
 ## Keterbatasan
 
@@ -61,3 +70,13 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
   aslinya gagal diambil (500) sehingga angka diambil dari ekstrak halaman yang sama dan diverifikasi ulang secara
   aritmetika.
 - `games_howell`: nilai acuan tercetak tiga angka signifikan.
+- `nonpar` keempat metode: nilai p eksak untuk sampel berukuran sedang menggunakan distribusi rantai-Fisher secara
+  langsung (bila tidak ada ties), dan seluruh metode `corr` berbobot ditolak; ukuran efek khusus `wilcoxon` dan
+  `friedman` belum ada.
+- `corr.pearson`: koefisien selalu tercetak; uji t dan internal Fisher memerlukan setidaknya empat pasangan lengkap.
+- `corr.spearman`: nilai p eksak dihitung hingga 12 pasangan; di luar itu digunakan aproksimasi t atau aproksimasi beta
+  momen Stata, dan metode yang digunakan disebutkan dalam output.
+- `corr.kendall_tau_b`: distribusi eksak hanya dihitung tanpa ties dan hingga 50 pasangan; dengan ties digunakan
+  aproksimasi normal dengan koreksi varians ties.
+- `corr.partial`: hanya kasus lengkap untuk semua variabel yang terlibat; kovariat kolinear saling menghilangkan dan
+  derajat bebas efektif dinyatakan dalam output.

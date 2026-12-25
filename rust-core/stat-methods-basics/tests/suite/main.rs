@@ -4,6 +4,7 @@
 mod anova;
 mod association;
 mod assumptions;
+mod corr;
 mod explore;
 mod frequencies;
 mod nonpar;

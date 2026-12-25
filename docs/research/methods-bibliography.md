@@ -267,6 +267,7 @@ What this list does and does not establish:
 | Bauer | 1972 | Constructing Confidence Sets Using Rank Statistics | Journal of the American Statistical Association 67, 687-690 | `10.1080/01621459.1972.10481279` |
 | Kendall, Babington Smith | 1939 | The Problem of m Rankings | Annals of Mathematical Statistics 10, 275-287 | `10.1214/aoms/1177732186` |
 | Pearson | 1900 | On the Criterion That a Given System of Deviations from the Probable in the Case of a Correlated System of Variables Is Such That It Can Be Reasonably Supposed to Have Arisen from Random Sampling | Philosophical Magazine 50, 157-175 | `10.1080/14786440009463897` |
+| Spearman | 1904 | The Proof and Measurement of Association between Two Things | The American Journal of Psychology 15, 72 | `10.2307/1412159` |
 
 ## C-109 to C-112: general.reliability, dimred, cluster, discriminant
 

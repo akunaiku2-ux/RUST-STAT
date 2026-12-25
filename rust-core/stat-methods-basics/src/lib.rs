@@ -6,6 +6,7 @@
 mod anova;
 mod assumptions;
 mod comparison;
+pub mod corr;
 mod crosstabs;
 mod descriptives;
 mod frame;
@@ -31,4 +32,5 @@ pub fn register(registry: &mut MethodRegistry) {
     anova::register(registry);
     posthoc::register(registry);
     nonpar::register(registry);
+    corr::register(registry);
 }
