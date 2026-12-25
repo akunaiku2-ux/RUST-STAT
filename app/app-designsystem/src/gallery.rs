@@ -9,7 +9,7 @@ use nalar_graphics::encode::{EncodeError, encode_png};
 use nalar_graphics::raster::RasterError;
 use nalar_graphics::{DpiScale, RasterImage, Rgba, SvgError};
 use nalar_identity::{
-    BrandTokens, ICO_SIZES, IdentityError, MarkGeometry, MarkPalette, Wordmark, write_ico,
+    BrandTokens, ICO_SIZES, IdentityError, MarkGeometry, MarkPalette, Wordmark, generate_ico,
 };
 
 use crate::usage::main_navigation;
@@ -22,9 +22,10 @@ const CELL: u32 = 28;
 const DPI_CELL: u32 = 80;
 const DPI: [u16; 5] = [100, 125, 150, 200, 300];
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct GalleryReport {
     pub files: usize,
+    /// Successful render requests, including cache hits; pixel-only zoom copies are excluded.
     pub renders: usize,
 }
 
@@ -97,47 +98,52 @@ pub fn write_gallery(output: &Path) -> Result<GalleryReport, GalleryError> {
     let renderer = IconRenderer::default();
     let geometry = MarkGeometry::new()?;
     let wordmark = Wordmark::new()?;
+    let mut report = GalleryReport::default();
 
-    write_png(&output.join("variants.png"), &variants_sheet(&renderer)?)?;
+    let image = variants_sheet(&renderer, &mut report.renders)?;
+    write_counted_png(&output.join("variants.png"), &image, &mut report)?;
     for size in IconSize::ALL {
-        write_png(
+        let image = icon_contact_sheet(&renderer, size, &mut report.renders)?;
+        write_counted_png(
             &output.join(format!("icons-{}-contact.png", size.pixels())),
-            &icon_contact_sheet(&renderer, size)?,
+            &image,
+            &mut report,
         )?;
     }
     for theme in IconTheme::ALL {
-        write_png(
+        let image = theme_sheet(&renderer, theme, &mut report.renders)?;
+        write_counted_png(
             &output.join(format!("icons-{}.png", theme_name(theme))),
-            &theme_sheet(&renderer, theme)?,
+            &image,
+            &mut report,
         )?;
     }
-    write_png(&output.join("dpi.png"), &dpi_sheet(&renderer)?)?;
-    write_png(
-        &output.join("identity-sizes.png"),
-        &identity_sizes_sheet(&geometry)?,
-    )?;
-    write_png(
-        &output.join("identity-16.png"),
-        &identity_16_sheet(&geometry, &wordmark)?,
-    )?;
-    write_png(
-        &output.join("identity-review.png"),
-        &identity_review_sheet(&geometry, &wordmark)?,
-    )?;
-    write_ico(
-        &output.join("nalar.ico"),
-        &geometry,
-        MarkPalette::brand(BrandTokens::LIGHT),
-    )?;
-    std::fs::write(output.join("gallery-manifest.md"), MANIFEST)?;
+    let image = dpi_sheet(&renderer, &mut report.renders)?;
+    write_counted_png(&output.join("dpi.png"), &image, &mut report)?;
+    let image = identity_sizes_sheet(&geometry, &mut report.renders)?;
+    write_counted_png(&output.join("identity-sizes.png"), &image, &mut report)?;
+    let image = identity_16_sheet(&geometry, &wordmark, &mut report.renders)?;
+    write_counted_png(&output.join("identity-16.png"), &image, &mut report)?;
+    let image = identity_review_sheet(&geometry, &wordmark, &mut report.renders)?;
+    write_counted_png(&output.join("identity-review.png"), &image, &mut report)?;
 
-    Ok(GalleryReport {
-        files: 13,
-        renders: 1_044,
-    })
+    let ico = generate_ico(&geometry, MarkPalette::brand(BrandTokens::LIGHT))?;
+    std::fs::write(output.join("nalar.ico"), ico)?;
+    report.renders += ICO_SIZES.len();
+    report.files += 1;
+    let manifest = MANIFEST
+        .replace("{files}", &(report.files + 1).to_string())
+        .replace("{renders}", &report.renders.to_string());
+    std::fs::write(output.join("gallery-manifest.md"), manifest)?;
+    report.files += 1;
+
+    Ok(report)
 }
 
-fn variants_sheet(renderer: &IconRenderer) -> Result<RasterImage, GalleryError> {
+fn variants_sheet(
+    renderer: &IconRenderer,
+    renders: &mut usize,
+) -> Result<RasterImage, GalleryError> {
     let mut canvas = canvas(6 * CELL, 30 * CELL, Rgba::WHITE)?;
     for (row, id) in IconId::ALL.into_iter().enumerate() {
         for size in IconSize::ALL {
@@ -145,6 +151,7 @@ fn variants_sheet(renderer: &IconRenderer) -> Result<RasterImage, GalleryError> 
                 let column = size_column(size) * 2 + style_column(style);
                 let rendered = renderer
                     .render(IconRequest::new(id, size, IconState::Normal).with_style(style))?;
+                *renders += 1;
                 let image = Arc::clone(rendered.image());
                 blit_centered(
                     &mut canvas,
@@ -164,6 +171,7 @@ fn variants_sheet(renderer: &IconRenderer) -> Result<RasterImage, GalleryError> 
 fn icon_contact_sheet(
     renderer: &IconRenderer,
     size: IconSize,
+    renders: &mut usize,
 ) -> Result<RasterImage, GalleryError> {
     let pixels = size.pixels();
     let mut canvas = canvas(pixels * 2, pixels * IconId::ALL.len() as u32, Rgba::WHITE)?;
@@ -171,6 +179,7 @@ fn icon_contact_sheet(
         for style in IconStyle::ALL {
             let rendered =
                 renderer.render(IconRequest::new(id, size, IconState::Normal).with_style(style))?;
+            *renders += 1;
             canvas.blit_over_opaque(
                 rendered.image(),
                 style_column(style) as i32 * pixels as i32,
@@ -181,7 +190,11 @@ fn icon_contact_sheet(
     Ok(canvas)
 }
 
-fn theme_sheet(renderer: &IconRenderer, theme: IconTheme) -> Result<RasterImage, GalleryError> {
+fn theme_sheet(
+    renderer: &IconRenderer,
+    theme: IconTheme,
+    renders: &mut usize,
+) -> Result<RasterImage, GalleryError> {
     let background = theme_background(theme);
     let mut canvas = canvas(30 * CELL, 5 * CELL, background)?;
     for (row, state) in IconState::ALL.into_iter().enumerate() {
@@ -191,6 +204,7 @@ fn theme_sheet(renderer: &IconRenderer, theme: IconTheme) -> Result<RasterImage,
                     .with_theme(theme)
                     .with_contrast(sample_contrast()),
             )?;
+            *renders += 1;
             let image = Arc::clone(rendered.image());
             blit_centered(
                 &mut canvas,
@@ -204,7 +218,7 @@ fn theme_sheet(renderer: &IconRenderer, theme: IconTheme) -> Result<RasterImage,
     Ok(canvas)
 }
 
-fn dpi_sheet(renderer: &IconRenderer) -> Result<RasterImage, GalleryError> {
+fn dpi_sheet(renderer: &IconRenderer, renders: &mut usize) -> Result<RasterImage, GalleryError> {
     let mut canvas = canvas(5 * DPI_CELL, 30 * DPI_CELL, Rgba::WHITE)?;
     let mut row = 0_usize;
     for item in main_navigation() {
@@ -216,6 +230,7 @@ fn dpi_sheet(renderer: &IconRenderer) -> Result<RasterImage, GalleryError> {
                             .with_style(style)
                             .with_dpi(DpiScale::new(percent).unwrap()),
                     )?;
+                    *renders += 1;
                     let image = Arc::clone(rendered.image());
                     blit_centered(
                         &mut canvas,
@@ -233,7 +248,10 @@ fn dpi_sheet(renderer: &IconRenderer) -> Result<RasterImage, GalleryError> {
     Ok(canvas)
 }
 
-fn identity_sizes_sheet(geometry: &MarkGeometry) -> Result<RasterImage, GalleryError> {
+fn identity_sizes_sheet(
+    geometry: &MarkGeometry,
+    renders: &mut usize,
+) -> Result<RasterImage, GalleryError> {
     const IDENTITY_CELL: u32 = 264;
     let rows = identity_rows();
     let mut canvas = canvas(
@@ -246,6 +264,7 @@ fn identity_sizes_sheet(geometry: &MarkGeometry) -> Result<RasterImage, GalleryE
             let mut tile = RasterImage::solid(IDENTITY_CELL, IDENTITY_CELL, background)
                 .ok_or_else(|| GalleryError::Image("invalid identity tile".into()))?;
             let image = geometry.render(size, palette)?;
+            *renders += 1;
             blit_centered(&mut tile, &image, 0, 0, IDENTITY_CELL)?;
             canvas.blit_over_opaque(
                 &tile,
@@ -260,6 +279,7 @@ fn identity_sizes_sheet(geometry: &MarkGeometry) -> Result<RasterImage, GalleryE
 fn identity_16_sheet(
     geometry: &MarkGeometry,
     wordmark: &Wordmark,
+    renders: &mut usize,
 ) -> Result<RasterImage, GalleryError> {
     let rows = identity_rows();
     let mut canvas = canvas(640, rows.len() as u32 * 140, Rgba::WHITE)?;
@@ -267,12 +287,14 @@ fn identity_16_sheet(
         let mut tile = RasterImage::solid(640, 140, background)
             .ok_or_else(|| GalleryError::Image("invalid 16px tile".into()))?;
         let mark = geometry.render(16, palette)?;
+        *renders += 1;
         tile.blit_over_opaque(&mark, 8, 62)?;
         let zoomed_mark = mark
             .nearest_neighbor(8)
             .ok_or_else(|| GalleryError::Image("invalid mark zoom".into()))?;
         tile.blit_over_opaque(&zoomed_mark, 40, 6)?;
         let word = wordmark.render(16, wordmark_tint)?;
+        *renders += 1;
         tile.blit_over_opaque(&word, 192, 118)?;
         let zoomed_word = word
             .nearest_neighbor(2)
@@ -288,6 +310,7 @@ fn identity_16_sheet(
 fn identity_review_sheet(
     geometry: &MarkGeometry,
     wordmark: &Wordmark,
+    renders: &mut usize,
 ) -> Result<RasterImage, GalleryError> {
     const WIDTH: u32 = 224;
     const ROW_HEIGHT: u32 = 96;
@@ -296,10 +319,18 @@ fn identity_review_sheet(
     for (row, (palette, background, wordmark_tint)) in rows.into_iter().enumerate() {
         let mut tile = RasterImage::solid(WIDTH, ROW_HEIGHT, background)
             .ok_or_else(|| GalleryError::Image("invalid identity review tile".into()))?;
-        tile.blit_over_opaque(&geometry.render(64, palette)?, 8, 16)?;
-        tile.blit_over_opaque(&geometry.render(16, palette)?, 80, 40)?;
-        tile.blit_over_opaque(&wordmark.render(32, wordmark_tint)?, 112, 8)?;
-        tile.blit_over_opaque(&wordmark.render(16, wordmark_tint)?, 112, 64)?;
+        let mark_64 = geometry.render(64, palette)?;
+        *renders += 1;
+        tile.blit_over_opaque(&mark_64, 8, 16)?;
+        let mark_16 = geometry.render(16, palette)?;
+        *renders += 1;
+        tile.blit_over_opaque(&mark_16, 80, 40)?;
+        let word_32 = wordmark.render(32, wordmark_tint)?;
+        *renders += 1;
+        tile.blit_over_opaque(&word_32, 112, 8)?;
+        let word_16 = wordmark.render(16, wordmark_tint)?;
+        *renders += 1;
+        tile.blit_over_opaque(&word_16, 112, 64)?;
         canvas.blit_over_opaque(&tile, 0, row as i32 * ROW_HEIGHT as i32)?;
     }
     Ok(canvas)
@@ -397,9 +428,20 @@ fn write_png(path: &Path, image: &RasterImage) -> Result<(), GalleryError> {
     Ok(())
 }
 
+fn write_counted_png(
+    path: &Path,
+    image: &RasterImage,
+    report: &mut GalleryReport,
+) -> Result<(), GalleryError> {
+    write_png(path, image)?;
+    report.files += 1;
+    Ok(())
+}
+
 const MANIFEST: &str = r#"# A-044 headless gallery
 
-Schema: `nalar-a044-gallery-v2`; thirteen files and 1,044 renders.
+Schema: `nalar-a044-gallery-v2`; {files} files and {renders} render requests.
+Render requests include cache hits; nearest-neighbor zoom copies are not additional requests.
 
 | Artifact | Contents |
 | --- | --- |
@@ -426,27 +468,45 @@ Schema: `nalar-a044-gallery-v2`; thirteen files and 1,044 renders.
 #[cfg(test)]
 mod tests {
     use super::{
-        icon_contact_sheet, identity_16_sheet, identity_review_sheet, theme_sheet, variants_sheet,
+        dpi_sheet, icon_contact_sheet, identity_16_sheet, identity_review_sheet,
+        identity_sizes_sheet, theme_sheet, variants_sheet,
     };
     use crate::{IconRenderer, IconSize, IconTheme};
     use nalar_identity::{MarkGeometry, Wordmark};
 
     #[test]
-    fn sheets_have_stable_dimensions_and_deterministic_pixels() {
+    fn sheets_have_stable_dimensions_deterministic_pixels_and_render_counts() {
         let renderer = IconRenderer::default();
-        let variants = variants_sheet(&renderer).unwrap();
+        let mut variant_renders = 0;
+        let variants = variants_sheet(&renderer, &mut variant_renders).unwrap();
         assert_eq!((variants.width(), variants.height()), (168, 840));
-        assert_eq!(variants, variants_sheet(&renderer).unwrap());
-        let dark = theme_sheet(&renderer, IconTheme::Dark).unwrap();
+        assert_eq!(variant_renders, 180);
+        let mut second_variant_renders = 0;
+        assert_eq!(
+            variants,
+            variants_sheet(&renderer, &mut second_variant_renders).unwrap()
+        );
+        assert_eq!(second_variant_renders, 180);
+
+        let mut theme_renders = 0;
+        let dark = theme_sheet(&renderer, IconTheme::Dark, &mut theme_renders).unwrap();
         assert_eq!((dark.width(), dark.height()), (840, 140));
+        assert_eq!(theme_renders, 150);
         for size in IconSize::ALL {
-            let contact = icon_contact_sheet(&renderer, size).unwrap();
+            let mut contact_renders = 0;
+            let contact = icon_contact_sheet(&renderer, size, &mut contact_renders).unwrap();
             let pixels = size.pixels();
             assert_eq!(
                 (contact.width(), contact.height()),
                 (pixels * 2, pixels * 30)
             );
-            assert_eq!(contact, icon_contact_sheet(&renderer, size).unwrap());
+            assert_eq!(contact_renders, 60);
+            let mut second_contact_renders = 0;
+            assert_eq!(
+                contact,
+                icon_contact_sheet(&renderer, size, &mut second_contact_renders).unwrap()
+            );
+            assert_eq!(second_contact_renders, 60);
         }
     }
 
@@ -454,12 +514,39 @@ mod tests {
     fn native_and_zoomed_identity_sheet_is_deterministic() {
         let geometry = MarkGeometry::new().unwrap();
         let wordmark = Wordmark::new().unwrap();
-        let first = identity_16_sheet(&geometry, &wordmark).unwrap();
-        let second = identity_16_sheet(&geometry, &wordmark).unwrap();
+        let mut first_renders = 0;
+        let first = identity_16_sheet(&geometry, &wordmark, &mut first_renders).unwrap();
         assert_eq!((first.width(), first.height()), (640, 700));
+        assert_eq!(first_renders, 10);
+        let mut second_renders = 0;
+        let second = identity_16_sheet(&geometry, &wordmark, &mut second_renders).unwrap();
         assert_eq!(first, second);
-        let review = identity_review_sheet(&geometry, &wordmark).unwrap();
+        assert_eq!(second_renders, 10);
+
+        let mut review_renders = 0;
+        let review = identity_review_sheet(&geometry, &wordmark, &mut review_renders).unwrap();
         assert_eq!((review.width(), review.height()), (224, 480));
-        assert_eq!(review, identity_review_sheet(&geometry, &wordmark).unwrap());
+        assert_eq!(review_renders, 20);
+        let mut second_review_renders = 0;
+        assert_eq!(
+            review,
+            identity_review_sheet(&geometry, &wordmark, &mut second_review_renders).unwrap()
+        );
+        assert_eq!(second_review_renders, 20);
+    }
+
+    #[test]
+    fn dpi_and_identity_sizes_have_complete_render_counts() {
+        let renderer = IconRenderer::default();
+        let mut dpi_renders = 0;
+        let dpi = dpi_sheet(&renderer, &mut dpi_renders).unwrap();
+        assert_eq!((dpi.width(), dpi.height()), (400, 2400));
+        assert_eq!(dpi_renders, 150);
+
+        let geometry = MarkGeometry::new().unwrap();
+        let mut identity_renders = 0;
+        let identity = identity_sizes_sheet(&geometry, &mut identity_renders).unwrap();
+        assert_eq!((identity.width(), identity.height()), (2376, 1320));
+        assert_eq!(identity_renders, 45);
     }
 }

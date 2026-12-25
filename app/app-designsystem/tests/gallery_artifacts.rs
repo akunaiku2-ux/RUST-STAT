@@ -3,7 +3,8 @@
 use std::path::PathBuf;
 
 use app_designsystem::gallery::write_gallery;
-use app_designsystem::{IconId, IconSize, IconStyle};
+use app_designsystem::usage::main_navigation;
+use app_designsystem::{IconId, IconSize, IconState, IconStyle, IconTheme};
 use nalar_graphics::encode::{crc32, decode_nalar_png, ico_entries};
 use nalar_identity::ICO_SIZES;
 
@@ -11,10 +12,27 @@ use nalar_identity::ICO_SIZES;
 fn generate_and_decode_headless_gallery() {
     let output = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/digest/a044-gallery");
     let report = write_gallery(&output).expect("write A-044 gallery");
-    assert_eq!((report.files, report.renders), (13, 1_044));
+    let palette_rows = 5;
+    let variant_renders = IconId::ALL.len() * IconSize::ALL.len() * IconStyle::ALL.len();
+    let expected_renders = variant_renders // variants sheet
+        + variant_renders // three native contact sheets
+        + IconId::ALL.len() * IconState::ALL.len() * IconTheme::ALL.len()
+        + main_navigation().len() * IconSize::ALL.len() * IconStyle::ALL.len() * 5
+        + palette_rows * ICO_SIZES.len() // identity sizes
+        + palette_rows * 2 // native identity mark and wordmark
+        + palette_rows * 4 // compact identity review
+        + ICO_SIZES.len(); // ICO entries
+    assert_eq!(expected_renders, 1_044);
+    assert_eq!(report.renders, expected_renders);
+    let actual_files = std::fs::read_dir(&output)
+        .expect("read gallery directory")
+        .map(|entry| entry.expect("gallery directory entry"))
+        .count();
+    assert_eq!((report.files, actual_files), (13, 13));
 
-    // Reviewed CI artifacts are the visual baseline. CRC-32 is a regression fingerprint,
-    // not a cryptographic provenance claim; the reviewed SHA-256 values are recorded in JOURNAL.
+    // Diagnostic renders reconstructed from CI annotations were visually reviewed; the required
+    // current-head CI artifact ZIP has not been downloaded. CRC-32 is a regression fingerprint,
+    // not cryptographic provenance or visual acceptance; diagnostic SHA-256 values are in JOURNAL.
     let expected = [
         ("variants.png", 168, 840, 0x5aaf151f, 0xa01cd53f),
         ("icons-16-contact.png", 32, 480, 0x614869fa, 0x62b0f5f6),
@@ -74,8 +92,8 @@ fn generate_and_decode_headless_gallery() {
     let manifest =
         std::fs::read_to_string(output.join("gallery-manifest.md")).expect("gallery manifest");
     assert!(manifest.contains("Human visual inspection remains required"));
-    assert_eq!(
-        IconId::ALL.len() * IconSize::ALL.len() * IconStyle::ALL.len(),
-        180
-    );
+    assert!(manifest.contains("13 files and 1,044 render requests"));
+    assert!(!manifest.contains("{files}"));
+    assert!(!manifest.contains("{renders}"));
+    assert_eq!(variant_renders, 180);
 }
