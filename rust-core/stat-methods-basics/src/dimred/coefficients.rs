@@ -34,7 +34,10 @@ fn descending(matrix: &Matrix) -> Option<(Vec<f64>, Matrix)> {
 fn correlation_of(covariance: &Matrix) -> Option<Matrix> {
     let k = covariance.rows();
     let diagonals: Vec<f64> = (0..k).map(|i| covariance[(i, i)]).collect();
-    if diagonals.iter().any(|&d| !(d > 0.0)) {
+    if diagonals
+        .iter()
+        .any(|&d| d.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater))
+    {
         return None;
     }
     Some(Matrix::from_fn(k, k, |i, j| {
@@ -190,7 +193,10 @@ pub fn principal_factors(columns: &[&[f64]], factors: usize, rotate: bool) -> Fa
         let Some((values, vectors)) = descending(&reduced) else {
             return Factors::empty();
         };
-        if values[..factors].iter().any(|&value| !(value > 0.0)) {
+        if values[..factors]
+            .iter()
+            .any(|&value| value.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater))
+        {
             return Factors::empty();
         }
         loadings = (0..k)
@@ -282,10 +288,12 @@ fn varimax(loadings: &mut [Vec<f64>]) {
                     2.0 * total(u.iter().zip(&v).map(|(&ui, &vi)| ui * vi));
                 let count = k as f64;
                 let phi = 0.25
-                    * (d_term - 2.0 * a_sum * b_sum / count)
-                        .atan2(c_sum - (a_sum * a_sum - b_sum * b_sum) / count);
+                    * libm::atan2(
+                    d_term - 2.0 * a_sum * b_sum / count,
+                    c_sum - (a_sum * a_sum - b_sum * b_sum) / count,
+                );
                 largest = largest.max(phi.abs());
-                let (cosine, sine) = (phi.cos(), phi.sin());
+                let (cosine, sine) = (libm::cos(phi), libm::sin(phi));
                 for (row, (&xi, &yi)) in rotated.iter_mut().zip(x.iter().zip(&y)) {
                     row[p] = cosine * xi + sine * yi;
                     row[q] = -sine * xi + cosine * yi;

@@ -185,7 +185,7 @@ fn build_variables(
         }
         let constant = if complete_count >= 2 {
             let cov = covariance(&columns.iter().map(Vec::as_slice).collect::<Vec<_>>());
-            (0..cov.rows()).any(|i| !(cov[(i, i)] > 0.0))
+            (0..cov.rows()).any(|i| cov[(i, i)].partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater))
         } else {
             false
         };
