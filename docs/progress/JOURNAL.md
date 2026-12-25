@@ -906,3 +906,31 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   closeout tetap menunggu PR closeout, autofix, exact-head CI/guard, merged-`main`, sinkronisasi akhir
   delta kosong, dan komentar penerimaan. Tidak ada framework A-009 yang dipilih atau implementasi yang
   diklaim.
+
+## 2026-12-22 UTC, penerimaan A-008 selesai; A-044 dimulai
+
+- Acceptance akhir A-008 dijalankan pada sinkronisasi
+  `de4d0f15ec8d7dcc9bcbbcce7f0b7163d3687208`: probe lulus **1.878 assertion**, termasuk 148 kontras,
+  audit font terpin, parent/tree, delta kosong, artefak sumber identik, batas path terlindungi, dan record
+  DONE/`terbukti`. `rumdl` 0.4.3 lulus sembilan file dan pemeriksaan whitespace Git lulus. Komentar final
+  `issuecomment-8060556530` diposting di PR #81 pada stempel GitHub `2026-12-25T08:07:08Z`; bukti sumber
+  juga dilengkapi melalui `issuecomment-8060556177` di PR #80. Frase penerimaan yang masih menunggu pada
+  record manual A-008 kini diganti dengan bukti aktual tersebut tanpa mengubah artefak sumbernya.
+- Pemeriksaan batas tugas menemukan `main` hijau pada `7cc41f7` melalui run 51751861683/51751861596,
+  tidak ada Issue `for:agent1` atau `blocker` terbuka, dan satu PR #77 milik AGEN-2 untuk C-106 pada
+  branch lain. PR tersebut hanya dibaca dan tidak diubah/digabung oleh AGEN-1.
+- Tidak ada tugas AGEN-1 `IN_PROGRESS`, sehingga baris TODO teratas **A-044** diambil. Tabel E.3 menaruh
+  A-044/A-045 sebelum A-009, sedangkan catatan penempatan meminta gerbang framework sebelum UI
+  substantif. Keputusan kerja: ikuti urutan tabel dan batasi A-044 pada fondasi independen framework
+  (lisensi/aset, parser-rasterizer, cache/tint/DPI, registri, snapshot tanpa jendela, identitas dan ICO ke
+  `target/`). Tidak ada shell produksi, pemilihan framework, UIA, runtime Windows, atau klaim G1–G12.
+  Rasional akhir akan dicatat di ADR APP-0003 setelah riset.
+- Kriteria uji disusun sebelum kode: enam varian aset per ikon semantik dan tanpa yatim; folder <= 1 MB;
+  lisensi/atribusi terpin; setiap aset dirender tidak kosong pada 16/20/24 dan skala 1/1.25/1.5/2/3;
+  cache dan tint deterministik; galeri mencakup seluruh registri/tema/keadaan; identitas memiliki varian
+  warna/monokrom/kontras tinggi dan tetap memiliki piksel bermakna pada 16 px; ICO memiliki direktori dan
+  gambar multi-ukuran yang dapat diparse serta tidak pernah di-commit. Semua bukti kompilasi/tes hanya
+  akan diambil dari GitHub Actions; pemeriksaan lokal MODE-GH bukan bukti penerimaan.
+- Start record mengubah tepat empat record manual: LEDGER, TRACEABILITY, JOURNAL, dan bagian manual
+  CONTEXT. Blok status turunan menunggu `autofix`. Master prompt, protokol, referensi/artefak A-008,
+  seluruh path AGEN-2, dan pekerjaan A-009/A-045 tidak diubah.

@@ -161,9 +161,26 @@
   parent head sumber dan merged-`main`, tree identik, serta delta kosong.
 - Record closeout menandai DONE/`terbukti` hanya untuk sintesis dokumentasi C.3 dan recordnya, bukan
   implementasi, runtime, rendering, numerik, accessibility, usability, performa, adopsi framework, atau
-  redistribusi font. Penerimaan closeout masih memerlukan autofix, CI pada SHA final closeout, run
-  merged-`main` berikutnya, sinkronisasi akhir, dan komentar penerimaan. Blok status turunan menunggu
-  autofix. A-009 belum dipilih; A-045, A-025, dan pekerjaan AGEN-2 tetap terpisah.
+  redistribusi font. Closeout PR #81 merge sebagai `7cc41f7774b6ba45595f7937dcd9f31aa6cc5faa`; run
+  merged-`main` 51751861683/51751861596 lulus. Sinkronisasi akhir
+  `de4d0f15ec8d7dcc9bcbbcce7f0b7163d3687208` mempunyai tree identik dan delta kosong; probe penerimaan
+  lulus 1.878 assertion dan komentar akhirnya adalah `issuecomment-8060556530`. A-044 berikutnya menurut
+  LEDGER; A-009 belum dipilih, sedangkan A-045, A-025, dan pekerjaan AGEN-2 tetap terpisah.
+
+## Sistem ikon dan identitas visual (A-044)
+
+- Status `IN_PROGRESS`; kerjakan fondasi yang independen dari framework sesuai urutan tabel LEDGER.
+  Catatan penempatan yang menaruh A-009 sebelum UI substantif ditafsirkan sebagai larangan mengklaim atau
+  membangun shell produksi sebelum gerbangnya, bukan alasan melompati A-044. Keputusan akhir dicatat di
+  ADR APP-0003; A-009 tetap memiliki pemilihan framework dan G1–G12.
+- Penerimaan mencakup satu keluarga Fluent System Icons/MIT yang diverifikasi atau satu pengganti permisif;
+  subset 16/20/24 regular/filled <= 1 MB dengan lisensi/atribusi; parser-rasterizer Rust murni, cache,
+  tint dan skala 100–300%; registri `IconId` tanpa aset yatim dan render tidak kosong; galeri snapshot
+  tanpa jendela; identitas N/wordmark dari kode Rust dalam varian warna, monokrom, dan kontras tinggi;
+  serta ICO multi-ukuran yang dihasilkan ke `target/`, bukan di-commit.
+- Belum ada riset sumber/API, aset, kode, snapshot, ICO, runtime Windows, UIA, atau CI untuk A-044.
+  Galeri interaktif dan integrasi framework tetap menunggu tugasnya; tidak ada klaim aksesibilitas,
+  ketajaman rendering aktual, performa, atau adopsi framework dari pemeriksaan statis.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 
