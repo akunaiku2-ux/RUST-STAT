@@ -74,7 +74,7 @@ variables):
 2. Replace the diagonal of R by the current communalities, take the m largest
    eigenpairs, and set loadings `L = V_m sqrt(E_m)`.
 3. Set communalities to the row sums of squares of L (capped as above) and repeat
-   until the largest communality change is below 1e-8, at most 1000 iterations.
+   until the largest communality change is below 1e-12, at most 1000 iterations.
    A retained eigenvalue that is not positive, a singular R, or non-convergence
    leaves every statistic undefined with its reason.
 
