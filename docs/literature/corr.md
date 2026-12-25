@@ -12,7 +12,7 @@
 | Pearson definition, t test, `pwcorr` values | Stata manual `[R] correlate` | product-moment formula; census and automobile matrices (n = 74/69); two-sided t p-values |
 | Partial correlation | Stata manual `[R] pcorr` | automobile example (price on mpg, weight, foreign); `t / sqrt(t^2 + df)` form; df = n - k |
 | Spearman definition, moments, exact values | Stata manual `[R] spearman` | Pearson on average ranks; permutation moments of `T = sum x_i y_i`; four-parameter beta p-values; enumeration example n = 11 and Monte Carlo example n = 22 |
-| Kendall definition, variance, continuity correction | Stata manual `[R] spearman` (ktau part) | tau-a, tau-b with tie counts U, V; tie-corrected Var(S) (Kendall & Gibbons); `z = (|S\| - 1)/sqrt(Var S)` |
+| Kendall definition, variance, continuity correction | Stata manual `[R] spearman` (ktau part) | tau-a, tau-b with tie counts U, V; tie-corrected Var(S) (Kendall & Gibbons); `z = (\|S\| - 1)/sqrt(Var S)` |
 | Exact rules, tuna example | R manual `cor.test` | Kendall exact only below 50 untied cases; normal approximation otherwise, no correction by default; Hollander-Wolfe tuna data with exact p 0.05972 (greater) and large-sample p 0.04765 (greater) |
 | Printed examples | SciPy manuals `spearmanr`, `kendalltau` | Spearman 0.8207826816681233 for (1 2 3 4 5, 5 6 7 8 7); tied Kendall example -0.47140452079103173 with p 0.2827454599327748 |
 | Kendall variance under ties (cross-check) | SAS `FREQ` measures of association documentation (search extract) | tau-b ASE formulas of Brown & Benedetti (1977); the SAS `CORR` manual itself could not be fetched and is not relied on |
