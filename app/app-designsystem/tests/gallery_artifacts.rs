@@ -22,20 +22,12 @@ fn generate_and_decode_headless_gallery() {
         + palette_rows * 2 // native identity mark and wordmark
         + palette_rows * 4 // compact identity review
         + ICO_SIZES.len(); // ICO entries
-    println!(
-        "A044-DEBUG renders expected={expected_renders} actual={}",
-        report.renders
-    );
     assert_eq!(expected_renders, 1_044);
     assert_eq!(report.renders, expected_renders);
     let actual_files = std::fs::read_dir(&output)
         .expect("read gallery directory")
         .map(|entry| entry.expect("gallery directory entry"))
         .count();
-    println!(
-        "A044-DEBUG files report={} actual={actual_files}",
-        report.files
-    );
     assert_eq!((report.files, actual_files), (13, 13));
 
     // Diagnostic renders reconstructed from CI annotations were visually reviewed; the required
@@ -57,11 +49,6 @@ fn generate_and_decode_headless_gallery() {
     for (name, width, height, encoded_crc, pixel_crc) in expected {
         let bytes = std::fs::read(output.join(name)).expect("gallery PNG");
         let decoded = decode_nalar_png(&bytes).expect("decode gallery PNG");
-        println!(
-            "A044-DEBUG png={name} encoded={:08x} pixel={:08x}",
-            crc32(&bytes),
-            crc32(decoded.pixels())
-        );
         assert_eq!(
             (decoded.width(), decoded.height()),
             (width, height),
@@ -93,11 +80,6 @@ fn generate_and_decode_headless_gallery() {
         assert_eq!((entry.width, entry.height), (size as u16, size as u16));
         let png = &ico[entry.png_offset..entry.png_offset + entry.png_length];
         let image = decode_nalar_png(png).expect("decode gallery ICO image");
-        println!(
-            "A044-DEBUG ico={size} encoded={:08x} pixel={:08x}",
-            crc32(png),
-            crc32(image.pixels())
-        );
         assert_eq!((image.width(), image.height()), (size, size));
         assert_eq!(crc32(png), encoded_crc, "ICO {size} encoded baseline");
         assert_eq!(
@@ -109,15 +91,8 @@ fn generate_and_decode_headless_gallery() {
     }
     let manifest =
         std::fs::read_to_string(output.join("gallery-manifest.md")).expect("gallery manifest");
-    println!(
-        "A044-DEBUG manifest human={} count={} files_placeholder={} renders_placeholder={}",
-        manifest.contains("Human visual inspection remains required"),
-        manifest.contains("13 files and 1,044 render requests"),
-        manifest.contains("{files}"),
-        manifest.contains("{renders}")
-    );
     assert!(manifest.contains("Human visual inspection remains required"));
-    assert!(manifest.contains("13 files and 1,044 render requests"));
+    assert!(manifest.contains("13 files and 1044 render requests"));
     assert!(!manifest.contains("{files}"));
     assert!(!manifest.contains("{renders}"));
     assert_eq!(variant_renders, 180);
