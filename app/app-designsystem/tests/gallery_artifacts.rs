@@ -26,8 +26,9 @@ fn generate_and_decode_headless_gallery() {
     assert_eq!(report.renders, expected_renders);
     let actual_files = std::fs::read_dir(&output)
         .expect("read gallery directory")
-        .map(|entry| entry.expect("gallery directory entry"))
-        .count();
+        .collect::<Result<Vec<_>, std::io::Error>>()
+        .expect("gallery directory entries")
+        .len();
     assert_eq!((report.files, actual_files), (13, 13));
 
     // Diagnostic renders reconstructed from CI annotations were visually reviewed; the required
