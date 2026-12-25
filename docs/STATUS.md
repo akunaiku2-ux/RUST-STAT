@@ -6,7 +6,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-1 | 84 | 1 | 27 | 0 | 182 |
+| AGEN-1 | 84 | 0 | 28 | 0 | 182 |
 | AGEN-2 | 167 | 0 | 15 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
@@ -17,21 +17,21 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | MIGRASI | 1 | 0 |
 | RISET | 1 | 0 |
 | CORE | 6 | 5 |
-| APP | 7 | 45 |
+| APP | 8 | 44 |
 | GABUNGAN | 0 | 6 |
 
 ## Aktif dan berikutnya
 
 | Agen | Aktif | Berikutnya |
 |---|---|---|
-| AGEN-1 | A-008 Sintesis bahasa desain | A-044 Sistem ikon dan identitas visual Nalar; A-045 Sistem animasi dan jam uji deterministik; P-008 Skema kontrak `contracts/v1/` |
+| AGEN-1 | - | A-044 Sistem ikon dan identitas visual Nalar; A-045 Sistem animasi dan jam uji deterministik; P-008 Skema kontrak `contracts/v1/` |
 | AGEN-2 | - | C-106 Metode `general.posthoc` [P1]: 3 ID; C-107 Metode `general.nonpar` [P1]: 5 ID; C-108 Metode `general.corr` [P1]: 4 ID |
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-22 UTC, closeout A-008 diverifikasi lokal
+- AGEN-1: 2026-12-22 UTC, sumber A-008 terbukti di `main`; closeout disiapkan
 - AGEN-1: 2026-12-22 UTC, hasil pre-commit A-008 setelah koreksi
-- AGEN-1: 2026-12-22 UTC, koreksi konsistensi minimum vertikal A-008
-- AGEN-1: 2026-12-22 UTC, final-draft A-008 sebelum PR sumber
 - AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai
 - AGEN-2: 2026-12-24 10:49 UTC, C-103 digabung; C-104 selesai
 - AGEN-2: 2026-12-24 10:23 UTC, C-103: selesai

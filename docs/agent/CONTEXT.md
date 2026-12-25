@@ -26,9 +26,9 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 27, TODO 84, BLOCKED_EXTERNAL 0; aktif: A-008; berikutnya: A-044, A-045, P-008.
+- AGEN-1: DONE 28, TODO 84, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: A-044, A-045, P-008.
 - AGEN-2: DONE 15, TODO 167, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-106, C-107, C-108.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC, hasil pre-commit A-008 setelah koreksi.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC, closeout A-008 diverifikasi lokal.
 - Jurnal terakhir AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai.
 
 <!-- status:end -->
