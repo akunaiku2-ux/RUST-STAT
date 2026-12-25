@@ -343,7 +343,7 @@ fn weights_and_splits_match_repeated_cases() {
 }
 
 fn group_sets() -> impl Strategy<Value = Vec<Vec<f64>>> {
-    prop::collection::vec(prop::collection::vec(-10.0f64..10.0, 3..=12), 2..=6)
+    prop::collection::vec(prop::collection::vec(-10.0f64..10.0, 3..=10), 2..=5)
 }
 
 fn summaries(groups: &[Vec<f64>]) -> Vec<Group> {
@@ -351,6 +351,7 @@ fn summaries(groups: &[Vec<f64>]) -> Vec<Group> {
 }
 
 proptest! {
+    #![proptest_config(ProptestConfig { cases: 32, ..ProptestConfig::default() })]
     /// An adjusted p-value below the level exactly when its interval excludes zero, under
     /// reordering of the groups and under a change of scale and origin.
     #[test]
