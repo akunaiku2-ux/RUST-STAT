@@ -694,3 +694,48 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   bukti ledger/TRACEABILITY lengkap, serta prompt beku dan path AGEN-2 tidak berubah. Probe sumber tetap
   558 assertion dan enam schematic ASCII; `rumdl` 0.4.3 seluruh repo nol temuan serta `git diff --check`
   lulus. Ini precheck lokal, bukan pengganti CI closeout pada SHA final dan merged-`main`.
+
+## 2026-12-24 12:38 UTC, draf A-007 dan log riset diverifikasi lokal
+
+- `docs/design/references/rust-desktop-apps.md` kini memuat sembilan studi substantif pada pin
+  persis: Rerun, Halloy, libcosmic, COSMIC Files, Zed, GPUI, Lapce, Floem, dan GridCraft.
+  Referensi memisahkan S/L/V/D/N, arsitektur, komposisi layar, densitas, dock/tab, teks besar,
+  state asinkron, bukti kinerja, perbandingan D, konflik X01–X14, pertanyaan N01–N12, dan 132 sitasi
+  ke URL commit penuh. AnovaCraft hanya inventaris/lisensi akar; `variance` tidak diteliti.
+- `docs/research/rust-desktop-apps.md` mencatat Q01–Q08, sepuluh pin dan tree rekursif tidak
+  terpotong, cakupan pembacaan yang dibatasi, keputusan metode, koreksi E01–E10, keyakinan, serta
+  seluruh 179 sumber yang dibuka/difetch dengan label cited/not-cited. Indeks riset dan rekonsiliasi
+  lisensi shortlist R-001 diperbarui tanpa menghapus konteks historisnya.
+- Audit angka/klaim mengoreksi geometri ribbon GridCraft, render window versus history read Halloy,
+  full versus incremental rewrap Zed, pembulatan line-height Lapce, item ukur UniformList GPUI,
+  retensi history GridCraft, serta kontradiksi `wrap-column = 80` pada default Lapce terhadap varian
+  dan field yang dikomentari. Pin API libcosmic dan lockfile COSMIC Files tetap terpisah.
+- Probe statis `/tmp/a007_probe.py` lulus 2.617 assertion: 179/179 Git blob SHA-1 lokal dan tree entry
+  cocok, sepuluh tree tidak terpotong, 162 ID selection + 17 manual = 179, 132 sitasi terdaftar dua arah,
+  179 baris log sumber, X01–X14, N01–N12, satu schematic ASCII orisinal, dan tepat delapan file dokumentasi
+  yang diizinkan berubah. `rumdl` 0.4.3 lulus untuk kedelapan file; `git diff --check` lulus.
+  Unduhan opsional `typos` 1.53.0 gagal EOF sehingga pemeriksaan ejaan lokal tidak diklaim lulus.
+- Tidak ada aplikasi target yang dipasang/dijalankan, tes/benchmark target, rendering, numerik,
+  usability, aksesibilitas, atau pengukuran performa. Kode, gambar, ikon, font, dataset, artwork,
+  dan workbook pihak ketiga tidak disalin. Ini pra-pemeriksaan statis, bukan bukti GitHub Actions.
+- A-007 tetap `IN_PROGRESS` dan TRACEABILITY `sebagian`: belum ada PR, SHA final, `autofix`, atau run
+  merged-`main` untuk draf ini. Record manual LEDGER/JOURNAL/CONTEXT/TRACEABILITY diperbarui; dokumen
+  status turunan tidak diedit tangan dan menunggu `autofix`. Prompt beku serta artefak AGEN-2 tidak
+  disentuh. Langkah berikutnya commit/push branch ini, query PR eksplisit, `autofix`, lalu bukti CI pada
+  SHA final dan merged-`main` sebelum closeout. A-008/A-025 dan Issue #71 tetap terpisah.
+
+## 2026-12-22 UTC, kelanjutan A-007 setelah reset sandbox
+
+- Clone kelanjutan memuat snapshot berkas terhadap commit dasar dan kehilangan artefak `/tmp`.
+  Setelah fetch, HEAD/index diselaraskan dengan `git reset --mixed` ke ref branch yang sama
+  `fd6d2ade29604f270f14853a62bf0fbde18a88f8`; isi working tree tidak di-reset atau dihapus.
+  Status yang tersisa tepat delapan path A-007, bukan perubahan historis/AGEN-2 lainnya.
+- Probe pengganti `/tmp/a007_continuation_probe.py` lulus 1.607 assertion: 179 baris sumber,
+  132 sitasi/register desain, sepuluh recursive tree GitHub tidak terpotong, path/blob/commit
+  cocok, label cakupan, struktur X/N/Q/E, dan delapan path perubahan. Ini pemeriksaan register/tree,
+  bukan klaim mengulang hash byte lokal yang hilang bersama `/tmp`.
+- `rumdl` 0.4.3 dipasang sementara di luar repo melalui npm dan lulus tanpa temuan untuk kedelapan
+  file. `git diff --check` lulus. Tidak ada aplikasi target, tes, benchmark, atau runtime yang dijalankan.
+- Belum ada commit/PR baru pada kelanjutan ini. A-007 tetap `IN_PROGRESS` dan TRACEABILITY `sebagian`;
+  langkah berikutnya adalah commit/push delapan file, sinkronisasi dengan `origin/main`, PR eksplisit,
+  `autofix`, serta bukti SHA final dan merged-`main` sebelum closeout.

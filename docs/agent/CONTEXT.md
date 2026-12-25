@@ -26,10 +26,10 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 26, TODO 86, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: A-007, A-008, A-044.
-- AGEN-2: DONE 14, TODO 168, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-105, C-106, C-107.
-- Jurnal terakhir AGEN-1: 2026-12-24 12:05 UTC, sumber A-006 terbukti di `main`.
-- Jurnal terakhir AGEN-2: 2026-12-24 10:49 UTC, C-103 digabung; C-104 selesai.
+- AGEN-1: DONE 26, TODO 85, BLOCKED_EXTERNAL 0; aktif: A-007; berikutnya: A-008, A-044, A-045.
+- AGEN-2: DONE 15, TODO 167, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-106, C-107, C-108.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC, kelanjutan A-007 setelah reset sandbox.
+- Jurnal terakhir AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai.
 
 <!-- status:end -->
 
@@ -98,6 +98,29 @@
   dengan sinkronisasi `6bcf41b` delta kosong. Closeout menandai DONE/`terbukti` hanya untuk studi
   dokumentasi, bukan adopsi producer, renderer, formatter, UI, atau perilaku Nalar. A-007 berikutnya;
   A-025 dan AGEN-2 Issue #71 tetap terpisah.
+
+## Riset aplikasi desktop Rust (A-007)
+
+- Draft referensi: `docs/design/references/rust-desktop-apps.md`; log Q01–Q08,
+  cakupan 179 sumber, pin/tree, konflik, koreksi, dan keyakinan:
+  `docs/research/rust-desktop-apps.md`. Sembilan studi substantif: Rerun, Halloy,
+  libcosmic, COSMIC Files, Zed, GPUI, Lapce, Floem, dan GridCraft. AnovaCraft hanya
+  inventaris/lisensi akar; `variance` tidak diteliti. Pin libcosmic untuk studi API
+  dan yang dikunci COSMIC Files tidak disamakan.
+- Bedakan state windowing (dock/panel/tab/split), display (font/wrap/geometri), dan
+  query/cache (baris yang diminta, generasi, invalidasi). Render visible-range,
+  query data, retensi history, dan memori proses bukan klaim yang sama. Rerun
+  penuh-cache, Tabel libcosmic masih PLACEHOLDER, UniformList mengukur satu item
+  yang ditunjuk, dan line breaking GPUI dibatasi untuk skrip non-kompleks.
+- Konflik dipertahankan: label lisensi shortlist, dukungan non-Latin/readiness
+  GridCraft, serta `wrap-column = 80` pada default Lapce versus varian/field yang
+  dikomentari. Tidak ada runtime, rendering, numerik, usability, aksesibilitas,
+  atau verifikasi performa; kode dan aset pihak ketiga tidak disalin.
+- Probe lokal lulus 2.617 assertion untuk 179/179 blob SHA-1 dan tree entry,
+  132 sitasi, struktur, konflik X01–X14, serta pertanyaan N01–N12; `rumdl` 0.4.3
+  bersih. `typos` lokal tidak jalan karena unduhan rilis EOF. Status tetap
+  `IN_PROGRESS`/`sebagian` sampai PR SHA final, `autofix`, dan run merged-`main`
+  hijau. A-008, A-025, dan AGEN-2 Issue #71 tidak dimulai oleh studi ini.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 

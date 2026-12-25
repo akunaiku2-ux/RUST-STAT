@@ -12,5 +12,6 @@ asks to verify is in `verified-claims.md` (methods: `verified-claims-methods.md`
 | `rust-data-libraries.md` | data, file and numerical libraries (topic d) | R-001 |
 | `ui-references.md` | Rust applications to study (topic e) | R-001 |
 | `stat-suites-workflow.md` | SmartPLS 4, EViews, Stata, and SPSS workflows, terminology, window layouts, sources, and uncertainties | A-006 |
+| `rust-desktop-apps.md` | Pinned Rust desktop application patterns, licences, source coverage, conflicts, and open Nalar questions | A-007 |
 | `windows-gui-testing.md` | GUI testing on Windows CI (topic f) | R-001 |
 | `methods-README.md`, `methods-*.md` | statistical method research (AGEN-2) | R-002 and method tasks |

@@ -8,7 +8,7 @@ Katalog mesin (`contracts/v1/method-registry.json`) dan hasil verifikasi referen
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 168 | 0 | 14 | 0 | 0 |
+| AGEN-2 | 167 | 0 | 15 | 0 | 0 |
 
 ## Aktif
 
@@ -32,3 +32,4 @@ Tidak ada.
 | C-102 | Metode `general.crosstabs` [P1]: 2 ID | PR #68; `dev-rust` 51559273855 (20.000 kasus per sifat); `docs/literature/crosstabs.md`; data referensi menyusul di P-101 (menunggu G3) |
 | C-103 | Metode `general.assumptions` [P1]: 4 ID | `dev-rust` 51564741673 (20.000 kasus per sifat); `docs/literature/assumptions.md`; data referensi menyusul di P-101 (menunggu G3) |
 | C-104 | Metode `general.ttest` [P1]: 3 ID | `dev-rust` 51568779271 (20.000 kasus per sifat); `docs/literature/ttest.md`; data referensi menyusul di P-101 (menunggu G3) |
+| C-105 | Metode `general.anova` [P1]: 4 ID | `dev-rust` 51584252116 (20.000 kasus per sifat); `docs/literature/anova.md`; data referensi menyusul di P-101 (menunggu G3) |
