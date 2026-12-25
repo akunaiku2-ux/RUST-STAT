@@ -199,7 +199,7 @@ mod tests {
         let image = geometry
             .render(64, MarkPalette::monochrome(Rgba::opaque(120, 120, 120)))
             .unwrap();
-        for pixel in image.pixels().chunks_exact(4) {
+        for pixel in image.pixels().as_chunks::<4>().0 {
             if pixel[3] != 0 {
                 assert_eq!(pixel[0], 120);
                 assert_eq!(pixel[1], 120);
