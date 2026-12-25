@@ -225,7 +225,7 @@ fn pooled_reason(mse: f64, df: f64) -> Words {
             "jumlah kasus harus lebih besar daripada jumlah kelompok",
             "there must be more cases than groups",
         )
-    } else if !(mse > 0.0) {
+    } else if mse <= 0.0 || mse.is_nan() {
         no_error()
     } else {
         w("", "")
