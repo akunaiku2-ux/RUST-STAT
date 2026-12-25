@@ -12,7 +12,7 @@ use stat_report::{Cell, ChartBuilder, Column, Positions, Trace, Words, decimals_
 use crate::anova::no_error;
 use crate::comparison::{Comparison, Set, charts_option, slots, validate};
 use crate::descriptives::{Unit, limit_columns, scale_decimals};
-use crate::frame::{alpha, level, missing_option, w};
+use crate::frame::{alpha, level, level_option, missing_option, w};
 use crate::ttest::means::Group;
 use crate::variation::one_way;
 
@@ -352,7 +352,7 @@ impl Method for Posthoc {
         .with_option(level_option())
         .with_option(missing_option("pairwise"))
         .with_option(charts_option())
-        .with_verification(verification, sources);
+        .with_verification(verification, &sources);
         for reference in match self.0 {
             Kind::Tukey => vec![kramer(), hayter()],
             Kind::Bonferroni => vec![dunn()],
@@ -381,7 +381,8 @@ impl Method for Posthoc {
         let mut analysed = Vec::new();
         for set in &comparison.sets {
             let (groups, mse, df) = analyse(set);
-            analysed.push((groups, mse, df, self.pairs(&groups, mse, df, alpha)));
+            let pairs = self.pairs(&groups, mse, df, alpha);
+            analysed.push((groups, mse, df, pairs));
         }
         let fine = decimals_for(
             analysed
