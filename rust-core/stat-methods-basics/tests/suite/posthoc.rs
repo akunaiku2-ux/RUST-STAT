@@ -351,7 +351,7 @@ fn summaries(groups: &[Vec<f64>]) -> Vec<Group> {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig { cases: 32, ..ProptestConfig::default() })]
+    #![proptest_config(ProptestConfig { cases: 1500, ..ProptestConfig::default() })]
     /// An adjusted p-value below the level exactly when its interval excludes zero, under
     /// reordering of the groups and under a change of scale and origin.
     #[test]
