@@ -11,6 +11,7 @@ mod nonpar;
 mod posthoc;
 mod properties;
 mod proportion;
+mod reliability;
 mod risk;
 mod sample;
 mod summary;

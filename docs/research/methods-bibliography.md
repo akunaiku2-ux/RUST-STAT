@@ -277,6 +277,8 @@ What this list does and does not establish:
 | Feldt | 1965 | The Approximate Sampling Distribution of Kuder-Richardson Reliability Coefficient Twenty | Psychometrika 30, 357-370 | `10.1007/BF02289499` |
 | McNeish | 2018 | Thanks coefficient alpha, we'll take it from here. | Psychological Methods 23, 412-433 | `10.1037/met0000144` |
 | Hayes, Coutts | 2020 | Use Omega Rather than Cronbach's Alpha for Estimating Reliability. But… | Communication Methods and Measures 14, 1-24 | `10.1080/19312458.2020.1718629` |
+| Kelley, Pornprasertmanit | 2016 | Confidence intervals for population reliability coefficients: Evaluation of methods, recommendations, and software for composite measures | Psychological Methods 21, 69-92 | `10.1037/a0040086` |
+| Flora | 2020 | Your Coefficient Alpha Is Probably Wrong, but Which Coefficient Omega Is Right? A Tutorial on Using R to Obtain Better Reliability Estimates | Advances in Methods and Practices in Psychological Science 3, 484-501 | `10.1177/2515245920951747` |
 | Horn | 1965 | A Rationale and Test for the Number of Factors in Factor Analysis | Psychometrika 30, 179-185 | `10.1007/BF02289447` |
 | Jöreskog | 1967 | Some Contributions to Maximum Likelihood Factor Analysis | Psychometrika 32, 443-482 | `10.1007/BF02289658` |
 | Kaiser | 1958 | The Varimax Criterion for Analytic Rotation in Factor Analysis | Psychometrika 23, 187-200 | `10.1007/BF02289233` |
