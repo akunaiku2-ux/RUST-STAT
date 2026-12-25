@@ -290,3 +290,17 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
   pada sumbu grafik. Asalnya dibedakan oleh `Words`: teks metode punya dua bahasa, nama dari data `Words::same`.
 - **Belum terverifikasi:** interval ukuran efek dengan akar rata-rata varians terhadap nilai terbitan (tidak ditemukan).
 - Nilai cetak Stata, R, dan SPSS dibuka ulang di sumbernya sebelum penggabungan; semuanya cocok.
+
+## 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai
+
+- Empat metode terdaftar: `oneway`, `twoway`, `ancova`, `manova`. Tiga sifat lulus dengan 20.000 kasus
+  (`dev-rust` 51584252116). Riset dan spesifikasi: `docs/literature/anova.md`.
+- **Penyimpangan urutan:** sebagian besar kode ditulis sebelum spesifikasi dilengkapi, sebelum tes, dan sebelum baris ledger
+  ditandai `IN_PROGRESS`. Draf rumus sudah ada sejak 2026-12-23. C-106 kembali ke urutan B.3.
+- **Sumber primer:** naskah lengkap Welch (1951), Pillai (1955), Steiger (2004), Delacre dkk. (2019), dan Olejnik dan Algina
+  (2003) tidak dibaca; hanya abstrak, cuplikan pencarian, atau data bibliografinya. Rumus didukung keluaran tercetak
+  program lain.
+- Keputusan: uji Welch tampil bersama uji F di profil `neutral`; jenis III menjadi pilihan awal; interval ketiga ukuran efek
+  sama (proporsi varians di populasi), dan hanya profil `spss` yang mengoreksi batasnya seperti taksirannya.
+- `stat-linalg`: `ColumnSpace::with_tolerance` untuk segitiga hasil reduksi bertahap.
+- **Belum terverifikasi:** interval eta kuadrat parsial pada rancangan dengan beberapa pengaruh terhadap nilai terbitan.

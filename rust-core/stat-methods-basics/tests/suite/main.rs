@@ -1,6 +1,7 @@
 //! Tests of the methods on certified and published values, on exact identities and on data that
 //! leave a statistic undefined.
 
+mod anova;
 mod association;
 mod assumptions;
 mod explore;

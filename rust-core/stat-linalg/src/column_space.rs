@@ -21,11 +21,7 @@ pub struct ColumnSpace {
 impl ColumnSpace {
     pub fn new(x: &Matrix) -> Result<Self, LinalgError> {
         if x.rows() * x.columns() <= DIRECT_LIMIT || x.rows() < 4 * (x.columns() + 1) {
-            let qr = PivotedQr::new(x)?;
-            let transform = transform(&qr, &vec![1.0; x.columns()]);
-            let q = qr.q();
-            let basis = Matrix::from_fn(x.rows(), qr.rank(), |i, j| q[(i, j)]);
-            return Ok(Self { basis, transform });
+            return Self::with_tolerance(x, x.rows());
         }
         x.check_finite()?;
         let outer: Vec<f64> = (0..x.columns())
@@ -40,6 +36,16 @@ impl ColumnSpace {
             basis: basis.multiply(&second)?,
             transform: first.multiply(&second)?,
         })
+    }
+
+    /// For a matrix that already contains rounding errors, such as the result of [`crate::triangle`]:
+    /// columns count as dependent below `rows` units of rounding instead of one unit per row of `x`.
+    pub fn with_tolerance(x: &Matrix, rows: usize) -> Result<Self, LinalgError> {
+        let qr = PivotedQr::with_rows(x, rows)?;
+        let transform = transform(&qr, &vec![1.0; x.columns()]);
+        let q = qr.q();
+        let basis = Matrix::from_fn(x.rows(), qr.rank(), |i, j| q[(i, j)]);
+        Ok(Self { basis, transform })
     }
 }
 

@@ -12,6 +12,7 @@ publish.workspace = true
 libm = "0.2"
 stat-contract = { path = "../stat-contract" }
 stat-data = { path = "../stat-data" }
+stat-linalg = { path = "../stat-linalg" }
 stat-math = { path = "../stat-math" }
 stat-report = { path = "../stat-report" }
 stat-resample = { path = "../stat-resample" }
