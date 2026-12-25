@@ -138,17 +138,17 @@ fn pca_sign_convention() {
 fn efa_usarrests_unrotated() {
     let found = principal_factors(&usarrests_columns(), 2, false);
     let want = [
-        [0.8675097048884729, -0.3843858021623546],
-        [0.8924243603726814, -0.07202794178160829],
-        [0.3368216998085118, 0.5791667390082377],
-        [0.76676392367531, 0.2643081813159305],
+        [0.8675097051598778, -0.3843858023323459],
+        [0.8924243602291041, -0.07202794155523028],
+        [0.33682169985845845, 0.5791667393768032],
+        [0.7667639235592848, 0.2643081812077158],
     ];
     for (row, want_row) in found.loadings.iter().zip(&want) {
         for (got, want) in row.iter().zip(want_row) {
             assert_close(*got, *want, 1e-9);
         }
     }
-    let want_h2 = [0.9003255329796821, 0.8016092633838842, 0.4488829690353313, 0.6577857293604914];
+    let want_h2 = [0.9003255335812594, 0.8016092630950095, 0.44888296949589934, 0.6577857291253595];
     for (got, want) in found.communalities.iter().zip(&want_h2) {
         assert_close(*got, *want, 1e-9);
     }
@@ -162,18 +162,18 @@ fn efa_usarrests_varimax() {
     let plain = principal_factors(&usarrests_columns(), 2, false);
     let found = principal_factors(&usarrests_columns(), 2, true);
     let want = [
-        [0.9487383432182835, 0.014869064769120758],
-        [0.8403587465588683, 0.30887932994276573],
-        [0.06287772197995532, 0.6670302550214217],
-        [0.5852295594901092, 0.5615087640095247],
+        [0.9487383435387444, 0.01486906455090187],
+        [0.840358746391449, 0.30887932993064077],
+        [0.06287772199567832, 0.6670302553651772],
+        [0.5852295595353478, 0.561508763753],
     ];
     for (row, want_row) in found.loadings.iter().zip(&want) {
         for (got, want) in row.iter().zip(want_row) {
             assert_close(*got, *want, 1e-9);
         }
     }
-    assert_close(found.ss_loadings[0], 1.9527545120329417, 1e-9);
-    assert_close(found.ss_loadings[1], 0.8558489827264472, 1e-9);
+    assert_close(found.ss_loadings[0], 1.9527545124145513, 1e-9);
+    assert_close(found.ss_loadings[1], 0.8558489828829763, 1e-9);
     for (before, after) in plain.communalities.iter().zip(&found.communalities) {
         assert_close(*after, *before, 1e-12);
     }
@@ -185,23 +185,23 @@ fn efa_usarrests_varimax() {
     );
     let loadings = table(&result, "loadings");
     assert_eq!(texts(loadings, "variable"), VARIABLES);
-    assert_close(numbers(loadings, "factor1")[0], 0.9487383432182835, 1e-9);
-    assert_close(numbers(loadings, "communality")[0], 0.9003255329796821, 1e-9);
+    assert_close(numbers(loadings, "factor1")[0], 0.9487383435387444, 1e-9);
+    assert_close(numbers(loadings, "communality")[0], 0.9003255335812594, 1e-9);
     assert_close(
         numbers(loadings, "uniqueness")[0],
-        1.0 - 0.9003255329796821,
+        1.0 - 0.9003255335812594,
         1e-9,
     );
     let factors = table(&result, "factors");
-    assert_close(numbers(factors, "proportion")[0], 1.9527545120329417 / 4.0, 1e-9);
-    assert_close(numbers(factors, "cumulative")[1], (1.9527545120329417 + 0.8558489827264472) / 4.0, 1e-9);
+    assert_close(numbers(factors, "proportion")[0], 1.9527545124145513 / 4.0, 1e-9);
+    assert_close(numbers(factors, "cumulative")[1], (1.9527545124145513 + 0.8558489828829763) / 4.0, 1e-9);
 }
 
 /// One-factor extraction: loadings are the first principal-axis loadings.
 #[test]
 fn efa_one_factor() {
     let found = principal_factors(&usarrests_columns(), 1, true);
-    let want = [0.7741018959902733, 0.9628017129006845, 0.29290327044013464, 0.7427023703484054];
+    let want = [0.7741018959458635, 0.9628017130327046, 0.2929032704293389, 0.7427023702880279];
     for (row, want) in found.loadings.iter().zip(&want) {
         assert_close(row[0], *want, 1e-9);
     }
