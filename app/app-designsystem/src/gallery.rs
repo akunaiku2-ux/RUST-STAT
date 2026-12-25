@@ -366,11 +366,34 @@ Schema: `nalar-a044-gallery-v1`; nine files and 844 renders.
 "#;
 
 #[cfg(test)]
+fn ascii_preview(image: &RasterImage) -> String {
+    // Diagnostic only: this is a text rendering of actual RGBA pixels, not a substitute
+    // for opening the PNG artifact or a claim about final visual legibility.
+    const SHADES: [u8; 8] = *b"@#*+=-:. ";
+    let flattened = image.composite_over(Rgba::WHITE).unwrap();
+    let mut output = String::new();
+    for y in 0..flattened.height() {
+        for x in 0..flattened.width() {
+            let pixel = flattened.pixel(x, y).unwrap();
+            let luminance = (u32::from(pixel.r) * 77
+                + u32::from(pixel.g) * 150
+                + u32::from(pixel.b) * 29
+                + 128)
+                >> 8;
+            let index = luminance as usize * (SHADES.len() - 1) / 255;
+            output.push(char::from(SHADES[index]));
+        }
+        output.push('\n');
+    }
+    output
+}
+
+#[cfg(test)]
 mod tests {
-    use super::{identity_16_sheet, theme_sheet, variants_sheet};
-    use crate::IconRenderer;
-    use crate::IconTheme;
-    use nalar_identity::{MarkGeometry, Wordmark};
+    use super::{ascii_preview, identity_16_sheet, theme_sheet, variants_sheet};
+    use crate::{IconId, IconRenderer, IconRequest, IconSize, IconState, IconTheme};
+    use nalar_graphics::Rgba;
+    use nalar_identity::{BrandTokens, MarkGeometry, MarkPalette, Wordmark};
 
     #[test]
     fn sheets_have_stable_dimensions_and_deterministic_pixels() {
@@ -390,5 +413,41 @@ mod tests {
         let second = identity_16_sheet(&geometry, &wordmark).unwrap();
         assert_eq!((first.width(), first.height()), (640, 700));
         assert_eq!(first, second);
+    }
+
+    #[test]
+    fn ascii_preview_exposes_native_identity_pixels() {
+        let geometry = MarkGeometry::new().unwrap();
+        let brand = geometry
+            .render(16, MarkPalette::brand(BrandTokens::LIGHT))
+            .unwrap();
+        let monochrome = geometry
+            .render(16, MarkPalette::monochrome(Rgba::BLACK))
+            .unwrap();
+        let wordmark = Wordmark::new().unwrap().render(16, Rgba::BLACK).unwrap();
+        let renderer = IconRenderer::default();
+        let add = renderer
+            .render(IconRequest::new(
+                IconId::Add,
+                IconSize::Dense,
+                IconState::Normal,
+            ))
+            .unwrap();
+        let brand_ascii = ascii_preview(&brand);
+        let monochrome_ascii = ascii_preview(&monochrome);
+        let wordmark_ascii = ascii_preview(&wordmark);
+        let add_ascii = ascii_preview(add.image());
+        println!(
+            "A-044 ASCII diagnostic; actual Rust pixels, not final visual acceptance\nBRAND 16px\n{brand_ascii}MONOCHROME 16px\n{monochrome_ascii}WORDMARK 16px high\n{wordmark_ascii}ADD 16px\n{add_ascii}"
+        );
+        for preview in [&brand_ascii, &monochrome_ascii, &wordmark_ascii, &add_ascii] {
+            assert_eq!(preview.lines().count(), 16);
+            assert!(
+                preview
+                    .chars()
+                    .any(|character| "@#*+=-:.".contains(character))
+            );
+        }
+        assert_ne!(brand_ascii, monochrome_ascii);
     }
 }
