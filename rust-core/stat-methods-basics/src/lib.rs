@@ -5,8 +5,8 @@
 
 mod anova;
 mod assumptions;
-mod comparison;
 pub mod cluster;
+mod comparison;
 pub mod corr;
 mod crosstabs;
 mod descriptives;

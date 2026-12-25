@@ -69,7 +69,10 @@ fn kmeans_usarrests_scaled_printed() {
     ];
     for row in &printed {
         // Match the printed centre to the nearest computed centre.
-        let target: Vec<f64> = row.iter().map(|s| s.parse::<f64>().expect("digits")).collect();
+        let target: Vec<f64> = row
+            .iter()
+            .map(|s| s.parse::<f64>().expect("digits"))
+            .collect();
         let mut best: Option<(usize, f64)> = None;
         for (j, centre) in found.centers.iter().enumerate() {
             let dist: f64 = centre
@@ -126,8 +129,16 @@ fn kmeans_exact_small() {
     assert_eq!(found.sizes, [3, 3]);
     assert_close(found.tot_withinss, 4.0, 1e-12);
     assert_close(found.totss, 154.0, 1e-12);
-    assert!(found.assignments[..3].iter().all(|&c| c == found.assignments[0]));
-    assert!(found.assignments[3..].iter().all(|&c| c == found.assignments[3]));
+    assert!(
+        found.assignments[..3]
+            .iter()
+            .all(|&c| c == found.assignments[0])
+    );
+    assert!(
+        found.assignments[3..]
+            .iter()
+            .all(|&c| c == found.assignments[3])
+    );
     assert_ne!(found.assignments[0], found.assignments[3]);
 
     // One cluster returns the grand mean and totss as withinss.
@@ -145,7 +156,8 @@ fn kmeans_standardize_equivalence() {
         .map(|column| {
             let n = column.len() as f64;
             let mean: f64 = column.iter().sum::<f64>() / n;
-            let sd = (column.iter().map(|v| (v - mean) * (v - mean)).sum::<f64>() / (n - 1.0)).sqrt();
+            let sd =
+                (column.iter().map(|v| (v - mean) * (v - mean)).sum::<f64>() / (n - 1.0)).sqrt();
             column.iter().map(|v| (v - mean) / sd).collect()
         })
         .collect();
@@ -187,7 +199,10 @@ fn kmeans_undefined() {
 
 /// The six points of the hand-worked Ward example, under the four linkages.
 fn six_points() -> Vec<&'static [f64]> {
-    vec![&[1.0, 2.0, 1.0, 6.0, 7.0, 7.0], &[1.0, 1.0, 3.0, 5.0, 5.0, 7.0]]
+    vec![
+        &[1.0, 2.0, 1.0, 6.0, 7.0, 7.0],
+        &[1.0, 1.0, 3.0, 5.0, 5.0, 7.0],
+    ]
 }
 
 #[test]
@@ -209,8 +224,8 @@ fn ward_six_points() {
 
     let data = dataset(
         DatasetBuilder::new()
-            .numeric("x", &six_points()[0])
-            .numeric("y", &six_points()[1]),
+            .numeric("x", six_points()[0])
+            .numeric("y", six_points()[1]),
     );
     let result = run(&data, &variables_request(HIER, &["x", "y"]));
     let merges = table(&result, "merges");
@@ -218,7 +233,10 @@ fn ward_six_points() {
     assert_close(numbers(merges, "height")[4], 11.547005383792516, 1e-12);
     assert_eq!(numbers(merges, "size"), [2.0, 2.0, 3.0, 3.0, 6.0]);
     let assignments = table(&result, "assignments");
-    assert_eq!(numbers(assignments, "cluster"), [1.0, 1.0, 1.0, 2.0, 2.0, 2.0]);
+    assert_eq!(
+        numbers(assignments, "cluster"),
+        [1.0, 1.0, 1.0, 2.0, 2.0, 2.0]
+    );
 }
 
 #[test]
@@ -255,7 +273,13 @@ fn manhattan_single_linkage() {
 /// Ward on unstandardised USArrests: the first merges (algorithm fixture).
 #[test]
 fn ward_usarrests_first_merges() {
-    let found = hierarchical(&usarrests_columns(), Linkage::Ward, Distance::Euclidean, false, 2);
+    let found = hierarchical(
+        &usarrests_columns(),
+        Linkage::Ward,
+        Distance::Euclidean,
+        false,
+        2,
+    );
     assert_eq!(found.merges.len(), 49);
     let want = [
         (15usize, 29usize, 2.2912878474779204),
@@ -304,7 +328,11 @@ fn hierarchical_cuts_and_validation() {
 #[test]
 fn hierarchical_undefined() {
     let one: &[f64] = &[3.0];
-    assert!(hierarchical(&[one], Linkage::Ward, Distance::Euclidean, false, 1).merges.is_empty());
+    assert!(
+        hierarchical(&[one], Linkage::Ward, Distance::Euclidean, false, 1)
+            .merges
+            .is_empty()
+    );
 
     let weighted = dataset(
         DatasetBuilder::new()
@@ -328,7 +356,11 @@ fn profiles_agree() {
                 &data,
                 &variables_request(id, &VARIABLES).with_profile(profile),
             );
-            let key = if id == KMEANS { "tot_withinss" } else { "height" };
+            let key = if id == KMEANS {
+                "tot_withinss"
+            } else {
+                "height"
+            };
             let table_id = if id == KMEANS { "summary" } else { "merges" };
             let a = numbers(table(&neutral, table_id), key);
             let b = numbers(table(&other, table_id), key);
@@ -341,16 +373,18 @@ fn profiles_agree() {
 }
 
 fn small_columns() -> impl Strategy<Value = Vec<Vec<f64>>> {
-    prop::collection::vec((-9_i64..=9, -9_i64..=9, -9_i64..=9, -9_i64..=9), 6..16).prop_map(|rows| {
-        let mut cols: Vec<Vec<f64>> = vec![Vec::new(), Vec::new(), Vec::new(), Vec::new()];
-        for (a, b, c, d) in rows {
-            cols[0].push(a as f64);
-            cols[1].push(b as f64);
-            cols[2].push(c as f64);
-            cols[3].push(d as f64);
-        }
-        cols
-    })
+    prop::collection::vec((-9_i64..=9, -9_i64..=9, -9_i64..=9, -9_i64..=9), 6..16).prop_map(
+        |rows| {
+            let mut cols: Vec<Vec<f64>> = vec![Vec::new(), Vec::new(), Vec::new(), Vec::new()];
+            for (a, b, c, d) in rows {
+                cols[0].push(a as f64);
+                cols[1].push(b as f64);
+                cols[2].push(c as f64);
+                cols[3].push(d as f64);
+            }
+            cols
+        },
+    )
 }
 
 proptest! {
@@ -391,7 +425,7 @@ proptest! {
     fn hierarchical_monotone_heights(cols in small_columns()) {
         let refs: Vec<&[f64]> = cols.iter().map(Vec::as_slice).collect();
         for linkage in [Linkage::Ward, Linkage::Average, Linkage::Single, Linkage::Complete] {
-            let found = hierarchical(&refs, linkage.clone(), Distance::Euclidean, false, 2);
+            let found = hierarchical(&refs, linkage, Distance::Euclidean, false, 2);
             if found.merges.is_empty() {
                 continue;
             }

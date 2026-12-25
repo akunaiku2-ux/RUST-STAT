@@ -14,8 +14,7 @@ use stat_report::{Cell, Column, Words};
 
 use crate::descriptives::table;
 use crate::frame::{
-    Values, check_numeric, groups, numeric_slot, result_of, split_cells, split_columns,
-    variable, w,
+    Values, check_numeric, groups, numeric_slot, result_of, split_cells, split_columns, variable, w,
 };
 
 const VARIABLES: &str = "variables";
@@ -114,10 +113,7 @@ fn reason_few() -> Words {
 }
 
 fn reason_no_cases() -> Words {
-    w(
-        "tidak ada kasus lengkap",
-        "there are no complete cases",
-    )
+    w("tidak ada kasus lengkap", "there are no complete cases")
 }
 
 fn reason_constant() -> Words {
@@ -363,15 +359,25 @@ impl Method for KmeansMethod {
 
         let mut summary = table("summary", w("Ringkasan", "Summary"), &scale_lead(cx))
             .column(Column::int("clusters", w("Klaster", "Clusters")))
-            .column(Column::num("totss", w("Jumlah kuadrat total", "Total sum of squares"), 4))
+            .column(Column::num(
+                "totss",
+                w("Jumlah kuadrat total", "Total sum of squares"),
+                4,
+            ))
             .column(Column::num(
                 "tot_withinss",
-                w("Jumlah kuadrat dalam klaster", "Within-cluster sum of squares"),
+                w(
+                    "Jumlah kuadrat dalam klaster",
+                    "Within-cluster sum of squares",
+                ),
                 4,
             ))
             .column(Column::num(
                 "between_ss",
-                w("Jumlah kuadrat antar klaster", "Between-cluster sum of squares"),
+                w(
+                    "Jumlah kuadrat antar klaster",
+                    "Between-cluster sum of squares",
+                ),
                 4,
             ))
             .column(Column::int("iterations", w("Iterasi", "Iterations")));
@@ -394,9 +400,13 @@ impl Method for KmeansMethod {
             }
         }
 
-        let mut assignments = table("assignments", w("Penugasan", "Assignments"), &scale_lead(cx))
-            .column(Column::int("case", w("Kasus", "Case")))
-            .column(Column::int("cluster", w("Klaster", "Cluster")));
+        let mut assignments = table(
+            "assignments",
+            w("Penugasan", "Assignments"),
+            &scale_lead(cx),
+        )
+        .column(Column::int("case", w("Kasus", "Case")))
+        .column(Column::int("cluster", w("Klaster", "Cluster")));
 
         for data in &groups_data {
             cx.check_cancelled()?;
@@ -433,7 +443,11 @@ impl Method for KmeansMethod {
                     cell(found.iterations as f64, &blocked),
                 ],
             ));
-            let rows = if available { found.centers.len() } else { wanted };
+            let rows = if available {
+                found.centers.len()
+            } else {
+                wanted
+            };
             for j in 0..rows {
                 let mut row = data.lead.clone();
                 row.push(Cell::Number((j + 1) as f64));
@@ -441,7 +455,10 @@ impl Method for KmeansMethod {
                     found.sizes.get(j).copied().unwrap_or(0) as f64,
                     &blocked,
                 ));
-                row.push(cell(found.withinss.get(j).copied().unwrap_or(f64::NAN), &blocked));
+                row.push(cell(
+                    found.withinss.get(j).copied().unwrap_or(f64::NAN),
+                    &blocked,
+                ));
                 for v in 0..data.count() {
                     row.push(cell(
                         found
@@ -456,7 +473,10 @@ impl Method for KmeansMethod {
                 centers.row(row);
             }
             for case in 0..data.n {
-                let value = found.assignments.get(case).map_or(f64::NAN, |&c| (c + 1) as f64);
+                let value = found
+                    .assignments
+                    .get(case)
+                    .map_or(f64::NAN, |&c| (c + 1) as f64);
                 assignments.row(row_of(
                     data,
                     vec![Cell::Number((case + 1) as f64), cell(value, &blocked)],
@@ -582,9 +602,13 @@ impl Method for HierarchicalMethod {
             .column(Column::num("height", w("Tinggi", "Height"), 4))
             .column(Column::int("size", w("Ukuran", "Size")));
 
-        let mut assignments = table("assignments", w("Penugasan", "Assignments"), &scale_lead(cx))
-            .column(Column::int("case", w("Kasus", "Case")))
-            .column(Column::int("cluster", w("Klaster", "Cluster")));
+        let mut assignments = table(
+            "assignments",
+            w("Penugasan", "Assignments"),
+            &scale_lead(cx),
+        )
+        .column(Column::int("case", w("Kasus", "Case")))
+        .column(Column::int("cluster", w("Klaster", "Cluster")));
 
         for data in &groups_data {
             cx.check_cancelled()?;
@@ -616,10 +640,7 @@ impl Method for HierarchicalMethod {
                         cell(merge.map_or(f64::NAN, |m| m.left as f64), &blocked_merges),
                         cell(merge.map_or(f64::NAN, |m| m.right as f64), &blocked_merges),
                         cell(merge.map_or(f64::NAN, |m| m.height), &blocked_merges),
-                        cell(
-                            merge.map_or(f64::NAN, |m| m.size as f64),
-                            &blocked_merges,
-                        ),
+                        cell(merge.map_or(f64::NAN, |m| m.size as f64), &blocked_merges),
                     ],
                 ));
             }
@@ -635,10 +656,16 @@ impl Method for HierarchicalMethod {
                 Some(reason_no_solution())
             });
             for case in 0..data.n {
-                let value = found.assignments.get(case).map_or(f64::NAN, |&c| (c + 1) as f64);
+                let value = found
+                    .assignments
+                    .get(case)
+                    .map_or(f64::NAN, |&c| (c + 1) as f64);
                 assignments.row(row_of(
                     data,
-                    vec![Cell::Number((case + 1) as f64), cell(value, &blocked_assignments)],
+                    vec![
+                        Cell::Number((case + 1) as f64),
+                        cell(value, &blocked_assignments),
+                    ],
                 ));
             }
         }

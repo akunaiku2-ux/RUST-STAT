@@ -208,7 +208,9 @@ fn start_sets(points: &[Vec<f64>], clusters: usize) -> Vec<Vec<usize>> {
         .iter()
         .enumerate()
         .max_by(|(_, a), (_, b)| {
-            squared_distance(a, &grand).partial_cmp(&squared_distance(b, &grand)).unwrap_or(std::cmp::Ordering::Equal)
+            squared_distance(a, &grand)
+                .partial_cmp(&squared_distance(b, &grand))
+                .unwrap_or(std::cmp::Ordering::Equal)
         })
         .map_or(0, |(i, _)| i);
     let spaced: Vec<usize> = (0..clusters)
@@ -253,11 +255,7 @@ pub fn kmeans(columns: &[&[f64]], clusters: usize, standardize: bool) -> Kmeans 
         points
     };
     let grand = mean_point(&points);
-    let totss = total(
-        points
-            .iter()
-            .map(|point| squared_distance(point, &grand)),
-    );
+    let totss = total(points.iter().map(|point| squared_distance(point, &grand)));
     if clusters == 1 {
         return Kmeans {
             centers: vec![grand],
@@ -279,7 +277,10 @@ pub fn kmeans(columns: &[&[f64]], clusters: usize, standardize: bool) -> Kmeans 
                 .zip(&assignments)
                 .map(|(point, &c)| squared_distance(point, &centers[c])),
         );
-        if best.as_ref().is_none_or(|(best_within, _, _, _)| within < *best_within) {
+        if best
+            .as_ref()
+            .is_none_or(|(best_within, _, _, _)| within < *best_within)
+        {
             best = Some((within, assignments, centers, iterations));
         }
     }
@@ -399,7 +400,8 @@ pub fn hierarchical(
     clusters: usize,
 ) -> Hier {
     let n = columns.first().map_or(0, |column| column.len());
-    if columns.is_empty() || n < 2 || (linkage == Linkage::Ward && distance == Distance::Manhattan) {
+    if columns.is_empty() || n < 2 || (linkage == Linkage::Ward && distance == Distance::Manhattan)
+    {
         return Hier::empty();
     }
     let points = points_of(columns);
@@ -434,7 +436,10 @@ pub fn hierarchical(
         let mut best: Option<(f64, usize, usize, usize, usize)> = None;
         for (x, &a) in active.iter().enumerate() {
             for &b in &active[x + 1..] {
-                let (lo, hi) = (members[a][0].min(members[b][0]), members[a][0].max(members[b][0]));
+                let (lo, hi) = (
+                    members[a][0].min(members[b][0]),
+                    members[a][0].max(members[b][0]),
+                );
                 let key = (dissimilarities[a][b], lo, hi, a, b);
                 if best.is_none_or(|current| key < current) {
                     best = Some(key);
@@ -443,7 +448,11 @@ pub fn hierarchical(
         }
         let (dab, _, _, a, b) = best.expect("pairs exist");
         let height = if ward { dab.max(0.0).sqrt() } else { dab };
-        let (left, right) = if members[a][0] < members[b][0] { (a, b) } else { (b, a) };
+        let (left, right) = if members[a][0] < members[b][0] {
+            (a, b)
+        } else {
+            (b, a)
+        };
         let new_id = n + merges.len() + 1;
         merges.push(Merge {
             left,
@@ -476,7 +485,10 @@ pub fn hierarchical(
         active.push(new_id);
     }
     let assignments = cut(&merges, n, clusters);
-    Hier { merges, assignments }
+    Hier {
+        merges,
+        assignments,
+    }
 }
 
 /// Replay merges until `clusters` clusters remain; label by smallest member.
