@@ -26,9 +26,9 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 26, TODO 85, BLOCKED_EXTERNAL 0; aktif: A-007; berikutnya: A-008, A-044, A-045.
+- AGEN-1: DONE 27, TODO 85, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: A-008, A-044, A-045.
 - AGEN-2: DONE 15, TODO 167, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-106, C-107, C-108.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC, kelanjutan A-007 setelah reset sandbox.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC, sumber A-007 terbukti di `main`; closeout disiapkan.
 - Jurnal terakhir AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai.
 
 <!-- status:end -->
