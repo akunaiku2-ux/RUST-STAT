@@ -95,12 +95,20 @@ fn nist_tukey_intervals() {
     let p = numbers(pairs, "p");
     let significant: Vec<bool> = p.iter().map(|x| *x < 0.05).collect();
     assert_eq!(significant, [true, true, false, false, true, true]);
-    assert!(charts(&result).iter().any(|c| c.id.starts_with("differences")));
+    assert!(
+        charts(&result)
+            .iter()
+            .any(|c| c.id.starts_with("differences"))
+    );
     let plain = run(
         &dataset(grouped(&groups)),
         &request(TUKEY).with_option("charts", false),
     );
-    assert!(charts(&plain).iter().all(|c| !c.id.starts_with("differences")));
+    assert!(
+        charts(&plain)
+            .iter()
+            .all(|c| !c.id.starts_with("differences"))
+    );
 }
 
 /// Stata manual `pwcompare`: fertilizer means against the base fertilizer (mean set to 0),
@@ -285,7 +293,11 @@ fn untestable_pairs() {
     let groups: Vec<&[f64]> = vec![&[1.0, 2.0, 3.0], &[10.0], &[4.0, 5.0, 9.0]];
     for id in [TUKEY, BONFERRONI] {
         let result = run(&dataset(grouped(&groups)), &request(id));
-        assert!(numbers(table(&result, "comparisons"), "p").iter().all(|p| p.is_finite()));
+        assert!(
+            numbers(table(&result, "comparisons"), "p")
+                .iter()
+                .all(|p| p.is_finite())
+        );
     }
     let result = run(&dataset(grouped(&groups)), &request(GAMES_HOWELL));
     let p = numbers(table(&result, "comparisons"), "p");
@@ -325,7 +337,11 @@ fn weights_and_splits_match_repeated_cases() {
         .iter()
         .flat_map(|row| vec![*row; row[2] as usize])
         .collect();
-    let half: Vec<[f64; 4]> = repeated.iter().filter(|row| row[3] == 1.0).copied().collect();
+    let half: Vec<[f64; 4]> = repeated
+        .iter()
+        .filter(|row| row[3] == 1.0)
+        .copied()
+        .collect();
     let weighted = dataset(build(&rows).weight("n").split(&["part"]));
     let plain = dataset(build(&half));
     for id in [TUKEY, BONFERRONI, GAMES_HOWELL] {
@@ -336,7 +352,11 @@ fn weights_and_splits_match_repeated_cases() {
             let (all, alone) = (numbers(all, &column.key), numbers(alone, &column.key));
             for (a, b) in all[alone.len()..].iter().zip(&alone) {
                 let same = (a - b).abs() <= 1e-10 * (1.0 + b.abs());
-                assert!(same || (a.is_nan() && b.is_nan()), "{id} {} {a} {b}", column.key);
+                assert!(
+                    same || (a.is_nan() && b.is_nan()),
+                    "{id} {} {a} {b}",
+                    column.key
+                );
             }
         }
     }

@@ -77,24 +77,22 @@ pub fn bonferroni(groups: &[Group], mse: f64, df: f64, alpha: f64) -> Vec<Pair> 
     pooled_pairs(groups, mse, df, alpha, false)
 }
 
-fn pooled_pairs(
-    groups: &[Group],
-    mse: f64,
-    df: f64,
-    alpha: f64,
-    range: bool,
-) -> Vec<Pair> {
+fn pooled_pairs(groups: &[Group], mse: f64, df: f64, alpha: f64, range: bool) -> Vec<Pair> {
     let k = groups.len();
     if k < 2 {
         return Vec::new();
     }
     let count = (k * (k - 1) / 2) as f64;
-    let law = StudentizedRange::new(k as u32, df).ok().filter(|_| mse > 0.0);
+    let law = StudentizedRange::new(k as u32, df)
+        .ok()
+        .filter(|_| mse > 0.0);
     let t_law = StudentT::new(df).ok().filter(|_| mse > 0.0);
     let crit = if range {
         law.as_ref().map(|law| law.upper_quantile(alpha))
     } else {
-        t_law.as_ref().map(|law| law.upper_quantile(alpha / (2.0 * count)))
+        t_law
+            .as_ref()
+            .map(|law| law.upper_quantile(alpha / (2.0 * count)))
     };
     let mut pairs = Vec::with_capacity(k * (k - 1) / 2);
     for first in 0..k {
@@ -392,7 +390,11 @@ impl Method for Posthoc {
         );
         let [lower, upper] = limit_columns(level, decimals);
         let mut table = comparison
-            .table(cx, "comparisons", w("Perbandingan berpasangan", "Pairwise comparisons"))
+            .table(
+                cx,
+                "comparisons",
+                w("Perbandingan berpasangan", "Pairwise comparisons"),
+            )
             .column(Column::text("contrast", w("Selisih", "Difference")))
             .column(Column::num(
                 "difference",
@@ -420,7 +422,9 @@ impl Method for Posthoc {
                     "at least two groups with cases are needed",
                 );
                 let mut line = set.lead.clone();
-                line.push(contrast(&w("kelompok 1", "group 1"), &w("kelompok 2", "group 2")).into());
+                line.push(
+                    contrast(&w("kelompok 1", "group 1"), &w("kelompok 2", "group 2")).into(),
+                );
                 line.extend(vec![Cell::Undefined(reason); 7]);
                 table.row(line);
                 continue;
@@ -458,7 +462,9 @@ impl Method for Posthoc {
                 ]);
                 table.row(line);
             }
-            if drawn && !pairs.is_empty() && pairs.len() <= CHART_PAIRS
+            if drawn
+                && !pairs.is_empty()
+                && pairs.len() <= CHART_PAIRS
                 && pairs.iter().all(|pair| pair.p.is_finite())
             {
                 let labels: Vec<Words> = pairs
