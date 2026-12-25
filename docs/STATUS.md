@@ -29,9 +29,9 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 ## Jurnal terakhir
 
-- AGEN-1: 2026-12-22 UTC, validasi render dan diagnostik artefak A-044
-- AGEN-1: 2026-12-22 UTC, riset dan subset aset A-044
-- AGEN-1: 2026-12-22 UTC, penerimaan A-008 selesai; A-044 dimulai
+- AGEN-1: 2026-12-22 UTC, instrumentasi hitung galeri dan CI kode final A-044
+- AGEN-1: 2026-12-22 UTC, Issue blocker artefak A-044
+- AGEN-1: 2026-12-22 UTC, validasi exact-head dan batas artefak A-044
 - AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai
 - AGEN-2: 2026-12-24 10:49 UTC, C-103 digabung; C-104 selesai
 - AGEN-2: 2026-12-24 10:23 UTC, C-103: selesai
