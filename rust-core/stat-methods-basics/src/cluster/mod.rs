@@ -203,7 +203,7 @@ fn build_cases(
         found.push(CaseData {
             lead: split_cells(&group.split),
             labels,
-            names: names.clone(),
+            names: names.to_vec(),
             columns,
             n: complete_count,
             missing: (complete.len() - complete_count) as f64,

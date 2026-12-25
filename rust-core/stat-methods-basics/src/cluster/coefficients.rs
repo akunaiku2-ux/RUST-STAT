@@ -36,8 +36,9 @@ fn standardised(points: &[Vec<f64>]) -> Option<Vec<Vec<f64>>> {
         }
     }
     for scale in &mut scales {
-        *scale = (*scale / (n - 1) as f64).sqrt();
-        if scale.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
+        let scaled = (*scale / (n - 1) as f64).sqrt();
+        *scale = scaled;
+        if scaled.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
             return None;
         }
     }
@@ -153,7 +154,7 @@ fn lloyd(points: &[Vec<f64>], init: &[Vec<f64>]) -> (Vec<usize>, Vec<Vec<f64>>, 
             let members: Vec<&Vec<f64>> = points
                 .iter()
                 .zip(&assignments)
-                .filter(|(_, &c)| c == j)
+                .filter(|pair| *pair.1 == j)
                 .map(|(point, _)| point)
                 .collect();
             if !members.is_empty() {
