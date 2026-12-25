@@ -369,13 +369,12 @@ proptest! {
             prop_assert!(found.tot_withinss <= found.totss + 1e-9);
             prop_assert!((found.withinss.iter().sum::<f64>() - found.tot_withinss).abs() <= 1e-9);
             for (j, centre) in found.centers.iter().enumerate() {
-                let members: Vec<usize> = found
-                    .assignments
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, &c)| c == j)
-                    .map(|(i, _)| i)
-                    .collect();
+                let mut members: Vec<usize> = Vec::new();
+                for (i, &c) in found.assignments.iter().enumerate() {
+                    if c == j {
+                        members.push(i);
+                    }
+                }
                 if !members.is_empty() {
                     for (v, col) in cols.iter().enumerate() {
                         let mean: f64 =
