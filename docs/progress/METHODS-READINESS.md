@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 20 | 0 | 143 |
+| P1 | `not_ready` | 25 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 

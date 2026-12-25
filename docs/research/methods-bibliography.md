@@ -264,6 +264,9 @@ What this list does and does not establish:
 | Bonett, Wright | 2000 | Sample Size Requirements for Estimating Pearson, Kendall and Spearman Correlations | Psychometrika 65, 23-28 | `10.1007/BF02294183` |
 | Ruscio | 2008 | Constructing Confidence Intervals for Spearman's Rank Correlation with Ordinal Data: A Simulation Study Comparing Analytic and Bootstrap Methods | J. Modern Applied Statistical Methods 7, 416-434 | `10.22237/jmasm/1225512360` |
 | Bishara, Hittner | 2016 | Confidence intervals for correlations when data are not normal | Behavior Research Methods 49, 294-309 | `10.3758/s13428-016-0702-8` |
+| Bauer | 1972 | Constructing Confidence Sets Using Rank Statistics | Journal of the American Statistical Association 67, 687-690 | `10.1080/01621459.1972.10481279` |
+| Kendall, Babington Smith | 1939 | The Problem of m Rankings | Annals of Mathematical Statistics 10, 275-287 | `10.1214/aoms/1177732186` |
+| Pearson | 1900 | On the Criterion That a Given System of Deviations from the Probable in the Case of a Correlated System of Variables Is Such That It Can Be Reasonably Supposed to Have Arisen from Random Sampling | Philosophical Magazine 50, 157-175 | `10.1080/14786440009463897` |
 
 ## C-109 to C-112: general.reliability, dimred, cluster, discriminant
 
@@ -440,4 +443,4 @@ Three DOIs guessed from memory did not match and were discarded: `10.3982/QE1675
 `10.1093/ectj/utaa015` (an unrelated erratum) and `10.1111/j.2517-6161.1976.tb01599.x` (a paper on
 sequential binomial tests). Nothing may enter the catalogue with `verified: true` without a lookup.
 
-Total: 322 verified records.
+Total: 325 verified records.
