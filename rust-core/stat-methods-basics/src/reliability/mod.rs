@@ -623,26 +623,30 @@ impl Method for OmegaMethod {
         let mut loadings_rows: Vec<Vec<Cell>> = Vec::new();
         for (step, scale) in scales.iter().enumerate() {
             cx.check_cancelled()?;
-            let (found, blocked, blocked_bounds, bounds) =
-                omega_of_scale(cx, scale, step as u64, level_fraction)?;
+            let outcome = omega_of_scale(cx, scale, step as u64, level_fraction)?;
             reliability.row(row_of(
                 scale,
                 vec![
-                    cell(found.omega, &blocked),
-                    cell(bounds.0, &blocked_bounds),
-                    cell(bounds.1, &blocked_bounds),
+                    cell(outcome.found.omega, &outcome.blocked),
+                    cell(outcome.bounds.0, &outcome.blocked_bounds),
+                    cell(outcome.bounds.1, &outcome.blocked_bounds),
                 ],
             ));
             for (j, label) in scale.labels.iter().enumerate() {
                 let mut row = scale.lead.clone();
                 row.push(label.clone().into());
                 row.push(cell(
-                    found.loadings.get(j).copied().unwrap_or(f64::NAN),
-                    &blocked,
+                    outcome.found.loadings.get(j).copied().unwrap_or(f64::NAN),
+                    &outcome.blocked,
                 ));
                 row.push(cell(
-                    found.uniquenesses.get(j).copied().unwrap_or(f64::NAN),
-                    &blocked,
+                    outcome
+                        .found
+                        .uniquenesses
+                        .get(j)
+                        .copied()
+                        .unwrap_or(f64::NAN),
+                    &outcome.blocked,
                 ));
                 loadings_rows.push(row);
             }
@@ -662,24 +666,31 @@ impl Method for OmegaMethod {
 
 /// The omega fit of one scale and its bootstrap bounds, with the blocking reasons of
 /// the point estimate and of the bounds (the same unless the bootstrap alone failed).
+struct OmegaOutcome {
+    found: Omega,
+    blocked: Option<Words>,
+    blocked_bounds: Option<Words>,
+    bounds: (f64, f64),
+}
+
 fn omega_of_scale(
     cx: &RunCx<'_>,
     scale: &ScaleData,
     step: u64,
     level_fraction: f64,
-) -> Result<(Omega, Option<Words>, Option<Words>, (f64, f64)), EngineError> {
+) -> Result<OmegaOutcome, EngineError> {
     let undefined = Omega {
         omega: f64::NAN,
         loadings: Vec::new(),
         uniquenesses: Vec::new(),
     };
     let blocked = |reason: Words| {
-        Ok((
-            undefined.clone(),
-            Some(reason.clone()),
-            Some(reason),
-            (f64::NAN, f64::NAN),
-        ))
+        Ok(OmegaOutcome {
+            found: undefined.clone(),
+            blocked_bounds: Some(reason.clone()),
+            blocked: Some(reason),
+            bounds: (f64::NAN, f64::NAN),
+        })
     };
     if scale.weighted {
         return blocked(reason_weighted());
@@ -703,8 +714,18 @@ fn omega_of_scale(
         return blocked(reason_no_fit());
     }
     match bootstrap_bounds(cx, step, scale, &found, level_fraction)? {
-        Some(bounds) => Ok((found, None, None, bounds)),
-        None => Ok((found, None, Some(reason_bootstrap()), (f64::NAN, f64::NAN))),
+        Some(bounds) => Ok(OmegaOutcome {
+            found,
+            blocked: None,
+            blocked_bounds: None,
+            bounds,
+        }),
+        None => Ok(OmegaOutcome {
+            found,
+            blocked: None,
+            blocked_bounds: Some(reason_bootstrap()),
+            bounds: (f64::NAN, f64::NAN),
+        }),
     }
 }
 
