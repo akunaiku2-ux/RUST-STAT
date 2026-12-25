@@ -133,7 +133,7 @@ fn present_codes(codes: &[usize], n_groups: usize) -> Vec<usize> {
     }
     seen.iter()
         .enumerate()
-        .filter(|(_, &present)| present)
+        .filter(|pair| *pair.1)
         .map(|(code, _)| code)
         .collect()
 }
@@ -317,7 +317,7 @@ fn roots_table(cx: &RunCx<'_>, groups_data: &[CaseGroup]) -> Table {
             fit.eigenvalues.iter().map(|&v| v.max(0.0)).sum()
         });
         let mut cumulative = 0.0;
-        let mut push_row = |roots: &mut stat_report::TableBuilder, j: usize, cells: Vec<Cell>| {
+        let push_row = |roots: &mut stat_report::TableBuilder, j: usize, cells: Vec<Cell>| {
             let mut row = vec![Cell::Words(Words::same(&format!("LD{}", j + 1)))];
             row.extend(cells);
             roots.row(row_of(data, row));
@@ -379,8 +379,10 @@ fn coefficients_table(cx: &RunCx<'_>, groups_data: &[CaseGroup]) -> Table {
     for data in groups_data {
         for (k, label) in data.labels.iter().enumerate() {
             let mut cells = vec![Cell::Words(label.clone())];
-            for axis in data.fit.as_ref().map_or(&[], |fit| &fit.axes) {
-                cells.push(cell(axis[k], &data.reason));
+            if let Some(fit) = &data.fit {
+                for axis in &fit.axes {
+                    cells.push(cell(axis[k], &data.reason));
+                }
             }
             for _ in cells.len()..count + 1 {
                 cells.push(Cell::Undefined(data.reason.clone().unwrap_or_else(reason_singular)));
@@ -418,7 +420,7 @@ fn confusion_table(cx: &RunCx<'_>, groups_data: &[CaseGroup]) -> Table {
                         fit.predicted
                             .iter()
                             .zip(&data.codes)
-                            .filter(|(&p, &a)| p == predicted && a == local)
+                            .filter(|pair| *pair.0 == predicted && *pair.1 == local)
                             .count() as f64
                     });
                 cells.push(cell(count, &data.reason));
@@ -439,7 +441,7 @@ fn summary_table(cx: &RunCx<'_>, groups_data: &[CaseGroup]) -> Table {
             fit.predicted
                 .iter()
                 .zip(&data.codes)
-                .filter(|(&p, &a)| p == a)
+                .filter(|pair| *pair.0 == *pair.1)
                 .count() as f64
         });
         let n = data.count() as f64;

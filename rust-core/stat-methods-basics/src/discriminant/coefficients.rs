@@ -58,7 +58,7 @@ pub fn lda(rows: &[Vec<f64>], codes: &[usize], priors: Priors) -> Option<Lda> {
         .map(|g| {
             rows.iter()
                 .zip(codes.iter())
-                .filter(|(_, &code)| code == g)
+                .filter(|pair| *pair.1 == g)
                 .map(|(row, _)| row.clone())
                 .collect()
         })
@@ -100,7 +100,6 @@ pub fn lda(rows: &[Vec<f64>], codes: &[usize], priors: Priors) -> Option<Lda> {
 
     // Canonical roots via the Cholesky factor of the within-group covariance.
     let cholesky = Cholesky::new(&within).ok()?;
-    let factor = cholesky.l().clone();
     let factor_inverse = cholesky.inverse().ok()?;
     let middle = factor_inverse
         .multiply(&between)
