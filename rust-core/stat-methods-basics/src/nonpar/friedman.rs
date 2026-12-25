@@ -211,21 +211,21 @@ fn reason_two_treatments() -> Words {
 
 fn reason_two_blocks() -> Words {
     w(
-        "diperlukan sedikitnya dua blok lengkap",
+        "diperlukan sedikitnya dua kelompok lengkap",
         "at least two complete blocks are needed",
     )
 }
 
 fn reason_tied() -> Words {
     w(
-        "setiap blok sepenuhnya terikat; faktor koreksinya nol",
+        "setiap kelompok sepenuhnya terikat; faktor koreksinya nol",
         "every block is fully tied; the correction factor is zero",
     )
 }
 
 fn reason_perfect() -> Words {
     w(
-        "kesesuaian sempurna; statistik F tak hingga",
+        "kesesuaian sempurna; statistik F tidak hingga",
         "perfect agreement; the F statistic is infinite",
     )
 }
@@ -312,9 +312,9 @@ impl Method for Friedman {
             "Friedman test",
         )
         .with_description(
-            "Membandingkan beberapa perlakuan dalam blok-blok lengkap lewat peringkat di dalam \
-             blok; statistik Q dibandingkan dengan distribusi chi-kuadrat, dengan bentuk F \\
-             Iman-Davenport, W Kendall, dan nilai-p eksak lewat permutasi dalam blok.",
+            "Membandingkan beberapa perlakuan dalam kelompok-kelompok lengkap lewat peringkat di dalam \
+             kelompok; statistik Q dibandingkan dengan distribusi chi-kuadrat, dengan bentuk F \\
+             Iman-Davenport, W Kendall, dan nilai-p eksak lewat permutasi dalam kelompok.",
             "Compares several treatments in complete blocks through the within-block ranks; the \
              Q statistic is judged against the chi-square distribution, with the \
              Iman-Davenport F form, Kendall's W, and an exact within-block permutation p-value.",
@@ -322,7 +322,7 @@ impl Method for Friedman {
         .with_profiles(&super::PROFILES)
         .with_slot(numeric_slot(RESPONSE, "Variabel", "Variable"))
         .with_slot(slot(TREATMENT, "Perlakuan", "Treatment"))
-        .with_slot(slot(BLOCK, "Blok", "Block"))
+        .with_slot(slot(BLOCK, "Kelompok", "Block"))
         .with_option(missing_option("pairwise"))
         .with_option(charts_option())
         .with_verification(
@@ -391,7 +391,7 @@ impl Method for Friedman {
             report.push(
                 Issue::error(
                     ErrorCode::InvalidRequest,
-                    "Pilih tepat satu variabel blok.",
+                    "Pilih tepat satu variabel kelompok.",
                     "Choose exactly one block variable.",
                 )
                 .with_slot(BLOCK),
@@ -421,7 +421,7 @@ impl Method for Friedman {
         let split_groups = groups(cx, &mut result);
         let lead = split_columns(&cx.data);
         let mut cases = table("cases", w("Kasus", "Cases"), &lead)
-            .column(Column::int("blocks", w("Blok lengkap", "Complete blocks")))
+            .column(Column::int("blocks", w("Kelompok lengkap", "Complete blocks")))
             .column(Column::int("dropped", w("Dibuang", "Dropped")));
         let mut ranks_table = table("ranks", w("Peringkat", "Ranks"), &lead)
             .column(Column::text("treatment", w("Perlakuan", "Treatment")))
@@ -447,7 +447,7 @@ impl Method for Friedman {
             .column(Column::num("w", w("W", "W"), 3))
             .column(Column::p("p_exact", w("p eksak", "Exact p")));
         tests.note(w(
-            "Blok yang tidak lengkap dibuang. Bentuk F adalah aproksimasi Iman-Davenport.",
+            "Kelompok yang tidak lengkap dibuang. Bentuk F adalah aproksimasi Iman-Davenport.",
             "Incomplete blocks are dropped. The F form is the Iman-Davenport approximation.",
         ));
 

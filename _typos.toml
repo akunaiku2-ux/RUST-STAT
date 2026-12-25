@@ -1,9 +1,7 @@
 # Indonesian words in code strings (`cargo xtask quality` runs typos on code only).
 [default.extend-words]
-blok = "blok"
 jurnal = "jurnal"
 studi = "studi"
-tak = "tak"
 # Method names of the registry (master prompt A.8) that look like misspellings.
 cace = "cace"
 cips = "cips"

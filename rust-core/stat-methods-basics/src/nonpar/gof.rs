@@ -220,7 +220,7 @@ impl Method for GoodnessOfFit {
                 Issue::error(
                     ErrorCode::InvalidRequest,
                     format!(
-                        "Peluang harus berupa {k} bilangan tak negatif yang berjumlah satu, \
+                        "Peluang harus berupa {k} bilangan tidak negatif yang berjumlah satu, \
                          atau kosong untuk peluang sama."
                     ),
                     format!(
