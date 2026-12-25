@@ -297,8 +297,37 @@ pub fn render_vector_layers(
         let colour = pixel.demultiply();
         pixels.extend_from_slice(&[colour.red(), colour.green(), colour.blue(), colour.alpha()]);
     }
-    RasterImage::new(width, height, pixels)
-        .ok_or_else(|| RasterError::new("renderer returned an invalid RGBA buffer"))
+    let mut image = RasterImage::new(width, height, pixels)
+        .ok_or_else(|| RasterError::new("renderer returned an invalid RGBA buffer"))?;
+    // Premultiplied 8-bit rounding can change RGB at antialiased edges. When every
+    // nontransparent layer has one hue, source-over cannot introduce another hue;
+    // restore that straight-alpha hue while retaining the computed coverage alpha.
+    if let Some(hue) = shared_hue(layers) {
+        for pixel in image.pixels.as_chunks_mut::<4>().0 {
+            if pixel[3] != 0 {
+                pixel[0] = hue.r;
+                pixel[1] = hue.g;
+                pixel[2] = hue.b;
+            }
+        }
+    }
+    Ok(image)
+}
+
+fn shared_hue(layers: &[(&VectorGraphic, Rgba)]) -> Option<Rgba> {
+    let mut hue: Option<Rgba> = None;
+    for (_, tint) in layers {
+        if tint.a == 0 {
+            continue;
+        }
+        if let Some(previous) = hue
+            && (previous.r != tint.r || previous.g != tint.g || previous.b != tint.b)
+        {
+            return None;
+        }
+        hue = Some(*tint);
+    }
+    hue
 }
 
 fn image_byte_len(width: u32, height: u32) -> Option<usize> {
@@ -336,6 +365,29 @@ mod tests {
         assert_eq!(image.alpha_pixel_count(), 8);
         assert_eq!(image.pixel(0, 0), Some(Rgba::TRANSPARENT));
         assert_eq!(image.pixel(1, 1), Some(Rgba::opaque(10, 20, 30)));
+    }
+
+    #[test]
+    fn translucent_single_hue_preserves_rgb_and_coverage() {
+        let vector = VectorGraphic::from_path_data(4, "M0.5 0.25H3.5V3.75H0.5Z").unwrap();
+        let image = render_vector(
+            &vector,
+            RenderOptions::new(4, 4, Rgba::new(120, 120, 120, 70)),
+        )
+        .unwrap();
+        assert!(
+            image
+                .pixels()
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .any(|pixel| { pixel[3] > 0 && pixel[3] < 70 })
+        );
+        for pixel in image.pixels().as_chunks::<4>().0 {
+            if pixel[3] != 0 {
+                assert_eq!([pixel[0], pixel[1], pixel[2]], [120, 120, 120]);
+            }
+        }
     }
 
     #[test]
