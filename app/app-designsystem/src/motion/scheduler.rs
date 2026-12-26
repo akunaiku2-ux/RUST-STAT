@@ -704,6 +704,7 @@ mod tests {
             let initial = scheduler.tick(Duration::ZERO);
             assert_eq!(initial.redraws[0].sample.value, -3.0, "{:?}", spec.id);
             let final_frame = scheduler.tick(spec.duration + Duration::from_millis(1));
+            assert_eq!(final_frame.completed, [id], "{:?}", spec.id);
             assert_eq!(
                 final_frame.redraws.last().unwrap().sample.value,
                 7.0,
