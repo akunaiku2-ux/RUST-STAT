@@ -153,6 +153,13 @@ fn reason_categories() -> Words {
     )
 }
 
+fn reason_not_present() -> Words {
+    w(
+        "kategori ini tidak teramati pada kelompok ini",
+        "this category is not observed in this group",
+    )
+}
+
 fn reason_leverage() -> Words {
     w(
         "leverage kasus sama dengan satu",
@@ -1254,6 +1261,35 @@ fn logit_summary_cells(
     ]
 }
 
+/// The sorted union of the present categories over all split groups.
+fn category_union(groups_data: &[RegData]) -> Vec<usize> {
+    let mut union: Vec<usize> = Vec::new();
+    for data in groups_data {
+        for &code in &data.present {
+            if !union.contains(&code) {
+                union.push(code);
+            }
+        }
+    }
+    union.sort_unstable();
+    union
+}
+
+/// Appends the probability columns of the union categories to a builder.
+fn probability_columns(
+    mut probabilities: stat_report::TableBuilder,
+    groups_data: &[RegData],
+    union: &[usize],
+) -> stat_report::TableBuilder {
+    if let Some(first) = groups_data.first() {
+        for (k, &global) in union.iter().enumerate() {
+            let label = first.group_labels[global].clone();
+            probabilities = probabilities.column(Column::num(&format!("p_{k}"), label, 4));
+        }
+    }
+    probabilities
+}
+
 struct LogitBinaryMethod;
 
 impl Method for LogitBinaryMethod {
@@ -1481,12 +1517,8 @@ impl Method for LogitMultinomialMethod {
         )
         .column(Column::int("case", w("Kasus", "Case")))
         .column(Column::text("observed", w("Teramati", "Observed")));
-        if let Some(first) = groups_data.first() {
-            for (k, &global) in first.present.iter().enumerate() {
-                let label = first.group_labels[global].clone();
-                probabilities = probabilities.column(Column::num(&format!("p_{k}"), label, 4));
-            }
-        }
+        let union = category_union(&groups_data);
+        probabilities = probability_columns(probabilities, &groups_data, &union);
 
         for data in &groups_data {
             cx.check_cancelled()?;
@@ -1528,11 +1560,15 @@ impl Method for LogitMultinomialMethod {
                     Cell::Number(data.case_numbers[i] as f64),
                     Cell::Words(observed),
                 ];
-                for k in 0..data.present.len() {
-                    cells.push(match &fit {
-                        Some(f) => opt_cell(Some(f.probs[i][k]), &reason),
-                        None => Cell::Undefined(reason.clone()),
-                    });
+                for &global in &union {
+                    let cell = match data.present.iter().position(|&g| g == global) {
+                        Some(local) => match &fit {
+                            Some(f) => opt_cell(Some(f.probs[i][local]), &reason),
+                            None => Cell::Undefined(reason.clone()),
+                        },
+                        None => Cell::Undefined(reason_not_present()),
+                    };
+                    cells.push(cell);
                 }
                 probabilities.row(row_of(data, cells));
             }
@@ -1623,12 +1659,8 @@ impl Method for OrdinalMethod {
         )
         .column(Column::int("case", w("Kasus", "Case")))
         .column(Column::text("observed", w("Teramati", "Observed")));
-        if let Some(first) = groups_data.first() {
-            for (k, &global) in first.present.iter().enumerate() {
-                let label = first.group_labels[global].clone();
-                probabilities = probabilities.column(Column::num(&format!("p_{k}"), label, 4));
-            }
-        }
+        let union = category_union(&groups_data);
+        probabilities = probability_columns(probabilities, &groups_data, &union);
 
         for data in &groups_data {
             cx.check_cancelled()?;
@@ -1682,11 +1714,15 @@ impl Method for OrdinalMethod {
                     Cell::Number(data.case_numbers[i] as f64),
                     Cell::Words(observed),
                 ];
-                for k in 0..data.present.len() {
-                    cells.push(match &fit {
-                        Some(f) => opt_cell(Some(f.probs[i][k]), &reason),
-                        None => Cell::Undefined(reason.clone()),
-                    });
+                for &global in &union {
+                    let cell = match data.present.iter().position(|&g| g == global) {
+                        Some(local) => match &fit {
+                            Some(f) => opt_cell(Some(f.probs[i][local]), &reason),
+                            None => Cell::Undefined(reason.clone()),
+                        },
+                        None => Cell::Undefined(reason_not_present()),
+                    };
+                    cells.push(cell);
                 }
                 probabilities.row(row_of(data, cells));
             }
