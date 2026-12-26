@@ -144,7 +144,10 @@ fn run_patterns(
     let mut summary = table("summary", w("Ringkasan", "Summary"), &scale_lead(cx))
         .column(Column::int("n", w("N", "N")))
         .column(Column::int("n_complete", w("Lengkap", "Complete")))
-        .column(Column::int("n_incomplete", w("Tidak lengkap", "Incomplete")))
+        .column(Column::int(
+            "n_incomplete",
+            w("Tidak lengkap", "Incomplete"),
+        ))
         .column(Column::num(
             "percent_incomplete",
             w("Persen tidak lengkap", "Percent incomplete"),
@@ -240,18 +243,18 @@ fn validate_patterns(cx: &ValidateCx<'_>, request: &MethodRequest) -> Validation
             );
             continue;
         }
-        if let Some(column) = cx.data.column(name) {
-            if column.n_missing() == column.len() {
-                report.push(
-                    Issue::warning(
-                        "W_NO_VALUES",
-                        format!("Variabel \"{name}\" tidak memiliki nilai."),
-                        format!("Variable \"{name}\" has no values."),
-                    )
-                    .with_slot(VARIABLES)
-                    .with_column(name),
-                );
-            }
+        if let Some(column) = cx.data.column(name)
+            && column.n_missing() == column.len()
+        {
+            report.push(
+                Issue::warning(
+                    "W_NO_VALUES",
+                    format!("Variabel \"{name}\" tidak memiliki nilai."),
+                    format!("Variable \"{name}\" has no values."),
+                )
+                .with_slot(VARIABLES)
+                .with_column(name),
+            );
         }
     }
     report
