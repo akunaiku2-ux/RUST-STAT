@@ -26,9 +26,9 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 28, TODO 83, BLOCKED_EXTERNAL 0; aktif: A-044; berikutnya: A-045, P-008, P-042.
-- AGEN-2: DONE 22, TODO 160, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, C-113, C-114.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC, validasi head `e13aebd` dan inspeksi artefak aktual.
+- AGEN-1: DONE 29, TODO 83, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: A-045, P-008, P-042.
+- AGEN-2: DONE 24, TODO 158, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, C-115, C-116.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), sumber A-044 merged dan closeout disiapkan.
 - Jurnal terakhir AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai.
 
 <!-- status:end -->
