@@ -6,10 +6,12 @@
 //! JSON Schema and serde acceptance/rejection of the fixtures.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::error::Error;
 use std::io::ErrorKind;
 use std::path::Path;
 use std::time::Instant;
 
+use boon::{CompileError, Compiler, Draft, SchemaIndex, Schemas, UrlLoader};
 use schemars::JsonSchema;
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
@@ -27,6 +29,19 @@ use crate::report::{Finding, Level, Step};
 
 const ROOT: &str = "contracts/v1";
 const FUTURE_FIELD: &str = "future_field";
+const DRAFT_2020_12: &str = "https://json-schema.org/draft/2020-12/schema";
+
+/// Refuses every resource that is not registered in memory or built into boon.
+struct OfflineLoader;
+
+impl UrlLoader for OfflineLoader {
+    fn load(&self, url: &str) -> Result<Value, Box<dyn Error>> {
+        Err(Box::new(std::io::Error::new(
+            ErrorKind::NotFound,
+            format!("external references are disabled: {url}"),
+        )))
+    }
+}
 
 /// One root, its direction-specific schema, and a matching pair of fixtures.
 struct Contract {
@@ -48,6 +63,23 @@ struct Report {
     problems: Vec<Problem>,
     roots: usize,
     artifacts: usize,
+}
+
+#[derive(Debug)]
+enum CompileFailure {
+    Metaschema(String),
+    Offline(String),
+    Other(String),
+}
+
+impl std::fmt::Display for CompileFailure {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Metaschema(message) | Self::Offline(message) | Self::Other(message) => {
+                formatter.write_str(message)
+            }
+        }
+    }
 }
 
 /// Writes all schemas and fixtures after validating the fresh derivation.
@@ -242,6 +274,12 @@ fn insert_json(
 
 fn validate_generated(contracts: &[Contract]) -> Vec<Problem> {
     let mut problems = Vec::new();
+    if let Err(error) = validator_probes() {
+        problems.push(Problem {
+            path: ROOT.to_string(),
+            message: error,
+        });
+    }
     for contract in contracts {
         problems.extend(validate_pair(
             contract,
@@ -270,32 +308,15 @@ fn validate_pair(
         path,
         message: format!("{origin}{message}"),
     };
-    match jsonschema::meta::try_validate(schema) {
-        Ok(Ok(())) => {}
-        Ok(Err(error)) => problems.push(problem(
-            schema_path.clone(),
-            format!("metaschema rejected the schema: {error}"),
-        )),
-        Err(error) => problems.push(problem(
-            schema_path.clone(),
-            format!("cannot select the metaschema: {error}"),
-        )),
-    }
-    match jsonschema::validator_for(schema) {
-        Ok(validator) => {
-            if !validator.is_valid(valid) {
-                let errors = validator
-                    .iter_errors(valid)
-                    .take(5)
-                    .map(|error| error.to_string())
-                    .collect::<Vec<_>>()
-                    .join("; ");
+    match compile_schema(contract.name, schema) {
+        Ok((schemas, index)) => {
+            if let Err(error) = schemas.validate(valid, index) {
                 problems.push(problem(
                     valid_path.clone(),
-                    format!("schema rejected the valid fixture: {errors}"),
+                    format!("schema rejected the valid fixture: {error}"),
                 ));
             }
-            if validator.is_valid(invalid) {
+            if schemas.validate(invalid, index).is_ok() {
                 problems.push(problem(
                     invalid_path.clone(),
                     "schema accepted the invalid fixture".to_string(),
@@ -304,7 +325,7 @@ fn validate_pair(
         }
         Err(error) => problems.push(problem(
             schema_path,
-            format!("cannot build the instance validator: {error}"),
+            format!("Draft 2020-12 metaschema/compilation rejected the schema: {error}"),
         )),
     }
     if valid.get(FUTURE_FIELD).is_none() {
@@ -320,6 +341,53 @@ fn validate_pair(
         problems.push(problem(invalid_path, error));
     }
     problems
+}
+
+/// Compiles in memory; boon validates the document against the draft metaschema on this path.
+fn compile_schema(name: &str, schema: &Value) -> Result<(Schemas, SchemaIndex), CompileFailure> {
+    let url = format!("https://contracts.nalar.invalid/v1/{name}.schema.json");
+    let mut compiler = Compiler::new();
+    compiler.set_default_draft(Draft::V2020_12);
+    compiler.use_loader(Box::new(OfflineLoader));
+    compiler
+        .add_resource(&url, schema.clone())
+        .map_err(|error| CompileFailure::Other(error.to_string()))?;
+    let mut schemas = Schemas::new();
+    let index = compiler.compile(&url, &mut schemas).map_err(|error| {
+        let message = error.to_string();
+        match error {
+            CompileError::ValidationError { .. } => CompileFailure::Metaschema(message),
+            CompileError::LoadUrlError { src, .. }
+                if src.to_string().contains("external references are disabled") =>
+            {
+                CompileFailure::Offline(message)
+            }
+            _ => CompileFailure::Other(message),
+        }
+    })?;
+    Ok((schemas, index))
+}
+
+/// Proves that metaschema rejection and the offline loader are active, not vacuous checks.
+fn validator_probes() -> Result<(), String> {
+    let invalid_schema = json!({"$schema": DRAFT_2020_12, "type": 12});
+    match compile_schema("metaschema-probe", &invalid_schema) {
+        Err(CompileFailure::Metaschema(_)) => {}
+        Err(error) => {
+            return Err(format!("metaschema probe failed for another reason: {error}"));
+        }
+        Ok(_) => return Err("metaschema probe accepted `type: 12`".to_string()),
+    }
+    let external_ref = json!({
+        "$schema": DRAFT_2020_12,
+        "$ref": "https://example.invalid/external.schema.json"
+    });
+    match compile_schema("offline-probe", &external_ref) {
+        Err(CompileFailure::Offline(_)) => {}
+        Err(error) => return Err(format!("offline probe failed for another reason: {error}")),
+        Ok(_) => return Err("offline probe loaded an external reference".to_string()),
+    }
+    Ok(())
 }
 
 /// Reads committed bytes and validates the committed values, not only fresh in-memory values.

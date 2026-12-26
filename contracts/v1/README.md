@@ -39,14 +39,15 @@ final newline. Autofix uses the same generator rather than a separate script.
 
 Each check independently performs:
 
-1. Draft 2020-12 metaschema validation with `jsonschema::meta::try_validate`.
-2. Instance validation with `jsonschema::validator_for`: valid fixtures must pass and invalid
+1. Draft 2020-12 metaschema validation and compilation with `boon::Compiler::compile`.
+2. Instance validation with `boon::Schemas::validate`: valid fixtures must pass and invalid
    fixtures must fail.
 3. Serde round-trip of every valid fixture and deserialization rejection of every invalid fixture.
 4. Byte-for-byte freshness comparison against a fresh derivation from `stat-contract`.
 
-The validator uses `jsonschema =0.30.0` with default features disabled. Schemas use internal
-references; HTTP and file resolution are not enabled.
+The validator uses `boon =0.6.1`. Every schema is registered at a unique in-memory URI with an
+offline `UrlLoader` that rejects external references. Self-tests prove that an invalid schema is
+rejected by the metaschema and that an external `$ref` reaches the rejecting loader.
 
 ## Fixture contract
 

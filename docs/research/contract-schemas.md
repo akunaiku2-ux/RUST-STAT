@@ -32,22 +32,31 @@ klaim schema ter-generate, validator lulus, atau P-008 DONE.
 
 ## Keputusan PLATFORM: derivasi, fixture, dan validasi
 
-Sumber primer validator diperiksa pada tag resmi, bukan dari ringkasan pencarian:
+Percobaan pertama memakai `jsonschema =0.30.0` dengan `default-features = false`. Autofix
+`51986539486` berhasil menghasilkan artefak dan `contract-schemas` pada guard `51986721424` lulus,
+tetapi guard keseluruhan **gagal**: `fancy-regex 0.14.0` merupakan dependensi wajib dan paketnya
+memuat fixture C `tests/oniguruma/test_utf8.c` serta `test_utf8_ignore.c`. Memilih engine `regex`
+saat runtime tidak menghapus dependensi tersebut dari resolved graph. A.14 melarang allowlist purity
+tanpa revisi owner, jadi validator diganti, bukan pemeriksaannya dilemahkan. Dua belas finding typos
+untuk kata Indonesia juga dicatat dan ditangani melalui `[default.extend-words]` yang memang sudah
+menjadi mekanisme repo.
 
-- [tag `rust-v0.30.0` jsonschema](https://github.com/Stranger6667/jsonschema/tree/rust-v0.30.0),
-  commit `c594c9d51a36bae75b62b840b50eedd384976ad2`; MIT dan Rust 1.71.1 atau lebih baru.
-- [`crates/jsonschema/Cargo.toml`](https://github.com/Stranger6667/jsonschema/blob/rust-v0.30.0/crates/jsonschema/Cargo.toml):
-  fitur default adalah `resolve-http` dan `resolve-file`; HTTP menarik `reqwest`. PLATFORM memakai
-  `jsonschema = "=0.30.0"` dengan `default-features = false`. Referensi schema yang dihasilkan bersifat
-  internal dan metaschema Draft 2020-12 disediakan validator.
-- [`meta::try_validate`](https://github.com/Stranger6667/jsonschema/blob/rust-v0.30.0/crates/jsonschema/src/lib.rs)
-  mengembalikan nested result: kegagalan deteksi/referensi dan penolakan metaschema diperiksa terpisah.
-  `Validator::is_valid` dan `iter_errors` dipakai untuk instance valid/invalid.
-- `[bytecount](https://github.com/llogiq/bytecount)` snapshot `f06647f90a45ab302d9423dbe85019d595abf8c2`
-  dan [SIMD `v0.8.0`](https://github.com/Nugine/simd/tree/v0.8.0) commit
-  `d74c030d9dc4f3cae02146d1f497ff62726ef09a` menjadi target inspeksi karena graph validator memakai
-  optimisasi SIMD. Inspeksi sumber bukan pengganti `purity deps`: bukti akhir harus berasal dari graph
-  terkunci pada kedua target Windows di CI exact-head.
+Penggantinya diverifikasi pada sumber primer:
+
+- [tag `v0.6.1` boon](https://github.com/santhosh-tekuri/boon/tree/v0.6.1), commit
+  `a9a9852313e91220539c3273af901df9d0af7181`; MIT OR Apache-2.0 dan mendukung Draft 2020-12 serta
+  official JSON Schema Test Suite.
+- [`Cargo.toml`](https://github.com/santhosh-tekuri/boon/blob/v0.6.1/Cargo.toml) menetapkan dependensi
+  library dan mengecualikan direktori tes dari paket. Ini bukan pengganti inspeksi resolved graph:
+  `purity deps` pada kedua target Windows tetap menjadi gate.
+- [`roots.rs`](https://github.com/santhosh-tekuri/boon/blob/v0.6.1/src/roots.rs#L70-L94) menunjukkan
+  `create_root` memanggil validasi metaschema untuk resource non-`json-schema.org`.
+  `Compiler::add_resource` dan `compile` dipakai pada URI unik `contracts.nalar.invalid`.
+- [`loader.rs`](https://github.com/santhosh-tekuri/boon/blob/v0.6.1/src/loader.rs#L22-L26) mendefinisikan
+  `UrlLoader`. Implementasi offline menolak setiap resource eksternal; self-test memastikan
+  `CompileError::ValidationError` untuk `type: 12` dan `LoadUrlError` dari loader untuk `$ref` eksternal.
+- `Schemas::validate` memeriksa instance valid/invalid setelah kompilasi. Serde independently
+  memeriksa penerimaan dan penolakan fixture yang sama.
 
 Generator berada di `platform/xtask/src/schema.rs` dan memakai `schemars` serta `stat-contract` yang sama
 dengan CORE. Sepuluh root mencakup `ModelResult` dan `Issue` secara eksplisit di samping root gabungan.
@@ -61,6 +70,6 @@ perubahan tipe CORE atau fixture-only tidak dapat melewati pemeriksaan. Pemeriks
 benar-benar di-commit untuk metaschema, instance, dan serde; pemeriksaan terhadap nilai in-memory saja
 tidak cukup. File hilang dan schema/fixture yatim juga menjadi finding.
 
-Bukti kompilasi, resolved graph, determinisme, dan seluruh fixture dicatat di JOURNAL/LEDGER setelah run
-exact-head selesai. Sebelum bukti itu ada, dokumen ini bukan klaim bahwa PLATFORM sudah lulus atau P-008
-sudah DONE.
+Bukti kompilasi, resolved graph, determinisme, dan seluruh fixture pada validator pengganti dicatat di
+JOURNAL/LEDGER setelah run exact-head selesai. Sebelum bukti itu ada, dokumen ini bukan klaim bahwa
+PLATFORM sudah lulus atau P-008 sudah DONE.

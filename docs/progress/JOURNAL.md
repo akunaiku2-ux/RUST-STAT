@@ -1497,3 +1497,24 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   terintegrasi. **Artefak belum dihasilkan, kode belum dikompilasi, dan PLATFORM belum diklaim lulus**;
   autofix serta CI exact-head masih wajib. Konvensi dua tanggal append-only dipertahankan tanpa menulis
   ulang histori.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), koreksi validator PLATFORM setelah guard merah
+
+- Autofix `51986539486` pada `61abf3b` selesai success dengan nol annotation dan menghasilkan bot
+  `0b7e30a5a16e4dd3a91b8c78bf7c6b6539d70411`: 10 schema, 20 fixture, formatting generator dan 485 baris
+  Cargo.lock. Inspeksi lokal Python `jsonschema 4.25.1` menerima seluruh valid fixture dan menolak seluruh
+  invalid fixture pada committed bytes; ini diagnostik independen, bukan bukti acceptance GitHub.
+- Guard exact-head `51986721424` pada `0b7e30a` **gagal**. Step `contract-schemas` lulus dengan 10 root/30
+  file, byte fresh, metaschema/instance/serde checked, tetapi `purity deps` menolak `fancy-regex 0.14.0`
+  karena paket memuat `tests/oniguruma/test_utf8.c` dan `test_utf8_ignore.c`; 12 finding typos menimpa kata
+  Indonesia `tak`, `Variabel`, `Sampel`, `sampel`. Run ini tidak dilaporkan hijau dan tidak ada allowlist
+  purity yang ditambahkan.
+- Manifest jsonschema `0.30.0` menunjukkan `fancy-regex` wajib; memilih engine regex saat runtime tidak
+  menghapusnya dari graph. Validator diganti ke boon `=0.6.1`, diverifikasi pada tag `v0.6.1` commit
+  `a9a9852313e91220539c3273af901df9d0af7181` (MIT OR Apache-2.0). `Compiler::compile` memvalidasi
+  metaschema, `Schemas::validate` memeriksa instance, dan custom `UrlLoader` menolak referensi eksternal.
+  Self-test membedakan `ValidationError` untuk schema `type: 12` dan `LoadUrlError` untuk `$ref` eksternal.
+- Root `_typos.toml` menambahkan hanya `sampel`, `tak`, `variabel` sebagai kata Indonesia, mengikuti pola
+  konfigurasi yang sudah ada. Head pengganti belum dikompilasi; lockfile dan artefak akan diregenerasi oleh
+  autofix, kemudian purity resolved graph serta CI/guard exact-head wajib diulang. P-008 tetap IN_PROGRESS
+  dan TRACEABILITY tetap sebagian. Issue #93 tetap OPEN tanpa root-cause claim.
