@@ -10,6 +10,7 @@ mod dimred;
 mod discriminant;
 mod explore;
 mod frequencies;
+mod glm;
 mod nonpar;
 mod posthoc;
 mod properties;

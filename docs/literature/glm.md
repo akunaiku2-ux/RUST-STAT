@@ -69,7 +69,14 @@ are not evidence for the printed anchors above and are not committed.
   `glm.nb` and Lawless (1987): larger theta means less overdispersion, and
   the Poisson model is the limit as theta grows.
 - Estimation: joint Newton-Raphson on (b, log theta) with analytic gradient
-  and observed information, starting from the Poisson fit with theta = 1.
+  and observed information, starting from the Poisson fit with a moment
+  estimate of theta at the Poisson means (sum of squared means over the
+  excess dispersion, capped to [0.001, 10000]); when that start does not
+  converge the fit is retried from theta = 1. (At theta = 1 the observed
+  information can be indefinite on mildly overdispersed data; the moment
+  start keeps the path positive definite. When the likelihood increases
+  toward theta = infinity, as on underdispersed data, no finite maximiser
+  exists and the fit is undefined.)
   Standard errors come from the inverse observed information at the optimum;
   the theta standard error is reported on the theta scale by the delta
   method: SE(theta) = theta * SE(log theta).

@@ -219,11 +219,16 @@ struct NegBinFit {
     iterations: usize,
 }
 
-/// Fits NB2 on `x` starting from `start_beta` and theta = 1.
-fn negbin_fit(x: &Matrix, y: &[f64], start_beta: &[f64]) -> Option<NegBinFit> {
+/// Fits NB2 on `x` starting from `start_beta` and `start_theta`.
+fn negbin_start(
+    x: &Matrix,
+    y: &[f64],
+    start_beta: &[f64],
+    start_theta: f64,
+) -> Option<NegBinFit> {
     let p = x.columns();
     let mut start = start_beta.to_vec();
-    start.push(0.0);
+    start.push(libm::log(start_theta));
     let eval = negbin_eval(x, y);
     let fitted_out = maximise(&start, &eval)?;
     let se_flat = standard_errors(&fitted_out.info)?;
@@ -239,11 +244,33 @@ fn negbin_fit(x: &Matrix, y: &[f64], start_beta: &[f64]) -> Option<NegBinFit> {
     })
 }
 
+/// Fits NB2 on `x`, first from the moment estimate of theta at the starting
+/// means, then from theta = 1 when the moment start does not converge. The
+/// moment start keeps the observed information positive definite on the path
+/// for the mildly overdispersed data where theta = 1 can be indefinite.
+fn negbin_fit(x: &Matrix, y: &[f64], start_beta: &[f64], start_mu: &[f64]) -> Option<NegBinFit> {
+    let numerator = total(start_mu.iter().map(|&m| m * m));
+    let excess = total(
+        y.iter()
+            .zip(start_mu)
+            .map(|(&yi, &m)| (yi - m) * (yi - m) - m),
+    );
+    let moment = if excess > 0.0 {
+        (numerator / excess).clamp(1e-3, 1e4)
+    } else {
+        1e4
+    };
+    match negbin_start(x, y, start_beta, moment) {
+        Some(fit) => Some(fit),
+        None => negbin_start(x, y, start_beta, 1.0),
+    }
+}
+
 /// Fits negative binomial regression by joint Newton-Raphson with step
 /// halving, starting from the Poisson fit.
 pub fn negbin(x: &Matrix, y: &[f64]) -> Option<NegBin> {
     let start = poisson(x, y)?;
-    let fit = negbin_fit(x, y, &start.beta)?;
+    let fit = negbin_fit(x, y, &start.beta, &start.fitted)?;
     let mu = means(x, &fit.beta)?;
     let n = y.len();
     let ones = Matrix::from_columns(n, 1, vec![1.0; n]).ok()?;
@@ -251,7 +278,8 @@ pub fn negbin(x: &Matrix, y: &[f64]) -> Option<NegBin> {
     if !(mean_y > 0.0) {
         return None;
     }
-    let null_fit = negbin_fit(&ones, y, &[libm::log(mean_y)])?;
+    let null_mu_start = vec![mean_y; n];
+    let null_fit = negbin_fit(&ones, y, &[libm::log(mean_y)], &null_mu_start)?;
     let null_mu = vec![mean_y; n];
     let variances: Vec<f64> = mu.iter().map(|&m| m + m * m / fit.theta).collect();
     Some(NegBin {
