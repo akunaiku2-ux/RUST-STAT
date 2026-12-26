@@ -893,7 +893,10 @@ mod tests {
         ] {
             assert!(MotionId::ALL.contains(&id), "missing {id:?}");
         }
-        for id in [MotionId::ProgressDeterminate, MotionId::ProgressIndeterminate] {
+        for id in [
+            MotionId::ProgressDeterminate,
+            MotionId::ProgressIndeterminate,
+        ] {
             assert!(
                 id.spec().purpose.contains("ring or bar"),
                 "{id:?} must cover both progress shapes"

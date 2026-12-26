@@ -857,10 +857,7 @@ mod tests {
                 Duration::from_millis(4),
             )
             .unwrap();
-        assert_eq!(
-            scheduler.next_deadline(),
-            Some(Duration::from_millis(129))
-        );
+        assert_eq!(scheduler.next_deadline(), Some(Duration::from_millis(129)));
         scheduler
             .cancel(reduced.animation_id.unwrap(), Duration::from_millis(4))
             .unwrap();
@@ -874,10 +871,7 @@ mod tests {
                 Duration::from_millis(8),
             )
             .unwrap();
-        assert_eq!(
-            scheduler.next_deadline(),
-            Some(Duration::from_millis(208))
-        );
+        assert_eq!(scheduler.next_deadline(), Some(Duration::from_millis(208)));
     }
 
     #[test]
