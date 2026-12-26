@@ -11,6 +11,7 @@ pub mod corr;
 mod crosstabs;
 mod descriptives;
 pub mod dimred;
+pub mod discriminant;
 mod frame;
 pub mod nonpar;
 pub mod posthoc;
@@ -39,4 +40,5 @@ pub fn register(registry: &mut MethodRegistry) {
     reliability::register(registry);
     dimred::register(registry);
     cluster::register(registry);
+    discriminant::register(registry);
 }
