@@ -209,7 +209,7 @@ fn negbin_two_group_matches_poisson_slopes() {
     let estimates = numbers(table(&output, "coefficients"), "estimate");
     let errors = numbers(table(&output, "coefficients"), "se");
     assert!(
-        close(estimates[0], 2.302585092994046, 1e-7),
+        close(estimates[0], std::f64::consts::LN_10, 1e-7),
         "{estimates:?}"
     );
     assert!(close(estimates[1], 0.3541718137206136, 1e-7));
@@ -262,7 +262,7 @@ fn poisson_no_intercept_constant_mean() {
     let estimates = numbers(table(&output, "coefficients"), "estimate");
     assert_eq!(estimates.len(), 1);
     assert!(
-        close(estimates[0], 1.3862943611198906, 1e-7),
+        close(estimates[0], 2.0 * std::f64::consts::LN_2, 1e-7),
         "{estimates:?}"
     );
     let fitted = numbers(table(&output, "cases_rows"), "fitted");
