@@ -10,7 +10,6 @@ use app_designsystem::motion::{
 
 type Listeners = Arc<Mutex<Vec<(u64, MotionPreferenceListener)>>>;
 
-#[derive(Debug)]
 pub struct FakeMotionSource {
     value: Mutex<Result<bool, MotionSourceError>>,
     listeners: Listeners,
@@ -65,7 +64,6 @@ impl MotionPreferenceSource for FakeMotionSource {
     }
 }
 
-#[derive(Debug)]
 struct FakeMotionRegistration {
     listeners: Listeners,
     id: Option<u64>,
