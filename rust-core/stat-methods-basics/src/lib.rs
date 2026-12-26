@@ -10,6 +10,7 @@ mod comparison;
 pub mod corr;
 mod crosstabs;
 mod descriptives;
+pub mod diag;
 pub mod dimred;
 pub mod discriminant;
 mod frame;
@@ -48,5 +49,6 @@ pub fn register(registry: &mut MethodRegistry) {
     reg::register(registry);
     glm::register(registry);
     mixed::register(registry);
+    diag::register(registry);
     survival::register(registry);
 }
