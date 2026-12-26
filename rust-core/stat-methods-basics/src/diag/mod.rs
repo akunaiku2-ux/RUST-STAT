@@ -136,7 +136,7 @@ fn build_diag(
             None => None,
         };
         let complete: Vec<bool> = if with_predictor {
-            group.complete(&[second_name.clone()])?
+            group.complete(std::slice::from_ref(&second_name))?
         } else {
             vec![true; outcome_codes.len()]
         };
@@ -147,7 +147,7 @@ fn build_diag(
             .filter(|&row| {
                 second_codes
                     .as_ref()
-                    .map_or(true, |codes| codes[row].is_some())
+                    .is_none_or(|codes| codes[row].is_some())
             })
             .collect();
         let weighted = kept.iter().any(|&row| group.weight(row) != 1.0);
