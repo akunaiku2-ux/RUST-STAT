@@ -102,15 +102,18 @@ pub fn roc(positive: &[f64], negative: &[f64], zcrit: f64) -> RocFit {
             best = point;
         }
     }
+    let best_threshold = best.threshold;
+    let best_sensitivity = best.sensitivity;
+    let best_specificity = best.specificity;
     RocFit {
         lower: (auc - zcrit * se).clamp(0.0, 1.0),
         upper: (auc + zcrit * se).clamp(0.0, 1.0),
         points,
         auc,
         se,
-        best_threshold: best.threshold,
-        best_sensitivity: best.sensitivity,
-        best_specificity: best.specificity,
+        best_threshold,
+        best_sensitivity,
+        best_specificity,
         n_positive,
         n_negative,
     }

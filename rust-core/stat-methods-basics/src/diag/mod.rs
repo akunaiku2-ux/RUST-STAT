@@ -33,7 +33,7 @@ pub(crate) fn register(registry: &mut MethodRegistry) {
     registry.register(ConfusionMethod);
 }
 
-fn hanley_mcneil_1982(id_used: &str, en_used: &str) -> Reference {
+fn hanley_mcneil_1982(id_used: &'static str, en_used: &'static str) -> Reference {
     reference(
         "hanley_mcneil_1982",
         "Hanley, J. A., & McNeil, B. J. (1982). The meaning and use of the \
@@ -320,14 +320,14 @@ fn run_roc(
             .outcome
             .iter()
             .zip(&data.scores)
-            .filter(|(&is_positive, _)| is_positive)
+            .filter(|(is_positive, _)| *is_positive)
             .map(|(_, &score)| score)
             .collect();
         let negative: Vec<f64> = data
             .outcome
             .iter()
             .zip(&data.scores)
-            .filter(|(&is_positive, _)| !is_positive)
+            .filter(|(is_positive, _)| !*is_positive)
             .map(|(_, &score)| score)
             .collect();
         let fit: Option<RocFit> = match &blocked {
