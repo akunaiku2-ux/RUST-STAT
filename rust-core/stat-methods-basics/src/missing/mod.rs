@@ -287,13 +287,11 @@ impl Method for PatternMethod {
         .with_slot(Slot::new(VARIABLES, "Variabel", "Variables").with_count(2, None))
         .with_verification(
             VerificationLevel::Published,
-            &[
-                "R naniar miss_var_summary on the R airquality data (153 \
+            &["R naniar miss_var_summary on the R airquality data (153 \
                  cases) as printed: Ozone 37 missing (24.2%), Solar.R 7 \
                  (4.58%), the other variables none; Ozone and Solar.R \
                  missing together in 2 cases and 44 missing cells in all; \
-                 see docs/literature/missing.md",
-            ],
+                 see docs/literature/missing.md"],
         )
         .with_reference(rubin_1976())
         .with_reference(little_1988())
