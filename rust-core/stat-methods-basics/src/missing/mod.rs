@@ -30,7 +30,8 @@ pub(crate) fn register(registry: &mut MethodRegistry) {
 fn rubin_1976() -> Reference {
     reference(
         "rubin_1976",
-        "Rubin, D. B. (1976). Inference and missing data. Biometrika, 63, \\\n         581-592.",
+        "Rubin, D. B. (1976). Inference and missing data. Biometrika, 63, \
+         581-592.",
         "10.1093/biomet/63.3.581",
         "Mekanisme dan pola data hilang yang diringkaskan tabel pola.",
         "Missing-data patterns and mechanisms summarised by the pattern table.",
@@ -40,7 +41,9 @@ fn rubin_1976() -> Reference {
 fn little_1988() -> Reference {
     reference(
         "little_1988",
-        "Little, R. J. A. (1988). A test of missing completely at random for \\\n         multivariate data with missing values. Journal of the American \\\n         Statistical Association, 83, 1198-1202.",
+        "Little, R. J. A. (1988). A test of missing completely at random for \
+         multivariate data with missing values. Journal of the American \
+         Statistical Association, 83, 1198-1202.",
         "10.1080/01621459.1988.10478722",
         "Kerangka pola multivariat yang dilaporkan tabel ini.",
         "The multivariate pattern framework the table reports.",
@@ -266,19 +269,30 @@ impl Method for PatternMethod {
     fn descriptor(&self) -> MethodDescriptor {
         MethodDescriptor::new(
             "general.missing.pattern_analysis",
-            "Analisis pola nilai hilang",
+            "Pola nilai hilang",
             "Missing-value pattern analysis",
         )
         .with_description(
-            "Hitungan nilai hilang per variabel dan pola nilai hilang \\\n             yang berbeda antarvariabel pada semua kasus: kasus lengkap, \\\n             hitungan dan persen hilang per variabel, serta frekuensi \\\n             pola dengan persen dan persen kumulatifnya.",
-            "Counts of missing values per variable and of the distinct \\\n             missing-value patterns across the variables, on all cases: \\\n             complete cases, missing counts and percentages per variable, \\\n             and the pattern frequencies with their percentages and cumulative \\\n             percentages.",
+            "Hitungan nilai hilang per variabel dan pola nilai hilang \
+             yang berbeda antarvariabel pada semua kasus: kasus lengkap, \
+             hitungan dan persen hilang per variabel, serta frekuensi \
+             pola dengan persen dan persen kumulatifnya.",
+            "Counts of missing values per variable and of the distinct \
+             missing-value patterns across the variables, on all cases: \
+             complete cases, missing counts and percentages per variable, \
+             and the pattern frequencies with their percentages and cumulative \
+             percentages.",
         )
         .with_profiles(&PROFILES)
         .with_slot(Slot::new(VARIABLES, "Variabel", "Variables").with_count(2, None))
         .with_verification(
             VerificationLevel::Published,
             &[
-                "R naniar miss_var_summary on the R airquality data (153 \\\n                 cases) as printed: Ozone 37 missing (24.2%), Solar.R 7 \\\n                 (4.58%), the other variables none; Ozone and Solar.R \\\n                 missing together in 2 cases and 44 missing cells in all; \\\n                 see docs/literature/missing.md",
+                "R naniar miss_var_summary on the R airquality data (153 \
+                 cases) as printed: Ozone 37 missing (24.2%), Solar.R 7 \
+                 (4.58%), the other variables none; Ozone and Solar.R \
+                 missing together in 2 cases and 44 missing cells in all; \
+                 see docs/literature/missing.md",
             ],
         )
         .with_reference(rubin_1976())
