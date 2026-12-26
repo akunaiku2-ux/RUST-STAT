@@ -206,10 +206,10 @@ fn iris_coefficients_match_printed_scaling() {
     ];
     let names = ["sepal_length", "sepal_width", "petal_length", "petal_width"];
     for (k, row) in expected.iter().enumerate() {
-        for j in 0..2 {
+        for (j, &expected_value) in row.iter().enumerate() {
             let key = format!("discriminant_{}", j + 1);
             assert!(
-                (cell(&output, "coefficients", &key, k) - row[j]).abs() < 1e-6,
+                (cell(&output, "coefficients", &key, k) - expected_value).abs() < 1e-6,
                 "{}{}",
                 names[k],
                 key
