@@ -1518,3 +1518,28 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   konfigurasi yang sudah ada. Head pengganti belum dikompilasi; lockfile dan artefak akan diregenerasi oleh
   autofix, kemudian purity resolved graph serta CI/guard exact-head wajib diulang. P-008 tetap IN_PROGRESS
   dan TRACEABILITY tetap sebagian. Issue #93 tetap OPEN tanpa root-cause claim.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), validasi boon dan exception lisensi P-008
+
+- Autofix boon `51987532579` mempunyai nol annotation dan menghasilkan `57cff87c6fc34eade71e82ca8adab95b3366b7b7`.
+  Lockfile tidak lagi memuat jsonschema/fancy-regex/bytecount/uuid-simd/vsimd/reqwest. Hash 30 artefak tetap
+  `c70c96231ffa632ba4f676e558cdc6b9c2d79e7b1f83cca7ca9fc6b8963e7235` sebelum/sesudah regenerasi.
+- Guard `51987649060` hijau: ownership PLATFORM, purity src, purity deps 211 package untuk kedua target
+  Windows, schema check 10 root/30 file, ledger, typos, Markdown dan actionlint. CI `51987646208` juga hijau
+  pada fast `160738334933`, ARM64 `160740494201`, X64 `160740494263`, digest `160743265341`; inspeksi seluruh
+  job menemukan nol failure annotation. Ini bukti head boon, bukan bukti closeout berikutnya.
+- Audit sementara `cargo-deny 0.22.3` dijalankan melalui command/workflow probe yang kemudian dihapus.
+  Run `51988380686`, `51988729062`, `51989076307`, dan `51989443829` tidak dianggap hijau. Log langsung dan
+  download artefak mengalami EOF; bukti dibaca melalui check-run annotations. Run `51989443829` membuktikan
+  `bans ok`, `sources ok`, licenses FAILED pada `borrow-or-share 0.2.4 / MIT-0`, dan advisories FAILED.
+- Tag `v0.2.4` borrow-or-share commit `fa67a43ce36367757ace1824434b9edaa53f5a09` membuktikan MIT No
+  Attribution (OSI-approved). Exception dibatasi tepat pada `borrow-or-share@0.2.4`, bukan allowlist global
+  dan bukan exception purity. Run license-only `51989993576` pada probe `15a7439bd1bb889b6c1336704a7a50707ed60658`
+  selesai **success** dengan annotation `licenses ok` dan `exit status: 0`.
+- Pembandingan range RustSec pada lockfile main/head menemukan candidate aktual yang sama: `chrono 0.4.46`
+  dengan RUSTSEC-2026-0543 (`unmaintained`), sudah ada di main. Paket baru berada pada rentang patched.
+  Advisory tidak di-ignore; Issue #104 dibuat untuk migrasi terpisah. Audit lengkap tidak diklaim hijau.
+- Seluruh probe sampai `15a7439` dihapus dengan reset ke tag `p008-pre-deny-probe-20261226` dan
+  force-with-lease; remote kembali `57cff87`, `dev-rust.yml` pulih, command audit hilang, working tree bersih.
+  Closeout kini hanya menambah exception exact-version, ADR `PLATFORM-0010`, dan dokumentasi bukti. Head itu
+  masih wajib menjalani autofix serta CI/guard exact-head dan merged-main sebelum P-008 dapat DONE.
