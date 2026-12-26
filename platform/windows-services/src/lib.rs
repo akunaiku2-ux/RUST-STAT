@@ -42,9 +42,7 @@ mod platform {
         MotionPreferenceListener, MotionPreferenceRegistration, MotionSourceError,
     };
     use windows::Foundation::TypedEventHandler;
-    use windows::UI::ViewManagement::{
-        UISettings, UISettingsAnimationsEnabledChangedEventArgs,
-    };
+    use windows::UI::ViewManagement::{UISettings, UISettingsAnimationsEnabledChangedEventArgs};
 
     pub fn read_animations_enabled() -> Result<bool, MotionSourceError> {
         let settings = UISettings::new().map_err(|_| MotionSourceError::QueryFailed)?;
@@ -57,13 +55,13 @@ mod platform {
         listener: MotionPreferenceListener,
     ) -> Result<Box<dyn MotionPreferenceRegistration>, MotionSourceError> {
         let settings = UISettings::new().map_err(|_| MotionSourceError::QueryFailed)?;
-        let handler = TypedEventHandler::<
-            UISettings,
-            UISettingsAnimationsEnabledChangedEventArgs,
-        >::new(move |_, _| {
-            listener();
-            Ok(())
-        });
+        let handler =
+            TypedEventHandler::<UISettings, UISettingsAnimationsEnabledChangedEventArgs>::new(
+                move |_, _| {
+                    listener();
+                    Ok(())
+                },
+            );
         let token = settings
             .AnimationsEnabledChanged(handler)
             .map_err(|_| MotionSourceError::QueryFailed)?;

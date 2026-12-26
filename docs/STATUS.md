@@ -54,6 +54,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | `app/app-testkit` | 0 |
 | `app/nalar-graphics` | 0 |
 | `app/nalar-identity` | 0 |
+| `platform/windows-services` | 0 |
 | `platform/xtask` | 0 |
 | `rust-core/stat-api` | 0 |
 | `rust-core/stat-contract` | 0 |
