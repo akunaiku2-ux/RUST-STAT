@@ -1224,7 +1224,7 @@ fn logit_cells(
         (Some(b), Some(s)) => Some(b + crit * s),
         _ => None,
     };
-    let odds = estimate.filter(|b| b.is_finite()).map(f64::exp);
+    let odds = estimate.filter(|b| b.is_finite()).map(libm::exp);
     row_of(
         data,
         vec![
