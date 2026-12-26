@@ -7,6 +7,7 @@ mod assumptions;
 mod cluster;
 mod corr;
 mod dimred;
+mod discriminant;
 mod explore;
 mod frequencies;
 mod nonpar;
