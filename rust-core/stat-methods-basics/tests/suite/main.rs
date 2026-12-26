@@ -21,6 +21,7 @@ mod reliability;
 mod risk;
 mod sample;
 mod summary;
+mod survival;
 mod ttest;
 
 use serde_json::Value;

@@ -20,6 +20,7 @@ pub mod posthoc;
 pub mod reg;
 pub mod reliability;
 pub mod sample;
+pub mod survival;
 mod ttest;
 
 pub use anova::{crossed, variation};
@@ -47,4 +48,5 @@ pub fn register(registry: &mut MethodRegistry) {
     reg::register(registry);
     glm::register(registry);
     mixed::register(registry);
+    survival::register(registry);
 }
