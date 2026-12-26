@@ -328,14 +328,14 @@ fn run_roc(
             .outcome
             .iter()
             .zip(&data.scores)
-            .filter(|(is_positive, _)| *is_positive)
+            .filter(|&(is_positive, _)| *is_positive)
             .map(|(_, &score)| score)
             .collect();
         let negative: Vec<f64> = data
             .outcome
             .iter()
             .zip(&data.scores)
-            .filter(|(is_positive, _)| !*is_positive)
+            .filter(|&(is_positive, _)| !*is_positive)
             .map(|(_, &score)| score)
             .collect();
         let fit: Option<RocFit> = match &blocked {
