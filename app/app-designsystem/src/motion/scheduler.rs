@@ -686,7 +686,8 @@ mod tests {
         assert_eq!(final_frame.redraws.last().unwrap().sample.value, 8.0);
         assert!(final_frame.is_idle());
         assert!(scheduler.next_deadline().is_none());
-        let idle = scheduler.tick(MotionId::PanelOpen.spec().duration + Duration::from_millis(1000));
+        let idle =
+            scheduler.tick(MotionId::PanelOpen.spec().duration + Duration::from_millis(1000));
         assert!(idle.redraws.is_empty());
         assert!(idle.is_idle());
     }

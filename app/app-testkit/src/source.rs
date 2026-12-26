@@ -87,7 +87,9 @@ impl Drop for FakeMotionRegistration {
 }
 
 fn lock_unpoison<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    mutex
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 #[cfg(test)]
@@ -95,9 +97,7 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     use super::*;
-    use app_designsystem::motion::{
-        MotionPolicy, MotionPreferenceBinding, SystemMotionPreference,
-    };
+    use app_designsystem::motion::{MotionPolicy, MotionPreferenceBinding, SystemMotionPreference};
 
     #[test]
     fn fake_can_change_without_a_restart() {
@@ -117,12 +117,11 @@ mod tests {
         let source = Arc::new(FakeMotionSource::new(true));
         let observed = Arc::new(Mutex::new(Vec::new()));
         let callback_observed = Arc::clone(&observed);
-        let mut binding = MotionPreferenceBinding::connect(
-            Arc::clone(&source),
-            false,
-            move |policy| lock_unpoison(&callback_observed).push(policy),
-        )
-        .unwrap();
+        let mut binding =
+            MotionPreferenceBinding::connect(Arc::clone(&source), false, move |policy| {
+                lock_unpoison(&callback_observed).push(policy)
+            })
+            .unwrap();
         assert_eq!(source.listener_count(), 1);
         assert_eq!(lock_unpoison(&observed).len(), 1);
         assert_eq!(
