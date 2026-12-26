@@ -600,7 +600,7 @@ impl Method for LdaMethod {
     fn descriptor(&self) -> MethodDescriptor {
         MethodDescriptor::new(
             "general.discriminant.lda",
-            "Analisis diskriminan linear",
+            "Diskriminan linear",
             "Linear discriminant analysis",
         )
         .with_description(

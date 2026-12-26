@@ -153,7 +153,7 @@ pub fn lda(rows: &[Vec<f64>], codes: &[usize], priors: Priors) -> Option<Lda> {
             })
             .collect();
         let norm = sum(&terms);
-        if !(norm > 0.0) || !norm.is_finite() {
+        if !norm.is_finite() || norm.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
             return None;
         }
         let scale = 1.0 / norm.sqrt();
@@ -186,7 +186,7 @@ pub fn lda(rows: &[Vec<f64>], codes: &[usize], priors: Priors) -> Option<Lda> {
                     let squares: Vec<f64> = w.iter().map(|value| value * value).collect();
                     sum(&squares)
                 });
-                let score = -0.5 * quad + prior[g].ln();
+                let score = -0.5 * quad + libm::log(prior[g]);
                 if score > best_score {
                     best_score = score;
                     best = g;
