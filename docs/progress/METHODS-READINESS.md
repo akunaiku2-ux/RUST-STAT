@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 36 | 0 | 143 |
+| P1 | `not_ready` | 42 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -51,6 +51,12 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `general.cluster.kmeans` | T2 | R `kmeans` pada `USArrests` terstandardisasi (ukuran dan pusat tercetak Datanovia) | belum |
 | `general.cluster.hierarchical` | T2 | contoh Ward enam titik terhitung tangan (tinggi `ward.D2` eksak) | belum |
 | `general.discriminant.lda` | T2 | MASS `lda` pada `iris` (rata-rata kelompok dan koefisien scaling tercetak) | belum |
+| `general.reg.ols` | T2 | R `lm` pada `mtcars` (ringkasan tercetak) | belum |
+| `general.reg.logit_binary` | T2 | R `glm` pada `mtcars` (ringkasan tercetak) | belum |
+| `general.reg.logit_multinomial` | T3 | statsmodels `MNLogit` pada fixture tiga kelas tercatat | belum |
+| `general.reg.ordinal` | T3 | fit Newton independen melawan statsmodels `OrderedModel` pada fixture tiga kelas | belum |
+| `general.reg.influence_diagnostics` | T3 | statsmodels `OLSInfluence` pada fit `mtcars` | belum |
+| `general.reg.multicollinearity_diagnostics` | T3 | regresi bantu dan eigenanalisis Belsley pada prediktor `mtcars` | belum |
 
 ## Keterbatasan
 
