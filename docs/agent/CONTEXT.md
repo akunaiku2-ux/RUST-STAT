@@ -27,8 +27,8 @@
 <!-- status:begin -->
 
 - AGEN-1: DONE 30, TODO 81, BLOCKED_EXTERNAL 0; aktif: P-008; berikutnya: P-042, P-009, P-010.
-- AGEN-2: DONE 26, TODO 156, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, P-102, C-117.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), P-008 dimulai.
+- AGEN-2: DONE 27, TODO 155, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, P-102, C-118.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), koreksi import schema CORE.
 - Jurnal terakhir AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai.
 
 <!-- status:end -->
@@ -226,8 +226,12 @@
 - Tujuan: turunan deterministik A.7.3–A.7.6 untuk dataset/rows/request/result/katalog/validasi/galat,
   dengan definisi bersama dan fixture valid/invalid. Sumber kebenaran tetap tipe `stat-contract` dan
   prompt; berkas schema tidak boleh diedit tangan sebagai sumber independen.
+- Start-record PLATFORM PR #101 merged sebagai `bef1d19`; exact-head `ec4ff95` lulus guard
+  `51969217599` dan CI `51969220340`. Sync merge mempertahankan 23 commit lama dalam range guard,
+  sehingga branch direset force-with-lease ke main dengan tree sama dan backup lokal; range kini nol.
 - Ownership mengharuskan PR CORE untuk derive `schemars`, lalu PR PLATFORM untuk `xtask`, schema dan
-  validator. Versi/lisensi/kemurnian dependensi serta drift-check dan integrasi CI belum terbukti.
+  validator. Patch CORE menyiapkan 58 derive dan tes arah serde dengan schemars `=1.2.3` (MIT, tag
+  `v1.2.3`); lock, compile/purity transitif, generator, schema, drift-check dan validator belum terbukti.
 - A-045 sudah accepted terbatas pada fondasi motion/deterministik/dokumen; Issue #93 tetap OPEN dan
   tidak diubah oleh P-008.
 

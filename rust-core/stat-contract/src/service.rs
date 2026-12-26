@@ -1,11 +1,12 @@
 //! Shapes of the `stat-api` surface (A.7.1, A.7.4, A.7.7).
 
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::{EngineError, MethodDescriptor, MethodResult};
 
 /// The answer of `engine_info`.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct EngineInfo {
     pub engine_version: String,
     pub contract_version: String,
@@ -15,14 +16,14 @@ pub struct EngineInfo {
 }
 
 /// The answer of `list_methods`.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Catalog {
     pub contract: String,
     pub methods: Vec<MethodDescriptor>,
 }
 
 /// One entry of `list_sample_datasets`.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct SampleDataset {
     pub id: String,
     pub title_id: String,
@@ -32,7 +33,7 @@ pub struct SampleDataset {
     pub suitable_for: Vec<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum JobState {
     Queued,
@@ -43,7 +44,7 @@ pub enum JobState {
 }
 
 /// The answer of `Job::poll`.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct JobStatus {
     pub state: JobState,
     /// Percent, 0 to 100.
