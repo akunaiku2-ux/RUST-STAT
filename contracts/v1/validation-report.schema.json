@@ -1,0 +1,104 @@
+{
+  "$defs": {
+    "Issue": {
+      "description": "A problem with a request. An error stops the run; `code` is then an `E_*` code.",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "column": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fix": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SuggestedAction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message_en": {
+          "type": "string"
+        },
+        "message_id": {
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "slot": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "severity",
+        "slot",
+        "column",
+        "code",
+        "message_id",
+        "message_en",
+        "fix"
+      ],
+      "type": "object"
+    },
+    "Severity": {
+      "enum": [
+        "error",
+        "warning",
+        "info"
+      ],
+      "type": "string"
+    },
+    "SuggestedAction": {
+      "description": "Something the user can do about a problem; the user interface shows it as a button.",
+      "properties": {
+        "action_id": {
+          "type": "string"
+        },
+        "label_en": {
+          "type": "string"
+        },
+        "label_id": {
+          "type": "string"
+        },
+        "payload": {
+          "default": null
+        }
+      },
+      "required": [
+        "action_id",
+        "label_id",
+        "label_en",
+        "payload"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`ok` is true when no issue is an error.",
+  "properties": {
+    "issues": {
+      "items": {
+        "$ref": "#/$defs/Issue"
+      },
+      "type": "array"
+    },
+    "ok": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "ok",
+    "issues"
+  ],
+  "title": "ValidationReport",
+  "type": "object"
+}

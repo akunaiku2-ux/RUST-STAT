@@ -1,0 +1,71 @@
+{
+  "$defs": {
+    "WindowColumn": {
+      "properties": {
+        "index": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "user_missing_flags": {
+          "items": {
+            "type": "boolean"
+          },
+          "type": "array"
+        },
+        "values": {
+          "description": "`null` is a system-missing value; dates are `YYYY-MM-DD` texts.",
+          "items": true,
+          "type": "array"
+        }
+      },
+      "required": [
+        "index",
+        "name",
+        "values",
+        "user_missing_flags"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The rows `offset..offset + row_count` of some columns, without regard to the filter.",
+  "properties": {
+    "columns": {
+      "items": {
+        "$ref": "#/$defs/WindowColumn"
+      },
+      "type": "array"
+    },
+    "dataset_id": {
+      "type": "string"
+    },
+    "offset": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "revision": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "row_count": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "dataset_id",
+    "revision",
+    "offset",
+    "row_count",
+    "columns"
+  ],
+  "title": "RowsWindow",
+  "type": "object"
+}

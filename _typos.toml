@@ -2,6 +2,10 @@
 [default.extend-words]
 jurnal = "jurnal"
 studi = "studi"
+# Indonesian words in bilingual contract fixtures and their Rust generators.
+sampel = "sampel"
+tak = "tak"
+variabel = "variabel"
 # Method names of the registry (master prompt A.8) that look like misspellings.
 cace = "cace"
 cips = "cips"

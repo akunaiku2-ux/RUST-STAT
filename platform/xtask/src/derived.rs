@@ -1,7 +1,7 @@
 //! The files that `cargo xtask status` derives from the repository (master prompt D.9 and
 //! protocol P.4): `docs/STATUS.md`, `docs/progress/METHODS-STATUS.md`, the status block of
-//! `docs/agent/CONTEXT.md`, `docs/CHARTER.md` and `contracts/v1/method-registry.json`. Nobody
-//! edits them by hand.
+//! `docs/agent/CONTEXT.md`, `docs/CHARTER.md`, `contracts/v1/method-registry.json`, and the
+//! contract schemas/fixtures. Nobody edits them by hand.
 
 use std::collections::BTreeMap;
 use std::io::ErrorKind;
@@ -11,7 +11,7 @@ use serde_json::Value;
 
 use crate::git::Repo;
 use crate::ledger::{self, Ledger, STATUSES, Task};
-use crate::{github, purity, quality, registry};
+use crate::{github, purity, quality, registry, schema};
 
 pub const PROMPT: &str = "docs/agent/MASTER_PROMPT.md";
 pub const CHARTER: &str = "docs/CHARTER.md";
@@ -58,7 +58,8 @@ pub fn write(root: &Path) -> Result<(), String> {
     let context = with_block(&read(root, CONTEXT)?, &context_block(&agents))?;
     save(root, CONTEXT, &context)?;
     save(root, CHARTER, charter(&read(root, PROMPT)?)?)?;
-    registry::write(root)
+    registry::write(root)?;
+    schema::write(root)
 }
 
 /// Part A of the master prompt, from its heading up to the heading of part B.

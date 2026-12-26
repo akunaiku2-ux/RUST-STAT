@@ -27,8 +27,8 @@
 <!-- status:begin -->
 
 - AGEN-1: DONE 30, TODO 81, BLOCKED_EXTERNAL 0; aktif: P-008; berikutnya: P-042, P-009, P-010.
-- AGEN-2: DONE 27, TODO 155, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, P-102, C-118.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), koreksi import schema CORE.
+- AGEN-2: DONE 28, TODO 154, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, P-102, P-103.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), validasi boon dan exception lisensi P-008.
 - Jurnal terakhir AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai.
 
 <!-- status:end -->
@@ -53,6 +53,12 @@
 - `ci-guard` menjalankan `cargo xtask ci guard` di semua PR dan push `main` (jalur
   `.github/ownership.toml`, trailer, subjek dan judul PR, ledger). Jalur atau crate baru harus
   didaftarkan di `ownership.toml`.
+- P-008 tetap IN_PROGRESS: CORE PR #103 merge `6070c02`. Head PLATFORM `57cff87` lulus guard
+  `51987649060` dan CI lengkap `51987646208`; generator boon offline memeriksa 10 root/20 fixture,
+  metaschema/instance/serde dan byte-drift selalu-on di fast/guard. Probe `future_field` menjaga field
+  aditif tanpa `deny_unknown_fields`. Exception lisensi hanya untuk `borrow-or-share@0.2.4` lulus
+  `cargo deny check licenses` `51989993576`; advisory chrono lama tetap terbuka di Issue #104 dan Issue
+  #93 tetap OPEN tanpa root-cause claim. Closeout ADR `PLATFORM-0010` menunggu CI/guard head final.
 - KIM v1 aditif Issue #57 (PR #60): `text_id` memakai pointer RFC 6901 dengan string dasar Inggris;
   anotasi kanonik `hline`/`vline`/`note`; `TableColumn.bounded` bawaan `false` untuk abs(nilai) ≤ 1.
   Adopsi `stat-report` dilacak di Issue #61; kontrak ini tidak otomatis mengubah builder, UI, renderer,

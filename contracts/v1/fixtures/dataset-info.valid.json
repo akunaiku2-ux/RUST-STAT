@@ -1,0 +1,49 @@
+{
+  "can_redo": false,
+  "can_undo": true,
+  "columns": [
+    {
+      "dtype": "f64",
+      "index": 0,
+      "label": "Skor",
+      "measure": "scale",
+      "n_missing": 1,
+      "name": "score",
+      "user_missing": [
+        -9.0,
+        {
+          "hi": -1.0,
+          "lo": -8.0
+        }
+      ],
+      "value_labels": {
+        "1": "Rendah"
+      }
+    },
+    {
+      "dtype": "str",
+      "index": 1,
+      "label": null,
+      "measure": "nominal",
+      "n_missing": 1,
+      "name": "group",
+      "user_missing": [
+        "NA"
+      ],
+      "value_labels": {}
+    }
+  ],
+  "dataset_id": "ds-1",
+  "filter_active": false,
+  "future_field": {
+    "ignored": true
+  },
+  "n_cols": 2,
+  "n_rows": 3,
+  "name": "Survei kepuasan",
+  "revision": 7,
+  "split_cols": [
+    "group"
+  ],
+  "weight_col": "weight"
+}

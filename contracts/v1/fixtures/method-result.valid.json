@@ -1,0 +1,146 @@
+{
+  "blocks": [
+    {
+      "columns": [
+        {
+          "align": "left",
+          "format": "text",
+          "key": "group",
+          "label": "Group"
+        },
+        {
+          "align": "right",
+          "bounded": true,
+          "decimals": 3,
+          "format": "num",
+          "key": "mean",
+          "label": "Mean"
+        }
+      ],
+      "id": "table-1",
+      "notes": [
+        "Null denotes a non-finite value."
+      ],
+      "rows": [
+        [
+          "A",
+          0.75
+        ],
+        [
+          "B",
+          null
+        ]
+      ],
+      "text_id": {
+        "/title": "Ringkasan"
+      },
+      "title": "Summary",
+      "type": "table"
+    },
+    {
+      "annotations": [
+        {
+          "text": "Forecast",
+          "type": "note"
+        }
+      ],
+      "chart_kind": "forecast",
+      "id": "chart-1",
+      "series": [
+        {
+          "hi": [
+            1.5,
+            null
+          ],
+          "kind": "line",
+          "lo": [
+            0.5,
+            null
+          ],
+          "name": "Actual",
+          "x": [
+            "2026-01",
+            "2026-02"
+          ],
+          "y": [
+            1.0,
+            null
+          ]
+        }
+      ],
+      "text_id": {
+        "/title": "Peramalan"
+      },
+      "title": "Forecast",
+      "type": "chart",
+      "x_axis": {
+        "label": "Period"
+      },
+      "y_axis": {
+        "label": "Value"
+      }
+    },
+    {
+      "id": "text-1",
+      "markdown": "The model converged.",
+      "text_id": {
+        "/markdown": "Model mencapai konvergensi."
+      },
+      "type": "text"
+    },
+    {
+      "edge_stats": {
+        "c1->c2": {
+          "beta": 0.4,
+          "p": 0.001,
+          "se": 0.1
+        }
+      },
+      "flags": {
+        "notes": [
+          "Interpret with care."
+        ]
+      },
+      "id": "model-1",
+      "node_stats": {
+        "c1": {
+          "q2": null,
+          "r2": 0.75
+        }
+      },
+      "text_id": {
+        "/flags/notes/0": "Interpretasi dengan hati-hati."
+      },
+      "type": "model_result"
+    }
+  ],
+  "contract": "1.0",
+  "engine_version": "0.1.0",
+  "future_field": {
+    "ignored": true
+  },
+  "method_id": "sem.pls.path",
+  "options_effective": {
+    "level": 0.95
+  },
+  "profile": "smartpls",
+  "references": [
+    {
+      "citation_text": "Example verified methodological reference.",
+      "doi": "10.1000/example",
+      "id": "ref-1",
+      "url": "https://doi.org/10.1000/example",
+      "verified": true,
+      "why_en": "Methodological reason.",
+      "why_id": "Alasan metodologis."
+    }
+  ],
+  "seed": 42,
+  "warnings": [
+    {
+      "code": "W_SMALL_SAMPLE",
+      "message_en": "Small sample.",
+      "message_id": "Sampel kecil."
+    }
+  ]
+}

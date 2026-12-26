@@ -1,0 +1,23 @@
+{
+  "code": "E_NOT_A_CODE",
+  "details": {
+    "field": "seed"
+  },
+  "future_field": {
+    "ignored": true
+  },
+  "message_en": "Invalid request: seed must be a non-negative integer.",
+  "message_id": "Permintaan tidak valid: seed harus berupa bilangan bulat tak negatif.",
+  "suggested_actions": [
+    {
+      "action_id": "fix_seed",
+      "label_en": "Fix the seed",
+      "label_id": "Perbaiki seed",
+      "payload": {
+        "field": "seed",
+        "value": 0
+      }
+    }
+  ],
+  "technical": "serde rejected a negative u64 seed"
+}

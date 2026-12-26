@@ -1,0 +1,27 @@
+{
+  "edge_stats": {
+    "c1->c2": {
+      "beta": 0.4,
+      "p": 0.001,
+      "se": 0.1
+    }
+  },
+  "flags": {
+    "notes": [
+      "Interpret with care."
+    ]
+  },
+  "future_field": {
+    "ignored": true
+  },
+  "id": "model-1",
+  "node_stats": {
+    "c1": {
+      "q2": null,
+      "r2": 0.75
+    }
+  },
+  "text_id": {
+    "/flags/notes/0": "Interpretasi dengan hati-hati."
+  }
+}

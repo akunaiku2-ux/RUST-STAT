@@ -1,0 +1,19 @@
+{
+  "code": "W_TIES",
+  "column": "score",
+  "fix": {
+    "action_id": "drop_ties",
+    "label_en": "Drop tied values",
+    "label_id": "Hapus nilai sama",
+    "payload": {
+      "column": "score"
+    }
+  },
+  "future_field": {
+    "ignored": true
+  },
+  "message_en": "There are tied values.",
+  "message_id": "Ada nilai yang sama.",
+  "severity": "warning",
+  "slot": "y"
+}

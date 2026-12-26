@@ -1,0 +1,285 @@
+{
+  "$defs": {
+    "Construct": {
+      "properties": {
+        "higher_order": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HigherOrder"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "indicators": {
+          "default": [],
+          "description": "Column names.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "mode": {
+          "$ref": "#/$defs/ConstructMode"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "mode"
+      ],
+      "type": "object"
+    },
+    "ConstructMode": {
+      "description": "How the indicators of a construct relate to it.",
+      "enum": [
+        "reflective",
+        "formative",
+        "composite"
+      ],
+      "type": "string"
+    },
+    "HigherOrder": {
+      "properties": {
+        "approach": {
+          "$ref": "#/$defs/HigherOrderApproach"
+        },
+        "lower": {
+          "description": "The IDs of the lower-order constructs.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "lower",
+        "approach"
+      ],
+      "type": "object"
+    },
+    "HigherOrderApproach": {
+      "enum": [
+        "repeated_indicators",
+        "two_stage"
+      ],
+      "type": "string"
+    },
+    "Moderation": {
+      "properties": {
+        "approach": {
+          "$ref": "#/$defs/ModerationApproach"
+        },
+        "moderator": {
+          "type": "string"
+        },
+        "path_from": {
+          "type": "string"
+        },
+        "path_to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "moderator",
+        "path_from",
+        "path_to",
+        "approach"
+      ],
+      "type": "object"
+    },
+    "ModerationApproach": {
+      "enum": [
+        "two_stage",
+        "product"
+      ],
+      "type": "string"
+    },
+    "Point": {
+      "properties": {
+        "x": {
+          "format": "double",
+          "type": "number"
+        },
+        "y": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "type": "object"
+    },
+    "Profile": {
+      "description": "The statistics package whose conventions a result follows.",
+      "enum": [
+        "neutral",
+        "spss",
+        "stata",
+        "eviews",
+        "smartpls"
+      ],
+      "type": "string"
+    },
+    "SemModel": {
+      "description": "The structural equation model drawn on the canvas.",
+      "properties": {
+        "constructs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Construct"
+          },
+          "type": "array"
+        },
+        "layout": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Point"
+          },
+          "default": {},
+          "description": "Canvas positions by construct ID.",
+          "type": "object"
+        },
+        "moderations": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Moderation"
+          },
+          "type": "array"
+        },
+        "paths": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StructuralPath"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "Spatial": {
+      "properties": {
+        "weights": {
+          "$ref": "#/$defs/SpatialWeights"
+        }
+      },
+      "required": [
+        "weights"
+      ],
+      "type": "object"
+    },
+    "SpatialWeights": {
+      "additionalProperties": true,
+      "description": "Spatial weights; the parameters depend on the kind.",
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/WeightsKind"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "StructuralPath": {
+      "description": "A structural path between two construct IDs.",
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "type": "object"
+    },
+    "WeightsKind": {
+      "enum": [
+        "contiguity",
+        "knn",
+        "distance",
+        "matrix"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "contract": {
+      "type": "string"
+    },
+    "dataset_id": {
+      "type": "string"
+    },
+    "method_id": {
+      "type": "string"
+    },
+    "model": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SemModel"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "options": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "By option key. When a method receives the request, the engine has checked every value and\nfilled in every option of the descriptor.",
+      "type": "object"
+    },
+    "profile": {
+      "$ref": "#/$defs/Profile",
+      "default": "neutral"
+    },
+    "roles": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "default": {},
+      "description": "Column names by slot key.",
+      "type": "object"
+    },
+    "seed": {
+      "default": 0,
+      "description": "The same seed gives the same result.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "spatial": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Spatial"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "contract",
+    "method_id",
+    "dataset_id"
+  ],
+  "title": "MethodRequest",
+  "type": "object"
+}

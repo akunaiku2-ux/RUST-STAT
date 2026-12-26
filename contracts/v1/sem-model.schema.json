@@ -1,0 +1,174 @@
+{
+  "$defs": {
+    "Construct": {
+      "properties": {
+        "higher_order": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HigherOrder"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "indicators": {
+          "default": [],
+          "description": "Column names.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "mode": {
+          "$ref": "#/$defs/ConstructMode"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "mode"
+      ],
+      "type": "object"
+    },
+    "ConstructMode": {
+      "description": "How the indicators of a construct relate to it.",
+      "enum": [
+        "reflective",
+        "formative",
+        "composite"
+      ],
+      "type": "string"
+    },
+    "HigherOrder": {
+      "properties": {
+        "approach": {
+          "$ref": "#/$defs/HigherOrderApproach"
+        },
+        "lower": {
+          "description": "The IDs of the lower-order constructs.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "lower",
+        "approach"
+      ],
+      "type": "object"
+    },
+    "HigherOrderApproach": {
+      "enum": [
+        "repeated_indicators",
+        "two_stage"
+      ],
+      "type": "string"
+    },
+    "Moderation": {
+      "properties": {
+        "approach": {
+          "$ref": "#/$defs/ModerationApproach"
+        },
+        "moderator": {
+          "type": "string"
+        },
+        "path_from": {
+          "type": "string"
+        },
+        "path_to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "moderator",
+        "path_from",
+        "path_to",
+        "approach"
+      ],
+      "type": "object"
+    },
+    "ModerationApproach": {
+      "enum": [
+        "two_stage",
+        "product"
+      ],
+      "type": "string"
+    },
+    "Point": {
+      "properties": {
+        "x": {
+          "format": "double",
+          "type": "number"
+        },
+        "y": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "type": "object"
+    },
+    "StructuralPath": {
+      "description": "A structural path between two construct IDs.",
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The structural equation model drawn on the canvas.",
+  "properties": {
+    "constructs": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Construct"
+      },
+      "type": "array"
+    },
+    "layout": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Point"
+      },
+      "default": {},
+      "description": "Canvas positions by construct ID.",
+      "type": "object"
+    },
+    "moderations": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Moderation"
+      },
+      "type": "array"
+    },
+    "paths": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/StructuralPath"
+      },
+      "type": "array"
+    }
+  },
+  "title": "SemModel",
+  "type": "object"
+}

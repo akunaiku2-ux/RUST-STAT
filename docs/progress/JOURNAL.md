@@ -1471,3 +1471,75 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - Sandbox sempat di-clone ulang shallow dengan HEAD base tetapi working tree versi remote. Hash
   comparison menemukan 665/665 file identik terhadap `21c09c2`; backup `/tmp/p008-pre-recovery` dibuat
   sebelum reset ke commit remote yang sama. Tidak ada edit unik atau commit remote yang hilang.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), P-008 CORE merged dan PLATFORM disiapkan
+
+- CORE PR #103 merge squash sebagai `6070c02b39e0b83fc22d354a1f2a497c0378c9f8`. Main telah maju melalui
+  PR metode #102 ke `1cbc66a`; squash CORE mempunyai parent tersebut dan diff terhadap head CORE lama hanya
+  sembilan file metode. Exact-head `5e4631e` lulus CI PR `51983658062` (fast `160725671194`, X64
+  `160727241663`, ARM64 `160727241687`, digest `160729739787`) dan guard event metadata `51983984599`.
+- Attempt 1 dispatch `51981744084` gagal pada property acak `stat-methods-basics` X64 dengan counterexample
+  `[-2.125,-3.5,-0.75]`, scale `14.310639195303402`, shift `66.68888658590508`; bukti di Issue #93 komentar
+  `8099071691`. Attempt 2 pada head sama lulus seluruh lane. Tidak ada root-cause/unrelatedness claim,
+  file METHODS tidak diubah AGEN-1, dan Issue #93 tetap OPEN.
+- PR otomatis #103 semula memakai judul generik; guard `51983658016` menolaknya. PR dijadikan draft, judul/
+  body dilengkapi melalui REST setelah `gh pr edit` terkendala deprecation Projects classic. Rerun payload
+  lama tetap gagal dan membatalkan event edit karena concurrency; rerun event edit `51983984599` kemudian
+  hijau. PR CI hijau, status `MERGEABLE`/`CLEAN`, lalu merge dilakukan. Riwayat merah tidak dihitung hijau.
+- Merged-main `6070c02` lulus guard `51985061429` dan CI `51985061470`: fast `160730173165`, ARM64
+  `160732102766`, X64 `160732102871`; digest `160734210885` skipped sesuai rule push-main, bukan failure.
+  Tag lokal `p008-core-merged-pre-platform-20261226` menyimpan head lama. Branch sesi yang sama direset ke
+  main dengan tree identik dan range nol; tidak ada branch lain dibuat.
+- PLATFORM kini mempunyai kandidat generator `platform/xtask/src/schema.rs` untuk sepuluh root (termasuk
+  `ModelResult` dan `Issue` eksplisit), sepasang valid/invalid fixture per root, metaschema Draft 2020-12,
+  validasi instance dan serde, serta byte-drift selalu-on di fast/guard. Valid fixture membawa probe
+  `future_field`; tidak ada `deny_unknown_fields`. Perintah `schemas`/`schemas-check` dan derived-write
+  terintegrasi. **Artefak belum dihasilkan, kode belum dikompilasi, dan PLATFORM belum diklaim lulus**;
+  autofix serta CI exact-head masih wajib. Konvensi dua tanggal append-only dipertahankan tanpa menulis
+  ulang histori.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), koreksi validator PLATFORM setelah guard merah
+
+- Autofix `51986539486` pada `61abf3b` selesai success dengan nol annotation dan menghasilkan bot
+  `0b7e30a5a16e4dd3a91b8c78bf7c6b6539d70411`: 10 schema, 20 fixture, formatting generator dan 485 baris
+  Cargo.lock. Inspeksi lokal Python `jsonschema 4.25.1` menerima seluruh valid fixture dan menolak seluruh
+  invalid fixture pada committed bytes; ini diagnostik independen, bukan bukti acceptance GitHub.
+- Guard exact-head `51986721424` pada `0b7e30a` **gagal**. Step `contract-schemas` lulus dengan 10 root/30
+  file, byte fresh, metaschema/instance/serde checked, tetapi `purity deps` menolak `fancy-regex 0.14.0`
+  karena paket memuat `tests/oniguruma/test_utf8.c` dan `test_utf8_ignore.c`; 12 finding typos menimpa kata
+  Indonesia `tak`, `Variabel`, `Sampel`, `sampel`. Run ini tidak dilaporkan hijau dan tidak ada allowlist
+  purity yang ditambahkan.
+- Manifest jsonschema `0.30.0` menunjukkan `fancy-regex` wajib; memilih engine regex saat runtime tidak
+  menghapusnya dari graph. Validator diganti ke boon `=0.6.1`, diverifikasi pada tag `v0.6.1` commit
+  `a9a9852313e91220539c3273af901df9d0af7181` (MIT OR Apache-2.0). `Compiler::compile` memvalidasi
+  metaschema, `Schemas::validate` memeriksa instance, dan custom `UrlLoader` menolak referensi eksternal.
+  Self-test membedakan `ValidationError` untuk schema `type: 12` dan `LoadUrlError` untuk `$ref` eksternal.
+- Root `_typos.toml` menambahkan hanya `sampel`, `tak`, `variabel` sebagai kata Indonesia, mengikuti pola
+  konfigurasi yang sudah ada. Head pengganti belum dikompilasi; lockfile dan artefak akan diregenerasi oleh
+  autofix, kemudian purity resolved graph serta CI/guard exact-head wajib diulang. P-008 tetap IN_PROGRESS
+  dan TRACEABILITY tetap sebagian. Issue #93 tetap OPEN tanpa root-cause claim.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), validasi boon dan exception lisensi P-008
+
+- Autofix boon `51987532579` mempunyai nol annotation dan menghasilkan `57cff87c6fc34eade71e82ca8adab95b3366b7b7`.
+  Lockfile tidak lagi memuat jsonschema/fancy-regex/bytecount/uuid-simd/vsimd/reqwest. Hash 30 artefak tetap
+  `c70c96231ffa632ba4f676e558cdc6b9c2d79e7b1f83cca7ca9fc6b8963e7235` sebelum/sesudah regenerasi.
+- Guard `51987649060` hijau: ownership PLATFORM, purity src, purity deps 211 package untuk kedua target
+  Windows, schema check 10 root/30 file, ledger, typos, Markdown dan actionlint. CI `51987646208` juga hijau
+  pada fast `160738334933`, ARM64 `160740494201`, X64 `160740494263`, digest `160743265341`; inspeksi seluruh
+  job menemukan nol failure annotation. Ini bukti head boon, bukan bukti closeout berikutnya.
+- Audit sementara `cargo-deny 0.22.3` dijalankan melalui command/workflow probe yang kemudian dihapus.
+  Run `51988380686`, `51988729062`, `51989076307`, dan `51989443829` tidak dianggap hijau. Log langsung dan
+  download artefak mengalami EOF; bukti dibaca melalui check-run annotations. Run `51989443829` membuktikan
+  `bans ok`, `sources ok`, licenses FAILED pada `borrow-or-share 0.2.4 / MIT-0`, dan advisories FAILED.
+- Tag `v0.2.4` borrow-or-share commit `fa67a43ce36367757ace1824434b9edaa53f5a09` membuktikan MIT No
+  Attribution (OSI-approved). Exception dibatasi tepat pada `borrow-or-share@0.2.4`, bukan allowlist global
+  dan bukan exception purity. Run license-only `51989993576` pada probe `15a7439bd1bb889b6c1336704a7a50707ed60658`
+  selesai **success** dengan annotation `licenses ok` dan `exit status: 0`.
+- Pembandingan range RustSec pada lockfile main/head menemukan candidate aktual yang sama: `chrono 0.4.46`
+  dengan RUSTSEC-2026-0543 (`unmaintained`), sudah ada di main. Paket baru berada pada rentang patched.
+  Advisory tidak di-ignore; Issue #104 dibuat untuk migrasi terpisah. Audit lengkap tidak diklaim hijau.
+- Seluruh probe sampai `15a7439` dihapus dengan reset ke tag `p008-pre-deny-probe-20261226` dan
+  force-with-lease; remote kembali `57cff87`, `dev-rust.yml` pulih, command audit hilang, working tree bersih.
+  Closeout kini hanya menambah exception exact-version, ADR `PLATFORM-0010`, dan dokumentasi bukti. Head itu
+  masih wajib menjalani autofix serta CI/guard exact-head dan merged-main sebelum P-008 dapat DONE.

@@ -1,0 +1,87 @@
+{
+  "$defs": {
+    "ErrorCode": {
+      "description": "The standard error codes. Codes may be added; none is renamed or removed.",
+      "enum": [
+        "E_INVALID_REQUEST",
+        "E_UNKNOWN_METHOD",
+        "E_METHOD_NOT_IMPLEMENTED",
+        "E_DATASET_NOT_FOUND",
+        "E_FILE_FORMAT_UNSUPPORTED",
+        "E_FILE_IO",
+        "E_TYPE_MISMATCH",
+        "E_ZERO_VARIANCE",
+        "E_SINGULAR_MATRIX",
+        "E_NOT_ENOUGH_OBS",
+        "E_NO_CONVERGENCE",
+        "E_CANCELLED",
+        "E_INTERNAL"
+      ],
+      "type": "string"
+    },
+    "SuggestedAction": {
+      "description": "Something the user can do about a problem; the user interface shows it as a button.",
+      "properties": {
+        "action_id": {
+          "type": "string"
+        },
+        "label_en": {
+          "type": "string"
+        },
+        "label_id": {
+          "type": "string"
+        },
+        "payload": {
+          "default": null
+        }
+      },
+      "required": [
+        "action_id",
+        "label_id",
+        "label_en",
+        "payload"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A failed operation, described in Indonesian and English. `Display` leaves out `technical`.",
+  "properties": {
+    "code": {
+      "$ref": "#/$defs/ErrorCode"
+    },
+    "details": {
+      "additionalProperties": true,
+      "default": {},
+      "type": "object"
+    },
+    "message_en": {
+      "type": "string"
+    },
+    "message_id": {
+      "type": "string"
+    },
+    "suggested_actions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SuggestedAction"
+      },
+      "type": "array"
+    },
+    "technical": {
+      "default": "",
+      "description": "For logs and diagnostics only; the user interface does not show it.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "code",
+    "message_id",
+    "message_en",
+    "suggested_actions",
+    "details",
+    "technical"
+  ],
+  "title": "EngineError",
+  "type": "object"
+}

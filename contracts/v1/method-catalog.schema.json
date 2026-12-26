@@ -1,0 +1,378 @@
+{
+  "$defs": {
+    "Accepts": {
+      "description": "What a variable slot accepts; an empty list accepts every value.",
+      "properties": {
+        "dtypes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DType"
+          },
+          "type": "array"
+        },
+        "measures": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Measure"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "measures",
+        "dtypes"
+      ],
+      "type": "object"
+    },
+    "DType": {
+      "description": "The storage type of a column.",
+      "enum": [
+        "f64",
+        "i64",
+        "str",
+        "bool",
+        "date",
+        "datetime"
+      ],
+      "type": "string"
+    },
+    "Measure": {
+      "description": "The level of measurement of a variable.",
+      "enum": [
+        "nominal",
+        "ordinal",
+        "scale"
+      ],
+      "type": "string"
+    },
+    "MethodDescriptor": {
+      "description": "One entry of the catalog.",
+      "properties": {
+        "description_en": {
+          "type": "string"
+        },
+        "description_id": {
+          "type": "string"
+        },
+        "family": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/OptionSpec"
+          },
+          "type": "array"
+        },
+        "priority": {
+          "$ref": "#/$defs/Priority"
+        },
+        "profiles_supported": {
+          "items": {
+            "$ref": "#/$defs/Profile"
+          },
+          "type": "array"
+        },
+        "references": {
+          "items": {
+            "$ref": "#/$defs/Reference"
+          },
+          "type": "array"
+        },
+        "slots": {
+          "items": {
+            "$ref": "#/$defs/Slot"
+          },
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/MethodStatus"
+        },
+        "supports_canvas": {
+          "type": "boolean"
+        },
+        "tier": {
+          "$ref": "#/$defs/Tier"
+        },
+        "title_en": {
+          "type": "string"
+        },
+        "title_id": {
+          "type": "string"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verification"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "tier",
+        "family",
+        "priority",
+        "title_id",
+        "title_en",
+        "description_id",
+        "description_en",
+        "status",
+        "profiles_supported",
+        "slots",
+        "options",
+        "references",
+        "supports_canvas"
+      ],
+      "type": "object"
+    },
+    "MethodStatus": {
+      "enum": [
+        "implemented",
+        "planned"
+      ],
+      "type": "string"
+    },
+    "OptionSpec": {
+      "description": "A setting of a method. The engine checks the value of a request against it and fills in the\ndefault.",
+      "properties": {
+        "advanced": {
+          "type": "boolean"
+        },
+        "choices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "default": true,
+        "default_by_profile": {
+          "additionalProperties": false,
+          "properties": {
+            "eviews": true,
+            "neutral": true,
+            "smartpls": true,
+            "spss": true,
+            "stata": true
+          },
+          "type": "object"
+        },
+        "key": {
+          "type": "string"
+        },
+        "label_en": {
+          "type": "string"
+        },
+        "label_id": {
+          "type": "string"
+        },
+        "max": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "min": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "type": {
+          "$ref": "#/$defs/OptionType"
+        }
+      },
+      "required": [
+        "key",
+        "type",
+        "default",
+        "advanced",
+        "label_id",
+        "label_en"
+      ],
+      "type": "object"
+    },
+    "OptionType": {
+      "enum": [
+        "bool",
+        "int",
+        "float",
+        "enum",
+        "string"
+      ],
+      "type": "string"
+    },
+    "Priority": {
+      "description": "The release phase of a method (master prompt A.8).",
+      "enum": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "type": "string"
+    },
+    "Profile": {
+      "description": "The statistics package whose conventions a result follows.",
+      "enum": [
+        "neutral",
+        "spss",
+        "stata",
+        "eviews",
+        "smartpls"
+      ],
+      "type": "string"
+    },
+    "Reference": {
+      "description": "A source of a method. `verified` means the citation was checked against the source.",
+      "properties": {
+        "citation_text": {
+          "type": "string"
+        },
+        "doi": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "why_en": {
+          "type": "string"
+        },
+        "why_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "citation_text",
+        "doi",
+        "url",
+        "why_id",
+        "why_en",
+        "verified"
+      ],
+      "type": "object"
+    },
+    "Slot": {
+      "description": "A role that variables take in a method, for example the dependent variable.",
+      "properties": {
+        "accepts": {
+          "$ref": "#/$defs/Accepts"
+        },
+        "key": {
+          "type": "string"
+        },
+        "label_en": {
+          "type": "string"
+        },
+        "label_id": {
+          "type": "string"
+        },
+        "max": {
+          "description": "The largest number of columns; `null` means no limit.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "min": {
+          "description": "The smallest number of columns, when the slot is used.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "key",
+        "label_id",
+        "label_en",
+        "accepts",
+        "min",
+        "max",
+        "required"
+      ],
+      "type": "object"
+    },
+    "Tier": {
+      "description": "The first part of a method ID.",
+      "enum": [
+        "general",
+        "econ",
+        "causal",
+        "sem",
+        "script"
+      ],
+      "type": "string"
+    },
+    "Verification": {
+      "properties": {
+        "level": {
+          "$ref": "#/$defs/VerificationLevel"
+        },
+        "sources": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "level",
+        "sources"
+      ],
+      "type": "object"
+    },
+    "VerificationLevel": {
+      "description": "The strongest kind of evidence behind a method (master prompt D.8).",
+      "enum": [
+        "certified",
+        "published",
+        "reference_impl",
+        "property_only"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The answer of `list_methods`.",
+  "properties": {
+    "contract": {
+      "type": "string"
+    },
+    "methods": {
+      "items": {
+        "$ref": "#/$defs/MethodDescriptor"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "contract",
+    "methods"
+  ],
+  "title": "Catalog",
+  "type": "object"
+}

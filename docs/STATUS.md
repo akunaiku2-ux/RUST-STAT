@@ -7,7 +7,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
 | AGEN-1 | 81 | 1 | 30 | 0 | 182 |
-| AGEN-2 | 155 | 0 | 27 | 0 | 0 |
+| AGEN-2 | 154 | 0 | 28 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -25,13 +25,13 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Agen | Aktif | Berikutnya |
 |---|---|---|
 | AGEN-1 | P-008 Skema kontrak `contracts/v1/` | P-042 Registri metode terstruktur dan `registry-check`; P-009 Biner halo Windows Rust-murni; P-010 Pemeriksaan biner PE dan kemurnian |
-| AGEN-2 | - | P-101 Data referensi independen: C-101 sampai C-108; P-102 Data referensi independen: C-109 sampai C-116; C-118 Metode `general.missing` [P1]: 1 ID |
+| AGEN-2 | - | P-101 Data referensi independen: C-101 sampai C-108; P-102 Data referensi independen: C-109 sampai C-116; P-103 Data referensi independen: C-117 sampai C-118 |
 
 ## Jurnal terakhir
 
-- AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), koreksi import schema CORE
-- AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), P-008 CORE derive
-- AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), P-008 dimulai
+- AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), validasi boon dan exception lisensi P-008
+- AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), koreksi validator PLATFORM setelah guard merah
+- AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), P-008 CORE merged dan PLATFORM disiapkan
 - AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai
 - AGEN-2: 2026-12-25 08:14 UTC, C-106: `general.posthoc` [P1] selesai
 - AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai
@@ -73,6 +73,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Label | Issue |
 |---|---|
-| `bug` | 1 |
+| `bug` | 2 |
 | `for:agent2` | 2 |
+| `for:platform` | 1 |
 | `protocol-gap` | 1 |

@@ -1,0 +1,183 @@
+{
+  "$defs": {
+    "ColumnInfo": {
+      "properties": {
+        "dtype": {
+          "$ref": "#/$defs/DType"
+        },
+        "index": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "measure": {
+          "$ref": "#/$defs/Measure"
+        },
+        "n_missing": {
+          "description": "System and user-defined missing values.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "user_missing": {
+          "items": {
+            "$ref": "#/$defs/MissingRule"
+          },
+          "type": "array"
+        },
+        "value_labels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Labels by code, the code written as in the data.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "index",
+        "name",
+        "label",
+        "dtype",
+        "measure",
+        "value_labels",
+        "user_missing",
+        "n_missing"
+      ],
+      "type": "object"
+    },
+    "DType": {
+      "description": "The storage type of a column.",
+      "enum": [
+        "f64",
+        "i64",
+        "str",
+        "bool",
+        "date",
+        "datetime"
+      ],
+      "type": "string"
+    },
+    "Measure": {
+      "description": "The level of measurement of a variable.",
+      "enum": [
+        "nominal",
+        "ordinal",
+        "scale"
+      ],
+      "type": "string"
+    },
+    "MissingRule": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Scalar"
+        },
+        {
+          "properties": {
+            "hi": {
+              "format": "double",
+              "type": "number"
+            },
+            "lo": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "lo",
+            "hi"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "A user-defined missing value (SPSS `MISSING VALUES`): one code or an inclusive range."
+    },
+    "Scalar": {
+      "anyOf": [
+        {
+          "format": "double",
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "A code of a variable: a number or a text."
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "can_redo": {
+      "type": "boolean"
+    },
+    "can_undo": {
+      "type": "boolean"
+    },
+    "columns": {
+      "items": {
+        "$ref": "#/$defs/ColumnInfo"
+      },
+      "type": "array"
+    },
+    "dataset_id": {
+      "type": "string"
+    },
+    "filter_active": {
+      "type": "boolean"
+    },
+    "n_cols": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "n_rows": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "name": {
+      "type": "string"
+    },
+    "revision": {
+      "description": "Grows with every operation that changes the dataset.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "split_cols": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "weight_col": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "dataset_id",
+    "name",
+    "n_rows",
+    "n_cols",
+    "revision",
+    "can_undo",
+    "can_redo",
+    "filter_active",
+    "weight_col",
+    "split_cols",
+    "columns"
+  ],
+  "title": "DatasetInfo",
+  "type": "object"
+}
