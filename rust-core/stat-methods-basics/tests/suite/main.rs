@@ -11,6 +11,7 @@ mod discriminant;
 mod explore;
 mod frequencies;
 mod glm;
+mod missing;
 mod mixed;
 mod nonpar;
 mod posthoc;
