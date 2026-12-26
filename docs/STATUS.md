@@ -29,9 +29,9 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), validasi boon dan exception lisensi P-008
 - AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), koreksi validator PLATFORM setelah guard merah
 - AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), P-008 CORE merged dan PLATFORM disiapkan
-- AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), koreksi import schema CORE
 - AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai
 - AGEN-2: 2026-12-25 08:14 UTC, C-106: `general.posthoc` [P1] selesai
 - AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai
@@ -73,6 +73,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Label | Issue |
 |---|---|
-| `bug` | 1 |
+| `bug` | 2 |
 | `for:agent2` | 2 |
+| `for:platform` | 1 |
 | `protocol-gap` | 1 |
