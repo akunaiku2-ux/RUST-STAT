@@ -36,8 +36,6 @@ impl MotionPreferenceSource for WindowsMotionSource {
 
 #[cfg(windows)]
 mod platform {
-    use std::sync::Arc;
-
     use app_designsystem::motion::{
         MotionPreferenceListener, MotionPreferenceRegistration, MotionSourceError,
     };
@@ -63,7 +61,7 @@ mod platform {
                 },
             );
         let token = settings
-            .AnimationsEnabledChanged(handler)
+            .AnimationsEnabledChanged(&handler)
             .map_err(|_| MotionSourceError::QueryFailed)?;
         Ok(Box::new(WindowsMotionRegistration {
             settings,
