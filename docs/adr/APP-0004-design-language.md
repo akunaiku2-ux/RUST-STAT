@@ -105,8 +105,10 @@ shadow animation, and chart growth without changing functionality. Animation may
 running and only for damaged regions. Idle animation timers and continuous repaint are forbidden.
 
 A-045 owns the full catalogue, deterministic clock, initial/final-state tests, idle evidence, and automatic
-frame-budget degradation. Any later tuning requires an amendment to this ADR rather than a silent token
-change.
+frame-budget degradation. Its implementation and runtime-policy record is
+[APP-0005](APP-0005-motion-system.md), with the complete catalogue in
+[`docs/design/motion.md`](../design/motion.md). Any later tuning requires an amendment to this ADR rather
+than a silent token change.
 
 ### 6. Shell and custom-canvas boundaries are decided
 
