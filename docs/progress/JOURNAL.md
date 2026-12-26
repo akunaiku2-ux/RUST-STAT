@@ -1459,3 +1459,15 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - Commit CORE ini menambahkan `JsonSchema` pada 58 bentuk serde, tes delapan root Draft 2020-12, serta
   pembedaan required field untuk input deserialize dan output serialize. Cargo.lock baru menyusul lewat
   autofix; belum ada schema contracts/v1, generator, atau klaim compile/purity/validasi yang lulus.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), koreksi import schema CORE
+
+- Autofix `51981371119` pada `21c09c2` berakhir success tetapi annotation justru melaporkan
+  `unresolved import schemars::SchemaSettings`; exit workflow saja tidak dijadikan bukti lulus.
+  Bot `1bf888df19fbfdc0963a0f7164a6cddcbc6a43a7` menambahkan 63 baris Cargo.lock dan memformat kode.
+- Schemars 1.2.3 mengekspor `SchemaSettings` dari `schemars::generate`, bukan root. Tes kini memakai
+  `schemars::generate::SchemaSettings::draft2020_12()` fully qualified. CI pada bot lama bukan bukti
+  acceptance; head sesudah perbaikan ini harus menjalani autofix/CI/guard dan inspeksi annotation lagi.
+- Sandbox sempat di-clone ulang shallow dengan HEAD base tetapi working tree versi remote. Hash
+  comparison menemukan 665/665 file identik terhadap `21c09c2`; backup `/tmp/p008-pre-recovery` dibuat
+  sebelum reset ke commit remote yang sama. Tidak ada edit unik atau commit remote yang hilang.

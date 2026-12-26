@@ -1,6 +1,6 @@
 //! Derived schemas must retain the serde contract in both API directions (P-008).
 
-use schemars::{JsonSchema, SchemaSettings};
+use schemars::JsonSchema;
 use serde_json::Value;
 use stat_contract::{
     Catalog, DatasetInfo, EngineError, Issue, MethodRequest, MethodResult, Reference, RowsWindow,
@@ -8,7 +8,7 @@ use stat_contract::{
 };
 
 fn schema<T: JsonSchema>(serialize: bool) -> Value {
-    let settings = SchemaSettings::draft2020_12();
+    let settings = schemars::generate::SchemaSettings::draft2020_12();
     let settings = if serialize {
         settings.for_serialize()
     } else {
