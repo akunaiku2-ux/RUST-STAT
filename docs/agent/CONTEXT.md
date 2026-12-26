@@ -26,9 +26,9 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 29, TODO 82, BLOCKED_EXTERNAL 0; aktif: A-045; berikutnya: P-008, P-042, P-009.
+- AGEN-1: DONE 30, TODO 82, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-008, P-042, P-009.
 - AGEN-2: DONE 26, TODO 156, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, P-102, C-117.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), sumber A-044 merged dan closeout disiapkan.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), bukti A-045 untuk closeout.
 - Jurnal terakhir AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai.
 
 <!-- status:end -->
@@ -196,6 +196,30 @@
 - Batas tetap eksplisit: About presentation A-013; root notices P-014; accessibility/live-DPI/UIA/
   realized contrast A-032/A-033/A-035; performa A-034; resource/real-window P-009; enforcement luas
   A-046; framework/G1–G12 A-009. A-045 belum dimulai oleh closeout ini.
+
+## Sistem animasi dan jam deterministik (A-045)
+
+- PR #96/#97/#99 merged sebagai `caca346`, `dd6196d`, dan `d62207c`. Exact-head final `d9b1d95`
+  lulus motion 35/35 (`51964815939`), testkit 11/11 (`51964818068`), CI fast/X64/ARM64/digest
+  `51964686769`, dan ready guard `51965283346`; merged-main `d62207c` lulus CI/guard
+  `51966028199`/`51966028172`. Sync `49212ce` tree-identik dengan merged commit.
+- Katalog normatif `docs/design/motion.md` dan ADR `APP-0005` mengunci 41 ID, termasuk ring/bar untuk
+  kedua mode progres. Token/kurva/pegas, stagger kartu hasil <=200 ms, direct drag, release velocity,
+  damage region, serta recovery bertahap diuji secara deterministik. Runtime budget menurunkan/mematikan
+  motion tanpa mengubah token; empat fast frame memulihkan satu level.
+- Binding berlangganan sebelum initial read, re-query pada event, menolak notifikasi stale dengan
+  ticket, dan melepas registrasi eksplisit/best-effort. Subscription/query failure tidak boleh dianggap
+  enabled: subscription mengembalikan `Err` dan host wajib fail-closed ke reduced motion. Adapter
+  Windows memakai `UISettings.AnimationsEnabled` + `AnimationsEnabledChanged`, bukan SPI yang keliru
+  atau controller IoT ber-capability.
+- Bukti Windows runner terbatas pada query/registrasi/token removal dan `Unsupported` non-Windows;
+  real user preference-change delivery memerlukan tes OS-session reversibel dengan restorasi.
+  `IdleEvidence.cpu_percent` sengaja `None`: counter membuktikan no-deadline/no-redraw, bukan CPU
+  proses. CPU <=1% dan frame <=16 ms tetap pengukuran named-hardware A-034.
+- DONE hanya mencakup fondasi framework-independent/deterministik/dokumen dan smoke evidence di atas.
+  Owner approval, accessibility/UIA, hardware/live-DPI, real-window/resource, adopsi framework,
+  rendering komponen, dan enforcement luas tidak diklaim. Issue #93 tetap OPEN; counterexample
+  keempat pada merged-main `dd6196d` dicatat di komentar `8095206584` tanpa root-cause claim.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 
