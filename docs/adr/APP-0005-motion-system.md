@@ -1,6 +1,6 @@
 # APP-0005: Framework-independent motion system
 
-- Status: implementation record; exact-head verification in progress
+- Status: accepted for the framework-independent foundation; see verification boundary
 - Date: 2026-12-22
 - Task: A-045
 - Related: C.3c, A-009, A-011, A-013, A-032, A-034, A-046, P-031, APP-0001, APP-0004
@@ -156,6 +156,11 @@ scheduler behavior only. They are not process CPU measurements and do not prove 
 Acceptance requires exact-head focused Linux and Windows tests, formatting/lint/lockfile/ownership
 checks, PR CI/guard, and merged-main evidence recorded in the ledger and journal. Failed intermediate
 runs remain history and are not relabelled as passes.
+
+Observed final implementation head `d9b1d95` passed motion 35/35 (`51964815939`), testkit 11/11
+(`51964818068`), full CI `51964686769`, and ready guard `51965283346`. PR #99 merged as `d62207c`;
+merged-main CI/guard `51966028199`/`51966028172` passed. Sync `49212ce` is tree-identical to that
+merged commit. Earlier foundation/adapter evidence is recorded in JOURNAL and the A-045 ledger row.
 
 Even after those checks pass, A-045 acceptance is limited to the framework-independent foundation,
 its deterministic tests, documentation, and the Windows API query/registration smoke evidence actually

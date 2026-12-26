@@ -195,5 +195,5 @@ That delivery requires a separate reversible OS-session test with before/after r
 | Windows query and event token lifecycle | Non-Windows unsupported test; Windows runner smoke test | Reversible real OS-session event-delivery test |
 
 Exact-head run IDs and their limits are recorded in `docs/progress/JOURNAL.md`, the A-045 ledger row,
-and PR #96. A workflow's `success` conclusion is not treated as test evidence unless its job digest
-and annotations show the expected tests actually ran.
+PR #96/#97/#99, and the closeout acceptance record. A workflow's `success` conclusion is not treated
+as test evidence unless its job digest and annotations show the expected tests actually ran.

@@ -1387,3 +1387,40 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   merged commit dan memperbarui LEDGER/JOURNAL/CONTEXT/TRACEABILITY/ADR/checklist/research/blockers.
   Dokumen/blok turunan menunggu `autofix`. PR closeout, CI exact head, merged-`main`, sinkronisasi akhir,
   dan komentar penerimaan masih wajib. A-045 belum dimulai.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), bukti A-045 untuk closeout
+
+- Fondasi APP PR #96 merge squash sebagai `caca34637349a5538d0362b5270f9b8a56d4c6b5`. Exact-head
+  `ded1f3c` mempunyai motion 33/33 (`51955080772`), testkit 11/11 (`51955083429`), CI penuh
+  `51955086394`, dan ready guard `51956343720`; merged-main CI/guard `51956483323`/`51956483332`
+  hijau. Adapter PLATFORM PR #97 merge sebagai `dd6196d650c5a038c2cfa30c8c04b08bd28d9d8e`.
+  Exact-head `b8d36c5` lulus Linux `51958068443`, X64 `51957891516`, ARM64 `51957894091`, CI penuh
+  `51957896194`, dan ready guard `51958091011`. Tes Windows membuktikan query/registrasi/penghapusan
+  token, bukan delivery perubahan preferensi pengguna nyata.
+- Merged-main `dd6196d` tidak dilaporkan sepenuhnya hijau: guard `51959288305` lulus, fast dan X64
+  pada CI `51959288417` lulus, tetapi ARM64 job `160649991504` menemukan counterexample Shapiro–Wilk
+  keempat `[-3.125,3.375,0.125]`, scale `97.27775754596198`, shift `0.0`. Bukti ditambahkan ke Issue
+  #93 sebagai komentar `8095206584`; tidak ada root cause/unrelatedness yang disimpulkan dan tidak
+  ada file METHODS yang diubah AGEN-1.
+- PR final APP #99 merge sebagai `d62207c61ec32a85cee18ce2c81e25e62ac98a24`. Exact-head `d9b1d95`
+  lulus autofix `51964680794` tanpa anotasi/commit baru, motion 35/35 `51964815939`, testkit 11/11
+  `51964818068`, guard `51964686773` dan ready guard `51965283346`, serta CI `51964686769` pada fast
+  job `160665723438`, X64 `160667510480`, ARM64 `160667510511`, dan digest `160669493472`. Tes baru
+  mengunci tepat 41 ID, cakupan ring/bar untuk progres determinan/tak-tentu, deadline recovery
+  `Off → Reduced → Full`, dan initial velocity pada spring release scheduler.
+- Autofix `51960460051`/`51963919932` dan guard `51964228517` pada head superseded gagal karena
+  trailer nonkanonik/campuran dan `Agent: 1` yang kurang; run tersebut tidak dijadikan bukti lulus.
+  Reword tree-identik menormalkan `Workstream: app` dan melengkapi `Agent: 1`. Patch bot dipertahankan
+  dan di-replay tree-identik sebagai `d9b1d95`; focused test dan CI kemudian diulang pada exact-head
+  final. Sync `49212ce` mempunyai tree `850d4c9c7ac85d5c8bba326a91c3f6274d605b71`, identik dengan
+  merged-main `d62207c`.
+- Merged-main `d62207c` CI `51966028199` dan guard `51966028172` hijau. LEDGER/TRACEABILITY boleh
+  menandai DONE/`terbukti` hanya untuk fondasi motion framework-independent, jam/harness deterministik,
+  katalog/dokumen, dan smoke API Windows yang benar-benar diamati. Subscription failure mengembalikan
+  `Err` dan host wajib fail-closed ke reduced motion. `IdleEvidence.cpu_percent` tetap `None`;
+  counter hanya membuktikan tidak ada deadline/redraw saat scheduler diam.
+- Tidak ada klaim owner approval, accessibility/UIA, hardware/live-DPI, real-window/resource, adopsi
+  framework produksi, real preference-change delivery, CPU diam <=1%, frame <=16 ms, atau enforcement
+  luas. Pengukuran hardware milik A-034; delivery OS-session reversibel, komponen/rendering, dan
+  enforcement tetap pada tugas terpetakan. Issue #93 tetap OPEN dengan seluruh counterexample;
+  closeout record diverifikasi melalui PR tersendiri dan komentar penerimaan.
