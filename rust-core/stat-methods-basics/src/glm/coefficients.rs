@@ -5,7 +5,9 @@
 use stat_linalg::Matrix;
 use stat_math::special::{digamma, ln_gamma, trigamma};
 
-use crate::reg::coefficients::{cross_vector, cross_weighted, maximise, row_of, standard_errors, total};
+use crate::reg::coefficients::{
+    cross_vector, cross_weighted, maximise, row_of, standard_errors, total,
+};
 
 /// The fitted means of the linear predictor `x * beta`.
 fn means(x: &Matrix, beta: &[f64]) -> Option<Vec<f64>> {
@@ -21,7 +23,11 @@ fn means(x: &Matrix, beta: &[f64]) -> Option<Vec<f64>> {
 /// The Poisson deviance of counts `y` with means `mu`.
 fn poisson_deviance(y: &[f64], mu: &[f64]) -> f64 {
     2.0 * total(y.iter().zip(mu).map(|(&yi, &m)| {
-        let head = if yi > 0.0 { yi * libm::log(yi / m) } else { 0.0 };
+        let head = if yi > 0.0 {
+            yi * libm::log(yi / m)
+        } else {
+            0.0
+        };
         head - (yi - m)
     }))
 }
@@ -29,7 +35,11 @@ fn poisson_deviance(y: &[f64], mu: &[f64]) -> f64 {
 /// The NB2 deviance of counts `y` with means `mu` and parameter `theta`.
 fn negbin_deviance(y: &[f64], mu: &[f64], theta: f64) -> f64 {
     2.0 * total(y.iter().zip(mu).map(|(&yi, &m)| {
-        let head = if yi > 0.0 { yi * libm::log(yi / m) } else { 0.0 };
+        let head = if yi > 0.0 {
+            yi * libm::log(yi / m)
+        } else {
+            0.0
+        };
         head - (yi + theta) * libm::log((yi + theta) / (m + theta))
     }))
 }
@@ -93,7 +103,10 @@ pub fn poisson(x: &Matrix, y: &[f64]) -> Option<Poisson> {
     let fitted_out = maximise(&vec![0.0; x.columns()], &eval)?;
     let mu = means(x, &fitted_out.params)?;
     let mean_y = total(y.iter().copied()) / y.len() as f64;
-    let null_loglik = total(y.iter().map(|&yi| yi * libm::log(mean_y) - mean_y - ln_gamma(yi + 1.0)));
+    let null_loglik = total(
+        y.iter()
+            .map(|&yi| yi * libm::log(mean_y) - mean_y - ln_gamma(yi + 1.0)),
+    );
     let null_mu = vec![mean_y; y.len()];
     Some(Poisson {
         se: standard_errors(&fitted_out.info)?,
@@ -161,11 +174,11 @@ fn negbin_eval(x: &Matrix, y: &[f64]) -> impl Fn(&[f64]) -> Option<(f64, Vec<f64
             loglik += ln_gamma(yi + theta) - ln_gamma(theta) - ln_gamma(yi + 1.0)
                 + theta * libm::log(theta / (theta + m))
                 + yi * libm::log(m / (theta + m));
-            grad_theta += digamma(yi + theta) - digamma(theta)
-                + libm::log(theta / (theta + m))
-                + 1.0
-                - (theta + yi) / (theta + m);
-            second_theta += trigamma(yi + theta) - trigamma(theta) + 1.0 / theta - 1.0 / (theta + m)
+            grad_theta +=
+                digamma(yi + theta) - digamma(theta) + libm::log(theta / (theta + m)) + 1.0
+                    - (theta + yi) / (theta + m);
+            second_theta += trigamma(yi + theta) - trigamma(theta) + 1.0 / theta
+                - 1.0 / (theta + m)
                 + (yi - m) / ((theta + m) * (theta + m));
             weights_bb.push(m * theta * (theta + yi) / ((theta + m) * (theta + m)));
             resid_cross.push(m * (yi - m) / ((theta + m) * (theta + m)));

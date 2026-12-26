@@ -4,7 +4,7 @@
 
 mod coefficients;
 
-pub use coefficients::{negbin, poisson, NegBin, Poisson};
+pub use coefficients::{NegBin, Poisson, negbin, poisson};
 
 use stat_contract::{
     EngineError, MethodDescriptor, MethodRequest, MethodResult, Profile, Reference,
@@ -16,9 +16,9 @@ use stat_report::{Cell, Column, TableBuilder, Words};
 use crate::descriptives::table;
 use crate::frame::{level_option, numeric_slot, result_of, w};
 use crate::reg::{
-    aic, build_numeric, cases_table, intercept_option_spec, nelder_wedderburn_1972, normal_crit,
-    opt_cell, p_z, reason_df, reason_singular, reference, response_slot, row_of, scale_lead,
-    validate_regression, RegData, PREDICTORS,
+    PREDICTORS, RegData, aic, build_numeric, cases_table, intercept_option_spec,
+    nelder_wedderburn_1972, normal_crit, opt_cell, p_z, reason_df, reason_singular, reference,
+    response_slot, row_of, scale_lead, validate_regression,
 };
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
@@ -90,15 +90,19 @@ fn term_cells(estimate: Option<f64>, se: Option<f64>, crit: f64, reason: &Words)
 }
 
 fn coefficients_table(cx: &RunCx<'_>) -> TableBuilder {
-    table("coefficients", w("Koefisien", "Coefficients"), &scale_lead(cx))
-        .column(Column::text("term", w("Istilah", "Term")))
-        .column(Column::num("estimate", w("Taksiran", "Estimate"), 4))
-        .column(Column::num("se", w("Galat baku", "Std. error"), 4))
-        .column(Column::num("z", w("z", "z"), 4))
-        .column(Column::p("p", w("p", "p")))
-        .column(Column::num("lower", w("Batas bawah", "Lower bound"), 4))
-        .column(Column::num("upper", w("Batas atas", "Upper bound"), 4))
-        .column(Column::num("irr", w("IRR", "IRR"), 4))
+    table(
+        "coefficients",
+        w("Koefisien", "Coefficients"),
+        &scale_lead(cx),
+    )
+    .column(Column::text("term", w("Istilah", "Term")))
+    .column(Column::num("estimate", w("Taksiran", "Estimate"), 4))
+    .column(Column::num("se", w("Galat baku", "Std. error"), 4))
+    .column(Column::num("z", w("z", "z"), 4))
+    .column(Column::p("p", w("p", "p")))
+    .column(Column::num("lower", w("Batas bawah", "Lower bound"), 4))
+    .column(Column::num("upper", w("Batas atas", "Upper bound"), 4))
+    .column(Column::num("irr", w("IRR", "IRR"), 4))
 }
 
 fn cases_rows_table(cx: &RunCx<'_>) -> TableBuilder {
@@ -159,7 +163,11 @@ impl Method for PoissonMethod {
         let mut summary = table("summary", w("Ringkasan", "Summary"), &scale_lead(cx))
             .column(Column::int("n", w("N", "N")))
             .column(Column::int("df_residual", w("db residual", "Residual df")))
-            .column(Column::num("loglik", w("Log-likelihood", "Log-likelihood"), 4))
+            .column(Column::num(
+                "loglik",
+                w("Log-likelihood", "Log-likelihood"),
+                4,
+            ))
             .column(Column::num(
                 "null_loglik",
                 w("Loglik. nol", "Null log-likelihood"),
@@ -195,10 +203,7 @@ impl Method for PoissonMethod {
                 let se = fit.as_ref().and_then(|f| f.se[j]);
                 let mut cells = vec![Cell::Words(label.clone())];
                 cells.extend(term_cells(estimate, se, crit, &reason));
-                cells.push(opt_cell(
-                    estimate.map(|b| libm::exp(b)),
-                    &reason,
-                ));
+                cells.push(opt_cell(estimate.map(libm::exp), &reason));
                 coefficients.row(row_of(data, cells));
             }
             let dispersion = match &fit {
@@ -304,7 +309,11 @@ impl Method for NegBinMethod {
         let mut summary = table("summary", w("Ringkasan", "Summary"), &scale_lead(cx))
             .column(Column::int("n", w("N", "N")))
             .column(Column::int("df_residual", w("db residual", "Residual df")))
-            .column(Column::num("loglik", w("Log-likelihood", "Log-likelihood"), 4))
+            .column(Column::num(
+                "loglik",
+                w("Log-likelihood", "Log-likelihood"),
+                4,
+            ))
             .column(Column::num(
                 "null_loglik",
                 w("Loglik. nol", "Null log-likelihood"),
@@ -323,7 +332,11 @@ impl Method for NegBinMethod {
                 4,
             ))
             .column(Column::num("theta", w("Theta", "Theta"), 4))
-            .column(Column::num("theta_se", w("Galat baku theta", "Theta std. error"), 4));
+            .column(Column::num(
+                "theta_se",
+                w("Galat baku theta", "Theta std. error"),
+                4,
+            ));
         let mut cases_rows = cases_rows_table(cx);
         let crit = normal_crit(request);
 
@@ -342,10 +355,7 @@ impl Method for NegBinMethod {
                 let se = fit.as_ref().and_then(|f| f.se[j]);
                 let mut cells = vec![Cell::Words(label.clone())];
                 cells.extend(term_cells(estimate, se, crit, &reason));
-                cells.push(opt_cell(
-                    estimate.map(|b| libm::exp(b)),
-                    &reason,
-                ));
+                cells.push(opt_cell(estimate.map(libm::exp), &reason));
                 coefficients.row(row_of(data, cells));
             }
             let dispersion = match &fit {
