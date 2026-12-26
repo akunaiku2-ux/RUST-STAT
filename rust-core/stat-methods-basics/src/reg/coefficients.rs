@@ -11,6 +11,11 @@ fn total(values: impl Iterator<Item = f64>) -> f64 {
     sum(&collected)
 }
 
+/// Whether the value is a (finite or infinite) positive number, excluding NaN.
+fn positive(value: f64) -> bool {
+    matches!(value.partial_cmp(&0.0), Some(std::cmp::Ordering::Greater))
+}
+
 /// The stable logistic function.
 fn sigmoid(z: f64) -> f64 {
     if z >= 0.0 {
@@ -67,11 +72,12 @@ fn cross_vector(x: &Matrix, v: &[f64]) -> Vec<f64> {
 
 /// The log-likelihood of the saturated class proportions.
 fn null_loglik(counts: &[usize]) -> f64 {
-    let n: f64 = counts.iter().map(|&c| c as f64).sum();
-    counts
-        .iter()
-        .map(|&c| if c == 0 { 0.0 } else { c as f64 * libm::log(c as f64 / n) })
-        .sum()
+    let n: f64 = total(counts.iter().map(|&c| c as f64));
+    total(
+        counts
+            .iter()
+            .map(|&c| if c == 0 { 0.0 } else { c as f64 * libm::log(c as f64 / n) }),
+    )
 }
 
 /// One Newton maximisation: parameters, log-likelihood, information matrix at
@@ -321,7 +327,7 @@ pub fn logit_multinomial(x: &Matrix, codes: &[usize], classes: usize) -> Option<
             let max_eta = eta.iter().copied().fold(f64::NEG_INFINITY, f64::max);
             let exps: Vec<f64> = eta.iter().map(|&z| libm::exp(z - max_eta)).collect();
             let denom = total(exps.iter().copied());
-            if !(denom > 0.0) || codes[i] >= classes {
+            if !positive(denom) || codes[i] >= classes {
                 return None;
             }
             loglik += eta[codes[i]] - max_eta - libm::log(denom);
@@ -425,7 +431,7 @@ pub fn ordinal_logit(x: &Matrix, codes: &[usize], classes: usize) -> Option<Ordi
     let eval = |params: &[f64]| -> Option<(f64, Vec<f64>, Matrix)> {
         let beta = &params[..p];
         let thresholds = &params[p..];
-        if thresholds.windows(2).any(|pair| !(pair[1] > pair[0])) {
+        if thresholds.windows(2).any(|pair| !positive(pair[1] - pair[0])) {
             return None;
         }
         let mut grad = vec![0.0; dim];
@@ -442,7 +448,7 @@ pub fn ordinal_logit(x: &Matrix, codes: &[usize], classes: usize) -> Option<Ordi
             let lower = if c == 0 { 0.0 } else { gamma[c - 1] };
             let upper = if c == classes - 1 { 1.0 } else { gamma[c] };
             let pi = upper - lower;
-            if !(pi > 0.0) || !pi.is_finite() {
+            if !positive(pi) || !pi.is_finite() {
                 return None;
             }
             loglik += libm::log(pi);
@@ -603,7 +609,7 @@ pub fn collinearity(x: &Matrix) -> Vec<Collinearity> {
             let target = column_of(x, j);
             let mean = total(target.iter().copied()) / target.len() as f64;
             let tss = total(target.iter().map(|&v| (v - mean) * (v - mean)));
-            if !(tss > 0.0) {
+            if !positive(tss) {
                 return Collinearity {
                     vif: None,
                     tolerance: 0.0,
@@ -650,7 +656,7 @@ pub fn condition(x: &Matrix) -> Option<(Vec<f64>, Vec<f64>, Vec<Vec<f64>>)> {
         let mean = total(column.iter().copied()) / column.len() as f64;
         let centred: Vec<f64> = column.iter().map(|&v| v - mean).collect();
         let rss = total(centred.iter().map(|v| v * v));
-        if !(rss > 0.0) || !rss.is_finite() {
+        if !positive(rss) || !rss.is_finite() {
             return None;
         }
         let scale = rss.sqrt();
@@ -678,7 +684,7 @@ pub fn condition(x: &Matrix) -> Option<(Vec<f64>, Vec<f64>, Vec<Vec<f64>>)> {
         .iter()
         .map(|&j| {
             let lambda = eigen.values[j];
-            if !(lambda > 0.0) {
+            if !positive(lambda) {
                 return vec![f64::NAN; p];
             }
             let vector = eigen.vectors.column(j);

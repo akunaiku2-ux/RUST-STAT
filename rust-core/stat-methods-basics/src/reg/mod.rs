@@ -1349,7 +1349,7 @@ impl Method for LogitBinaryMethod {
                 }
             };
             let reason = blocked.clone().unwrap_or_else(reason_no_fit);
-            let event_label = if data.present.len() >= 2 { data.present_label(1) } else { Words::empty() };
+            let event_label = if data.present.len() >= 2 { data.present_label(1) } else { Words::same("") };
             let mut labels: Vec<Words> = vec![Words::same("(Intercept)")];
             labels.extend(data.predictor_labels.iter().cloned());
             for (j, label) in labels.iter().enumerate() {
