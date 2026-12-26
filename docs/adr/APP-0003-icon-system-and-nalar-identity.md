@@ -58,10 +58,12 @@ asset variant, output geometry, tint, and direction so theme/accent/DPI changes 
 image. Cache hits are mechanism tests, not performance benchmarks.
 
 PNG/ICO container encoding stays in Nalar's Rust source and uses the already-resolved pure-Rust
-`miniz_oxide` 0.9.1 for deterministic zlib level 6; upstream source reports `MIT OR Zlib OR Apache-2.0`
-and MSRV 1.60, while the lockfile and CI remain the package-validation authority. The decoder is
-limited to non-interlaced RGBA8/filter-0 Nalar PNGs, bounds output from dimensions validated at IHDR,
-and checks chunk CRCs plus zlib Adler-32. It is not presented as a general PNG decoder.
+`miniz_oxide` 0.9.1 for deterministic zlib level 6. The [exact-package audit](../research/miniz-oxide-0.9.1-audit.md)
+verifies the registry checksum, release-commit provenance, `MIT OR Zlib OR Apache-2.0` licence files,
+and locked source. The manifest and registry API declare no `rust-version`; the upstream changelog
+states MSRV 1.60, but no Rust 1.60 compile was run. The decoder is limited to non-interlaced
+RGBA8/filter-0 Nalar PNGs, bounds output from dimensions validated at IHDR, and checks chunk CRCs
+plus zlib Adler-32. It is not presented as a general PNG decoder.
 
 ### 3. Semantic tint and consumption contracts stay independent of a UI framework
 
@@ -127,9 +129,11 @@ insertion belongs to P-009/PLATFORM-0003, not this foundation.
   Its four exact-head artifacts are linked in PR #82 `issuecomment-8065943249`, but those ZIPs have not been
   opened by the agent or owner; metadata hashes are not visual inspection evidence.
 - The locked dependency graph, `purity deps`, and Windows x64/ARM64 builds passed in that CI run.
-  No `cargo deny` invocation was found in the current workflows/xtask. The exact miniz_oxide 0.9.1
-  crate tarball has not been independently downloaded for licence/MSRV inspection; upstream master and
-  index metadata are not substitutes for that check.
+  No `cargo deny` invocation was found in the current workflows/xtask. The separate
+  [exact miniz_oxide 0.9.1 package audit](../research/miniz-oxide-0.9.1-audit.md) has now read the
+  registry archive endpoint and exact release source, matched the registry/index/lockfile checksum,
+  and inspected licences, MSRV evidence, locked source, and RustSec advisories. It explicitly does
+  not claim a local binary-archive hash recomputation, an MSRV compile, or a `cargo deny` run.
 - Diagnostic PNGs reconstructed from successful CI annotations and all nine ICO payloads passed
   independent structure/CRC/zlib checks and were opened for limited visual review. The actual exact-head
   CI artifact ZIPs have now also been retrieved through a temporary authenticated runner relay: all four

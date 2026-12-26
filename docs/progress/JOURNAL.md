@@ -1193,5 +1193,32 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - Status tetap **IN_PROGRESS** dan TRACEABILITY tetap **sebagian**. Pemilik masih harus membuka artefak CI
   terbaru serta memutuskan visual/accessibility/usability, termasuk native 16 px, fine regression points,
   confidence band, realized contrast, hardware DPI, UIA, performa, About shell, dan resource Windows.
-  Audit tarball exact-version `miniz_oxide` 0.9.1 untuk lisensi/MSRV juga tetap terbuka. Tidak ada DONE,
-  merge PR #82, penutupan Issue #84, closeout, atau pekerjaan A-045 yang diklaim.
+  Pada entri sebelumnya audit tarball exact-version `miniz_oxide` 0.9.1 untuk lisensi/MSRV masih
+  dicatat terbuka; entri berikut menyempurnakan bukti tersebut. Tidak ada DONE, merge PR #82,
+  penutupan Issue #84, closeout, atau pekerjaan A-045 yang diklaim.
+
+## 2026-12-22 UTC, audit paket exact `miniz_oxide` 0.9.1
+
+- Audit agen untuk dependensi yang dikunci kini didokumentasikan di
+  `docs/research/miniz-oxide-0.9.1-audit.md`. Endpoint arsip registry dan source browser Docs.rs
+  exact `0.9.1` dibaca langsung, bukan hanya snippet pencarian; file manifest/lisensi juga dibaca pada
+  commit rilis immutable `4e582392df3a739d2b0dfd2c537dc33e8942be38` dengan `path_in_vcs = miniz_oxide`.
+- Checksum `b63fbc4a50860e98e7b2aa7804ded1db5cbc3aff9193adaff57a6931bf7c4b4c` cocok antara crates.io
+  API, registry index, dan `Cargo.lock`; API melaporkan ukuran 70.519 byte, `yanked = false`, dan
+  `rust_version = null`. Lisensi exact ialah `MIT OR Zlib OR Apache-2.0`, dengan keempat file notice
+  telah dibaca. Manifest tidak mendeklarasikan `rust-version`; changelog 0.9.0 menyatakan MSRV 1.60,
+  tetapi tidak ada compile Rust 1.60 yang diklaim.
+- Closure lockfile aktual ialah `miniz_oxide 0.9.1` -> `adler2 2.0.1` saja; `flate2` memakai `zlib-rs`
+  dan bukan jalur miniz tambahan. Source exact memakai `#![forbid(unsafe_code)]`, `adler2` saat SIMD
+  nonaktif, serta API decompress dengan batas output yang dipakai Nalar/xtask. Rilis 0.9.1 memuat fix
+  Huffman `c40992ad6df8040794df767290ed0ffc45edc2e0`.
+- RustSec `main` commit `bc59f0e1a3b483937cc168f612e1fee83e0216ec` memiliki 2.806 entri tree tanpa
+  truncation dan tidak memuat path advisory `miniz_oxide` atau `adler2`. `RUSTSEC-2025-0056` berlaku
+  untuk package berbeda `adler` dan justru merekomendasikan `adler2`; tidak salah diterapkan ke lockfile.
+  Tidak ada invocasi `cargo deny` yang ditemukan, jadi inspeksi database tidak diklaim sebagai run
+  `cargo deny`.
+- Batas tetap eksplisit: direct `curl` sandbox gagal pada TLS, sehingga tidak ada recomputasi SHA-256
+  byte arsip lokal; audit ini juga bukan sertifikasi keamanan. Status A-044 tetap **IN_PROGRESS** dan
+  TRACEABILITY tetap **sebagian**. Review pemilik current-head, native 16 px, accessibility/usability,
+  realized contrast, hardware DPI, UIA, performa, About/framework, resource Windows, dan closeout
+  tetap terbuka. Tidak ada DONE, merge, penutupan Issue #84, atau perpindahan ke A-045.

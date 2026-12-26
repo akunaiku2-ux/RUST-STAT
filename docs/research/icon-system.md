@@ -85,21 +85,24 @@ Exact-version documentation was checked before selecting APIs:
   require resolver arguments. These are comparison-only findings, not production suitability claims.
 - `ico` 0.6.0 and `png` 0.18.1 APIs were inspected as alternatives. A-044 uses a small deterministic
   Rust PNG/ICO container encoder with `miniz_oxide` 0.9.1 for zlib/DEFLATE level 6. The crate was
-  already in the workspace graph. Upstream source inspected at
-  `760072554b0e80efc832a681e3affba1e652a030` declares MSRV 1.60 and `MIT OR Zlib OR Apache-2.0`;
-  this is source provenance, not a substitute for validating the locked crates.io tarball. The
-  lockfile pins checksum `b63fbc4a50860e98e7b2aa7804ded1db5cbc3aff9193adaff57a6931bf7c4b4c`.
-  PNG output remains RGBA8/filter 0, while the
-  bounded decoder accepts standard compressed zlib streams rather than only stored blocks. Structural
-  tests, an independent Python-zlib fixture, and artifact inspection are still required; writing the
-  container ourselves is not evidence of decoder compatibility by itself.
+  already in the workspace graph. The [exact-package audit](miniz-oxide-0.9.1-audit.md) reads the
+  locked registry archive endpoint, exact-version Docs.rs source, and immutable release commit
+  `4e582392df3a739d2b0dfd2c537dc33e8942be38`; it verifies checksum
+  `b63fbc4a50860e98e7b2aa7804ded1db5cbc3aff9193adaff57a6931bf7c4b4c`,
+  `MIT OR Zlib OR Apache-2.0`, and the locked `adler2` closure. The manifest/API declare no
+  `rust-version`; the changelog states MSRV 1.60, without a Rust 1.60 compile claim. PNG output
+  remains RGBA8/filter 0, while the bounded decoder accepts standard compressed zlib streams rather
+  than only stored blocks. Structural tests, an independent Python-zlib fixture, and artifact
+  inspection are still required; writing the container ourselves is not evidence of decoder
+  compatibility by itself.
 
 ## 5. Dependency and purity pre-screen
 
 The crates.io index was queried through the pinned GitHub index repository. Important selected
 releases are `roxmltree` 0.21.3 (MSRV 1.60), `svgtypes` 0.15.3 (MSRV 1.65), `tiny-skia` 0.12.0 (no
-declared MSRV), `tiny-skia-path` 0.12.0 (no declared MSRV), and `miniz_oxide` 0.9.1 (MSRV 1.60), all
-below or absent relative to the workspace Rust 1.100 requirement. Default `tiny-skia` features
+declared MSRV), `tiny-skia-path` 0.12.0 (no declared MSRV), and `miniz_oxide` 0.9.1
+(changelog MSRV 1.60; no declared `rust-version`), all below or absent relative to the workspace
+Rust 1.100 requirement. Default `tiny-skia` features
 include `std`, `simd`, and `png-format`; the production dependency disables defaults and enables only
 `std`. `roxmltree` defaults are limited
 to `std` and `positions`.
@@ -158,9 +161,11 @@ An independent local probe recomputed all 180 asset lengths, SHA-256 values, and
 SHA-1 identities: 30 semantic names × 16/20/24 × regular/filled, 132,085 bytes, with no missing or
 orphaned SVG and no tracked PNG/ICO/font binary. These local checks supplement rather than replace
 GitHub CI. The resolved build passed `purity deps` and Windows builds; no `cargo deny` invocation was
-found in the current workflows/xtask. The exact miniz_oxide 0.9.1 crate tarball still has not been
-independently downloaded for licence/MSRV inspection, so upstream master is not cited as crate-tarball
-proof.
+found in the current workflows/xtask. The separate
+[exact miniz_oxide 0.9.1 package audit](miniz-oxide-0.9.1-audit.md) has now read the registry archive
+endpoint, exact-version Docs.rs source, and immutable release-commit files; it records the matching
+registry/index/lockfile checksum, licences, MSRV evidence, locked source, and RustSec result. Direct
+sandbox `curl` still fails, so no local binary-archive hash recomputation or MSRV compile is claimed.
 
 For limited visual review only, successful diagnostic dev-run annotations were reconstructed into 13
 PNG sheets plus the ICO. Independent Python validation checked PNG chunks/CRCs, zlib/Adler, scanlines,

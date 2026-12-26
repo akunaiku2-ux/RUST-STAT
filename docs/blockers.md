@@ -6,6 +6,15 @@ bisa dilakukan manusia.
 
 ## Hambatan terbuka tanpa perpindahan tugas (A-044)
 
+- **Audit dependensi exact `miniz_oxide` 0.9.1 telah dicatat, dengan batas bukti eksplisit.** Lihat
+  `docs/research/miniz-oxide-0.9.1-audit.md`. Arsip endpoint registry dan source exact-version telah
+  dibaca; checksum crates.io API, registry index, dan `Cargo.lock` cocok, provenance release commit
+  dan lisensi terverifikasi, closure lockfile hanya `adler2`, dan RustSec pada commit `bc59f0e1`
+  tidak memuat advisory untuk kedua paket. Direct `curl` sandbox tetap gagal sehingga tidak ada
+  recomputasi SHA-256 byte arsip lokal; manifest/API tidak mendeklarasikan `rust-version`, changelog
+  menyatakan MSRV 1.60, dan compile MSRV belum dilakukan. Ini bukan alasan menandai A-044 DONE:
+  review pemilik atas artefak current-head dan seluruh gerbang visual/accessibility/usability serta
+  realized application tetap terbuka.
 - **A-044, 2026-12-22: route direct Azure masih gagal, tetapi bukti artefak exact-head telah diperoleh.**
   Issue #84 (`blocker`, `for:agent1`) tetap OPEN. Head kode `37ae4d8` lulus CI 51771439989 dan guard
   51771442901. Keempat artefak run tersebut kini berhasil diunduh melalui relay runner terautentikasi

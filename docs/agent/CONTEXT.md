@@ -178,6 +178,14 @@
   tint dan skala 100–300%; registri `IconId` tanpa aset yatim dan render tidak kosong; galeri snapshot
   tanpa jendela; identitas N/wordmark dari kode Rust dalam varian warna, monokrom, dan kontras tinggi;
   serta ICO multi-ukuran yang dihasilkan ke `target/`, bukan di-commit.
+- Audit paket exact `miniz_oxide` 0.9.1 telah didokumentasikan di
+  `docs/research/miniz-oxide-0.9.1-audit.md`: checksum registry/index/lockfile cocok, provenance
+  commit `4e582392df3a739d2b0dfd2c537dc33e8942be38`, lisensi MIT/Zlib/Apache-2.0, closure lockfile
+  hanya `adler2`, dan tidak ada advisory RustSec untuk `miniz_oxide`/`adler2` pada commit database
+  `bc59f0e1a3b483937cc168f612e1fee83e0216ec`. Manifest/API tidak mendeklarasikan `rust-version`;
+  changelog menyatakan MSRV 1.60, tetapi tidak ada compile MSRV atau recomputasi SHA-256 byte arsip
+  lokal yang diklaim. Ini menutup pemeriksaan agen pada batas bukti tersebut, bukan gerbang visual
+  atau realized-application A-044.
 - Implementasi sumber kini ada: 180 SVG Fluent terpin, registri/renderer/cache/tint/DPI, identitas dan
   wordmark vektor, ICO build, data About, galeri headless, serta tes aset/render/artefak. Source head
   `a66c81511aa7b6ec3959465381763640b8db5748` hanya membersihkan komentar tes dan teks batas review manifest
