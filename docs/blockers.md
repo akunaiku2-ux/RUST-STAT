@@ -6,8 +6,8 @@ bisa dilakukan manusia.
 
 ## Hambatan terbuka tanpa perpindahan tugas (A-044)
 
-- **Pembaruan koreksi native 16 px (`aeb09a2`): artefak aktual telah dibuka agen, tetapi head rekord
-  akhir dan penerimaan pemilik belum selesai.** Varian pixel-hinted kini mempunyai N yang jelas,
+- **Pembaruan koreksi native 16 px (`aeb09a2` → `e13aebd`): artefak aktual telah dibuka agen, tetapi
+  penerimaan pemilik belum selesai.** Varian pixel-hinted kini mempunyai N yang jelas,
   empat titik solid, regresi, dan pita yang dapat dibedakan pada lima baris brand/monokrom/kontras
   tinggi. Guard 51931508112 lulus; PR 51931508082 lulus kompilasi/lint/dok/purity tetapi gagal pada
   baseline CRC lama yang kemudian diperbarui dari byte aktual. Artefak fast 17905741846 (235.109 byte,
@@ -15,12 +15,16 @@ bisa dilakukan manusia.
   ZIP/dekode; gambar native dan galeri dibuka terpisah dari zoom nearest-neighbor. Ini bukti agen
   terbatas, bukan accessibility, realized contrast, hardware-DPI, UIA, performa, real-window, atau
   persetujuan pemilik. Dua belas komentar relay dihapus, tidak ada artefak relay, dan workflow/
-  commit sementara telah dikeluarkan dari branch. Head rekord akhir tetap memerlukan CI/guard dan
-  inspeksi artefak sendiri. About presentation -> A-013; root notice -> P-014; accessibility/DPI ->
+  commit sementara telah dikeluarkan dari branch. Head `e13aebd` kemudian lulus autofix 51934329104,
+  dispatch CI 51934488412 (fast/X64/ARM64/digest), dan guard 51934490546. Artefak fast aktual
+  17906369402 (235.065 byte, SHA-256 `97b0e34a…66fa57`) diverifikasi melalui relay 51935768793;
+  seluruh baseline dekode cocok, 11 PNG+sembilan payload ICO dan crop native dibuka, lalu 12 komentar
+  relay dihapus dengan nol artefak relay. Setiap head rekord berikutnya tetap memerlukan bukti sendiri.
+  About presentation -> A-013; root notice -> P-014; accessibility/DPI ->
   A-032/A-033/A-035; performa -> A-034; resource/real-window -> P-009; enforcement luas -> A-046.
   Tidak ada DONE/merge/penutupan Issue #84/A-045.
-- **Pembaruan terbaru: artefak sumber `0d31501` telah diverifikasi dan dibuka agen, tetapi penerimaan
-  belum selesai.** Keempat artefak run 51919271261 (17900643847, 17900338397, 17900064581, dan
+- **Riwayat artefak sumber `0d31501`: artefak telah diverifikasi dan dibuka agen, tetapi penerimaan
+  pemilik belum selesai.** Keempat artefak run 51919271261 (17900643847, 17900338397, 17900064581, dan
   17901132507) cocok ukuran/SHA-256 aktual, lulus integritas ZIP, dan telah dibuka; 13 file galeri
   byte-identik antar fast/x64/ARM64, validasi struktur 11 PNG/sembilan ICO lulus, dan JSON lane/digest
   menunjuk SHA serta job yang diharapkan. Ini bukti untuk `0d31501`, bukan otomatis untuk head rekord
@@ -64,13 +68,13 @@ bisa dilakukan manusia.
   Artefak exact-head 17842858824, 17843321003, 17843287709, dan 17843211507 semuanya dibuka; seluruh
   PNG/ICO dan JSON lane/digest diperiksa. Bukti lengkap ada di PR #82 `issuecomment-8065024409` dan
   Issue #84 `issuecomment-8065027990`. Workflow sementara, chunk, dan artefak canary telah dihapus.
-- Tindakan tersisa: pemilik/manusia meninjau gambar artefak final-record-head dan memutuskan penerimaan
-  native 16 px; penerimaan accessibility, realized contrast, hardware DPI, UIA, performa, About shell,
-  dan resource Windows tetap terpisah. Agen masih harus membuktikan CI/autofix/guard pada head rekord
-  akhir. Pemilik/perantara jaringan
-  masih perlu memperbaiki route direct Azure bila route itu diperlukan. Setelah itu agen menindaklanjuti
-  temuan visual dan menjalankan closeout exact-head/merged-main; tidak ada closeout atau merge yang
-  diklaim di entri ini.
+- Tindakan tersisa: pemilik/manusia meninjau gambar artefak head yang ditautkan dan memutuskan
+  penerimaan native 16 px; penerimaan accessibility, realized contrast, hardware DPI, UIA, performa,
+  About shell, dan resource Windows tetap terpisah. Agen membuktikan CI/autofix/guard dan inspeksi
+  artefak secara terpisah untuk setiap head rekord; bukti `e13aebd` tidak otomatis dipindahkan.
+  Pemilik/perantara jaringan masih perlu memperbaiki route direct Azure bila route itu diperlukan.
+  Setelah itu agen menindaklanjuti temuan visual dan menjalankan closeout exact-head/merged-main;
+  tidak ada closeout atau merge yang diklaim di entri ini.
 
 ## Catatan izin (tidak menghambat tugas)
 

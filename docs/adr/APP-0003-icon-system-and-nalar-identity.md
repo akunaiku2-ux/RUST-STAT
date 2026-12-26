@@ -170,10 +170,12 @@ insertion belongs to P-009/PLATFORM-0003, not this foundation.
   artifact 17905741846 (235,109 bytes, SHA-256 `ebf4c121…42571`); its decoded gallery/ICO images were
   opened and the corrected N, four points, and band were discernible across all five identity rows.
   The relay comments and temporary workflow were removed. Snapshot CRCs were refreshed from those
-  decoded bytes; the final record head still requires its own exact-head run and inspection. Full
-  boundaries and values are in [the evidence log](../research/icon-system.md#native-16px-optical-correction-and-actual-artifact-review).
-- A-044 remains IN_PROGRESS pending exact-head agent inspection of the native-16px/gallery/ICO
-  artifacts, resolution of any finding, and the required owner visual decision. About-screen
+  decoded bytes. Record head `e13aebd` then passed exact CI 51934488412 and guard 51934490546; its
+  actual fast artifact 17906369402 was independently decoded and opened through relay 51935768793.
+  Every later record head still requires its own run and inspection. Full boundaries and values are
+  in [the evidence log](../research/icon-system.md#native-16px-optical-correction-and-actual-artifact-review).
+- A-044 remains IN_PROGRESS pending the required owner visual decision and resolution of any finding
+  from exact-head agent inspection of the native-16px/gallery/ICO artifacts. About-screen
   presentation belongs to A-013; live host colour/DPI, UIA, and realized contrast belong to
   A-013/A-032/A-033/A-035; performance belongs to A-034; Windows resource embedding and real-window
   proof belong to P-009; broader enforcement belongs to A-046; and root notice aggregation belongs to

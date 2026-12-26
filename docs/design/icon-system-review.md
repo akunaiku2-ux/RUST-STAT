@@ -1,7 +1,7 @@
 # A-044 icon-applicable C.3d review checklist
 
 - Task: A-044 (MASTER_PROMPT C.3b, applicable C.3d items, and C.7)
-- Status: **implementation review; exact-head artifact inspection and owner acceptance remain open**
+- Status: **implementation review; owner acceptance remains open**
 - Decision record: [APP-0003](../adr/APP-0003-icon-system-and-nalar-identity.md)
 - Evidence log: [icon-system research](../research/icon-system.md)
 
@@ -10,10 +10,13 @@ turn a headless asset gallery into a production shell, a Windows window, a UIA t
 DPI/accessibility test. A-046 owns general UI enforcement infrastructure; it does not waive the
 artifact inspection required from A-044 by C.7.
 
-The corrected `aeb09a2` fast artifact 17905741846 has already been opened through verified relay
-51932374075: native row crops and the gallery/ICO images show the major N, four solid points, and band
-across all five identity rows. That is limited agent evidence for that head only. The final record head
-still has an open exact-head CI/guard and artifact-inspection item, followed by the owner visual decision.
+The corrected `aeb09a2` fast artifact 17905741846 was opened through verified relay 51932374075.
+Record head `e13aebd` subsequently passed exact CI 51934488412 and guard 51934490546; its fast artifact
+17906369402 was verified through relay 51935768793, independently decoded, and opened as all 11 gallery
+PNGs, nine ICO payloads, and separate native row crops. The major N/stems are readable and the points
+and band are discernible in the limited agent review. This is not owner approval, accessibility,
+realized contrast, hardware-DPI, UIA, performance, or real-window proof. Every later record head needs
+its own evidence; the owner visual decision remains open.
 
 ## Rubric disposition
 
@@ -38,8 +41,9 @@ still has an open exact-head CI/guard and artifact-inspection item, followed by 
    points, and the confidence band for brand-light, brand-dark, monochrome, and high-contrast rows.
 3. Use nearest-neighbor enlargements only to locate pixels. An enlargement adds no native detail and
    is not independent legibility, accessibility, or owner-approval evidence.
-4. Keep A-044 `IN_PROGRESS` until the exact-head images have been inspected and any finding is
-   resolved. Do not transfer inspection from an older head merely because its `app/` tree matches.
+4. Keep A-044 `IN_PROGRESS` until the exact-head images have been inspected, any finding is resolved,
+   and the owner visual decision is recorded. Do not transfer inspection from an older head merely
+   because its `app/` tree matches.
 
 ## Licence and About ownership map
 

@@ -302,10 +302,23 @@ The decoded values used to refresh the snapshot baselines are:
 | `nalar.ico` | `0fac4f0e` | — |
 | ICO 16px payload | `f6c7c98e` | `d57ca153` |
 
-The other gallery and ICO-entry baselines were independently recomputed and remained unchanged. The
-final record head still needs its own exact-head CI/guard and actual-artifact inspection; evidence
-from `aeb09a2` is not automatically transferred to a later documentation head. The applicable C.3d
-checklist and ownership map are in [`docs/design/icon-system-review.md`](../design/icon-system-review.md).
+The other gallery and ICO-entry baselines were independently recomputed and remained unchanged.
+
+Record head `e13aebd82ba25858591d229dcf6a36541c29c0c1` passed autofix 51934329104, exact dispatch
+CI 51934488412 (fast, Windows X64/ARM64, and digest), and guard 51934490546. The superseded `b8e4b62`
+PR run 51932851943 initially failed only the unchanged randomized Shapiro–Wilk property on Windows
+X64; its failed-job rerun and complete attempt 2 passed, and that history is retained rather than
+hidden. Actual fast artifact 17906369402 from the exact `e13aebd` run was reconstructed through relay
+51935768793: 235,065 bytes, SHA-256
+`97b0e34ad21d22ca20fbecd779dc9d5a395c568f6083d617a3909e3c8366fa57`, with all 12 chunks and the API
+metadata verified. Independent decoding matched every committed PNG/ICO baseline. All 11 PNGs and the
+ICO were byte-identical to the `aeb09a2` renderer artifact; only the intentionally updated manifest
+and `ci-fast.json` differed. All 11 gallery PNGs, nine ICO payloads, and separate native row crops were
+opened. Limited agent inspection found the major N/stems readable and the points/band discernible,
+but this is not owner approval, accessibility, realized contrast, hardware-DPI, UIA, performance, or
+real-window proof. Each later record head requires its own CI/guard and actual-artifact inspection;
+evidence from `e13aebd` is not automatically transferred. The applicable C.3d checklist and ownership
+map are in [`docs/design/icon-system-review.md`](../design/icon-system-review.md).
 `about_notice_data()` now has explicit Fluent/Inter pin, licence, attribution, and notice-aggregation
 tests. A-013 owns About presentation, P-014 root aggregation, A-032/A-033/A-035 realized accessibility
 and DPI, A-034 performance, P-009 Windows resources/real-window proof, and A-046 broader UI enforcement;

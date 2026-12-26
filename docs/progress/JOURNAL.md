@@ -1321,3 +1321,30 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   Checklist C.3d yang berlaku, map lisensi/About, ADR, research, blockers, LEDGER, dan TRACEABILITY
   disiapkan. CI/guard serta inspeksi artefak pada head rekord akhir masih harus dijalankan; status
   tetap IN_PROGRESS dan belum ada DONE/merge/penutupan Issue #84/A-045.
+
+## 2026-12-22 UTC, validasi head `e13aebd` dan inspeksi artefak aktual
+
+- Record `b8e4b62388d9960fe0ff696683b4aa14fa7aa6e0` memutakhirkan baseline hasil dekode, assertion
+  notice, dan batas kepemilikan. PR run 51932851943 attempt 1 gagal pada property acak
+  `normality_does_not_depend_on_scale_shift_or_direction` di Windows X64, bukan pada kode ikon;
+  kegagalan tersebut dicatat. Rerun job yang gagal dan attempt 2 kemudian lulus seluruh fast/X64/ARM64/
+  digest. Autofix 51934329104 sukses dan membuat `e13aebd82ba25858591d229dcf6a36541c29c0c1` hanya untuk
+  refresh `docs/STATUS.md` dan `docs/agent/CONTEXT.md`.
+- Dispatch exact-head CI 51934488412 dan guard 51934490546 pada `e13aebd` sama-sama success; job fast,
+  Windows X64, Windows ARM64, dan ci-digest seluruhnya success. Ini bukti untuk SHA tersebut, bukan
+  sekadar checkout merge-PR. Artefak fast 17906369402 berukuran 235.065 byte dengan SHA-256
+  `97b0e34ad21d22ca20fbecd779dc9d5a395c568f6083d617a3909e3c8366fa57`.
+- Relay sementara 51935768793 merekonstruksi 12 chunk dengan identitas run/artefak/head, urutan,
+  base64, ukuran, SHA-256, integritas ZIP, dan pemeriksaan path/symlink. Semua baseline encoded/pixel
+  CRC cocok dengan tes. Seluruh 11 PNG dan ICO byte-identik dengan artefak renderer `aeb09a2`; hanya
+  manifest yang sengaja diperbarui dan `ci-fast.json` yang berbeda. Route direct Azure tetap EOF.
+- Semua 11 PNG galeri, sembilan payload ICO, dan crop native lima baris dari ZIP `e13aebd` dibuka.
+  Zoom nearest-neighbor hanya alat lokalisasi. Inspeksi agen terbatas menemukan N/kedua stem terbaca
+  serta titik/pita dapat dibedakan; tidak ada klaim persetujuan pemilik, accessibility, realized
+  contrast, hardware-DPI, UIA, performa, atau real-window. Dua belas komentar relay dihapus, tidak ada
+  marker tersisa, relay mengunggah nol artefak, dan commit sementara `fbec2f3` telah dikeluarkan;
+  branch lokal/remote kembali bersih pada `e13aebd`.
+- Status tetap **IN_PROGRESS** dan TRACEABILITY **sebagian**. Setiap head rekord berikutnya memerlukan
+  CI/guard/autofix dan inspeksi artefak sendiri; bukti `e13aebd` tidak otomatis dipindahkan. Review
+  visual pemilik serta bukti realized application/later-task tetap terbuka. Tidak ada DONE, merge,
+  penutupan Issue #84, atau pekerjaan A-045.
