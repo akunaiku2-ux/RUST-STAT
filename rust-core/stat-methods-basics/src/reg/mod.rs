@@ -229,7 +229,6 @@ fn opt_cell(value: Option<f64>, reason: &Words) -> Cell {
 struct RegData {
     lead: Vec<Cell>,
     term_labels: Vec<Words>,
-    term_names: Vec<String>,
     predictor_names: Vec<String>,
     predictor_labels: Vec<Words>,
     x: Matrix,
@@ -377,17 +376,13 @@ fn build_numeric(
         }
         let numbers = case_numbers(group, &kept);
         let mut term_labels: Vec<Words> = Vec::new();
-        let mut term_names: Vec<String> = Vec::new();
         if intercept {
             term_labels.push(Words::same("(Intercept)"));
-            term_names.push("(Intercept)".to_string());
         }
         term_labels.extend(predictor_labels.iter().cloned());
-        term_names.extend(predictor_names.iter().cloned());
         found.push(RegData {
             lead: split_cells(&group.split),
             term_labels,
-            term_names,
             predictor_labels,
             predictor_names: predictor_names.clone(),
             x: design(&columns, intercept),
@@ -443,7 +438,6 @@ fn build_categorical(
         found.push(RegData {
             lead: split_cells(&group.split),
             term_labels: predictor_labels.clone(),
-            term_names: predictor_names.clone(),
             predictor_labels,
             predictor_names: predictor_names.clone(),
             x: design(&columns, false),
@@ -481,7 +475,6 @@ fn build_predictors(
         found.push(RegData {
             lead: split_cells(&group.split),
             term_labels: predictor_labels.clone(),
-            term_names: predictor_names.clone(),
             predictor_labels,
             predictor_names: predictor_names.clone(),
             x: design(&columns, false),
