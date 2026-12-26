@@ -1440,3 +1440,6 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   tidak ada PR lintas-topi. Versi/lisensi/kemurnian schemars harus diverifikasi sebelum dipilih.
 - Start record hanya mengubah LEDGER/TRACEABILITY/JOURNAL/CONTEXT manual. Blok status turunan menunggu
   autofix. Belum ada schema, generator, klaim validasi, atau status DONE.
+- Start-record guard `51969062868` pada bot `87df636` gagal MD012 karena dua blank line di
+  `CONTEXT.md:224`; annotation menunjukkan seluruh pemeriksaan lain nol temuan. Satu blank line dihapus
+  pada perbaikan dokumentasi berikut; start record belum dianggap lulus sampai exact-head baru hijau.

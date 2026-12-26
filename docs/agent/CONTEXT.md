@@ -221,7 +221,6 @@
   rendering komponen, dan enforcement luas tidak diklaim. Issue #93 tetap OPEN; counterexample
   keempat pada merged-main `dd6196d` dicatat di komentar `8095206584` tanpa root-cause claim.
 
-
 ## JSON Schema kontrak (P-008, aktif)
 
 - Tujuan: turunan deterministik A.7.3–A.7.6 untuk dataset/rows/request/result/katalog/validasi/galat,
