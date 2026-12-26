@@ -221,6 +221,17 @@
   rendering komponen, dan enforcement luas tidak diklaim. Issue #93 tetap OPEN; counterexample
   keempat pada merged-main `dd6196d` dicatat di komentar `8095206584` tanpa root-cause claim.
 
+
+## JSON Schema kontrak (P-008, aktif)
+
+- Tujuan: turunan deterministik A.7.3–A.7.6 untuk dataset/rows/request/result/katalog/validasi/galat,
+  dengan definisi bersama dan fixture valid/invalid. Sumber kebenaran tetap tipe `stat-contract` dan
+  prompt; berkas schema tidak boleh diedit tangan sebagai sumber independen.
+- Ownership mengharuskan PR CORE untuk derive `schemars`, lalu PR PLATFORM untuk `xtask`, schema dan
+  validator. Versi/lisensi/kemurnian dependensi serta drift-check dan integrasi CI belum terbukti.
+- A-045 sudah accepted terbatas pada fondasi motion/deterministik/dokumen; Issue #93 tetap OPEN dan
+  tidak diubah oleh P-008.
+
 ## Riset fondasi (R-001): keputusan dan jebakan
 
 Rincian di `docs/research/` (indeks di `README.md`); klaim prompt di `verified-claims.md`;
