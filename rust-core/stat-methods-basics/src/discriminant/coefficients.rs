@@ -87,13 +87,14 @@ pub fn lda(rows: &[Vec<f64>], codes: &[usize], priors: Priors) -> Option<Lda> {
 
     // Pooled within-group covariance with divisor N - G.
     let within = Matrix::from_fn(p, p, |i, j| {
+        let means_ref = &means;
         let values: Vec<f64> = by_group
             .iter()
             .enumerate()
             .flat_map(|(g, group_rows)| {
                 group_rows
                     .iter()
-                    .map(move |row| (row[i] - means[g][i]) * (row[j] - means[g][j]))
+                    .map(move |row| (row[i] - means_ref[g][i]) * (row[j] - means_ref[g][j]))
             })
             .collect();
         sum(&values) / (n - groups_count) as f64
@@ -138,12 +139,13 @@ pub fn lda(rows: &[Vec<f64>], codes: &[usize], priors: Priors) -> Option<Lda> {
         let u: Vec<f64> = eigen.vectors.column(rank).to_vec();
         let mut axis = factor_inverse.transpose().multiply_vector(&u).ok()?;
         // Normalise so the within-group variance of the scores is one.
+        let within_ref = &within;
         let terms: Vec<f64> = axis
             .iter()
             .enumerate()
             .flat_map(|(i, &a_i)| {
                 axis.iter().enumerate().map(move |(j, &a_j)| {
-                    a_i * within[(i, j)] * a_j
+                    a_i * (*within_ref)[(i, j)] * a_j
                 })
             })
             .collect();

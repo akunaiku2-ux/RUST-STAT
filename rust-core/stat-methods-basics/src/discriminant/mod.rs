@@ -288,7 +288,7 @@ fn means_table(cx: &RunCx<'_>, groups_data: &[CaseGroup]) -> Table {
             let blocked = &data.reason;
             let mut cells = vec![
                 Cell::Words(data.group_labels[global].clone()),
-                Cell::Number(data.codes.iter().filter(|&code| code == local).count() as f64),
+                Cell::Number(data.codes.iter().filter(|&&code| code == local).count() as f64),
                 cell(data.fit.as_ref().map_or(0.0, |fit| fit.priors[local]), blocked),
             ];
             if let Some(fit) = &data.fit {
