@@ -27,10 +27,7 @@ fn small_data() -> stat_data::Dataset {
         DatasetBuilder::new()
             .numeric("x1", &[0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0])
             .numeric("x2", &[1.0, 0.0, 2.0, 1.0, 0.0, 2.0, 1.0, 3.0])
-            .numeric(
-                "y",
-                &[0.8, 2.8, 4.1, 6.5, 8.9, 10.2, 12.2, 13.6],
-            ),
+            .numeric("y", &[0.8, 2.8, 4.1, 6.5, 8.9, 10.2, 12.2, 13.6]),
     )
 }
 
@@ -52,7 +49,11 @@ fn ols_small_fixture_values() {
     assert!(close(errors[0], 0.09943628, 1e-6));
     assert!(close(errors[1], 0.02620376, 1e-6));
     assert!(close(errors[2], 0.06200942, 1e-6));
-    assert!(close(cell(&output, "summary", "r_squared", 0), 0.999276192, 1e-6));
+    assert!(close(
+        cell(&output, "summary", "r_squared", 0),
+        0.999276192,
+        1e-6
+    ));
     assert!(close(
         cell(&output, "summary", "adjusted_r_squared", 0),
         0.998986669,
@@ -63,7 +64,11 @@ fn ols_small_fixture_values() {
         0.10711538461538442,
         1e-9
     ));
-    assert!(close(cell(&output, "summary", "sigma", 0), 0.1463662424299978, 1e-9));
+    assert!(close(
+        cell(&output, "summary", "sigma", 0),
+        0.1463662424299978,
+        1e-9
+    ));
     assert_eq!(cell(&output, "summary", "df_residual", 0), 5.0);
     assert_eq!(cell(&output, "cases", "n", 0), 8.0);
     assert_eq!(cell(&output, "cases", "missing", 0), 0.0);
@@ -135,9 +140,8 @@ fn ols_weighted_cases_are_undefined() {
 /// The mtcars data of the published anchors (R datasets, also in
 /// `docs/literature/reg.md`).
 const MPG: [f64; 32] = [
-    21.0, 21.0, 22.8, 21.4, 18.7, 18.1, 14.3, 24.4, 22.8, 19.2, 17.8, 16.4, 17.3, 15.2, 10.4,
-    10.4, 14.7, 32.4, 30.4, 33.9, 21.5, 15.5, 15.2, 13.3, 19.2, 27.3, 26.0, 30.4, 15.8, 19.7,
-    15.0, 21.4,
+    21.0, 21.0, 22.8, 21.4, 18.7, 18.1, 14.3, 24.4, 22.8, 19.2, 17.8, 16.4, 17.3, 15.2, 10.4, 10.4,
+    14.7, 32.4, 30.4, 33.9, 21.5, 15.5, 15.2, 13.3, 19.2, 27.3, 26.0, 30.4, 15.8, 19.7, 15.0, 21.4,
 ];
 const WT: [f64; 32] = [
     2.62, 2.875, 2.32, 3.215, 3.44, 3.46, 3.57, 3.19, 3.15, 3.44, 3.44, 4.07, 3.73, 3.78, 5.25,
@@ -145,18 +149,18 @@ const WT: [f64; 32] = [
     2.77, 3.57, 2.78,
 ];
 const HP: [f64; 32] = [
-    110.0, 110.0, 93.0, 110.0, 175.0, 105.0, 245.0, 62.0, 95.0, 123.0, 123.0, 180.0, 180.0,
-    180.0, 205.0, 215.0, 230.0, 66.0, 52.0, 65.0, 97.0, 150.0, 150.0, 245.0, 175.0, 66.0, 91.0,
-    113.0, 264.0, 175.0, 335.0, 109.0,
+    110.0, 110.0, 93.0, 110.0, 175.0, 105.0, 245.0, 62.0, 95.0, 123.0, 123.0, 180.0, 180.0, 180.0,
+    205.0, 215.0, 230.0, 66.0, 52.0, 65.0, 97.0, 150.0, 150.0, 245.0, 175.0, 66.0, 91.0, 113.0,
+    264.0, 175.0, 335.0, 109.0,
 ];
 const DISP: [f64; 32] = [
     160.0, 160.0, 108.0, 258.0, 360.0, 225.0, 360.0, 146.7, 140.8, 167.6, 167.6, 275.8, 275.8,
-    275.8, 472.0, 460.0, 440.0, 78.7, 75.7, 71.1, 120.1, 318.0, 304.0, 350.0, 400.0, 79.0,
-    120.3, 95.1, 351.0, 145.0, 301.0, 121.0,
+    275.8, 472.0, 460.0, 440.0, 78.7, 75.7, 71.1, 120.1, 318.0, 304.0, 350.0, 400.0, 79.0, 120.3,
+    95.1, 351.0, 145.0, 301.0, 121.0,
 ];
 const AM: [f64; 32] = [
-    1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0,
-    1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
+    1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0,
+    1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
 ];
 
 fn mtcars() -> stat_data::Dataset {
@@ -185,8 +189,16 @@ fn ols_published_mtcars_anchor() {
     assert!(close(errors[0], 1.59878754, 1e-6));
     assert!(close(errors[1], 0.63273349, 1e-6));
     assert!(close(errors[2], 0.00902971, 1e-6));
-    assert!(close(cell(&output, "summary", "r_squared", 0), 0.8267854519, 1e-8));
-    assert!(close(cell(&output, "summary", "sigma", 0), 2.593411777, 1e-8));
+    assert!(close(
+        cell(&output, "summary", "r_squared", 0),
+        0.8267854519,
+        1e-8
+    ));
+    assert!(close(
+        cell(&output, "summary", "sigma", 0),
+        2.593411777,
+        1e-8
+    ));
     let f_stat = cell(&output, "summary", "f_statistic", 0);
     assert!(close(f_stat, 69.21121339, 1e-6));
     let f_p = cell(&output, "summary", "f_p_value", 0);
@@ -242,14 +254,26 @@ fn logit_binary_published_mtcars_anchor() {
     assert!(close(errors[2], 0.06777347, 2e-6));
     let events = texts(table(&output, "coefficients"), "event");
     assert!(events.iter().all(|event| *event == "Manual"), "{events:?}");
-    assert!(close(cell(&output, "summary", "loglik", 0), -8.356463952031588, 1e-7));
+    assert!(close(
+        cell(&output, "summary", "loglik", 0),
+        -8.356463952031588,
+        1e-7
+    ));
     assert!(close(
         cell(&output, "summary", "null_loglik", 0),
         -21.614866638844596,
         1e-9
     ));
-    assert!(close(cell(&output, "summary", "aic", 0), 22.712927904063175, 1e-7));
-    assert!(close(cell(&output, "summary", "mcfadden", 0), 0.6133927591755766, 1e-9));
+    assert!(close(
+        cell(&output, "summary", "aic", 0),
+        22.712927904063175,
+        1e-7
+    ));
+    assert!(close(
+        cell(&output, "summary", "mcfadden", 0),
+        0.6133927591755766,
+        1e-9
+    ));
     let fitted = numbers(table(&output, "cases_rows"), "fitted");
     assert_eq!(fitted.len(), 32);
     assert!(fitted.iter().all(|&p| (0.0..=1.0).contains(&p)));
@@ -266,15 +290,14 @@ const SYNTH_X1: [f64; 36] = [
     -0.11741, 0.097344, -0.552414, -1.451157, 0.579028, 1.182349, 0.016402, 1.343773, -1.003255,
 ];
 const SYNTH_X2: [f64; 36] = [
-    -1.143983, 1.034621, -1.432397, -0.347867, -0.938348, 0.855571, 1.239965, -0.945222,
-    -1.054771, -0.054919, -0.749022, -0.169982, 0.012653, 0.801988, 0.873903, -0.047057,
-    -0.49515, 1.64187, -0.524172, 1.115652, 0.99747, 0.655377, 0.640557, 0.645955, 1.974337,
-    2.594417, 1.548362, 1.197234, 3.544435, 2.965106, 1.531626, 2.544845, 2.772682, 1.391413,
-    1.689565, 0.653384,
+    -1.143983, 1.034621, -1.432397, -0.347867, -0.938348, 0.855571, 1.239965, -0.945222, -1.054771,
+    -0.054919, -0.749022, -0.169982, 0.012653, 0.801988, 0.873903, -0.047057, -0.49515, 1.64187,
+    -0.524172, 1.115652, 0.99747, 0.655377, 0.640557, 0.645955, 1.974337, 2.594417, 1.548362,
+    1.197234, 3.544435, 2.965106, 1.531626, 2.544845, 2.772682, 1.391413, 1.689565, 0.653384,
 ];
 const SYNTH_Y: [f64; 36] = [
-    0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
-    1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0,
+    0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
+    1.0, 1.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0,
 ];
 
 fn synthetic() -> stat_data::Dataset {
@@ -295,7 +318,9 @@ fn logit_multinomial_synthetic_anchor() {
     let output = run(&synthetic(), &request);
     let estimates = numbers(table(&output, "coefficients"), "estimate");
     assert_eq!(estimates.len(), 6);
-    let expected = [-3.414324, 3.236752, 0.247241, -9.401905, -3.519185, 9.356535];
+    let expected = [
+        -3.414324, 3.236752, 0.247241, -9.401905, -3.519185, 9.356535,
+    ];
     for (actual, want) in estimates.iter().zip(&expected) {
         assert!(close(*actual, *want, 1e-5), "{actual} vs {want}");
     }
@@ -307,9 +332,21 @@ fn logit_multinomial_synthetic_anchor() {
     let categories = texts(table(&output, "coefficients"), "category");
     assert_eq!(categories[0], "Beta");
     assert_eq!(categories[3], "Gamma");
-    assert!(close(cell(&output, "summary", "loglik", 0), -10.958786649636734, 1e-7));
-    assert!(close(cell(&output, "summary", "aic", 0), 33.91757329927347, 1e-6));
-    assert!(close(cell(&output, "summary", "mcfadden", 0), 0.7229134032018375, 1e-9));
+    assert!(close(
+        cell(&output, "summary", "loglik", 0),
+        -10.958786649636734,
+        1e-7
+    ));
+    assert!(close(
+        cell(&output, "summary", "aic", 0),
+        33.91757329927347,
+        1e-6
+    ));
+    assert!(close(
+        cell(&output, "summary", "mcfadden", 0),
+        0.7229134032018375,
+        1e-9
+    ));
     let first = numbers(table(&output, "probabilities"), "p_0");
     assert!(close(first[0], 0.931645185, 1e-6), "{}", first[0]);
     let second = numbers(table(&output, "probabilities"), "p_1");
@@ -340,8 +377,16 @@ fn ordinal_synthetic_anchor() {
     let threshold_se = numbers(table(&output, "thresholds"), "se");
     assert!(close(threshold_se[0], 0.625096, 5e-4));
     assert!(close(threshold_se[1], 0.788074, 5e-4));
-    assert!(close(cell(&output, "summary", "loglik", 0), -23.42267635905397, 1e-7));
-    assert!(close(cell(&output, "summary", "mcfadden", 0), 0.40777114403900006, 1e-9));
+    assert!(close(
+        cell(&output, "summary", "loglik", 0),
+        -23.42267635905397,
+        1e-7
+    ));
+    assert!(close(
+        cell(&output, "summary", "mcfadden", 0),
+        0.40777114403900006,
+        1e-9
+    ));
     let first = numbers(table(&output, "probabilities"), "p_0");
     assert!(close(first[0], 0.913066, 1e-5), "{}", first[0]);
     let second = numbers(table(&output, "probabilities"), "p_1");
@@ -379,8 +424,8 @@ fn multinomial_needs_three_categories() {
 
 #[test]
 fn multicollinearity_mtcars_anchor() {
-    let request = MethodRequest::new(COLLINEARITY_URI, "ds-1")
-        .with_role("predictors", &["wt", "hp", "disp"]);
+    let request =
+        MethodRequest::new(COLLINEARITY_URI, "ds-1").with_role("predictors", &["wt", "hp", "disp"]);
     let output = run(&mtcars(), &request);
     let vifs = numbers(table(&output, "vif"), "vif");
     assert!(close(vifs[0], 4.8446175259, 1e-7), "{vifs:?}");
@@ -417,8 +462,7 @@ fn multicollinearity_mtcars_anchor() {
 #[test]
 fn validation_reports_request_problems() {
     let data = small_data();
-    let no_predictors = MethodRequest::new(OLS_URI, "ds-1")
-        .with_role("response", &["y"]);
+    let no_predictors = MethodRequest::new(OLS_URI, "ds-1").with_role("response", &["y"]);
     assert!(!issues(&data, &no_predictors).is_empty());
     let duplicate = MethodRequest::new(OLS_URI, "ds-1")
         .with_role("response", &["y"])
@@ -428,8 +472,7 @@ fn validation_reports_request_problems() {
         .with_role("response", &["y"])
         .with_role("predictors", &["x1", "y"]);
     assert!(!issues(&data, &response_as_predictor).is_empty());
-    let no_response = MethodRequest::new(OLS_URI, "ds-1")
-        .with_role("predictors", &["x1"]);
+    let no_response = MethodRequest::new(OLS_URI, "ds-1").with_role("predictors", &["x1"]);
     assert!(!issues(&data, &no_response).is_empty());
 }
 

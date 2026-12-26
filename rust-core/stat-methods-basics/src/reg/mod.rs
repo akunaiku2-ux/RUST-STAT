@@ -5,8 +5,7 @@ mod coefficients;
 
 pub use coefficients::{
     Collinearity, Condition, Influence, Logit, Multinomial, Ols, Ordinal, collinearity, condition,
-    influence,
-    logit_binary, logit_multinomial, ols, ordinal_logit,
+    influence, logit_binary, logit_multinomial, ols, ordinal_logit,
 };
 
 use stat_contract::{
@@ -169,10 +168,7 @@ fn reason_leverage() -> Words {
 }
 
 fn reason_constant() -> Words {
-    w(
-        "sebuah prediktor konstan",
-        "a predictor is constant",
-    )
+    w("sebuah prediktor konstan", "a predictor is constant")
 }
 
 fn reason_collinear() -> Words {
@@ -331,7 +327,9 @@ fn predictor_columns(
 
 /// Case numbers (dataset rows, from 1) of the kept rows.
 fn case_numbers(group: &crate::frame::Group<'_>, kept: &[usize]) -> Vec<usize> {
-    kept.iter().map(|&row| group.data.row_index(row) + 1).collect()
+    kept.iter()
+        .map(|&row| group.data.row_index(row) + 1)
+        .collect()
 }
 
 /// The design matrix from an optional intercept column and predictor columns.
@@ -367,11 +365,7 @@ fn build_numeric(
 ) -> Result<Vec<RegData>, EngineError> {
     let client_groups = groups(cx, result);
     let predictor_names = request.role(PREDICTORS).to_vec();
-    let response_name = request
-        .role(RESPONSE)
-        .first()
-        .cloned()
-        .unwrap_or_default();
+    let response_name = request.role(RESPONSE).first().cloned().unwrap_or_default();
     let intercept = intercept_option(request);
     let mut found = Vec::new();
     for (index, group) in client_groups.iter().enumerate() {
@@ -432,11 +426,7 @@ fn build_categorical(
 ) -> Result<Vec<RegData>, EngineError> {
     let client_groups = groups(cx, result);
     let predictor_names = request.role(PREDICTORS).to_vec();
-    let response_name = request
-        .role(RESPONSE)
-        .first()
-        .cloned()
-        .unwrap_or_default();
+    let response_name = request.role(RESPONSE).first().cloned().unwrap_or_default();
     let categories = Categories::new(&cx.data, &response_name)?;
     let mut found = Vec::new();
     for (index, group) in client_groups.iter().enumerate() {
@@ -716,13 +706,11 @@ fn ols_summary(data: &RegData, fit: &Ols) -> (Option<f64>, Option<f64>, Option<f
     let (tss, df1) = if centred {
         let mean = sum(&data.y) / n;
         (
-            sum(
-                &data
-                    .y
-                    .iter()
-                    .map(|v| (v - mean) * (v - mean))
-                    .collect::<Vec<_>>(),
-            ),
+            sum(&data
+                .y
+                .iter()
+                .map(|v| (v - mean) * (v - mean))
+                .collect::<Vec<_>>()),
             fit.rank.saturating_sub(1),
         )
     } else {
@@ -815,14 +803,18 @@ impl Method for OlsMethod {
         let groups_data = build_numeric(cx, &mut result, request)?;
         result.push(cases_table(cx, &groups_data));
 
-        let mut coefficients = table("coefficients", w("Koefisien", "Coefficients"), &scale_lead(cx))
-            .column(Column::text("term", w("Istilah", "Term")))
-            .column(Column::num("estimate", w("Taksiran", "Estimate"), 4))
-            .column(Column::num("se", w("Galat baku", "Std. error"), 4))
-            .column(Column::num("t", w("t", "t"), 4))
-            .column(Column::p("p", w("p", "p")))
-            .column(Column::num("lower", w("Batas bawah", "Lower bound"), 4))
-            .column(Column::num("upper", w("Batas atas", "Upper bound"), 4));
+        let mut coefficients = table(
+            "coefficients",
+            w("Koefisien", "Coefficients"),
+            &scale_lead(cx),
+        )
+        .column(Column::text("term", w("Istilah", "Term")))
+        .column(Column::num("estimate", w("Taksiran", "Estimate"), 4))
+        .column(Column::num("se", w("Galat baku", "Std. error"), 4))
+        .column(Column::num("t", w("t", "t"), 4))
+        .column(Column::p("p", w("p", "p")))
+        .column(Column::num("lower", w("Batas bawah", "Lower bound"), 4))
+        .column(Column::num("upper", w("Batas atas", "Upper bound"), 4));
         let mut summary = table("summary", w("Ringkasan", "Summary"), &scale_lead(cx))
             .column(Column::int("n", w("N", "N")))
             .column(Column::int("rank", w("Pangkat", "Rank")))
@@ -835,7 +827,11 @@ impl Method for OlsMethod {
                 w("R-kuadrat terkoreksi", "Adjusted R-squared"),
                 4,
             ))
-            .column(Column::num("f_statistic", w("Statistik F", "F statistic"), 4))
+            .column(Column::num(
+                "f_statistic",
+                w("Statistik F", "F statistic"),
+                4,
+            ))
             .column(Column::p("f_p_value", w("p F", "F p-value")));
         let mut residuals = table("residuals", w("Residual", "Residuals"), &scale_lead(cx))
             .column(Column::int("case", w("Kasus", "Case")))
@@ -912,10 +908,7 @@ impl Method for OlsMethod {
             ));
             for i in 0..data.used() {
                 let (fitted_cell, residual_cell) = match &run.fit {
-                    Some(f) => (
-                        Cell::Number(f.fitted[i]),
-                        Cell::Number(f.residuals[i]),
-                    ),
+                    Some(f) => (Cell::Number(f.fitted[i]), Cell::Number(f.residuals[i])),
                     None => (
                         Cell::Undefined(blocked.clone()),
                         Cell::Undefined(blocked.clone()),
@@ -1126,25 +1119,21 @@ impl Method for MulticollinearityMethod {
             .column(Column::text("variable", w("Variabel", "Variable")))
             .column(Column::num("vif", w("VIF", "VIF"), 4))
             .column(Column::num("tolerance", w("Toleransi", "Tolerance"), 4))
-            .column(Column::num("r_squared", w("R-kuadrat bantu", "Auxiliary R-squared"), 4));
-        let mut condition_table = table(
-            "condition",
-            w("Kondisi", "Condition"),
-            &scale_lead(cx),
-        )
-        .column(Column::int("component", w("Komponen", "Component")))
-        .column(Column::num("eigenvalue", w("Nilai eigen", "Eigenvalue"), 4))
-        .column(Column::num(
-            "condition_index",
-            w("Indeks kondisi", "Condition index"),
-            4,
-        ));
+            .column(Column::num(
+                "r_squared",
+                w("R-kuadrat bantu", "Auxiliary R-squared"),
+                4,
+            ));
+        let mut condition_table = table("condition", w("Kondisi", "Condition"), &scale_lead(cx))
+            .column(Column::int("component", w("Komponen", "Component")))
+            .column(Column::num("eigenvalue", w("Nilai eigen", "Eigenvalue"), 4))
+            .column(Column::num(
+                "condition_index",
+                w("Indeks kondisi", "Condition index"),
+                4,
+            ));
         if let Some(first) = groups_data.first() {
-            for (name, label) in first
-                .predictor_names
-                .iter()
-                .zip(&first.predictor_labels)
-            {
+            for (name, label) in first.predictor_names.iter().zip(&first.predictor_labels) {
                 condition_table = condition_table.column(Column::num(name, label.clone(), 4));
             }
         }
@@ -1183,7 +1172,12 @@ impl Method for MulticollinearityMethod {
                 };
                 vif_table.row(row_of(
                     data,
-                    vec![Cell::Words(label.clone()), vif_cell, tolerance_cell, r2_cell],
+                    vec![
+                        Cell::Words(label.clone()),
+                        vif_cell,
+                        tolerance_cell,
+                        r2_cell,
+                    ],
                 ));
             }
             let diagnostics = match &blocked {
@@ -1206,10 +1200,7 @@ impl Method for MulticollinearityMethod {
                             Some(diagnostics.eigenvalues[c]),
                             &reason_singular(),
                         ));
-                        cells.push(opt_cell(
-                            Some(diagnostics.indices[c]),
-                            &reason_collinear(),
-                        ));
+                        cells.push(opt_cell(Some(diagnostics.indices[c]), &reason_collinear()));
                         for &proportion in &diagnostics.proportions[c] {
                             cells.push(opt_cell(Some(proportion), &reason_collinear()));
                         }
@@ -1368,21 +1359,36 @@ impl Method for LogitBinaryMethod {
         result.push(cases_table(cx, &groups_data));
         let crit = normal_crit(request);
 
-        let mut coefficients = table("coefficients", w("Koefisien", "Coefficients"), &scale_lead(cx))
-            .column(Column::text("event", w("Kejadian yang dimodelkan", "Modelled event")))
-            .column(Column::text("term", w("Istilah", "Term")))
-            .column(Column::num("estimate", w("Taksiran", "Estimate"), 4))
-            .column(Column::num("se", w("Galat baku", "Std. error"), 4))
-            .column(Column::num("z", w("z", "z"), 4))
-            .column(Column::p("p", w("p", "p")))
-            .column(Column::num("lower", w("Batas bawah", "Lower bound"), 4))
-            .column(Column::num("upper", w("Batas atas", "Upper bound"), 4))
-            .column(Column::num("odds", w("Odds ratio", "Odds ratio"), 4));
+        let mut coefficients = table(
+            "coefficients",
+            w("Koefisien", "Coefficients"),
+            &scale_lead(cx),
+        )
+        .column(Column::text(
+            "event",
+            w("Kejadian yang dimodelkan", "Modelled event"),
+        ))
+        .column(Column::text("term", w("Istilah", "Term")))
+        .column(Column::num("estimate", w("Taksiran", "Estimate"), 4))
+        .column(Column::num("se", w("Galat baku", "Std. error"), 4))
+        .column(Column::num("z", w("z", "z"), 4))
+        .column(Column::p("p", w("p", "p")))
+        .column(Column::num("lower", w("Batas bawah", "Lower bound"), 4))
+        .column(Column::num("upper", w("Batas atas", "Upper bound"), 4))
+        .column(Column::num("odds", w("Odds ratio", "Odds ratio"), 4));
         let mut summary = table("summary", w("Ringkasan", "Summary"), &scale_lead(cx))
             .column(Column::int("n", w("N", "N")))
             .column(Column::int("categories", w("Kategori", "Categories")))
-            .column(Column::num("loglik", w("Log-likelihood", "Log-likelihood"), 4))
-            .column(Column::num("null_loglik", w("Loglik nol", "Null log-likelihood"), 4))
+            .column(Column::num(
+                "loglik",
+                w("Log-likelihood", "Log-likelihood"),
+                4,
+            ))
+            .column(Column::num(
+                "null_loglik",
+                w("Loglik nol", "Null log-likelihood"),
+                4,
+            ))
             .column(Column::num("aic", w("AIC", "AIC"), 4))
             .column(Column::num("mcfadden", w("McFadden", "McFadden"), 4))
             .column(Column::num(
@@ -1393,7 +1399,11 @@ impl Method for LogitBinaryMethod {
         let mut cases = table("cases_rows", w("Kasus", "Cases"), &scale_lead(cx))
             .column(Column::int("case", w("Kasus", "Case")))
             .column(Column::text("observed", w("Teramati", "Observed")))
-            .column(Column::num("fitted", w("Peluang taksiran", "Fitted probability"), 4));
+            .column(Column::num(
+                "fitted",
+                w("Peluang taksiran", "Fitted probability"),
+                4,
+            ));
 
         for data in &groups_data {
             cx.check_cancelled()?;
@@ -1403,12 +1413,20 @@ impl Method for LogitBinaryMethod {
             let fit = match &blocked {
                 Some(_) => None,
                 None => {
-                    let ones: Vec<f64> = data.y.iter().map(|&code| if code == 1.0 { 1.0 } else { 0.0 }).collect();
+                    let ones: Vec<f64> = data
+                        .y
+                        .iter()
+                        .map(|&code| if code == 1.0 { 1.0 } else { 0.0 })
+                        .collect();
                     logit_binary(&with_intercept(&data.x), &ones)
                 }
             };
             let reason = blocked.clone().unwrap_or_else(reason_no_fit);
-            let event_label = if data.present.len() >= 2 { data.present_label(1) } else { Words::same("") };
+            let event_label = if data.present.len() >= 2 {
+                data.present_label(1)
+            } else {
+                Words::same("")
+            };
             let mut labels: Vec<Words> = vec![Words::same("(Intercept)")];
             labels.extend(data.predictor_labels.iter().cloned());
             for (j, label) in labels.iter().enumerate() {
@@ -1458,18 +1476,16 @@ fn null_loglik_of(codes: &[usize], classes: usize) -> f64 {
         .map(|k| codes.iter().filter(|&&c| c == k).count())
         .collect();
     let n = codes.len() as f64;
-    sum(
-        &counts
-            .iter()
-            .map(|&count| {
-                if count == 0 {
-                    0.0
-                } else {
-                    count as f64 * libm::log(count as f64 / n)
-                }
-            })
-            .collect::<Vec<_>>(),
-    )
+    sum(&counts
+        .iter()
+        .map(|&count| {
+            if count == 0 {
+                0.0
+            } else {
+                count as f64 * libm::log(count as f64 / n)
+            }
+        })
+        .collect::<Vec<_>>())
 }
 
 struct LogitMultinomialMethod;
@@ -1518,21 +1534,33 @@ impl Method for LogitMultinomialMethod {
         result.push(cases_table(cx, &groups_data));
         let crit = normal_crit(request);
 
-        let mut coefficients = table("coefficients", w("Koefisien", "Coefficients"), &scale_lead(cx))
-            .column(Column::text("category", w("Kategori", "Category")))
-            .column(Column::text("term", w("Istilah", "Term")))
-            .column(Column::num("estimate", w("Taksiran", "Estimate"), 4))
-            .column(Column::num("se", w("Galat baku", "Std. error"), 4))
-            .column(Column::num("z", w("z", "z"), 4))
-            .column(Column::p("p", w("p", "p")))
-            .column(Column::num("lower", w("Batas bawah", "Lower bound"), 4))
-            .column(Column::num("upper", w("Batas atas", "Upper bound"), 4))
-            .column(Column::num("odds", w("Odds ratio", "Odds ratio"), 4));
+        let mut coefficients = table(
+            "coefficients",
+            w("Koefisien", "Coefficients"),
+            &scale_lead(cx),
+        )
+        .column(Column::text("category", w("Kategori", "Category")))
+        .column(Column::text("term", w("Istilah", "Term")))
+        .column(Column::num("estimate", w("Taksiran", "Estimate"), 4))
+        .column(Column::num("se", w("Galat baku", "Std. error"), 4))
+        .column(Column::num("z", w("z", "z"), 4))
+        .column(Column::p("p", w("p", "p")))
+        .column(Column::num("lower", w("Batas bawah", "Lower bound"), 4))
+        .column(Column::num("upper", w("Batas atas", "Upper bound"), 4))
+        .column(Column::num("odds", w("Odds ratio", "Odds ratio"), 4));
         let mut summary = table("summary", w("Ringkasan", "Summary"), &scale_lead(cx))
             .column(Column::int("n", w("N", "N")))
             .column(Column::int("categories", w("Kategori", "Categories")))
-            .column(Column::num("loglik", w("Log-likelihood", "Log-likelihood"), 4))
-            .column(Column::num("null_loglik", w("Loglik nol", "Null log-likelihood"), 4))
+            .column(Column::num(
+                "loglik",
+                w("Log-likelihood", "Log-likelihood"),
+                4,
+            ))
+            .column(Column::num(
+                "null_loglik",
+                w("Loglik nol", "Null log-likelihood"),
+                4,
+            ))
             .column(Column::num("aic", w("AIC", "AIC"), 4))
             .column(Column::num("mcfadden", w("McFadden", "McFadden"), 4))
             .column(Column::num(
@@ -1557,7 +1585,9 @@ impl Method for LogitMultinomialMethod {
                 .or_else(|| (data.present.len() < 3).then(reason_categories));
             let fit = match &blocked {
                 Some(_) => None,
-                None => logit_multinomial(&with_intercept(&data.x), &data.codes, data.present.len()),
+                None => {
+                    logit_multinomial(&with_intercept(&data.x), &data.codes, data.present.len())
+                }
             };
             let reason = blocked.clone().unwrap_or_else(reason_no_fit);
             let mut labels: Vec<Words> = vec![Words::same("(Intercept)")];
@@ -1633,11 +1663,9 @@ impl Method for OrdinalMethod {
         .with_option(level_option())
         .with_verification(
             VerificationLevel::ReferenceImpl,
-            &[
-                "Independent Newton fit on a recorded three-class fixture \
+            &["Independent Newton fit on a recorded three-class fixture \
                  cross-checked against statsmodels OrderedModel (identical \
-                 log-likelihood); see docs/literature/reg.md",
-            ],
+                 log-likelihood); see docs/literature/reg.md"],
         )
         .with_reference(mccullagh_1980())
         .with_reference(albert_anderson_1984())
@@ -1657,15 +1685,19 @@ impl Method for OrdinalMethod {
         result.push(cases_table(cx, &groups_data));
         let crit = normal_crit(request);
 
-        let mut coefficients = table("coefficients", w("Koefisien", "Coefficients"), &scale_lead(cx))
-            .column(Column::text("term", w("Istilah", "Term")))
-            .column(Column::num("estimate", w("Taksiran", "Estimate"), 4))
-            .column(Column::num("se", w("Galat baku", "Std. error"), 4))
-            .column(Column::num("z", w("z", "z"), 4))
-            .column(Column::p("p", w("p", "p")))
-            .column(Column::num("lower", w("Batas bawah", "Lower bound"), 4))
-            .column(Column::num("upper", w("Batas atas", "Upper bound"), 4))
-            .column(Column::num("odds", w("Odds ratio", "Odds ratio"), 4));
+        let mut coefficients = table(
+            "coefficients",
+            w("Koefisien", "Coefficients"),
+            &scale_lead(cx),
+        )
+        .column(Column::text("term", w("Istilah", "Term")))
+        .column(Column::num("estimate", w("Taksiran", "Estimate"), 4))
+        .column(Column::num("se", w("Galat baku", "Std. error"), 4))
+        .column(Column::num("z", w("z", "z"), 4))
+        .column(Column::p("p", w("p", "p")))
+        .column(Column::num("lower", w("Batas bawah", "Lower bound"), 4))
+        .column(Column::num("upper", w("Batas atas", "Upper bound"), 4))
+        .column(Column::num("odds", w("Odds ratio", "Odds ratio"), 4));
         let mut thresholds = table("thresholds", w("Ambang", "Thresholds"), &scale_lead(cx))
             .column(Column::text("boundary", w("Batas", "Boundary")))
             .column(Column::num("estimate", w("Taksiran", "Estimate"), 4))
@@ -1673,8 +1705,16 @@ impl Method for OrdinalMethod {
         let mut summary = table("summary", w("Ringkasan", "Summary"), &scale_lead(cx))
             .column(Column::int("n", w("N", "N")))
             .column(Column::int("categories", w("Kategori", "Categories")))
-            .column(Column::num("loglik", w("Log-likelihood", "Log-likelihood"), 4))
-            .column(Column::num("null_loglik", w("Loglik nol", "Null log-likelihood"), 4))
+            .column(Column::num(
+                "loglik",
+                w("Log-likelihood", "Log-likelihood"),
+                4,
+            ))
+            .column(Column::num(
+                "null_loglik",
+                w("Loglik nol", "Null log-likelihood"),
+                4,
+            ))
             .column(Column::num("aic", w("AIC", "AIC"), 4))
             .column(Column::num("mcfadden", w("McFadden", "McFadden"), 4))
             .column(Column::num(
