@@ -64,8 +64,9 @@ fn classifies_training_cases() {
     let output = run(&small(), &small_request());
     assert_eq!(cell(&output, "summary", "correct", 0), 6.0);
     assert_eq!(cell(&output, "summary", "accuracy", 0), 1.0);
-    assert_eq!(cell(&output, "confusion", "group_2", 0), 3.0);
-    assert_eq!(cell(&output, "confusion", "group_1", 0), 0.0);
+    assert_eq!(cell(&output, "confusion", "group_1", 0), 3.0);
+    assert_eq!(cell(&output, "confusion", "group_2", 0), 0.0);
+    assert_eq!(cell(&output, "confusion", "group_2", 1), 3.0);
 }
 
 #[test]

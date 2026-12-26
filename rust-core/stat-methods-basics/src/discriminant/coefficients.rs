@@ -134,9 +134,11 @@ pub fn lda(rows: &[Vec<f64>], codes: &[usize], priors: Priors) -> Option<Lda> {
     let keep = (groups_count - 1).min(p);
     let mut eigenvalues = Vec::with_capacity(keep);
     let mut axes = Vec::with_capacity(keep);
-    for rank in (0..keep).rev() {
-        eigenvalues.push(eigen.values[rank]);
-        let u: Vec<f64> = eigen.vectors.column(rank).to_vec();
+    for rank in 0..keep {
+        // Eigenvalues are in increasing order; take the largest ones first.
+        let source = eigen.values.len() - 1 - rank;
+        eigenvalues.push(eigen.values[source]);
+        let u: Vec<f64> = eigen.vectors.column(source).to_vec();
         let mut axis = factor_inverse.transpose().multiply_vector(&u).ok()?;
         // Normalise so the within-group variance of the scores is one.
         let within_ref = &within;
