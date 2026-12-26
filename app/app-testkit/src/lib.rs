@@ -33,10 +33,10 @@ mod tests {
 
     #[test]
     fn complete_catalog_has_deterministic_initial_final_and_idle_evidence() {
-        let mut checked = 0;
+        let mut checked = 0usize;
         for spec in catalog() {
             let mut harness = MotionHarness::new(full());
-            let request = AnimationRequest::new(spec.id, 2.0, 6.0, region(checked));
+            let request = AnimationRequest::new(spec.id, 2.0, 6.0, region(checked as i32));
             let outcome = harness.start(request).unwrap();
             if spec.is_direct() {
                 assert_eq!(outcome.redraws[0].cause, RedrawCause::DirectManipulation);

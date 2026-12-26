@@ -103,7 +103,7 @@ impl MotionHarness {
             let delta = self
                 .scheduler
                 .next_deadline()
-                .map(|deadline| deadline.saturating_duration_since(now))
+                .map(|deadline| deadline.saturating_sub(now))
                 .unwrap_or(Duration::ZERO);
             // A zero delta can occur when degradation made an active item due immediately.
             self.advance(if delta.is_zero() {

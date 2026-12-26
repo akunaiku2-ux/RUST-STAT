@@ -454,7 +454,7 @@ impl MotionScheduler {
                 before_delay: true,
             };
         }
-        let elapsed = now.saturating_duration_since(start);
+        let elapsed = now.saturating_sub(start);
         let duration = self.effective_duration(active.spec);
         if duration.is_zero() {
             let static_indicator = active.spec.repeat == Repeat::Loop
@@ -513,7 +513,7 @@ impl MotionScheduler {
         if duration.is_zero() {
             return self.now;
         }
-        let elapsed = self.now.saturating_duration_since(start);
+        let elapsed = self.now.saturating_sub(start);
         if active.spec.repeat == Repeat::Loop {
             let duration_nanos = duration.as_nanos();
             let phase_nanos = elapsed.as_nanos() % duration_nanos;
