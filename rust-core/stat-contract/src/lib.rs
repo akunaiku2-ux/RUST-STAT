@@ -5,6 +5,8 @@
 //! not know, and no field or code is removed or renamed. The types that methods build are
 //! `#[non_exhaustive]` and have constructors, so that adding a field breaks nothing; datasets and
 //! the answers of `stat-api` are plain structs that only the engine builds.
+//! Every serde shape also derives `schemars::JsonSchema`. The PLATFORM generator selects
+//! Draft 2020-12 and the serialize or deserialize contract appropriate to each API direction.
 //!
 //! In field names, `_id` marks Indonesian text and `_en` English text.
 

@@ -1443,3 +1443,19 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - Start-record guard `51969062868` pada bot `87df636` gagal MD012 karena dua blank line di
   `CONTEXT.md:224`; annotation menunjukkan seluruh pemeriksaan lain nol temuan. Satu blank line dihapus
   pada perbaikan dokumentasi berikut; start record belum dianggap lulus sampai exact-head baru hijau.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), P-008 CORE derive
+
+- PR start-record PLATFORM #101 merge sebagai `bef1d19b8c5dd4b67efcec25554350a38475d76d`.
+  Head sebelum merge `ec4ff95` lulus guard `51969217599` dengan nol temuan dan CI `51969220340`;
+  fast `160680147307` dan digest `160681232850` sukses, Windows skipped karena documentation-only.
+- Sync merge `2f968bc` mempunyai tree identik dengan main tetapi menyisakan 23 commit historis dalam
+  range `origin/main..HEAD`. Branch direset dengan force-with-lease ke `bef1d19` setelah backup lokal
+  `p008-start-sync-backup-20261226`; tree tidak berubah dan range kini nol. Ini mencegah trailer
+  A-044/A-045 lama dibaca sebagai mixed-workstream PR CORE. Main tidak direset atau di-rewrite.
+- Recon sumber resmi memverifikasi schemars tag `v1.2.3` / commit `4791bb7352555d339e45658ca09c092ed9fa1f5d`:
+  MIT, Rust >=1.74, fitur derive+std, dan tidak ada build.rs pada tree tag. Dependensi dipin tepat dan
+  preserve_order dimatikan. Inspeksi source bukan bukti graph transitif; purity dan compile CI tetap wajib.
+- Commit CORE ini menambahkan `JsonSchema` pada 58 bentuk serde, tes delapan root Draft 2020-12, serta
+  pembedaan required field untuk input deserialize dan output serialize. Cargo.lock baru menyusul lewat
+  autofix; belum ada schema contracts/v1, generator, atau klaim compile/purity/validasi yang lulus.

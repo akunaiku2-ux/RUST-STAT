@@ -226,8 +226,12 @@
 - Tujuan: turunan deterministik A.7.3–A.7.6 untuk dataset/rows/request/result/katalog/validasi/galat,
   dengan definisi bersama dan fixture valid/invalid. Sumber kebenaran tetap tipe `stat-contract` dan
   prompt; berkas schema tidak boleh diedit tangan sebagai sumber independen.
+- Start-record PLATFORM PR #101 merged sebagai `bef1d19`; exact-head `ec4ff95` lulus guard
+  `51969217599` dan CI `51969220340`. Sync merge mempertahankan 23 commit lama dalam range guard,
+  sehingga branch direset force-with-lease ke main dengan tree sama dan backup lokal; range kini nol.
 - Ownership mengharuskan PR CORE untuk derive `schemars`, lalu PR PLATFORM untuk `xtask`, schema dan
-  validator. Versi/lisensi/kemurnian dependensi serta drift-check dan integrasi CI belum terbukti.
+  validator. Patch CORE menyiapkan 58 derive dan tes arah serde dengan schemars `=1.2.3` (MIT, tag
+  `v1.2.3`); lock, compile/purity transitif, generator, schema, drift-check dan validator belum terbukti.
 - A-045 sudah accepted terbatas pada fondasi motion/deterministik/dokumen; Issue #93 tetap OPEN dan
   tidak diubah oleh P-008.
 

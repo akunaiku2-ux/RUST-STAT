@@ -2,11 +2,12 @@
 
 use std::fmt;
 
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 /// The standard error codes. Codes may be added; none is renamed or removed.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 #[non_exhaustive]
 pub enum ErrorCode {
     #[serde(rename = "E_INVALID_REQUEST")]
@@ -80,7 +81,7 @@ impl ErrorCode {
 }
 
 /// Something the user can do about a problem; the user interface shows it as a button.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[non_exhaustive]
 pub struct SuggestedAction {
     pub action_id: String,
@@ -112,7 +113,7 @@ impl SuggestedAction {
 }
 
 /// A failed operation, described in Indonesian and English. `Display` leaves out `technical`.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[non_exhaustive]
 pub struct EngineError {
     pub code: ErrorCode,

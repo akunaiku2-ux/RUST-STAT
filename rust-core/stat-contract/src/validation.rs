@@ -1,10 +1,11 @@
 //! The answer of `validate_request`, the variable type guard (A.7.5).
 
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::{ErrorCode, SuggestedAction};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum Severity {
     Error,
@@ -13,7 +14,7 @@ pub enum Severity {
 }
 
 /// A problem with a request. An error stops the run; `code` is then an `E_*` code.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[non_exhaustive]
 pub struct Issue {
     pub severity: Severity,
@@ -86,7 +87,7 @@ impl Issue {
 }
 
 /// `ok` is true when no issue is an error.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[non_exhaustive]
 pub struct ValidationReport {
     pub ok: bool,

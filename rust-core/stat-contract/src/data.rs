@@ -2,12 +2,13 @@
 
 use std::collections::BTreeMap;
 
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::{DType, Measure, MissingRule};
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct ColumnInfo {
     pub index: u32,
     pub name: String,
@@ -21,7 +22,7 @@ pub struct ColumnInfo {
     pub n_missing: u64,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct DatasetInfo {
     pub dataset_id: String,
     pub name: String,
@@ -37,7 +38,7 @@ pub struct DatasetInfo {
     pub columns: Vec<ColumnInfo>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct WindowColumn {
     pub index: u32,
     pub name: String,
@@ -47,7 +48,7 @@ pub struct WindowColumn {
 }
 
 /// The rows `offset..offset + row_count` of some columns, without regard to the filter.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct RowsWindow {
     pub dataset_id: String,
     pub revision: u64,

@@ -1,10 +1,11 @@
 //! Vocabulary shared by the catalog, the datasets and the requests.
 
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 /// The statistics package whose conventions a result follows.
 #[derive(
-    Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
+    Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
 )]
 #[serde(rename_all = "lowercase")]
 #[non_exhaustive]
@@ -18,7 +19,7 @@ pub enum Profile {
 }
 
 /// The level of measurement of a variable.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 #[non_exhaustive]
 pub enum Measure {
@@ -28,7 +29,7 @@ pub enum Measure {
 }
 
 /// The storage type of a column.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 #[non_exhaustive]
 pub enum DType {
@@ -41,7 +42,7 @@ pub enum DType {
 }
 
 /// A code of a variable: a number or a text.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(untagged)]
 pub enum Scalar {
     Number(f64),
@@ -49,7 +50,7 @@ pub enum Scalar {
 }
 
 /// A user-defined missing value (SPSS `MISSING VALUES`): one code or an inclusive range.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(untagged)]
 pub enum MissingRule {
     Value(Scalar),
