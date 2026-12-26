@@ -1,7 +1,7 @@
 //! `general.reg`: ordinary least squares, logistic regressions, and
 //! regression diagnostics. Specification: `docs/literature/reg.md`.
 
-mod coefficients;
+pub(crate) mod coefficients;
 
 pub use coefficients::{
     Collinearity, Condition, Influence, Logit, Multinomial, Ols, Ordinal, collinearity, condition,
@@ -25,9 +25,9 @@ use crate::frame::{
     split_columns, variable, w,
 };
 
-const RESPONSE: &str = "response";
-const PREDICTORS: &str = "predictors";
-const INTERCEPT: &str = "intercept";
+pub(crate) const RESPONSE: &str = "response";
+pub(crate) const PREDICTORS: &str = "predictors";
+pub(crate) const INTERCEPT: &str = "intercept";
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
 
@@ -40,7 +40,7 @@ pub(crate) fn register(registry: &mut MethodRegistry) {
     registry.register(MulticollinearityMethod);
 }
 
-fn reference(
+pub(crate) fn reference(
     id: &'static str,
     citation: &'static str,
     doi: &'static str,
@@ -52,7 +52,7 @@ fn reference(
         .verified()
 }
 
-fn nelder_wedderburn_1972() -> Reference {
+pub(crate) fn nelder_wedderburn_1972() -> Reference {
     reference(
         "nelder_wedderburn_1972",
         "Nelder, J. A., & Wedderburn, R. W. M. (1972). Generalized linear models. \
@@ -107,18 +107,18 @@ fn belsley_kuh_welsch_1980() -> Reference {
     )
 }
 
-fn reason_weighted() -> Words {
+pub(crate) fn reason_weighted() -> Words {
     w(
         "kasus berbobot tidak didukung oleh metode ini",
         "weighted cases are not supported by this method",
     )
 }
 
-fn reason_no_cases() -> Words {
+pub(crate) fn reason_no_cases() -> Words {
     w("tidak ada kasus lengkap", "there are no complete cases")
 }
 
-fn reason_singular() -> Words {
+pub(crate) fn reason_singular() -> Words {
     w(
         "matriks informasi merupakan matriks singular",
         "the information matrix is singular",
@@ -132,7 +132,7 @@ fn reason_no_fit() -> Words {
     )
 }
 
-fn reason_df() -> Words {
+pub(crate) fn reason_df() -> Words {
     w(
         "derajat bebas residual tidak tersedia",
         "no residual degrees of freedom are available",
@@ -184,7 +184,7 @@ fn intercept_option(request: &MethodRequest) -> bool {
 }
 
 /// The two-sided normal critical value at the requested confidence level.
-fn normal_crit(request: &MethodRequest) -> f64 {
+pub(crate) fn normal_crit(request: &MethodRequest) -> f64 {
     Normal::standard().upper_quantile(alpha(level(request)) / 2.0)
 }
 
@@ -208,7 +208,7 @@ fn p_t(t: f64, df: usize) -> f64 {
 }
 
 /// Two-sided normal p-value for a z statistic.
-fn p_z(z: f64) -> f64 {
+pub(crate) fn p_z(z: f64) -> f64 {
     2.0 * Normal::standard().sf(z.abs())
 }
 
@@ -222,7 +222,7 @@ fn p_f(f: f64, df1: usize, df2: usize) -> f64 {
 }
 
 /// A finite number cell, or an undefined cell with the reason.
-fn opt_cell(value: Option<f64>, reason: &Words) -> Cell {
+pub(crate) fn opt_cell(value: Option<f64>, reason: &Words) -> Cell {
     match value {
         Some(v) if v.is_finite() => Cell::Number(v),
         _ => Cell::Undefined(reason.clone()),
@@ -230,33 +230,33 @@ fn opt_cell(value: Option<f64>, reason: &Words) -> Cell {
 }
 
 /// The requested data of one split group, ready for fitting.
-struct RegData {
-    lead: Vec<Cell>,
-    term_labels: Vec<Words>,
-    predictor_names: Vec<String>,
-    predictor_labels: Vec<Words>,
-    x: Matrix,
+pub(crate) struct RegData {
+    pub(crate) lead: Vec<Cell>,
+    pub(crate) term_labels: Vec<Words>,
+    pub(crate) predictor_names: Vec<String>,
+    pub(crate) predictor_labels: Vec<Words>,
+    pub(crate) x: Matrix,
     /// Numeric response (OLS) or 0/1 codes of the last present category (binary logit).
-    y: Vec<f64>,
+    pub(crate) y: Vec<f64>,
     /// Local category codes of the complete cases (categorical responses).
-    codes: Vec<usize>,
+    pub(crate) codes: Vec<usize>,
     /// Global category codes present among the complete cases, ascending.
-    present: Vec<usize>,
+    pub(crate) present: Vec<usize>,
     /// Names of every category of the response variable in the whole dataset.
-    group_labels: Vec<Words>,
-    case_numbers: Vec<usize>,
-    n_total: usize,
-    weighted: bool,
-    has_intercept: bool,
+    pub(crate) group_labels: Vec<Words>,
+    pub(crate) case_numbers: Vec<usize>,
+    pub(crate) n_total: usize,
+    pub(crate) weighted: bool,
+    pub(crate) has_intercept: bool,
 }
 
 impl RegData {
-    fn used(&self) -> usize {
+    pub(crate) fn used(&self) -> usize {
         self.case_numbers.len()
     }
 
     /// Why no fit exists before estimation: weighted cases or no cases.
-    fn pre_reason(&self) -> Option<Words> {
+    pub(crate) fn pre_reason(&self) -> Option<Words> {
         if self.weighted {
             Some(reason_weighted())
         } else if self.used() == 0 {
@@ -358,7 +358,7 @@ fn with_intercept(x: &Matrix) -> Matrix {
 }
 
 /// Builds the groups for a numeric response (OLS and influence diagnostics).
-fn build_numeric(
+pub(crate) fn build_numeric(
     cx: &RunCx<'_>,
     result: &mut MethodResult,
     request: &MethodRequest,
@@ -512,17 +512,17 @@ fn build_predictors(
     Ok(found)
 }
 
-fn scale_lead(cx: &RunCx<'_>) -> Vec<Column> {
+pub(crate) fn scale_lead(cx: &RunCx<'_>) -> Vec<Column> {
     split_columns(&cx.data)
 }
 
-fn row_of(data: &RegData, cells: Vec<Cell>) -> Vec<Cell> {
+pub(crate) fn row_of(data: &RegData, cells: Vec<Cell>) -> Vec<Cell> {
     let mut row = data.lead.clone();
     row.extend(cells);
     row
 }
 
-fn cases_table(cx: &RunCx<'_>, groups_data: &[RegData]) -> Table {
+pub(crate) fn cases_table(cx: &RunCx<'_>, groups_data: &[RegData]) -> Table {
     let mut cases = table("cases", w("Kasus", "Cases"), &scale_lead(cx))
         .column(Column::int("n", w("N", "N")))
         .column(Column::int("missing", w("Hilang", "Missing")));
@@ -548,7 +548,7 @@ fn mcfadden(loglik: f64, null_loglik: f64) -> Option<f64> {
 }
 
 /// The AIC of a fitted model.
-fn aic(loglik: f64, parameters: usize) -> f64 {
+pub(crate) fn aic(loglik: f64, parameters: usize) -> f64 {
     -2.0 * loglik + 2.0 * parameters as f64
 }
 
@@ -645,7 +645,7 @@ fn validate_response(
     }
 }
 
-fn validate_regression(
+pub(crate) fn validate_regression(
     cx: &ValidateCx<'_>,
     request: &MethodRequest,
     numeric_response: bool,
@@ -657,11 +657,11 @@ fn validate_regression(
     report
 }
 
-fn response_slot() -> Slot {
+pub(crate) fn response_slot() -> Slot {
     Slot::new(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1))
 }
 
-fn intercept_option_spec() -> stat_contract::OptionSpec {
+pub(crate) fn intercept_option_spec() -> stat_contract::OptionSpec {
     stat_contract::OptionSpec::boolean(INTERCEPT, "Intersep", "Intercept", true)
 }
 

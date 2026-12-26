@@ -6,7 +6,7 @@ use stat_linalg::{Cholesky, Matrix, SymmetricEigen, least_squares};
 use stat_math::summation::sum;
 
 /// Total of an iterator of numbers.
-fn total(values: impl Iterator<Item = f64>) -> f64 {
+pub(crate) fn total(values: impl Iterator<Item = f64>) -> f64 {
     let collected: Vec<f64> = values.collect();
     sum(&collected)
 }
@@ -51,12 +51,12 @@ fn column_of(matrix: &Matrix, j: usize) -> Vec<f64> {
 }
 
 /// Row `i` of a matrix as a vector.
-fn row_of(matrix: &Matrix, i: usize) -> Vec<f64> {
+pub(crate) fn row_of(matrix: &Matrix, i: usize) -> Vec<f64> {
     (0..matrix.columns()).map(|j| matrix[(i, j)]).collect()
 }
 
 /// X'WX for a diagonal weight vector.
-fn cross_weighted(x: &Matrix, weights: &[f64]) -> Matrix {
+pub(crate) fn cross_weighted(x: &Matrix, weights: &[f64]) -> Matrix {
     let p = x.columns();
     Matrix::from_fn(p, p, |i, j| {
         total((0..x.rows()).map(|r| x[(r, i)] * weights[r] * x[(r, j)]))
@@ -64,7 +64,7 @@ fn cross_weighted(x: &Matrix, weights: &[f64]) -> Matrix {
 }
 
 /// X'v for a vector v.
-fn cross_vector(x: &Matrix, v: &[f64]) -> Vec<f64> {
+pub(crate) fn cross_vector(x: &Matrix, v: &[f64]) -> Vec<f64> {
     (0..x.columns())
         .map(|j| total((0..x.rows()).map(|r| x[(r, j)] * v[r])))
         .collect()
@@ -84,17 +84,17 @@ fn null_loglik(counts: &[usize]) -> f64 {
 
 /// One Newton maximisation: parameters, log-likelihood, information matrix at
 /// the optimum, and the iteration count.
-struct NewtonOut {
-    params: Vec<f64>,
-    loglik: f64,
-    info: Matrix,
-    iterations: usize,
+pub(crate) struct NewtonOut {
+    pub(crate) params: Vec<f64>,
+    pub(crate) loglik: f64,
+    pub(crate) info: Matrix,
+    pub(crate) iterations: usize,
 }
 
 /// Maximises a log-likelihood whose evaluation returns the value, the
 /// gradient and the observed information, by Newton steps with step halving.
 /// Returns `None` on a singular system, a rejected step, or no convergence.
-fn maximise<F: Fn(&[f64]) -> Option<(f64, Vec<f64>, Matrix)>>(
+pub(crate) fn maximise<F: Fn(&[f64]) -> Option<(f64, Vec<f64>, Matrix)>>(
     start: &[f64],
     eval: &F,
 ) -> Option<NewtonOut> {
@@ -154,7 +154,7 @@ fn maximise<F: Fn(&[f64]) -> Option<(f64, Vec<f64>, Matrix)>>(
 
 /// Standard errors from an information matrix, `None` per entry when the
 /// inverse does not exist or a diagonal is not positive.
-fn standard_errors(info: &Matrix) -> Option<Vec<Option<f64>>> {
+pub(crate) fn standard_errors(info: &Matrix) -> Option<Vec<Option<f64>>> {
     let inverse = inverse_spd(info)?;
     Some(
         (0..info.rows())

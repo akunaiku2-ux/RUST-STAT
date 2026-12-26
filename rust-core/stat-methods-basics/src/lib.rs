@@ -15,6 +15,7 @@ pub mod discriminant;
 mod frame;
 pub mod nonpar;
 pub mod posthoc;
+pub mod glm;
 pub mod reg;
 pub mod reliability;
 pub mod sample;
@@ -43,4 +44,5 @@ pub fn register(registry: &mut MethodRegistry) {
     cluster::register(registry);
     discriminant::register(registry);
     reg::register(registry);
+    glm::register(registry);
 }
