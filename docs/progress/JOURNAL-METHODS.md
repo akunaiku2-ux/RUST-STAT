@@ -304,3 +304,44 @@ platform; topi ditandai trailer. `xtask guard` sudah mendukung cara ini.
   sama (proporsi varians di populasi), dan hanya profil `spss` yang mengoreksi batasnya seperti taksirannya.
 - `stat-linalg`: `ColumnSpace::with_tolerance` untuk segitiga hasil reduksi bertahap.
 - **Belum terverifikasi:** interval eta kuadrat parsial pada rancangan dengan beberapa pengaruh terhadap nilai terbitan.
+
+## 2026-12-25 08:14 UTC, C-106: `general.posthoc` [P1] selesai
+
+- Urutan B.3 dipatuhi: spesifikasi (`docs/literature/posthoc.md`) dikomit lebih dulu, lalu tes, lalu kode.
+- Tiga metode terdaftar: `tukey` (Tukey-Kramer), `bonferroni`, `games_howell`. Bibliografi 319 menjadi 322
+  (Dunn 1961, Sauder dan DeMars 2019, Lee dan Lee 2018; DOI terverifikasi Crossref).
+- Bukti: interval Tukey NIST cocok pada digit terakhir yang tercetak; nilai-p Tukey Stata cocok pada 3 desimal
+  (intervalnya dengan toleransi 3e-6 karena rata-rata tercetak hanya 6 desimal); Bonferroni terhadap tabel SPSS
+  tercetak (handout Purdue, nilai dari ekstrak halaman yang gagal diambil langsung, diperiksa ulang aritmetikanya);
+  Games-Howell terhadap dokumentasi `rstatix` pada `ToothGrowth` (3 angka signifikan).
+- Sifat `p < alpha` tepat bila interval menyingkirkan nol lulus 256 kasus (`dev-rust` 51745487566). Konfigurasi
+  terkomit sengaja 32 kasus: kuantil studentized range mahal, percobaan 1500 kasus release dibatalkan setelah
+  lebih dari 25 menit.
+- Uji penuh crate: 121 lulus, 1 gagal flaky lama pada `assumptions` (seed acak); lulus saat diulang
+  (51752928750). Bukan akibat perubahan ini.
+- Lingkup dibatasi pada kelompok independen satu faktor. Perbandingan rata-rata majinal (cara `pwcompare`)
+  menunggu metode tersendiri; Scheffe, Dunnett, dan kawan-kawan adalah P2.
+
+## 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai
+
+- Urutan B.3 dipatuhi: spesifikasi (`docs/literature/nonpar.md`) dikomit lebih dulu, lalu tes, lalu kode.
+- Lima metode terdaftar: `mann_whitney`, `wilcoxon`, `kruskal_wallis`, `friedman`,
+  `chi_square_goodness_of_fit`. Bibliografi 322 menjadi 325 (Bauer 1972; Kendall dan Babington Smith
+  1939; Pearson 1900; DOI terverifikasi Crossref).
+- Bukti: Mann-Whitney terhadap NIST 7.3.5 (jumlah peringkat 106/147, U = 40, z terkoreksi ikatan;
+  nilai-p eksak dan interval dari enumerasi atas C(22,11) penugasan peringkat teramati);
+  Wilcoxon terhadap manual Stata `[R] signrank` (aturan Pratt: jumlah 13.5/63.5, varians 160.62,
+  z = -1.973, nilai-p eksak 98/2048); Kruskal-Wallis terhadap NIST 7.4.1 (H terkoreksi 13.690);
+  Friedman terhadap matriks Hollander dan Wolfe (1973) yang tercetak di manual R (manual R tidak
+  mencetak statistik; nilai dihitung dari data tercetak, nilai-p eksak lewat DP permutasi dalam blok);
+  kesesuaian chi-kuadrat terhadap contoh R `chisq.test` dan SciPy.
+- Pengungkapan data bahan bakar Stata: tabel manual yang terekstrak terbaca (18,16) pada baris 7,
+  tetapi pembacaan itu bertentangan dengan setiap ringkasan tercetak; satu digit salah terekstrak
+  dan tes memakai bacaan yang mereproduksi seluruh nilai tercetak (rinci di spesifikasi).
+- Nilai-p eksak aturan Wilcoxon (96/2048) adalah hasil enumerasi definisi, bukan nilai terbitan;
+  definisi dua sisi adalah peluang nilai sejauh itu dari rerata nol pada distribusi peringkat
+  teramati (kedua aturan), sesuai konvensi bersama di spesifikasi.
+- Interval Hodges-Lehmann memakai nilai kritis eksak bila distribusi eksak dihitung; koreksi
+  kontinuitas hanya memengaruhi pendekatan normal (diatur opsi, default mati di semua profil).
+- Uji penuh crate: 143 lulus (`dev-rust` 51761689283). Data referensi independen tetap menunggu
+  G3/P-101; terdaftar kini 25 metode P1.

@@ -239,6 +239,9 @@ What this list does and does not establish:
 | Okada | 2013 | Is Omega Squared Less Biased? a Comparison of Three Major Effect Size Indices in One-Way Anova | Behaviormetrika 40, 129-147 | `10.2333/bhmk.40.129` |
 | Olejnik, Algina | 2003 | Generalized Eta and Omega Squared Statistics: Measures of Effect Size for Some Common Research Designs | Psychological Methods 8, 434-447 | `10.1037/1082-989X.8.4.434` |
 | Searle, Speed, Milliken | 1980 | Population Marginal Means in the Linear Model: An Alternative to Least Squares Means | The American Statistician 34, 216-221 | `10.1080/00031305.1980.10483031` |
+| Dunn | 1961 | Multiple Comparisons among Means | Journal of the American Statistical Association 56, 52-64 | `10.1080/01621459.1961.10482090` |
+| Sauder, DeMars | 2019 | An Updated Recommendation for Multiple Comparisons | Advances in Methods and Practices in Psychological Science 2, 26-44 | `10.1177/2515245918808784` |
+| Lee, Lee | 2018 | What is the proper way to apply the multiple comparison test? | Korean Journal of Anesthesiology 71, 353-360 | `10.4097/kja.d.18.00242` |
 
 ## C-107, C-108: general.nonpar, general.corr
 
@@ -261,6 +264,10 @@ What this list does and does not establish:
 | Bonett, Wright | 2000 | Sample Size Requirements for Estimating Pearson, Kendall and Spearman Correlations | Psychometrika 65, 23-28 | `10.1007/BF02294183` |
 | Ruscio | 2008 | Constructing Confidence Intervals for Spearman's Rank Correlation with Ordinal Data: A Simulation Study Comparing Analytic and Bootstrap Methods | J. Modern Applied Statistical Methods 7, 416-434 | `10.22237/jmasm/1225512360` |
 | Bishara, Hittner | 2016 | Confidence intervals for correlations when data are not normal | Behavior Research Methods 49, 294-309 | `10.3758/s13428-016-0702-8` |
+| Bauer | 1972 | Constructing Confidence Sets Using Rank Statistics | Journal of the American Statistical Association 67, 687-690 | `10.1080/01621459.1972.10481279` |
+| Kendall, Babington Smith | 1939 | The Problem of m Rankings | Annals of Mathematical Statistics 10, 275-287 | `10.1214/aoms/1177732186` |
+| Pearson | 1900 | On the Criterion That a Given System of Deviations from the Probable in the Case of a Correlated System of Variables Is Such That It Can Be Reasonably Supposed to Have Arisen from Random Sampling | Philosophical Magazine 50, 157-175 | `10.1080/14786440009463897` |
+| Spearman | 1904 | The Proof and Measurement of Association between Two Things | The American Journal of Psychology 15, 72 | `10.2307/1412159` |
 
 ## C-109 to C-112: general.reliability, dimred, cluster, discriminant
 
@@ -270,6 +277,8 @@ What this list does and does not establish:
 | Feldt | 1965 | The Approximate Sampling Distribution of Kuder-Richardson Reliability Coefficient Twenty | Psychometrika 30, 357-370 | `10.1007/BF02289499` |
 | McNeish | 2018 | Thanks coefficient alpha, we'll take it from here. | Psychological Methods 23, 412-433 | `10.1037/met0000144` |
 | Hayes, Coutts | 2020 | Use Omega Rather than Cronbach's Alpha for Estimating Reliability. But… | Communication Methods and Measures 14, 1-24 | `10.1080/19312458.2020.1718629` |
+| Kelley, Pornprasertmanit | 2016 | Confidence intervals for population reliability coefficients: Evaluation of methods, recommendations, and software for composite measures | Psychological Methods 21, 69-92 | `10.1037/a0040086` |
+| Flora | 2020 | Your Coefficient Alpha Is Probably Wrong, but Which Coefficient Omega Is Right? A Tutorial on Using R to Obtain Better Reliability Estimates | Advances in Methods and Practices in Psychological Science 3, 484-501 | `10.1177/2515245920951747` |
 | Horn | 1965 | A Rationale and Test for the Number of Factors in Factor Analysis | Psychometrika 30, 179-185 | `10.1007/BF02289447` |
 | Jöreskog | 1967 | Some Contributions to Maximum Likelihood Factor Analysis | Psychometrika 32, 443-482 | `10.1007/BF02289658` |
 | Kaiser | 1958 | The Varimax Criterion for Analytic Rotation in Factor Analysis | Psychometrika 23, 187-200 | `10.1007/BF02289233` |
@@ -437,4 +446,4 @@ Three DOIs guessed from memory did not match and were discarded: `10.3982/QE1675
 `10.1093/ectj/utaa015` (an unrelated erratum) and `10.1111/j.2517-6161.1976.tb01599.x` (a paper on
 sequential binomial tests). Nothing may enter the catalogue with `verified: true` without a lookup.
 
-Total: 319 verified records.
+Total: 325 verified records.

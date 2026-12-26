@@ -5,10 +5,17 @@
 
 mod anova;
 mod assumptions;
+pub mod cluster;
 mod comparison;
+pub mod corr;
 mod crosstabs;
 mod descriptives;
+pub mod dimred;
+pub mod discriminant;
 mod frame;
+pub mod nonpar;
+pub mod posthoc;
+pub mod reliability;
 pub mod sample;
 mod ttest;
 
@@ -27,4 +34,11 @@ pub fn register(registry: &mut MethodRegistry) {
     assumptions::register(registry);
     ttest::register(registry);
     anova::register(registry);
+    posthoc::register(registry);
+    nonpar::register(registry);
+    corr::register(registry);
+    reliability::register(registry);
+    dimred::register(registry);
+    cluster::register(registry);
+    discriminant::register(registry);
 }
