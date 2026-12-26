@@ -374,7 +374,9 @@ fn validator_probes() -> Result<(), String> {
     match compile_schema("metaschema-probe", &invalid_schema) {
         Err(CompileFailure::Metaschema(_)) => {}
         Err(error) => {
-            return Err(format!("metaschema probe failed for another reason: {error}"));
+            return Err(format!(
+                "metaschema probe failed for another reason: {error}"
+            ));
         }
         Ok(_) => return Err("metaschema probe accepted `type: 12`".to_string()),
     }

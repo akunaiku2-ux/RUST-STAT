@@ -29,9 +29,9 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), koreksi validator PLATFORM setelah guard merah
 - AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), P-008 CORE merged dan PLATFORM disiapkan
 - AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), koreksi import schema CORE
-- AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), P-008 CORE derive
 - AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai
 - AGEN-2: 2026-12-25 08:14 UTC, C-106: `general.posthoc` [P1] selesai
 - AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai
@@ -41,7 +41,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Ukuran | Nilai |
 |---|---|
 | `purity src` | lulus |
-| `purity deps` | gagal |
+| `purity deps` | lulus |
 | Verifikasi referensi | belum ada (P-011, P-012) |
 | Metode `implemented` dan `planned` | katalog mesin belum dibuat (P-042) |
 | Ukuran biner dan waktu mulai | belum ada biner (P-009, P-010) |
