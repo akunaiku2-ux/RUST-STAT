@@ -113,7 +113,7 @@ fn profiled(
                 .map(|(a, &ra)| ra * total((0..rows.len()).map(|b| inv[(a, b)] * resid[b]))),
         );
     }
-    if !(rss > 0.0) || !rss.is_finite() {
+    if rss <= 0.0 || !rss.is_finite() {
         return None;
     }
     let dof = if reml { n - p } else { n };
@@ -327,9 +327,9 @@ pub fn lmm(
     let mut best: Option<(f64, Matrix, usize)> =
         eval_criterion(&zero).map(|value| (value, zero, 0));
     let better =
-        |current: &Option<(f64, Matrix, usize)>, candidate: (f64, Matrix, usize)| match current {
-            Some((value, _, _)) if candidate.0 >= *value - 1e-9 => false,
-            _ => true,
+        |current: &Option<(f64, Matrix, usize)>, candidate: &(f64, Matrix, usize)| match current {
+            Some((value, _, _)) => candidate.0 < *value - 1e-9,
+            None => true,
         };
     // Candidate 2: random intercept only.
     let ri_lambda = |theta: &[f64]| -> Option<Matrix> {
@@ -345,7 +345,7 @@ pub fn lmm(
         })
     };
     if let Some(candidate) = fit_candidate(&[0.0], &ri_lambda, &eval_criterion)
-        && better(&best, candidate.clone())
+        && better(&best, &candidate)
     {
         best = Some(candidate);
     }
@@ -356,7 +356,7 @@ pub fn lmm(
             &|theta: &[f64]| lambda_from(theta, true),
             &eval_criterion,
         )
-        && better(&best, candidate.clone())
+        && better(&best, &candidate)
     {
         best = Some(candidate);
     }
@@ -371,7 +371,11 @@ pub fn lmm(
         })
         .collect();
     let var_intercept = fitted.sigma2 * lam[(0, 0)];
-    let var_slope = slope.then_some(fitted.sigma2 * lam[(1, 1)]);
+    let var_slope = if slope {
+        Some(fitted.sigma2 * lam[(1, 1)])
+    } else {
+        None
+    };
     let corr = match var_slope {
         Some(vs) if var_intercept > 0.0 && vs > 0.0 => {
             let r = fitted.sigma2 * lam[(0, 1)] / (var_intercept.sqrt() * vs.sqrt());

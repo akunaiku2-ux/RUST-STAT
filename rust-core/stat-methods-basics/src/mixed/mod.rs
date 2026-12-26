@@ -74,7 +74,6 @@ struct LmmData {
     present: Vec<usize>,
     /// Names of every category of the grouping variable in the whole dataset.
     group_labels: Vec<Words>,
-    case_numbers: Vec<usize>,
     n_total: usize,
     weighted: bool,
     slope_col: Option<usize>,
@@ -151,12 +150,8 @@ fn build_mixed(
         };
         let mut weighted = false;
         let mut columns: Vec<Vec<f64>> = Vec::new();
-        let mut case_numbers: Vec<usize> = Vec::new();
-        for (position, name) in predictor_names.iter().enumerate() {
+        for name in &predictor_names {
             let values = group.values(name, |_| true, |row| mask[row])?;
-            if position == 0 {
-                case_numbers = values.cases.clone();
-            }
             if values
                 .weights
                 .as_ref()
@@ -173,9 +168,6 @@ fn build_mixed(
             .is_some_and(|weights| weights.iter().any(|&weight| weight != 1.0))
         {
             weighted = true;
-        }
-        if case_numbers.is_empty() {
-            case_numbers = y_values.cases.clone();
         }
         let mut term_labels: Vec<Words> = Vec::new();
         if intercept {
@@ -214,7 +206,6 @@ fn build_mixed(
             codes,
             present,
             group_labels: categories.names.clone(),
-            case_numbers,
             n_total: complete.len(),
             weighted,
             slope_col,
@@ -529,8 +520,14 @@ impl Method for LmmMethod {
                     ],
                 ));
             }
-            let var_rows: Vec<(Words, Option<f64>, Option<f64>, Option<f64>)> = {
-                let mut rows: Vec<(Words, Option<f64>, Option<f64>, Option<f64>)> = Vec::new();
+            struct VarRow {
+                label: Words,
+                variance: Option<f64>,
+                sd: Option<f64>,
+                corr: Option<f64>,
+            }
+            let var_rows: Vec<VarRow> = {
+                let mut rows: Vec<VarRow> = Vec::new();
                 let (vi, vs, corr, resid) = match &fit {
                     Some(f) => (
                         Some(f.var_intercept),
@@ -540,26 +537,38 @@ impl Method for LmmMethod {
                     ),
                     None => (None, None, None, None),
                 };
-                rows.push((Words::same("(Intercept)"), vi, vi.map(f64::sqrt), None));
+                rows.push(VarRow {
+                    label: Words::same("(Intercept)"),
+                    variance: vi,
+                    sd: vi.map(f64::sqrt),
+                    corr: None,
+                });
                 if slope_requested {
-                    rows.push((
-                        data.slope_label
+                    rows.push(VarRow {
+                        label: data
+                            .slope_label
                             .clone()
                             .unwrap_or_else(|| Words::same("slope")),
-                        vs,
-                        vs.map(f64::sqrt),
+                        variance: vs,
+                        sd: vs.map(f64::sqrt),
                         corr,
-                    ));
+                    });
                 }
-                rows.push((
-                    w("Residual", "Residual"),
-                    resid,
-                    fit.as_ref().map(|f| f.sigma),
-                    None,
-                ));
+                rows.push(VarRow {
+                    label: w("Residual", "Residual"),
+                    variance: resid,
+                    sd: fit.as_ref().map(|f| f.sigma),
+                    corr: None,
+                });
                 rows
             };
-            for (label, variance, sd, corr) in var_rows {
+            for row in var_rows {
+                let VarRow {
+                    label,
+                    variance,
+                    sd,
+                    corr,
+                } = row;
                 let corr_cell = match (corr, &fit) {
                     (Some(c), _) => Cell::Number(c),
                     (None, Some(_)) => Cell::Undefined(reason_corr_boundary()),
