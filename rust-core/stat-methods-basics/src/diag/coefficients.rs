@@ -40,8 +40,7 @@ fn sample_variance(values: &[f64]) -> f64 {
         return 0.0;
     }
     let mean = total(values.iter().copied()) / values.len() as f64;
-    total(values.iter().map(|&value| (value - mean) * (value - mean)))
-        / (values.len() - 1) as f64
+    total(values.iter().map(|&value| (value - mean) * (value - mean))) / (values.len() - 1) as f64
 }
 
 /// The ROC curve of the positive-class `scores` against the
@@ -72,8 +71,8 @@ pub fn roc(positive: &[f64], negative: &[f64], zcrit: f64) -> RocFit {
         .map(|count| count / n_positive as f64)
         .collect();
     let auc = total(v10.iter().copied()) / n_positive as f64;
-    let variance = sample_variance(&v10) / n_positive as f64
-        + sample_variance(&v01) / n_negative as f64;
+    let variance =
+        sample_variance(&v10) / n_positive as f64 + sample_variance(&v01) / n_negative as f64;
     let se = variance.max(0.0).sqrt();
 
     // Operating points at the distinct observed scores, descending.
@@ -154,8 +153,14 @@ pub fn confusion_metrics(counts: &ConfusionCounts) -> ConfusionMetrics {
         false_negative: fn_,
     } = *counts;
     let (tp, fp, tn, fn_) = (tp as f64, fp as f64, tn as f64, fn_ as f64);
-    let sensitivity = ratio(counts.true_positive, counts.true_positive + counts.false_negative);
-    let specificity = ratio(counts.true_negative, counts.true_negative + counts.false_positive);
+    let sensitivity = ratio(
+        counts.true_positive,
+        counts.true_positive + counts.false_negative,
+    );
+    let specificity = ratio(
+        counts.true_negative,
+        counts.true_negative + counts.false_positive,
+    );
     let accuracy = ratio(
         counts.true_positive + counts.true_negative,
         counts.true_positive + counts.false_positive + counts.true_negative + counts.false_negative,
@@ -169,8 +174,8 @@ pub fn confusion_metrics(counts: &ConfusionCounts) -> ConfusionMetrics {
         2 * counts.true_positive + counts.false_positive + counts.false_negative,
     );
     let mcc_denominator = (tp + fp) * (tp + fn_) * (tn + fp) * (tn + fn_);
-    let matthews_correlation = (mcc_denominator > 0.0)
-        .then(|| (tp * tn - fp * fn_) / mcc_denominator.sqrt());
+    let matthews_correlation =
+        (mcc_denominator > 0.0).then(|| (tp * tn - fp * fn_) / mcc_denominator.sqrt());
     let kappa = match accuracy {
         Some(po) => {
             let n = tp + fp + tn + fn_;

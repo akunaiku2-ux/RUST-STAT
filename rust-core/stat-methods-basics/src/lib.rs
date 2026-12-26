@@ -10,6 +10,7 @@ mod comparison;
 pub mod corr;
 mod crosstabs;
 mod descriptives;
+pub mod diag;
 pub mod dimred;
 pub mod discriminant;
 mod frame;
@@ -20,7 +21,6 @@ pub mod posthoc;
 pub mod reg;
 pub mod reliability;
 pub mod sample;
-pub mod diag;
 pub mod survival;
 mod ttest;
 

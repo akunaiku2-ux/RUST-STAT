@@ -17,9 +17,7 @@ use stat_report::{Cell, Column, Words};
 
 use crate::crosstabs::{Categories, check_categories};
 use crate::descriptives::table;
-use crate::frame::{
-    check_numeric, groups, level_option, numeric_slot, result_of, split_cells, w,
-};
+use crate::frame::{check_numeric, groups, level_option, numeric_slot, result_of, split_cells, w};
 use crate::reg::{normal_crit, opt_cell, reason_no_cases, reason_weighted, reference, scale_lead};
 
 const OUTCOME: &str = "outcome";
@@ -95,7 +93,11 @@ impl DiagData {
             Some(reason_weighted())
         } else if self.used() == 0 {
             Some(reason_no_cases())
-        } else if self.outcome.iter().all(|&positive| positive == self.outcome[0]) {
+        } else if self
+            .outcome
+            .iter()
+            .all(|&positive| positive == self.outcome[0])
+        {
             Some(reason_single_class())
         } else {
             None
@@ -140,9 +142,7 @@ fn build_diag(
         };
         let kept: Vec<usize> = (0..complete.len())
             .filter(|&row| {
-                complete[row]
-                    && group.weight(row) != 0.0
-                    && outcome_codes[row].is_some()
+                complete[row] && group.weight(row) != 0.0 && outcome_codes[row].is_some()
             })
             .filter(|&row| {
                 second_codes
@@ -288,8 +288,16 @@ fn run_roc(
     let zcrit = normal_crit(request);
     let mut curve = table("curve", w("Kurva ROC", "ROC curve"), &scale_lead(cx))
         .column(Column::num("threshold", w("Ambang", "Threshold"), 4))
-        .column(Column::num("sensitivity", w("Sensitivitas", "Sensitivity"), 4))
-        .column(Column::num("specificity", w("Spesifisitas", "Specificity"), 4))
+        .column(Column::num(
+            "sensitivity",
+            w("Sensitivitas", "Sensitivity"),
+            4,
+        ))
+        .column(Column::num(
+            "specificity",
+            w("Spesifisitas", "Specificity"),
+            4,
+        ))
         .column(Column::num("youden", w("Youden", "Youden"), 4));
     let mut summary = table("summary", w("Ringkasan", "Summary"), &scale_lead(cx))
         .column(Column::int("n_positive", w("N positif", "N positive")))
@@ -396,14 +404,38 @@ fn run_confusion(
     let mut result = result_of(descriptor);
     let groups_data = build_diag(cx, &mut result, request, false)?;
     result.push(cases_table(cx, &groups_data));
-    let mut confusion = table("confusion", w("Matriks konfusi", "Confusion matrix"), &scale_lead(cx))
-        .column(Column::int("true_positive", w("Positif benar", "True positive")))
-        .column(Column::int("false_positive", w("Positif salah", "False positive")))
-        .column(Column::int("true_negative", w("Negatif benar", "True negative")))
-        .column(Column::int("false_negative", w("Negatif salah", "False negative")));
+    let mut confusion = table(
+        "confusion",
+        w("Matriks konfusi", "Confusion matrix"),
+        &scale_lead(cx),
+    )
+    .column(Column::int(
+        "true_positive",
+        w("Positif benar", "True positive"),
+    ))
+    .column(Column::int(
+        "false_positive",
+        w("Positif salah", "False positive"),
+    ))
+    .column(Column::int(
+        "true_negative",
+        w("Negatif benar", "True negative"),
+    ))
+    .column(Column::int(
+        "false_negative",
+        w("Negatif salah", "False negative"),
+    ));
     let mut metrics = table("metrics", w("Metrik", "Metrics"), &scale_lead(cx))
-        .column(Column::num("sensitivity", w("Sensitivitas", "Sensitivity"), 4))
-        .column(Column::num("specificity", w("Spesifisitas", "Specificity"), 4))
+        .column(Column::num(
+            "sensitivity",
+            w("Sensitivitas", "Sensitivity"),
+            4,
+        ))
+        .column(Column::num(
+            "specificity",
+            w("Spesifisitas", "Specificity"),
+            4,
+        ))
         .column(Column::num(
             "positive_predictive_value",
             w("Nilai duga positif", "Positive predictive value"),
@@ -501,12 +533,10 @@ impl Method for RocMethod {
         .with_option(level_option())
         .with_verification(
             VerificationLevel::Published,
-            &[
-                "pROC on aSAH (outcome Poor against Good, predictor s100b; \
+            &["pROC on aSAH (outcome Poor against Good, predictor s100b; \
                  41 cases, 72 controls) as printed: area under the curve \
                  0.7314 with DeLong 95% confidence interval 0.6301 to \
-                 0.8326; see docs/literature/diag.md",
-            ],
+                 0.8326; see docs/literature/diag.md"],
         )
         .with_reference(hanley_mcneil_1982(
             "Kurva ROC, area di bawahnya, dan nilai tercetak pada data aSAH.",
@@ -550,14 +580,12 @@ impl Method for ConfusionMethod {
         .with_slot(Slot::new(PREDICTED, "Prediksi", "Predicted").with_count(1, Some(1)))
         .with_verification(
             VerificationLevel::Published,
-            &[
-                "R caret confusionMatrix on the documented example (231 \
+            &["R caret confusionMatrix on the documented example (231 \
                  true positives, 27 false negatives, 32 false positives, \
                  54 true negatives) as printed: sensitivity 0.8953488, \
                  specificity 0.6279070, positive predictive value \
                  0.8783270, accuracy 0.8284883721, kappa 0.5335968379 and \
-                 balanced accuracy 0.7616279; see docs/literature/diag.md",
-            ],
+                 balanced accuracy 0.7616279; see docs/literature/diag.md"],
         )
         .with_reference(hanley_mcneil_1982(
             "Definisi sensitivitas, spesifisitas, dan nilai duga untuk \
