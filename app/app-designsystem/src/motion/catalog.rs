@@ -434,7 +434,7 @@ impl MotionId {
             ),
             Self::ProgressDeterminate => MotionSpec {
                 id: self,
-                purpose: "Update a determinate value immediately; progress is functional, not decoration.",
+                purpose: "Update determinate ring or bar progress immediately; progress is functional, not decoration.",
                 duration: MOTION_INSTANT,
                 curve: Curve::Discrete,
                 property: Property::Progress,
@@ -450,7 +450,7 @@ impl MotionId {
             },
             Self::ProgressIndeterminate => MotionSpec {
                 id: self,
-                purpose: "Show ongoing work with a functional indicator and a static reduced-motion alternative.",
+                purpose: "Show ongoing work with a functional ring or bar indicator and a static reduced-motion alternative.",
                 duration: MOTION_MAXIMUM,
                 curve: Curve::Cubic(LINEAR),
                 property: Property::Progress,
@@ -837,6 +837,7 @@ mod tests {
     #[test]
     fn catalogue_has_unique_ids_and_nonempty_purposes() {
         let specs: Vec<MotionSpec> = catalog().collect();
+        assert_eq!(MotionId::ALL.len(), 41, "C.3c catalogue size changed");
         assert_eq!(specs.len(), MotionId::ALL.len());
         for (index, spec) in specs.iter().enumerate() {
             assert_eq!(spec.id, MotionId::ALL[index]);
@@ -891,6 +892,12 @@ mod tests {
             MotionId::ConstructRelease,
         ] {
             assert!(MotionId::ALL.contains(&id), "missing {id:?}");
+        }
+        for id in [MotionId::ProgressDeterminate, MotionId::ProgressIndeterminate] {
+            assert!(
+                id.spec().purpose.contains("ring or bar"),
+                "{id:?} must cover both progress shapes"
+            );
         }
     }
 

@@ -842,6 +842,65 @@ mod tests {
     }
 
     #[test]
+    fn budget_recovery_changes_new_animation_deadlines_gradually() {
+        let mut scheduler = MotionScheduler::with_frame_budget(full(), Duration::from_millis(16));
+        scheduler.observe_frame(Duration::from_millis(20), Duration::ZERO);
+        scheduler.observe_frame(Duration::from_millis(20), Duration::ZERO);
+        assert_eq!(scheduler.degradation(), DegradationLevel::Off);
+        for now in 1..=4 {
+            scheduler.observe_frame(Duration::from_millis(1), Duration::from_millis(now));
+        }
+        assert_eq!(scheduler.degradation(), DegradationLevel::Reduced);
+        let reduced = scheduler
+            .start(
+                AnimationRequest::new(MotionId::PanelOpen, 0.0, 1.0, region(2)),
+                Duration::from_millis(4),
+            )
+            .unwrap();
+        assert_eq!(
+            scheduler.next_deadline(),
+            Some(Duration::from_millis(129))
+        );
+        scheduler
+            .cancel(reduced.animation_id.unwrap(), Duration::from_millis(4))
+            .unwrap();
+        for now in 5..=8 {
+            scheduler.observe_frame(Duration::from_millis(1), Duration::from_millis(now));
+        }
+        assert_eq!(scheduler.degradation(), DegradationLevel::Full);
+        scheduler
+            .start(
+                AnimationRequest::new(MotionId::ToastOpen, 0.0, 1.0, region(3)),
+                Duration::from_millis(8),
+            )
+            .unwrap();
+        assert_eq!(
+            scheduler.next_deadline(),
+            Some(Duration::from_millis(208))
+        );
+    }
+
+    #[test]
+    fn construct_release_scheduler_uses_initial_velocity() {
+        let sample = |velocity| {
+            let mut scheduler = MotionScheduler::new(full());
+            scheduler
+                .start(
+                    AnimationRequest::new(MotionId::ConstructRelease, 0.0, 10.0, region(4))
+                        .with_initial_velocity(velocity),
+                    Duration::ZERO,
+                )
+                .unwrap();
+            scheduler.tick(Duration::from_millis(40)).redraws[0]
+                .sample
+                .value
+        };
+        let without_release_velocity = sample(0.0);
+        let with_release_velocity = sample(100.0);
+        assert!(with_release_velocity > without_release_velocity);
+    }
+
+    #[test]
     fn indeterminate_progress_loops_only_until_cancelled() {
         let mut scheduler = MotionScheduler::new(full());
         let request = AnimationRequest::new(MotionId::ProgressIndeterminate, 0.0, 1.0, region(8));

@@ -83,8 +83,8 @@ specific reduced behavior is shown.
 | 25 | `tab.add` | Introduce a tab while retaining stable document IDs. | 200 ms / `decelerate_mid` | Opacity; Hidden → Visible | Tab | Instant |
 | 26 | `tab.remove` | Remove a tab and clarify the adjacent focus target. | 200 ms / `accelerate_min` | Opacity; Visible → Removed | Tab | Instant |
 | 27 | `tab.reorder` | Settle a released tab into its reordered position. | 400 ms cap / spring | Translation; Dragging → Reordered | Tab | Instant; no spring |
-| 28 | `progress.determinate` | Update functional progress immediately. | 0 ms / discrete | Progress; Determinate → Determinate | Progress | Instant; essential update |
-| 29 | `progress.indeterminate` | Show ongoing work with a functional indicator. | 400 ms loop / `linear` | Progress; Indeterminate → Indeterminate | Progress | Static indicator; cancel animation timer |
+| 28 | `progress.determinate` | Update functional ring or bar progress immediately. | 0 ms / discrete | Progress; Determinate → Determinate | Progress | Instant; essential update |
+| 29 | `progress.indeterminate` | Show ongoing work with a functional ring or bar indicator. | 400 ms loop / `linear` | Progress; Indeterminate → Indeterminate | Progress | Static indicator; cancel animation timer |
 | 30 | `infobar.open` | Present actionable status without hiding the workspace. | 200 ms / `decelerate_mid` | Translation; Hidden → Visible | InfoBar | Instant |
 | 31 | `infobar.close` | Dismiss while retaining a persistent equivalent when required. | 100 ms / `accelerate_min` | Translation; Visible → Hidden | InfoBar | Instant |
 | 32 | `toast.open` | Announce non-critical completion; never the sole error route. | 200 ms / `decelerate_mid` | Translation; Hidden → Visible | Toast | Instant |
@@ -100,6 +100,11 @@ specific reduced behavior is shown.
 
 ### 3.1 Bounded choreography and interaction contracts
 
+- The control entries are shared behavior contracts for every control, not evidence that a component
+  has adopted them. Likewise, each of the two progress entries covers **both ring and bar** forms:
+  `progress.determinate` is the essential instant value update for either shape, while
+  `progress.indeterminate` is the optional loop for either shape with a static reduced-motion form.
+  Separate shape-specific IDs would duplicate the same timing contract without adding behavior.
 - Result-card start offsets are 0/20/40 ms for the first three cards, then 60/80 ms, capped at 80 ms.
   With a 120 ms duration, every card finishes by 200 ms; later cards do not create an unbounded tail.
 - Optional chart growth is 300 ms, below the 400 ms maximum. Reduced motion and budget-off show the
@@ -165,9 +170,11 @@ The application crate exposes `MotionPreferenceSource`, `MotionPreferenceRegistr
 3. `RemoveAnimationsEnabledChanged(token)` on explicit unregister and best-effort drop.
 
 `MotionPreferenceBinding` subscribes before its initial read, re-queries on every notification, and
-uses monotonic tickets so a stale slow query cannot overwrite a newer policy. The host callback must
-marshal work to the UI event loop when necessary and must not synchronously emit another preference
-event. No polling timer is created.
+uses monotonic tickets so a stale slow query cannot overwrite a newer policy. Subscription failure
+is returned as `Err`; it is never converted into “animations enabled”. The host must fail closed to
+reduced motion when subscription or query fails. The host callback must marshal work to the UI event
+loop when necessary and must not synchronously emit another preference event. No polling timer is
+created.
 
 The adapter deliberately does not use `SPI_GETANIMATION` (minimize/restore animation), conflating it
 with client-area or global animations, or `UISettingsController.SetAnimationsEnabled` (IoT

@@ -82,8 +82,9 @@ unregister and best-effort drop.
 
 The binding subscribes before its initial read, re-queries after each event, and orders notifications
 with monotonic tickets so stale queries cannot overwrite newer policy. It creates no polling timer.
-The host callback must marshal to the UI event loop where required. Query or subscription failure is
-not silently treated as enabled motion.
+The host callback must marshal to the UI event loop where required. Subscription failure returns
+`Err`; the host must fail closed to reduced motion for subscription or query failure, never silently
+treat either as enabled motion.
 
 The adapter does not use `SPI_GETANIMATION` for minimize/restore behavior, conflate it with global or
 client-area animation preferences, or select the capability-restricted IoT `UISettingsController`.
