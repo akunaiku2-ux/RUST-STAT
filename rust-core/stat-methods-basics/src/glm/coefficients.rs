@@ -154,7 +154,7 @@ fn negbin_eval(x: &Matrix, y: &[f64]) -> impl Fn(&[f64]) -> Option<(f64, Vec<f64
     move |params: &[f64]| -> Option<(f64, Vec<f64>, Matrix)> {
         let beta = &params[..p];
         let theta = libm::exp(params[p]);
-        if !(theta > 0.0) || !theta.is_finite() {
+        if theta <= 0.0 || !theta.is_finite() {
             return None;
         }
         let eta: Vec<f64> = (0..x.rows())
@@ -270,7 +270,7 @@ pub fn negbin(x: &Matrix, y: &[f64]) -> Option<NegBin> {
     let n = y.len();
     let ones = Matrix::from_columns(n, 1, vec![1.0; n]).ok()?;
     let mean_y = total(y.iter().copied()) / n as f64;
-    if !(mean_y > 0.0) {
+    if mean_y <= 0.0 || !mean_y.is_finite() {
         return None;
     }
     let null_mu_start = vec![mean_y; n];

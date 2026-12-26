@@ -42,7 +42,7 @@ fn lawless_1987() -> Reference {
 /// The reason a response is not a count of non-negative integers.
 fn reason_count() -> Words {
     w(
-        "respons harus berupa hitungan bilangan bulat tak negatif",
+        "variabel terikat harus berupa hitungan bilangan bulat non-negatif",
         "the response must consist of non-negative integer counts",
     )
 }

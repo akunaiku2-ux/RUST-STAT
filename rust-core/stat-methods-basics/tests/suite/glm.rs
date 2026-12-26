@@ -388,3 +388,41 @@ fn validation_reports_request_problems() {
     let no_response = MethodRequest::new(NEGBIN_URI, "ds-1").with_role("predictors", &["group"]);
     assert!(!issues(&data, &no_response).is_empty());
 }
+
+#[test]
+fn diagnostic_dump_values() {
+    use stat_math::special::{digamma, ln_gamma, trigamma};
+    let data = insect_data();
+    let pois = run(&data, &insect_request(POISSON_URI));
+    let nb = run(&data, &insect_request(NEGBIN_URI));
+    let pb = numbers(table(&pois, "coefficients"), "estimate");
+    let pse = numbers(table(&pois, "coefficients"), "se");
+    let nb_beta = numbers(table(&nb, "coefficients"), "estimate");
+    let nb_se = numbers(table(&nb, "coefficients"), "se");
+    panic!(
+        "DBG pois_ll={:.12} pois_llnull={:.12} pois_dev={:.9} pois_b0={:.12} pois_se0={:.12} \
+         nb_ll={:.12} nb_theta={:.9} nb_theta_se={:.9} nb_b0={:.12} nb_se0={:.12} nb_b2={:.12} \
+         lg27={:.12} lgth={:.12} digth={:.12} trigth={:.12} digth26={:.12} trigth26={:.12} \
+         pois_b={:?} nb_b={:?} nb_se={:?}",
+        cell(&pois, "summary", "loglik", 0),
+        cell(&pois, "summary", "null_loglik", 0),
+        cell(&pois, "summary", "deviance", 0),
+        pb[0],
+        pse[0],
+        cell(&nb, "summary", "loglik", 0),
+        cell(&nb, "summary", "theta", 0),
+        cell(&nb, "summary", "theta_se", 0),
+        nb_beta[0],
+        nb_se[0],
+        nb_beta[2],
+        ln_gamma(27.0),
+        ln_gamma(28.0995071349489),
+        digamma(28.0995071349489),
+        trigamma(28.0995071349489),
+        digamma(54.0995071349489),
+        trigamma(54.0995071349489),
+        pb,
+        nb_beta,
+        nb_se,
+    );
+}
