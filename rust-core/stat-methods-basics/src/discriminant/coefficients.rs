@@ -79,9 +79,10 @@ pub fn lda(rows: &[Vec<f64>], codes: &[usize], priors: Priors) -> Option<Lda> {
         .collect();
     let means: Vec<Vec<f64>> = by_group.iter().map(|group_rows| mean(group_rows)).collect();
     let prior: Vec<f64> = match priors {
-        Priors::Proportional => {
-            by_group.iter().map(|group_rows| group_rows.len() as f64 / n as f64).collect()
-        }
+        Priors::Proportional => by_group
+            .iter()
+            .map(|group_rows| group_rows.len() as f64 / n as f64)
+            .collect(),
         Priors::Equal => vec![1.0 / groups_count as f64; groups_count],
     };
 
@@ -146,9 +147,9 @@ pub fn lda(rows: &[Vec<f64>], codes: &[usize], priors: Priors) -> Option<Lda> {
             .iter()
             .enumerate()
             .flat_map(|(i, &a_i)| {
-                axis.iter().enumerate().map(move |(j, &a_j)| {
-                    a_i * (*within_ref)[(i, j)] * a_j
-                })
+                axis.iter()
+                    .enumerate()
+                    .map(move |(j, &a_j)| a_i * (*within_ref)[(i, j)] * a_j)
             })
             .collect();
         let norm = sum(&terms);
@@ -159,12 +160,14 @@ pub fn lda(rows: &[Vec<f64>], codes: &[usize], priors: Priors) -> Option<Lda> {
         axis.iter_mut().for_each(|value| *value *= scale);
         // Sign convention: the largest-absolute coefficient is positive.
         let largest = axis.iter().copied().enumerate().max_by(|a, b| {
-            a.1.abs().partial_cmp(&b.1.abs()).unwrap_or(std::cmp::Ordering::Equal)
+            a.1.abs()
+                .partial_cmp(&b.1.abs())
+                .unwrap_or(std::cmp::Ordering::Equal)
         });
-        if let Some((_, value)) = largest {
-            if value < 0.0 {
-                axis.iter_mut().for_each(|value| *value = -*value);
-            }
+        if let Some((_, value)) = largest
+            && value < 0.0
+        {
+            axis.iter_mut().for_each(|value| *value = -*value);
         }
         axes.push(axis);
     }

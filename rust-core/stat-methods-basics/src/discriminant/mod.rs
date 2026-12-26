@@ -184,10 +184,10 @@ fn build_groups(
             if position == 0 {
                 case_numbers = values.cases;
             }
-            if let Some(weights) = &values.weights {
-                if weights.iter().any(|&weight| weight != 1.0) {
-                    weighted = true;
-                }
+            if let Some(weights) = &values.weights
+                && weights.iter().any(|&weight| weight != 1.0)
+            {
+                weighted = true;
             }
             columns.push(values.values);
         }
@@ -274,10 +274,14 @@ fn cases_table(cx: &RunCx<'_>, groups_data: &[CaseGroup]) -> Table {
 }
 
 fn means_table(cx: &RunCx<'_>, groups_data: &[CaseGroup]) -> Table {
-    let mut means = table("means", w("Rata-rata kelompok", "Group means"), &scale_lead(cx))
-        .column(Column::text("group", w("Kelompok", "Group")))
-        .column(Column::int("n", w("N", "N")))
-        .column(Column::num("prior", w("Prior", "Prior"), 4));
+    let mut means = table(
+        "means",
+        w("Rata-rata kelompok", "Group means"),
+        &scale_lead(cx),
+    )
+    .column(Column::text("group", w("Kelompok", "Group")))
+    .column(Column::int("n", w("N", "N")))
+    .column(Column::num("prior", w("Prior", "Prior"), 4));
     if let Some(first) = groups_data.first() {
         for (name, label) in first.names.iter().zip(&first.labels) {
             means = means.column(Column::num(name, label.clone(), 4));
@@ -289,7 +293,10 @@ fn means_table(cx: &RunCx<'_>, groups_data: &[CaseGroup]) -> Table {
             let mut cells = vec![
                 Cell::Words(data.group_labels[global].clone()),
                 Cell::Number(data.codes.iter().filter(|&&code| code == local).count() as f64),
-                cell(data.fit.as_ref().map_or(0.0, |fit| fit.priors[local]), blocked),
+                cell(
+                    data.fit.as_ref().map_or(0.0, |fit| fit.priors[local]),
+                    blocked,
+                ),
             ];
             if let Some(fit) = &data.fit {
                 for &value in &fit.means[local] {
@@ -315,15 +322,23 @@ fn root_row(data: &CaseGroup, j: usize, cells: Vec<Cell>) -> Vec<Cell> {
 }
 
 fn roots_table(cx: &RunCx<'_>, groups_data: &[CaseGroup]) -> Table {
-    let mut roots = table("roots", w("Akar kanonis", "Canonical roots"), &scale_lead(cx))
-        .column(Column::text("discriminant", w("Diskriminan", "Discriminant")))
-        .column(Column::num("eigenvalue", w("Nilai eigen", "Eigenvalue"), 4))
-        .column(Column::num("proportion", w("Proporsi", "Proportion"), 4))
-        .column(Column::num("cumulative", w("Kumulatif", "Cumulative"), 4));
+    let mut roots = table(
+        "roots",
+        w("Akar kanonis", "Canonical roots"),
+        &scale_lead(cx),
+    )
+    .column(Column::text(
+        "discriminant",
+        w("Diskriminan", "Discriminant"),
+    ))
+    .column(Column::num("eigenvalue", w("Nilai eigen", "Eigenvalue"), 4))
+    .column(Column::num("proportion", w("Proporsi", "Proportion"), 4))
+    .column(Column::num("cumulative", w("Kumulatif", "Cumulative"), 4));
     for data in groups_data {
-        let total: f64 = data.fit.as_ref().map_or(0.0, |fit| {
-            fit.eigenvalues.iter().map(|&v| v.max(0.0)).sum()
-        });
+        let total: f64 = data
+            .fit
+            .as_ref()
+            .map_or(0.0, |fit| fit.eigenvalues.iter().map(|&v| v.max(0.0)).sum());
         let mut cumulative = 0.0;
         if let Some(fit) = &data.fit {
             for (j, &eigenvalue) in fit.eigenvalues.iter().enumerate() {
@@ -563,17 +578,18 @@ fn validate_variables(cx: &ValidateCx<'_>, request: &MethodRequest) -> Validatio
             );
         }
     }
-    if let Some(value) = request.option_str(PRIORS) {
-        if value != "proportional" && value != "equal" {
-            report.push(
-                Issue::error(
-                    ErrorCode::InvalidRequest,
-                    format!("Pilihan prior \"{value}\" tidak dikenal."),
-                    format!("Unknown prior option \"{value}\"."),
-                )
-                .with_slot(PRIORS),
-            );
-        }
+    if let Some(value) = request.option_str(PRIORS)
+        && value != "proportional"
+        && value != "equal"
+    {
+        report.push(
+            Issue::error(
+                ErrorCode::InvalidRequest,
+                format!("Pilihan prior \"{value}\" tidak dikenal."),
+                format!("Unknown prior option \"{value}\"."),
+            )
+            .with_slot(PRIORS),
+        );
     }
     report
 }
