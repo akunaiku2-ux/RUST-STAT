@@ -27,9 +27,9 @@
 <!-- status:begin -->
 
 - AGEN-1: DONE 28, TODO 83, BLOCKED_EXTERNAL 0; aktif: A-044; berikutnya: A-045, P-008, P-042.
-- AGEN-2: DONE 15, TODO 167, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-106, C-107, C-108.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC, verifikasi artefak `0d31501`, cleanup relay, dan bukti exact OSV A-044.
-- Jurnal terakhir AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai.
+- AGEN-2: DONE 22, TODO 160, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, C-113, C-114.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC, artefak `0d31501` A-044 diverifikasi dan eksperimen dibersihkan.
+- Jurnal terakhir AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai.
 
 <!-- status:end -->
 

@@ -8,7 +8,7 @@ Katalog mesin (`contracts/v1/method-registry.json`) dan hasil verifikasi referen
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 167 | 0 | 15 | 0 | 0 |
+| AGEN-2 | 160 | 0 | 22 | 0 | 0 |
 
 ## Aktif
 
@@ -33,3 +33,10 @@ Tidak ada.
 | C-103 | Metode `general.assumptions` [P1]: 4 ID | `dev-rust` 51564741673 (20.000 kasus per sifat); `docs/literature/assumptions.md`; data referensi menyusul di P-101 (menunggu G3) |
 | C-104 | Metode `general.ttest` [P1]: 3 ID | `dev-rust` 51568779271 (20.000 kasus per sifat); `docs/literature/ttest.md`; data referensi menyusul di P-101 (menunggu G3) |
 | C-105 | Metode `general.anova` [P1]: 4 ID | `dev-rust` 51584252116 (20.000 kasus per sifat); `docs/literature/anova.md`; data referensi menyusul di P-101 (menunggu G3) |
+| C-106 | Metode `general.posthoc` [P1]: 3 ID | `dev-rust` 51745487566 (properti 256 kasus); uji penuh 51752515169; `docs/literature/posthoc.md`; data referensi menyusul di P-101 (menunggu G3) |
+| C-107 | Metode `general.nonpar` [P1]: 5 ID | `dev-rust` 51761469382 (21 uji nonpar); uji penuh crate 51761689283 (143 lulus); `docs/literature/nonpar.md`; data referensi menyusul di P-101 (menunggu G3) |
+| C-108 | Metode `general.corr` [P1]: 4 ID | `dev-rust` 51772703752 (164 uji crate lulus, termasuk 27 uji corr); `docs/literature/corr.md`; data referensi menyusul di P-101 (menunggu G3) |
+| C-109 | Metode `general.reliability` [P1]: 2 ID | `dev-rust` 51783096784 (176 uji crate lulus, termasuk 12 uji reliability); `docs/literature/reliability.md`; data referensi menyusul di P-102 (menunggu G3) |
+| C-110 | Metode `general.dimred` [P1]: 2 ID | `dev-rust` 51790030474 (seluruh uji crate lulus, termasuk 14 uji dimred); 51790795240 (uji halaman); `docs/literature/dimred.md`; data referensi menyusul di P-102 (menunggu G3) |
+| C-111 | Metode `general.cluster` [P1]: 2 ID | `dev-rust` 51796596845 (seluruh uji crate lulus, termasuk uji cluster); 51795658604 (uji halaman); `docs/literature/cluster.md`; data referensi menyusul di P-102 (menunggu G3) |
+| C-112 | Metode `general.discriminant` [P1]: 1 ID | `dev-rust` 51918957753 (15 uji discriminant lulus); ci 51918952496 (seluruh uji lulus, termasuk clippy); 51917399190 (uji halaman); `docs/literature/discriminant.md`; data referensi menyusul di P-102 (menunggu G3) |

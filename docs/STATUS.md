@@ -7,7 +7,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
 | AGEN-1 | 83 | 1 | 28 | 0 | 182 |
-| AGEN-2 | 167 | 0 | 15 | 0 | 0 |
+| AGEN-2 | 160 | 0 | 22 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -25,16 +25,16 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Agen | Aktif | Berikutnya |
 |---|---|---|
 | AGEN-1 | A-044 Sistem ikon dan identitas visual Nalar | A-045 Sistem animasi dan jam uji deterministik; P-008 Skema kontrak `contracts/v1/`; P-042 Registri metode terstruktur dan `registry-check` |
-| AGEN-2 | - | C-106 Metode `general.posthoc` [P1]: 3 ID; C-107 Metode `general.nonpar` [P1]: 5 ID; C-108 Metode `general.corr` [P1]: 4 ID |
+| AGEN-2 | - | P-101 Data referensi independen: C-101 sampai C-108; C-113 Metode `general.reg` [P1]: 6 ID; C-114 Metode `general.glm` [P1]: 2 ID |
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-22 UTC, artefak `0d31501` A-044 diverifikasi dan eksperimen dibersihkan
 - AGEN-1: 2026-12-22 UTC, audit paket exact `miniz_oxide` 0.9.1
 - AGEN-1: 2026-12-22 UTC, head sumber A-044 hijau dan batas review terbaru
-- AGEN-1: 2026-12-22 UTC, artefak exact-head A-044 berhasil diverifikasi melalui relay
+- AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai
+- AGEN-2: 2026-12-25 08:14 UTC, C-106: `general.posthoc` [P1] selesai
 - AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai
-- AGEN-2: 2026-12-24 10:49 UTC, C-103 digabung; C-104 selesai
-- AGEN-2: 2026-12-24 10:23 UTC, C-103: selesai
 
 ## Mutu
 
