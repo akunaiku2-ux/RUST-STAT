@@ -6,8 +6,8 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-1 | 83 | 1 | 28 | 0 | 182 |
-| AGEN-2 | 160 | 0 | 22 | 0 | 0 |
+| AGEN-1 | 83 | 0 | 29 | 0 | 182 |
+| AGEN-2 | 158 | 0 | 24 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -17,21 +17,21 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | MIGRASI | 1 | 0 |
 | RISET | 1 | 0 |
 | CORE | 6 | 5 |
-| APP | 8 | 44 |
+| APP | 9 | 43 |
 | GABUNGAN | 0 | 6 |
 
 ## Aktif dan berikutnya
 
 | Agen | Aktif | Berikutnya |
 |---|---|---|
-| AGEN-1 | A-044 Sistem ikon dan identitas visual Nalar | A-045 Sistem animasi dan jam uji deterministik; P-008 Skema kontrak `contracts/v1/`; P-042 Registri metode terstruktur dan `registry-check` |
-| AGEN-2 | - | P-101 Data referensi independen: C-101 sampai C-108; C-113 Metode `general.reg` [P1]: 6 ID; C-114 Metode `general.glm` [P1]: 2 ID |
+| AGEN-1 | - | A-045 Sistem animasi dan jam uji deterministik; P-008 Skema kontrak `contracts/v1/`; P-042 Registri metode terstruktur dan `registry-check` |
+| AGEN-2 | - | P-101 Data referensi independen: C-101 sampai C-108; C-115 Metode `general.mixed` [P1]: 1 ID; C-116 Metode `general.survival` [P1]: 2 ID |
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), sumber A-044 merged dan closeout disiapkan
 - AGEN-1: 2026-12-22 UTC, validasi head `e13aebd` dan inspeksi artefak aktual
 - AGEN-1: 2026-12-22 UTC, A-044 koreksi native 16 px dan inspeksi artefak aktual
-- AGEN-1: 2026-12-22 UTC, artefak `0d31501` A-044 diverifikasi dan eksperimen dibersihkan
 - AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai
 - AGEN-2: 2026-12-25 08:14 UTC, C-106: `general.posthoc` [P1] selesai
 - AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai
@@ -72,6 +72,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Label | Issue |
 |---|---|
 | `blocker` | 1 |
+| `bug` | 1 |
 | `for:agent1` | 1 |
-| `for:agent2` | 1 |
+| `for:agent2` | 2 |
 | `protocol-gap` | 1 |

@@ -1,6 +1,6 @@
 # APP-0003: Icon system and Nalar visual identity
 
-- Status: implemented on PR branch; CI-artifact visual acceptance open
+- Status: implemented and merged in `59cf92c`; merged-main CI green; closeout record pending
 - Date: 2026-12-22
 - Task: A-044
 - Related: C.3b, C.3d, C.7, A-008, A-009, A-011, A-013, A-032, A-033, A-046, P-009, P-014, APP-0001, APP-0002, APP-0004
@@ -160,10 +160,10 @@ insertion belongs to P-009/PLATFORM-0003, not this foundation.
   All fast-ZIP PNG/ICO payloads were opened for limited agent review. Full digests, chunk/cleanup
   evidence, and the direct-route boundary are in [the icon evidence log](../research/icon-system.md#verified-0d31501-ci-artifacts).
   These facts belong to `0d31501`, not automatically to the final documentation record head.
-- Limited agent inspection of the earlier `37ae4d8` and current `0d31501` artifacts found recognizable
-  major N/Nalar shapes but could not reliably resolve the fine regression points or confidence band at
-  native size. Zooming the raster adds no detail. This is not owner acceptance or a passed
-  legibility/accessibility assessment; human review of the final-record-head CI artifact images remains required.
+- Limited agent inspection of the earlier `37ae4d8` and `0d31501` artifacts found recognizable major
+  N/Nalar shapes but could not reliably resolve the fine regression points or confidence band at native
+  size. Zooming the raster adds no detail. That earlier finding triggered the native-16px correction;
+  the final artifact inspection and its limits are recorded in the addendum below.
 - Native-16px correction head `aeb09a208ed1dbac8e510cdd4d2f32a1b7010d31` passed the focused identity
   tests and guard 51931508112. PR run 51931508082 passed compilation/lint/document/purity checks and
   stopped only at the intentionally stale gallery CRC. Relay 51932374075 retrieved actual fast
@@ -172,13 +172,34 @@ insertion belongs to P-009/PLATFORM-0003, not this foundation.
   The relay comments and temporary workflow were removed. Snapshot CRCs were refreshed from those
   decoded bytes. Record head `e13aebd` then passed exact CI 51934488412 and guard 51934490546; its
   actual fast artifact 17906369402 was independently decoded and opened through relay 51935768793.
-  Every later record head still requires its own run and inspection. Full boundaries and values are
-  in [the evidence log](../research/icon-system.md#native-16px-optical-correction-and-actual-artifact-review).
-- A-044 remains IN_PROGRESS pending the required owner visual decision and resolution of any finding
-  from exact-head agent inspection of the native-16px/gallery/ICO artifacts. About-screen
-  presentation belongs to A-013; live host colour/DPI, UIA, and realized contrast belong to
+  Later visual-source changes require new evidence; record-only/integration treatment and the final
+  inspected-tree identity are addressed in the addendum below. Full boundaries and values are in
+  [the evidence log](../research/icon-system.md#native-16px-optical-correction-and-actual-artifact-review).
+- About-screen presentation belongs to A-013; live host colour/DPI, UIA, and realized contrast belong to
   A-013/A-032/A-033/A-035; performance belongs to A-034; Windows resource embedding and real-window
   proof belong to P-009; broader enforcement belongs to A-046; and root notice aggregation belongs to
   P-014. Those later deliverables are explicitly mapped, not silently waived or bundled into A-044's
-  gate. The applicable rubric and inspection protocol are in
+  scope. The applicable rubric and inspection protocol are in
   [`docs/design/icon-system-review.md`](../design/icon-system-review.md).
+
+## Final acceptance addendum
+
+- Session date: **2026-12-22**; observed GitHub timestamps: **2026-12-26**. PR #82 merged as
+  `59cf92c8cf1c9d6de5db19b0169ed2082bf2939a`. Integrated head `20c08c6` and the merged tree are
+  byte-identical (`850674f54f21087b6560cb2c9d1f2b0cd9337e2d`). Exact integrated dispatch
+  CI/guard 51941075316/51941077867, PR CI 51941080044 attempt 2/guard 51941080058, and merged-main
+  CI/guard 51943214172/51943214183 passed. Merged-main `ci-digest` was `SKIPPED` by the explicit push
+  rule, not failed. The closeout record itself still requires its own PR/CI.
+- The latest owner instruction requires autonomous continuation and assigns merging to the agent only
+  when all work is genuinely complete. The earlier owner-visual-acceptance gate in the historical
+  bullets was self-imposed, not a C.7 text requirement, and is superseded. No owner visual approval is
+  claimed. C.7 agent inspection was performed on actual `2b71294` ZIP artifacts: all 11 gallery PNGs,
+  nine ICO payloads, native crops, and X64/ARM64 identity sheets were opened. The inspected and
+  integrated `app/` trees are identical (`14657f4850f0c0ef669b091e98c0ff30bef2ac35`).
+- Full final artifact identities and hashes are now recorded in `docs/research/icon-system.md`.
+  Randomized Shapiro–Wilk attempt-1 failures and minimal X64/ARM64 counterexamples remain open in
+  **Issue #93** (`for:agent2`/`bug`); green reruns do not prove root cause or A-044 unrelatedness.
+  Direct Azure retrieval still ends in EOF; relay transport and cleanup do not claim a route fix.
+- DONE is limited to this framework-independent foundation and its honest records. Accessibility,
+  realized contrast, hardware/live DPI, UIA, performance, real Windows resources/window, production
+  About/framework realization, and broader enforcement remain in their mapped later tasks.

@@ -8,7 +8,7 @@ Katalog mesin (`contracts/v1/method-registry.json`) dan hasil verifikasi referen
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 160 | 0 | 22 | 0 | 0 |
+| AGEN-2 | 158 | 0 | 24 | 0 | 0 |
 
 ## Aktif
 
@@ -40,3 +40,5 @@ Tidak ada.
 | C-110 | Metode `general.dimred` [P1]: 2 ID | `dev-rust` 51790030474 (seluruh uji crate lulus, termasuk 14 uji dimred); 51790795240 (uji halaman); `docs/literature/dimred.md`; data referensi menyusul di P-102 (menunggu G3) |
 | C-111 | Metode `general.cluster` [P1]: 2 ID | `dev-rust` 51796596845 (seluruh uji crate lulus, termasuk uji cluster); 51795658604 (uji halaman); `docs/literature/cluster.md`; data referensi menyusul di P-102 (menunggu G3) |
 | C-112 | Metode `general.discriminant` [P1]: 1 ID | `dev-rust` 51918957753 (15 uji discriminant lulus); ci 51918952496 (seluruh uji lulus, termasuk clippy); 51917399190 (uji halaman); `docs/literature/discriminant.md`; data referensi menyusul di P-102 (menunggu G3) |
+| C-113 | Metode `general.reg` [P1]: 6 ID | `ci` 51929809254 (seluruh uji lulus, termasuk clippy dan Windows); ci-guard 51929809240; `dev-rust` 51930387460 (uji halaman); `docs/literature/reg.md`; data referensi menyusul di P-102 (menunggu G3) |
+| C-114 | Metode `general.glm` [P1]: 2 ID | `ci` 51937461636 (seluruh uji lulus, termasuk clippy dan Windows); ci-guard 51937461678; `dev-rust` 51938640047 (uji halaman); `docs/literature/glm.md`; data referensi menyusul di P-102 (menunggu G3) |

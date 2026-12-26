@@ -1326,8 +1326,8 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 
 - Record `b8e4b62388d9960fe0ff696683b4aa14fa7aa6e0` memutakhirkan baseline hasil dekode, assertion
   notice, dan batas kepemilikan. PR run 51932851943 attempt 1 gagal pada property acak
-  `normality_does_not_depend_on_scale_shift_or_direction` di Windows X64, bukan pada kode ikon;
-  kegagalan tersebut dicatat. Rerun job yang gagal dan attempt 2 kemudian lulus seluruh fast/X64/ARM64/
+  `normality_does_not_depend_on_scale_shift_or_direction` di Windows X64; hubungan sebab-akibat dengan
+  kode ikon tidak dibuktikan. Kegagalan tersebut dicatat. Rerun job yang gagal dan attempt 2 kemudian lulus seluruh fast/X64/ARM64/
   digest. Autofix 51934329104 sukses dan membuat `e13aebd82ba25858591d229dcf6a36541c29c0c1` hanya untuk
   refresh `docs/STATUS.md` dan `docs/agent/CONTEXT.md`.
 - Dispatch exact-head CI 51934488412 dan guard 51934490546 pada `e13aebd` sama-sama success; job fast,
@@ -1348,3 +1348,42 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   CI/guard/autofix dan inspeksi artefak sendiri; bukti `e13aebd` tidak otomatis dipindahkan. Review
   visual pemilik serta bukti realized application/later-task tetap terbuka. Tidak ada DONE, merge,
   penutupan Issue #84, atau pekerjaan A-045.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), sumber A-044 merged dan closeout disiapkan
+
+- PR #82 merge squash sebagai `59cf92c8cf1c9d6de5db19b0169ed2082bf2939a` pada stempel GitHub
+  `2026-12-26T11:47:07Z`. Integrated head `20c08c69958b0b91845ca5132039ef4c45556dce` dan merged tree
+  byte-identik (`850674f54f21087b6560cb2c9d1f2b0cd9337e2d`). Dispatch exact integrated CI/guard
+  `51941075316`/`51941077867`, PR CI `51941080044` attempt 2 dan guard `51941080058`, serta merged-`main`
+  CI/guard `51943214172`/`51943214183` hijau; `ci-digest` pada push `main` berstatus `SKIPPED` sesuai
+  rule eksplisit `github.event_name != 'push'`, bukan kegagalan. PR sebelum merge melaporkan
+  `MERGEABLE`/`CLEAN` dengan fast, guard, X64, ARM64, dan digest sukses.
+- Attempt 1 PR integrated gagal hanya pada property acak Shapiro–Wilk ARM64 dengan counterexample
+  `[-3.5,-3.0,-3.25]`, scale `6.535414833696531`, shift `83.45146400976499`; attempt 2 lulus fast
+  `160595784681`, X64 `160595740047`, ARM64 `160595737993`, dan digest `160597861502`. Bersama counterexample
+  X64 sebelumnya, bukti diserahkan ke **Issue #93** (`for:agent2`/`bug`). Tidak ada root cause atau
+  unrelatedness yang diklaim; rerun hijau tidak menghapus limitation dan tes tidak dilemahkan.
+- Bukti final `2b71294` kini dicatat di research/ADR/checklist: empat artefak aktual dengan SHA-256 penuh,
+  verifikasi ZIP/dekode, 11 PNG+sembilan ICO+crop native dibuka agen, seluruh baseline CRC cocok, dan 13
+  file galeri byte-identik antar lane. Tree `app/` inspeksi dan integrated head identik
+  (`14657f4850f0c0ef669b091e98c0ff30bef2ac35`). C.7 pada scope fondasi terpenuhi; ini bukan owner approval,
+  accessibility, realized contrast, hardware/live-DPI, UIA, performa, real-window, atau About/framework proof.
+- Instruksi pemilik terbaru meminta pekerjaan penuh/otonom dan memberi agen tanggung jawab merge hanya
+  ketika seluruh kriteria genuinely complete. Gate owner-visual sebelumnya self-imposed dan dihapus;
+  batas teknis serta Issue #93 tetap dicatat. Direct Azure tetap EOF dan relay hanya transport yang sudah
+  dibersihkan. Tidak ada persetujuan visual manusia yang direkayasa.
+- **Koreksi penanggalan setelah review heading:** entri `e13aebd` sebelumnya berheading `2026-12-22 UTC`,
+  padahal metadata commit menunjukkan `2026-12-26T10:26:05Z`; bila heading dimaksudkan sebagai stempel UTC
+  pengamat, heading yang benar adalah **2026-12-26 UTC**. Head `2b71294` juga berstempel
+  `2026-12-26T10:46:20Z`. Heading A-044 lama memakai tanggal sesi yang diberikan (`2026-12-22`) sedangkan
+  metadata GitHub yang diamati membentang 25–26 Desember; riwayat append-only tidak ditulis ulang. Erratum
+  ini mengoreksi interpretasi heading `e13aebd` dan entri baru memakai kedua tanggal secara eksplisit.
+  Frasa lama yang menyebut kegagalan property “bukan pada kode ikon” juga dikoreksi: bukti hanya
+  menetapkan property/counterexample, bukan hubungan sebab-akibat atau unrelatedness.
+- Guard PR awal `51944730827` gagal karena `AGENTS.md` platform-owned terbawa dalam commit app; run itu
+  tidak dilaporkan hijau. Berkas tersebut dikembalikan ke versi `main`, sedangkan instruksi otonomi tetap
+  dicatat dalam CONTEXT/ADR/JOURNAL APP. Head pengganti memerlukan CI/guard baru.
+- Closeout menandai A-044 DONE/`terbukti` hanya untuk fondasi independen framework yang sudah hijau pada
+  merged commit dan memperbarui LEDGER/JOURNAL/CONTEXT/TRACEABILITY/ADR/checklist/research/blockers.
+  Dokumen/blok turunan menunggu `autofix`. PR closeout, CI exact head, merged-`main`, sinkronisasi akhir,
+  dan komentar penerimaan masih wajib. A-045 belum dimulai.

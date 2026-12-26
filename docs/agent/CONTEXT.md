@@ -26,9 +26,9 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 28, TODO 83, BLOCKED_EXTERNAL 0; aktif: A-044; berikutnya: A-045, P-008, P-042.
-- AGEN-2: DONE 22, TODO 160, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, C-113, C-114.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC, validasi head `e13aebd` dan inspeksi artefak aktual.
+- AGEN-1: DONE 29, TODO 83, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: A-045, P-008, P-042.
+- AGEN-2: DONE 24, TODO 158, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, C-115, C-116.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), sumber A-044 merged dan closeout disiapkan.
 - Jurnal terakhir AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai.
 
 <!-- status:end -->
@@ -169,46 +169,33 @@
 
 ## Sistem ikon dan identitas visual (A-044)
 
-- Status `IN_PROGRESS`; kerjakan fondasi yang independen dari framework sesuai urutan tabel LEDGER.
-  Catatan penempatan yang menaruh A-009 sebelum UI substantif ditafsirkan sebagai larangan mengklaim atau
-  membangun shell produksi sebelum gerbangnya, bukan alasan melompati A-044. Keputusan akhir dicatat di
-  ADR APP-0003; A-009 tetap memiliki pemilihan framework dan G1–G12.
-- Penerimaan mencakup satu keluarga Fluent System Icons/MIT yang diverifikasi atau satu pengganti permisif;
-  subset 16/20/24 regular/filled <= 1 MB dengan lisensi/atribusi; parser-rasterizer Rust murni, cache,
-  tint dan skala 100–300%; registri `IconId` tanpa aset yatim dan render tidak kosong; galeri snapshot
-  tanpa jendela; identitas N/wordmark dari kode Rust dalam varian warna, monokrom, dan kontras tinggi;
-  serta ICO multi-ukuran yang dihasilkan ke `target/`, bukan di-commit.
-- Implementasi sumber memuat 180 SVG Fluent terpin, registri/renderer/cache/tint/DPI, identitas dan
-  wordmark vektor, ICO build, data About, galeri headless, serta tes aset/render/artefak. Head sumber
-  `0d31501863b50e7fa9093205d33378aeec8242c1` telah dihitung ulang mempunyai tree `app/`
-  `1b1d52a7a1b273882402bdc9cad17922be4b13b0`, identik dengan `a66c815`, `2094566`, dan `6c7ecc0`.
-  Dispatch CI 51919271261 dan guard 51919273798 lulus untuk head itu; autofix 51918533294 tanpa delta.
-  PR CI 51918536080/guard 51918536055 adalah bukti merge-PR yang berbeda, bukan exact-head. Inventaris
-  tetap 1.044 render request, 13 file galeri, dan 180 SVG terpin sebesar 132.085 byte.
-- Keempat artefak aktual run 51919271261 telah direkonstruksi melalui relay terautentikasi sementara dan
-  diverifikasi byte/SHA-256 serta integritas ZIP: fast 17900643847, x64 17900338397, ARM64 17900064581,
-  dan digest 17901132507. Seluruh 13 file galeri byte-identik antar tiga lane; validator independen lulus
-  untuk 11 PNG dan sembilan payload ICO; JSON lane/digest menunjuk SHA `0d31501` dan job sukses. Semua
-  PNG/ICO fast ZIP dibuka untuk inspeksi terbatas agen. Tabel digest lengkap dan batas bukti ada di
-  `docs/research/icon-system.md`; metadata/run hijau saja tidak pernah diperlakukan sebagai bukti visual.
-- Route direct Azure dari sandbox tetap gagal; keberhasilan relay bukan perbaikan route direct. Cleanup
-  menghapus 38 chunk/komentar ekspor, satu catatan percobaan lama, dan komentar raw OSV setelah datanya
-  disalin; delapan artefak sementara (tiga canary dan lima CI head diagnostik) serta seluruh job/input
-  relay/OSV dari `dev-rust.yml` juga dibersihkan; lima commit diagnostik dikeluarkan dari branch.
-  Kelima relay ekspor tidak mengunggah artefak. Record run historis dan artefak sumber CI dipertahankan
-  untuk audit/review pemilik; tidak ada token atau ZIP yang di-commit.
-- Audit exact `miniz_oxide` 0.9.1 dan locked `adler2` 2.0.1 mendokumentasikan checksum, provenance,
-  lisensi, source, closure, RustSec, GitHub Advisory, dan OSV pada batas buktinya. Setelah EOF/HTTP 403
-  awal, run exact OSV 51924752120 sukses dan mengembalikan `{}` untuk kedua query pada
-  `2026-12-26T08:56:16Z`, tanpa `vulns`/`next_page_token`; ini bukti point-in-time, bukan sertifikasi
-  keamanan. Tidak ada klaim recomputasi hash arsip lokal, compile MSRV, atau `cargo deny`. Rincian ada
-  di `docs/research/miniz-oxide-0.9.1-audit.md`.
-- A-044 tetap IN_PROGRESS dan TRACEABILITY tetap sebagian. `origin/main` `c8d6495` telah di-merge sebagai
-  `4c44679` tanpa konflik dan tanpa mengubah tree `app/`. Bukti `0d31501` tidak otomatis berpindah ke
-  head rekord dokumentasi akhir; CI/autofix/guard head akhir ditautkan terpisah di PR #82. Pemilik masih
-  harus meninjau artefak head akhir dan memutuskan native 16 px/fine detail, accessibility/usability,
-  realized contrast, hardware DPI, UIA, performa, About/framework, dan resource Windows. Tidak ada DONE,
-  merge PR #82, penutupan Issue #84, closeout, atau awal A-045.
+- Status sumber **DONE** untuk fondasi independen framework C.3b: PR #82 merge squash sebagai
+  `59cf92c8cf1c9d6de5db19b0169ed2082bf2939a`; integrated head `20c08c6` dan merged tree identik
+  (`850674f54f21087b6560cb2c9d1f2b0cd9337e2d`). Dispatch CI/guard `51941075316`/`51941077867`,
+  PR CI `51941080044` attempt 2 dan guard `51941080058`, serta merged-`main` CI/guard
+  `51943214172`/`51943214183` hijau. Record closeout ini masih memerlukan PR/CI/merged-`main` sendiri.
+- Implementasi mencakup 180 SVG Fluent System Icons terpin (30 ikon × tiga ukuran × dua gaya; 132.085
+  byte), MIT/provenance/atribusi/notice, parser dan tessellator Rust murni, raster/cache/tint/state/
+  tema/aksen/kontras tinggi/DPI 100–300%, registri `IconId`, kontrak penggunaan, galeri 13 file/1.044
+  render, identitas N/wordmark dari geometri Rust, koreksi optik native 16 px, dan ICO sembilan entri
+  ke output build. Tidak ada PNG/ICO/font hasil generate yang di-commit.
+- Empat ZIP aktual head visual `2b71294` (fast `17908370395`, X64 `17907539157`, ARM64
+  `17907569981`, digest `17907533291`) cocok identitas/SHA-256/ZIP/dekode. Agen membuka 11 PNG galeri,
+  sembilan payload ICO, crop native, dan sheet identitas X64/ARM64; seluruh baseline encoded/pixel CRC
+  cocok dan 13 file galeri byte-identik antar lane. Tree `app/` head inspeksi dan integrated head sama
+  (`14657f4850f0c0ef669b091e98c0ff30bef2ac35`). Ini memenuhi inspeksi artefak C.7 pada scope fondasi,
+  bukan owner approval atau pengujian aplikasi nyata.
+- Instruksi pemilik terbaru meminta kelanjutan otonom dan memberi agen tanggung jawab merge hanya bila
+  kerja genuinely complete. Gate review visual manusia sebelumnya adalah pembatasan sesi yang
+  self-imposed, bukan syarat teks C.7; gate itu dihapus tanpa menghapus batas bukti teknis. Tidak ada
+  persetujuan visual pemilik yang diklaim.
+- Kegagalan property acak Shapiro–Wilk pada attempt 1 dan counterexample minimal X64/ARM64 tetap
+  terdokumentasi di **Issue #93** (`for:agent2`/`bug`). Rerun hijau tidak menghapus bukti itu; tidak ada
+  root cause atau A-044 unrelatedness yang diklaim dan tidak ada file AGEN-2 yang diedit. Route direct
+  Azure tetap EOF; relay hanya transport, dengan workflow/commit/komentar sementara dibersihkan.
+- Batas tetap eksplisit: About presentation A-013; root notices P-014; accessibility/live-DPI/UIA/
+  realized contrast A-032/A-033/A-035; performa A-034; resource/real-window P-009; enforcement luas
+  A-046; framework/G1–G12 A-009. A-045 belum dimulai oleh closeout ini.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 
