@@ -15,12 +15,12 @@ pub mod discriminant;
 mod frame;
 pub mod glm;
 pub mod mixed;
-pub mod survival;
 pub mod nonpar;
 pub mod posthoc;
 pub mod reg;
 pub mod reliability;
 pub mod sample;
+pub mod survival;
 mod ttest;
 
 pub use anova::{crossed, variation};

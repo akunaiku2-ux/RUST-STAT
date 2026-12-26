@@ -24,8 +24,6 @@ use crate::reg::{
     reference, scale_lead,
 };
 
-
-
 const TIME: &str = "time";
 const STATUS: &str = "status";
 const GROUPING: &str = "grouping";
@@ -177,7 +175,9 @@ fn build_survival(
             .filter(|&row| {
                 complete[row]
                     && group.weight(row) != 0.0
-                    && group_codes.as_ref().map_or(true, |codes| codes[row].is_some())
+                    && group_codes
+                        .as_ref()
+                        .is_none_or(|codes| codes[row].is_some())
             })
             .collect();
         let mask: Vec<bool> = {
@@ -301,20 +301,14 @@ fn validate_survival(
     match time.len() {
         1 => {
             report.issues.extend(check_numeric(cx, time, TIME).issues);
-            if numeric_values(cx, &time[0]).is_some_and(|values| {
-                values.iter().any(|&value| value < 0.0)
-            }) {
+            if numeric_values(cx, &time[0])
+                .is_some_and(|values| values.iter().any(|&value| value < 0.0))
+            {
                 report.push(
                     Issue::error(
                         ErrorCode::InvalidRequest,
-                        format!(
-                            "Variabel \"{}\" tidak boleh memuat waktu negatif.",
-                            time[0]
-                        ),
-                        format!(
-                            "Variable \"{}\" must not contain negative times.",
-                            time[0]
-                        ),
+                        format!("Variabel \"{}\" tidak boleh memuat waktu negatif.", time[0]),
+                        format!("Variable \"{}\" must not contain negative times.", time[0]),
                     )
                     .with_slot(TIME)
                     .with_column(&time[0]),
@@ -347,14 +341,8 @@ fn validate_survival(
                 report.push(
                     Issue::error(
                         ErrorCode::InvalidRequest,
-                        format!(
-                            "Variabel \"{}\" harus hanya berisi 0 dan 1.",
-                            status[0]
-                        ),
-                        format!(
-                            "Variable \"{}\" must contain only 0 and 1.",
-                            status[0]
-                        ),
+                        format!("Variabel \"{}\" harus hanya berisi 0 dan 1.", status[0]),
+                        format!("Variable \"{}\" must contain only 0 and 1.", status[0]),
                     )
                     .with_slot(STATUS)
                     .with_column(&status[0]),
@@ -487,7 +475,11 @@ fn run_kaplan_meier(
         .column(Column::num("time", w("Waktu", "Time"), 4))
         .column(Column::int("n_risk", w("Berisiko", "At risk")))
         .column(Column::int("n_event", w("Kejadian", "Events")))
-        .column(Column::num("survival", w("Kelangsungan hidup", "Survival"), 4))
+        .column(Column::num(
+            "survival",
+            w("Kelangsungan hidup", "Survival"),
+            4,
+        ))
         .column(Column::num("se", w("Galat baku", "Std. error"), 4))
         .column(Column::num("lower", w("Batas bawah", "Lower bound"), 4))
         .column(Column::num("upper", w("Batas atas", "Upper bound"), 4));
@@ -516,9 +508,8 @@ fn run_kaplan_meier(
                 (data.times.clone(), data.events.clone())
             };
             let curve = kaplan_meier(&times, &events, zcrit);
-            let group_cell = || {
-                grouped.then(|| Cell::Words(data.group_labels[present_code].clone()))
-            };
+            let group_cell =
+                || grouped.then(|| Cell::Words(data.group_labels[present_code].clone()));
             for step in &curve.steps {
                 let mut cells: Vec<Cell> = group_cell().into_iter().collect();
                 cells.push(Cell::Number(step.time));
@@ -663,10 +654,7 @@ fn run_cox(
                 Cell::Number(data.events.iter().filter(|&&event| event).count() as f64),
                 opt_cell(fit.as_ref().map(|fitted| fitted.loglik), &reason),
                 concordance_cell,
-                opt_cell(
-                    fit.as_ref().map(|fitted| fitted.iterations as f64),
-                    &reason,
-                ),
+                opt_cell(fit.as_ref().map(|fitted| fitted.iterations as f64), &reason),
             ],
         ));
     }
@@ -752,15 +740,13 @@ impl Method for CoxMethod {
         .with_option(level_option())
         .with_verification(
             VerificationLevel::Published,
-            &[
-                "R coxph on NCCTG lung (n=228, 165 events) as printed: \
+            &["R coxph on NCCTG lung (n=228, 165 events) as printed: \
                  Surv(time, status) ~ sex gives coefficient -0.5310 (SE 0.1672, \
                  z -3.176, p 0.00149), hazard ratio 0.5880, likelihood ratio \
                  statistic 10.63 and concordance 0.579; ~ age + sex + ph.ecog \
                  (n=227, 164 events) gives coefficients 0.011067, -0.552612 and \
                  0.463728 with SE 0.009267, 0.167739 and 0.113577 and concordance \
-                 0.637; see docs/literature/survival.md",
-            ],
+                 0.637; see docs/literature/survival.md"],
         )
         .with_reference(cox_1972())
         .with_reference(efron_1977())

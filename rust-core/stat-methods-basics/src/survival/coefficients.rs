@@ -35,11 +35,7 @@ pub struct KmCurve {
 pub fn kaplan_meier(times: &[f64], events: &[bool], zcrit: f64) -> KmCurve {
     let n = times.len();
     let events_total = events.iter().filter(|&&event| event).count();
-    let mut ordered: Vec<(f64, bool)> = times
-        .iter()
-        .copied()
-        .zip(events.iter().copied())
-        .collect();
+    let mut ordered: Vec<(f64, bool)> = times.iter().copied().zip(events.iter().copied()).collect();
     ordered.sort_by(|a, b| a.0.total_cmp(&b.0));
     let max_time = ordered.last().map_or(0.0, |(time, _)| *time);
     let mut steps: Vec<KmStep> = Vec::new();
@@ -254,11 +250,7 @@ fn cox_eval(
     {
         return None;
     }
-    Some(CoxEval {
-        loglik,
-        grad,
-        info,
-    })
+    Some(CoxEval { loglik, grad, info })
 }
 
 /// Harrell's concordance index: over the pairs whose earlier case had
@@ -280,7 +272,7 @@ fn concordance(x: &Matrix, beta: &[f64], times: &[f64], events: &[bool]) -> Opti
         let mut index = at + 1;
         while index < counts.len() {
             counts[index] += 1;
-            index += index & index.wrapping_neg();
+            index += index.isolate_lowest_one();
         }
     };
     let prefix = |counts: &Vec<usize>, upto: usize| {
@@ -321,8 +313,7 @@ pub fn cox(x: &Matrix, times: &[f64], events: &[bool]) -> Result<CoxFit, CoxFail
     let mut iterations = 0_usize;
     let mut converged = false;
     for _ in 0..100 {
-        let current =
-            cox_eval(x, &groups, events, &beta, true).ok_or(CoxFail::NoConvergence)?;
+        let current = cox_eval(x, &groups, events, &beta, true).ok_or(CoxFail::NoConvergence)?;
         let information = Matrix::from_fn(p, p, |a, b| current.info[a * p + b]);
         let chol = Cholesky::new(&information).map_err(|_| CoxFail::Singular)?;
         let step = chol.solve(&current.grad).map_err(|_| CoxFail::Singular)?;
@@ -363,14 +354,15 @@ pub fn cox(x: &Matrix, times: &[f64], events: &[bool]) -> Result<CoxFit, CoxFail
     if !converged {
         return Err(CoxFail::NoConvergence);
     }
-    let optimality =
-        cox_eval(x, &groups, events, &beta, true).ok_or(CoxFail::NoConvergence)?;
+    let optimality = cox_eval(x, &groups, events, &beta, true).ok_or(CoxFail::NoConvergence)?;
     let information = Matrix::from_fn(p, p, |a, b| optimality.info[a * p + b]);
     let covariance = Cholesky::new(&information)
         .map_err(|_| CoxFail::Singular)?
         .inverse()
         .map_err(|_| CoxFail::Singular)?;
-    let se: Vec<f64> = (0..p).map(|column| covariance[(column, column)].sqrt()).collect();
+    let se: Vec<f64> = (0..p)
+        .map(|column| covariance[(column, column)].sqrt())
+        .collect();
     if se.iter().any(|value| !value.is_finite()) {
         return Err(CoxFail::Singular);
     }
