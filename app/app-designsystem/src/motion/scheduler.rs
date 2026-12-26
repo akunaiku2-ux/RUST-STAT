@@ -10,9 +10,7 @@ use std::fmt::{Display, Formatter};
 use std::time::Duration;
 
 use super::budget::{DegradationLevel, FrameBudgetMonitor};
-use super::catalog::{
-    Curve, MotionId, MotionSpec, ReducedBehavior, Repeat,
-};
+use super::catalog::{Curve, MotionId, MotionSpec, ReducedBehavior, Repeat};
 use super::policy::MotionPolicy;
 
 pub type AnimationId = u64;
@@ -166,7 +164,9 @@ pub enum MotionError {
 impl Display for MotionError {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::InvalidValue => formatter.write_str("animation values and velocity must be finite"),
+            Self::InvalidValue => {
+                formatter.write_str("animation values and velocity must be finite")
+            }
             Self::InvalidRegion => formatter.write_str("damage region must be non-empty"),
             Self::InvalidCurve => formatter.write_str("animation curve parameters are invalid"),
             Self::UnknownAnimation => formatter.write_str("animation ID is not active"),
@@ -264,15 +264,15 @@ impl MotionScheduler {
         let static_indicator = spec.repeat == Repeat::Loop
             && (self.policy.reduced_motion() || self.degradation() == DegradationLevel::Off);
         if duration.is_zero() || matches!(spec.curve, Curve::Discrete) {
-            let sample = if static_indicator || spec.reduced == ReducedBehavior::StaticIndicator
-                && self.policy.reduced_motion()
+            let sample = if static_indicator
+                || spec.reduced == ReducedBehavior::StaticIndicator && self.policy.reduced_motion()
             {
                 MotionSample::new(request.from, 0.0, 0.0)
             } else {
                 final_sample(request)
             };
-            let status = if static_indicator || spec.reduced == ReducedBehavior::StaticIndicator
-                && self.policy.reduced_motion()
+            let status = if static_indicator
+                || spec.reduced == ReducedBehavior::StaticIndicator && self.policy.reduced_motion()
             {
                 StartStatus::Static
             } else {
@@ -292,7 +292,10 @@ impl MotionScheduler {
         }
 
         let id = self.next_id;
-        self.next_id = self.next_id.checked_add(1).expect("animation ID space exhausted");
+        self.next_id = self
+            .next_id
+            .checked_add(1)
+            .expect("animation ID space exhausted");
         self.animations.insert(
             id,
             ActiveAnimation {
@@ -563,7 +566,8 @@ impl Default for MotionScheduler {
 }
 
 fn validate_request(request: AnimationRequest) -> Result<(), MotionError> {
-    if !request.from.is_finite() || !request.to.is_finite() || !request.initial_velocity.is_finite() {
+    if !request.from.is_finite() || !request.to.is_finite() || !request.initial_velocity.is_finite()
+    {
         return Err(MotionError::InvalidValue);
     }
     if !request.damage.is_valid() {
@@ -593,7 +597,11 @@ fn sample_curve(
     match spec.curve {
         Curve::Cubic(curve) => {
             let progress = curve.evaluate(t);
-            MotionSample::new(interpolate(request.from, request.to, progress), 0.0, progress)
+            MotionSample::new(
+                interpolate(request.from, request.to, progress),
+                0.0,
+                progress,
+            )
         }
         Curve::Spring(spring) => {
             let sample = spring.sample(elapsed, request.from, request.to, request.initial_velocity);
@@ -643,10 +651,10 @@ fn duration_from_nanos(nanos: u128) -> Duration {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use super::super::catalog::MotionId;
     use super::super::policy::SystemMotionPreference;
     use super::super::token::{MOTION_STANDARD, result_card_delay};
+    use super::*;
 
     fn region(x: i32) -> DamageRegion {
         DamageRegion::new(x, 10, 20, 30)
@@ -696,7 +704,12 @@ mod tests {
             let initial = scheduler.tick(Duration::ZERO);
             assert_eq!(initial.redraws[0].sample.value, -3.0, "{:?}", spec.id);
             let final_frame = scheduler.tick(spec.duration + Duration::from_millis(1));
-            assert_eq!(final_frame.redraws.last().unwrap().sample.value, 7.0, "{:?}", spec.id);
+            assert_eq!(
+                final_frame.redraws.last().unwrap().sample.value,
+                7.0,
+                "{:?}",
+                spec.id
+            );
             assert!(scheduler.is_idle(), "{:?}", spec.id);
         }
     }
@@ -741,16 +754,37 @@ mod tests {
     fn redraws_are_limited_to_each_damaged_region() {
         let mut scheduler = MotionScheduler::new(full());
         scheduler
-            .start(AnimationRequest::new(MotionId::PanelOpen, 0.0, 1.0, region(10)), Duration::ZERO)
+            .start(
+                AnimationRequest::new(MotionId::PanelOpen, 0.0, 1.0, region(10)),
+                Duration::ZERO,
+            )
             .unwrap();
         scheduler
-            .start(AnimationRequest::new(MotionId::ToastOpen, 0.0, 1.0, region(20)), Duration::ZERO)
+            .start(
+                AnimationRequest::new(MotionId::ToastOpen, 0.0, 1.0, region(20)),
+                Duration::ZERO,
+            )
             .unwrap();
         let frame = scheduler.tick(Duration::from_millis(20));
         assert_eq!(frame.redraws.len(), 2);
-        assert!(frame.redraws.iter().any(|redraw| redraw.region == region(10)));
-        assert!(frame.redraws.iter().any(|redraw| redraw.region == region(20)));
-        assert!(frame.redraws.iter().all(|redraw| redraw.region.area() == 600));
+        assert!(
+            frame
+                .redraws
+                .iter()
+                .any(|redraw| redraw.region == region(10))
+        );
+        assert!(
+            frame
+                .redraws
+                .iter()
+                .any(|redraw| redraw.region == region(20))
+        );
+        assert!(
+            frame
+                .redraws
+                .iter()
+                .all(|redraw| redraw.region.area() == 600)
+        );
     }
 
     #[test]
@@ -759,8 +793,13 @@ mod tests {
         for index in 0..12 {
             scheduler
                 .start(
-                    AnimationRequest::new(MotionId::ResultCardEnter, 0.0, 1.0, region(index as i32))
-                        .with_delay(result_card_delay(index)),
+                    AnimationRequest::new(
+                        MotionId::ResultCardEnter,
+                        0.0,
+                        1.0,
+                        region(index as i32),
+                    )
+                    .with_delay(result_card_delay(index)),
                     Duration::ZERO,
                 )
                 .unwrap();
@@ -776,14 +815,23 @@ mod tests {
     fn frame_budget_degrades_active_and_new_animations() {
         let mut scheduler = MotionScheduler::with_frame_budget(full(), Duration::from_millis(16));
         scheduler
-            .start(AnimationRequest::new(MotionId::PanelOpen, 0.0, 1.0, region(1)), Duration::ZERO)
+            .start(
+                AnimationRequest::new(MotionId::PanelOpen, 0.0, 1.0, region(1)),
+                Duration::ZERO,
+            )
             .unwrap();
         let reduced_frame = scheduler.observe_frame(Duration::from_millis(20), Duration::ZERO);
         assert_eq!(reduced_frame.degradation, DegradationLevel::Reduced);
         let done = scheduler.tick(Duration::from_millis(125));
-        assert!(done.completed.len() == 1, "panel should finish at half duration");
+        assert!(
+            done.completed.len() == 1,
+            "panel should finish at half duration"
+        );
         scheduler
-            .start(AnimationRequest::new(MotionId::ToastOpen, 0.0, 1.0, region(2)), Duration::from_millis(125))
+            .start(
+                AnimationRequest::new(MotionId::ToastOpen, 0.0, 1.0, region(2)),
+                Duration::from_millis(125),
+            )
             .unwrap();
         let off = scheduler.observe_frame(Duration::from_millis(20), Duration::from_millis(125));
         assert_eq!(off.degradation, DegradationLevel::Off);
@@ -806,14 +854,22 @@ mod tests {
         let cancelled = scheduler.cancel(id, Duration::from_millis(450)).unwrap();
         assert!(cancelled.is_idle());
         assert_eq!(cancelled.cancelled, [id]);
-        assert!(scheduler.tick(Duration::from_millis(1000)).redraws.is_empty());
+        assert!(
+            scheduler
+                .tick(Duration::from_millis(1000))
+                .redraws
+                .is_empty()
+        );
     }
 
     #[test]
     fn direct_drag_never_creates_a_spring_or_timer() {
         let mut scheduler = MotionScheduler::new(full());
         let outcome = scheduler
-            .start(AnimationRequest::new(MotionId::ConstructDrag, 4.0, 5.0, region(9)), Duration::ZERO)
+            .start(
+                AnimationRequest::new(MotionId::ConstructDrag, 4.0, 5.0, region(9)),
+                Duration::ZERO,
+            )
             .unwrap();
         assert_eq!(outcome.status, StartStatus::Direct);
         assert_eq!(outcome.redraws[0].cause, RedrawCause::DirectManipulation);

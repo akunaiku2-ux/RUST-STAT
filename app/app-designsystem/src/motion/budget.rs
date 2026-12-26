@@ -107,10 +107,22 @@ mod tests {
     #[test]
     fn slow_frames_reduce_then_disable() {
         let mut monitor = FrameBudgetMonitor::default();
-        assert_eq!(monitor.observe(Duration::from_millis(16)), DegradationLevel::Full);
-        assert_eq!(monitor.observe(Duration::from_millis(17)), DegradationLevel::Reduced);
-        assert_eq!(monitor.observe(Duration::from_millis(17)), DegradationLevel::Off);
-        assert_eq!(monitor.level().duration(Duration::from_millis(200)), Duration::ZERO);
+        assert_eq!(
+            monitor.observe(Duration::from_millis(16)),
+            DegradationLevel::Full
+        );
+        assert_eq!(
+            monitor.observe(Duration::from_millis(17)),
+            DegradationLevel::Reduced
+        );
+        assert_eq!(
+            monitor.observe(Duration::from_millis(17)),
+            DegradationLevel::Off
+        );
+        assert_eq!(
+            monitor.level().duration(Duration::from_millis(200)),
+            Duration::ZERO
+        );
     }
 
     #[test]
@@ -118,7 +130,10 @@ mod tests {
         let mut monitor = FrameBudgetMonitor::default();
         monitor.observe(Duration::from_millis(20));
         monitor.observe(Duration::from_millis(1));
-        assert_eq!(monitor.observe(Duration::from_millis(20)), DegradationLevel::Reduced);
+        assert_eq!(
+            monitor.observe(Duration::from_millis(20)),
+            DegradationLevel::Reduced
+        );
     }
 
     #[test]

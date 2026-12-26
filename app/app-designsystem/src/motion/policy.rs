@@ -27,7 +27,9 @@ pub enum MotionSourceError {
 impl Display for MotionSourceError {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Unsupported => formatter.write_str("motion preference is unsupported on this platform"),
+            Self::Unsupported => {
+                formatter.write_str("motion preference is unsupported on this platform")
+            }
             Self::QueryFailed => formatter.write_str("the OS motion preference query failed"),
         }
     }
@@ -114,7 +116,9 @@ pub struct StaticMotionSource {
 
 impl StaticMotionSource {
     pub const fn new(enabled: bool) -> Self {
-        Self { enabled: Ok(enabled) }
+        Self {
+            enabled: Ok(enabled),
+        }
     }
 
     pub const fn unavailable() -> Self {
@@ -132,9 +136,9 @@ impl MotionPreferenceSource for StaticMotionSource {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use super::super::catalog::{MotionId, catalog};
     use super::super::token::MOTION_STANDARD;
+    use super::*;
 
     #[test]
     fn windows_and_user_reduce_requests_are_honored() {
@@ -157,7 +161,12 @@ mod tests {
         let policy = MotionPolicy::new(SystemMotionPreference::Disabled, false);
         for spec in catalog() {
             if !spec.essential {
-                assert_eq!(policy.duration(spec.duration), Duration::ZERO, "{:?}", spec.id);
+                assert_eq!(
+                    policy.duration(spec.duration),
+                    Duration::ZERO,
+                    "{:?}",
+                    spec.id
+                );
             }
             if spec.features.contains(Features::SPRING)
                 || spec.features.contains(Features::STAGGER)

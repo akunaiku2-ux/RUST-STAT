@@ -2,7 +2,7 @@
 
 use std::cell::Cell;
 
-use app_designsystem::motion::{MotionSourceError, MotionPreferenceSource};
+use app_designsystem::motion::{MotionPreferenceSource, MotionSourceError};
 
 #[derive(Debug)]
 pub struct FakeMotionSource {

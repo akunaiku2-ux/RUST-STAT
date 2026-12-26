@@ -64,7 +64,10 @@ impl Spring {
         to: f64,
         initial_velocity: f64,
     ) -> SpringSample {
-        assert!(self.is_valid(), "spring parameters must be finite and positive");
+        assert!(
+            self.is_valid(),
+            "spring parameters must be finite and positive"
+        );
         assert!(from.is_finite() && to.is_finite() && initial_velocity.is_finite());
         let t = elapsed.as_secs_f64();
         if t <= 0.0 {
@@ -101,9 +104,8 @@ impl Spring {
             let (sin, cos) = angle.sin_cos();
             let exponential = (-decay * t).exp();
             let d = exponential * (a * cos + b * sin);
-            let derivative = exponential
-                * ((b * omega_d - decay * a) * cos
-                    - (a * omega_d + decay * b) * sin);
+            let derivative =
+                exponential * ((b * omega_d - decay * a) * cos - (a * omega_d + decay * b) * sin);
             SpringSample {
                 value: to + d,
                 velocity: derivative,
@@ -143,7 +145,10 @@ mod tests {
     fn accepted_spring_is_critical_and_bounded() {
         assert!(MOTION_SPRING.is_valid());
         close(MOTION_SPRING.damping_ratio(), 1.0);
-        close(2.0 * (MOTION_SPRING.stiffness() * MOTION_SPRING.mass()).sqrt(), 40.0);
+        close(
+            2.0 * (MOTION_SPRING.stiffness() * MOTION_SPRING.mass()).sqrt(),
+            40.0,
+        );
         assert_eq!(SPRING_MAXIMUM, Duration::from_millis(400));
     }
 
@@ -163,7 +168,12 @@ mod tests {
             assert!(sample.value <= 10.0 + 1e-8);
             previous = sample.value;
         }
-        assert!(MOTION_SPRING.sample(Duration::from_millis(400), 0.0, 10.0, 0.0).value > 9.0);
+        assert!(
+            MOTION_SPRING
+                .sample(Duration::from_millis(400), 0.0, 10.0, 0.0)
+                .value
+                > 9.0
+        );
     }
 
     #[test]

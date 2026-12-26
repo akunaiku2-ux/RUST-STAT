@@ -52,7 +52,12 @@ mod tests {
                     harness.cancel(id).unwrap();
                 } else {
                     harness.advance(spec.duration);
-                    assert_eq!(harness.redraws().last().unwrap().sample.value, 6.0, "{:?}", spec.id);
+                    assert_eq!(
+                        harness.redraws().last().unwrap().sample.value,
+                        6.0,
+                        "{:?}",
+                        spec.id
+                    );
                 }
             }
             assert!(harness.scheduler().is_idle(), "{:?}", spec.id);
@@ -117,7 +122,11 @@ mod tests {
                 ))
                 .unwrap();
             let second = harness.observe_frame(Duration::from_millis(20));
-            (first.degradation, second.degradation, harness.redraws().to_vec())
+            (
+                first.degradation,
+                second.degradation,
+                harness.redraws().to_vec(),
+            )
         };
         let left = run();
         let right = run();
@@ -130,7 +139,9 @@ mod tests {
     fn scheduler_can_be_driven_without_harness_or_wall_clock() {
         let mut scheduler = MotionScheduler::new(full());
         let request = AnimationRequest::new(MotionId::TabChange, 0.0, 1.0, region(1));
-        scheduler.start(request, Duration::from_millis(100)).unwrap();
+        scheduler
+            .start(request, Duration::from_millis(100))
+            .unwrap();
         assert!(scheduler.next_deadline().is_some());
         scheduler.tick(Duration::from_millis(350));
         assert!(scheduler.is_idle());

@@ -3,8 +3,8 @@
 use std::time::Duration;
 
 use app_designsystem::motion::{
-    AnimationRequest, Frame, MotionError, MotionPolicy, MotionScheduler, RedrawCause, RedrawRequest,
-    StartOutcome,
+    AnimationRequest, Frame, MotionError, MotionPolicy, MotionScheduler, RedrawCause,
+    RedrawRequest, StartOutcome,
 };
 
 use crate::clock::DeterministicClock;
@@ -224,10 +224,7 @@ mod tests {
     #[test]
     fn idle_probe_has_no_timer_or_redraw_and_does_not_invent_cpu_data() {
         let mut harness = MotionHarness::new(policy());
-        let evidence = harness.probe_idle(
-            Duration::from_millis(1000),
-            Duration::from_millis(16),
-        );
+        let evidence = harness.probe_idle(Duration::from_millis(1000), Duration::from_millis(16));
         assert_eq!(evidence.defensive_ticks, 62);
         assert_eq!(evidence.timer_requests, 0);
         assert_eq!(evidence.animation_redraws, 0);

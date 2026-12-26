@@ -6,8 +6,8 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-1 | 83 | 0 | 29 | 0 | 182 |
-| AGEN-2 | 158 | 0 | 24 | 0 | 0 |
+| AGEN-1 | 82 | 1 | 29 | 0 | 182 |
+| AGEN-2 | 157 | 0 | 25 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -24,8 +24,8 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Agen | Aktif | Berikutnya |
 |---|---|---|
-| AGEN-1 | - | A-045 Sistem animasi dan jam uji deterministik; P-008 Skema kontrak `contracts/v1/`; P-042 Registri metode terstruktur dan `registry-check` |
-| AGEN-2 | - | P-101 Data referensi independen: C-101 sampai C-108; C-115 Metode `general.mixed` [P1]: 1 ID; C-116 Metode `general.survival` [P1]: 2 ID |
+| AGEN-1 | A-045 Sistem animasi dan jam uji deterministik | P-008 Skema kontrak `contracts/v1/`; P-042 Registri metode terstruktur dan `registry-check`; P-009 Biner halo Windows Rust-murni |
+| AGEN-2 | - | P-101 Data referensi independen: C-101 sampai C-108; C-116 Metode `general.survival` [P1]: 2 ID; P-102 Data referensi independen: C-109 sampai C-116 |
 
 ## Jurnal terakhir
 
@@ -51,6 +51,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Crate | Jumlah |
 |---|---|
 | `app/app-designsystem` | 0 |
+| `app/app-testkit` | 0 |
 | `app/nalar-graphics` | 0 |
 | `app/nalar-identity` | 0 |
 | `platform/xtask` | 0 |
@@ -71,8 +72,6 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Label | Issue |
 |---|---|
-| `blocker` | 1 |
 | `bug` | 1 |
-| `for:agent1` | 1 |
 | `for:agent2` | 2 |
 | `protocol-gap` | 1 |

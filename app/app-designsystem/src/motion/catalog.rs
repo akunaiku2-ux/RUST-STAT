@@ -829,8 +829,8 @@ pub fn catalog() -> impl Iterator<Item = MotionSpec> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use super::super::token::{DurationToken, MOTION_MAXIMUM, RESULT_CARD_TOTAL};
+    use super::*;
 
     #[test]
     fn catalogue_has_unique_ids_and_nonempty_purposes() {

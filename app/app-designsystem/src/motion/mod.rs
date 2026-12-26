@@ -16,9 +16,7 @@ pub use budget::{DEFAULT_FRAME_BUDGET, DegradationLevel, FrameBudgetMonitor, REC
 pub use catalog::{
     DamageClass, Features, MotionId, MotionSpec, Property, ReducedBehavior, Repeat, State, catalog,
 };
-pub use curve::{
-    ACCELERATE_MIN, CubicBezier, DECELERATE_MID, DECELERATE_MIN, EASY_EASE, LINEAR,
-};
+pub use curve::{ACCELERATE_MIN, CubicBezier, DECELERATE_MID, DECELERATE_MIN, EASY_EASE, LINEAR};
 pub use policy::{
     MotionPolicy, MotionPreferenceSource, MotionSourceError, StaticMotionSource,
     SystemMotionPreference,
