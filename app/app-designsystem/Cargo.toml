@@ -1,0 +1,22 @@
+[package]
+name = "app-designsystem"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[dependencies]
+nalar-graphics = { path = "../nalar-graphics" }
+nalar-identity = { path = "../nalar-identity" }
+
+[build-dependencies]
+nalar-identity = { path = "../nalar-identity" }
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

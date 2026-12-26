@@ -1,0 +1,1832 @@
+{
+  "family": "Fluent System Icons",
+  "source_repository": "https://github.com/microsoft/fluentui-system-icons",
+  "source_commit": "acc9fdaa5aa29883ff9acf9b5c944c18d2eb7331",
+  "source_committer_date": "2026-12-14T12:07:22Z",
+  "license": "MIT",
+  "license_git_blob_sha1": "bc9c36b28f467f7006c4e5f1be4ca0a1a0b895f3",
+  "notice_git_blob_sha1": "c67aa7958e681d0fd131167c0b47992cee30dbdb",
+  "modifications": "none; byte-for-byte copies of the listed upstream SVG blobs",
+  "file_count": 180,
+  "svg_bytes": 132085,
+  "files": [
+    {
+      "file": "ic_fluent_table_16_regular.svg",
+      "semantic_name": "Table",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Table/SVG/ic_fluent_table_16_regular.svg",
+      "upstream_git_blob_sha1": "fbaa4511171b8da6829824a4a1f6e3b74ad0349a",
+      "sha256": "6b1c58b81bbaabbb32e3cdd28457ea955b022e2d8c2bd6cf4566e84cbef2b0de",
+      "bytes": 540
+    },
+    {
+      "file": "ic_fluent_table_16_filled.svg",
+      "semantic_name": "Table",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Table/SVG/ic_fluent_table_16_filled.svg",
+      "upstream_git_blob_sha1": "f012adf6d204a82569561bae8a6782f78c6b8a8b",
+      "sha256": "e551826dbec6f99d0e1ad9866ad7b7c45d9a21fe4f4b0542e57c8968eba7c0b0",
+      "bytes": 405
+    },
+    {
+      "file": "ic_fluent_table_20_regular.svg",
+      "semantic_name": "Table",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Table/SVG/ic_fluent_table_20_regular.svg",
+      "upstream_git_blob_sha1": "162267a255ffcb182e8e5197370a3d9d2d430f0c",
+      "sha256": "7acf041bc47eb694a3c3c74ba6d4d345cee8941c5f43dfe832494bfe4b8f0570",
+      "bytes": 621
+    },
+    {
+      "file": "ic_fluent_table_20_filled.svg",
+      "semantic_name": "Table",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Table/SVG/ic_fluent_table_20_filled.svg",
+      "upstream_git_blob_sha1": "638f058744a261135cc1c533b17d3803f86acc0c",
+      "sha256": "738323aa74211f5efb380321cf86f54c94ff7bb254bb12baf854e1ac092d2c4a",
+      "bytes": 397
+    },
+    {
+      "file": "ic_fluent_table_24_regular.svg",
+      "semantic_name": "Table",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Table/SVG/ic_fluent_table_24_regular.svg",
+      "upstream_git_blob_sha1": "e91c95d07a0234b82b4c66c0e17acf695c41bdbf",
+      "sha256": "f6021978e1c20649e4b07276db570c51a8b6436540d46020a186233301948e30",
+      "bytes": 658
+    },
+    {
+      "file": "ic_fluent_table_24_filled.svg",
+      "semantic_name": "Table",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Table/SVG/ic_fluent_table_24_filled.svg",
+      "upstream_git_blob_sha1": "912a570ca1a2960f24cecacd66617b664c68af7e",
+      "sha256": "98da4f0795db211acee08c3f9cfa05492b31fdc7a10fece7f9e069d2ebdfa9f5",
+      "bytes": 459
+    },
+    {
+      "file": "ic_fluent_calculator_16_regular.svg",
+      "semantic_name": "Calculator",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Calculator/SVG/ic_fluent_calculator_16_regular.svg",
+      "upstream_git_blob_sha1": "4e5327c0128ca2e2ff1432a9cbff88eaccf7c0a0",
+      "sha256": "73cbcfb1e91c0cdb2a35b35844c5727fae3fbe482d74b5022e8c253e69181394",
+      "bytes": 1334
+    },
+    {
+      "file": "ic_fluent_calculator_16_filled.svg",
+      "semantic_name": "Calculator",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Calculator/SVG/ic_fluent_calculator_16_filled.svg",
+      "upstream_git_blob_sha1": "3d0e1261218b3be12af3004e27db573472d3558b",
+      "sha256": "66c8b445ba0abc63948bcfc5f4a40b69843496cb97695ed93944b58cc816f5b0",
+      "bytes": 1063
+    },
+    {
+      "file": "ic_fluent_calculator_20_regular.svg",
+      "semantic_name": "Calculator",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Calculator/SVG/ic_fluent_calculator_20_regular.svg",
+      "upstream_git_blob_sha1": "63d6a0d163dabe1e54898f7f50d3253c5e85072d",
+      "sha256": "77d36fbe1fc249dcb62306c4bf5d9067267e4b9991ce68d0a1d66f97fa0b6d8b",
+      "bytes": 1362
+    },
+    {
+      "file": "ic_fluent_calculator_20_filled.svg",
+      "semantic_name": "Calculator",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Calculator/SVG/ic_fluent_calculator_20_filled.svg",
+      "upstream_git_blob_sha1": "c4e3be77df6f894f4b5d3750a89d0ba176cf7c3f",
+      "sha256": "92eecec7a01fc6a3825727f3a5d64bd0453884362c85cc3d51219caaddbf7b9b",
+      "bytes": 1091
+    },
+    {
+      "file": "ic_fluent_calculator_24_regular.svg",
+      "semantic_name": "Calculator",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Calculator/SVG/ic_fluent_calculator_24_regular.svg",
+      "upstream_git_blob_sha1": "21b9799d907272aede8c85d40edc277d940067ef",
+      "sha256": "142c592dd1e26abd4395507b32b7ae1dc9a3d18fee30c4e7653d7b8811701d3d",
+      "bytes": 1580
+    },
+    {
+      "file": "ic_fluent_calculator_24_filled.svg",
+      "semantic_name": "Calculator",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Calculator/SVG/ic_fluent_calculator_24_filled.svg",
+      "upstream_git_blob_sha1": "e63302033e8cd65f28fed76670440333deccdb81",
+      "sha256": "37be8312e7d1a0fb0d4b404e90202cebda804e0919e8796491869af7b6f7cdff",
+      "bytes": 1272
+    },
+    {
+      "file": "ic_fluent_cube_16_regular.svg",
+      "semantic_name": "Cube",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Cube/SVG/ic_fluent_cube_16_regular.svg",
+      "upstream_git_blob_sha1": "76520b7d98567a1222bff2eb1aaeb62fda239a3d",
+      "sha256": "f5a8e6f9b2a982849f22968dcaa67ef47681812dde38ed7c998442525c763667",
+      "bytes": 1205
+    },
+    {
+      "file": "ic_fluent_cube_16_filled.svg",
+      "semantic_name": "Cube",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Cube/SVG/ic_fluent_cube_16_filled.svg",
+      "upstream_git_blob_sha1": "a9b0f9e45b379dfaf033aa4811a6388ea2a72609",
+      "sha256": "6b1e3db5a5a8aa75d7731d98dbe1a5b48ee05d920ddf546307a28117c92f1b6f",
+      "bytes": 859
+    },
+    {
+      "file": "ic_fluent_cube_20_regular.svg",
+      "semantic_name": "Cube",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Cube/SVG/ic_fluent_cube_20_regular.svg",
+      "upstream_git_blob_sha1": "547f3be049e77d10acfe734af96ae151bc9cdcf0",
+      "sha256": "b093bde5db589527c58f35d0a472c808489ec7795bf5201c22df5e9119064b5d",
+      "bytes": 1208
+    },
+    {
+      "file": "ic_fluent_cube_20_filled.svg",
+      "semantic_name": "Cube",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Cube/SVG/ic_fluent_cube_20_filled.svg",
+      "upstream_git_blob_sha1": "563ef075991bdb57a35f5eee46d5c4a8d25e953b",
+      "sha256": "9eb1ecae6bee9e74a0b8dbd5be35ad291c00b468c981472b7877005b6b52a9a8",
+      "bytes": 861
+    },
+    {
+      "file": "ic_fluent_cube_24_regular.svg",
+      "semantic_name": "Cube",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Cube/SVG/ic_fluent_cube_24_regular.svg",
+      "upstream_git_blob_sha1": "a9e6f079fb68377a18cda10bb5df93fd1a89cadf",
+      "sha256": "e98fbf3843e7aab040d65ad4420deff5bf4864bfe602d9797abbd37d51519a31",
+      "bytes": 1202
+    },
+    {
+      "file": "ic_fluent_cube_24_filled.svg",
+      "semantic_name": "Cube",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Cube/SVG/ic_fluent_cube_24_filled.svg",
+      "upstream_git_blob_sha1": "4c790766d3e1fe26b42a4097c34b534b26a2d177",
+      "sha256": "833d400e76ca1566698db558e7f2c0eea6629c5daa62f7f006d64ef026c58c35",
+      "bytes": 842
+    },
+    {
+      "file": "ic_fluent_document_data_16_regular.svg",
+      "semantic_name": "Document Data",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Document Data/SVG/ic_fluent_document_data_16_regular.svg",
+      "upstream_git_blob_sha1": "7b23e40ee68fe06d0639b0ff4e8fee16cf7ae490",
+      "sha256": "14f1354d6951f8efbbb485317a1180c162e9a47b88712b2815a9a71cca3be55c",
+      "bytes": 828
+    },
+    {
+      "file": "ic_fluent_document_data_16_filled.svg",
+      "semantic_name": "Document Data",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Document Data/SVG/ic_fluent_document_data_16_filled.svg",
+      "upstream_git_blob_sha1": "676d21e62d14162fa08ee8bc99486d1c693e5ae1",
+      "sha256": "bfe1ae7de0f24f78772b8129f5b900c9e32ce89dfdfa8dc70ae066bfa8d2ad20",
+      "bytes": 666
+    },
+    {
+      "file": "ic_fluent_document_data_20_regular.svg",
+      "semantic_name": "Document Data",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Document Data/SVG/ic_fluent_document_data_20_regular.svg",
+      "upstream_git_blob_sha1": "38b18cbbf9e5759a45182aa80a479af7c6273ab9",
+      "sha256": "3000abe9bf63253c042d11fa60ae91ded72502e7b642639e6b5f802809c99c90",
+      "bytes": 925
+    },
+    {
+      "file": "ic_fluent_document_data_20_filled.svg",
+      "semantic_name": "Document Data",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Document Data/SVG/ic_fluent_document_data_20_filled.svg",
+      "upstream_git_blob_sha1": "eb10f255abdf9f7c7332666c132b49ffd5c56d9e",
+      "sha256": "6b38bbb3de25b8bde9247f3941ae20524e3c15ce2f8436e71292aeeaaab2ddf6",
+      "bytes": 733
+    },
+    {
+      "file": "ic_fluent_document_data_24_regular.svg",
+      "semantic_name": "Document Data",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Document Data/SVG/ic_fluent_document_data_24_regular.svg",
+      "upstream_git_blob_sha1": "ccae537b0ea2814c4f89b780f03a1ce32431545d",
+      "sha256": "1ef874025dff468dc46024249dc585f63fe0ef3bcd66aef7ffa113d6b991d9ad",
+      "bytes": 1034
+    },
+    {
+      "file": "ic_fluent_document_data_24_filled.svg",
+      "semantic_name": "Document Data",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Document Data/SVG/ic_fluent_document_data_24_filled.svg",
+      "upstream_git_blob_sha1": "0c1ac5d4c528a554f66a9e3a56423d1d52c2a7bc",
+      "sha256": "1b5a7e094aa52ebe4a7d41d8d6696d7e503024358c795335fa432c866020bf02",
+      "bytes": 764
+    },
+    {
+      "file": "ic_fluent_settings_16_regular.svg",
+      "semantic_name": "Settings",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Settings/SVG/ic_fluent_settings_16_regular.svg",
+      "upstream_git_blob_sha1": "2c58acfa60e5ca26102738e60a7cb8530caeef0e",
+      "sha256": "40ff3be0796d839fcfa2876c9ee4c585260e884bc864aa523c9159a0134c06ba",
+      "bytes": 3286
+    },
+    {
+      "file": "ic_fluent_settings_16_filled.svg",
+      "semantic_name": "Settings",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Settings/SVG/ic_fluent_settings_16_filled.svg",
+      "upstream_git_blob_sha1": "d4e45a1499b263b870c56190fead217610189621",
+      "sha256": "5e55fdd5a861f56d9af1a6553f9d7e7229e31946a7d69baaa859da4979dbed59",
+      "bytes": 2042
+    },
+    {
+      "file": "ic_fluent_settings_20_regular.svg",
+      "semantic_name": "Settings",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Settings/SVG/ic_fluent_settings_20_regular.svg",
+      "upstream_git_blob_sha1": "54752c20fe6c380b1f2b5bcbef8738295e2cc1d0",
+      "sha256": "ac5bdb808bed91dc8c0b6f346e7a0a1ee1901fc4b50f5641987498a65e200685",
+      "bytes": 3314
+    },
+    {
+      "file": "ic_fluent_settings_20_filled.svg",
+      "semantic_name": "Settings",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Settings/SVG/ic_fluent_settings_20_filled.svg",
+      "upstream_git_blob_sha1": "64d149edc0b1a66e211569fe206997ce15b73358",
+      "sha256": "2fbd6bd33e72da2c2765374960b83e57bcfd89e59e55769f0e2460eb13998097",
+      "bytes": 2001
+    },
+    {
+      "file": "ic_fluent_settings_24_regular.svg",
+      "semantic_name": "Settings",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Settings/SVG/ic_fluent_settings_24_regular.svg",
+      "upstream_git_blob_sha1": "cdb8776a62d047d7c8d6a41cfd5c18e1677b71af",
+      "sha256": "5ac05e6e11c9ec9f24703091c42ca1f5c91f4032cb0eee35c892d1872a38871b",
+      "bytes": 3279
+    },
+    {
+      "file": "ic_fluent_settings_24_filled.svg",
+      "semantic_name": "Settings",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Settings/SVG/ic_fluent_settings_24_filled.svg",
+      "upstream_git_blob_sha1": "e3b9c05c805d8a8b9547d303c76cbcf050a64f53",
+      "sha256": "c19ff922990add433c3d5ddc2fb9843b3e4d31c1074ef05295d46c4ec8f23c83",
+      "bytes": 1978
+    },
+    {
+      "file": "ic_fluent_add_16_regular.svg",
+      "semantic_name": "Add",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Add/SVG/ic_fluent_add_16_regular.svg",
+      "upstream_git_blob_sha1": "9cc86ab9e042c0babde1ed06b1fb24902579c7b4",
+      "sha256": "838584fda66d156ccd0421641c52a6c98ac106b6027d50916d7e489792055ce1",
+      "bytes": 402
+    },
+    {
+      "file": "ic_fluent_add_16_filled.svg",
+      "semantic_name": "Add",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Add/SVG/ic_fluent_add_16_filled.svg",
+      "upstream_git_blob_sha1": "4599697a87cf64a4c561aec558e7856207e2fa4b",
+      "sha256": "abf961afca5e5e71e87dedf38b12a3e1602f981b712b197a3d50a39a69017633",
+      "bytes": 457
+    },
+    {
+      "file": "ic_fluent_add_20_regular.svg",
+      "semantic_name": "Add",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Add/SVG/ic_fluent_add_20_regular.svg",
+      "upstream_git_blob_sha1": "814221e948b49312f450dd291463f1963255e622",
+      "sha256": "fdf9fefaf083ff2349ac94afd47aab8ecb554650781c5797176b9d6ad3caee05",
+      "bytes": 425
+    },
+    {
+      "file": "ic_fluent_add_20_filled.svg",
+      "semantic_name": "Add",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Add/SVG/ic_fluent_add_20_filled.svg",
+      "upstream_git_blob_sha1": "d2209b4c015c1fd1d03e60f66a712a6f5e54a6ab",
+      "sha256": "d970fd84694e62338dca3f398cb2ef75ab25ec2209fa11945c158e6e02a727a7",
+      "bytes": 454
+    },
+    {
+      "file": "ic_fluent_add_24_regular.svg",
+      "semantic_name": "Add",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Add/SVG/ic_fluent_add_24_regular.svg",
+      "upstream_git_blob_sha1": "5c8fc66a82d251813685640876071fb2b11ce0da",
+      "sha256": "167c7f2703870a06ff80dbbcc5d60fa37bfae9d225f37ed3d585949239bc3431",
+      "bytes": 462
+    },
+    {
+      "file": "ic_fluent_add_24_filled.svg",
+      "semantic_name": "Add",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Add/SVG/ic_fluent_add_24_filled.svg",
+      "upstream_git_blob_sha1": "7d25a2fa58f06985717e75cecfe795da8a16b8cb",
+      "sha256": "02e4d3b076aa84c7ffddbcc79a0b72bcf0e6cbb4b3e7c380856e6a51a966292c",
+      "bytes": 571
+    },
+    {
+      "file": "ic_fluent_document_add_16_regular.svg",
+      "semantic_name": "Document Add",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Document Add/SVG/ic_fluent_document_add_16_regular.svg",
+      "upstream_git_blob_sha1": "459cd1b62eb5795a41eba6ec5a2ca1ff6c59db02",
+      "sha256": "b490668c92910d144f605ffb8d0657ce435abdbb75088b9d40f64e5530c69dae",
+      "bytes": 928
+    },
+    {
+      "file": "ic_fluent_document_add_16_filled.svg",
+      "semantic_name": "Document Add",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Document Add/SVG/ic_fluent_document_add_16_filled.svg",
+      "upstream_git_blob_sha1": "119ff7731cb9a592298ed58f0e3d7f4660109cb4",
+      "sha256": "d6e6759a5504484be177ddb767018be8ad8a83c9446263acddee6f5423ec7f2a",
+      "bytes": 775
+    },
+    {
+      "file": "ic_fluent_document_add_20_regular.svg",
+      "semantic_name": "Document Add",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Document Add/SVG/ic_fluent_document_add_20_regular.svg",
+      "upstream_git_blob_sha1": "952935cd9f42beb77a4b86f7d4f385f417173066",
+      "sha256": "c1f4e03272d61879004fc466c3e0686d283e282521aa4b3802af740ec4156361",
+      "bytes": 939
+    },
+    {
+      "file": "ic_fluent_document_add_20_filled.svg",
+      "semantic_name": "Document Add",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Document Add/SVG/ic_fluent_document_add_20_filled.svg",
+      "upstream_git_blob_sha1": "2f0760119107f62ae285ed6e15ae25e3fe7df3b7",
+      "sha256": "c0ff873fb9af0cbde4aa6f8e12f7d7e541f470e434ceb7d24703e57b7d15d633",
+      "bytes": 787
+    },
+    {
+      "file": "ic_fluent_document_add_24_regular.svg",
+      "semantic_name": "Document Add",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Document Add/SVG/ic_fluent_document_add_24_regular.svg",
+      "upstream_git_blob_sha1": "f474900a5e84130907dd8e711662aba581e42eb4",
+      "sha256": "426f01a3139fbfffac66de4bc0460247c29b5eee23fbea7945a47c437125b4e0",
+      "bytes": 1081
+    },
+    {
+      "file": "ic_fluent_document_add_24_filled.svg",
+      "semantic_name": "Document Add",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Document Add/SVG/ic_fluent_document_add_24_filled.svg",
+      "upstream_git_blob_sha1": "b8181e8266a43bc5043c26a8d07c2db8dae186ea",
+      "sha256": "cf81dee36c5f7ceba76fdf47130f855bebe4845949cd3f962ecee99e9ead6fcd",
+      "bytes": 936
+    },
+    {
+      "file": "ic_fluent_dismiss_16_regular.svg",
+      "semantic_name": "Dismiss",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Dismiss/SVG/ic_fluent_dismiss_16_regular.svg",
+      "upstream_git_blob_sha1": "947052e8660f0f7d7560976ae3b30d58e8b43433",
+      "sha256": "118c94c171be3364e5104983a97ba3d37d53b21ebc4d6f127eef31dc4aa76716",
+      "bytes": 718
+    },
+    {
+      "file": "ic_fluent_dismiss_16_filled.svg",
+      "semantic_name": "Dismiss",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Dismiss/SVG/ic_fluent_dismiss_16_filled.svg",
+      "upstream_git_blob_sha1": "3f00344a04e9cb69cdf5c70fc297c03075a12364",
+      "sha256": "7afde8b0bfc9ae2478760cdefba512fa5898223960c65a827139bea8ca4cdff4",
+      "bytes": 718
+    },
+    {
+      "file": "ic_fluent_dismiss_20_regular.svg",
+      "semantic_name": "Dismiss",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Dismiss/SVG/ic_fluent_dismiss_20_regular.svg",
+      "upstream_git_blob_sha1": "8da9b6210fd80425d1e16dbeab5b3e0a4c944b23",
+      "sha256": "e84ad771fa8afba8e3ef52c98d9ab2d8ef4fc8e23c5954766a1c4e88fc13b355",
+      "bytes": 782
+    },
+    {
+      "file": "ic_fluent_dismiss_20_filled.svg",
+      "semantic_name": "Dismiss",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Dismiss/SVG/ic_fluent_dismiss_20_filled.svg",
+      "upstream_git_blob_sha1": "47cc00765cce481ee4d67ccc732cc38d1a4111c6",
+      "sha256": "579375dd435194cedccf6e12ee762cd8fb7a337d0d09cbcf9aac8ce90c6a89d3",
+      "bytes": 782
+    },
+    {
+      "file": "ic_fluent_dismiss_24_regular.svg",
+      "semantic_name": "Dismiss",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Dismiss/SVG/ic_fluent_dismiss_24_regular.svg",
+      "upstream_git_blob_sha1": "e888b1b0e441fea07f47369a42b6cfc761f5665f",
+      "sha256": "f23a501be08e93ad334f1705be0c9e8224a8e7457bd884fe59263db1c6a4f3dc",
+      "bytes": 726
+    },
+    {
+      "file": "ic_fluent_dismiss_24_filled.svg",
+      "semantic_name": "Dismiss",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Dismiss/SVG/ic_fluent_dismiss_24_filled.svg",
+      "upstream_git_blob_sha1": "a8325b5a9e7c0f00c1e30609cb4eddd6fd85f055",
+      "sha256": "059bf86157a83cf26ab0f009d8aaadc15cf0b4c8132fe34ad3a009f00e01febf",
+      "bytes": 724
+    },
+    {
+      "file": "ic_fluent_checkmark_16_regular.svg",
+      "semantic_name": "Checkmark",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Checkmark/SVG/ic_fluent_checkmark_16_regular.svg",
+      "upstream_git_blob_sha1": "a2e77e9887f543cf945021c67144009a1258ba49",
+      "sha256": "50a932f604e19c291c7ea3e0be927a39c053c389ec006ade5001b87416c1a119",
+      "bytes": 449
+    },
+    {
+      "file": "ic_fluent_checkmark_16_filled.svg",
+      "semantic_name": "Checkmark",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Checkmark/SVG/ic_fluent_checkmark_16_filled.svg",
+      "upstream_git_blob_sha1": "c46dec97414256603c7f5969732bbbdf5ee2bbdc",
+      "sha256": "78f780488da6025092fde68466d8938960a60b2bc81ff094184b08e2f30eb202",
+      "bytes": 449
+    },
+    {
+      "file": "ic_fluent_checkmark_20_regular.svg",
+      "semantic_name": "Checkmark",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Checkmark/SVG/ic_fluent_checkmark_20_regular.svg",
+      "upstream_git_blob_sha1": "394775519d6b0441d3e83edc4d42c5314dd7fac1",
+      "sha256": "d4eb7c05fcfe45d7799925431902dc0079fa0a8cf4c647cfd4cb3db22c3fd2b7",
+      "bytes": 449
+    },
+    {
+      "file": "ic_fluent_checkmark_20_filled.svg",
+      "semantic_name": "Checkmark",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Checkmark/SVG/ic_fluent_checkmark_20_filled.svg",
+      "upstream_git_blob_sha1": "6759a3b6b66fd159c96b3059a6640642100d4653",
+      "sha256": "0850ce9b88d85961051cfa7ae3e352904e8b9bc46b061f2523399dc80f68b27d",
+      "bytes": 451
+    },
+    {
+      "file": "ic_fluent_checkmark_24_regular.svg",
+      "semantic_name": "Checkmark",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Checkmark/SVG/ic_fluent_checkmark_24_regular.svg",
+      "upstream_git_blob_sha1": "4789d6236c09fb431d8da45e85951ddb5c212841",
+      "sha256": "643b76be6638a22b348c14990f0957335fbe98b39e9adb7ba7b4dc86b6745177",
+      "bytes": 448
+    },
+    {
+      "file": "ic_fluent_checkmark_24_filled.svg",
+      "semantic_name": "Checkmark",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Checkmark/SVG/ic_fluent_checkmark_24_filled.svg",
+      "upstream_git_blob_sha1": "61e8fe2ae8f90cecfd3ef9f9160c9f6bcc0245ae",
+      "sha256": "1886370b96eaf1c02743c920c55bdd3ef57c3eaaf4dfeec5ce5ae3b473df1488",
+      "bytes": 444
+    },
+    {
+      "file": "ic_fluent_chevron_down_16_regular.svg",
+      "semantic_name": "Chevron Down",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Chevron Down/SVG/ic_fluent_chevron_down_16_regular.svg",
+      "upstream_git_blob_sha1": "b1fa9130942bcbf2e26c9c1c8262ee111f4d8913",
+      "sha256": "557155085ea09abe06bfe5f62a0f1c483b3bb5908f313cb480325b5a4a06487d",
+      "bytes": 446
+    },
+    {
+      "file": "ic_fluent_chevron_down_16_filled.svg",
+      "semantic_name": "Chevron Down",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Chevron Down/SVG/ic_fluent_chevron_down_16_filled.svg",
+      "upstream_git_blob_sha1": "9750cbb95fe8a95f495d8aa83f5563a731e9c4fb",
+      "sha256": "18e32fcb5142d67aaff0abb4a2f3b94b628bdd109dfed3f399c60a46c5dee03d",
+      "bytes": 442
+    },
+    {
+      "file": "ic_fluent_chevron_down_20_regular.svg",
+      "semantic_name": "Chevron Down",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Chevron Down/SVG/ic_fluent_chevron_down_20_regular.svg",
+      "upstream_git_blob_sha1": "16c5f40bd52cc664e175cee11cf6a5889ffed2d3",
+      "sha256": "56cb3f544124a67c79a5fa021ee35bb5488403a840bac1ae3291c5f6d71abccd",
+      "bytes": 445
+    },
+    {
+      "file": "ic_fluent_chevron_down_20_filled.svg",
+      "semantic_name": "Chevron Down",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Chevron Down/SVG/ic_fluent_chevron_down_20_filled.svg",
+      "upstream_git_blob_sha1": "8cbb6ad559980480161ebbf1590ba178407cc6d1",
+      "sha256": "af52a139d9af5e3304ba19a494dea8f254dff6fa1307706aeda2486bcf0298a8",
+      "bytes": 450
+    },
+    {
+      "file": "ic_fluent_chevron_down_24_regular.svg",
+      "semantic_name": "Chevron Down",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Chevron Down/SVG/ic_fluent_chevron_down_24_regular.svg",
+      "upstream_git_blob_sha1": "c9197ddc55aa8314c2515c025883ada55330647f",
+      "sha256": "52b3569967dcd33b226bd19a7cb3bf1bf491dd22822c4c3a8d36f80cb6612ffa",
+      "bytes": 447
+    },
+    {
+      "file": "ic_fluent_chevron_down_24_filled.svg",
+      "semantic_name": "Chevron Down",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Chevron Down/SVG/ic_fluent_chevron_down_24_filled.svg",
+      "upstream_git_blob_sha1": "b3992389847324274ffac226c616de3be4ddf00c",
+      "sha256": "742b175352c68adec30caf7a83ea08d110a7a220fc18134399becb915397e231",
+      "bytes": 447
+    },
+    {
+      "file": "ic_fluent_chevron_right_16_regular.svg",
+      "semantic_name": "Chevron Right",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Chevron Right/SVG/ic_fluent_chevron_right_16_regular.svg",
+      "upstream_git_blob_sha1": "4d6257d0cddbc2468db392ab6768420345e6a59c",
+      "sha256": "0a997a0dfcaa64e7f2d29259378e03d239578aade640946dbef1760d7f9094b4",
+      "bytes": 446
+    },
+    {
+      "file": "ic_fluent_chevron_right_16_filled.svg",
+      "semantic_name": "Chevron Right",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Chevron Right/SVG/ic_fluent_chevron_right_16_filled.svg",
+      "upstream_git_blob_sha1": "f9c9dd1e5749beba42737380cb4e0e64f87d26b6",
+      "sha256": "b6cb972770214c7bc17313826cf1ce8953181d3bc6f74b218588c2c51bc9a0ae",
+      "bytes": 442
+    },
+    {
+      "file": "ic_fluent_chevron_right_20_regular.svg",
+      "semantic_name": "Chevron Right",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Chevron Right/SVG/ic_fluent_chevron_right_20_regular.svg",
+      "upstream_git_blob_sha1": "2267806f347827fcb43ead48b4e015454b5a1920",
+      "sha256": "212c611689abb60d2cd56d868e070e44a4c4fbe1d4392622040d1d10a46463e2",
+      "bytes": 445
+    },
+    {
+      "file": "ic_fluent_chevron_right_20_filled.svg",
+      "semantic_name": "Chevron Right",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Chevron Right/SVG/ic_fluent_chevron_right_20_filled.svg",
+      "upstream_git_blob_sha1": "771afc7e13f106cd81c8eb80ef4268ae7aa6ef3e",
+      "sha256": "44a8d69f5695b02d3f13f8e456b3632a62da53b827f0e107bb92fc56094fd4ea",
+      "bytes": 451
+    },
+    {
+      "file": "ic_fluent_chevron_right_24_regular.svg",
+      "semantic_name": "Chevron Right",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Chevron Right/SVG/ic_fluent_chevron_right_24_regular.svg",
+      "upstream_git_blob_sha1": "a9cf90f92bfd3d4494e253619e05236455e40cc1",
+      "sha256": "ebe7bfcc2d019af0970c8d77ecd35ab49b2981c46d923e676d1e698dc9142fc4",
+      "bytes": 447
+    },
+    {
+      "file": "ic_fluent_chevron_right_24_filled.svg",
+      "semantic_name": "Chevron Right",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Chevron Right/SVG/ic_fluent_chevron_right_24_filled.svg",
+      "upstream_git_blob_sha1": "04e998cf121e03f6a757730878d1827ee07d5c14",
+      "sha256": "13b0a76c111c6d736d53c6c1d7a2381f23d15f93608593e6b0a354dd8906d706",
+      "bytes": 447
+    },
+    {
+      "file": "ic_fluent_arrow_left_16_regular.svg",
+      "semantic_name": "Arrow Left",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Arrow Left/SVG/ic_fluent_arrow_left_16_regular.svg",
+      "upstream_git_blob_sha1": "ca8f06da19c5e9749f2d5ed4ff4a276d28dcbf21",
+      "sha256": "60d62363274c047c96ce1f4ff9057f84ace2bbd2911686092d8ba4244d1b82bb",
+      "bytes": 546
+    },
+    {
+      "file": "ic_fluent_arrow_left_16_filled.svg",
+      "semantic_name": "Arrow Left",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Arrow Left/SVG/ic_fluent_arrow_left_16_filled.svg",
+      "upstream_git_blob_sha1": "6dd46dcc859037eb5cc8ffa8b0a8c78ecc9e7f5b",
+      "sha256": "e13d78d2ff22b49f1c497c119a9e0ed5937c31ff46fe7a94aafb396288fd9c7d",
+      "bytes": 554
+    },
+    {
+      "file": "ic_fluent_arrow_left_20_regular.svg",
+      "semantic_name": "Arrow Left",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Arrow Left/SVG/ic_fluent_arrow_left_20_regular.svg",
+      "upstream_git_blob_sha1": "32618604e0ece64de2688e01ce14c2959a25c0c3",
+      "sha256": "db86c904f14b430f6100b1c6bfe7e9b44fdc0ab375bcbbf9c74d371c87389009",
+      "bytes": 706
+    },
+    {
+      "file": "ic_fluent_arrow_left_20_filled.svg",
+      "semantic_name": "Arrow Left",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Arrow Left/SVG/ic_fluent_arrow_left_20_filled.svg",
+      "upstream_git_blob_sha1": "2936777ad8a1ab82e8b6c6f7040651339b960882",
+      "sha256": "50498a289194d0b2e06ad1da5847eca3ad1552f345c45474e80c4fb506773b3e",
+      "bytes": 703
+    },
+    {
+      "file": "ic_fluent_arrow_left_24_regular.svg",
+      "semantic_name": "Arrow Left",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Arrow Left/SVG/ic_fluent_arrow_left_24_regular.svg",
+      "upstream_git_blob_sha1": "bef2c539c984e9e5a560549c6cc50539f2b5e4b1",
+      "sha256": "746b500d735b5f6ab075151ba0588600c7bb88d43102c03b2284fd064f5080ab",
+      "bytes": 682
+    },
+    {
+      "file": "ic_fluent_arrow_left_24_filled.svg",
+      "semantic_name": "Arrow Left",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Arrow Left/SVG/ic_fluent_arrow_left_24_filled.svg",
+      "upstream_git_blob_sha1": "f83d5fdb3bf5c73d6397a037bd02af84bef2717e",
+      "sha256": "d69a4f42ebedc2c9f6e45b575aa7fcefe025f9f796bf9de2b25ba1c0052e1caf",
+      "bytes": 559
+    },
+    {
+      "file": "ic_fluent_search_16_regular.svg",
+      "semantic_name": "Search",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Search/SVG/ic_fluent_search_16_regular.svg",
+      "upstream_git_blob_sha1": "cef873d3f77b1b52a693da651752b7ce0d82a6b9",
+      "sha256": "ecd3bbdde12dc18e8672317582ac61d9fb4dd4f2755e4279511fd5fa31e60040",
+      "bytes": 552
+    },
+    {
+      "file": "ic_fluent_search_16_filled.svg",
+      "semantic_name": "Search",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Search/SVG/ic_fluent_search_16_filled.svg",
+      "upstream_git_blob_sha1": "c2f9ce6ed8c2553cd1ebebbca5ffdd845ac6ee6c",
+      "sha256": "1fadb02dfbba473b104b2b20091437c2ddbc999f099034221dcca357ce07b6e8",
+      "bytes": 578
+    },
+    {
+      "file": "ic_fluent_search_20_regular.svg",
+      "semantic_name": "Search",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Search/SVG/ic_fluent_search_20_regular.svg",
+      "upstream_git_blob_sha1": "fc5559ea403f5ff0b3e7ddcfb7332f58f0d3a74c",
+      "sha256": "5ac1eac82df532662cd1bad2c8e55763846e1b258740bcbb0612a48d22630d40",
+      "bytes": 668
+    },
+    {
+      "file": "ic_fluent_search_20_filled.svg",
+      "semantic_name": "Search",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Search/SVG/ic_fluent_search_20_filled.svg",
+      "upstream_git_blob_sha1": "e019b867d0248aedf9043f48e987e2bc9f9c307b",
+      "sha256": "74cae4ef265fc7208213154ba221741834bc6f911dd8082ef68224e0e29c24d3",
+      "bytes": 591
+    },
+    {
+      "file": "ic_fluent_search_24_regular.svg",
+      "semantic_name": "Search",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Search/SVG/ic_fluent_search_24_regular.svg",
+      "upstream_git_blob_sha1": "54afa3e7b5ea9592ddb24f6dde9a3376ee52487f",
+      "sha256": "dc8ec761e8cdc52032b86e15c424716ded96d168970b5b611257253a41484b62",
+      "bytes": 567
+    },
+    {
+      "file": "ic_fluent_search_24_filled.svg",
+      "semantic_name": "Search",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Search/SVG/ic_fluent_search_24_filled.svg",
+      "upstream_git_blob_sha1": "0a1e6c83bf11e08109585fd5d8506efd662fdf9e",
+      "sha256": "782aa2c35fdf8c41dd70dff553cc44c94b058874c65385bbbbb9253b0e3bf406",
+      "bytes": 542
+    },
+    {
+      "file": "ic_fluent_filter_16_regular.svg",
+      "semantic_name": "Filter",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Filter/SVG/ic_fluent_filter_16_regular.svg",
+      "upstream_git_blob_sha1": "28ba770653eafb032a579e0ae0bd25475ab56277",
+      "sha256": "5be29292bdca3172d1e36aba80a47f00d46984f4b97231e742d4ef7174df8ec5",
+      "bytes": 510
+    },
+    {
+      "file": "ic_fluent_filter_16_filled.svg",
+      "semantic_name": "Filter",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Filter/SVG/ic_fluent_filter_16_filled.svg",
+      "upstream_git_blob_sha1": "3fb460ad3de0c3e8383bc3bd51e47acc0e552d37",
+      "sha256": "a3edbc9c049beb70aab6de10d4193d14f10000d23f7446c81ac2691d0b1c5fca",
+      "bytes": 600
+    },
+    {
+      "file": "ic_fluent_filter_20_regular.svg",
+      "semantic_name": "Filter",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Filter/SVG/ic_fluent_filter_20_regular.svg",
+      "upstream_git_blob_sha1": "4436c49a5b112d232b1f4cde721337aa097c3628",
+      "sha256": "e68771cba4653937ebbe31d0c24f5afa61b30c71571bd55dd7d4068b0383ea35",
+      "bytes": 671
+    },
+    {
+      "file": "ic_fluent_filter_20_filled.svg",
+      "semantic_name": "Filter",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Filter/SVG/ic_fluent_filter_20_filled.svg",
+      "upstream_git_blob_sha1": "f47717805b8db9d05399860dbc94f025b776be1e",
+      "sha256": "7c46e99d8fa3a1c72f3bbd306aa3167bc50e9ae48f3f97c559b28924bbee929b",
+      "bytes": 570
+    },
+    {
+      "file": "ic_fluent_filter_24_regular.svg",
+      "semantic_name": "Filter",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Filter/SVG/ic_fluent_filter_24_regular.svg",
+      "upstream_git_blob_sha1": "b448ab212ec408e40e362fa835a2859ee313e27b",
+      "sha256": "06d1ca481689c345922149cae48b1471135d251a9a3e7caf389ab40caaddf8f7",
+      "bytes": 604
+    },
+    {
+      "file": "ic_fluent_filter_24_filled.svg",
+      "semantic_name": "Filter",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Filter/SVG/ic_fluent_filter_24_filled.svg",
+      "upstream_git_blob_sha1": "8ee4f520cfdc5628efea5821e02ca0917fbeae01",
+      "sha256": "9b221219386475563aa1ecfefa03c6684ef86efe0962f6199dd3ddecfa78dd4e",
+      "bytes": 623
+    },
+    {
+      "file": "ic_fluent_save_16_regular.svg",
+      "semantic_name": "Save",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Save/SVG/ic_fluent_save_16_regular.svg",
+      "upstream_git_blob_sha1": "6c52ab27762cdcf68d37ee4d86cf1bc737642088",
+      "sha256": "cd9f751bfe5b3fdd2ccb239ba8e12e0619807fbb8c7b42591a20d98d64f602a7",
+      "bytes": 1019
+    },
+    {
+      "file": "ic_fluent_save_16_filled.svg",
+      "semantic_name": "Save",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Save/SVG/ic_fluent_save_16_filled.svg",
+      "upstream_git_blob_sha1": "3294ceba4a7e044ff38deb2f56507bff10bc6aea",
+      "sha256": "0681f99752070485b6161da228ce03c259ecb1df500ea5de055d6e99d18cd26c",
+      "bytes": 614
+    },
+    {
+      "file": "ic_fluent_save_20_regular.svg",
+      "semantic_name": "Save",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Save/SVG/ic_fluent_save_20_regular.svg",
+      "upstream_git_blob_sha1": "4df2b9d636fdaa2635ebcb825acdde439043442c",
+      "sha256": "fdfbcf9c469ff958782a3f8ab4659c7f1c48062752bb6324b07e5bbb70f52969",
+      "bytes": 819
+    },
+    {
+      "file": "ic_fluent_save_20_filled.svg",
+      "semantic_name": "Save",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Save/SVG/ic_fluent_save_20_filled.svg",
+      "upstream_git_blob_sha1": "b3bd3d230d393bc14d7fdcc6bab7f6ff01738e9f",
+      "sha256": "55cf90562a5a643943ebf25e2dcc2217faaf53a08105765c14c61815cb663627",
+      "bytes": 625
+    },
+    {
+      "file": "ic_fluent_save_24_regular.svg",
+      "semantic_name": "Save",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Save/SVG/ic_fluent_save_24_regular.svg",
+      "upstream_git_blob_sha1": "897a7e9cad9bb4d1b2b3f57ed83234a6626d80fa",
+      "sha256": "35d473d8af5134ab3679d3f41e7270d6ac6bce66fc5f98caccb42d75350b237f",
+      "bytes": 936
+    },
+    {
+      "file": "ic_fluent_save_24_filled.svg",
+      "semantic_name": "Save",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Save/SVG/ic_fluent_save_24_filled.svg",
+      "upstream_git_blob_sha1": "a1773606ae13aeb9181bda7538b2fe447c9a5e18",
+      "sha256": "a73af2ac156d6f3952900f14db3d370837b6aa8f4de64c39977c639a08b6a869",
+      "bytes": 707
+    },
+    {
+      "file": "ic_fluent_folder_open_16_regular.svg",
+      "semantic_name": "Folder Open",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Folder Open/SVG/ic_fluent_folder_open_16_regular.svg",
+      "upstream_git_blob_sha1": "a84ee76f53f25727e400de7be680aba7f3a29fcf",
+      "sha256": "484d0a09af2d1beac370a342a7df91629f96c38ab547ee9e7b66675d3376b74f",
+      "bytes": 922,
+      "direction_type": "mirror"
+    },
+    {
+      "file": "ic_fluent_folder_open_16_filled.svg",
+      "semantic_name": "Folder Open",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Folder Open/SVG/ic_fluent_folder_open_16_filled.svg",
+      "upstream_git_blob_sha1": "0d19d140994cbf3791c02397915eb46ab54971f1",
+      "sha256": "2c0f50df233497ce5944e25b839788d3689c85e3e2b705e03b0de10c53f20f8d",
+      "bytes": 552,
+      "direction_type": "mirror"
+    },
+    {
+      "file": "ic_fluent_folder_open_20_regular.svg",
+      "semantic_name": "Folder Open",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Folder Open/SVG/ic_fluent_folder_open_20_regular.svg",
+      "upstream_git_blob_sha1": "adb015687ef69bdecab90183fc6659734dbdc048",
+      "sha256": "c5f8b2db9af20a454c1f05ce6eda4b21c99f1b8677b14b6d7d07d5817140a487",
+      "bytes": 1222,
+      "direction_type": "mirror"
+    },
+    {
+      "file": "ic_fluent_folder_open_20_filled.svg",
+      "semantic_name": "Folder Open",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Folder Open/SVG/ic_fluent_folder_open_20_filled.svg",
+      "upstream_git_blob_sha1": "e2dd38fcc63c268b2e6ba2906aa54ead358cccd7",
+      "sha256": "1541aabe116b5888d26ee15edcddff76ee1c39826f3c46217ee883198243a0a9",
+      "bytes": 569,
+      "direction_type": "mirror"
+    },
+    {
+      "file": "ic_fluent_folder_open_24_regular.svg",
+      "semantic_name": "Folder Open",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Folder Open/SVG/ic_fluent_folder_open_24_regular.svg",
+      "upstream_git_blob_sha1": "5015d232203e56139a2528c33e917e637dab0456",
+      "sha256": "d1a653db2d775144808d375b0f5c2a0b64db646e54e54283ecce1610882352c9",
+      "bytes": 1195,
+      "direction_type": "mirror"
+    },
+    {
+      "file": "ic_fluent_folder_open_24_filled.svg",
+      "semantic_name": "Folder Open",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Folder Open/SVG/ic_fluent_folder_open_24_filled.svg",
+      "upstream_git_blob_sha1": "e1d2d84e5cae064d0e91fdc2ad1b506693da7145",
+      "sha256": "fb57e3b73c69d6d73eaf346fb3ebccab9294e0bcf3fb8c93354b7eb47d519388",
+      "bytes": 616,
+      "direction_type": "mirror"
+    },
+    {
+      "file": "ic_fluent_play_16_regular.svg",
+      "semantic_name": "Play",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Play/SVG/ic_fluent_play_16_regular.svg",
+      "upstream_git_blob_sha1": "97247aed7ef2b6d464825c0b6a280df6a481933d",
+      "sha256": "77837b4a7b4c8b8600261acd396198d905c19a8b0e524dcd67b488791a1a9f47",
+      "bytes": 489
+    },
+    {
+      "file": "ic_fluent_play_16_filled.svg",
+      "semantic_name": "Play",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Play/SVG/ic_fluent_play_16_filled.svg",
+      "upstream_git_blob_sha1": "c8f95bd683030eec9b9a37fad69cdecb49e00d7a",
+      "sha256": "8e605c988e57d87d25d95bcd4653fa992d157ea43516c3726510c33c8790dfc9",
+      "bytes": 309
+    },
+    {
+      "file": "ic_fluent_play_20_regular.svg",
+      "semantic_name": "Play",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Play/SVG/ic_fluent_play_20_regular.svg",
+      "upstream_git_blob_sha1": "05a0ec3f98ee72567238bfeee1ffa980553d8b0b",
+      "sha256": "0666c1378f63d4d5c32f91b4107086bc14799dff306027976be591da8843ae45",
+      "bytes": 491
+    },
+    {
+      "file": "ic_fluent_play_20_filled.svg",
+      "semantic_name": "Play",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Play/SVG/ic_fluent_play_20_filled.svg",
+      "upstream_git_blob_sha1": "ea2ad1ac0b35dd7816a3899c6a0d8c3de98badf4",
+      "sha256": "07fb72bfb7e5990b21d1eb7872a6bb47a42009f737b6bb488851a2b9cf6a80b0",
+      "bytes": 313
+    },
+    {
+      "file": "ic_fluent_play_24_regular.svg",
+      "semantic_name": "Play",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Play/SVG/ic_fluent_play_24_regular.svg",
+      "upstream_git_blob_sha1": "82d8551e102f8c665e40e2bd7018c50d66355a11",
+      "sha256": "5345128c168b3d238d40f90a185e7d47ac6f226db48898c3a938af11eb7e65e0",
+      "bytes": 484
+    },
+    {
+      "file": "ic_fluent_play_24_filled.svg",
+      "semantic_name": "Play",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Play/SVG/ic_fluent_play_24_filled.svg",
+      "upstream_git_blob_sha1": "390cabd6046b7ca32571962174304a0ece0043fe",
+      "sha256": "113666855945f34b93da8ba7276a0b7c51a86812eecfc0ea5f12feb2b972cb97",
+      "bytes": 303
+    },
+    {
+      "file": "ic_fluent_stop_16_regular.svg",
+      "semantic_name": "Stop",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Stop/SVG/ic_fluent_stop_16_regular.svg",
+      "upstream_git_blob_sha1": "4c56dc193846071d47288dfbfcc123eabee8b78d",
+      "sha256": "2e9c10d1afd4d13a5396ae010106a3b89059fb0b8efa57f76847332d2fea9242",
+      "bytes": 406
+    },
+    {
+      "file": "ic_fluent_stop_16_filled.svg",
+      "semantic_name": "Stop",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Stop/SVG/ic_fluent_stop_16_filled.svg",
+      "upstream_git_blob_sha1": "8713b59cacd3aa81e1c536d241e40810dc8d7c69",
+      "sha256": "8a9a4c271a9e74599df359a65549b8a761775ef11121c16c15a1ff8e4ed78ca8",
+      "bytes": 268
+    },
+    {
+      "file": "ic_fluent_stop_20_regular.svg",
+      "semantic_name": "Stop",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Stop/SVG/ic_fluent_stop_20_regular.svg",
+      "upstream_git_blob_sha1": "2a125024f5f4a774f08a7822f96a3fc5bd2cd8fc",
+      "sha256": "8023e072d92bf65ac7647ae651d828d083834abc2eee1a2d24d64e10815d493a",
+      "bytes": 406
+    },
+    {
+      "file": "ic_fluent_stop_20_filled.svg",
+      "semantic_name": "Stop",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Stop/SVG/ic_fluent_stop_20_filled.svg",
+      "upstream_git_blob_sha1": "7e5ddf92d1628fd94ac5f1acb35a2edb655b2ca5",
+      "sha256": "a2f12a398db223aa5bd11ba8675576bd6c76b9b23658517e6ee7c3666bc96b37",
+      "bytes": 268
+    },
+    {
+      "file": "ic_fluent_stop_24_regular.svg",
+      "semantic_name": "Stop",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Stop/SVG/ic_fluent_stop_24_regular.svg",
+      "upstream_git_blob_sha1": "6866694cc486dde6bf73da67fac612ba691ba1dc",
+      "sha256": "00dbf98c80cad5069f11311046585118b2f27fd622c84fb28eb90c5127bb760a",
+      "bytes": 446
+    },
+    {
+      "file": "ic_fluent_stop_24_filled.svg",
+      "semantic_name": "Stop",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Stop/SVG/ic_fluent_stop_24_filled.svg",
+      "upstream_git_blob_sha1": "ef48036d311d37d04677bffc7efbaf55dd9cc28b",
+      "sha256": "5db27cb7f9d4f637b23828b921552c1114937d142a8d4503120d927c16423ab6",
+      "bytes": 273
+    },
+    {
+      "file": "ic_fluent_arrow_undo_16_regular.svg",
+      "semantic_name": "Arrow Undo",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Arrow Undo/SVG/ic_fluent_arrow_undo_16_regular.svg",
+      "upstream_git_blob_sha1": "00f8d52eb7566237a9ef39c89eef17a1c62456a8",
+      "sha256": "0530e3e4f17b4ed4d18bba8cc7c00e0f54bc1bac237db37a14793bdbc0f733b0",
+      "bytes": 628,
+      "direction_type": "mirror"
+    },
+    {
+      "file": "ic_fluent_arrow_undo_16_filled.svg",
+      "semantic_name": "Arrow Undo",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Arrow Undo/SVG/ic_fluent_arrow_undo_16_filled.svg",
+      "upstream_git_blob_sha1": "72d996ab8d6f5cba0f5c398c640ceab1f651842c",
+      "sha256": "4f228948795361a99552ff07ad16ecad7b14a14eb78568eab053bbf096a30cdc",
+      "bytes": 648,
+      "direction_type": "mirror"
+    },
+    {
+      "file": "ic_fluent_arrow_undo_20_regular.svg",
+      "semantic_name": "Arrow Undo",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Arrow Undo/SVG/ic_fluent_arrow_undo_20_regular.svg",
+      "upstream_git_blob_sha1": "94e0c57b1ce1cf7a66f930a1bc5efecbdd984044",
+      "sha256": "a6f6566eb86df531ce5332ab4153b056fb8ff8af37655058f30afaf127892a2f",
+      "bytes": 633,
+      "direction_type": "mirror"
+    },
+    {
+      "file": "ic_fluent_arrow_undo_20_filled.svg",
+      "semantic_name": "Arrow Undo",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Arrow Undo/SVG/ic_fluent_arrow_undo_20_filled.svg",
+      "upstream_git_blob_sha1": "9954dc1561b0c3401007d3923f7730afdddeaef1",
+      "sha256": "4a7c67efae30bb0bca1c363340daab2f7d9e1a27e0c5a1f25484cd5b72dd854e",
+      "bytes": 649,
+      "direction_type": "mirror"
+    },
+    {
+      "file": "ic_fluent_arrow_undo_24_regular.svg",
+      "semantic_name": "Arrow Undo",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Arrow Undo/SVG/ic_fluent_arrow_undo_24_regular.svg",
+      "upstream_git_blob_sha1": "2c0b7fc529833d96eb61909ec6792fb11dd2830a",
+      "sha256": "2508592007082dd399d1031d43453dac7d343e01a2f0b4cdbacafc1858407e2f",
+      "bytes": 790,
+      "direction_type": "mirror"
+    },
+    {
+      "file": "ic_fluent_arrow_undo_24_filled.svg",
+      "semantic_name": "Arrow Undo",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Arrow Undo/SVG/ic_fluent_arrow_undo_24_filled.svg",
+      "upstream_git_blob_sha1": "e785f3273576c3e0a893e3e2c49174974c81c71f",
+      "sha256": "a559921d3cac8e83ef29bf29ac91f62e4ad7fb4d99c3ae0f094d6f0aa5456bb8",
+      "bytes": 1028,
+      "direction_type": "mirror"
+    },
+    {
+      "file": "ic_fluent_arrow_redo_16_regular.svg",
+      "semantic_name": "Arrow Redo",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Arrow Redo/SVG/ic_fluent_arrow_redo_16_regular.svg",
+      "upstream_git_blob_sha1": "f0e6e6c3688b0bc97295295e993026f2c179c340",
+      "sha256": "34e3a4130fb91e7a04ee685f4f3a1708567570afde6a812b91ef235a45a248e4",
+      "bytes": 703,
+      "direction_type": "mirror"
+    },
+    {
+      "file": "ic_fluent_arrow_redo_16_filled.svg",
+      "semantic_name": "Arrow Redo",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Arrow Redo/SVG/ic_fluent_arrow_redo_16_filled.svg",
+      "upstream_git_blob_sha1": "315628d6854674a4eb6d2496914bdbffa5c5ef41",
+      "sha256": "b904ad85cc2fe268f86ea38a535eb2ca5f0fb7ba0eb4824c265056ff4735c48d",
+      "bytes": 713,
+      "direction_type": "mirror"
+    },
+    {
+      "file": "ic_fluent_arrow_redo_20_regular.svg",
+      "semantic_name": "Arrow Redo",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Arrow Redo/SVG/ic_fluent_arrow_redo_20_regular.svg",
+      "upstream_git_blob_sha1": "c2c48f52a072ff38d256fead4bb8d37bf3c7e4ed",
+      "sha256": "374ec6ed97949ac3ae5ec6739c283f16a4a56fa7ad374b33e0b15d4d2154b991",
+      "bytes": 687,
+      "direction_type": "mirror"
+    },
+    {
+      "file": "ic_fluent_arrow_redo_20_filled.svg",
+      "semantic_name": "Arrow Redo",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Arrow Redo/SVG/ic_fluent_arrow_redo_20_filled.svg",
+      "upstream_git_blob_sha1": "d189e6e0a0ce9e65e3bb77e57cd6f298819318f8",
+      "sha256": "058a84a14c0aa381aa8a3c9646f7d9fa8ce0b54e8ad2fb72eb3eb38fd9bddaf1",
+      "bytes": 704,
+      "direction_type": "mirror"
+    },
+    {
+      "file": "ic_fluent_arrow_redo_24_regular.svg",
+      "semantic_name": "Arrow Redo",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Arrow Redo/SVG/ic_fluent_arrow_redo_24_regular.svg",
+      "upstream_git_blob_sha1": "504fba6225b16393c5b2c0931bad9604af188366",
+      "sha256": "021fdb11d7300395b8426c4793cbc702f36fa32b96008cc67f2702219ce823a3",
+      "bytes": 829,
+      "direction_type": "mirror"
+    },
+    {
+      "file": "ic_fluent_arrow_redo_24_filled.svg",
+      "semantic_name": "Arrow Redo",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Arrow Redo/SVG/ic_fluent_arrow_redo_24_filled.svg",
+      "upstream_git_blob_sha1": "5cf3606972a545a6762df21f2b2e9b134e00d1af",
+      "sha256": "227f3f38a1d1c1b1928a10bd95bb3899ed00dca9381293757c567fa51c21d3a6",
+      "bytes": 872,
+      "direction_type": "mirror"
+    },
+    {
+      "file": "ic_fluent_copy_16_regular.svg",
+      "semantic_name": "Copy",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Copy/SVG/ic_fluent_copy_16_regular.svg",
+      "upstream_git_blob_sha1": "7358591592ec00d519a9ec03bf044418dbfdbbbc",
+      "sha256": "6e5400f0a2f3a590844b1461c61256ed033fda7994a6f0cf6dba12fbf11bb652",
+      "bytes": 608
+    },
+    {
+      "file": "ic_fluent_copy_16_filled.svg",
+      "semantic_name": "Copy",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Copy/SVG/ic_fluent_copy_16_filled.svg",
+      "upstream_git_blob_sha1": "7b96d1b610e7763bd51ef8ff80b60032a9be6511",
+      "sha256": "073162a4fff1d00cee23bb49f8a2d448883125c4641d84362ceacedc44b9a03b",
+      "bytes": 404
+    },
+    {
+      "file": "ic_fluent_copy_20_regular.svg",
+      "semantic_name": "Copy",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Copy/SVG/ic_fluent_copy_20_regular.svg",
+      "upstream_git_blob_sha1": "6c8bed4e9d571527a8e89e15fc01c0543c731492",
+      "sha256": "b05642b32388ba4c7701c381023c02d20bf48231229bf371f0ca5f10196b7d5b",
+      "bytes": 553
+    },
+    {
+      "file": "ic_fluent_copy_20_filled.svg",
+      "semantic_name": "Copy",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Copy/SVG/ic_fluent_copy_20_filled.svg",
+      "upstream_git_blob_sha1": "cc1e2a9c31a739bbd996734d573b265e7de194c1",
+      "sha256": "e6ea065b155626ef86de1699335ec3b256b991f51628a0b147b4392218924390",
+      "bytes": 375
+    },
+    {
+      "file": "ic_fluent_copy_24_regular.svg",
+      "semantic_name": "Copy",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Copy/SVG/ic_fluent_copy_24_regular.svg",
+      "upstream_git_blob_sha1": "0f19b1bbfb966e373125f8ea44feaeb8813b9a27",
+      "sha256": "599789902ed3de0b58da04dbac37e9a96cba962659197ecd0ea2463799ed85dd",
+      "bytes": 703
+    },
+    {
+      "file": "ic_fluent_copy_24_filled.svg",
+      "semantic_name": "Copy",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Copy/SVG/ic_fluent_copy_24_filled.svg",
+      "upstream_git_blob_sha1": "5fa6c40ba77d6dca5e007c56bfafaddc3d7dede9",
+      "sha256": "16020899c4b09372c79614c7eee4803693c7d72c243c803f7a541b5dc59253b6",
+      "bytes": 450
+    },
+    {
+      "file": "ic_fluent_edit_16_regular.svg",
+      "semantic_name": "Edit",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Edit/SVG/ic_fluent_edit_16_regular.svg",
+      "upstream_git_blob_sha1": "c34e3638ac9aeaf0f861074cd614a94e193076e9",
+      "sha256": "3ffdb0cd6c612e23cd30b91e2d7c148f6b3703725006b876b7c6b1a6e2c8d98a",
+      "bytes": 838
+    },
+    {
+      "file": "ic_fluent_edit_16_filled.svg",
+      "semantic_name": "Edit",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Edit/SVG/ic_fluent_edit_16_filled.svg",
+      "upstream_git_blob_sha1": "6839699770de52bcc3621d58cec487fe1df241e3",
+      "sha256": "21526e59857a652092be991192bac35e2ff34257f658d11320594a9662f8d9e4",
+      "bytes": 577
+    },
+    {
+      "file": "ic_fluent_edit_20_regular.svg",
+      "semantic_name": "Edit",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Edit/SVG/ic_fluent_edit_20_regular.svg",
+      "upstream_git_blob_sha1": "fce2a70f53bf2af02c57d42c271615b3cf715932",
+      "sha256": "f14fdc76c0e3953d273e99394e724003bebd8779a55e30df6130455841f237c6",
+      "bytes": 839
+    },
+    {
+      "file": "ic_fluent_edit_20_filled.svg",
+      "semantic_name": "Edit",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Edit/SVG/ic_fluent_edit_20_filled.svg",
+      "upstream_git_blob_sha1": "82343f6082424eb8e0a2736bfa48a56251de5ae1",
+      "sha256": "0fd5d15bd01281856392a07ebb53f3a2435356119aae4b21cb65ce5f7b59cd1a",
+      "bytes": 579
+    },
+    {
+      "file": "ic_fluent_edit_24_regular.svg",
+      "semantic_name": "Edit",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Edit/SVG/ic_fluent_edit_24_regular.svg",
+      "upstream_git_blob_sha1": "a56089d881a48e12d86f30ecebe9f4dfd82c676b",
+      "sha256": "2dae3a8425dbeb5ff15a0e1af84f5d15719fe62b012937a6a5457a1481804c73",
+      "bytes": 829
+    },
+    {
+      "file": "ic_fluent_edit_24_filled.svg",
+      "semantic_name": "Edit",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Edit/SVG/ic_fluent_edit_24_filled.svg",
+      "upstream_git_blob_sha1": "7ed339404337297f1142bbc06c21ffeae04c2deb",
+      "sha256": "0abb41eb2cdf6318d2e83134b7854950d5d820c0f9041bae72cc559bac5d7ca6",
+      "bytes": 573
+    },
+    {
+      "file": "ic_fluent_delete_16_regular.svg",
+      "semantic_name": "Delete",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Delete/SVG/ic_fluent_delete_16_regular.svg",
+      "upstream_git_blob_sha1": "de9412d1b6b753132bf464de86ea559b37bf191b",
+      "sha256": "e125c6cdfbeac97db63733273f37fee408b22cd5d7012dd1fc516e380d64741c",
+      "bytes": 878
+    },
+    {
+      "file": "ic_fluent_delete_16_filled.svg",
+      "semantic_name": "Delete",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Delete/SVG/ic_fluent_delete_16_filled.svg",
+      "upstream_git_blob_sha1": "1458d5a0a6a16cf5f1f6638b692a6dc0667f173c",
+      "sha256": "feabcadaf005a863a366bd74b7177017aed5810feab5ff33aa843ba56caf843d",
+      "bytes": 738
+    },
+    {
+      "file": "ic_fluent_delete_20_regular.svg",
+      "semantic_name": "Delete",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Delete/SVG/ic_fluent_delete_20_regular.svg",
+      "upstream_git_blob_sha1": "b3ae7c7035e6384337c8a640fd375d0531c26ec2",
+      "sha256": "c3ce6fcb04fa1564fc50e00677d763ddf5cafa0ade58604df4c478268ef54452",
+      "bytes": 922
+    },
+    {
+      "file": "ic_fluent_delete_20_filled.svg",
+      "semantic_name": "Delete",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Delete/SVG/ic_fluent_delete_20_filled.svg",
+      "upstream_git_blob_sha1": "637ba4190bb0a6cee38380cc91821dd743f46377",
+      "sha256": "99f4d7020338d17ad3322401c95a569539fa9dced2c373c9c8d7178b421c352d",
+      "bytes": 783
+    },
+    {
+      "file": "ic_fluent_delete_24_regular.svg",
+      "semantic_name": "Delete",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Delete/SVG/ic_fluent_delete_24_regular.svg",
+      "upstream_git_blob_sha1": "216139d0a7a25040abb89df4c9d8781f710d9ffc",
+      "sha256": "0f0769b54d5862f2390ea7e51aab825e5dc10d4fa36da34d1559acc55799be92",
+      "bytes": 944
+    },
+    {
+      "file": "ic_fluent_delete_24_filled.svg",
+      "semantic_name": "Delete",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Delete/SVG/ic_fluent_delete_24_filled.svg",
+      "upstream_git_blob_sha1": "5115c74c8d2825fb317c8b33123a6e89c8f98931",
+      "sha256": "c33611159992bdae8929f02fc48ed8e50daaf9d0be04ca44da443f28bb049f13",
+      "bytes": 803
+    },
+    {
+      "file": "ic_fluent_info_16_regular.svg",
+      "semantic_name": "Info",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Info/SVG/ic_fluent_info_16_regular.svg",
+      "upstream_git_blob_sha1": "522f88c5726b7a90ad8468eceb39130073aea410",
+      "sha256": "6eebab59437401c1a57f6232b0d8597d378d64e3ff7107e727054a94f99ada3d",
+      "bytes": 745
+    },
+    {
+      "file": "ic_fluent_info_16_filled.svg",
+      "semantic_name": "Info",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Info/SVG/ic_fluent_info_16_filled.svg",
+      "upstream_git_blob_sha1": "e996c8ffc0710551469cc815c52f9220827b8030",
+      "sha256": "5db85395577eae410155245bb610078412a6a9801e5208079e2c608553f8417c",
+      "bytes": 571
+    },
+    {
+      "file": "ic_fluent_info_20_regular.svg",
+      "semantic_name": "Info",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Info/SVG/ic_fluent_info_20_regular.svg",
+      "upstream_git_blob_sha1": "146805a53a71b1837b803841ac198b8871ca5d63",
+      "sha256": "498bc2a24fb99480e7565b502467a4cc8e967b41b0c374c1283a68fc0da73b7a",
+      "bytes": 815
+    },
+    {
+      "file": "ic_fluent_info_20_filled.svg",
+      "semantic_name": "Info",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Info/SVG/ic_fluent_info_20_filled.svg",
+      "upstream_git_blob_sha1": "449454bac17f9ca42eb09200e14d86adad4670f3",
+      "sha256": "5e5abcb6d027aeb248afd5166c0eef7716b9ac3cfe48552373b79a396229857b",
+      "bytes": 695
+    },
+    {
+      "file": "ic_fluent_info_24_regular.svg",
+      "semantic_name": "Info",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Info/SVG/ic_fluent_info_24_regular.svg",
+      "upstream_git_blob_sha1": "6bbec40bb6969f2e179cd1ac518b56973c8c6a42",
+      "sha256": "ec9891767b25630079faca1b06026cab94eee56129dc1264a40d256aa65911bb",
+      "bytes": 790
+    },
+    {
+      "file": "ic_fluent_info_24_filled.svg",
+      "semantic_name": "Info",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Info/SVG/ic_fluent_info_24_filled.svg",
+      "upstream_git_blob_sha1": "bb6e5e998cf05ec01cae2d3a2f75a1d81c8886ca",
+      "sha256": "fe3cab0fb4098c0d83c227232d65f82596a232ca4dbb5916a4ebd5326b12257a",
+      "bytes": 595
+    },
+    {
+      "file": "ic_fluent_warning_16_regular.svg",
+      "semantic_name": "Warning",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Warning/SVG/ic_fluent_warning_16_regular.svg",
+      "upstream_git_blob_sha1": "b655d1195a25ad887f64d9cca7e4748adddd1f8a",
+      "sha256": "8d14a9ce47d37e01b64e4487d65c4a7a96c620e1f7c73693ae0cdace3d9f1085",
+      "bytes": 951
+    },
+    {
+      "file": "ic_fluent_warning_16_filled.svg",
+      "semantic_name": "Warning",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Warning/SVG/ic_fluent_warning_16_filled.svg",
+      "upstream_git_blob_sha1": "95c5996ce2cc7572d4a7ae3a6438292d33b978d8",
+      "sha256": "81c79ec724293f2f8e0e212812a7d341d3ccf9544f67de5ed940c200cbc4c3da",
+      "bytes": 752
+    },
+    {
+      "file": "ic_fluent_warning_20_regular.svg",
+      "semantic_name": "Warning",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Warning/SVG/ic_fluent_warning_20_regular.svg",
+      "upstream_git_blob_sha1": "538dd02195f4c62ac1dbf3c7ced44fe64e08beaf",
+      "sha256": "c3bdfef09229240562268d03a5036cdd8185b7d25c2f21f572add0f3aeb62eb2",
+      "bytes": 857
+    },
+    {
+      "file": "ic_fluent_warning_20_filled.svg",
+      "semantic_name": "Warning",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Warning/SVG/ic_fluent_warning_20_filled.svg",
+      "upstream_git_blob_sha1": "d1de01b40911f38e74bf2467fd51ce53823d0dcd",
+      "sha256": "c7c307d7a597ecd0e9398073fbdd98a0ff7aee8a71b207ba23a67fde8c072a4e",
+      "bytes": 704
+    },
+    {
+      "file": "ic_fluent_warning_24_regular.svg",
+      "semantic_name": "Warning",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Warning/SVG/ic_fluent_warning_24_regular.svg",
+      "upstream_git_blob_sha1": "238b045a67360b2d5bd093c214c04cd882d446ce",
+      "sha256": "9ea77c6c004bf7ce7232d348bda79baf63e4ef3bccca09638066dee955811976",
+      "bytes": 953
+    },
+    {
+      "file": "ic_fluent_warning_24_filled.svg",
+      "semantic_name": "Warning",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Warning/SVG/ic_fluent_warning_24_filled.svg",
+      "upstream_git_blob_sha1": "ffaaf20066aa1a06bb1db01584032f69ff528652",
+      "sha256": "69a17bce0f11d87f281aabdb344c8f8cb9c2d8d413a185150eaa2e6ec422bcae",
+      "bytes": 731
+    },
+    {
+      "file": "ic_fluent_error_circle_16_regular.svg",
+      "semantic_name": "Error Circle",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Error Circle/SVG/ic_fluent_error_circle_16_regular.svg",
+      "upstream_git_blob_sha1": "844203a52706edd3d701a958ca473981835e174e",
+      "sha256": "9bef918a67fda8895b79b0d3448f0bc0cf9d2fab12871d380d15e9690a9253f7",
+      "bytes": 650
+    },
+    {
+      "file": "ic_fluent_error_circle_16_filled.svg",
+      "semantic_name": "Error Circle",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Error Circle/SVG/ic_fluent_error_circle_16_filled.svg",
+      "upstream_git_blob_sha1": "4f0dfdeb1dbf97efea258441cb7b48cd7a691fa9",
+      "sha256": "66825c6e446a0cc904d30ea18d7dc5fa2cced3a9f6ce6de7ab28e81337ced1ad",
+      "bytes": 543
+    },
+    {
+      "file": "ic_fluent_error_circle_20_regular.svg",
+      "semantic_name": "Error Circle",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Error Circle/SVG/ic_fluent_error_circle_20_regular.svg",
+      "upstream_git_blob_sha1": "e88bde27612bc8f4af3174b2713c1b2657a73f7d",
+      "sha256": "fcc37b8366fc8d0c31457cd1299807dff0f00fe7ef2c944ea2744c200ab0c7c9",
+      "bytes": 676
+    },
+    {
+      "file": "ic_fluent_error_circle_20_filled.svg",
+      "semantic_name": "Error Circle",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Error Circle/SVG/ic_fluent_error_circle_20_filled.svg",
+      "upstream_git_blob_sha1": "393b3ce43c4da181d71c873fe2cfe4271db6ab10",
+      "sha256": "5397807737018fcab9787e8e3a0d843cfdd2c09f5b1b0078f0248fe76346f8bc",
+      "bytes": 607
+    },
+    {
+      "file": "ic_fluent_error_circle_24_regular.svg",
+      "semantic_name": "Error Circle",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Error Circle/SVG/ic_fluent_error_circle_24_regular.svg",
+      "upstream_git_blob_sha1": "51c7d214a506c7bca5862222113fb56841914e41",
+      "sha256": "56ce670f8d505b8fb2a9e66ae523d3d566aed346f29470666a5d914c7f3f504e",
+      "bytes": 813
+    },
+    {
+      "file": "ic_fluent_error_circle_24_filled.svg",
+      "semantic_name": "Error Circle",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Error Circle/SVG/ic_fluent_error_circle_24_filled.svg",
+      "upstream_git_blob_sha1": "ce47e70d54ce9de3ef44b8284ae4d09b6340edc6",
+      "sha256": "03f441e5534002ec40b3454cb4d7000b2be549739352de682c2ec038cef8a345",
+      "bytes": 675
+    },
+    {
+      "file": "ic_fluent_more_horizontal_16_regular.svg",
+      "semantic_name": "More Horizontal",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/More Horizontal/SVG/ic_fluent_more_horizontal_16_regular.svg",
+      "upstream_git_blob_sha1": "fbee0333f1377418c7ab550b4a41450eda843167",
+      "sha256": "81855d90e59ad24d898186ee7faf269c0fd2e84474b56194f91ff8300564b766",
+      "bytes": 443
+    },
+    {
+      "file": "ic_fluent_more_horizontal_16_filled.svg",
+      "semantic_name": "More Horizontal",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/More Horizontal/SVG/ic_fluent_more_horizontal_16_filled.svg",
+      "upstream_git_blob_sha1": "e03f9e374f3c158a78014ab1a44fc6c858a47d4b",
+      "sha256": "6d2dc272ab7b5784700314cbb1e061f0a4f5953f9307f505e4124754bcc111f0",
+      "bytes": 560
+    },
+    {
+      "file": "ic_fluent_more_horizontal_20_regular.svg",
+      "semantic_name": "More Horizontal",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/More Horizontal/SVG/ic_fluent_more_horizontal_20_regular.svg",
+      "upstream_git_blob_sha1": "d4a2ba3b2ed673fc2c40eb1e8dd0812d425bdfe5",
+      "sha256": "5cc969f49ca33c856fb72804f9355e84db26dc6c23f2a1fc85995b67ad1c0c8d",
+      "bytes": 584
+    },
+    {
+      "file": "ic_fluent_more_horizontal_20_filled.svg",
+      "semantic_name": "More Horizontal",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/More Horizontal/SVG/ic_fluent_more_horizontal_20_filled.svg",
+      "upstream_git_blob_sha1": "d9d5fd26f47cefb5a3f4717036ca13cd4703c513",
+      "sha256": "db51b1a068718916b18f6fcb76e0c5333f6fc1de24f8dec57f64fe8d00891572",
+      "bytes": 572
+    },
+    {
+      "file": "ic_fluent_more_horizontal_24_regular.svg",
+      "semantic_name": "More Horizontal",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/More Horizontal/SVG/ic_fluent_more_horizontal_24_regular.svg",
+      "upstream_git_blob_sha1": "a117237617a626c9fe2d3368b90ee634447755e7",
+      "sha256": "aacb8ee10e503858f5465d18beb79f16d1ad790eb2b802127ee572062129fc3a",
+      "bytes": 592
+    },
+    {
+      "file": "ic_fluent_more_horizontal_24_filled.svg",
+      "semantic_name": "More Horizontal",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/More Horizontal/SVG/ic_fluent_more_horizontal_24_filled.svg",
+      "upstream_git_blob_sha1": "b984bc58ae019ee5010a18c238fa5a63bbdee59c",
+      "sha256": "511b3360106ecf63b63ed6b2a06ca52295aa49f21ebaf79aafa7cfde22488325",
+      "bytes": 479
+    },
+    {
+      "file": "ic_fluent_panel_left_16_regular.svg",
+      "semantic_name": "Panel Left",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Panel Left/SVG/ic_fluent_panel_left_16_regular.svg",
+      "upstream_git_blob_sha1": "023b1ef8f3ce75246358847389a5b5f662daae78",
+      "sha256": "27c1864cb9790efe580a85a769decce68f2210a16a2931e22494cdb7709a83c3",
+      "bytes": 417
+    },
+    {
+      "file": "ic_fluent_panel_left_16_filled.svg",
+      "semantic_name": "Panel Left",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Panel Left/SVG/ic_fluent_panel_left_16_filled.svg",
+      "upstream_git_blob_sha1": "4e18f4d6df0031442986b951ad9d994d3a3c8c53",
+      "sha256": "9b215a0a2491ff6c8d19748f524c71f8763c114e32dc139a51235aba033726f0",
+      "bytes": 345
+    },
+    {
+      "file": "ic_fluent_panel_left_20_regular.svg",
+      "semantic_name": "Panel Left",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Panel Left/SVG/ic_fluent_panel_left_20_regular.svg",
+      "upstream_git_blob_sha1": "fc1a8534a0a979c2ce7fbf06dbe565d447d7064b",
+      "sha256": "be665db4761d910a85eddf2c55dbcaffb816bbc46d2c1c1e68377220c776009f",
+      "bytes": 391
+    },
+    {
+      "file": "ic_fluent_panel_left_20_filled.svg",
+      "semantic_name": "Panel Left",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Panel Left/SVG/ic_fluent_panel_left_20_filled.svg",
+      "upstream_git_blob_sha1": "6f4d38cd847e7ccae1f8eab26d42af9329562e76",
+      "sha256": "c1b7ce371670f422defd22a06d454f3cb33fe940b13a36f187d2e4d5fe0d83b2",
+      "bytes": 325
+    },
+    {
+      "file": "ic_fluent_panel_left_24_regular.svg",
+      "semantic_name": "Panel Left",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Panel Left/SVG/ic_fluent_panel_left_24_regular.svg",
+      "upstream_git_blob_sha1": "ffffe9b26c12db246fa46c8a9a7f56414334ad7f",
+      "sha256": "4f9e2178b40bfcf45e1319490d8c18a21371de42877888ce167f2af79c773176",
+      "bytes": 466
+    },
+    {
+      "file": "ic_fluent_panel_left_24_filled.svg",
+      "semantic_name": "Panel Left",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Panel Left/SVG/ic_fluent_panel_left_24_filled.svg",
+      "upstream_git_blob_sha1": "43d4bf88c864568568f857ce7af1223fb711f418",
+      "sha256": "40145c436a177ae9c3039560d396fe9564beeb0d6043e18eaf01d2429a484f8b",
+      "bytes": 379
+    },
+    {
+      "file": "ic_fluent_zoom_in_16_regular.svg",
+      "semantic_name": "Zoom In",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Zoom In/SVG/ic_fluent_zoom_in_16_regular.svg",
+      "upstream_git_blob_sha1": "5c6716395185b4df980b8fdabeb90245f0dcc2cb",
+      "sha256": "003adc2bfb4fe68a4f6091dc1ce44691ac18335d01349fcfb59142e165f6292b",
+      "bytes": 780
+    },
+    {
+      "file": "ic_fluent_zoom_in_16_filled.svg",
+      "semantic_name": "Zoom In",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Zoom In/SVG/ic_fluent_zoom_in_16_filled.svg",
+      "upstream_git_blob_sha1": "65238c384d59a7ade5508ae3417f83d841e0ecef",
+      "sha256": "de9977c4e3336008a0135bbf4747df13804a8652eb864283f66f612286503f5a",
+      "bytes": 663
+    },
+    {
+      "file": "ic_fluent_zoom_in_20_regular.svg",
+      "semantic_name": "Zoom In",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Zoom In/SVG/ic_fluent_zoom_in_20_regular.svg",
+      "upstream_git_blob_sha1": "4585286f84162846dd0f970886afdd93a5f596f5",
+      "sha256": "537389780dda6beb117531d72335a0d7fc0e9ac0a40e3503665f608f419ff9ae",
+      "bytes": 906
+    },
+    {
+      "file": "ic_fluent_zoom_in_20_filled.svg",
+      "semantic_name": "Zoom In",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Zoom In/SVG/ic_fluent_zoom_in_20_filled.svg",
+      "upstream_git_blob_sha1": "9f00c3b7c486e6a144b5354747c85164c1130187",
+      "sha256": "0826a051667fdb3b972caf5e619d2779013bb98d03b4d1565931ffb26aa8cde0",
+      "bytes": 695
+    },
+    {
+      "file": "ic_fluent_zoom_in_24_regular.svg",
+      "semantic_name": "Zoom In",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Zoom In/SVG/ic_fluent_zoom_in_24_regular.svg",
+      "upstream_git_blob_sha1": "fdaf86be54af7c1ea6048bbcba64208217e85df2",
+      "sha256": "bfa7c14efab4004ee394d4937c6f448442017c2c305ab5c9e7ffafab3ab9eca7",
+      "bytes": 891
+    },
+    {
+      "file": "ic_fluent_zoom_in_24_filled.svg",
+      "semantic_name": "Zoom In",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Zoom In/SVG/ic_fluent_zoom_in_24_filled.svg",
+      "upstream_git_blob_sha1": "daebe54472c6d528bc31830863fea80fc006327d",
+      "sha256": "17c5f12a960319001a9178e2c10bdfd19ebdc5694aa3a3b106a247aa6cb00fd4",
+      "bytes": 753
+    },
+    {
+      "file": "ic_fluent_zoom_out_16_regular.svg",
+      "semantic_name": "Zoom Out",
+      "size": 16,
+      "style": "regular",
+      "upstream_path": "assets/Zoom Out/SVG/ic_fluent_zoom_out_16_regular.svg",
+      "upstream_git_blob_sha1": "8eb375ca7cfeedbce68d37cb9e93794f46af0a90",
+      "sha256": "a6cf4a100522bcc4dd7bc5376614141b7da712ba9447532425f0b91789c93011",
+      "bytes": 660
+    },
+    {
+      "file": "ic_fluent_zoom_out_16_filled.svg",
+      "semantic_name": "Zoom Out",
+      "size": 16,
+      "style": "filled",
+      "upstream_path": "assets/Zoom Out/SVG/ic_fluent_zoom_out_16_filled.svg",
+      "upstream_git_blob_sha1": "3914dd42b210f72ec29bdcfe0f072963181cd3af",
+      "sha256": "3b3030b059809f0e11775c0bd675398db6022fd707ecc582be9c858813f09c70",
+      "bytes": 543
+    },
+    {
+      "file": "ic_fluent_zoom_out_20_regular.svg",
+      "semantic_name": "Zoom Out",
+      "size": 20,
+      "style": "regular",
+      "upstream_path": "assets/Zoom Out/SVG/ic_fluent_zoom_out_20_regular.svg",
+      "upstream_git_blob_sha1": "d3d791499c0cecda567dd4faeffb7dc254607019",
+      "sha256": "94551c45683b29baa6696d4f5c8c97b7c6eafe019d4680e912e28121aa8e18e3",
+      "bytes": 774
+    },
+    {
+      "file": "ic_fluent_zoom_out_20_filled.svg",
+      "semantic_name": "Zoom Out",
+      "size": 20,
+      "style": "filled",
+      "upstream_path": "assets/Zoom Out/SVG/ic_fluent_zoom_out_20_filled.svg",
+      "upstream_git_blob_sha1": "d1ca940e5d7810db13d19c8927e22efee19a3065",
+      "sha256": "e4e6576f794450ca22ee4eff47ce57203f109a3d8073540542822256a425b410",
+      "bytes": 562
+    },
+    {
+      "file": "ic_fluent_zoom_out_24_regular.svg",
+      "semantic_name": "Zoom Out",
+      "size": 24,
+      "style": "regular",
+      "upstream_path": "assets/Zoom Out/SVG/ic_fluent_zoom_out_24_regular.svg",
+      "upstream_git_blob_sha1": "cdd697c4c7f5e48aa35943b62795816dcc4f53a9",
+      "sha256": "2a74cc173e75b86983457dd99b8565bf5e87e480b9b40a52ef5329f06da543c5",
+      "bytes": 721
+    },
+    {
+      "file": "ic_fluent_zoom_out_24_filled.svg",
+      "semantic_name": "Zoom Out",
+      "size": 24,
+      "style": "filled",
+      "upstream_path": "assets/Zoom Out/SVG/ic_fluent_zoom_out_24_filled.svg",
+      "upstream_git_blob_sha1": "ef663034a625c20636023fd2627c5fe51b7dc550",
+      "sha256": "380dd1caee37c3bd9056f09b3f5a877d7dfc2904785689f8df09947dec184fc6",
+      "bytes": 582
+    }
+  ]
+}
