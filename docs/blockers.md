@@ -6,15 +6,27 @@ bisa dilakukan manusia.
 
 ## Hambatan terbuka tanpa perpindahan tugas (A-044)
 
+- **Pembaruan terbaru: artefak sumber `0d31501` telah diverifikasi dan dibuka agen, tetapi penerimaan
+  belum selesai.** Keempat artefak run 51919271261 (17900643847, 17900338397, 17900064581, dan
+  17901132507) cocok ukuran/SHA-256 aktual, lulus integritas ZIP, dan telah dibuka; 13 file galeri
+  byte-identik antar fast/x64/ARM64, validasi struktur 11 PNG/sembilan ICO lulus, dan JSON lane/digest
+  menunjuk SHA serta job yang diharapkan. Ini bukti untuk `0d31501`, bukan otomatis untuk head rekord
+  dokumentasi akhir. Route direct Azure tetap gagal; relay hanya jalan bukti sementara. Semua chunk,
+  delapan artefak canary/CI diagnostik, job workflow eksperimen, dan lima commit diagnostik telah
+  dibersihkan dari branch;
+  record run dan artefak sumber dipertahankan. Issue #84 tetap OPEN, A-044 tetap IN_PROGRESS, dan tidak
+  ada merge/DONE/A-045. Entri berikutnya adalah riwayat per head, bukan status artefak terbaru.
 - **Audit dependensi exact `miniz_oxide` 0.9.1 telah dicatat, dengan batas bukti eksplisit.** Lihat
   `docs/research/miniz-oxide-0.9.1-audit.md`. Arsip endpoint registry dan source exact-version telah
   dibaca; checksum crates.io API, registry index, dan `Cargo.lock` cocok, provenance release commit
   dan lisensi terverifikasi, closure lockfile hanya `adler2`, dan RustSec pada commit `bc59f0e1`
   tidak memuat advisory untuk kedua paket. Direct `curl` sandbox tetap gagal sehingga tidak ada
   recomputasi SHA-256 byte arsip lokal; manifest/API tidak mendeklarasikan `rust-version`, changelog
-  menyatakan MSRV 1.60, dan compile MSRV belum dilakukan. Ini bukan alasan menandai A-044 DONE:
-  review pemilik atas artefak current-head dan seluruh gerbang visual/accessibility/usability serta
-  realized application tetap terbuka.
+  menyatakan MSRV 1.60, dan compile MSRV belum dilakukan. Run exact OSV 51924752120 kemudian sukses
+  dengan response `{}` untuk kedua paket pada `2026-12-26T08:56:16Z`; ini bukti point-in-time, bukan
+  jaminan tidak ada cacat tersembunyi. Ini bukan alasan menandai A-044 DONE: review pemilik atas artefak
+  final-record-head dan seluruh
+  gerbang visual/accessibility/usability serta realized application tetap terbuka.
 - **A-044, 2026-12-22: route direct Azure masih gagal, tetapi bukti artefak exact-head telah diperoleh.**
   Issue #84 (`blocker`, `for:agent1`) tetap OPEN. Head kode `37ae4d8` lulus CI 51771439989 dan guard
   51771442901. Keempat artefak run tersebut kini berhasil diunduh melalui relay runner terautentikasi
@@ -39,11 +51,13 @@ bisa dilakukan manusia.
   Artefak exact-head 17842858824, 17843321003, 17843287709, dan 17843211507 semuanya dibuka; seluruh
   PNG/ICO dan JSON lane/digest diperiksa. Bukti lengkap ada di PR #82 `issuecomment-8065024409` dan
   Issue #84 `issuecomment-8065027990`. Workflow sementara, chunk, dan artefak canary telah dihapus.
-- Tindakan tersisa: pemilik/manusia meninjau gambar artefak dan memutuskan penerimaan native 16 px;
-  penerimaan accessibility, realized contrast, hardware DPI, UIA, performa, About shell, dan resource
-  Windows tetap terpisah. Pemilik/perantara jaringan masih perlu memperbaiki route direct Azure bila
-  route itu diperlukan. Setelah itu agen menindaklanjuti temuan visual dan menjalankan closeout
-  exact-head/merged-main; tidak ada closeout atau merge yang diklaim di entri ini.
+- Tindakan tersisa: pemilik/manusia meninjau gambar artefak final-record-head dan memutuskan penerimaan
+  native 16 px; penerimaan accessibility, realized contrast, hardware DPI, UIA, performa, About shell,
+  dan resource Windows tetap terpisah. Agen masih harus membuktikan CI/autofix/guard pada head rekord
+  akhir. Pemilik/perantara jaringan
+  masih perlu memperbaiki route direct Azure bila route itu diperlukan. Setelah itu agen menindaklanjuti
+  temuan visual dan menjalankan closeout exact-head/merged-main; tidak ada closeout atau merge yang
+  diklaim di entri ini.
 
 ## Catatan izin (tidak menghambat tugas)
 

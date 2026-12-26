@@ -5,11 +5,12 @@ not the separate C API at the upstream repository root, and not a search-result 
 
 ## Result and evidence boundary
 
-The agent-actionable provenance, manifest, licence, relevant-source, locked-closure, and advisory
-checks for `miniz_oxide` and its locked `adler2` dependency are complete to the boundary stated
-below. This is not a line-by-line security certification, an MSRV compile, or owner acceptance of
-A-044. A-044 remains **IN_PROGRESS** because the visual, accessibility, usability,
-realized-application, and current-head artifact reviews remain open.
+The agent-actionable provenance, manifest, licence, relevant-source, locked-closure, RustSec,
+GitHub Advisory, and exact-version OSV query checks for `miniz_oxide` and its locked `adler2`
+dependency are complete to the boundary stated below. Both exact OSV responses were empty objects at
+the recorded timestamp; that is point-in-time evidence, not a security certification. This is not an
+MSRV compile or owner acceptance of A-044. A-044 remains **IN_PROGRESS** because owner visual,
+accessibility, usability, realized-application, and final-record-head reviews remain open.
 
 The `miniz_oxide` registry archive endpoint was accessed through the web retrieval tool at
 <https://static.crates.io/crates/miniz_oxide/miniz_oxide-0.9.1.crate>; relevant package files were
@@ -217,6 +218,50 @@ No CVE, RUSTSEC, or GHSA identifier appears in the upstream Issue #137/PR #190 b
 and none is assigned here. Empty advisory results and absence from those upstream discussions are
 not proof that no undisclosed defect exists.
 
+### OSV point-in-time checks and exact API evidence
+
+The public OSV list pages below were retrieved on the session audit date. Both displayed `No results`
+with the crates.io ecosystem filter:
+
+- <https://osv.dev/list?q=miniz_oxide&ecosystem=crates.io>
+- <https://osv.dev/list?q=adler2&ecosystem=crates.io>
+
+These package-name list results are corroborating point-in-time observations, not substitutes for an
+exact name/version response. The exact queries were subsequently executed as
+`POST https://api.osv.dev/v1/query` with these bodies:
+
+```json
+{"package":{"name":"miniz_oxide","ecosystem":"crates.io"},"version":"0.9.1"}
+{"package":{"name":"adler2","ecosystem":"crates.io"},"version":"2.0.1"}
+```
+
+Direct sandbox POST attempts initially ended in transport EOF. GitHub rejected two earlier dispatches
+with secondary rate-limit HTTP 403 at external sandbox timestamps `2026-12-26T08:37:03Z` (request
+`BAF4:3DD9D2:1FF1FE7:3314F92:6B2F7CAF`) and `08:39:31Z` (request
+`CA86:35837F:1F431D3:3257EFC:6B2F7D43`); neither created a run. One scheduled attempt after the
+published quota reset then succeeded without a retry loop:
+
+- [Run 51924752120](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/51924752120), head
+  `7622ce9e907cc7c52b22ba2f24112b289b907a76`, completed successfully. Job 160540061777
+  `a044-exact-osv-query` and all its steps succeeded; the three other conditional jobs were skipped,
+  and the run uploaded no artifacts.
+- The job published comment 8089150566 as `github-actions[bot]` at `2026-12-26T08:56:19Z`, with
+  `queried_at=2026-12-26T08:56:16Z`. Independent local parsing verified both exact request bodies,
+  response JSON types, and absence of `next_page_token`. The raw responses are preserved below; the
+  temporary comment was then deleted during cleanup. External clock values remain source metadata and
+  do not rewrite the session audit date above.
+
+```text
+package=miniz_oxide version=0.9.1
+response={}
+package=adler2 version=2.0.1
+response={}
+```
+
+Thus each exact-version response contained no `vulns` array and no pagination token at that timestamp.
+This supersedes the earlier “OSV unresolved” working status, but it does **not** prove that no
+undisclosed defect exists and is not a line-by-line security certification.
+
 These results cover the locked `miniz_oxide`/`adler2` closure, not optional `simd`/`serde` paths that
 are absent from this project's lockfile. No `cargo deny` invocation was found in the current
 workflows/xtask, and no local Rust toolchain is installed. Consequently this is direct database/API
@@ -227,8 +272,9 @@ lockfile checks, and builds remain separate evidence.
 ## 6. Remaining acceptance work
 
 No A-044 visual or realized-application gate is closed by this dependency audit. The owner still
-needs to review the current-head artifacts and decide native 16 px legibility, fine regression
+needs to review the final-record-head artifacts and decide native 16 px legibility, fine regression
 points, confidence band, accessibility/usability, realized contrast, hardware DPI, UIA, performance,
-About/framework integration, and Windows resource embedding. If the owner requires independent
-local byte-for-byte archive hashes or actual Rust 1.60/1.56 MSRV builds, those remain separate
-explicit verification actions; neither is silently claimed here.
+About/framework integration, and Windows resource embedding. The exact OSV result in section 5 is
+point-in-time evidence, not a security certification. If the owner requires independent local
+byte-for-byte archive hashes or actual Rust 1.60/1.56 MSRV builds, those remain separate explicit
+verification actions; neither is silently claimed here.

@@ -204,10 +204,58 @@ authenticated relay, not a repaired direct connection. The temporary workflow, e
 artifacts were removed, and no token or ZIP was committed. Full links and the evidence table are in PR #82
 `issuecomment-8065024409` and Issue #84 `issuecomment-8065027990`.
 
-**Acceptance remains open.** Actual artifact download/open evidence exists for the earlier `37ae4d8`
-head, but it does not constitute human visual approval or realized application acceptance for that head
-or record head `2094566`. The exact record-head ZIPs still require owner opening/review. Native 16 px fine
-regression points and the confidence band remain unresolved, and zoom adds no detail. About presentation,
-framework integration, live host theme/DPI, UIA, realized contrast, Windows resource embedding, performance,
-and final visual acceptance are not claimed. A-044 therefore remains IN_PROGRESS; no DONE, merge,
-closeout, or A-045 start is claimed.
+### Verified `0d31501` CI artifacts
+
+The dependency-record head `0d31501863b50e7fa9093205d33378aeec8242c1` has refreshed `app/` tree
+`1b1d52a7a1b273882402bdc9cad17922be4b13b0`, identical to `a66c815`, `2094566`, and `6c7ecc0`.
+Its exact dispatch source run is 51919271261. A temporary authenticated relay retrieved the following
+source artifacts; successful relay transport alone was not treated as verification:
+
+| Artifact | ID | Bytes | Verified SHA-256 | Relay |
+| --- | ---: | ---: | --- | ---: |
+| `digest-ci-fast` | 17900643847 | 236,907 | `289b50f7494a88de288cfaaf063e1220450ca3f1c97ebc8e9d5fda2eaa843d5f` | 51921723976 |
+| `digest-ci-windows-X64` | 17900338397 | 236,548 | `da5ef9aa83ec690e67d4e3cbf944834e125b357dcd146a09f01f07ee49936e65` | 51921905986 |
+| `digest-ci-windows-ARM64` | 17900064581 | 236,544 | `a5899e7b4633eab739ad8ba49b363288b27b4e2fa1e90c9fb38c2a13b987e083` | 51921908210 |
+| `ci-digest` | 17901132507 | 2,045 | `2df68ba8b31aa5346138952125cf4c56149b46740a685c259ad47bb10539dc36` | 51921910310 |
+
+Thirty-seven chunks for these four artifacts, plus one separate direct-canary chunk, were recovered
+from GitHub's saved public Issue HTML embedded JSON. Chunk identity/order/count, base64 decoding,
+byte size, and SHA-256 were asserted locally. Every ZIP passed `zipfile.testzip()`. All 13 gallery
+files are byte-identical across the fast, Windows x64, and Windows ARM64 ZIPs. The independent fast
+ZIP validator passed all 11 gallery PNGs, nine ICO entries/payloads, dimensions, chunk CRCs, zlib
+streams, scanlines, and encoded/pixel baselines; cross-lane byte identity applies those same gallery
+bytes to the other lanes. Fast JSON records ten successful steps, each Windows JSON records three,
+and `digest.json` identifies the exact `0d31501` SHA with fast, both Windows, and guard jobs successful.
+
+All 11 fast-ZIP gallery PNGs and nine ICO payloads were opened for limited agent inspection, and the
+identity/16 px contact sheets were reopened after reconstruction. Major N/Nalar shapes, wordmarks,
+and theme variants are recognizable. Fine regression points and the confidence band at native 16 px
+still cannot be assessed reliably; zoom adds no detail. This is not owner visual approval, an
+accessibility assessment, or realized-application acceptance.
+
+The actual non-ZIP `identity-16.png` canary was reconstructed through relay 51921665596: 13,151 bytes,
+SHA-256 `12dbc76c1a8ec03da5aff85e94cea58263ad05707c684dd46e5982a17956b2bd`, identical to the fast-ZIP
+entry. The non-ZIP ICO/manifest copies were not independently downloaded; their artifact metadata
+hashes match the corresponding opened fast-ZIP entries, which is a narrower fact. Direct Azure
+retrieval from the sandbox still fails, so the relay does not establish that the direct route was fixed.
+
+Cleanup accompanying this record removes all 38 temporary export comments, the old failed-relay
+comment, and the temporary OSV response comment after preserving its raw data. It deletes temporary
+canary artifacts 17902036299/17901597271/17901324640 and five additional CI artifacts from diagnostic
+heads, confirms that the five export relays uploaded no artifacts, restores `dev-rust.yml` to its
+pre-canary state, and drops the five diagnostic commits from the session branch. The experimental PR
+CI/guard runs failed on the temporary non-`cargo xtask` steps and mixed app/platform workstreams; they
+are not represented as green checks. Historical run records remain as audit traces; source CI artifacts
+remain available for owner review. No token or ZIP is committed. Exact OSV API evidence and its
+point-in-time boundary are recorded in the
+[`miniz_oxide` audit](miniz-oxide-0.9.1-audit.md#osv-point-in-time-checks-and-exact-api-evidence).
+
+**Acceptance remains open.** Actual artifact download/open evidence now includes source head `0d31501`,
+but these results do not automatically transfer to the documentation record head containing this
+paragraph. That record head includes the clean `origin/main` synchronization merge `4c44679` and requires
+its own CI/autofix/guard evidence, linked separately in PR #82. Human visual approval and realized
+application acceptance are still absent. Native 16 px fine regression points and the confidence band
+remain unresolved. About presentation, framework integration, live host theme/DPI, UIA, realized contrast,
+Windows resource embedding, performance, and final visual acceptance are not claimed. A-044 therefore
+remains IN_PROGRESS; no DONE, merge, Issue #84 closure, closeout, or
+A-045 start is claimed.

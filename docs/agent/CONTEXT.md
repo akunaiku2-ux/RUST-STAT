@@ -28,7 +28,7 @@
 
 - AGEN-1: DONE 28, TODO 83, BLOCKED_EXTERNAL 0; aktif: A-044; berikutnya: A-045, P-008, P-042.
 - AGEN-2: DONE 15, TODO 167, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-106, C-107, C-108.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC, audit paket exact `miniz_oxide` 0.9.1.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC, verifikasi artefak `0d31501`, cleanup relay, dan bukti exact OSV A-044.
 - Jurnal terakhir AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai.
 
 <!-- status:end -->
@@ -178,42 +178,37 @@
   tint dan skala 100–300%; registri `IconId` tanpa aset yatim dan render tidak kosong; galeri snapshot
   tanpa jendela; identitas N/wordmark dari kode Rust dalam varian warna, monokrom, dan kontras tinggi;
   serta ICO multi-ukuran yang dihasilkan ke `target/`, bukan di-commit.
-- Audit paket exact `miniz_oxide` 0.9.1 telah didokumentasikan di
-  `docs/research/miniz-oxide-0.9.1-audit.md`: checksum registry/index/lockfile cocok, provenance
-  commit `4e582392df3a739d2b0dfd2c537dc33e8942be38`, lisensi MIT/Zlib/Apache-2.0, closure lockfile
-  hanya `adler2`, dan tidak ada advisory RustSec untuk `miniz_oxide`/`adler2` pada commit database
-  `bc59f0e1a3b483937cc168f612e1fee83e0216ec`. Manifest/API tidak mendeklarasikan `rust-version`;
-  changelog menyatakan MSRV 1.60, tetapi tidak ada compile MSRV atau recomputasi SHA-256 byte arsip
-  lokal yang diklaim. Ini menutup pemeriksaan agen pada batas bukti tersebut, bukan gerbang visual
-  atau realized-application A-044.
-- Implementasi sumber kini ada: 180 SVG Fluent terpin, registri/renderer/cache/tint/DPI, identitas dan
-  wordmark vektor, ICO build, data About, galeri headless, serta tes aset/render/artefak. Source head
-  `a66c81511aa7b6ec3959465381763640b8db5748` hanya membersihkan komentar tes dan teks batas review manifest
-  sejak `37ae4d8`. PR CI 51782723804 dan guard 51782723812 lulus sebagai bukti merge-PR, bukan exact-head.
-  Record head `20945662674ac2945a73903e09d96002b6dc418b` mempunyai tree `app/` identik; dispatch CI
-  51784761649 (`ci-fast`, Windows x64/ARM64, `ci-digest`) dan guard 51784764091 lulus sebagai bukti exact-head.
-  Head sebelumnya `37ae4d81a8f5060c59bd029419e88240d717a6fb` lulus autofix 51771245850, dispatch CI
-  51771439989 dan guard 51771442901. Dev-run 51770619199 pada parent `820243f` lulus 16 tes app-designsystem.
-  Audit menemukan hitungan galeri sebelumnya hardcoded; kini file dan render request dihitung pada operasi
-  berhasil, diuji per sheet dan terhadap inventaris publik, serta cocok dengan 13 entri direktori dan 1.044
-  permintaan. Seluruh baseline CRC gambar/ICO tetap identik.
-- Bukti artefak harus dibedakan per head. Keempat ZIP exact-head `37ae4d8` dari run 51771439989 telah
-  diekspor melalui relay runner terautentikasi sementara, lulus verifikasi ukuran/SHA-256 dan integritas ZIP,
-  lalu dibuka untuk inspeksi terbatas agen: seluruh 11 PNG, sembilan payload ICO, manifest, dan JSON
-  lane/digest diperiksa; galeri antar-lane byte-identik. Relay dan chunk diagnostik telah dihapus. Artefak
-  exact record-head `2094566` dari dispatch 51784761649 telah ditautkan di PR #82 `issuecomment-8065943249`,
-  tetapi ZIP tersebut belum diunduh/dibuka agen maupun pemilik; metadata SHA-256 bukan bukti isi atau
-  penerimaan visual. Artefak run PR 51782723804 tidak diklaim exact-head karena checkout PR dapat memuat
-  merge dengan `main`. Relay tidak diaktifkan kembali dan bukti buka ZIP head lama tidak dipindahkan.
-- Unduhan langsung ZIP artefak ke Azure blob tetap gagal dari sandbox, termasuk `gh run download` untuk
-  `digest-ci-fast` 17842858824 pada head `37ae4d8` (TLS EOF ke `productionresultssa10`). Namun aspek
-  unduh/buka artefak CI aktual exact-head kini terbukti melalui relay terautentikasi, bukan melalui
-  route direct yang gagal; Issue #84 dan `issuecomment-8065027990` menyimpan kedua fakta untuk head lama.
-  A-044 tetap IN_PROGRESS sesuai instruksi sesi dan tidak boleh digabung sebagai selesai atau dilompati
-  ke A-045. Penerimaan visual/manual C.3b/C.7 belum selesai: detail halus native 16 px, review pemilik atas
-  artefak CI head terbaru, galeri interaktif, About screen, integrasi framework, runtime UIA/live-DPI,
-  realized contrast, performa, dan resource Windows tetap terbuka. Tidak ada klaim aksesibilitas, performa,
-  atau adopsi framework dari kompilasi maupun gambar headless.
+- Implementasi sumber memuat 180 SVG Fluent terpin, registri/renderer/cache/tint/DPI, identitas dan
+  wordmark vektor, ICO build, data About, galeri headless, serta tes aset/render/artefak. Head sumber
+  `0d31501863b50e7fa9093205d33378aeec8242c1` telah dihitung ulang mempunyai tree `app/`
+  `1b1d52a7a1b273882402bdc9cad17922be4b13b0`, identik dengan `a66c815`, `2094566`, dan `6c7ecc0`.
+  Dispatch CI 51919271261 dan guard 51919273798 lulus untuk head itu; autofix 51918533294 tanpa delta.
+  PR CI 51918536080/guard 51918536055 adalah bukti merge-PR yang berbeda, bukan exact-head. Inventaris
+  tetap 1.044 render request, 13 file galeri, dan 180 SVG terpin sebesar 132.085 byte.
+- Keempat artefak aktual run 51919271261 telah direkonstruksi melalui relay terautentikasi sementara dan
+  diverifikasi byte/SHA-256 serta integritas ZIP: fast 17900643847, x64 17900338397, ARM64 17900064581,
+  dan digest 17901132507. Seluruh 13 file galeri byte-identik antar tiga lane; validator independen lulus
+  untuk 11 PNG dan sembilan payload ICO; JSON lane/digest menunjuk SHA `0d31501` dan job sukses. Semua
+  PNG/ICO fast ZIP dibuka untuk inspeksi terbatas agen. Tabel digest lengkap dan batas bukti ada di
+  `docs/research/icon-system.md`; metadata/run hijau saja tidak pernah diperlakukan sebagai bukti visual.
+- Route direct Azure dari sandbox tetap gagal; keberhasilan relay bukan perbaikan route direct. Cleanup
+  menghapus 38 chunk/komentar ekspor, satu catatan percobaan lama, dan komentar raw OSV setelah datanya
+  disalin; delapan artefak sementara (tiga canary dan lima CI head diagnostik) serta seluruh job/input
+  relay/OSV dari `dev-rust.yml` juga dibersihkan; lima commit diagnostik dikeluarkan dari branch.
+  Kelima relay ekspor tidak mengunggah artefak. Record run historis dan artefak sumber CI dipertahankan
+  untuk audit/review pemilik; tidak ada token atau ZIP yang di-commit.
+- Audit exact `miniz_oxide` 0.9.1 dan locked `adler2` 2.0.1 mendokumentasikan checksum, provenance,
+  lisensi, source, closure, RustSec, GitHub Advisory, dan OSV pada batas buktinya. Setelah EOF/HTTP 403
+  awal, run exact OSV 51924752120 sukses dan mengembalikan `{}` untuk kedua query pada
+  `2026-12-26T08:56:16Z`, tanpa `vulns`/`next_page_token`; ini bukti point-in-time, bukan sertifikasi
+  keamanan. Tidak ada klaim recomputasi hash arsip lokal, compile MSRV, atau `cargo deny`. Rincian ada
+  di `docs/research/miniz-oxide-0.9.1-audit.md`.
+- A-044 tetap IN_PROGRESS dan TRACEABILITY tetap sebagian. `origin/main` `c8d6495` telah di-merge sebagai
+  `4c44679` tanpa konflik dan tanpa mengubah tree `app/`. Bukti `0d31501` tidak otomatis berpindah ke
+  head rekord dokumentasi akhir; CI/autofix/guard head akhir ditautkan terpisah di PR #82. Pemilik masih
+  harus meninjau artefak head akhir dan memutuskan native 16 px/fine detail, accessibility/usability,
+  realized contrast, hardware DPI, UIA, performa, About/framework, dan resource Windows. Tidak ada DONE,
+  merge PR #82, penutupan Issue #84, closeout, atau awal A-045.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 

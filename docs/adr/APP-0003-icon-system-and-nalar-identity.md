@@ -132,7 +132,9 @@ insertion belongs to P-009/PLATFORM-0003, not this foundation.
   No `cargo deny` invocation was found in the current workflows/xtask. The separate
   [exact miniz_oxide 0.9.1 package audit](../research/miniz-oxide-0.9.1-audit.md) has now read the
   registry archive endpoint and exact release source, matched the registry/index/lockfile checksum,
-  and inspected licences, MSRV evidence, locked source, and RustSec advisories. It explicitly does
+  and inspected licences, MSRV evidence, locked source, RustSec, GitHub Advisory, and exact OSV results.
+  Run 51924752120 returned `{}` for both exact package/version queries at `2026-12-26T08:56:16Z`;
+  this is point-in-time evidence, not proof that no undisclosed defect exists. The audit explicitly does
   not claim a local binary-archive hash recomputation, an MSRV compile, or a `cargo deny` run.
 - Diagnostic PNGs reconstructed from successful CI annotations and all nine ICO payloads passed
   independent structure/CRC/zlib checks and were opened for limited visual review. The actual exact-head
@@ -142,10 +144,20 @@ insertion belongs to P-009/PLATFORM-0003, not this foundation.
   the lane/digest JSON were inspected; galleries across lanes are byte-identical. Direct Azure downloads
   from the sandbox still fail with EOF, so this is evidence obtained by the relay, not a claim that the
   direct route was fixed. Links and digests are recorded in PR #82 `issuecomment-8065024409`.
-- Limited agent inspection of the earlier `37ae4d8` artifacts found recognizable major N/Nalar shapes
-  but could not reliably resolve the fine regression points or confidence band at native size. Zooming
-  the raster adds no detail. This is not owner acceptance or a passed legibility/accessibility assessment;
-  human review of the current-head CI artifact images remains required.
+- Exact source head `0d31501863b50e7fa9093205d33378aeec8242c1` has refreshed `app/` tree
+  `1b1d52a7a1b273882402bdc9cad17922be4b13b0`. All four artifacts from source run 51919271261 were
+  reconstructed through authenticated relays and verified against their actual sizes/SHA-256 values:
+  fast 17900643847/`289b50f7…843d5f`, x64 17900338397/`da5ef9aa…36e65`, ARM64
+  17900064581/`a5899e7b…e083`, and digest 17901132507/`2df68ba8…dc36`. Every ZIP passed integrity
+  checks; all 13 gallery files are byte-identical across fast/x64/ARM64; the independent PNG/ICO
+  structural validator passed; and lane/digest JSON identifies the expected SHA and successful jobs.
+  All fast-ZIP PNG/ICO payloads were opened for limited agent review. Full digests, chunk/cleanup
+  evidence, and the direct-route boundary are in [the icon evidence log](../research/icon-system.md#verified-0d31501-ci-artifacts).
+  These facts belong to `0d31501`, not automatically to the final documentation record head.
+- Limited agent inspection of the earlier `37ae4d8` and current `0d31501` artifacts found recognizable
+  major N/Nalar shapes but could not reliably resolve the fine regression points or confidence band at
+  native size. Zooming the raster adds no detail. This is not owner acceptance or a passed
+  legibility/accessibility assessment; human review of the final-record-head CI artifact images remains required.
 - About-screen presentation, live host colour/DPI changes, UIA, realized contrast, Windows resource
   embedding, performance, and final visual acceptance remain open. A-044 must remain IN_PROGRESS and
   must not be merged as complete until human visual acceptance and the remaining realized application
