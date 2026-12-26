@@ -5,6 +5,7 @@
 
 pub mod about;
 pub mod gallery;
+pub mod motion;
 mod icon;
 mod icon_assets;
 pub mod usage;
