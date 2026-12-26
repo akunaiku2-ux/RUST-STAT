@@ -4,7 +4,22 @@ Belum ada tugas berstatus `BLOCKED_EXTERNAL`. Setiap entri memuat: ID tugas, ham
 pendekatan yang sudah dicoba (A.3.2), bukti, dan tindakan yang tersisa bagi pemilik bila memang hanya
 bisa dilakukan manusia.
 
-## Hambatan terbuka tanpa perpindahan tugas (A-044)
+## Resolusi penerimaan A-044 (source merged-main hijau)
+
+- Hambatan penerimaan ZIP telah diselesaikan dengan bukti aktual, bukan metadata: empat ZIP `2b71294`
+  diverifikasi identitas/SHA-256/ZIP/dekode dan gambar final dibuka agen sesuai C.7. PR #82 merge sebagai
+  `59cf92c`; integrated dispatch `51941075316`/`51941077867`, PR `51941080044` attempt 2/`51941080058`,
+  dan merged-`main` `51943214172`/`51943214183` hijau. Tree `app/` inspeksi dan integrated head identik.
+- Instruksi pemilik terbaru meminta otonomi dan mengizinkan agen merge hanya bila kerja genuinely
+  complete. Gate review visual manusia sebelumnya self-imposed dan tidak lagi menjadi blocker; tidak ada
+  owner visual approval yang diklaim. Batas accessibility/DPI/UIA/kontras/performa/real-window/About/
+  framework tetap dipetakan ke tugas berikutnya. Closeout record masih memerlukan CI sendiri.
+- **Issue #93** (`for:agent2`/`bug`) tetap OPEN untuk counterexample randomized Shapiro–Wilk X64/ARM64
+  dan root-cause analysis. Ini limitation terbuka yang dicatat jujur, bukan bukti root cause atau klaim
+  bahwa A-044 tidak terkait. Route direct Azure juga tetap EOF; relay hanya transport dan sudah dibersihkan.
+  Kedua batas ini tidak lagi dipresentasikan sebagai gate owner-visual A-044 yang sudah terpenuhi.
+
+## Riwayat hambatan A-044 sebelum resolusi di atas
 
 - **Pembaruan koreksi native 16 px (`aeb09a2` → `e13aebd`): artefak aktual telah dibuka agen, tetapi
   penerimaan pemilik belum selesai.** Varian pixel-hinted kini mempunyai N yang jelas,

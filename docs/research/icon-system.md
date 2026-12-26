@@ -139,7 +139,7 @@ correctness on hardware, accessibility conformance, or performance. C.3d/C.7 req
 Rust PNG/ICO artifacts to be downloaded and inspected before final acceptance; if artifact access
 fails, that limitation must remain explicit.
 
-## 8. Implementation verification and remaining acceptance boundary
+## 8. Implementation verification and historical acceptance boundary
 
 The framework-independent implementation now exists on PR #82. Earlier exact code head
 `37ae4d81a8f5060c59bd029419e88240d717a6fb` passed autofix 51771245850, CI 51771439989 (Linux,
@@ -251,15 +251,16 @@ remain available for owner review. No token or ZIP is committed. Exact OSV API e
 point-in-time boundary are recorded in the
 [`miniz_oxide` audit](miniz-oxide-0.9.1-audit.md#osv-point-in-time-checks-and-exact-api-evidence).
 
-**Acceptance remains open.** Actual artifact download/open evidence now includes source head `0d31501`,
+**Historical acceptance boundary before the final addendum in section 9.** Actual artifact
+download/open evidence at that point included source head `0d31501`,
 but these results do not automatically transfer to the documentation record head containing this
 paragraph. That record head includes the clean `origin/main` synchronization merge `4c44679` and requires
 its own CI/autofix/guard evidence, linked separately in PR #82. Human visual approval and realized
 application acceptance are still absent. Native 16 px fine regression points and the confidence band
 remain unresolved. About presentation, framework integration, live host theme/DPI, UIA, realized contrast,
-Windows resource embedding, performance, and final visual acceptance are not claimed. A-044 therefore
-remains IN_PROGRESS; no DONE, merge, Issue #84 closure, closeout, or
-A-045 start is claimed.
+Windows resource embedding, performance, and final visual acceptance are not claimed. At that point
+A-044 therefore remained IN_PROGRESS; no DONE, merge, Issue #84 closure, closeout, or A-045 start was
+claimed. Section 9 records the later evidence and decision.
 
 ## Native-16px optical correction and actual-artifact review
 
@@ -316,10 +317,56 @@ ICO were byte-identical to the `aeb09a2` renderer artifact; only the intentional
 and `ci-fast.json` differed. All 11 gallery PNGs, nine ICO payloads, and separate native row crops were
 opened. Limited agent inspection found the major N/stems readable and the points/band discernible,
 but this is not owner approval, accessibility, realized contrast, hardware-DPI, UIA, performance, or
-real-window proof. Each later record head requires its own CI/guard and actual-artifact inspection;
-evidence from `e13aebd` is not automatically transferred. The applicable C.3d checklist and ownership
-map are in [`docs/design/icon-system-review.md`](../design/icon-system-review.md).
+real-window proof. Later visual-source changes require fresh evidence; section 9 documents the final-head
+inspection and integrated-tree identity. Evidence from `e13aebd` is not automatically transferred. The
+applicable C.3d checklist and ownership map are in [`docs/design/icon-system-review.md`](../design/icon-system-review.md).
 `about_notice_data()` now has explicit Fluent/Inter pin, licence, attribution, and notice-aggregation
 tests. A-013 owns About presentation, P-014 root aggregation, A-032/A-033/A-035 realized accessibility
 and DPI, A-034 performance, P-009 Windows resources/real-window proof, and A-046 broader UI enforcement;
 these are mapped later deliverables, not reasons to waive A-044's own C.3b/C.7 inspection.
+
+## 9. Final source and merged-main acceptance addendum
+
+Session date: **2026-12-22**; observed GitHub date: **2026-12-26**. This addendum supersedes the earlier
+session-specific statement that owner visual acceptance was still required. The latest owner instruction
+requires autonomous continuation and permits the agent to merge only when the work is genuinely complete.
+It does not constitute owner visual approval.
+
+Final visual head `2b71294448c5fde5d177eead78cf05cb5cfaf0d0` passed exact dispatch CI 51936661182 and
+guard 51936663488, plus PR CI 51937944447 attempt 2 and guard 51937944472. All four actual artifacts were
+reconstructed through authenticated temporary relays and checked against API identity, source run/head,
+chunk order/count/base64, size, SHA-256, ZIP integrity, and safe paths:
+
+| Lane | Artifact | Relay | Bytes | SHA-256 |
+| --- | ---: | ---: | ---: | --- |
+| fast | `17908370395` | `51937920711` | 235,062 | `9ff4ef0fa924a6eff9b50ed98dbbaae2f34988fc47eb8a2dcdfd544043c159f2` |
+| Windows X64 | `17907539157` | `51937922962` | 234,704 | `50bbdaaa6af0c5beba22a47f07365a2863c22123976580ab2f82957c14182042` |
+| Windows ARM64 | `17907569981` | `51937925382` | 234,708 | `239c0a7189e56d4596d70f683f6d2606d0cbe321cf7a4c0dc05976a05219536f` |
+| digest | `17907533291` | `51937927810` | 2,076 | `610e2dc5b57f47fad49021b15a8f4f43b8d418fadb112588c0e9c8ae29801af0` |
+
+The agent opened all 11 final gallery PNGs, all nine ICO payloads, separate native 16px row crops, and
+X64/ARM64 identity sheets; manifest and digest JSON were read. Independent decoding matched every
+committed encoded/decoded-pixel CRC baseline. All 13 gallery files were byte-identical across
+fast/X64/ARM64 and to the previously inspected `e13aebd` artifact. Limited findings: major N/stems are
+readable, four solid point locations and the confidence band are discernible, and no new empty output or
+clipping was observed in the opened sheets. Nearest-neighbor enlargements were location diagnostics only.
+This is not owner approval, accessibility conformance, realized contrast, hardware/live-DPI or UIA proof,
+performance measurement, a real Windows window/resource test, or production About/framework realization.
+
+Integrated head `20c08c69958b0b91845ca5132039ef4c45556dce` synchronized main `cfd5294` without changing
+the inspected `app/` tree (`14657f4850f0c0ef669b091e98c0ff30bef2ac35`). Exact dispatch CI/guard
+51941075316/51941077867 passed. PR CI 51941080044 attempt 1 failed the randomized Shapiro–Wilk property
+on ARM64; attempt 2 passed fast job 160595784681, X64 job 160595740047, ARM64 job 160595737993, and digest
+job 160597861502. PR guard 51941080058 passed. PR #82 merged as
+`59cf92c8cf1c9d6de5db19b0169ed2082bf2939a`; its tree is byte-identical to integrated head `20c08c6`
+(`850674f54f21087b6560cb2c9d1f2b0cd9337e2d`). Merged-main CI/guard 51943214172/51943214183 passed on
+that SHA; `ci-digest` was `SKIPPED` under the workflow's explicit `github.event_name != 'push'` rule.
+The separate closeout record still requires its own PR/CI/merged-main acceptance.
+
+Attempt-1 randomized property failures are retained, including minimal counterexamples on X64 and ARM64.
+**Issue #93** (`for:agent2`/`bug`) owns deterministic reproduction and root-cause analysis. Neither root
+cause nor A-044 unrelatedness is claimed, no AGEN-2 source/test was edited, and green reruns do not erase
+the counterexamples. Direct Azure retrieval still ends in EOF; relay was transport evidence only. All
+temporary relay workflows/commits/comments were removed and source artifacts retained. Later ownership
+boundaries remain About A-013, root notices P-014, accessibility/DPI/UIA/contrast A-032/A-033/A-035,
+performance A-034, Windows resources/real-window P-009, and broader enforcement A-046.

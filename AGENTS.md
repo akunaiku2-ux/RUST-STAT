@@ -79,8 +79,10 @@ label D.6: `contract`, `reference-failure`, `perf-regression`, `purity`, `signin
   (`cargo xtask guard`, peta jalur di `.github/ownership.toml`).
 - Merge dengan `gh pr merge <n> --squash` (P.7); badan commit squash memuat trailer. Lalu
   `git fetch origin && git merge origin/main`; branch sesi tidak dihapus, tanpa `--auto`.
-- Bila platform memblokir akses GitHub sesudah merge, jangan diakali; minta pemilik menekan
-  Continue.
+- Instruksi pemilik terbaru: agen melanjutkan otonom dan bertanggung jawab merge hanya ketika seluruh
+  kriteria genuinely complete. Untuk A-044, jangan menunggu tombol Continue atau gate owner-visual yang
+  self-imposed; acceptance tugas lain tetap berlaku. Bila akses GitHub terblokir, catat bukti dan gunakan
+  jalur sah yang tersedia.
 - Toolchain Rust tidak ada di sandbox (MODE-GH): kompilasi dan tes hanya di GitHub Actions; baca
   CI Digest (`docs/ci/README.md`).
 - Format, `Cargo.lock`, dan dokumen turunan: `gh workflow run autofix.yml --ref <branch>`, lalu
