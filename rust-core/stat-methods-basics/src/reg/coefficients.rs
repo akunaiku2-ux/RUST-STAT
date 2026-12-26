@@ -73,13 +73,11 @@ fn cross_vector(x: &Matrix, v: &[f64]) -> Vec<f64> {
 /// The log-likelihood of the saturated class proportions.
 fn null_loglik(counts: &[usize]) -> f64 {
     let n: f64 = total(counts.iter().map(|&c| c as f64));
-    total(counts.iter().map(|&c| {
-        if c == 0 {
-            0.0
-        } else {
-            c as f64 * libm::log(c as f64 / n)
-        }
-    }))
+    total(
+        counts
+            .iter()
+            .map(|&c| if c == 0 { 0.0 } else { c as f64 * libm::log(c as f64 / n) }),
+    )
 }
 
 /// One Newton maximisation: parameters, log-likelihood, information matrix at
@@ -259,7 +257,11 @@ pub fn logit_binary(x: &Matrix, y: &[f64]) -> Option<Logit> {
             .map(|i| total(row_of(x, i).iter().zip(beta).map(|(&xij, &b)| xij * b)))
             .collect();
         let prob: Vec<f64> = eta.iter().map(|&z| sigmoid(z)).collect();
-        let loglik = total(eta.iter().zip(y).map(|(&z, &yi)| yi * z - log1pexp(z)));
+        let loglik = total(
+            eta.iter()
+                .zip(y)
+                .map(|(&z, &yi)| yi * z - log1pexp(z)),
+        );
         let resid: Vec<f64> = y.iter().zip(&prob).map(|(&yi, &pi)| yi - pi).collect();
         let grad = cross_vector(x, &resid);
         let weights: Vec<f64> = prob.iter().map(|&pi| pi * (1.0 - pi)).collect();
@@ -271,10 +273,7 @@ pub fn logit_binary(x: &Matrix, y: &[f64]) -> Option<Logit> {
     let probs: Vec<f64> = (0..x.rows())
         .map(|i| {
             sigmoid(total(
-                row_of(x, i)
-                    .iter()
-                    .zip(&fitted_out.params)
-                    .map(|(&xij, &b)| xij * b),
+                row_of(x, i).iter().zip(&fitted_out.params).map(|(&xij, &b)| xij * b),
             ))
         })
         .collect();
@@ -373,9 +372,7 @@ pub fn logit_multinomial(x: &Matrix, codes: &[usize], classes: usize) -> Option<
             exps.iter().map(|&e| e / denom).collect()
         })
         .collect();
-    let counts: Vec<usize> = (0..classes)
-        .map(|k| codes.iter().filter(|&&c| c == k).count())
-        .collect();
+    let counts: Vec<usize> = (0..classes).map(|k| codes.iter().filter(|&&c| c == k).count()).collect();
     Some(Multinomial {
         beta,
         se,
@@ -433,10 +430,7 @@ pub fn ordinal_logit(x: &Matrix, codes: &[usize], classes: usize) -> Option<Ordi
     let eval = |params: &[f64]| -> Option<(f64, Vec<f64>, Matrix)> {
         let beta = &params[..p];
         let thresholds = &params[p..];
-        if thresholds
-            .windows(2)
-            .any(|pair| !positive(pair[1] - pair[0]))
-        {
+        if thresholds.windows(2).any(|pair| !positive(pair[1] - pair[0])) {
             return None;
         }
         let mut grad = vec![0.0; dim];
@@ -507,9 +501,7 @@ pub fn ordinal_logit(x: &Matrix, codes: &[usize], classes: usize) -> Option<Ordi
     };
     // Starting thresholds from the empirical cumulative proportions.
     let mut start = vec![0.0; dim];
-    let counts: Vec<usize> = (0..classes)
-        .map(|k| codes.iter().filter(|&&c| c == k).count())
-        .collect();
+    let counts: Vec<usize> = (0..classes).map(|k| codes.iter().filter(|&&c| c == k).count()).collect();
     let mut cumulative = 0usize;
     for j in 0..cuts {
         cumulative += counts[j];
@@ -560,13 +552,11 @@ pub fn influence(x: &Matrix, fit: &Ols) -> Vec<Influence> {
     (0..x.rows())
         .map(|i| {
             let row = row_of(x, i);
-            let leverage = total(row.iter().enumerate().map(|(a, &xa)| {
-                xa * total(
-                    row.iter()
-                        .enumerate()
-                        .map(|(b, &xb)| fit.inverse[(a, b)] * xb),
-                )
-            }));
+            let leverage = total(
+                row.iter()
+                    .enumerate()
+                    .map(|(a, &xa)| xa * total(row.iter().enumerate().map(|(b, &xb)| fit.inverse[(a, b)] * xb))),
+            );
             let e = fit.residuals[i];
             let rest = 1.0 - leverage;
             let (studentized, standardized, cooks) = match fit.sigma2 {
@@ -574,8 +564,7 @@ pub fn influence(x: &Matrix, fit: &Ols) -> Vec<Influence> {
                 Some(sigma2) if rest > 1e-12 => {
                     let standardized = Some(e / (sigma2.sqrt() * rest.sqrt()));
                     let studentized = if fit.df >= 2 {
-                        let s_deleted2 =
-                            (fit.df as f64 * sigma2 - e * e / rest) / (fit.df as f64 - 1.0);
+                        let s_deleted2 = (fit.df as f64 * sigma2 - e * e / rest) / (fit.df as f64 - 1.0);
                         if s_deleted2 > 0.0 {
                             Some(e / (s_deleted2.sqrt() * rest.sqrt()))
                         } else {
@@ -632,10 +621,7 @@ pub fn collinearity(x: &Matrix) -> Vec<Collinearity> {
             for &k in &others {
                 data.extend(column_of(x, k));
             }
-            let aux = match Matrix::from_columns(x.rows(), width, data)
-                .ok()
-                .and_then(|m| least_squares(&m, &target).ok())
-            {
+            let aux = match Matrix::from_columns(x.rows(), width, data).ok().and_then(|m| least_squares(&m, &target).ok()) {
                 Some(fit) => fit,
                 None => {
                     return Collinearity {
@@ -689,11 +675,7 @@ pub fn condition(x: &Matrix) -> Option<Condition> {
     });
     let eigen = SymmetricEigen::new(&cross).ok()?;
     let mut order: Vec<usize> = (0..p).collect();
-    order.sort_by(|&a, &b| {
-        eigen.values[b]
-            .partial_cmp(&eigen.values[a])
-            .unwrap_or(std::cmp::Ordering::Equal)
-    });
+    order.sort_by(|&a, &b| eigen.values[b].partial_cmp(&eigen.values[a]).unwrap_or(std::cmp::Ordering::Equal));
     let eigenvalues: Vec<f64> = order.iter().map(|&j| eigen.values[j]).collect();
     let largest = eigenvalues.first().copied().unwrap_or(0.0);
     let indices: Vec<f64> = eigenvalues
