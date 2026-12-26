@@ -3,8 +3,9 @@
 - Status: implemented on PR branch; CI-artifact visual acceptance open
 - Date: 2026-12-22
 - Task: A-044
-- Related: C.3b, C.3d, A-008, A-009, A-011, A-013, A-032, A-033, APP-0001, APP-0002, APP-0004
+- Related: C.3b, C.3d, C.7, A-008, A-009, A-011, A-013, A-032, A-033, A-046, P-009, P-014, APP-0001, APP-0002, APP-0004
 - Evidence log: [`docs/research/icon-system.md`](../research/icon-system.md)
+- Applicable visual checklist: [`docs/design/icon-system-review.md`](../design/icon-system-review.md)
 
 ## Context
 
@@ -89,8 +90,12 @@ recorded. No font or icon binary is needed to draw the identity at runtime.
 `target/.../out/` directory. ICO/PNG bytes are generated artifacts and are never committed. A headless
 binary writes PNG galleries and the ICO under `target/` for CI artifact upload and human inspection.
 
-The 16 px design is accepted only after actual rendered-artifact inspection. Geometry intent, nonempty
-alpha tests, and image dimensions alone do not establish legibility. realised Windows icon-resource
+At native 16 px, `MarkGeometry::render` selects a dedicated optical variant rather than shrinking the
+64-unit rings and faint band. Its Rust vector paths use the destination pixel grid, solid two-pixel
+contrasting data points, a minimum-alpha confidence band, and disabled antialiasing; sizes above 16
+retain the detailed geometry. This is a design correction, not visual evidence by itself. The 16 px
+design is accepted only after actual rendered-artifact inspection. Geometry intent, nonempty alpha
+tests, and image dimensions alone do not establish legibility. Realised Windows icon-resource
 insertion belongs to P-009/PLATFORM-0003, not this foundation.
 
 ## Alternatives considered
@@ -109,8 +114,9 @@ insertion belongs to P-009/PLATFORM-0003, not this foundation.
 ## Consequences and open verification
 
 - The asset subset is reproducible and licence notices travel with the SVGs and
-  `app/app-designsystem/THIRD_PARTY_LICENSES.md`. Aggregation into the release-level root
-  `THIRD_PARTY_LICENSES.txt` remains platform-owned P-014.
+  `app/app-designsystem/THIRD_PARTY_LICENSES.md`. `about_notice_data()` carries both complete Fluent
+  and Inter notice records for the future About screen; A-013 owns that screen's presentation.
+  Aggregation into the release-level root `THIRD_PARTY_LICENSES.txt` remains platform-owned P-014.
 - Unsupported future SVGs require an explicit profile extension and new comparison tests; they must
   not be silently simplified.
 - Bounded caching costs memory and requires invalidation tests; no latency or memory target is claimed
@@ -158,7 +164,19 @@ insertion belongs to P-009/PLATFORM-0003, not this foundation.
   major N/Nalar shapes but could not reliably resolve the fine regression points or confidence band at
   native size. Zooming the raster adds no detail. This is not owner acceptance or a passed
   legibility/accessibility assessment; human review of the final-record-head CI artifact images remains required.
-- About-screen presentation, live host colour/DPI changes, UIA, realized contrast, Windows resource
-  embedding, performance, and final visual acceptance remain open. A-044 must remain IN_PROGRESS and
-  must not be merged as complete until human visual acceptance and the remaining realized application
-  checks are complete.
+- Native-16px correction head `aeb09a208ed1dbac8e510cdd4d2f32a1b7010d31` passed the focused identity
+  tests and guard 51931508112. PR run 51931508082 passed compilation/lint/document/purity checks and
+  stopped only at the intentionally stale gallery CRC. Relay 51932374075 retrieved actual fast
+  artifact 17905741846 (235,109 bytes, SHA-256 `ebf4c121…42571`); its decoded gallery/ICO images were
+  opened and the corrected N, four points, and band were discernible across all five identity rows.
+  The relay comments and temporary workflow were removed. Snapshot CRCs were refreshed from those
+  decoded bytes; the final record head still requires its own exact-head run and inspection. Full
+  boundaries and values are in [the evidence log](../research/icon-system.md#native-16px-optical-correction-and-actual-artifact-review).
+- A-044 remains IN_PROGRESS pending exact-head agent inspection of the native-16px/gallery/ICO
+  artifacts, resolution of any finding, and the required owner visual decision. About-screen
+  presentation belongs to A-013; live host colour/DPI, UIA, and realized contrast belong to
+  A-013/A-032/A-033/A-035; performance belongs to A-034; Windows resource embedding and real-window
+  proof belong to P-009; broader enforcement belongs to A-046; and root notice aggregation belongs to
+  P-014. Those later deliverables are explicitly mapped, not silently waived or bundled into A-044's
+  gate. The applicable rubric and inspection protocol are in
+  [`docs/design/icon-system-review.md`](../design/icon-system-review.md).

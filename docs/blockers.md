@@ -6,6 +6,19 @@ bisa dilakukan manusia.
 
 ## Hambatan terbuka tanpa perpindahan tugas (A-044)
 
+- **Pembaruan koreksi native 16 px (`aeb09a2`): artefak aktual telah dibuka agen, tetapi head rekord
+  akhir dan penerimaan pemilik belum selesai.** Varian pixel-hinted kini mempunyai N yang jelas,
+  empat titik solid, regresi, dan pita yang dapat dibedakan pada lima baris brand/monokrom/kontras
+  tinggi. Guard 51931508112 lulus; PR 51931508082 lulus kompilasi/lint/dok/purity tetapi gagal pada
+  baseline CRC lama yang kemudian diperbarui dari byte aktual. Artefak fast 17905741846 (235.109 byte,
+  SHA-256 `ebf4c121…42571`) direkonstruksi melalui relay 51932374075 dengan verifikasi ukuran/hash/
+  ZIP/dekode; gambar native dan galeri dibuka terpisah dari zoom nearest-neighbor. Ini bukti agen
+  terbatas, bukan accessibility, realized contrast, hardware-DPI, UIA, performa, real-window, atau
+  persetujuan pemilik. Dua belas komentar relay dihapus, tidak ada artefak relay, dan workflow/
+  commit sementara telah dikeluarkan dari branch. Head rekord akhir tetap memerlukan CI/guard dan
+  inspeksi artefak sendiri. About presentation -> A-013; root notice -> P-014; accessibility/DPI ->
+  A-032/A-033/A-035; performa -> A-034; resource/real-window -> P-009; enforcement luas -> A-046.
+  Tidak ada DONE/merge/penutupan Issue #84/A-045.
 - **Pembaruan terbaru: artefak sumber `0d31501` telah diverifikasi dan dibuka agen, tetapi penerimaan
   belum selesai.** Keempat artefak run 51919271261 (17900643847, 17900338397, 17900064581, dan
   17901132507) cocok ukuran/SHA-256 aktual, lulus integritas ZIP, dan telah dibuka; 13 file galeri

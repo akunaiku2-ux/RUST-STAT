@@ -3,6 +3,7 @@
 - Date: 2026-12-22
 - Status: research and framework-independent implementation in progress
 - Decision record: [`APP-0003`](../adr/APP-0003-icon-system-and-nalar-identity.md)
+- Applicable C.3d/C.7 checklist: [`icon-system-review.md`](../design/icon-system-review.md)
 
 ## 1. Source pin and licence evidence
 
@@ -259,3 +260,53 @@ remain unresolved. About presentation, framework integration, live host theme/DP
 Windows resource embedding, performance, and final visual acceptance are not claimed. A-044 therefore
 remains IN_PROGRESS; no DONE, merge, Issue #84 closure, closeout, or
 A-045 start is claimed.
+
+## Native-16px optical correction and actual-artifact review
+
+The correction at `aeb09a208ed1dbac8e510cdd4d2f32a1b7010d31` adds a separate native-16px vector
+variant. It uses pixel-grid rectangles, solid two-pixel contrasting points, a minimum-alpha confidence
+band, and no antialiased coverage; larger sizes retain the detailed geometry. The old two-pixel/alpha
+smoke test was replaced with assertions for stems, all four points, the regression stroke, the band,
+and monochrome/high-contrast variants. The gallery and build-ICO tests also inspect decoded pixels.
+
+The first metadata version of that commit (`a4168d4`) failed guard because it lacked `Agent: 1`; the
+commit was amended to `aeb09a2` with the required trailer. Targeted dev-run 51931271138 passed all five
+`nalar-identity` tests on the tree-identical pre-amend head. Exact code-head PR run 51931508082 passed
+rustfmt, both clippy lanes, documentation, purity, and the other tests, but failed the gallery test at
+the intentionally stale `identity-sizes.png` encoded CRC (`0x4ad8a9d1` actual versus `0x8d23918a`
+expected). Guard 51931508112 passed on `aeb09a2`. These results are not represented as a green final
+record-head run.
+
+The actual fast artifact 17905741846 from that failed-baseline run was retrieved through temporary
+authenticated relay 51932374075. Twelve marked chunks were checked for identity/order/count, base64,
+size, and SHA-256 before reconstruction. The ZIP is 235,109 bytes with SHA-256
+`ebf4c121031e2dbdd531a719eb7efe6fc17febfb3638d0226e2487a9cad42571`, matching the artifact API
+metadata; ZIP integrity and independent PNG/ICO decoding passed. The relay uploaded no artifact, its
+twelve Issue #84 comments were deleted after reconstruction, and the temporary workflow/commit was
+removed from the session branch. Direct Azure retrieval still ends in EOF; the relay is transport
+evidence, not a claim that the direct route was fixed.
+
+Actual extracted images were opened: `identity-sizes.png`, `identity-16.png`, `identity-review.png`,
+the native 16px ICO payload, and the 20/32px payloads. Native row crops were opened separately from
+explicit nearest-neighbor enlargements. The major N and both stems are readable; four solid data
+points and the confidence band are discernible in the brand-light, brand-dark, monochrome-black,
+monochrome-white, and high-contrast rows. This is limited agent visual evidence, not owner approval,
+an accessibility assessment, realized contrast, hardware-DPI, UIA, performance, or real-window proof.
+The decoded values used to refresh the snapshot baselines are:
+
+| Artifact | Encoded CRC-32 | Decoded-pixel CRC-32 |
+| --- | ---: | ---: |
+| `identity-sizes.png` | `4ad8a9d1` | `f01df907` |
+| `identity-16.png` | `d8b26759` | `7eb2aa63` |
+| `identity-review.png` | `05bce4a7` | `9076fc1e` |
+| `nalar.ico` | `0fac4f0e` | — |
+| ICO 16px payload | `f6c7c98e` | `d57ca153` |
+
+The other gallery and ICO-entry baselines were independently recomputed and remained unchanged. The
+final record head still needs its own exact-head CI/guard and actual-artifact inspection; evidence
+from `aeb09a2` is not automatically transferred to a later documentation head. The applicable C.3d
+checklist and ownership map are in [`docs/design/icon-system-review.md`](../design/icon-system-review.md).
+`about_notice_data()` now has explicit Fluent/Inter pin, licence, attribution, and notice-aggregation
+tests. A-013 owns About presentation, P-014 root aggregation, A-032/A-033/A-035 realized accessibility
+and DPI, A-034 performance, P-009 Windows resources/real-window proof, and A-046 broader UI enforcement;
+these are mapped later deliverables, not reasons to waive A-044's own C.3b/C.7 inspection.

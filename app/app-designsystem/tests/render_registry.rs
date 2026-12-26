@@ -7,7 +7,7 @@ use app_designsystem::{
 use nalar_graphics::DpiScale;
 use nalar_graphics::Rgba;
 use nalar_graphics::encode::{decode_nalar_png, ico_entries};
-use nalar_identity::ICO_SIZES;
+use nalar_identity::{BrandTokens, ICO_SIZES};
 
 const DPI: [u16; 5] = [100, 125, 150, 200, 300];
 
@@ -155,5 +155,13 @@ fn build_script_generated_ico_has_nine_decodable_sizes() {
         let image = decode_nalar_png(png).unwrap();
         assert_eq!((image.width(), image.height()), (size, size));
         assert!(image.is_nonempty());
+        if size == 16 {
+            let tokens = BrandTokens::LIGHT;
+            for (x, y) in [(5, 4), (7, 6), (8, 8), (10, 10)] {
+                assert_eq!(image.pixel(x, y), Some(tokens.accent_fill));
+            }
+            assert_eq!(image.pixel(2, 3), Some(tokens.on_accent));
+            assert_eq!(image.pixel(7, 5), Some(tokens.regression));
+        }
     }
 }

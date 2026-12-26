@@ -449,8 +449,8 @@ Render requests include cache hits; nearest-neighbor zoom copies are not additio
 | `icons-16-contact.png`, `icons-20-contact.png`, `icons-24-contact.png` | Compact native-pixel review of all 30 IDs × regular/filled at each size; rows follow `IconId::ALL` |
 | `icons-light.png`, `icons-dark.png`, `icons-high-contrast.png` | Five state rows × 30 icons, 24 px |
 | `dpi.png` | Five navigation icons × three sizes × two styles; 100/125/150/200/300%, 80 px cells |
-| `identity-sizes.png` | Five palettes × ICO sizes 16/20/24/32/40/48/64/128/256, 264 px cells |
-| `identity-16.png` | Per row: native 16 px mark at (8,62), 8× mark zoom at (40,6), native 16 px-high wordmark at (192,118), 2× wordmark zoom at (192,6) |
+| `identity-sizes.png` | Five palettes × ICO sizes 16/20/24/32/40/48/64/128/256, 264 px cells; 16 px uses the dedicated hinted mark |
+| `identity-16.png` | Per row: native 16 px hinted mark at (8,62), 8× mark zoom at (40,6), native 16 px-high wordmark at (192,118), 2× wordmark zoom at (192,6) |
 | `identity-review.png` | Five compact rows with native 64/16 px marks and 32/16 px-high wordmarks |
 | `nalar.ico` | Brand-light ICO with all nine sizes |
 | `gallery-manifest.md` | This inventory and limitations |
@@ -459,10 +459,14 @@ Render requests include cache hits; nearest-neighbor zoom copies are not additio
 
 - High-contrast colours are explicit sample inputs, not a captured Windows theme.
 - Nearest-neighbor zoom adds no detail and is not hardware DPI evidence.
-- Nonempty rendering and these artifacts do not prove accessibility, performance,
-  or final 16 px legibility. Human visual inspection remains required for every baseline change;
-  agent inspection is evidence only. At native 16 px, review major N/Nalar shapes, fine regression
-  points, and the confidence band; zoomed sheets add no new detail.
+- The 16 px identity uses explicit pixel-grid vector geometry, solid two-pixel data points, and a
+  minimum-alpha confidence band; larger sizes retain the detailed 64-unit artwork. This is an
+  optical correction, not proof of visual acceptance.
+- Nonempty rendering and these artifacts do not prove accessibility, performance, realized contrast,
+  or hardware DPI behaviour. Human visual inspection remains required for every baseline change;
+  agent inspection is evidence only. At native 16 px, review the major N/Nalar shapes, all four
+  solid regression points, and the confidence band in the actual artifact; zoomed sheets add no new
+  detail.
 "#;
 
 #[cfg(test)]

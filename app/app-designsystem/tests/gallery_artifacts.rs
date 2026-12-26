@@ -6,7 +6,7 @@ use app_designsystem::gallery::write_gallery;
 use app_designsystem::usage::main_navigation;
 use app_designsystem::{IconId, IconSize, IconState, IconStyle, IconTheme};
 use nalar_graphics::encode::{crc32, decode_nalar_png, ico_entries};
-use nalar_identity::ICO_SIZES;
+use nalar_identity::{BrandTokens, ICO_SIZES};
 
 #[test]
 fn generate_and_decode_headless_gallery() {
@@ -42,9 +42,9 @@ fn generate_and_decode_headless_gallery() {
         ("icons-dark.png", 840, 140, 0x11deceae, 0x3e33f96a),
         ("icons-high-contrast.png", 840, 140, 0x60153574, 0x1a5b3a95),
         ("dpi.png", 400, 2400, 0x9156e59a, 0xaeaaff2d),
-        ("identity-sizes.png", 2376, 1320, 0x8d23918a, 0x39e5f4b0),
-        ("identity-16.png", 640, 700, 0x20a15d5e, 0x166a23fd),
-        ("identity-review.png", 224, 480, 0xa088e155, 0x2bb7c696),
+        ("identity-sizes.png", 2376, 1320, 0x4ad8a9d1, 0xf01df907),
+        ("identity-16.png", 640, 700, 0xd8b26759, 0x7eb2aa63),
+        ("identity-review.png", 224, 480, 0x05bce4a7, 0x9076fc1e),
     ];
     for (name, width, height, encoded_crc, pixel_crc) in expected {
         let bytes = std::fs::read(output.join(name)).expect("gallery PNG");
@@ -62,11 +62,11 @@ fn generate_and_decode_headless_gallery() {
         );
     }
     let ico = std::fs::read(output.join("nalar.ico")).expect("gallery ICO");
-    assert_eq!(crc32(&ico), 0xa02688e7, "ICO encoded baseline");
+    assert_eq!(crc32(&ico), 0x0fac4f0e, "ICO encoded baseline");
     let entries = ico_entries(&ico).expect("decode gallery ICO");
     assert_eq!(entries.len(), ICO_SIZES.len());
     let expected_ico = [
-        (16, 0x9593b2e3, 0x15f72354),
+        (16, 0xf6c7c98e, 0xd57ca153),
         (20, 0x799cb819, 0xd8f7e79c),
         (24, 0xbf39b670, 0xebd0838a),
         (32, 0x3cfe12c9, 0xc8606bfe),
@@ -88,6 +88,18 @@ fn generate_and_decode_headless_gallery() {
             "ICO {size} pixel baseline"
         );
         assert!(image.is_nonempty());
+        if size == 16 {
+            // Check the decoded artifact, not only the renderer's in-memory test image.
+            let tokens = BrandTokens::LIGHT;
+            for (x, y) in [(2, 3), (3, 12), (12, 3), (13, 12)] {
+                assert_eq!(image.pixel(x, y), Some(tokens.on_accent));
+            }
+            for (x, y) in [(5, 4), (7, 6), (8, 8), (10, 10)] {
+                assert_eq!(image.pixel(x, y), Some(tokens.accent_fill));
+            }
+            assert_eq!(image.pixel(7, 5), Some(tokens.regression));
+            assert_ne!(image.pixel(8, 3), Some(tokens.accent_fill));
+        }
     }
     let manifest =
         std::fs::read_to_string(output.join("gallery-manifest.md")).expect("gallery manifest");

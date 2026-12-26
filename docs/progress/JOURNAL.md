@@ -1289,3 +1289,35 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   Review pemilik atas artefak head akhir, native 16 px, accessibility/usability, realized contrast, hardware
   DPI, UIA, performa, About/framework, resource Windows, dan closeout tetap terbuka. Tidak ada
   DONE, merge PR #82, penutupan Issue #84, atau pekerjaan A-045.
+
+## 2026-12-22 UTC, A-044 koreksi native 16 px dan inspeksi artefak aktual
+
+- Commit `aeb09a208ed1dbac8e510cdd4d2f32a1b7010d31` menambahkan varian vektor pixel-hinted khusus
+  16 px: geometri pada grid tujuan, empat titik solid dua piksel, pita dengan alpha minimum, dan
+  tanpa coverage antialias. Ukuran lain mempertahankan geometri 64-unit. Tes lama yang hanya memeriksa
+  dua piksel dan jumlah alpha diganti dengan assertion untuk stem, empat titik, regresi, pita, monokrom,
+  dan high contrast; tes galeri/build-ICO juga memeriksa piksel hasil dekode.
+- Versi metadata awal `a4168d4` gagal guard karena trailer `Agent: 1` belum ada; commit diamendemen
+  menjadi `aeb09a2` dengan `Workstream: app` dan `Agent: 1`. Dev-run 51931271138 pada tree-identical
+  pre-amend lulus lima tes `nalar-identity`. PR exact code-head 51931508082 lulus rustfmt, clippy
+  Linux/Windows, doc, purity, dan tes lain, tetapi gagal pada baseline `identity-sizes.png` yang masih
+  lama (`0x4ad8a9d1` aktual versus `0x8d23918a` expected). Guard 51931508112 lulus pada `aeb09a2`.
+  Run gagal tersebut tidak dilaporkan sebagai hijau.
+- Artefak fast aktual 17905741846 dari run tersebut diambil melalui relay sementara 51932374075.
+  Dua belas chunk diperiksa identitas/urutan/jumlah/base64/ukuran/SHA-256; ZIP 235.109 byte dengan
+  SHA-256 `ebf4c121031e2dbdd531a719eb7efe6fc17febfb3638d0226e2487a9cad42571` cocok dengan metadata
+  API dan lulus integritas serta dekode independen. Route direct Azure tetap EOF. Dua belas komentar
+  Issue #84 dihapus setelah rekonstruksi, relay mengunggah nol artefak, dan workflow/commit sementara
+  dikeluarkan dari branch; branch remote dikembalikan ke `aeb09a2` sebelum perubahan rekord berikutnya.
+- Gambar aktual `identity-sizes.png`, `identity-16.png`, `identity-review.png`, payload ICO native
+  16/20/32 px, serta crop native setiap baris dibuka. Zoom nearest-neighbor eksplisit hanya dipakai
+  sebagai alat lokalisasi. Inspeksi agen terbatas menemukan N dan kedua stem terbaca, serta empat titik
+  dan pita dapat dibedakan pada brand-light, brand-dark, monokrom hitam/putih, dan high contrast. Ini
+  bukan persetujuan pemilik, accessibility, realized contrast, hardware-DPI, UIA, performa, atau
+  real-window proof.
+- Baseline yang diperbarui dari byte aktual ialah identity-sizes `4ad8a9d1`/`f01df907`, identity-16
+  `d8b26759`/`7eb2aa63`, identity-review `05bce4a7`/`9076fc1e`, ICO `0fac4f0e`, dan payload 16 px
+  `f6c7c98e`/`d57ca153` (encoded/pixel CRC-32). Baseline lain dihitung ulang dan tidak berubah.
+  Checklist C.3d yang berlaku, map lisensi/About, ADR, research, blockers, LEDGER, dan TRACEABILITY
+  disiapkan. CI/guard serta inspeksi artefak pada head rekord akhir masih harus dijalankan; status
+  tetap IN_PROGRESS dan belum ada DONE/merge/penutupan Issue #84/A-045.

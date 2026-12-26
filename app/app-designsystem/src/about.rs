@@ -52,6 +52,26 @@ mod tests {
             assert!(notice.license_text.len() > 500);
         }
         assert!(notices[0].notice_text.is_some());
+        assert_eq!(notices[0].license, "MIT");
+        assert_eq!(notices[0].pin, "acc9fdaa5aa29883ff9acf9b5c944c18d2eb7331");
+        assert!(notices[0].attribution.contains("180 unmodified SVG assets"));
+        assert_eq!(notices[1].license, "SIL OFL 1.1");
+        assert_eq!(notices[1].pin, "353b61b9f4430d5f420d56605a6e7993e0941470");
+        assert!(notices[1].attribution.contains("The Inter Project Authors"));
         assert!(notices[1].license_text.contains("SIL OPEN FONT LICENSE"));
+        assert!(
+            notices[1]
+                .license_text
+                .contains("Copyright (c) 2016 The Inter Project Authors")
+        );
+
+        // A-044 supplies complete notices for the future About screen; A-013 owns presenting them.
+        let third_party = include_str!("../THIRD_PARTY_LICENSES.md");
+        assert!(third_party.contains("MIT License"));
+        assert!(third_party.contains("SIL Open Font License 1.1"));
+        for notice in notices {
+            assert!(third_party.contains(notice.source));
+            assert!(third_party.contains(notice.pin));
+        }
     }
 }
