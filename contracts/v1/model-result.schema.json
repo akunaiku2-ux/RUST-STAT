@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "edge_stats": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "type": "object"
+      },
+      "description": "By `from->to`, for example `beta`, `se`, `t`, `p`, `ci_lo`, `ci_hi` and `f2`.",
+      "type": "object"
+    },
+    "flags": {
+      "additionalProperties": true,
+      "default": {},
+      "type": "object"
+    },
+    "id": {
+      "type": "string"
+    },
+    "node_stats": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "type": "object"
+      },
+      "description": "By construct ID, for example `r2` and `q2`.",
+      "type": "object"
+    },
+    "text_id": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Indonesian overrides for method-generated notes, normally under `/flags/notes/`.",
+      "type": "object"
+    }
+  },
+  "required": [
+    "id",
+    "node_stats",
+    "edge_stats",
+    "flags"
+  ],
+  "title": "ModelResult",
+  "type": "object"
+}

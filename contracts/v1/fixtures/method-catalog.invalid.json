@@ -1,0 +1,89 @@
+{
+  "contract": "1.0",
+  "future_field": {
+    "ignored": true
+  },
+  "methods": [
+    {
+      "description_en": "Compares two means.",
+      "description_id": "Membandingkan dua rata-rata.",
+      "family": "ttest",
+      "id": "general.ttest.welch",
+      "options": [
+        {
+          "advanced": true,
+          "default": 0.95,
+          "default_by_profile": {
+            "eviews": 0.9
+          },
+          "key": "level",
+          "label_en": "Level",
+          "label_id": "Taraf",
+          "max": 0.999,
+          "min": 0.5,
+          "type": "float"
+        },
+        {
+          "advanced": false,
+          "choices": [
+            "two_sided",
+            "greater",
+            "less"
+          ],
+          "default": "two_sided",
+          "key": "alternative",
+          "label_en": "Alternative",
+          "label_id": "Alternatif",
+          "type": "enum"
+        }
+      ],
+      "priority": "P4",
+      "profiles_supported": [
+        "neutral",
+        "spss",
+        "eviews"
+      ],
+      "references": [
+        {
+          "citation_text": "Example verified methodological reference.",
+          "doi": "10.1000/example",
+          "id": "ref-1",
+          "url": "https://doi.org/10.1000/example",
+          "verified": true,
+          "why_en": "Methodological reason.",
+          "why_id": "Alasan metodologis."
+        }
+      ],
+      "slots": [
+        {
+          "accepts": {
+            "dtypes": [
+              "f64",
+              "i64"
+            ],
+            "measures": [
+              "scale"
+            ]
+          },
+          "key": "y",
+          "label_en": "Dependent variable",
+          "label_id": "Variabel dependen",
+          "max": 2,
+          "min": 1,
+          "required": true
+        }
+      ],
+      "status": "implemented",
+      "supports_canvas": true,
+      "tier": "general",
+      "title_en": "Welch test",
+      "title_id": "Uji t Welch",
+      "verification": {
+        "level": "published",
+        "sources": [
+          "10.1000/example"
+        ]
+      }
+    }
+  ]
+}

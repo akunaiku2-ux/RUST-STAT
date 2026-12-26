@@ -1,0 +1,95 @@
+{
+  "contract": "1.0",
+  "dataset_id": "ds-1",
+  "future_field": {
+    "ignored": true
+  },
+  "method_id": "sem.pls.path",
+  "model": {
+    "constructs": [
+      {
+        "id": "c1",
+        "indicators": [
+          "t1",
+          "t2"
+        ],
+        "mode": "reflective",
+        "name": "Trust"
+      },
+      {
+        "higher_order": {
+          "approach": "two_stage",
+          "lower": [
+            "c1"
+          ]
+        },
+        "id": "c2",
+        "indicators": [
+          "l1",
+          "l2"
+        ],
+        "mode": "composite",
+        "name": "Loyalty"
+      },
+      {
+        "id": "c3",
+        "indicators": [
+          "s1",
+          "s2"
+        ],
+        "mode": "formative",
+        "name": "Satisfaction"
+      }
+    ],
+    "layout": {
+      "c1": {
+        "x": 1.5,
+        "y": 2.0
+      },
+      "c2": {
+        "x": 4.0,
+        "y": 2.0
+      },
+      "c3": {
+        "x": 7.0,
+        "y": 2.0
+      }
+    },
+    "moderations": [
+      {
+        "approach": "product",
+        "moderator": "c3",
+        "path_from": "c1",
+        "path_to": "c2"
+      }
+    ],
+    "paths": [
+      {
+        "from": "c1",
+        "to": "c2"
+      },
+      {
+        "from": "c2",
+        "to": "c3"
+      }
+    ]
+  },
+  "options": {
+    "level": 0.95,
+    "max_iterations": 500
+  },
+  "profile": "smartpls",
+  "roles": {
+    "indicators": [
+      "t1",
+      "t2"
+    ]
+  },
+  "seed": -1,
+  "spatial": {
+    "weights": {
+      "k": 5,
+      "type": "knn"
+    }
+  }
+}

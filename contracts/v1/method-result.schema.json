@@ -1,0 +1,515 @@
+{
+  "$defs": {
+    "Align": {
+      "enum": [
+        "left",
+        "center",
+        "right"
+      ],
+      "type": "string"
+    },
+    "Axis": {
+      "additionalProperties": true,
+      "properties": {
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "type": "object"
+    },
+    "Block": {
+      "description": "One part of a result, shown in order. Consumers skip kinds they do not know.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Table",
+          "properties": {
+            "type": {
+              "const": "table",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "$ref": "#/$defs/Chart",
+          "properties": {
+            "type": {
+              "const": "chart",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "$ref": "#/$defs/Text",
+          "properties": {
+            "type": {
+              "const": "text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "$ref": "#/$defs/ModelResult",
+          "properties": {
+            "type": {
+              "const": "model_result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Chart": {
+      "properties": {
+        "annotations": {
+          "default": [],
+          "description": "Canonical objects are `{\"type\":\"hline\",\"y\":0.0,\"label\":\"...\"}`,\n`{\"type\":\"vline\",\"x\":2.0,\"label\":\"...\"}`, and `{\"type\":\"note\",\"text\":\"...\"}`.\nConsumers ignore annotation types they do not know.",
+          "items": true,
+          "type": "array"
+        },
+        "chart_kind": {
+          "$ref": "#/$defs/ChartKind"
+        },
+        "id": {
+          "type": "string"
+        },
+        "series": {
+          "items": {
+            "$ref": "#/$defs/Series"
+          },
+          "type": "array"
+        },
+        "text_id": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Indonesian overrides for the title, axis labels, series names, method-generated\ncategory positions, and annotation text.",
+          "type": "object"
+        },
+        "title": {
+          "type": "string"
+        },
+        "x_axis": {
+          "$ref": "#/$defs/Axis"
+        },
+        "y_axis": {
+          "$ref": "#/$defs/Axis"
+        }
+      },
+      "required": [
+        "id",
+        "chart_kind",
+        "title",
+        "x_axis",
+        "y_axis",
+        "series",
+        "annotations"
+      ],
+      "type": "object"
+    },
+    "ChartKind": {
+      "description": "The kinds of chart; a consumer draws unknown kinds as `generic`.",
+      "enum": [
+        "event_study",
+        "qq",
+        "scree",
+        "roc",
+        "km",
+        "irf",
+        "fevd",
+        "volatility",
+        "cusum",
+        "cusumsq",
+        "ipma",
+        "residuals",
+        "margins",
+        "rdd",
+        "forecast",
+        "dendrogram",
+        "forest",
+        "funnel",
+        "map",
+        "generic"
+      ],
+      "type": "string"
+    },
+    "ColumnFormat": {
+      "description": "How a cell is printed: a number, a whole number, a p-value or a text.",
+      "enum": [
+        "num",
+        "int",
+        "p",
+        "text"
+      ],
+      "type": "string"
+    },
+    "ModelResult": {
+      "properties": {
+        "edge_stats": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "format": "double",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "type": "object"
+          },
+          "description": "By `from->to`, for example `beta`, `se`, `t`, `p`, `ci_lo`, `ci_hi` and `f2`.",
+          "type": "object"
+        },
+        "flags": {
+          "additionalProperties": true,
+          "default": {},
+          "type": "object"
+        },
+        "id": {
+          "type": "string"
+        },
+        "node_stats": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "format": "double",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "type": "object"
+          },
+          "description": "By construct ID, for example `r2` and `q2`.",
+          "type": "object"
+        },
+        "text_id": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Indonesian overrides for method-generated notes, normally under `/flags/notes/`.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "node_stats",
+        "edge_stats",
+        "flags"
+      ],
+      "type": "object"
+    },
+    "Profile": {
+      "description": "The statistics package whose conventions a result follows.",
+      "enum": [
+        "neutral",
+        "spss",
+        "stata",
+        "eviews",
+        "smartpls"
+      ],
+      "type": "string"
+    },
+    "Reference": {
+      "description": "A source of a method. `verified` means the citation was checked against the source.",
+      "properties": {
+        "citation_text": {
+          "type": "string"
+        },
+        "doi": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "why_en": {
+          "type": "string"
+        },
+        "why_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "citation_text",
+        "doi",
+        "url",
+        "why_id",
+        "why_en",
+        "verified"
+      ],
+      "type": "object"
+    },
+    "Series": {
+      "properties": {
+        "hi": {
+          "items": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "type": "array"
+        },
+        "kind": {
+          "$ref": "#/$defs/SeriesKind"
+        },
+        "lo": {
+          "items": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "x": {
+          "default": [],
+          "description": "Numbers, or texts for categories and dates.\n\nA parent chart's `text_id` may replace method-generated strings at `/series/{i}/x/{j}`.\nUser data and numeric coordinates are not translation targets.",
+          "items": true,
+          "type": "array"
+        },
+        "y": {
+          "default": [],
+          "items": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "x",
+        "y"
+      ],
+      "type": "object"
+    },
+    "SeriesKind": {
+      "enum": [
+        "line",
+        "points",
+        "band",
+        "bars",
+        "step"
+      ],
+      "type": "string"
+    },
+    "Table": {
+      "properties": {
+        "columns": {
+          "items": {
+            "$ref": "#/$defs/TableColumn"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "notes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "rows": {
+          "description": "One value per column in each row.",
+          "items": {
+            "items": true,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "text_id": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Indonesian overrides for the title, column labels, method-generated string cells, and notes.",
+          "type": "object"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "columns",
+        "rows",
+        "notes"
+      ],
+      "type": "object"
+    },
+    "TableColumn": {
+      "properties": {
+        "align": {
+          "$ref": "#/$defs/Align"
+        },
+        "bounded": {
+          "description": "Whether the statistic is bounded by one in absolute value.\n\nFormatters use this APA metadata to omit the leading zero where appropriate. It does not\nvalidate, clamp, or change the stored number. The default `false` preserves the old shape.",
+          "type": "boolean"
+        },
+        "decimals": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "format": {
+          "$ref": "#/$defs/ColumnFormat"
+        },
+        "key": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "label",
+        "align",
+        "format"
+      ],
+      "type": "object"
+    },
+    "Text": {
+      "description": "A paragraph of Markdown.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "markdown": {
+          "type": "string"
+        },
+        "text_id": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Indonesian overrides, normally at the pointer `/markdown`.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "markdown"
+      ],
+      "type": "object"
+    },
+    "Warning": {
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message_en": {
+          "type": "string"
+        },
+        "message_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message_id",
+        "message_en"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The output of a method. The engine sets `contract`, `method_id`, `profile`, `seed`,\n`engine_version` and `options_effective` after the run.",
+  "properties": {
+    "blocks": {
+      "items": {
+        "$ref": "#/$defs/Block"
+      },
+      "type": "array"
+    },
+    "contract": {
+      "type": "string"
+    },
+    "engine_version": {
+      "type": "string"
+    },
+    "method_id": {
+      "type": "string"
+    },
+    "options_effective": {
+      "additionalProperties": true,
+      "type": "object"
+    },
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    },
+    "references": {
+      "items": {
+        "$ref": "#/$defs/Reference"
+      },
+      "type": "array"
+    },
+    "seed": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "warnings": {
+      "items": {
+        "$ref": "#/$defs/Warning"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "contract",
+    "method_id",
+    "profile",
+    "seed",
+    "engine_version",
+    "options_effective",
+    "warnings",
+    "blocks",
+    "references"
+  ],
+  "title": "MethodResult",
+  "type": "object"
+}

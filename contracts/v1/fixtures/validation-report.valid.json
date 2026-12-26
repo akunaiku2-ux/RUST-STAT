@@ -1,0 +1,33 @@
+{
+  "future_field": {
+    "ignored": true
+  },
+  "issues": [
+    {
+      "code": "W_TIES",
+      "column": "score",
+      "fix": {
+        "action_id": "drop_ties",
+        "label_en": "Drop tied values",
+        "label_id": "Hapus nilai sama",
+        "payload": {
+          "column": "score"
+        }
+      },
+      "message_en": "There are tied values.",
+      "message_id": "Ada nilai yang sama.",
+      "severity": "warning",
+      "slot": "y"
+    },
+    {
+      "code": "I_SAMPLE",
+      "column": null,
+      "fix": null,
+      "message_en": "Check the sample size.",
+      "message_id": "Periksa ukuran sampel.",
+      "severity": "info",
+      "slot": null
+    }
+  ],
+  "ok": true
+}

@@ -27,8 +27,8 @@
 <!-- status:begin -->
 
 - AGEN-1: DONE 30, TODO 81, BLOCKED_EXTERNAL 0; aktif: P-008; berikutnya: P-042, P-009, P-010.
-- AGEN-2: DONE 27, TODO 155, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, P-102, C-118.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), koreksi import schema CORE.
+- AGEN-2: DONE 28, TODO 154, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, P-102, P-103.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), P-008 CORE merged dan PLATFORM disiapkan.
 - Jurnal terakhir AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai.
 
 <!-- status:end -->

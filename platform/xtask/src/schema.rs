@@ -11,15 +11,15 @@ use std::path::Path;
 use std::time::Instant;
 
 use schemars::JsonSchema;
-use serde::{de::DeserializeOwned, Serialize};
-use serde_json::{json, Value};
+use serde::{Serialize, de::DeserializeOwned};
+use serde_json::{Value, json};
 use stat_contract::{
-    Axis, Catalog, Chart, ChartKind, ColumnInfo, Construct, ConstructMode, DType, DatasetInfo,
-    EngineError, ErrorCode, HigherOrder, HigherOrderApproach, Issue, Measure, MethodDescriptor,
-    MethodRequest, MethodResult, MissingRule, ModelResult, Moderation, ModerationApproach,
-    OptionSpec, Point, Priority, Profile, Reference, RowsWindow, Scalar, Series, SeriesKind,
-    SemModel, Slot, SpatialWeights, StructuralPath, SuggestedAction, Table, TableColumn,
-    Text, ValidationReport, VerificationLevel, WeightsKind, WindowColumn, CONTRACT_VERSION,
+    Axis, CONTRACT_VERSION, Catalog, Chart, ChartKind, ColumnInfo, Construct, ConstructMode, DType,
+    DatasetInfo, EngineError, ErrorCode, HigherOrder, HigherOrderApproach, Issue, Measure,
+    MethodDescriptor, MethodRequest, MethodResult, MissingRule, ModelResult, Moderation,
+    ModerationApproach, OptionSpec, Point, Priority, Profile, Reference, RowsWindow, Scalar,
+    SemModel, Series, SeriesKind, Slot, SpatialWeights, StructuralPath, SuggestedAction, Table,
+    TableColumn, Text, ValidationReport, VerificationLevel, WeightsKind, WindowColumn,
 };
 
 use crate::derived;
@@ -142,14 +142,9 @@ fn contracts() -> Result<Vec<Contract>, String> {
         contract::<Catalog>("method-catalog", true, method_catalog(), |value| {
             value["methods"][0]["priority"] = json!("P4");
         })?,
-        contract::<ValidationReport>(
-            "validation-report",
-            true,
-            validation_report(),
-            |value| {
-                value["issues"][0]["severity"] = json!("fatal");
-            },
-        )?,
+        contract::<ValidationReport>("validation-report", true, validation_report(), |value| {
+            value["issues"][0]["severity"] = json!("fatal");
+        })?,
         contract::<Issue>("validation-issue", true, validation_issue(), |value| {
             value["severity"] = json!("fatal");
         })?,
@@ -224,11 +219,7 @@ where
 fn render(contracts: &[Contract]) -> Result<BTreeMap<String, String>, String> {
     let mut files = BTreeMap::new();
     for contract in contracts {
-        insert_json(
-            &mut files,
-            schema_path(contract.name),
-            &contract.schema,
-        )?;
+        insert_json(&mut files, schema_path(contract.name), &contract.schema)?;
         insert_json(&mut files, valid_path(contract.name), &contract.valid)?;
         insert_json(&mut files, invalid_path(contract.name), &contract.invalid)?;
     }
@@ -343,7 +334,9 @@ fn check(root: &Path) -> Result<Report, String> {
                 if bytes.as_slice() != fresh.as_bytes() {
                     problems.push(Problem {
                         path: path.clone(),
-                        message: "differs from `cargo xtask schemas`; run autofix on the owning branch".to_string(),
+                        message:
+                            "differs from `cargo xtask schemas`; run autofix on the owning branch"
+                                .to_string(),
                     });
                 }
                 match String::from_utf8(bytes) {
@@ -384,7 +377,11 @@ fn check(root: &Path) -> Result<Report, String> {
             values.get(&invalid_path),
         ) {
             problems.extend(validate_pair(
-                contract, schema, valid, invalid, "committed ",
+                contract,
+                schema,
+                valid,
+                invalid,
+                "committed ",
             ));
         }
     }
@@ -392,7 +389,8 @@ fn check(root: &Path) -> Result<Report, String> {
     for path in artifact_files(root)?.difference(&expected_paths) {
         problems.push(Problem {
             path: path.clone(),
-            message: "orphan schema/fixture: add its root to the generator or remove the file".to_string(),
+            message: "orphan schema/fixture: add its root to the generator or remove the file"
+                .to_string(),
         });
     }
     Ok(Report {
@@ -429,9 +427,14 @@ fn collect_artifacts(
         }
     };
     for entry in entries {
-        let entry = entry.map_err(|error| format!("cannot list {}: {error}", directory.display()))?;
+        let entry =
+            entry.map_err(|error| format!("cannot list {}: {error}", directory.display()))?;
         let path = entry.path();
-        if !path.is_file() || !path.file_name().is_some_and(|name| name.to_string_lossy().ends_with(suffix)) {
+        if !path.is_file()
+            || !path
+                .file_name()
+                .is_some_and(|name| name.to_string_lossy().ends_with(suffix))
+        {
             continue;
         }
         let relative = path
@@ -527,9 +530,15 @@ fn sem_model() -> SemModel {
         "c2",
         ModerationApproach::Product,
     ));
-    model.layout.insert("c1".to_string(), Point { x: 1.5, y: 2.0 });
-    model.layout.insert("c2".to_string(), Point { x: 4.0, y: 2.0 });
-    model.layout.insert("c3".to_string(), Point { x: 7.0, y: 2.0 });
+    model
+        .layout
+        .insert("c1".to_string(), Point { x: 1.5, y: 2.0 });
+    model
+        .layout
+        .insert("c2".to_string(), Point { x: 4.0, y: 2.0 });
+    model
+        .layout
+        .insert("c3".to_string(), Point { x: 7.0, y: 2.0 });
     model
 }
 
@@ -548,10 +557,7 @@ fn model_result() -> ModelResult {
     let mut model = ModelResult::new("model-1");
     model.node_stats.insert(
         "c1".to_string(),
-        BTreeMap::from([
-            ("r2".to_string(), Some(0.75)),
-            ("q2".to_string(), None),
-        ]),
+        BTreeMap::from([("r2".to_string(), Some(0.75)), ("q2".to_string(), None)]),
     );
     model.edge_stats.insert(
         "c1->c2".to_string(),
@@ -593,11 +599,7 @@ fn method_result() -> MethodResult {
     result
         .options_effective
         .insert("level".to_string(), json!(0.95));
-    result.warn(
-        "W_SMALL_SAMPLE",
-        "Sampel kecil.",
-        "Small sample.",
-    );
+    result.warn("W_SMALL_SAMPLE", "Sampel kecil.", "Small sample.");
 
     let mut table = Table::new("table-1", "Summary")
         .with_column(TableColumn::text("group", "Group"))
@@ -727,18 +729,30 @@ mod tests {
             .iter()
             .find(|contract| contract.name == "method-result")
             .expect("method result");
-        assert!(result.valid["blocks"]
-            .as_array()
-            .expect("blocks")
-            .iter()
-            .any(|block| block["type"] == "model_result"));
+        assert!(
+            result.valid["blocks"]
+                .as_array()
+                .expect("blocks")
+                .iter()
+                .any(|block| block["type"] == "model_result")
+        );
         let error = first
             .iter()
             .find(|contract| contract.name == "engine-error")
             .expect("engine error");
         assert_ne!(error.valid["message_id"], error.valid["message_en"]);
-        assert!(!error.valid["message_id"].as_str().unwrap_or_default().is_empty());
-        assert!(!error.valid["message_en"].as_str().unwrap_or_default().is_empty());
+        assert!(
+            !error.valid["message_id"]
+                .as_str()
+                .unwrap_or_default()
+                .is_empty()
+        );
+        assert!(
+            !error.valid["message_en"]
+                .as_str()
+                .unwrap_or_default()
+                .is_empty()
+        );
     }
 
     #[test]
@@ -750,13 +764,15 @@ mod tests {
         assert!(report.problems.is_empty(), "{:?}", report.problems);
 
         let fixture = root.join(valid_path("dataset-info"));
-        let mut value: Value = serde_json::from_str(
-            &std::fs::read_to_string(&fixture).expect("read valid fixture"),
-        )
-        .expect("parse valid fixture");
+        let mut value: Value =
+            serde_json::from_str(&std::fs::read_to_string(&fixture).expect("read valid fixture"))
+                .expect("parse valid fixture");
         value["n_rows"] = json!(99);
-        std::fs::write(&fixture, serde_json::to_string_pretty(&value).expect("JSON") + "\n")
-            .expect("mutate fixture");
+        std::fs::write(
+            &fixture,
+            serde_json::to_string_pretty(&value).expect("JSON") + "\n",
+        )
+        .expect("mutate fixture");
         let report = check(&root).expect("drift check");
         assert!(report.problems.iter().any(|problem| {
             problem.path == valid_path("dataset-info") && problem.message.contains("differs")
@@ -765,19 +781,23 @@ mod tests {
         write(&root).expect("restore fixtures");
         std::fs::remove_file(root.join(schema_path("rows-window"))).expect("remove schema");
         let report = check(&root).expect("missing check");
-        assert!(report
-            .problems
-            .iter()
-            .any(|problem| problem.path == schema_path("rows-window")));
+        assert!(
+            report
+                .problems
+                .iter()
+                .any(|problem| problem.path == schema_path("rows-window"))
+        );
 
         write(&root).expect("restore schema");
         let orphan = root.join(format!("{ROOT}/orphan.schema.json"));
         std::fs::write(&orphan, "{}\n").expect("write orphan");
         let report = check(&root).expect("orphan check");
-        assert!(report
-            .problems
-            .iter()
-            .any(|problem| problem.message.contains("orphan")));
+        assert!(
+            report
+                .problems
+                .iter()
+                .any(|problem| problem.message.contains("orphan"))
+        );
         let _ = std::fs::remove_dir_all(&root);
     }
 }
