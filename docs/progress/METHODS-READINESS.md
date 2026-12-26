@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 49 | 0 | 143 |
+| P1 | `not_ready` | 50 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -64,6 +64,7 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `general.survival.cox` | T2 | R `coxph` pada `lung` NCCTG (ringkasan tercetak) | belum |
 | `general.diag.roc_auc` | T2 | pROC pada `aSAH` (AUC dan interval DeLong tercetak) | belum |
 | `general.diag.confusion_metrics` | T2 | contoh terdokumentasi caret `confusionMatrix` (nilai tercetak) | belum |
+| `general.missing.pattern_analysis` | T2 | naniar `miss_var_summary` pada `airquality` R (nilai tercetak) | belum |
 
 ## Keterbatasan
 

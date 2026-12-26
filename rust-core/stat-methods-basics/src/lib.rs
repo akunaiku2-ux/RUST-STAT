@@ -15,6 +15,7 @@ pub mod dimred;
 pub mod discriminant;
 mod frame;
 pub mod glm;
+pub mod missing;
 pub mod mixed;
 pub mod nonpar;
 pub mod posthoc;
@@ -49,6 +50,7 @@ pub fn register(registry: &mut MethodRegistry) {
     reg::register(registry);
     glm::register(registry);
     mixed::register(registry);
+    missing::register(registry);
     diag::register(registry);
     survival::register(registry);
 }
