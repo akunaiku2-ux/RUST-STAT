@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 44 | 0 | 143 |
+| P1 | `not_ready` | 45 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -59,6 +59,7 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `general.reg.multicollinearity_diagnostics` | T3 | regresi bantu dan eigenanalisis Belsley pada prediktor `mtcars` | belum |
 | `general.glm.poisson` | T2 | R `glm` Poisson pada `InsectSprays` (ringkasan tercetak) | belum |
 | `general.glm.negbin` | T2 | R `glm.nb` pada `InsectSprays` (ringkasan tercetak) | belum |
+| `general.mixed.lmm` | T2 | lme4 `lmer` pada `sleepstudy` (ringkasan tercetak) | belum |
 
 ## Keterbatasan
 
