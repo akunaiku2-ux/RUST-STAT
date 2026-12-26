@@ -14,12 +14,8 @@ fn schema<T: JsonSchema>(serialize: bool) -> Value {
     } else {
         settings.for_deserialize()
     };
-    serde_json::to_value(
-        settings
-            .into_generator()
-            .into_root_schema_for::<T>(),
-    )
-    .expect("schema serialises")
+    serde_json::to_value(settings.into_generator().into_root_schema_for::<T>())
+        .expect("schema serialises")
 }
 
 fn required(schema: &Value) -> Vec<&str> {
