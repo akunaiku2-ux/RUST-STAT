@@ -15,7 +15,7 @@
 | Binary logit definition | R manual `glm` (binomial family, logit link) | iteratively reweighted least squares; a factor response models the probability of the last level; fitted probabilities numerically 0 or 1 signal separation |
 | Printed binary-logit values | R `glm(am ~ disp + hp, mtcars, family = binomial)` as printed by Statology | intercept 1.40342 (SE 1.36757), disp -0.09518 (0.04800), hp 0.12170 (0.06777); null deviance 43.230 on 31 df, residual deviance 16.713 on 29 df, AIC 22.713 |
 | Multinomial logit definition | R manual `multinom` (nnet) | log-linear model with coefficients zero (reference) for the first class; deviance is minus twice the log-likelihood |
-| Ordinal logit definition | R manual `polr` (MASS) | cumulative link model `logit P(Y <= k | x) = zeta_k - eta`, eta without intercept; thresholds zeta increasing; note other software may use the opposite sign for eta |
+| Ordinal logit definition | R manual `polr` (MASS) | cumulative link model `logit P(Y <= k \| x) = zeta_k - eta`, eta without intercept; thresholds zeta increasing; note other software may use the opposite sign for eta |
 | Influence diagnostics | R manual `influence.measures` | hat values, standardized and externally Studentized residuals, Cook's distance with `sd = sqrt(deviance/df.residual)` for linear models; references Belsley, Kuh & Welsch (1980) and Cook & Weisberg (1982) |
 | Citations | `methods-bibliography.md` (C-113 to C-118 section) | Nelder & Wedderburn (1972) for the GLM frame, Albert & Anderson (1984) for separation in logistic models, McCullagh (1980) for ordinal models, Cook (1977) for influence |
 
