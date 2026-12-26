@@ -158,6 +158,9 @@ mod tests {
             DegradationLevel::Reduced.duration(Duration::from_millis(250)),
             Duration::from_millis(125)
         );
-        assert_eq!(Duration::from_millis(250), Duration::from_millis(250));
+        assert_eq!(
+            DegradationLevel::Full.duration(Duration::from_millis(250)),
+            Duration::from_millis(250)
+        );
     }
 }

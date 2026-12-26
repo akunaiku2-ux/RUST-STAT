@@ -689,7 +689,7 @@ pub struct Features(u16);
 
 impl Features {
     pub const NONE: Self = Self(0);
-    pub const SPRING: Self = Self(1 << 0);
+    pub const SPRING: Self = Self(1);
     pub const STAGGER: Self = Self(1 << 1);
     pub const ANIMATED_SCROLL: Self = Self(1 << 2);
     pub const SHADOW_ANIMATION: Self = Self(1 << 3);
@@ -742,6 +742,7 @@ impl MotionSpec {
     }
 }
 
+#[allow(clippy::too_many_arguments)] // A catalogue descriptor intentionally names every semantic field.
 const fn transition(
     id: MotionId,
     purpose: &'static str,
@@ -771,6 +772,7 @@ const fn transition(
     }
 }
 
+#[allow(clippy::too_many_arguments)] // Exit descriptors mirror the semantic fields of entrances.
 const fn exit(
     id: MotionId,
     purpose: &'static str,

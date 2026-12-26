@@ -653,7 +653,7 @@ fn duration_from_nanos(nanos: u128) -> Duration {
 mod tests {
     use super::super::catalog::MotionId;
     use super::super::policy::SystemMotionPreference;
-    use super::super::token::{MOTION_STANDARD, result_card_delay};
+    use super::super::token::result_card_delay;
     use super::*;
 
     fn region(x: i32) -> DamageRegion {
@@ -681,12 +681,12 @@ mod tests {
         assert_eq!(initial.redraws[0].sample.value, 2.0);
         assert_eq!(initial.redraws[0].region, region(1));
         assert!(initial.next_deadline.is_some());
-        let final_frame = scheduler.tick(MOTION_STANDARD);
+        let final_frame = scheduler.tick(MotionId::PanelOpen.spec().duration);
         assert_eq!(final_frame.completed, [id]);
         assert_eq!(final_frame.redraws.last().unwrap().sample.value, 8.0);
         assert!(final_frame.is_idle());
         assert!(scheduler.next_deadline().is_none());
-        let idle = scheduler.tick(MOTION_STANDARD + Duration::from_millis(1000));
+        let idle = scheduler.tick(MotionId::PanelOpen.spec().duration + Duration::from_millis(1000));
         assert!(idle.redraws.is_empty());
         assert!(idle.is_idle());
     }
