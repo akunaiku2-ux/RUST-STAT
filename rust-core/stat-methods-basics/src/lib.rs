@@ -15,6 +15,7 @@ pub mod discriminant;
 mod frame;
 pub mod nonpar;
 pub mod posthoc;
+pub mod reg;
 pub mod reliability;
 pub mod sample;
 mod ttest;
@@ -41,4 +42,5 @@ pub fn register(registry: &mut MethodRegistry) {
     dimred::register(registry);
     cluster::register(registry);
     discriminant::register(registry);
+    reg::register(registry);
 }
