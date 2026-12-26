@@ -1,6 +1,10 @@
 use nalar_graphics::{RasterImage, Rgba, SvgError, VectorGraphic, render_vector_layers};
 
 const LOGICAL_SIZE: u32 = 64;
+const SMALL_LOGICAL_SIZE: u32 = 16;
+const SMALL_BAND_MIN_ALPHA: u8 = 72;
+
+type PixelRect = (u32, u32, u32, u32);
 
 /// Semantic source colours for the original Nalar application mark.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -88,7 +92,86 @@ struct PointGeometry {
     inner: VectorGraphic,
 }
 
-/// Parsed original N/regression geometry, reusable across sizes and palettes.
+/// Native-16px optical correction. These are still Rust vector paths, but their coordinates are
+/// deliberately expressed on the destination pixel grid instead of shrinking subpixel detail from
+/// the 64-unit artwork. Solid two-pixel points replace rings, and the confidence band receives a
+/// minimum alpha so that it survives compositing over the brand background.
+struct SmallMarkGeometry {
+    background: VectorGraphic,
+    confidence_band: VectorGraphic,
+    left_stem: VectorGraphic,
+    right_stem: VectorGraphic,
+    diagonal: VectorGraphic,
+    regression: VectorGraphic,
+    points: VectorGraphic,
+}
+
+impl SmallMarkGeometry {
+    fn new() -> Result<Self, SvgError> {
+        let diagonal = small_diagonal();
+        let confidence_band = diagonal
+            .iter()
+            .map(|&(x, y, _, _)| (x.saturating_sub(1), y, 6, 1))
+            .collect::<Vec<_>>();
+        let regression = diagonal
+            .iter()
+            .filter_map(|&(x, y, _, _)| {
+                let regression_x = x + 1;
+                (regression_x < 14).then_some((regression_x, y, 1, 1))
+            })
+            .collect::<Vec<_>>();
+        Ok(Self {
+            background: rectangles(&small_background())?,
+            confidence_band: rectangles(&confidence_band)?,
+            left_stem: rectangles(&[(2, 3, 2, 10)])?,
+            right_stem: rectangles(&[(12, 3, 2, 10)])?,
+            diagonal: rectangles(&diagonal)?,
+            regression: rectangles(&regression)?,
+            points: rectangles(&[(5, 4, 2, 2), (7, 6, 2, 2), (8, 8, 2, 2), (10, 10, 2, 2)])?,
+        })
+    }
+
+    fn render(
+        &self,
+        palette: MarkPalette,
+    ) -> Result<RasterImage, nalar_graphics::raster::RasterError> {
+        // An opaque background gives the solid points a contrasting cut-out colour. On a
+        // transparent monochrome mark there is no background hue to borrow, so use the supplied
+        // foreground against the deliberately translucent diagonal instead.
+        let point = if palette.background.a == 255 {
+            palette.background
+        } else {
+            palette.point_outer
+        };
+        let confidence_band = if palette.confidence_band.a == 0 {
+            palette.confidence_band
+        } else {
+            palette
+                .confidence_band
+                .with_alpha(palette.confidence_band.a.max(SMALL_BAND_MIN_ALPHA))
+        };
+        // Stems are last so the diagonal and its data points never notch the vertical N strokes.
+        let layers = [
+            (&self.background, palette.background),
+            (&self.confidence_band, confidence_band),
+            (&self.diagonal, palette.diagonal),
+            (&self.regression, palette.regression),
+            (&self.points, point),
+            (&self.left_stem, palette.stem),
+            (&self.right_stem, palette.stem),
+        ];
+        render_vector_layers(
+            &layers,
+            SMALL_LOGICAL_SIZE,
+            SMALL_LOGICAL_SIZE,
+            false,
+            false,
+        )
+    }
+}
+
+/// Parsed original N/regression geometry, reusable across sizes and palettes. Size 16 uses the
+/// explicitly hinted variant; all other sizes retain the detailed 64-unit geometry.
 pub struct MarkGeometry {
     background: VectorGraphic,
     confidence_band: VectorGraphic,
@@ -97,6 +180,7 @@ pub struct MarkGeometry {
     diagonal: VectorGraphic,
     regression: VectorGraphic,
     points: [PointGeometry; 4],
+    small: SmallMarkGeometry,
 }
 
 impl MarkGeometry {
@@ -132,6 +216,7 @@ impl MarkGeometry {
                     "M42.31 41.6 C42.31 42.346 41.706 42.95 40.96 42.95 C40.214 42.95 39.61 42.346 39.61 41.6 C39.61 40.854 40.214 40.25 40.96 40.25 C41.706 40.25 42.31 40.854 42.31 41.6Z",
                 )?,
             ],
+            small: SmallMarkGeometry::new()?,
         })
     }
 
@@ -140,6 +225,9 @@ impl MarkGeometry {
         size: u32,
         palette: MarkPalette,
     ) -> Result<RasterImage, nalar_graphics::raster::RasterError> {
+        if size == SMALL_LOGICAL_SIZE {
+            return self.small.render(palette);
+        }
         let mut layers = vec![
             (&self.background, palette.background),
             (&self.confidence_band, palette.confidence_band),
@@ -158,6 +246,45 @@ impl MarkGeometry {
     }
 }
 
+fn small_background() -> Vec<PixelRect> {
+    (0..SMALL_LOGICAL_SIZE)
+        .map(|y| {
+            let (x, width) = match y {
+                0 | 15 => (2, 12),
+                1 | 14 => (1, 14),
+                _ => (0, 16),
+            };
+            (x, y, width, 1)
+        })
+        .collect()
+}
+
+fn small_diagonal() -> Vec<PixelRect> {
+    // The x positions are the rounded destinations of a 4..12 diagonal over rows 3..12.
+    // Clipping at x=14 keeps the stroke inside the right stem instead of touching the canvas edge.
+    const X: [u32; 10] = [4, 5, 6, 7, 8, 8, 9, 10, 11, 12];
+    let mut rectangles = Vec::new();
+    for (index, x) in X.into_iter().enumerate() {
+        let width = 4_u32.min(14_u32.saturating_sub(x));
+        if width != 0 {
+            rectangles.push((x, index as u32 + 3, width, 1));
+        }
+    }
+    rectangles
+}
+
+fn rectangles(rects: &[PixelRect]) -> Result<VectorGraphic, SvgError> {
+    let mut data = String::new();
+    for &(x, y, width, height) in rects {
+        data.push_str(&format!(
+            "M{x} {y}H{}V{}H{x}Z ",
+            x.saturating_add(width),
+            y.saturating_add(height)
+        ));
+    }
+    VectorGraphic::from_path_data(SMALL_LOGICAL_SIZE, &data)
+}
+
 fn vector(data: &str) -> Result<VectorGraphic, SvgError> {
     VectorGraphic::from_path_data(LOGICAL_SIZE, data)
 }
@@ -171,7 +298,7 @@ fn point(outer: &str, inner: &str) -> Result<PointGeometry, SvgError> {
 
 #[cfg(test)]
 mod tests {
-    use super::{BrandTokens, MarkGeometry, MarkPalette};
+    use super::{BrandTokens, MarkGeometry, MarkPalette, SMALL_BAND_MIN_ALPHA, SMALL_LOGICAL_SIZE};
     use crate::ICO_SIZES;
     use nalar_graphics::Rgba;
 
@@ -196,28 +323,91 @@ mod tests {
     #[test]
     fn monochrome_output_uses_only_the_supplied_hue() {
         let geometry = MarkGeometry::new().unwrap();
-        let image = geometry
-            .render(64, MarkPalette::monochrome(Rgba::opaque(120, 120, 120)))
-            .unwrap();
-        for pixel in image.pixels().as_chunks::<4>().0 {
-            if pixel[3] != 0 {
-                assert_eq!(pixel[0], 120);
-                assert_eq!(pixel[1], 120);
-                assert_eq!(pixel[2], 120);
+        for size in [16, 64] {
+            let image = geometry
+                .render(size, MarkPalette::monochrome(Rgba::opaque(120, 120, 120)))
+                .unwrap();
+            for pixel in image.pixels().as_chunks::<4>().0 {
+                if pixel[3] != 0 {
+                    assert_eq!(pixel[0], 120);
+                    assert_eq!(pixel[1], 120);
+                    assert_eq!(pixel[2], 120);
+                }
             }
         }
     }
 
     #[test]
-    fn sixteen_px_preserves_major_mark_regions() {
+    fn sixteen_px_has_hinted_stems_regression_points_and_confidence_band() {
         let geometry = MarkGeometry::new().unwrap();
+        let tokens = BrandTokens::LIGHT;
         let image = geometry
-            .render(16, MarkPalette::brand(BrandTokens::LIGHT))
+            .render(SMALL_LOGICAL_SIZE, MarkPalette::brand(tokens))
             .unwrap();
-        for (x, y) in [(4, 7), (11, 7)] {
-            let pixel = image.pixel(x, y).unwrap();
-            assert!(pixel.r > 200 && pixel.g > 200 && pixel.b > 200);
+
+        for (x, y) in [(2, 3), (3, 12), (12, 3), (13, 12)] {
+            assert_eq!(image.pixel(x, y), Some(tokens.on_accent), "stem {x},{y}");
         }
-        assert!(image.alpha_pixel_count() > 100);
+        // Each former subpixel ring is now a solid, two-pixel contrasting data point.
+        for (x, y) in [(5, 4), (7, 6), (8, 8), (10, 10)] {
+            assert_eq!(
+                image.pixel(x, y),
+                Some(tokens.accent_fill),
+                "data point {x},{y}"
+            );
+        }
+        for (x, y) in [(5, 4), (6, 4), (5, 5), (6, 5)] {
+            assert_eq!(image.pixel(x, y), Some(tokens.accent_fill));
+        }
+        assert_eq!(image.pixel(7, 4), Some(tokens.on_accent));
+        assert_eq!(image.pixel(7, 5), Some(tokens.regression));
+
+        let expected_band = tokens
+            .regression
+            .with_alpha(SMALL_BAND_MIN_ALPHA)
+            .over_opaque(tokens.accent_fill);
+        assert_eq!(image.pixel(8, 3), Some(expected_band));
+        assert_eq!(image.pixel(9, 3), Some(tokens.accent_fill));
+        assert!(
+            image
+                .pixels()
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .all(|pixel| pixel[3] == 0 || pixel[3] == 255),
+            "native 16px geometry must not introduce antialiased coverage"
+        );
+    }
+
+    #[test]
+    fn sixteen_px_monochrome_and_high_contrast_keep_distinct_points() {
+        let geometry = MarkGeometry::new().unwrap();
+        let cases = [
+            (
+                MarkPalette::monochrome(Rgba::BLACK),
+                Rgba::BLACK,
+                Rgba::BLACK,
+            ),
+            (
+                MarkPalette::monochrome(Rgba::WHITE),
+                Rgba::WHITE,
+                Rgba::WHITE,
+            ),
+            (
+                MarkPalette::high_contrast(Rgba::BLACK, Rgba::WHITE, Rgba::opaque(255, 255, 0)),
+                Rgba::BLACK,
+                Rgba::WHITE,
+            ),
+        ];
+        for (palette, point, stem) in cases {
+            let image = geometry.render(SMALL_LOGICAL_SIZE, palette).unwrap();
+            for (x, y) in [(2, 3), (3, 12), (12, 3), (13, 12)] {
+                assert_eq!(image.pixel(x, y), Some(stem));
+            }
+            for (x, y) in [(5, 4), (7, 6), (8, 8), (10, 10)] {
+                assert_eq!(image.pixel(x, y), Some(point));
+            }
+            assert_ne!(image.pixel(7, 5), image.pixel(5, 4));
+        }
     }
 }
