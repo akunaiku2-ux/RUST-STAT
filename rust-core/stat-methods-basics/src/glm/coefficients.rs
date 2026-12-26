@@ -220,12 +220,7 @@ struct NegBinFit {
 }
 
 /// Fits NB2 on `x` starting from `start_beta` and `start_theta`.
-fn negbin_start(
-    x: &Matrix,
-    y: &[f64],
-    start_beta: &[f64],
-    start_theta: f64,
-) -> Option<NegBinFit> {
+fn negbin_start(x: &Matrix, y: &[f64], start_beta: &[f64], start_theta: f64) -> Option<NegBinFit> {
     let p = x.columns();
     let mut start = start_beta.to_vec();
     start.push(libm::log(start_theta));

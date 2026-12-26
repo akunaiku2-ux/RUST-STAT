@@ -23,10 +23,10 @@ fn close(actual: f64, expected: f64, tolerance: f64) -> bool {
 fn insect_data() -> stat_data::Dataset {
     let counts: [f64; 72] = [
         10.0, 7.0, 20.0, 14.0, 14.0, 12.0, 10.0, 23.0, 17.0, 20.0, 14.0, 13.0, 11.0, 17.0, 21.0,
-        11.0, 16.0, 14.0, 17.0, 17.0, 19.0, 21.0, 7.0, 13.0, 0.0, 1.0, 7.0, 2.0, 3.0, 1.0, 2.0, 1.0,
-        3.0, 0.0, 1.0, 4.0, 3.0, 5.0, 12.0, 6.0, 4.0, 3.0, 5.0, 5.0, 5.0, 5.0, 2.0, 4.0, 3.0, 5.0,
-        5.0, 5.0, 3.0, 6.0, 1.0, 1.0, 3.0, 2.0, 6.0, 4.0, 11.0, 9.0, 15.0, 22.0, 15.0, 16.0, 13.0,
-        10.0, 26.0, 26.0, 24.0, 13.0,
+        11.0, 16.0, 14.0, 17.0, 17.0, 19.0, 21.0, 7.0, 13.0, 0.0, 1.0, 7.0, 2.0, 3.0, 1.0, 2.0,
+        1.0, 3.0, 0.0, 1.0, 4.0, 3.0, 5.0, 12.0, 6.0, 4.0, 3.0, 5.0, 5.0, 5.0, 5.0, 2.0, 4.0, 3.0,
+        5.0, 5.0, 5.0, 3.0, 6.0, 1.0, 1.0, 3.0, 2.0, 6.0, 4.0, 11.0, 9.0, 15.0, 22.0, 15.0, 16.0,
+        13.0, 10.0, 26.0, 26.0, 24.0, 13.0,
     ];
     let dummy = |group: usize| -> Vec<f64> {
         (0..72)
@@ -67,7 +67,10 @@ fn poisson_insectsprays_printed_values() {
     assert_printed(cell(&output, "coefficients", "z", 0), "35.274");
     assert_printed(cell(&output, "coefficients", "p", 1), "0.597");
     // Full-precision values of the same fit.
-    assert!(close(estimates[2], -1.9401794743463283, 1e-6), "{estimates:?}");
+    assert!(
+        close(estimates[2], -1.9401794743463283, 1e-6),
+        "{estimates:?}"
+    );
     assert!(close(estimates[5], 0.13926206733350752, 1e-6));
     assert!(close(errors[2], 0.21388577894937671, 1e-6));
     assert!(close(
@@ -172,7 +175,10 @@ fn poisson_two_group_closed_form() {
     let output = run(&two_group_data(), &two_group_request(POISSON_URI));
     let estimates = numbers(table(&output, "coefficients"), "estimate");
     let errors = numbers(table(&output, "coefficients"), "se");
-    assert!(close(estimates[0], 2.3513752571634776, 1e-7), "{estimates:?}");
+    assert!(
+        close(estimates[0], 2.3513752571634776, 1e-7),
+        "{estimates:?}"
+    );
     assert!(close(estimates[1], 0.6567795363890705, 1e-7));
     assert!(close(errors[0], 0.1543033499620919, 1e-7), "{errors:?}");
     assert!(close(errors[1], 0.19014521509064983, 1e-7));
@@ -202,7 +208,10 @@ fn negbin_two_group_matches_poisson_slopes() {
     let output = run(&data, &two_group_request(NEGBIN_URI));
     let estimates = numbers(table(&output, "coefficients"), "estimate");
     let errors = numbers(table(&output, "coefficients"), "se");
-    assert!(close(estimates[0], 2.302585092994046, 1e-7), "{estimates:?}");
+    assert!(
+        close(estimates[0], 2.302585092994046, 1e-7),
+        "{estimates:?}"
+    );
     assert!(close(estimates[1], 0.3541718137206136, 1e-7));
     assert!(close(errors[0], 0.5505864314041797, 1e-6), "{errors:?}");
     assert!(close(errors[1], 0.7738441035130407, 1e-6));
@@ -252,7 +261,10 @@ fn poisson_no_intercept_constant_mean() {
     let output = run(&data, &request);
     let estimates = numbers(table(&output, "coefficients"), "estimate");
     assert_eq!(estimates.len(), 1);
-    assert!(close(estimates[0], 1.3862943611198906, 1e-7), "{estimates:?}");
+    assert!(
+        close(estimates[0], 1.3862943611198906, 1e-7),
+        "{estimates:?}"
+    );
     let fitted = numbers(table(&output, "cases_rows"), "fitted");
     assert!(fitted.iter().all(|&f| close(f, 4.0, 1e-7)), "{fitted:?}");
     assert!(close(
@@ -356,7 +368,10 @@ fn missing_cases_are_excluded() {
     assert_eq!(cell(&output, "cases", "n", 0), 8.0);
     assert_eq!(cell(&output, "cases", "missing", 0), 2.0);
     let estimates = numbers(table(&output, "coefficients"), "estimate");
-    assert!(close(estimates[0], 2.3513752571634776, 1e-7), "{estimates:?}");
+    assert!(
+        close(estimates[0], 2.3513752571634776, 1e-7),
+        "{estimates:?}"
+    );
 }
 
 #[test]
