@@ -224,7 +224,7 @@ fn cox_eval(
         for step in 0..deaths {
             let fraction = step as f64 / deaths as f64;
             let denom = sum0 - fraction * event0;
-            if !(denom > 0.0) || !denom.is_finite() {
+            if denom <= 0.0 || !denom.is_finite() {
                 return None;
             }
             loglik -= libm::log(denom);
