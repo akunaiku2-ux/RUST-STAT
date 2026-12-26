@@ -1380,7 +1380,10 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   ini mengoreksi interpretasi heading `e13aebd` dan entri baru memakai kedua tanggal secara eksplisit.
   Frasa lama yang menyebut kegagalan property “bukan pada kode ikon” juga dikoreksi: bukti hanya
   menetapkan property/counterexample, bukan hubungan sebab-akibat atau unrelatedness.
+- Guard PR awal `51944730827` gagal karena `AGENTS.md` platform-owned terbawa dalam commit app; run itu
+  tidak dilaporkan hijau. Berkas tersebut dikembalikan ke versi `main`, sedangkan instruksi otonomi tetap
+  dicatat dalam CONTEXT/ADR/JOURNAL APP. Head pengganti memerlukan CI/guard baru.
 - Closeout menandai A-044 DONE/`terbukti` hanya untuk fondasi independen framework yang sudah hijau pada
-  merged commit, memperbarui LEDGER/JOURNAL/CONTEXT/TRACEABILITY/ADR/checklist/research/blockers, dan
-  mencatat instruksi otonomi di AGENTS.md. Dokumen/blok turunan menunggu `autofix`. PR closeout, CI exact
-  head, merged-`main`, sinkronisasi akhir, dan komentar penerimaan masih wajib. A-045 belum dimulai.
+  merged commit dan memperbarui LEDGER/JOURNAL/CONTEXT/TRACEABILITY/ADR/checklist/research/blockers.
+  Dokumen/blok turunan menunggu `autofix`. PR closeout, CI exact head, merged-`main`, sinkronisasi akhir,
+  dan komentar penerimaan masih wajib. A-045 belum dimulai.
