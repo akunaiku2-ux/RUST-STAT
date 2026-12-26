@@ -478,9 +478,16 @@ not a command per pointer update. Reduced motion completes the state change inst
   Determinate values update without animation.
 - Animation requests redraw only while running and only for the damaged region. At rest there must be
   no animation timer, reactive invalidation loop, or continuous repaint.
-- A-045 owns `docs/design/motion.md`, the full catalogue, deterministic clock, initial/final-state tests,
-  idle CPU evidence, and automatic duration reduction/off switching when frame budgets are exceeded.
-  Any tuning after measurement requires an ADR amendment; it must not silently rewrite these tokens.
+- A-045 owns [the complete motion catalogue](motion.md), deterministic clock, initial/final-state tests,
+  idle scheduler evidence, and automatic duration reduction/off switching when frame budgets are exceeded.
+  Its implementation decisions are recorded in [APP-0005](../adr/APP-0005-motion-system.md).
+- Runtime degradation uses the host-supplied 16 ms frame budget: one over-budget frame halves effective
+  duration/delay, two consecutive over-budget frames switch non-essential motion off, and four fast
+  frames recover one level. This runtime policy does not rewrite tokens. Any token tuning after
+  measurement requires an APP-0004 amendment, not a silent rewrite.
+- Windows query/event adaptation stays in `platform/windows-services`; `app-designsystem` exposes only
+  the preference port and host binding. Deterministic no-timer/no-redraw counters are not hardware CPU
+  measurements; idle CPU <= 1% and frame <= 16 ms remain A-034 targets on named hardware.
 
 ## 11. Component and workflow specification
 
