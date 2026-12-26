@@ -9,9 +9,13 @@ publish.workspace = true
 repository.workspace = true
 
 [dependencies]
+jsonschema = { version = "=0.30.0", default-features = false }
 miniz_oxide.workspace = true
 object.workspace = true
+schemars = { version = "=1.2.3", default-features = false, features = ["std"] }
+serde = "1.0"
 serde_json.workspace = true
+stat-contract = { path = "../../rust-core/stat-contract" }
 toml.workspace = true
 yaml-rust2.workspace = true
 

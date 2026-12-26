@@ -1471,3 +1471,29 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - Sandbox sempat di-clone ulang shallow dengan HEAD base tetapi working tree versi remote. Hash
   comparison menemukan 665/665 file identik terhadap `21c09c2`; backup `/tmp/p008-pre-recovery` dibuat
   sebelum reset ke commit remote yang sama. Tidak ada edit unik atau commit remote yang hilang.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), P-008 CORE merged dan PLATFORM disiapkan
+
+- CORE PR #103 merge squash sebagai `6070c02b39e0b83fc22d354a1f2a497c0378c9f8`. Main telah maju melalui
+  PR metode #102 ke `1cbc66a`; squash CORE mempunyai parent tersebut dan diff terhadap head CORE lama hanya
+  sembilan file metode. Exact-head `5e4631e` lulus CI PR `51983658062` (fast `160725671194`, X64
+  `160727241663`, ARM64 `160727241687`, digest `160729739787`) dan guard event metadata `51983984599`.
+- Attempt 1 dispatch `51981744084` gagal pada property acak `stat-methods-basics` X64 dengan counterexample
+  `[-2.125,-3.5,-0.75]`, scale `14.310639195303402`, shift `66.68888658590508`; bukti di Issue #93 komentar
+  `8099071691`. Attempt 2 pada head sama lulus seluruh lane. Tidak ada root-cause/unrelatedness claim,
+  file METHODS tidak diubah AGEN-1, dan Issue #93 tetap OPEN.
+- PR otomatis #103 semula memakai judul generik; guard `51983658016` menolaknya. PR dijadikan draft, judul/
+  body dilengkapi melalui REST setelah `gh pr edit` terkendala deprecation Projects classic. Rerun payload
+  lama tetap gagal dan membatalkan event edit karena concurrency; rerun event edit `51983984599` kemudian
+  hijau. PR CI hijau, status `MERGEABLE`/`CLEAN`, lalu merge dilakukan. Riwayat merah tidak dihitung hijau.
+- Merged-main `6070c02` lulus guard `51985061429` dan CI `51985061470`: fast `160730173165`, ARM64
+  `160732102766`, X64 `160732102871`; digest `160734210885` skipped sesuai rule push-main, bukan failure.
+  Tag lokal `p008-core-merged-pre-platform-20261226` menyimpan head lama. Branch sesi yang sama direset ke
+  main dengan tree identik dan range nol; tidak ada branch lain dibuat.
+- PLATFORM kini mempunyai kandidat generator `platform/xtask/src/schema.rs` untuk sepuluh root (termasuk
+  `ModelResult` dan `Issue` eksplisit), sepasang valid/invalid fixture per root, metaschema Draft 2020-12,
+  validasi instance dan serde, serta byte-drift selalu-on di fast/guard. Valid fixture membawa probe
+  `future_field`; tidak ada `deny_unknown_fields`. Perintah `schemas`/`schemas-check` dan derived-write
+  terintegrasi. **Artefak belum dihasilkan, kode belum dikompilasi, dan PLATFORM belum diklaim lulus**;
+  autofix serta CI exact-head masih wajib. Konvensi dua tanggal append-only dipertahankan tanpa menulis
+  ulang histori.

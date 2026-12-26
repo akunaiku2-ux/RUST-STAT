@@ -7,7 +7,7 @@ use std::time::Instant;
 use crate::diagnostics::{self, CargoLine};
 use crate::git::Repo;
 use crate::report::{self, Finding, Level, Step};
-use crate::{github, guard, purity, quality, registry, status, workflows};
+use crate::{github, guard, purity, quality, registry, schema, status, workflows};
 
 #[derive(Clone, Copy)]
 pub enum Output {
@@ -31,6 +31,7 @@ pub fn fast() -> ExitCode {
         purity::src_step(&workspace_root()),
         purity::deps_step(&workspace_root()),
         registry::step(&workspace_root()),
+        schema::step(&workspace_root()),
         cargo_step(
             "rustfmt",
             &["fmt", "--all", "--check", "--", "--color=never"],
@@ -154,6 +155,7 @@ pub fn guard() -> Result<ExitCode, String> {
         crate::guard::step(&root),
         purity::src_step(&root),
         purity::deps_step(&root),
+        schema::step(&root),
         status::step(&root)?,
     ];
     steps.extend(quality::steps(&root));

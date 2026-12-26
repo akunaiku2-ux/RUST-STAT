@@ -53,6 +53,11 @@
 - `ci-guard` menjalankan `cargo xtask ci guard` di semua PR dan push `main` (jalur
   `.github/ownership.toml`, trailer, subjek dan judul PR, ledger). Jalur atau crate baru harus
   didaftarkan di `ownership.toml`.
+- P-008 tetap IN_PROGRESS: CORE PR #103 merge `6070c02` dan merged-main CI/guard hijau. Kandidat PLATFORM
+  mempunyai `cargo xtask schemas`/`schemas-check` untuk sepuluh root dan sepasang fixture per root;
+  fast/guard selalu membandingkan byte hasil derivasi serta memeriksa metaschema, instance dan serde.
+  Probe `future_field` menjaga field aditif tanpa `deny_unknown_fields`. Artefak hasil autofix dan bukti
+  exact-head PLATFORM masih pending; Issue #93 tetap OPEN tanpa root-cause claim.
 - KIM v1 aditif Issue #57 (PR #60): `text_id` memakai pointer RFC 6901 dengan string dasar Inggris;
   anotasi kanonik `hline`/`vline`/`note`; `TableColumn.bounded` bawaan `false` untuk abs(nilai) ≤ 1.
   Adopsi `stat-report` dilacak di Issue #61; kontrak ini tidak otomatis mengubah builder, UI, renderer,

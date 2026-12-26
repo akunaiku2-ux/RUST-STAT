@@ -17,6 +17,7 @@ mod purity;
 mod quality;
 mod registry;
 mod report;
+mod schema;
 mod status;
 mod workflows;
 
@@ -40,6 +41,8 @@ commands:
   quality          check spelling, Markdown, workflows, secrets and repository hygiene
   registry         write contracts/v1/method-registry.json from master prompt A.8
   registry-check   check the method registry, its counts and the additions file
+  schemas          write contracts/v1 schemas and fixtures from stat-contract
+  schemas-check    check schema/fixture freshness, metaschemas, instances and serde
   status           write docs/STATUS.md and other derived documents, then check the ledgers
   help             show this text";
 
@@ -90,6 +93,14 @@ fn run(args: &[&str]) -> Result<ExitCode, String> {
         ["registry-check"] => {
             let step = registry::step(&ci::workspace_root());
             Ok(report::publish("registry-check", &[step]))
+        }
+        ["schemas"] => {
+            schema::write(&ci::workspace_root())?;
+            Ok(ExitCode::SUCCESS)
+        }
+        ["schemas-check"] => {
+            let step = schema::step(&ci::workspace_root());
+            Ok(report::publish("contract-schemas", &[step]))
         }
         ["status"] => status::run(&ci::workspace_root()),
         [] | ["help"] => {
