@@ -4,7 +4,7 @@
 
 mod coefficients;
 
-pub use coefficients::{lmm, Lmm};
+pub use coefficients::{Lmm, lmm};
 
 use stat_contract::{
     EngineError, ErrorCode, Issue, MethodDescriptor, MethodRequest, MethodResult, Profile,
@@ -16,12 +16,10 @@ use stat_report::{Cell, Column, Words};
 
 use crate::crosstabs::{Categories, check_categories};
 use crate::descriptives::table;
-use crate::frame::{
-    check_numeric, groups, numeric_slot, result_of, split_cells, variable, w,
-};
+use crate::frame::{check_numeric, groups, numeric_slot, result_of, split_cells, variable, w};
 use crate::reg::{
-    intercept_option_spec, opt_cell, reason_no_cases, reason_singular, reason_weighted, reference,
-    response_slot, scale_lead, INTERCEPT, PREDICTORS, RESPONSE,
+    INTERCEPT, PREDICTORS, RESPONSE, intercept_option_spec, opt_cell, reason_no_cases,
+    reason_singular, reason_weighted, reference, response_slot, scale_lead,
 };
 
 const GROUPING: &str = "grouping";
@@ -134,9 +132,7 @@ fn build_mixed(
             .position(|name| name == slope)
             .map(|position| position + usize::from(intercept))
     });
-    let slope_label = slope_name
-        .as_ref()
-        .map(|name| variable(&cx.data, name));
+    let slope_label = slope_name.as_ref().map(|name| variable(&cx.data, name));
     let mut found = Vec::new();
     for (index, group) in client_groups.iter().enumerate() {
         cx.progress((50 * index / client_groups.len()) as u8, "groups");
@@ -144,9 +140,7 @@ fn build_mixed(
         let group_codes = categories.codes(group, &grouping_name)?;
         let complete = group.complete(&all_names)?;
         let kept: Vec<usize> = (0..complete.len())
-            .filter(|&row| {
-                complete[row] && group_codes[row].is_some() && group.weight(row) != 0.0
-            })
+            .filter(|&row| complete[row] && group_codes[row].is_some() && group.weight(row) != 0.0)
             .collect();
         let mask: Vec<bool> = {
             let mut mask = vec![false; complete.len()];
@@ -187,13 +181,10 @@ fn build_mixed(
         if intercept {
             term_labels.push(Words::same("(Intercept)"));
         }
-        term_labels.extend(
-            predictor_names
-                .iter()
-                .map(|name| variable(&cx.data, name)),
-        );
+        term_labels.extend(predictor_names.iter().map(|name| variable(&cx.data, name)));
         let total_cases = kept.len();
-        let mut data: Vec<f64> = Vec::with_capacity(total_cases * (columns.len() + usize::from(intercept)));
+        let mut data: Vec<f64> =
+            Vec::with_capacity(total_cases * (columns.len() + usize::from(intercept)));
         if intercept {
             data.extend((0..total_cases).map(|_| 1.0));
         }
@@ -461,31 +452,49 @@ impl Method for LmmMethod {
             .first()
             .is_some_and(|data| data.slope_col.is_some());
 
-        let mut coefficients = table("coefficients", w("Koefisien", "Coefficients"), &scale_lead(cx))
-            .column(Column::text("term", w("Istilah", "Term")))
-            .column(Column::num("estimate", w("Taksiran", "Estimate"), 4))
-            .column(Column::num("se", w("Galat baku", "Std. error"), 4))
-            .column(Column::num("t", w("t", "t"), 4));
-        let mut variance_components =
-            table("variance_components", w("Komponen variansi", "Variance components"), &scale_lead(cx))
-                .column(Column::text("component", w("Komponen", "Component")))
-                .column(Column::num("variance", w("Variansi", "Variance"), 4))
-                .column(Column::num("std_deviation", w("Simpangan baku", "Std. deviation"), 4))
-                .column(Column::num("correlation", w("Korelasi", "Correlation"), 4));
-        let mut random_effects =
-            table("random_effects", w("Pengaruh acak", "Random effects"), &scale_lead(cx))
-                .column(Column::text("group", w("Kelompok", "Group")))
-                .column(Column::num("intercept", w("Intersep", "Intercept"), 4));
+        let mut coefficients = table(
+            "coefficients",
+            w("Koefisien", "Coefficients"),
+            &scale_lead(cx),
+        )
+        .column(Column::text("term", w("Istilah", "Term")))
+        .column(Column::num("estimate", w("Taksiran", "Estimate"), 4))
+        .column(Column::num("se", w("Galat baku", "Std. error"), 4))
+        .column(Column::num("t", w("t", "t"), 4));
+        let mut variance_components = table(
+            "variance_components",
+            w("Komponen variansi", "Variance components"),
+            &scale_lead(cx),
+        )
+        .column(Column::text("component", w("Komponen", "Component")))
+        .column(Column::num("variance", w("Variansi", "Variance"), 4))
+        .column(Column::num(
+            "std_deviation",
+            w("Simpangan baku", "Std. deviation"),
+            4,
+        ))
+        .column(Column::num("correlation", w("Korelasi", "Correlation"), 4));
+        let mut random_effects = table(
+            "random_effects",
+            w("Pengaruh acak", "Random effects"),
+            &scale_lead(cx),
+        )
+        .column(Column::text("group", w("Kelompok", "Group")))
+        .column(Column::num("intercept", w("Intersep", "Intercept"), 4));
         if slope_requested {
             random_effects =
                 random_effects.column(Column::num("slope", w("Kemiringan", "Slope"), 4));
         }
         let mut summary = table("summary", w("Ringkasan", "Summary"), &scale_lead(cx))
             .column(Column::int("n", w("N", "N")))
-            .column(Column::int("n_groups", w("Jumlah kelompok", "Groups"), ))
+            .column(Column::int("n_groups", w("Jumlah kelompok", "Groups")))
             .column(Column::num("sigma", w("Sigma", "Sigma"), 4))
             .column(Column::num("criterion", w("Kriteria", "Criterion"), 4))
-            .column(Column::num("loglik", w("Log-likelihood", "Log-likelihood"), 4))
+            .column(Column::num(
+                "loglik",
+                w("Log-likelihood", "Log-likelihood"),
+                4,
+            ))
             .column(Column::int("iterations", w("Iterasi", "Iterations")));
 
         for data in &groups_data {
@@ -567,9 +576,7 @@ impl Method for LmmMethod {
                 ));
             }
             for (gi, &present_code) in data.present.iter().enumerate() {
-                let mut cells = vec![Cell::Words(
-                    data.group_labels[present_code].clone(),
-                )];
+                let mut cells = vec![Cell::Words(data.group_labels[present_code].clone())];
                 match &fit {
                     Some(f) => {
                         cells.push(Cell::Number(f.blups[gi][0]));
@@ -614,4 +621,3 @@ impl Method for LmmMethod {
         Ok(result)
     }
 }
-

@@ -80,9 +80,7 @@ fn profiled(
         let v_tilde = Matrix::from_fn(m, m, |a, b| {
             let za = z_row(x, rows[a], slope_col);
             let zb = z_row(x, rows[b], slope_col);
-            let quad = total(
-                (0..q).map(|u| za[u] * total((0..q).map(|v| lam[(u, v)] * zb[v]))),
-            );
+            let quad = total((0..q).map(|u| za[u] * total((0..q).map(|v| lam[(u, v)] * zb[v]))));
             f64::from(a == b) + quad
         });
         let chol = Cholesky::new(&v_tilde).ok()?;
@@ -90,11 +88,10 @@ fn profiled(
         let inv = chol.inverse().ok()?;
         for a in 0..m {
             for i in 0..p {
-                xty[i] += x[(rows[a], i)]
-                    * total((0..m).map(|b| inv[(a, b)] * y[rows[b]]));
+                xty[i] += x[(rows[a], i)] * total((0..m).map(|b| inv[(a, b)] * y[rows[b]]));
                 for j in 0..p {
-                    xtx[(i, j)] += x[(rows[a], i)]
-                        * total((0..m).map(|b| inv[(a, b)] * x[(rows[b], j)]));
+                    xtx[(i, j)] +=
+                        x[(rows[a], i)] * total((0..m).map(|b| inv[(a, b)] * x[(rows[b], j)]));
                 }
             }
         }
@@ -107,9 +104,7 @@ fn profiled(
         let inv = &inverses[gi];
         let resid: Vec<f64> = rows
             .iter()
-            .map(|&r| {
-                y[r] - total((0..p).map(|j| x[(r, j)] * beta[j]))
-            })
+            .map(|&r| y[r] - total((0..p).map(|j| x[(r, j)] * beta[j])))
             .collect();
         rss += total(
             resid
@@ -155,7 +150,10 @@ struct Vertex {
 /// 0.5, returning the optimum, its value and the iteration count. Criterion
 /// evaluations that fail count as +infinity. Returns `None` when no vertex
 /// ever evaluates finitely.
-fn nelder_mead<F: Fn(&[f64]) -> Option<f64>>(start: &[f64], f: &F) -> Option<(Vec<f64>, f64, usize)> {
+fn nelder_mead<F: Fn(&[f64]) -> Option<f64>>(
+    start: &[f64],
+    f: &F,
+) -> Option<(Vec<f64>, f64, usize)> {
     let dim = start.len();
     let value = |params: &[f64]| f(params).unwrap_or(f64::INFINITY);
     let mut simplex: Vec<Vertex> = Vec::with_capacity(dim + 1);
@@ -185,37 +183,48 @@ fn nelder_mead<F: Fn(&[f64]) -> Option<f64>>(start: &[f64], f: &F) -> Option<(Ve
     for iteration in 1..=4000 {
         sort(&mut simplex);
         let best = &simplex[0];
-        let f_spread = simplex.iter().map(|v| v.value - best.value).fold(0.0f64, f64::max);
-        let x_spread = simplex.iter().map(|v| {
-            v.params
-                .iter()
-                .zip(&best.params)
-                .map(|(&a, &b)| (a - b).abs())
-                .fold(0.0f64, f64::max)
-        }).fold(0.0f64, f64::max);
+        let f_spread = simplex
+            .iter()
+            .map(|v| v.value - best.value)
+            .fold(0.0f64, f64::max);
+        let x_spread = simplex
+            .iter()
+            .map(|v| {
+                v.params
+                    .iter()
+                    .zip(&best.params)
+                    .map(|(&a, &b)| (a - b).abs())
+                    .fold(0.0f64, f64::max)
+            })
+            .fold(0.0f64, f64::max);
         if f_spread <= 1e-12 && x_spread <= 1e-10 {
             return Some((best.params.clone(), best.value, iteration - 1));
         }
         let centroid: Vec<f64> = (0..dim)
-            .map(|j| {
-                total(simplex[..dim].iter().map(|v| v.params[j])) / dim as f64
-            })
+            .map(|j| total(simplex[..dim].iter().map(|v| v.params[j])) / dim as f64)
             .collect();
         let worst = simplex[dim].params.clone();
-        let reflected: Vec<f64> = (0..dim).map(|j| centroid[j] + (centroid[j] - worst[j])).collect();
+        let reflected: Vec<f64> = (0..dim)
+            .map(|j| centroid[j] + (centroid[j] - worst[j]))
+            .collect();
         let fr = eval_at(&reflected);
         if fr.value < simplex[0].value {
-            let expanded: Vec<f64> =
-                (0..dim).map(|j| centroid[j] + 2.0 * (reflected[j] - centroid[j])).collect();
+            let expanded: Vec<f64> = (0..dim)
+                .map(|j| centroid[j] + 2.0 * (reflected[j] - centroid[j]))
+                .collect();
             let fe = eval_at(&expanded);
             simplex[dim] = if fe.value < fr.value { fe } else { fr };
         } else if fr.value < simplex[dim - 1].value {
             simplex[dim] = fr;
         } else {
             let contracted: Vec<f64> = if fr.value < simplex[dim].value {
-                (0..dim).map(|j| centroid[j] + 0.5 * (reflected[j] - centroid[j])).collect()
+                (0..dim)
+                    .map(|j| centroid[j] + 0.5 * (reflected[j] - centroid[j]))
+                    .collect()
             } else {
-                (0..dim).map(|j| centroid[j] + 0.5 * (worst[j] - centroid[j])).collect()
+                (0..dim)
+                    .map(|j| centroid[j] + 0.5 * (worst[j] - centroid[j]))
+                    .collect()
             };
             let fc = eval_at(&contracted);
             let threshold = if fr.value < simplex[dim].value {
@@ -253,12 +262,10 @@ fn lambda_from(theta: &[f64], slope: bool) -> Option<Matrix> {
         }
         let (ea, ec) = (libm::exp(a), libm::exp(c));
         // L = [[ea, 0], [b, ec]]; Lambda = L L'.
-        Some(Matrix::from_fn(2, 2, |u, v| {
-            match (u, v) {
-                (0, 0) => ea * ea,
-                (0, 1) | (1, 0) => ea * b,
-                _ => b * b + ec * ec,
-            }
+        Some(Matrix::from_fn(2, 2, |u, v| match (u, v) {
+            (0, 0) => ea * ea,
+            (0, 1) | (1, 0) => ea * b,
+            _ => b * b + ec * ec,
         }))
     } else {
         let t = theta[0];
@@ -268,7 +275,11 @@ fn lambda_from(theta: &[f64], slope: bool) -> Option<Matrix> {
 
 /// Fits one candidate structure: the Nelder-Mead optimum of the profile
 /// criterion over the parameterisation given by `make_lambda`.
-fn fit_candidate<F>(start: &[f64], make_lambda: &F, eval: &dyn Fn(&Matrix) -> Option<f64>) -> Option<(f64, Matrix, usize)>
+fn fit_candidate<F>(
+    start: &[f64],
+    make_lambda: &F,
+    eval: &dyn Fn(&Matrix) -> Option<f64>,
+) -> Option<(f64, Matrix, usize)>
 where
     F: Fn(&[f64]) -> Option<Matrix>,
 {
@@ -315,12 +326,11 @@ pub fn lmm(
     let zero = Matrix::zeros(q, q);
     let mut best: Option<(f64, Matrix, usize)> =
         eval_criterion(&zero).map(|value| (value, zero, 0));
-    let better = |current: &Option<(f64, Matrix, usize)>, candidate: (f64, Matrix, usize)| {
-        match current {
+    let better =
+        |current: &Option<(f64, Matrix, usize)>, candidate: (f64, Matrix, usize)| match current {
             Some((value, _, _)) if candidate.0 >= *value - 1e-9 => false,
             _ => true,
-        }
-    };
+        };
     // Candidate 2: random intercept only.
     let ri_lambda = |theta: &[f64]| -> Option<Matrix> {
         let t = theta[0];
@@ -381,9 +391,7 @@ pub fn lmm(
         let v_tilde = Matrix::from_fn(m, m, |a, b| {
             let za = z_row(x, rows[a], slope_col);
             let zb = z_row(x, rows[b], slope_col);
-            let quad = total(
-                (0..q).map(|u| za[u] * total((0..q).map(|v| lam[(u, v)] * zb[v]))),
-            );
+            let quad = total((0..q).map(|u| za[u] * total((0..q).map(|v| lam[(u, v)] * zb[v]))));
             f64::from(a == b) + quad
         });
         let inv = Cholesky::new(&v_tilde).ok()?.inverse().ok()?;
