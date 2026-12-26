@@ -28,7 +28,7 @@
 
 - AGEN-1: DONE 28, TODO 83, BLOCKED_EXTERNAL 0; aktif: A-044; berikutnya: A-045, P-008, P-042.
 - AGEN-2: DONE 22, TODO 160, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, C-113, C-114.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC, A-044 koreksi native 16 px dan inspeksi artefak aktual.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC, validasi head `e13aebd` dan inspeksi artefak aktual.
 - Jurnal terakhir AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai.
 
 <!-- status:end -->

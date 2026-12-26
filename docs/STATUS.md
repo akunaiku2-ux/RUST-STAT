@@ -29,9 +29,9 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-22 UTC, validasi head `e13aebd` dan inspeksi artefak aktual
 - AGEN-1: 2026-12-22 UTC, A-044 koreksi native 16 px dan inspeksi artefak aktual
 - AGEN-1: 2026-12-22 UTC, artefak `0d31501` A-044 diverifikasi dan eksperimen dibersihkan
-- AGEN-1: 2026-12-22 UTC, audit paket exact `miniz_oxide` 0.9.1
 - AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai
 - AGEN-2: 2026-12-25 08:14 UTC, C-106: `general.posthoc` [P1] selesai
 - AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai
