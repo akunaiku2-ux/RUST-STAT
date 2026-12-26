@@ -26,9 +26,9 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 30, TODO 82, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-008, P-042, P-009.
+- AGEN-1: DONE 30, TODO 81, BLOCKED_EXTERNAL 0; aktif: P-008; berikutnya: P-042, P-009, P-010.
 - AGEN-2: DONE 26, TODO 156, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, P-102, C-117.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), bukti A-045 untuk closeout.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), P-008 dimulai.
 - Jurnal terakhir AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai.
 
 <!-- status:end -->
@@ -220,6 +220,16 @@
   Owner approval, accessibility/UIA, hardware/live-DPI, real-window/resource, adopsi framework,
   rendering komponen, dan enforcement luas tidak diklaim. Issue #93 tetap OPEN; counterexample
   keempat pada merged-main `dd6196d` dicatat di komentar `8095206584` tanpa root-cause claim.
+
+## JSON Schema kontrak (P-008, aktif)
+
+- Tujuan: turunan deterministik A.7.3–A.7.6 untuk dataset/rows/request/result/katalog/validasi/galat,
+  dengan definisi bersama dan fixture valid/invalid. Sumber kebenaran tetap tipe `stat-contract` dan
+  prompt; berkas schema tidak boleh diedit tangan sebagai sumber independen.
+- Ownership mengharuskan PR CORE untuk derive `schemars`, lalu PR PLATFORM untuk `xtask`, schema dan
+  validator. Versi/lisensi/kemurnian dependensi serta drift-check dan integrasi CI belum terbukti.
+- A-045 sudah accepted terbatas pada fondasi motion/deterministik/dokumen; Issue #93 tetap OPEN dan
+  tidak diubah oleh P-008.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 

@@ -1424,3 +1424,22 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   luas. Pengukuran hardware milik A-034; delivery OS-session reversibel, komponen/rendering, dan
   enforcement tetap pada tugas terpetakan. Issue #93 tetap OPEN dengan seluruh counterexample;
   closeout record diverifikasi melalui PR tersendiri dan komentar penerimaan.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-26 UTC), P-008 dimulai
+
+- A-045 selesai pada acceptance comment `8096677832` PR #100 dengan probe 57/57 dan sync akhir
+  `a8be0e3`; tidak ada tugas AGEN-1 lain yang IN_PROGRESS. Baris TODO berikutnya ialah P-008.
+- Reconnaissance memetakan output ke bentuk aktual: `DatasetInfo`, `RowsWindow`, `MethodRequest`,
+  `MethodResult`, `Catalog` (`list_methods`), `ValidationReport`, dan `EngineError`, beserta definisi
+  bersama SEM/katalog/blok hasil. Schema harus dihasilkan deterministik dari tipe Rust, mempunyai
+  pemeriksaan drift, dan diuji terhadap fixture valid/invalid serta metaschema; bukan dokumen JSON
+  yang ditulis tangan sebagai sumber kebenaran.
+- Ownership memisahkan pekerjaan menjadi PR CORE untuk dependensi/derive `schemars` pada
+  `rust-core/stat-contract`, kemudian PR PLATFORM untuk generator `xtask`, berkas `contracts/v1/`,
+  validator dan integrasi CI. Keduanya tetap satu tugas serial P-008; guard tidak dilemahkan dan
+  tidak ada PR lintas-topi. Versi/lisensi/kemurnian schemars harus diverifikasi sebelum dipilih.
+- Start record hanya mengubah LEDGER/TRACEABILITY/JOURNAL/CONTEXT manual. Blok status turunan menunggu
+  autofix. Belum ada schema, generator, klaim validasi, atau status DONE.
+- Start-record guard `51969062868` pada bot `87df636` gagal MD012 karena dua blank line di
+  `CONTEXT.md:224`; annotation menunjukkan seluruh pemeriksaan lain nol temuan. Satu blank line dihapus
+  pada perbaikan dokumentasi berikut; start record belum dianggap lulus sampai exact-head baru hijau.
