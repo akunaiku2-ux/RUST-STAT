@@ -75,9 +75,11 @@ are not evidence for the printed anchors above and are not committed.
   method: SE(theta) = theta * SE(log theta).
 - Tables: as for Poisson, plus `theta` and `theta_se` columns in `summary`.
   The deviance is 2 * sum of y*log(y/mu) - (y + theta)*log((y + theta) /
-  (mu + theta)), with the first term zero when y is zero. The null
-  log-likelihood and null deviance come from the intercept-only NB fit, whose
-  mean estimate is the sample mean of the counts.
+  (mu + theta)), with the first term zero when y is zero. Deviance and null
+  deviance both use the fitted theta (the R `glm.nb` convention, confirmed
+  by the printed null deviance 313.444 for InsectSprays); the null means are
+  the intercept-only fitted means (the sample mean of the counts). The null
+  log-likelihood is that of the intercept-only NB fit with its own theta.
 - When the Poisson fit does not exist, the NB fit does not either.
 
 ## Edge cases
