@@ -7,6 +7,7 @@ pub mod about;
 pub mod gallery;
 mod icon;
 mod icon_assets;
+pub mod motion;
 pub mod usage;
 
 pub use icon::{

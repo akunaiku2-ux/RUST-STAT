@@ -8,7 +8,7 @@ Katalog mesin (`contracts/v1/method-registry.json`) dan hasil verifikasi referen
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 158 | 0 | 24 | 0 | 0 |
+| AGEN-2 | 157 | 0 | 25 | 0 | 0 |
 
 ## Aktif
 
@@ -42,3 +42,4 @@ Tidak ada.
 | C-112 | Metode `general.discriminant` [P1]: 1 ID | `dev-rust` 51918957753 (15 uji discriminant lulus); ci 51918952496 (seluruh uji lulus, termasuk clippy); 51917399190 (uji halaman); `docs/literature/discriminant.md`; data referensi menyusul di P-102 (menunggu G3) |
 | C-113 | Metode `general.reg` [P1]: 6 ID | `ci` 51929809254 (seluruh uji lulus, termasuk clippy dan Windows); ci-guard 51929809240; `dev-rust` 51930387460 (uji halaman); `docs/literature/reg.md`; data referensi menyusul di P-102 (menunggu G3) |
 | C-114 | Metode `general.glm` [P1]: 2 ID | `ci` 51937461636 (seluruh uji lulus, termasuk clippy dan Windows); ci-guard 51937461678; `dev-rust` 51938640047 (uji halaman); `docs/literature/glm.md`; data referensi menyusul di P-102 (menunggu G3) |
+| C-115 | Metode `general.mixed` [P1]: 1 ID | - |
