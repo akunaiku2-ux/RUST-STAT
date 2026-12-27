@@ -228,7 +228,7 @@
   rendering komponen, dan enforcement luas tidak diklaim. Issue #93 tetap OPEN; counterexample
   keempat pada merged-main `dd6196d` dicatat di komentar `8095206584` tanpa root-cause claim.
 
-## JSON Schema kontrak (P-008, aktif)
+## JSON Schema kontrak (P-008, DONE terbatas)
 
 - Tujuan: turunan deterministik A.7.3–A.7.6 untuk dataset/rows/request/result/katalog/validasi/galat,
   dengan definisi bersama dan fixture valid/invalid. Sumber kebenaran tetap tipe `stat-contract` dan
@@ -236,9 +236,10 @@
 - Start-record PLATFORM PR #101 merged sebagai `bef1d19`; exact-head `ec4ff95` lulus guard
   `51969217599` dan CI `51969220340`. Sync merge mempertahankan 23 commit lama dalam range guard,
   sehingga branch direset force-with-lease ke main dengan tree sama dan backup lokal; range kini nol.
-- Ownership mengharuskan PR CORE untuk derive `schemars`, lalu PR PLATFORM untuk `xtask`, schema dan
-  validator. Patch CORE menyiapkan 58 derive dan tes arah serde dengan schemars `=1.2.3` (MIT, tag
-  `v1.2.3`); lock, compile/purity transitif, generator, schema, drift-check dan validator belum terbukti.
+- Ownership dipisahkan: CORE PR #103 `6070c02` menyiapkan derive `schemars` dan tes arah serde; PLATFORM
+  PR #105 `d766d39` menambahkan generator, validator, schema, fixture dan drift-check. Compile/purity,
+  10 root/20 fixture, serta CI/guard merged-main `51992586845`/`51992586756` sudah terbukti; bukti rinci
+  dan batas non-claim tercatat di LEDGER, TRACEABILITY, JOURNAL, serta ADR `PLATFORM-0010`.
 - A-045 sudah accepted terbatas pada fondasi motion/deterministik/dokumen; Issue #93 tetap OPEN dan
   tidak diubah oleh P-008.
 

@@ -1568,3 +1568,10 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   OPEN tanpa root-cause/unrelatedness claim. Tidak ada klaim baru tentang OS preference, hardware/live
   DPI, accessibility/UIA, real window/resource, framework produksi, atau measured performance A-045.
   Tugas berikutnya P-042 tetap TODO dan tidak dimulai dalam closeout ini.
+- Koreksi append-only: commit awal `f337fef` keliru memberi observed date 2026-12-26 pada heading closeout
+  baru; patch diamankan lalu commit diganti menjadi `a20b6bc` dengan observed GitHub 2026-12-27 UTC sesuai
+  clock run. Entri 2026-12-26 sebelumnya tidak diubah. Autofix superseded `52082470676` dibatalkan dan
+  berakhir `cancelled` tanpa commit bot. Autofix terkoreksi `52082514010` pada `a20b6bc` mempunyai nol
+  annotation dan menghasilkan `e7f184c`; dokumen turunan menunjukkan DONE 31, IN_PROGRESS 0 dan aktif kosong.
+  Bagian CONTEXT yang masih menyebut implementasi "belum terbukti"/aktif juga dikoreksi tanpa mengubah
+  batas A-045 atau memulai P-042.
