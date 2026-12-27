@@ -165,12 +165,19 @@ fn first_difference_printed() {
     assert!(close(cell(&res, "coefficients", "se", 0), 0.05622446, 1e-6));
     assert!(close(cell(&res, "summary", "value", 0), 350.0, 1e-9));
     let res2 = run(&unbalanced(), &panel_request(FD));
+    // Row-order consecutive differences (no calendar column exists):
+    // manual OLS on the 220 within-entity consecutive differences.
     assert!(close(
         cell(&res2, "coefficients", "estimate", 0),
-        2.01036789,
+        2.03185636,
         1e-6
     ));
-    assert!(close(cell(&res2, "summary", "value", 0), 156.0, 1e-9));
+    assert!(close(
+        cell(&res2, "coefficients", "estimate", 1),
+        0.51910668,
+        1e-6
+    ));
+    assert!(close(cell(&res2, "summary", "value", 0), 220.0, 1e-9));
 }
 
 #[test]

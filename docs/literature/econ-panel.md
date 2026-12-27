@@ -76,14 +76,20 @@ every variable, so absorbed regressors remain visible.
 
 ## `first_difference`
 
-Differences of consecutive rows within each entity (row order). Terms
-are the (differenced) variables in order; no constant. `n` is the
-number of differences `sum (T_i - 1)` over entities with `T_i >= 2`;
-entities with one observation contribute nothing. Residual degrees of
-freedom `n_diff - rank`. Standard errors use the conventional
-denominator (no `sqrt(2)` efficiency correction: this is the OLS
-estimator on the differenced data, exactly as `linearmodels`
-`FirstDifferenceOLS`).
+Differences of consecutive rows within each entity (row order, the
+crate's time order). Terms are the (differenced) variables in order;
+no constant. `n` is the number of differences `sum (T_i - 1)` over
+entities with `T_i >= 2`; entities with one observation contribute
+nothing. Residual degrees of freedom `n_diff - rank`. Standard errors
+use the conventional denominator (no `sqrt(2)` efficiency correction:
+this is the OLS estimator on the differenced data).
+
+Divergence: `linearmodels` `FirstDifferenceOLS` differences only
+calendar-consecutive periods (`time` gap 1) because it sees a time
+index; this crate has no time variable, so it differences consecutive
+rows. On the balanced anchor the two coincide; on the unbalanced
+anchor the row-order estimate is `x1 = 2.03185636` (220 differences)
+against the calendar-gap value `2.01036789` (156 differences).
 
 ## `random_effects`
 
@@ -239,7 +245,7 @@ Static anchors:
 | bal | RE | -0.00035594 | 2.39192881 | 0.59665429 |
 | unb | pooled = RE (s2u=0) | 0.04227027 | 2.03185765 | 0.49817555 |
 | unb | FE | — | 2.02622445 | 0.50674178 |
-| unb | FD | — | 2.01036789 | 0.48249266 |
+| unb | FD (row-order; see divergence) | — | 2.03185636 | 0.51910668 |
 
 FE/FD standard errors: bal FE (0.05303940, 0.05289036), bal FD
 (0.05622446, 0.05398383); RE bal (0.08503466, 0.05006010, 0.05843192),

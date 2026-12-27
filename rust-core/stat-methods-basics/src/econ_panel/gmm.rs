@@ -66,20 +66,17 @@ fn windmeijer_2005() -> stat_contract::Reference {
 ///   in its block, `x_t`, and `1`.
 ///
 /// Returns `(X, yv, Z, meta)` with `meta[r] = (entity_index, period_index_0based, is_diff)`.
-fn build_system(
-    frame: &PanelFrame,
-    system: bool,
-) -> Result<
-    (
-        Vec<Vec<f64>>,
-        Vec<f64>,
-        Vec<Vec<f64>>,
-        Vec<(usize, usize, bool)>,
-        usize,
-        usize,
-    ),
-    EngineError,
-> {
+/// Stacked GMM system: `(X rows, y values, Z rows, meta, k params, G instruments)`.
+type GmmSystem = (
+    Vec<Vec<f64>>,
+    Vec<f64>,
+    Vec<Vec<f64>>,
+    Vec<(usize, usize, bool)>,
+    usize,
+    usize,
+);
+
+fn build_system(frame: &PanelFrame, system: bool) -> Result<GmmSystem, EngineError> {
     let k_x = frame.x_cols.len().saturating_sub(1);
     let periods: Vec<usize> = vec![2, 3, 4, 5]; // 0-based equation periods t>=2 (need y_{t-2})
     // Instrument layout.
