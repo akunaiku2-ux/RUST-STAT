@@ -263,7 +263,6 @@ fn penalty(spec: VolSpec, x: &[f64], scale: f64) -> f64 {
             *pen += v * v;
         }
     };
-    hinge(-omega / scale, &mut pen);
     match spec.kind {
         VolKind::Egarch => {
             for beta in betas {
@@ -272,6 +271,7 @@ fn penalty(spec: VolSpec, x: &[f64], scale: f64) -> f64 {
             hinge(betas.iter().sum::<f64>() - 0.999, &mut pen);
         }
         _ => {
+            hinge(-omega / scale, &mut pen);
             for a in alphas {
                 hinge(-*a, &mut pen);
             }
