@@ -102,11 +102,11 @@ fn lag_block(
     let lr = -2.0 * (llf_r - llf_u);
     Ok(GrangerRow {
         f: f_stat,
-        p_f: FisherF::new(df_num, df_resid_f).sf(f_stat),
+        p_f: FisherF::new(df_num, df_resid_f).map_or(f64::NAN, |law| law.sf(f_stat)),
         chi2,
-        p_chi2: ChiSquared::new(df_num).sf(chi2),
+        p_chi2: ChiSquared::new(df_num).map_or(f64::NAN, |law| law.sf(chi2)),
         lr,
-        p_lr: ChiSquared::new(df_num).sf(lr),
+        p_lr: ChiSquared::new(df_num).map_or(f64::NAN, |law| law.sf(lr)),
         df_resid: df_resid_f,
         nobs: na,
     })

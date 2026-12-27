@@ -918,7 +918,7 @@ fn vecm_fit(
         let mut alpha = vec![vec![0.0; rank]; k];
         for j in 0..k {
             let rhs: Vec<f64> = (0..rank).map(|c| bts10[(c, j)]).collect();
-            let solved = chol_inner.solve(&rhs).ok_or_else(singular)?;
+            let solved = chol_inner.solve(&rhs).map_err(|_| singular())?;
             for c in 0..rank {
                 alpha[j][c] = solved[c];
             }

@@ -141,7 +141,7 @@ fn backcast(e0: &[f64]) -> f64 {
 /// Conditional variances of the GARCH/GJR recursion; `None` outside
 /// the admissible region.
 fn garch_variances(
-    spec: VolSpec,
+    _spec: VolSpec,
     e: &[f64],
     alphas: &[f64],
     gammas: &[f64],
@@ -190,9 +190,9 @@ fn egarch_variances(
     let n = e.len();
     let c = (2.0 / std::f64::consts::PI).sqrt();
     let ln_max = libm::log(f64::MAX) - 0.1;
-    let mut ls = vec![0.0; n];
-    let mut z = vec![0.0; n];
-    let mut s2 = vec![0.0; n];
+    let mut ls: Vec<f64> = vec![0.0; n];
+    let mut z: Vec<f64> = vec![0.0; n];
+    let mut s2: Vec<f64> = vec![0.0; n];
     for t in 0..n {
         let mut value = omega;
         for (i, a) in alphas.iter().enumerate() {
@@ -340,19 +340,20 @@ fn fit_vol(spec: VolSpec, y: &[f64]) -> Result<VolFit, EngineError> {
     };
     if spec.kind == VolKind::Egarch {
         let log_target = libm::log(var0);
-        for beta_tot in [0.7, 0.9, 0.98] {
+        for beta_tot in [0.7_f64, 0.9, 0.98] {
             let omega = (1.0 - beta_tot) * log_target;
             push_start(omega, 0.2, 0.0, beta_tot);
         }
         push_start((1.0 - 0.85) * log_target, 0.4, -0.1, 0.85);
     } else {
-        for (a_tot, gam_tot, pers) in [
+        let grid: [(f64, f64, f64); 5] = [
             (0.05, 0.0, 0.90),
             (0.15, 0.0, 0.85),
             (0.05, 0.10, 0.90),
             (0.25, 0.0, 0.75),
             (0.02, 0.0, 0.97),
-        ] {
+        ];
+        for (a_tot, gam_tot, pers) in grid {
             let gam = if spec.kind == VolKind::Gjr {
                 gam_tot
             } else {

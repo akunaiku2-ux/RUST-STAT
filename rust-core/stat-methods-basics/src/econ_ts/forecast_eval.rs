@@ -251,7 +251,7 @@ impl Method for ForecastEvalMethod {
                     let hf = horizon as f64;
                     let adj = ((nf + 1.0 - 2.0 * hf + hf * (hf - 1.0) / nf) / nf).sqrt();
                     stat *= adj;
-                    StudentT::new((n - 1) as f64).two_sided(stat)
+                    StudentT::new((n - 1) as f64).map_or(f64::NAN, |law| law.two_sided(stat))
                 } else {
                     2.0 * Normal::standard().sf(stat.abs())
                 };
