@@ -13,3 +13,6 @@ varians = "varians"
 variabel = "variabel"
 # The family of the t tests in method IDs.
 ttest = "ttest"
+# Indonesian words in econ.panel strings.
+respons = "respons"
+definit = "definit"
