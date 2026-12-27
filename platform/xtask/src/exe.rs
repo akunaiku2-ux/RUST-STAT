@@ -482,13 +482,15 @@ fn launch_smoke(dist: &Path, target: &str, profile: &str) -> Result<Vec<String>,
     let startup_path = dist.join("startup.json");
     let evidence = startup::write(
         &startup_path,
-        target,
-        profile,
-        runner,
-        startup_elapsed,
-        process_wall,
-        binary.len(),
-        &binary_hash,
+        startup::Measurement {
+            target,
+            profile,
+            runner,
+            startup: startup_elapsed,
+            process_wall,
+            binary_bytes: binary.len(),
+            sha256: &binary_hash,
+        },
     )?;
     let mut notes = desktop_notes;
     notes.extend([

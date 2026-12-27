@@ -134,25 +134,27 @@ pub fn measure(process_id: u32, started: Instant, timeout: Duration) -> Result<D
     }
 }
 
+/// Inputs captured by the host around one real child process.
+pub struct Measurement<'a> {
+    pub target: &'a str,
+    pub profile: &'a str,
+    pub runner: &'a str,
+    pub startup: Duration,
+    pub process_wall: Duration,
+    pub binary_bytes: usize,
+    pub sha256: &'a str,
+}
+
 /// Writes the artifact only after the real smoke capture and clean close have passed.
-pub fn write(
-    path: &Path,
-    target: &str,
-    profile: &str,
-    runner: &str,
-    startup: Duration,
-    process_wall: Duration,
-    binary_bytes: usize,
-    sha256: &str,
-) -> Result<Evidence, String> {
+pub fn write(path: &Path, measurement: Measurement<'_>) -> Result<Evidence, String> {
     let evidence = Evidence {
-        target: target.to_string(),
-        profile: profile.to_string(),
-        runner: runner.to_string(),
-        startup_us: micros(startup),
-        process_wall_us: micros(process_wall),
-        binary_bytes: binary_bytes as u64,
-        sha256: sha256.to_string(),
+        target: measurement.target.to_string(),
+        profile: measurement.profile.to_string(),
+        runner: measurement.runner.to_string(),
+        startup_us: micros(measurement.startup),
+        process_wall_us: micros(measurement.process_wall),
+        binary_bytes: measurement.binary_bytes as u64,
+        sha256: measurement.sha256.to_string(),
     };
     if evidence.startup_us == 0 || evidence.process_wall_us < evidence.startup_us {
         return Err("the measured startup durations are inconsistent".to_string());
