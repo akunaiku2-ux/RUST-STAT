@@ -204,10 +204,7 @@ fn binary_baseline_rows() -> Vec<Vec<String>> {
                 "Ukuran/hash biner {} ({})",
                 baseline.target, baseline.profile
             ),
-            format!(
-                "{} bytes; SHA-256 `{}`",
-                baseline.bytes, baseline.sha256
-            ),
+            format!("{} bytes; SHA-256 `{}`", baseline.bytes, baseline.sha256),
         ]);
         let startup = baseline.startup_us.map_or_else(
             || "belum diukur (P-010)".to_string(),
@@ -220,10 +217,7 @@ fn binary_baseline_rows() -> Vec<Vec<String>> {
             },
         );
         rows.push(vec![
-            format!(
-                "Waktu mulai {} ({})",
-                baseline.target, baseline.profile
-            ),
+            format!("Waktu mulai {} ({})", baseline.target, baseline.profile),
             startup,
         ]);
     }
@@ -270,10 +264,7 @@ fn status_document(agents: &[Agent], facts: &Facts) -> String {
     section(
         &mut out,
         "Mutu",
-        table(
-            &["Ukuran", "Nilai"],
-            purity.chain(pending).chain(baselines),
-        ),
+        table(&["Ukuran", "Nilai"], purity.chain(pending).chain(baselines)),
     );
     section(
         &mut out,

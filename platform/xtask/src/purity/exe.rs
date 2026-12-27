@@ -155,12 +155,11 @@ fn check_impl(
         imports.join(", ")
     ));
     check.notes.push(format!("purity exe SHA-256: {hash}"));
-    check.details.push("| Imported DLL (normalized) | Result |".to_string());
+    check
+        .details
+        .push("| Imported DLL (normalized) | Result |".to_string());
     check.details.push("|---|---|".to_string());
-    let normalized: BTreeSet<String> = imports
-        .iter()
-        .map(|dll| dll.to_ascii_lowercase())
-        .collect();
+    let normalized: BTreeSet<String> = imports.iter().map(|dll| dll.to_ascii_lowercase()).collect();
     for dll in normalized {
         let listed = allowed.contains(&dll.as_str());
         let result = if listed { "system DLL" } else { "NOT ALLOWED" };
@@ -168,7 +167,9 @@ fn check_impl(
     }
     if let Some(baseline) = baseline {
         check.details.push(String::new());
-        check.details.push("| Baseline field | Recorded | Actual |".to_string());
+        check
+            .details
+            .push("| Baseline field | Recorded | Actual |".to_string());
         check.details.push("|---|---|---|".to_string());
         check.details.push(format!(
             "| target/profile | {} ({}) | {} ({profile}) |",
@@ -176,17 +177,18 @@ fn check_impl(
             baseline.profile,
             target_for_machine(machine).unwrap_or("unknown")
         ));
-        check.details.push(format!(
-            "| bytes | {} | {} |",
-            baseline.bytes,
-            data.len()
-        ));
-        check.details.push(format!(
-            "| SHA-256 | {} | {hash} |",
-            baseline.sha256
-        ));
-        check.details.push(format!("| evidence | {} | |", baseline.evidence));
-        check.details.push(format!("| annotation | {} | |", baseline.annotation));
+        check
+            .details
+            .push(format!("| bytes | {} | {} |", baseline.bytes, data.len()));
+        check
+            .details
+            .push(format!("| SHA-256 | {} | {hash} |", baseline.sha256));
+        check
+            .details
+            .push(format!("| evidence | {} | |", baseline.evidence));
+        check
+            .details
+            .push(format!("| annotation | {} | |", baseline.annotation));
     }
 
     if enforce_baseline || startup_required {
@@ -230,12 +232,24 @@ fn check_impl(
                     check.details.push(String::new());
                     check.details.push("| Startup field | Value |".to_string());
                     check.details.push("|---|---|".to_string());
-                    check.details.push(format!("| metric | {} |", startup::METRIC));
-                    check.details.push(format!("| definition | {} |", startup::DEFINITION));
-                    check.details.push(format!("| limitations | {} |", startup::LIMITATIONS));
-                    check.details.push(format!("| target | {} |", evidence.target));
-                    check.details.push(format!("| profile | {} |", evidence.profile));
-                    check.details.push(format!("| runner | {} |", evidence.runner));
+                    check
+                        .details
+                        .push(format!("| metric | {} |", startup::METRIC));
+                    check
+                        .details
+                        .push(format!("| definition | {} |", startup::DEFINITION));
+                    check
+                        .details
+                        .push(format!("| limitations | {} |", startup::LIMITATIONS));
+                    check
+                        .details
+                        .push(format!("| target | {} |", evidence.target));
+                    check
+                        .details
+                        .push(format!("| profile | {} |", evidence.profile));
+                    check
+                        .details
+                        .push(format!("| runner | {} |", evidence.runner));
                     check.details.push(format!(
                         "| startup | {} ms |",
                         startup::milliseconds(evidence.startup_us)
@@ -316,9 +330,7 @@ fn baseline_problems(
     // not an annotation for this baseline row.
     let documented = adr.lines().any(|line| {
         line.contains(baseline.annotation)
-            && required
-                .iter()
-                .all(|value| line.contains(value.as_str()))
+            && required.iter().all(|value| line.contains(value.as_str()))
     });
     if !documented {
         problems.push(format!(
@@ -794,11 +806,7 @@ mod tests {
         let machine = pe::Machine(baseline.machine);
         let documented = format!(
             "{} {} {} {} {}",
-            baseline.target,
-            baseline.profile,
-            baseline.bytes,
-            baseline.sha256,
-            baseline.evidence
+            baseline.target, baseline.profile, baseline.bytes, baseline.sha256, baseline.evidence
         );
         std::fs::write(&adr, format!("{documented} {}", baseline.annotation)).expect("ADR");
         assert!(

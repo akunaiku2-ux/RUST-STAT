@@ -160,7 +160,12 @@ fn clean_step(options: &Options) -> Step {
         "--target",
         options.target.as_str(),
     ];
-    ci::cargo_step("clean Nalar.exe for a fresh link", &args, &[], ci::Output::CargoLog)
+    ci::cargo_step(
+        "clean Nalar.exe for a fresh link",
+        &args,
+        &[],
+        ci::Output::CargoLog,
+    )
 }
 
 fn build_step(options: &Options) -> Step {

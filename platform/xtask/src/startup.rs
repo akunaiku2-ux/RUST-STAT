@@ -42,10 +42,16 @@ impl Evidence {
             return Err(format!("{} has the wrong startup metric", path.display()));
         }
         if required_string(&value, "definition")? != DEFINITION {
-            return Err(format!("{} has the wrong startup definition", path.display()));
+            return Err(format!(
+                "{} has the wrong startup definition",
+                path.display()
+            ));
         }
         if required_string(&value, "limitations")? != LIMITATIONS {
-            return Err(format!("{} has the wrong startup limitations", path.display()));
+            return Err(format!(
+                "{} has the wrong startup limitations",
+                path.display()
+            ));
         }
         let evidence = Self {
             target: required_string(&value, "target")?,
@@ -63,7 +69,10 @@ impl Evidence {
             || evidence.startup_us == 0
             || evidence.process_wall_us < evidence.startup_us
         {
-            return Err(format!("{} has inconsistent startup fields", path.display()));
+            return Err(format!(
+                "{} has inconsistent startup fields",
+                path.display()
+            ));
         }
         Ok(Some(evidence))
     }
@@ -186,9 +195,7 @@ fn required_u64(value: &Value, key: &str) -> Result<u64, String> {
 mod imp {
     use std::time::{Duration, Instant};
 
-    use windows_sys::Win32::Foundation::{
-        CloseHandle, GetLastError, WAIT_FAILED, WAIT_TIMEOUT,
-    };
+    use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, WAIT_FAILED, WAIT_TIMEOUT};
     use windows_sys::Win32::System::Threading::{
         OpenProcess, PROCESS_QUERY_INFORMATION, WaitForInputIdle,
     };
@@ -284,32 +291,27 @@ mod tests {
         };
         let bytes = serde_json::to_vec_pretty(&evidence.to_json()).expect("JSON");
         std::fs::write(&path, bytes).expect("startup fixture");
-        let read = Evidence::read(&path).expect("read startup").expect("present");
+        let read = Evidence::read(&path)
+            .expect("read startup")
+            .expect("present");
         assert_eq!(read, evidence);
-        assert!(read
-            .matches(
+        assert!(
+            read.matches(
                 "x86_64-pc-windows-msvc",
                 "debug",
                 1_732_096,
                 "3c85dd21cc3fa8b60d4909e41f72acae34594ad5f8c49ed499fb22531a0e3f63"
             )
-            .is_ok());
-        assert!(read
-            .matches(
-                "aarch64-pc-windows-msvc",
-                "debug",
-                1_732_096,
-                &read.sha256
-            )
-            .is_err());
-        assert!(read
-            .matches(
-                "x86_64-pc-windows-msvc",
-                "release",
-                1_732_096,
-                &read.sha256
-            )
-            .is_err());
+            .is_ok()
+        );
+        assert!(
+            read.matches("aarch64-pc-windows-msvc", "debug", 1_732_096, &read.sha256)
+                .is_err()
+        );
+        assert!(
+            read.matches("x86_64-pc-windows-msvc", "release", 1_732_096, &read.sha256)
+                .is_err()
+        );
         let _ = std::fs::remove_file(&path);
         assert!(Evidence::read(&path).expect("missing").is_none());
         assert_eq!(value()["metric"], json!(METRIC));

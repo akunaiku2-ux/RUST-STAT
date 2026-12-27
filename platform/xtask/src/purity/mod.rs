@@ -9,8 +9,8 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Instant;
 
-use crate::report::{self, Finding, Level, Step};
 use crate::github;
+use crate::report::{self, Finding, Level, Step};
 
 const USAGE: &str = "usage: cargo xtask purity src|deps|exe <file>|pkg <dir|zip>|all [--exe <file>] [--pkg <dir|zip>]";
 
