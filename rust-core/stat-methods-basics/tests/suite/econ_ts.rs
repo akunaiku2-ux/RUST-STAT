@@ -894,11 +894,11 @@ fn egarch_printed() {
     let data = one_series("y", &y);
     let request = response_request(EGARCH);
     let output = run(&data, &request);
-    assert!(close(vol_coef(&output, "const"), 0.85478153, 3e-3));
-    assert!(close(vol_coef(&output, "omega"), -0.05251856, 3e-3));
-    assert!(close(vol_coef(&output, "alpha1"), 0.48012854, 5e-3));
-    assert!(close(vol_coef(&output, "gamma1"), -0.15456501, 5e-3));
-    assert!(close(vol_coef(&output, "beta1"), 0.86292913, 3e-3));
+    assert!(close(vol_coef(&output, "const"), 0.85478153, 3e-3), "{} vs 0.85478153", vol_coef(&output, "const"));
+    assert!(close(vol_coef(&output, "omega"), -0.05251856, 3e-3), "{} vs -0.05251856", vol_coef(&output, "omega"));
+    assert!(close(vol_coef(&output, "alpha1"), 0.48012854, 5e-3), "{} vs 0.48012854", vol_coef(&output, "alpha1"));
+    assert!(close(vol_coef(&output, "gamma1"), -0.15456501, 5e-3), "{} vs -0.15456501", vol_coef(&output, "gamma1"));
+    assert!(close(vol_coef(&output, "beta1"), 0.86292913, 3e-3), "{} vs 0.86292913", vol_coef(&output, "beta1"));
     let llf = cell(&output, "fit", "log_likelihood", 0);
     assert!(llf >= -240.64338283817273 - 0.01, "{llf}");
     assert!(close(llf, -240.64338283817273, 0.05), "{llf}");

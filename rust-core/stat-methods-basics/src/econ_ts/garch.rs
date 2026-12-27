@@ -445,6 +445,42 @@ fn fit_vol(spec: VolSpec, y: &[f64]) -> Result<VolFit, EngineError> {
             best_x = x_cand;
         }
     }
+    // Deterministic coordinate polish: halving steps until no single
+    // coordinate move improves the objective. This pins down flat
+    // directions (such as the mean of an EGARCH) that the simplex
+    // and quasi-Newton stops can leave loose.
+    {
+        let mut steps: Vec<f64> = steps_of(&best_x).iter().map(|step| step * 0.1).collect();
+        for _ in 0..400 {
+            let mut improved = false;
+            for j in 0..best_x.len() {
+                let base = best_x[j];
+                for sign in [1.0, -1.0] {
+                    let mut cand = best_x.clone();
+                    cand[j] = base + sign * steps[j];
+                    let value = objective(&cand);
+                    if value < best_value {
+                        best_value = value;
+                        best_x = cand;
+                        improved = true;
+                        break;
+                    }
+                }
+            }
+            if !improved {
+                let tiny = steps
+                    .iter()
+                    .zip(&best_x)
+                    .all(|(step, x)| *step <= 1e-11 * (1.0 + x.abs()));
+                if tiny {
+                    break;
+                }
+                for step in &mut steps {
+                    *step *= 0.5;
+                }
+            }
+        }
+    }
 
     let Some(llf) = loglik(spec, y, &best_x, b) else {
         return Err(EngineError::new(
