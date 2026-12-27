@@ -1630,3 +1630,23 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   P-011/P-012, integrasi UI A-037 atau release readiness. Issue #93 tetap OPEN dengan seluruh counterexample
   tanpa root-cause/unrelatedness claim; advisory chrono Issue #104 dan full cargo deny tetap terpisah.
   Tidak ada tugas berikutnya yang dimulai dalam record closeout ini.
+
+## 2026-12-27 UTC, bukti akhir closeout P-042 dan awal P-009
+
+- PR closeout #109 telah merge sebagai `0ee772ffb2dc2d89511707501c289368a3f57b6b` pada
+  `2026-12-27T11:26:32Z`; tree `c01cc9accea198809e7190e63bbb604513ead2a7` identik dengan head
+  tervalidasi `28ec6415e1338ea8faf9a6b94373771eed86ebae`. Merged-main CI `52101487484` dan guard
+  `52101487412` selesai success. CI fast `161103218626` lulus dengan nol finding; Windows x64
+  `161104722832`, ARM64 `161104722972`, dan digest `161104723277` skipped oleh aturan dokumentasi/push,
+  bukan dieksekusi atau gagal. Guard job `161103218232` juga nol finding dan melaporkan AGEN-1
+  DONE 32/IN_PROGRESS 0/TODO 80.
+- Sinkronisasi `82c37616586cabf9562fec0d86cfb1fc209fc65c` dibuat dengan merge normal
+  `git merge --no-edit origin/main` lalu didorong tanpa force-push. Tree branch/main identik; probe
+  akhir menemukan 882 ID katalog, 50 implemented/832 planned, blok STATUS/METHODS-STATUS identik,
+  P-042 DONE, dan tidak ada klaim range non-merge yang vacuous. Ini melengkapi catatan batas tugas
+  P-042 yang sebelumnya belum memuat hasil merged-main closeout.
+- Narasi CONTEXT yang masih berkata G2 menunggu C-002 dikoreksi menjadi G2 terbuka sejak PR #44
+  `7906048` DONE, sesuai ledger AGEN-1 dan konteks AGEN-2. Tidak ada berkas AGEN-2 yang diubah.
+- P-009 ditandai IN_PROGRESS dan didorong sebagai `d1545c8db8db39b12312edd6cffcedb01a1f5f3e` pada
+  `2026-12-27T11:33:39Z`. Belum ada implementasi, PR, autofix, CI, atau klaim DONE untuk P-009.
+  PR #107 milik AGEN-2 tidak disentuh; Issue #93/#104 tetap terpisah.

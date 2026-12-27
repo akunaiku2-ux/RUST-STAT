@@ -65,6 +65,14 @@ jobs:
           if-no-files-found: ignore
           overwrite: true
           retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: nalar-windows-${{ runner.arch }}
+          path: target/dist/
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
 
   ci-windows-arm64:
     name: ci-windows-arm64

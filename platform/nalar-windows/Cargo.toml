@@ -1,0 +1,27 @@
+[package]
+name = "nalar-windows"
+description = "Nalar Windows executable and Rust-generated application resources."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[[bin]]
+name = "nalar"
+path = "src/main.rs"
+
+[dependencies]
+windows-services = { path = "../windows-services" }
+
+[build-dependencies]
+nalar-identity = { path = "../../app/nalar-identity" }
+roxmltree = { version = "=0.21.3", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+roxmltree = { version = "=0.21.3", default-features = false, features = ["std"] }
+
+[lints]
+workspace = true

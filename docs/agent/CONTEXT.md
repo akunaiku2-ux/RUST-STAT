@@ -21,14 +21,14 @@
 
 ## Fase dan tugas
 
-- Fase 0. Gerbang: G0 terpenuhi (#6); G1 terpenuhi (#19, #20); G2 menunggu C-002; G3 menunggu
-  P-011 dan P-012.
+- Fase 0. Gerbang: G0 terpenuhi (#6); G1 terpenuhi (#19, #20); G2 terbuka sejak C-002 PR #44
+  `7906048` DONE; G3 menunggu P-011 dan P-012.
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 32, TODO 80, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-009, P-010, P-041.
-- AGEN-2: DONE 28, TODO 154, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, P-102, P-103.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-27 UTC), P-042 implementasi merge dan closeout DONE.
+- AGEN-1: DONE 32, TODO 79, BLOCKED_EXTERNAL 0; aktif: P-009; berikutnya: P-010, P-041, P-006.1.
+- AGEN-2: DONE 29, TODO 153, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, P-102, P-103.
+- Jurnal terakhir AGEN-1: 2026-12-27 UTC, bukti akhir closeout P-042 dan awal P-009.
 - Jurnal terakhir AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai.
 
 <!-- status:end -->
@@ -68,7 +68,15 @@
   di STATUS/METHODS-STATUS diperiksa drift-nya. Sinkronisasi `09de8d861f6e87571ab25e496150e0285b0075c4`
   tree-identik. Status implemented berarti teregistrasi, bukan seluruh DoI B.8, data referensi P-011/P-012,
   UI A-037 atau release readiness. Issue #93 tetap OPEN dengan counterexample attempt 1 pada komentar
-  `8118356466` tanpa root-cause/unrelatedness claim; Issue #104 tetap terpisah. Tugas berikutnya P-009 tetap TODO.
+  `8118356466` tanpa root-cause/unrelatedness claim; Issue #104 tetap terpisah.
+- P-042 closeout PR #109 merge sebagai `0ee772ffb2dc2d89511707501c289368a3f57b6b`, tree
+  `c01cc9accea198809e7190e63bbb604513ead2a7` identik dengan head tervalidasi
+  `28ec6415e1338ea8faf9a6b94373771eed86ebae`. Merged-main CI `52101487484` (fast `161103218626`;
+  Windows x64 `161104722832`, ARM64 `161104722972`, dan digest `161104723277` skipped untuk perubahan
+  dokumentasi/sesuai aturan push, bukan dieksekusi atau gagal) dan guard `52101487412` (`161103218232`)
+  hijau dengan nol finding; guard melaporkan AGEN-1 DONE 32/IN_PROGRESS 0/TODO 80. Sinkronisasi normal
+  `82c37616586cabf9562fec0d86cfb1fc209fc65c` mempunyai tree yang sama dan sudah didorong tanpa force-push.
+  P-009 kemudian ditandai IN_PROGRESS pada `d1545c8db8db39b12312edd6cffcedb01a1f5f3e`.
 - KIM v1 aditif Issue #57 (PR #60): `text_id` memakai pointer RFC 6901 dengan string dasar Inggris;
   anotasi kanonik `hline`/`vline`/`note`; `TableColumn.bounded` bawaan `false` untuk abs(nilai) ≤ 1.
   Adopsi `stat-report` dilacak di Issue #61; kontrak ini tidak otomatis mengubah builder, UI, renderer,

@@ -49,8 +49,14 @@ pub fn check(path: &Path, allowed: &[&str]) -> Result<Check, String> {
     Ok(check)
 }
 
-/// A leaf of the resource tree: its type (the identifier of the first level) and its content.
-type Resource<'data> = (Option<u16>, &'data [u8]);
+/// A leaf of the resource tree, including its ordinal type, name, and language when present.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Resource<'data> {
+    pub kind: Option<u16>,
+    pub name: Option<u16>,
+    pub language: Option<u16>,
+    pub content: &'data [u8],
+}
 
 struct Image {
     problems: Vec<String>,
@@ -110,13 +116,13 @@ fn inspect(data: &[u8], allowed: &[&str]) -> Result<Image, String> {
         }
     }
     let mut manifests = 0;
-    for (kind, content) in resources(&file)? {
-        if content.starts_with(b"MZ") || content.starts_with(b"#!") {
+    for resource in resources(&file)? {
+        if resource.content.starts_with(b"MZ") || resource.content.starts_with(b"#!") {
             problems.push("a resource embeds a program or script".to_string());
         }
-        if kind == Some(pe::RT_MANIFEST) {
+        if resource.kind == Some(pe::RT_MANIFEST) {
             manifests += 1;
-            problems.extend(manifest_problems(content));
+            problems.extend(manifest_problems(resource.content));
         }
     }
     if manifests == 0 {
@@ -146,7 +152,7 @@ fn imports(file: &PeFile64) -> Result<Vec<String>, String> {
 }
 
 /// Every leaf of the resource tree.
-fn resources<'data>(file: &PeFile64<'data>) -> Result<Vec<Resource<'data>>, String> {
+pub(crate) fn resources<'data>(file: &PeFile64<'data>) -> Result<Vec<Resource<'data>>, String> {
     let broken = |error: object::Error| format!("broken resources: {error}");
     let data = file.data();
     let sections = file.section_table();
@@ -164,8 +170,9 @@ fn resources<'data>(file: &PeFile64<'data>) -> Result<Vec<Resource<'data>>, Stri
             ResourceNameOrId::Id(id) => Some(id),
             ResourceNameOrId::Name(_) => None,
         };
-        let mut pending = vec![entry.data(directory).map_err(broken)?];
-        while let Some(node) = pending.pop() {
+        // Depth, resource name, language, and the node at that depth.
+        let mut pending = vec![(0_usize, None, None, entry.data(directory).map_err(broken)?)];
+        while let Some((depth, name, language, node)) = pending.pop() {
             visited += 1;
             if visited > MAX_RESOURCE_NODES {
                 return Err("broken resources: the tree is too large".to_string());
@@ -173,7 +180,21 @@ fn resources<'data>(file: &PeFile64<'data>) -> Result<Vec<Resource<'data>>, Stri
             match node {
                 ResourceDirectoryEntryData::Table(table) => {
                     for child in table.entries {
-                        pending.push(child.data(directory).map_err(broken)?);
+                        let id = match child.name_or_id() {
+                            ResourceNameOrId::Id(id) => Some(id),
+                            ResourceNameOrId::Name(_) => None,
+                        };
+                        let (child_name, child_language) = match depth {
+                            0 => (id, language),
+                            1 => (name, id),
+                            _ => (name, language),
+                        };
+                        pending.push((
+                            depth + 1,
+                            child_name,
+                            child_language,
+                            child.data(directory).map_err(broken)?,
+                        ));
                     }
                 }
                 ResourceDirectoryEntryData::Data(leaf) => {
@@ -182,7 +203,12 @@ fn resources<'data>(file: &PeFile64<'data>) -> Result<Vec<Resource<'data>>, Stri
                         .pe_data_at(data, leaf.offset_to_data.get(LE))
                         .and_then(|content| content.get(..size))
                         .ok_or("broken resources: data outside the image")?;
-                    leaves.push((kind, content));
+                    leaves.push(Resource {
+                        kind,
+                        name,
+                        language,
+                        content,
+                    });
                 }
             }
         }
@@ -408,6 +434,19 @@ mod tests {
         let image = inspected(&good());
         assert_eq!(image.problems, Vec::<String>::new());
         assert_eq!(image.imports, ["KERNEL32.dll", "USER32.dll", "gdi32.dll"]);
+    }
+
+    #[test]
+    fn resource_reader_preserves_type_name_language_and_content() {
+        let data = build(&good());
+        let file = PeFile64::parse(data.as_slice()).expect("PE image");
+        let leaves = resources(&file).expect("resource leaves");
+        assert_eq!(leaves.len(), 1);
+        let leaf = &leaves[0];
+        assert_eq!(leaf.kind, Some(pe::RT_MANIFEST));
+        assert_eq!(leaf.name, Some(1));
+        assert_eq!(leaf.language, Some(0x0409));
+        assert_eq!(leaf.content, MANIFEST.as_bytes());
     }
 
     #[test]

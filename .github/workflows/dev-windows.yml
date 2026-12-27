@@ -14,7 +14,7 @@ on:
       command:
         description: What to run (`test` uses the inputs below)
         type: choice
-        options: [test, ci windows, purity all]
+        options: [test, ci windows, purity all, exe --smoke]
         default: test
       package:
         description: Cargo package; empty means the whole workspace
@@ -64,6 +64,7 @@ jobs:
           name: dev-windows-${{ inputs.target }}
           path: |
             target/digest/
+            target/dist/
             target/PURITY-REPORT.md
           if-no-files-found: ignore
           overwrite: true
