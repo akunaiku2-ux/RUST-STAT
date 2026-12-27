@@ -967,7 +967,9 @@ impl Method for SvarMethod {
             }) {
                 Some(trace) => {
                     -0.5 * t
-                        * (k as f64 * libm::log(2.0 * std::f64::consts::PI) + logdet_implied + trace)
+                        * (k as f64 * libm::log(2.0 * std::f64::consts::PI)
+                            + logdet_implied
+                            + trace)
                 }
                 None => f64::NAN,
             };
