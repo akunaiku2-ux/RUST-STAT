@@ -524,7 +524,7 @@ fn johansen_printed() {
 }
 
 #[test]
-fn johansen_criticals_undefined_beyond_table() {
+fn johansen_critical_values_undefined_beyond_table() {
     // Thirteen variables: the MacKinnon-Haug-Michelis tables end at 12.
     let mut builder = DatasetBuilder::new();
     let mut names: Vec<String> = Vec::new();

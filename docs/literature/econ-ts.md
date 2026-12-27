@@ -29,7 +29,7 @@
 | ARDL bounds test | Pesaran, Shin & Smith (2001); Stata printed F-statistics in the installed BSD test suite (dane data, UECM y lags 3, x orders 1/3/2) | case 1: 0.7109023, case 2: 5.116768, case 3: 6.205875, case 4: 5.430622, case 5: 6.785325 |
 | Engle–Granger cointegration | Engle & Granger (1987); statsmodels `coint` documentation; Stata `egranger` critical values in the installed BSD test suite (T=200) | trend ct, 1 regressor: crits −4.406102369132/−3.82866685109/−3.532082997903; trend c, 1 regressor: −3.952321293401682/−3.367006313729/−3.065831247948 |
 | Johansen cointegration | Johansen (1988, 1991); MacKinnon, Haug & Michelis (1999) critical-value tables as embedded in the installed BSD `coint_tables` module; statsmodels `coint_johansen` documentation | det_order −1/0/1 trace and max-eigenvalue statistics and 90/95/99% critical values for 1..12 variables |
-| ARIMA / SARIMAX | Box, Jenkins & Reinsel (2008); Durbin & Koopman (2012) state-space form and exact diffuse likelihood (engine: `stat-ts`); R `arima` printed airline fit and statsmodels SARIMAX printed WPI fit | airline ARIMA(0,1,1)(0,1,1)[12]: ma1 −0.3087, sma1 −0.1074, σ² 137.5 (R, CSS-ML); exact ML: −0.308677, −0.107449, 135.42, llf −507.501484. WPI ARIMA(1,1,1) trend c: intercept 0.094303, ar1 0.874227, ma1 −0.412045, σ² 0.525684, llf −135.351314, AIC 278.702628, BIC 289.951365 |
+| ARIMA / SARIMAX | Box, Jenkins & Reinsel (2008); Durbin & Koopman (2012) state-space form and exact diffuse likelihood (engine: `stat-ts`); R `arima` printed airline fit and statsmodels SARIMAX printed WPI fit | airline ARIMA(0,1,1)(0,1,1)\[12\]: ma1 −0.3087, sma1 −0.1074, σ² 137.5 (R, CSS-ML); exact ML: −0.308677, −0.107449, 135.42, llf −507.501484. WPI ARIMA(1,1,1) trend c: intercept 0.094303, ar1 0.874227, ma1 −0.412045, σ² 0.525684, llf −135.351314, AIC 278.702628, BIC 289.951365 |
 
 Prototype computations (Python, with the BSD-licensed statsmodels
 and arch packages used only as oracles for documented conventions
@@ -179,7 +179,7 @@ Options `regression` ∈ {`c`, `ct`} (default `c`), `lags` (default
 0), `legacy` (default false). Residuals e from regressing y on
 (1) for `c` or (1, t), t = 1..n for `ct`. Statistic
 η = Σ(∂_t)²/n² with ∂_t = Σ_{s≤t} e_s, divided by the Bartlett
-long-run variance σ̂² = (1/n)[Σe² + 2·Σ_{i=1..l}(1 − i/(l+1))·Σ_t e_t e_{t−i}].
+long-run variance σ̂² = (1/n)\[Σe² + 2·Σ_{i=1..l}(1 − i/(l+1))·Σ_t e_t e_{t−i}\].
 Lag count l: `lags` > 0 fixed; else if `legacy`,
 ceil(12·(n/100)^{1/4}); else the Hobijn–Otrok–Pesaran–Shin–Smith
 plug-in (Newey–West 1994): with q = int(n^{2/9}),
@@ -434,7 +434,7 @@ const 0.094303 (printed as mean 0.74982449 = const/(1−ar1)),
 ar1 0.874227, ma1 −0.412045, σ² 0.525684, llf −135.351314,
 AIC 278.702628, BIC 289.951365; standard errors (OIM) const-as-mean
 0.292074, ar1 0.063778, ma1 0.122085 (tolerance 2%). Airline
-ARIMA(0,1,1)(0,1,1)[12], trend `n`: ma1 −0.308677, sma1 −0.107449,
+ARIMA(0,1,1)(0,1,1)\[12\], trend `n`: ma1 −0.308677, sma1 −0.107449,
 σ² 135.42, llf −507.501484, AIC 1021.003, BIC 1029.629 (exact-ML
 printed values; R prints −0.3087/−0.1074/137.5/−507.5 by CSS-ML).
 Stata realgdp AR(12) on diff-log levels (268 obs, trend `n`) is a
