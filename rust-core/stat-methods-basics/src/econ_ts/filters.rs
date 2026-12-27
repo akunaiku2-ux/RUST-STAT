@@ -248,8 +248,8 @@ fn stl_est(
             .sum();
         if c.sqrt() > 0.001 * rng {
             let b = b / c;
-            for j in (nleft - 1)..nright {
-                weights[j] *= b * ((j + 1) as f64 - a) + 1.0;
+            for (k2, w) in weights[(nleft - 1)..nright].iter_mut().enumerate() {
+                *w *= b * ((nleft + k2) as f64 - a) + 1.0;
             }
         }
     }
@@ -332,7 +332,6 @@ struct StlConfig {
     seasonal_deg: usize,
     trend_deg: usize,
     low_pass_deg: usize,
-    robust: bool,
     inner_iter: usize,
     outer_iter: usize,
 }
@@ -568,7 +567,6 @@ impl Method for StlMethod {
             seasonal_deg: opt_usize(request, "seasonal_deg", 1).min(1),
             trend_deg: opt_usize(request, "trend_deg", 1).min(1),
             low_pass_deg: opt_usize(request, "low_pass_deg", 1).min(1),
-            robust,
             inner_iter: {
                 let v = opt_usize(request, "inner_iter", 0);
                 if v == 0 {

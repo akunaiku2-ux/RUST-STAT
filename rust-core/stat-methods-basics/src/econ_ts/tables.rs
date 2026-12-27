@@ -1032,7 +1032,8 @@ const BOUNDS_CRIT: [[[(f64, f64); 4]; 10]; 5] = [
 /// Bounds-test p-value response surfaces by case 1..5, components
 /// 1..10 and I(1) flag: (switching point, large-p cubic coefficients,
 /// small-p quadratic coefficients), constant term first.
-const BOUNDS_P: [[[(f64, [f64; 4], [f64; 3]); 2]; 10]; 5] = [
+type BoundsSurface = (f64, [f64; 4], [f64; 3]);
+const BOUNDS_P: [[[BoundsSurface; 2]; 10]; 5] = [
     [
         [
             (

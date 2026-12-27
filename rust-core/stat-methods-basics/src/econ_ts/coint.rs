@@ -759,7 +759,8 @@ fn uecm_design(
         terms.push(format!("diff_response_lag{lag}"));
     }
     for (v, name) in x_names.iter().enumerate() {
-        for lag in 0..qs[v] {
+        // qs[v] is the highest differenced lag: terms lag 0..=qs[v].
+        for lag in 0..=qs[v] {
             columns.push(
                 (0..rows)
                     .map(|i| {
@@ -985,14 +986,17 @@ impl Method for ArdlMethod {
                 Some(qs) => vec![qs.clone()],
                 None => (0..=4).map(|q| vec![q; nv]).collect(),
             };
-            // Common selection hold-back: the largest lag in the grid.
+            // Common selection hold-back: the smallest start that fits
+            // every candidate in the grid (p response lags back, or a
+            // differenced regressor lag qs[v] back plus its own base).
+            let need_of = |p: usize, qs: &[usize]| {
+                p.max(qs.iter().copied().max().map_or(0, |m| m + 1))
+            };
             let holdback = p_options
                 .iter()
-                .chain(q_options.iter().map(|qs| qs.iter().max().unwrap_or(&0)))
+                .flat_map(|&p| q_options.iter().map(move |qs| need_of(p, qs)))
                 .max()
-                .copied()
-                .unwrap_or(4)
-                .max(4);
+                .unwrap_or(1);
             let mut best: Option<(usize, Vec<usize>, f64)> = None;
             if y.len() > holdback + 4 {
                 for &p in &p_options {
@@ -1025,7 +1029,7 @@ impl Method for ArdlMethod {
                     )
                 }
             };
-            let start = p.max(qs.iter().copied().max().unwrap_or(0));
+            let start = need_of(p, &qs);
             let fitted = uecm_fit(y, &xs, &x_names, p, &qs, case, start)?;
             let crit = super::tables::bounds_critical(case, nv);
             if crit.is_none() && !warned {

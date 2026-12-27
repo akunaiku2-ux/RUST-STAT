@@ -32,7 +32,7 @@ Use it to fit a seasonal ARIMA model by exact Gaussian maximum likelihood: the m
 | Seasonal D | `seasonal_d` | whole number, at least 0 | `0` |
 | Seasonal Q | `seasonal_q` | whole number, at least 0 | `0` |
 | Seasonal period | `seasonal_period` | whole number, at least 0 | `0` |
-| Deterministics | `trend` | `auto`, `c`, `ct`, `t`, `ctt`, `n` | `auto` |
+| Deterministics | `trend` | `c`, `ct`, `t`, `ctt`, `n` | `c` |
 
 ## Output
 

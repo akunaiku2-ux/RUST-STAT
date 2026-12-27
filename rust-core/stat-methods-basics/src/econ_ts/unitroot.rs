@@ -251,8 +251,8 @@ pub(crate) fn adf_fit(
         max_lag_req
     };
 
-    let evaluate = |p: usize| -> (Vec<String>, Fit, usize) {
-        let (terms, x, response, level_index) = adf_design(y, det, p, pmax);
+    let evaluate = |p: usize, design_pmax: usize| -> (Vec<String>, Fit, usize) {
+        let (terms, x, response, level_index) = adf_design(y, det, p, design_pmax);
         let fit = ols(&x, &response).unwrap_or_else(|_| Fit {
             beta: vec![f64::NAN; terms.len()],
             resid: vec![f64::NAN; response.len()],
@@ -264,13 +264,13 @@ pub(crate) fn adf_fit(
         (terms, fit, level_index)
     };
 
-    let nobs = n - pmax - 1;
+    let nobs_common = n - pmax - 1;
     let ic_of = |fit: &Fit, p: usize| -> f64 {
         let k = (det.count() + 1 + p) as f64;
-        let base = nobs as f64 * libm::log(fit.rss / nobs as f64);
+        let base = nobs_common as f64 * libm::log(fit.rss / nobs_common as f64);
         match autolag {
             Autolag::Aic => base + 2.0 * k,
-            Autolag::Bic => base + libm::log(nobs as f64) * k,
+            Autolag::Bic => base + libm::log(nobs_common as f64) * k,
             _ => f64::NAN,
         }
     };
@@ -283,7 +283,7 @@ pub(crate) fn adf_fit(
                 if p == 0 {
                     break;
                 }
-                let (_, fit, _) = evaluate(p);
+                let (_, fit, _) = evaluate(p, pmax);
                 let se = fit.se();
                 let last = se.len() - 1;
                 let t = if se[last].is_nan() || se[last] == 0.0 {
@@ -301,7 +301,7 @@ pub(crate) fn adf_fit(
         Autolag::Aic | Autolag::Bic => {
             let mut best = (0usize, f64::INFINITY);
             for p in 0..=pmax {
-                let (_, fit, _) = evaluate(p);
+                let (_, fit, _) = evaluate(p, pmax);
                 let value = ic_of(&fit, p);
                 if value < best.1 {
                     best = (p, value);
@@ -311,7 +311,10 @@ pub(crate) fn adf_fit(
         }
     };
 
-    let (terms, fit, level_index) = evaluate(lags);
+    // The reported regression is refit on its own maximal sample, as in
+    // the reference implementation: selection used the common sample.
+    let (terms, fit, level_index) = evaluate(lags, lags);
+    let nobs = n - lags - 1;
     let se = fit.se();
     let stat = if se[level_index] == 0.0 || se[level_index].is_nan() {
         f64::NAN

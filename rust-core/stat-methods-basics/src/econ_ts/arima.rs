@@ -194,9 +194,7 @@ fn build_model(
     for i in 0..p_star.min(r) {
         row1[i] = -a_poly[i + 1];
     }
-    for j in 0..q_star {
-        row1[r + j] = b_poly[j + 1];
-    }
+    row1[r..(q_star + r)].copy_from_slice(&b_poly[1..(q_star + 1)]);
     for j in 0..m {
         t[(0, j)] = row1[j];
     }
@@ -305,9 +303,7 @@ fn build_model(
         if rhs.iter().any(|v| *v != 0.0)
             && let Ok(solved) = least_squares(&block, &rhs)
         {
-            for i in 0..m_ar {
-                mean[i] = solved.coefficients[i];
-            }
+            mean[..m_ar].copy_from_slice(&solved.coefficients[..m_ar]);
         }
         let ta = Matrix::from_fn(m_ar, m_ar, |i, j| t[(i, j)]);
         let qa = Matrix::from_fn(m_ar, m_ar, |i, j| q_mat[(i, j)]);
@@ -629,20 +625,13 @@ fn orders_from(request: &MethodRequest) -> Orders {
     }
 }
 
-fn trend_from(request: &MethodRequest, orders: &Orders, auto: bool) -> TrendKind {
+fn trend_from(request: &MethodRequest) -> TrendKind {
     match request.option_str("trend") {
         Some("ct") => TrendKind::Ct,
         Some("t") => TrendKind::T,
         Some("ctt") => TrendKind::Ctt,
         Some("n") => TrendKind::N,
-        Some("c") => TrendKind::C,
-        _ => {
-            if auto && (orders.d > 0 || orders.sd > 0) {
-                TrendKind::N
-            } else {
-                TrendKind::C
-            }
-        }
+        _ => TrendKind::C,
     }
 }
 
@@ -674,7 +663,7 @@ fn run_arima_method(
             "For seasonal terms a seasonal period of at least 2 must be given.",
         ));
     }
-    let trend = trend_from(request, &orders, !with_exog);
+    let trend = trend_from(request);
     let lead = split_columns(&cx.data);
     let mut coefs = table("coefficients", w("Koefisien", "Coefficients"), &lead)
         .column(Column::text("term", w("Istilah", "Term")))
@@ -782,24 +771,14 @@ fn run_arima_method(
     Ok(result)
 }
 
-fn order_options(with_auto: bool) -> Vec<OptionSpec> {
-    let trend_spec = if with_auto {
-        OptionSpec::choice(
-            "trend",
-            "Deterministik",
-            "Deterministics",
-            &["auto", "c", "ct", "t", "ctt", "n"],
-            "auto",
-        )
-    } else {
-        OptionSpec::choice(
-            "trend",
-            "Deterministik",
-            "Deterministics",
-            &["c", "ct", "t", "ctt", "n"],
-            "c",
-        )
-    };
+fn order_options() -> Vec<OptionSpec> {
+    let trend_spec = OptionSpec::choice(
+        "trend",
+        "Deterministik",
+        "Deterministics",
+        &["c", "ct", "t", "ctt", "n"],
+        "c",
+    );
     vec![
         OptionSpec::integer("p", "p", "p", 0).with_range(Some(0.0), None),
         OptionSpec::integer("d", "d", "d", 0).with_range(Some(0.0), None),
@@ -835,7 +814,7 @@ impl Method for ArimaMethod {
             crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response")
                 .with_count(1, Some(1)),
         );
-        for option in order_options(true) {
+        for option in order_options() {
             descriptor = descriptor.with_option(option);
         }
         descriptor
@@ -890,7 +869,7 @@ impl Method for SarimaxMethod {
                 .with_count(1, Some(1)),
         )
         .with_slot(crate::frame::numeric_slot(EXOG, "Eksogen", "Exogenous").optional());
-        for option in order_options(false) {
+        for option in order_options() {
             descriptor = descriptor.with_option(option);
         }
         descriptor

@@ -95,7 +95,6 @@ pub(crate) struct VarFit {
     pub terms: Vec<String>,
     pub beta: Vec<Vec<f64>>,
     pub xtx_inv: Matrix,
-    pub rank: usize,
     pub dropped: Vec<usize>,
     pub sigma_mle: Matrix,
     pub sigma_u: Matrix,
@@ -145,12 +144,13 @@ pub(crate) fn var_fit(
     let x = design(&columns, t);
     let mut beta = Vec::with_capacity(k);
     let mut resid = Matrix::zeros(t, k);
-    let (mut rank, mut dropped, mut xtx_inv) = (0, Vec::new(), Matrix::zeros(m, m));
+    let (mut dropped_rank, mut dropped, mut xtx_inv) =
+        (0, Vec::new(), Matrix::zeros(m, m));
     for v in 0..k {
         let response: Vec<f64> = (lags..n).map(|i| data[v][i]).collect();
         let fit = ols(&x, &response)?;
         if v == 0 {
-            rank = fit.rank;
+            dropped_rank = fit.rank;
             dropped = fit.dropped.clone();
             xtx_inv = fit.inverse_cross_product().clone();
         }
@@ -168,7 +168,7 @@ pub(crate) fn var_fit(
         }
     }
     let sigma_mle = Matrix::from_fn(k, k, |i, j| rss[(i, j)] / t as f64);
-    let df = (t - rank) as f64;
+    let df = (t - dropped_rank) as f64;
     let sigma_u = Matrix::from_fn(k, k, |i, j| rss[(i, j)] / df);
     let Some(logdet) = logdet_spd(&sigma_mle) else {
         return Err(EngineError::new(
@@ -195,7 +195,6 @@ pub(crate) fn var_fit(
         terms,
         beta,
         xtx_inv,
-        rank,
         dropped,
         sigma_mle,
         sigma_u,
@@ -235,8 +234,15 @@ fn var_criteria(
     } else {
         max_req
     };
+    // Every order is fitted on the common sample implied by pmax, as in
+    // the reference implementation's order selection, so that the
+    // criteria are comparable across orders.
     (0..=pmax)
-        .map(|lags| var_fit(data, var_names, lags, trend))
+        .map(|lags| {
+            let offset = pmax - lags;
+            let sliced: Vec<Vec<f64>> = data.iter().map(|v| v[offset..].to_vec()).collect();
+            var_fit(&sliced, var_names, lags, trend)
+        })
         .collect()
 }
 
@@ -347,7 +353,8 @@ impl Method for LagSelectionMethod {
                 row.push(Cell::Number(fit.fpe));
                 criteria.row(row);
             }
-            let picks: [(&str, fn(&VarFit) -> f64); 4] = [
+            type Pick = fn(&VarFit) -> f64;
+            let picks: [(&str, Pick); 4] = [
                 ("aic", |f| f.aic),
                 ("bic", |f| f.bic),
                 ("hqic", |f| f.hqic),
@@ -466,9 +473,11 @@ impl Method for VarMethod {
                 ));
             }
             let fit = if lags_req == 0 {
+                // Select on the common sample, then refit the chosen
+                // order on its own maximal sample for reporting.
                 let fits = var_criteria(&data, &names, trend, max_lag)?;
                 let chosen = argmin(&fits, |f| f.bic);
-                fits.into_iter().nth(chosen).unwrap()
+                var_fit(&data, &names, fits[chosen].lags, trend)?
             } else {
                 var_fit(&data, &names, lags_req, trend)?
             };
@@ -698,7 +707,9 @@ fn cholesky_ab(sigma_u: &Matrix) -> Option<(Matrix, Matrix)> {
     Some((a, b))
 }
 
-/// Concentrated objective: log det(A Sigma A') - 2 log det(B).
+/// Concentrated Gaussian objective (to minimise): the log-determinant
+/// of the implied covariance A^-1 B B' A^-T plus its trace term against
+/// the reduced-form residual covariance.
 fn ab_objective(
     theta: &[f64],
     a_entries: &[Vec<Entry>],
@@ -707,13 +718,26 @@ fn ab_objective(
 ) -> f64 {
     let a = entries_matrix(a_entries, theta);
     let b = entries_matrix(b_entries, theta);
-    let Ok(mid) = a.multiply(sigma_u).and_then(|m| m.multiply(&a.transpose())) else {
+    let (Some(logdet_a), Some(logdet_b)) = (logdet_abs(&a), logdet_abs(&b)) else {
         return 1e12;
     };
-    let (Some(logdet_mid), Some(logdet_b)) = (logdet_abs(&mid), logdet_abs(&b)) else {
+    let Some(b_inv) = inverse(&b) else {
         return 1e12;
     };
-    let value = logdet_mid - 2.0 * logdet_b;
+    let Ok(ba) = b_inv.multiply(&a) else {
+        return 1e12;
+    };
+    let Ok(mid) = ba
+        .multiply(sigma_u)
+        .and_then(|m| m.multiply(&ba.transpose()))
+    else {
+        return 1e12;
+    };
+    let mut trace = 0.0;
+    for i in 0..mid.rows() {
+        trace += mid[(i, i)];
+    }
+    let value = 2.0 * logdet_b - 2.0 * logdet_a + trace;
     if value.is_finite() { value } else { 1e12 }
 }
 
@@ -837,9 +861,11 @@ impl Method for SvarMethod {
                 ));
             }
             let fit = if lags_req == 0 {
+                // Select on the common sample, then refit the chosen
+                // order on its own maximal sample for reporting.
                 let fits = var_criteria(&data, &names, trend, max_lag)?;
                 let chosen = argmin(&fits, |f| f.bic);
-                fits.into_iter().nth(chosen).unwrap()
+                var_fit(&data, &names, fits[chosen].lags, trend)?
             } else {
                 var_fit(&data, &names, lags_req, trend)?
             };

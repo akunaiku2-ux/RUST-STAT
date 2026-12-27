@@ -315,7 +315,8 @@ Options: `trend` ∈ {`c`, `ct`, `t`, `ctt`, `n`} (default `c`;
 columns (1), (1,t), (t), (1,t,t²), () with t = 1.. over the
 regression sample), `lags` (default 0), `max_lag` (default 0).
 For `lag_selection`, `lags` is absent; every order 0..pmax is fitted
-on its own maximal sample (nobs = n − p; the reference behaviour),
+on the common sample (nobs = n − pmax; the reference `select_order`
+behaviour),
 with pmax = `max_lag` or, when 0, round(12·(n/100)^{1/4}) capped at
 the largest estimable order. With Σ̂ = RSS/T (divisor T = nobs),
 k variables, m regressors per equation, free = k·m:
@@ -384,8 +385,7 @@ AR and MA polynomials, φ(L) = 1 − φ_1L − … − φ_pL^p,
 θ(L) = 1 + θ_1L + … + θ_qL^q, similarly Φ, Θ. Deterministic trend
 terms X^tr (options `trend` ∈ {`c`, `ct`, `t`, `ctt`, `n`}, values
 (1), (1,t), (t), (1,t,t²), () at t = 1..n) enter the differenced
-equation directly (for `arima` the default is `auto`: `c` when
-d + D = 0 else `n`; for `sarimax` the default is `c`).
+equation directly (the default is `c` for both methods).
 `sarimax` additionally takes `exog` regressors as level regressors:
 ỹ_t = y_t − X_t·β_ex (they are differenced once inside w). Orders
 are options `p`, `d`, `q`, `seasonal_p`, `seasonal_d`, `seasonal_q`,
@@ -509,11 +509,11 @@ maxeig (17.762, 6.672, 2.557) (statsmodels printed to 3 decimals).
 UECM regression (Pesaran et al. 2001):
 
     Δy_t = det_t + ρ·y_{t−1} + Σ_i θ_i·x_{i,t−1}
-           + Σ_{j=1..p−1} φ_j·Δy_{t−j} + Σ_i Σ_{j=0..q_i−1} γ_ij·Δx_{i,t−j} + e_t
+           + Σ_{j=1..p−1} φ_j·Δy_{t−j} + Σ_i Σ_{j=0..q_i} γ_ij·Δx_{i,t−j} + e_t
 
 Options: `case` ∈ 1..5 (default 3), `y_lags` (p, default 0),
 `x_lags` (text, default empty). Sample starts after
-max(p, max_i q_i) lags (common sample also used for selection).
+max(p, max_i (q_i+1)) lags (common sample also used for selection).
 Cases: 1 — no deterministics, F tests ρ = θ = 0; 2 — const in the
 UECM, F tests ρ = θ = const = 0; 3 — const, F tests ρ = θ = 0;
 4 — const + trend, F tests ρ = θ = trend = 0; 5 — const + trend,
@@ -537,13 +537,15 @@ I(1) surface (`p_upper`); p = 1 when F ≤ 0.
 
 Lag selection when defaults are used: if `x_lags` is empty, (p, q)
 uniform over p ∈ 1..4, q ∈ 0..4 is chosen by AIC on the common
-selection sample (hold-back = max grid lag 4); if `x_lags` is given
+selection sample (hold-back = the largest start the grid needs,
+max(p, q+1) over the grid); if `x_lags` is given
 (a whole number uniform, or a comma list of per-variable orders
 q_i ≥ 0) and `y_lags` = 0, p ∈ 1..4 is chosen by AIC with those
-x orders. q_i = 0 means the regressor enters in levels only
-(no Δx terms) — note the reference UECM requires q_i ≥ 1 in its
+x orders. The regressor enters in levels and in differences of
+lags 0..q_i — note the reference UECM requires q_i ≥ 1 in its
 parameterisation (its q counts the level term); ours counts
-differenced terms, so q_i here corresponds to q_i^ref − 1.
+differenced lags starting at 0, so q_i here corresponds to
+q_i^ref − 1.
 
 Output `test`: `f_statistic`, `p_lower`, `p_upper`, `nobs`,
 `df_model` (restrictions), `df_resid`, `conclusion`. Output

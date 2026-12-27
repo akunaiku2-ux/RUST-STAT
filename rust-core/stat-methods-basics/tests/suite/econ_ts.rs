@@ -358,9 +358,9 @@ fn lag_selection_printed() {
     let criteria = table(&output, "criteria");
     assert_eq!(criteria.rows.len(), 13);
     let nobs = numbers(criteria, "nobs");
-    assert_eq!(nobs[0], 202.0);
-    assert_eq!(nobs[2], 200.0);
-    assert_eq!(nobs[3], 199.0);
+    assert_eq!(nobs[0], 190.0);
+    assert_eq!(nobs[2], 190.0);
+    assert_eq!(nobs[3], 190.0);
     let selected = texts(table(&output, "selected"), "criterion");
     let lags = numbers(table(&output, "selected"), "lags");
     assert_eq!(selected, ["aic", "bic", "hqic", "fpe"]);
@@ -632,8 +632,17 @@ fn johansen_critical_values_undefined_beyond_table() {
     let mut names: Vec<String> = Vec::new();
     for v in 0..13 {
         let name = format!("v{v}");
-        let values: Vec<f64> = (0..40)
-            .map(|i| libm::sin(i as f64 * 0.4 + v as f64) + i as f64 * 0.01 * (v as f64 + 1.0))
+        // Deterministic pseudo-random values: smooth series would make
+        // the Johansen moment matrices singular before the critical
+        // values are even consulted.
+        let mut state = 0x2545_F491_4F6C_DD1Du64 ^ u64::try_from(v).unwrap().wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        let values: Vec<f64> = (0..60)
+            .map(|i| {
+                state = state
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
+                ((state >> 11) as f64) / 9_007_199_254_740_992.0 - 0.5 + i as f64 * 0.001
+            })
             .collect();
         builder = builder.numeric(&name, &values);
         names.push(name);
@@ -1548,3 +1557,59 @@ const STL_Y: [f64; 48] = [
     19.2395535955979,
     22.12856111310946,
 ];
+
+// TEMPORARY DEBUG (remove before merge): page audit diffs + airline fit.
+#[test]
+fn debug_pages_tmp() {
+    use stat_data::method::Method as _;
+    let mut registry = stat_data::method::MethodRegistry::new();
+    stat_methods_basics::register(&mut registry);
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/methods");
+    let mut report = String::new();
+    for method in registry.methods() {
+        let descriptor = method.descriptor();
+        if !descriptor.id.starts_with("econ.ts.") {
+            continue;
+        }
+        let text = std::fs::read_to_string(dir.join(format!("{}.md", descriptor.id)))
+            .expect("a page file");
+        let page = stat_report::page::render(&descriptor, Some(&text)).expect("render");
+        if !page.unwritten.is_empty() {
+            report.push_str(&format!("{} UNWRITTEN {:?}\n", descriptor.id, page.unwritten));
+        }
+        if page.text != text {
+            let a: Vec<char> = text.chars().collect();
+            let b: Vec<char> = page.text.chars().collect();
+            let pos = (0..a.len().min(b.len()))
+                .find(|&i| a[i] != b[i])
+                .unwrap_or(a.len().min(b.len()));
+            let lo = pos.saturating_sub(50);
+            let hi = (pos + 110).min(a.len());
+            let hi2 = (pos + 110).min(b.len());
+            let fa: String = a[lo..hi].iter().collect();
+            let fb: String = b[lo..hi2].iter().collect();
+            report.push_str(&format!(
+                "{} DIFF@{pos}\nFILE:{fa}\nREND:{fb}\n",
+                descriptor.id
+            ));
+        }
+    }
+    assert!(report.is_empty(), "DEBUGPAGES\n{report}");
+}
+
+#[test]
+fn debug_airline_tmp() {
+    let data = one_series("y", &AIRLINE);
+    let request = response_request(ARIMA)
+        .with_option("d", 1)
+        .with_option("q", 1)
+        .with_option("seasonal_d", 1)
+        .with_option("seasonal_q", 1)
+        .with_option("seasonal_period", 12)
+        .with_option("trend", "n");
+    let output = run(&data, &request);
+    let llf = cell(&output, "fit", "log_likelihood", 0);
+    let terms = texts(table(&output, "coefficients"), "term");
+    let estimates = numbers(table(&output, "coefficients"), "estimate");
+    panic!("DEBUGAIR llf={llf} terms={terms:?} estimates={estimates:?}");
+}
