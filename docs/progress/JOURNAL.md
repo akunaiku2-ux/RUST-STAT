@@ -1543,3 +1543,35 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   force-with-lease; remote kembali `57cff87`, `dev-rust.yml` pulih, command audit hilang, working tree bersih.
   Closeout kini hanya menambah exception exact-version, ADR `PLATFORM-0010`, dan dokumentasi bukti. Head itu
   masih wajib menjalani autofix serta CI/guard exact-head dan merged-main sebelum P-008 dapat DONE.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-27 UTC), P-008 implementasi merge dan closeout DONE
+
+- PLATFORM PR #105 merge squash sebagai `d766d392ced790b5f2b33c2a1536e70da7582c38`; tree squash
+  `b71c51e0887d27c1a8b8c1d357ef8242b5b3b236` identik dengan head PR `89132a7` yang diuji. Head tersebut
+  lulus autofix `51990514877`, dispatch CI `51990686577` (fast `160747977165`, X64 `160750152316`, ARM64
+  `160750152359`, digest `160752795787`) dan guard `51990689050`, PR CI `51990789140` (fast `160748287685`,
+  ARM64 `160750596321`, X64 `160750596324`, digest `160753181288`) dan guard `51990789133`, serta guard
+  metadata setelah edit body `51992437601`. Semua job selesai success dengan nol failure annotation.
+- Merged-main `d766d39` lulus CI `51992586845`: fast `160754029932`, ARM64 `160755748600`, X64
+  `160755749198`; digest `160758606688` skipped sesuai rule `github.event_name != 'push'`, bukan failure.
+  Guard push `51992586756` juga hijau dan seluruh annotation bebas failure. Branch sesi disinkronkan ke
+  main dengan tree identik dan range nol; backup implementasi disimpan sebagai tag lokal
+  `p008-platform-implementation-pre-closeout-20261226` pada `89132a7`.
+- LEDGER/TRACEABILITY closeout menandai P-008 **DONE/`terbukti` hanya untuk deliverable schema**: sepuluh
+  root dan 20 fixture yang menurun dari tipe serde, deterministik, metaschema/instance/serde checked,
+  serta drift missing/changed/orphan selalu-on di fast/guard. Exception lisensi tetap tepat satu
+  crate/version dan sudah lulus license-only `51989993576`; tidak ada exception purity atau field yang
+  diketatkan. Status ini diusulkan melalui PR closeout terpisah dan baru berlaku di main setelah PR itu
+  lulus serta merge.
+- Batas tetap eksplisit: full `cargo deny check` tidak diklaim hijau karena notice chrono yang sudah ada
+  di main tetap terbuka sebagai Issue #104; Issue #93 dan seluruh counterexample statistik juga tetap
+  OPEN tanpa root-cause/unrelatedness claim. Tidak ada klaim baru tentang OS preference, hardware/live
+  DPI, accessibility/UIA, real window/resource, framework produksi, atau measured performance A-045.
+  Tugas berikutnya P-042 tetap TODO dan tidak dimulai dalam closeout ini.
+- Koreksi append-only: commit awal `f337fef` keliru memberi observed date 2026-12-26 pada heading closeout
+  baru; patch diamankan lalu commit diganti menjadi `a20b6bc` dengan observed GitHub 2026-12-27 UTC sesuai
+  clock run. Entri 2026-12-26 sebelumnya tidak diubah. Autofix superseded `52082470676` dibatalkan dan
+  berakhir `cancelled` tanpa commit bot. Autofix terkoreksi `52082514010` pada `a20b6bc` mempunyai nol
+  annotation dan menghasilkan `e7f184c`; dokumen turunan menunjukkan DONE 31, IN_PROGRESS 0 dan aktif kosong.
+  Bagian CONTEXT yang masih menyebut implementasi "belum terbukti"/aktif juga dikoreksi tanpa mengubah
+  batas A-045 atau memulai P-042.
