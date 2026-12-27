@@ -196,6 +196,40 @@ fn names<'a>(tasks: impl Iterator<Item = &'a Task>, separator: &str) -> Option<S
     (!names.is_empty()).then(|| names.join(separator))
 }
 
+fn binary_baseline_rows() -> Vec<Vec<String>> {
+    let mut rows = Vec::new();
+    for baseline in purity::exe::BINARY_BASELINES {
+        rows.push(vec![
+            format!(
+                "Ukuran/hash biner {} ({})",
+                baseline.target, baseline.profile
+            ),
+            format!(
+                "{} bytes; SHA-256 `{}`",
+                baseline.bytes, baseline.sha256
+            ),
+        ]);
+        let startup = baseline.startup_us.map_or_else(
+            || "belum diukur (P-010)".to_string(),
+            |micros| {
+                format!(
+                    "{} ms; metric `WaitForInputIdle`; {}",
+                    crate::startup::milliseconds(micros),
+                    baseline.evidence
+                )
+            },
+        );
+        rows.push(vec![
+            format!(
+                "Waktu mulai {} ({})",
+                baseline.target, baseline.profile
+            ),
+            startup,
+        ]);
+    }
+    rows
+}
+
 fn status_document(agents: &[Agent], facts: &Facts) -> String {
     let mut out = document("STATUS proyek Nalar");
     let all: Vec<&Agent> = agents.iter().collect();
@@ -228,20 +262,18 @@ fn status_document(agents: &[Agent], facts: &Facts) -> String {
         vec![format!("`{check}`"), result.to_string()]
     });
     // Rows that wait for the task that produces their data.
-    let pending = [
-        ("Verifikasi referensi", "belum ada (P-011, P-012)"),
-        (
-            "Baseline ukuran biner dan waktu mulai",
-            "belum diukur (P-010)",
-        ),
-    ];
+    let pending = [("Verifikasi referensi", "belum ada (P-011, P-012)")];
     let pending = pending
         .iter()
         .map(|(name, value)| vec![name.to_string(), value.to_string()]);
+    let baselines = binary_baseline_rows();
     section(
         &mut out,
         "Mutu",
-        table(&["Ukuran", "Nilai"], purity.chain(pending)),
+        table(
+            &["Ukuran", "Nilai"],
+            purity.chain(pending).chain(baselines),
+        ),
     );
     section(
         &mut out,
@@ -734,7 +766,8 @@ mod tests {
             "| AGEN-1 | P-002 a\\|b | A-001 Studi |",
             "- AGEN-1: 2026-01-02 00:00 UTC, P-001",
             "| `purity deps` | gagal |",
-            "| Baseline ukuran biner dan waktu mulai | belum diukur (P-010) |",
+            "| Ukuran/hash biner x86_64-pc-windows-msvc (debug) | 1732096 bytes; SHA-256 `3c85dd21cc3fa8b60d4909e41f72acae34594ad5f8c49ed499fb22531a0e3f63` |",
+            "| Waktu mulai x86_64-pc-windows-msvc (debug) | belum diukur (P-010) |",
             "| `platform/xtask` | 0 |",
             "| `for:agent2` | 2 |",
             "| A.8 | 1 | 0 | 1 |",

@@ -85,9 +85,16 @@
   `4c500ba` CI `52132096976` dan guard `52132096896` hijau dengan 307 tes serta registry-check nol
   finding pada 71/811. CI merah `52128172687` pada `a2d4eb1` tetap dicatat; Issue #113 ditutup dengan
   bukti hijau berikutnya. Sinkronisasi `617e02f3b1f885b618fe168f3ea8f8fc14e26224` tree-identik.
-  ADR PLATFORM-0003 mengoreksi klaim Z-order dan memuat batas bukti. Tidak ada klaim review visual/
-  ZIP, hardware/live-DPI, accessibility/UIA, performa, framework produksi, P-010 atau P-041. Status
-  DONE record ini efektif di main setelah PR closeout sendiri hijau, merge, dan merged-main hijau.
+  Closeout final PR **#115**/head `17fc551cdd7dd3e1cb4983ec7f03ddfe11ebb14a` lulus PR CI/guard
+  `52136704070`/`52136704072` dan digest `161224942051`; exact bot `01577a8` lulus
+  `52133939851`/`52133942456`. Squash `bf3d17d527110b4ecae189e8497d9ff13cd9adbe` lulus merged-main
+  CI `52139973134` (fast `161226389407`, x64 `161229415066`, ARM64 `161229415077`) dan guard
+  `52139972984`/`161226388832`; digest `161234553094` skipped sesuai aturan. Bukti akhir
+  `issuecomment-8125876926` terverifikasi dan sinkronisasi
+  `ba543eeaaa6c82f6198f5ead99ef7d403c5774c7` tree-identik. ADR PLATFORM-0003 mengoreksi klaim
+  Z-order dan memuat batas bukti. Tidak ada klaim review visual/ZIP, hardware/live-DPI,
+  accessibility/UIA, performa, framework produksi, P-010 atau P-041. Status DONE efektif di main
+  setelah PR #115 sendiri hijau, merge, dan merged-main hijau.
 - KIM v1 aditif Issue #57 (PR #60): `text_id` memakai pointer RFC 6901 dengan string dasar Inggris;
   anotasi kanonik `hline`/`vline`/`note`; `TableColumn.bounded` bawaan `false` untuk abs(nilai) ≤ 1.
   Adopsi `stat-report` dilacak di Issue #61; kontrak ini tidak otomatis mengubah builder, UI, renderer,

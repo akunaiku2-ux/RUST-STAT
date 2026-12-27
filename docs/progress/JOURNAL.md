@@ -1733,3 +1733,33 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   sebagai bukti produk. Exact guard `52133942456`/job `161207053320` pada bot hijau dengan nol finding;
   exact CI `52133939851` masih menunggu hasil saat catatan ini ditulis. Tidak ada dispatch tambahan
   untuk mengejar atau menyembunyikan kejadian tersebut.
+
+## 2026-12-27 UTC, rekonsiliasi bukti final P-009
+
+- PR **#115** dengan head `17fc551cdd7dd3e1cb4983ec7f03ddfe11ebb14a` telah lulus PR CI/guard
+  `52136704070`/`52136704072` dan digest `161224942051`. Exact-head bot `01577a8` juga lulus CI/guard
+  `52133939851`/`52133942456`. Squash merge menghasilkan
+  `bf3d17d527110b4ecae189e8497d9ff13cd9adbe`.
+- Merged-main `bf3d17d` lulus CI `52139973134` (fast `161226389407`, x64 `161229415066`, ARM64
+  `161229415077`; digest `161234553094` skipped sesuai aturan push) dan guard `52139972984` dengan
+  job `161226388832`. Kedua lane Windows melaporkan 307 tes, registry-check nol finding pada
+  71 implemented/811 planned, capture nyata 640×420/113 colours/agreement 1.000, clean exit 0,
+  serta artefak resource/hash. Komentar bukti `issuecomment-8125876926` telah diposting dan dibaca
+  kembali melalui API. Sinkronisasi branch `ba543eeaaa6c82f6198f5ead99ef7d403c5774c7` mempunyai
+  tree identik dengan `origin/main`.
+- LEDGER, TRACEABILITY, dan narasi CONTEXT dikoreksi agar tidak lagi menggantungkan closeout pada
+  kondisi lama. Ini rekonsiliasi administratif atas bukti yang sudah ada, bukan klaim tambahan:
+  P-009 tetap hanya mencakup resource, native x64/ARM64 window, real screen pixels, clean close,
+  dan artefak; bukan production UI, hardware/live-DPI, accessibility/UIA, performa, P-010, atau
+  P-041. Issue #93/#104 dan PR #112 tidak diubah.
+
+## 2026-12-27 UTC, mulai P-010 pemeriksaan PE dan kemurnian
+
+- P-009 telah selesai untuk scope yang dibatasi; sesuai urutan LEDGER, P-010 ditandai IN_PROGRESS.
+  Pekerjaan ini mencakup daftar impor sistem yang diturunkan dari biner x64/ARM64 nyata, baseline
+  ukuran/SHA-256 dengan penolakan drift tanpa catatan ADR, pengukuran startup host `WaitForInputIdle`,
+  artefak `startup.json` dan `PURITY-REPORT.md`, serta integrasi `purity all` pada lane Windows/main.
+- Metric startup akan dinyatakan sebagai waktu monotonic host dari segera sebelum `Command::spawn`
+  sampai `WaitForInputIdle` mengembalikan sukses. Ini bukan pengukuran cold-cache, first-pixel,
+  hardware benchmark, atau responsivitas UI; capture nyata dan gate agreement P-009 tetap dipertahankan.
+  Belum ada hasil CI atau status DONE untuk P-010 pada entri ini.

@@ -3,4 +3,12 @@ xtask = "run --quiet --package xtask --"
 
 # Static CRT (no Visual C++ Redistributable) and Control Flow Guard for every Windows binary.
 [target.'cfg(all(windows, target_env = "msvc"))']
-rustflags = ["-C", "target-feature=+crt-static", "-C", "control-flow-guard"]
+rustflags = [
+    "-C",
+    "target-feature=+crt-static",
+    "-C",
+    "control-flow-guard",
+    # Content-derived PE/PDB identifiers make repeated links comparable for the P-010 hash gate.
+    "-C",
+    "link-arg=/Brepro",
+]

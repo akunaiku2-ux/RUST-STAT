@@ -21,6 +21,7 @@ mod registry;
 mod report;
 mod schema;
 mod status;
+mod startup;
 mod workflows;
 
 use std::path::Path;

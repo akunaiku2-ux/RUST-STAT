@@ -1,6 +1,7 @@
 //! `purity exe`: a built Windows program is 64-bit, imports system DLLs only, runs no .NET code,
 //! embeds no other program and has the required mitigations and manifest settings (A.14.5).
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use object::LittleEndian as LE;
@@ -8,11 +9,14 @@ use object::pe;
 use object::read::pe::{
     ImageNtHeaders, ImageOptionalHeader, PeFile64, ResourceDirectoryEntryData, ResourceNameOrId,
 };
+use sha2::{Digest, Sha256};
 
 use super::Check;
+use crate::startup;
 
-/// DLLs of every Windows 11 installation that the program may import, in lower case. The list is
-/// provisional: P-010 derives it from the imports of the real binaries and records it in an ADR.
+/// Normalized imports observed in both real P-009 binaries (merged-main CI 52139973134,
+/// jobs 161229415066 and 161229415077). This is a reviewed system-DLL list, not a provisional
+/// allowance for arbitrary runtime libraries.
 pub const SYSTEM_DLLS: &[&str] = &[
     "api-ms-win-core-synch-l1-2-0.dll",
     "bcryptprimitives.dll",
@@ -21,32 +25,316 @@ pub const SYSTEM_DLLS: &[&str] = &[
     "ntdll.dll",
     "user32.dll",
 ];
+
+/// A recorded target/profile baseline. Startup is filled only from a real hosted measurement;
+/// `None` means that no startup number is being claimed yet.
+#[derive(Clone, Copy, Debug)]
+pub struct BinaryBaseline {
+    pub target: &'static str,
+    pub profile: &'static str,
+    pub machine: u16,
+    pub bytes: usize,
+    pub sha256: &'static str,
+    pub startup_us: Option<u64>,
+    pub evidence: &'static str,
+    /// A unique review marker that must also occur in the ADR beside the changed values.
+    pub annotation: &'static str,
+}
+
+pub const BINARY_BASELINES: &[BinaryBaseline] = &[
+    BinaryBaseline {
+        target: "x86_64-pc-windows-msvc",
+        profile: "debug",
+        machine: 0x8664,
+        bytes: 1_732_096,
+        sha256: "3c85dd21cc3fa8b60d4909e41f72acae34594ad5f8c49ed499fb22531a0e3f63",
+        startup_us: None,
+        evidence: "P-009 merged-main CI 52139973134/job/161229415066; P-010 startup pending",
+        annotation: "P-010-DEBUG-X64-BASELINE-001",
+    },
+    BinaryBaseline {
+        target: "aarch64-pc-windows-msvc",
+        profile: "debug",
+        machine: 0xaa64,
+        bytes: 1_385_984,
+        sha256: "b8fbfd70b682684b91742b9ce9bb31284f26c10483d0919ee857db1fbcd7d62f",
+        startup_us: None,
+        evidence: "P-009 merged-main CI 52139973134/job/161229415077; P-010 startup pending",
+        annotation: "P-010-DEBUG-ARM64-BASELINE-001",
+    },
+];
+
+const BASELINE_ADR: &str = "docs/adr/PLATFORM-0006-purity-guard.md";
 /// The Windows 10 and 11 compatibility identifier of the application manifest (lower case).
 const WINDOWS_10_ID: &str = "{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}";
 /// Resource trees have three levels; anything far larger is broken or hostile.
 const MAX_RESOURCE_NODES: usize = 10_000;
 
-pub fn check(path: &Path, allowed: &[&str]) -> Result<Check, String> {
+fn baseline_for(machine: pe::Machine, profile: &str) -> Option<&'static BinaryBaseline> {
+    BINARY_BASELINES
+        .iter()
+        .find(|baseline| baseline.machine == machine.0 && baseline.profile == profile)
+}
+
+fn target_for_machine(machine: pe::Machine) -> Option<&'static str> {
+    if machine == pe::IMAGE_FILE_MACHINE_AMD64 {
+        Some("x86_64-pc-windows-msvc")
+    } else if machine == pe::IMAGE_FILE_MACHINE_ARM64 {
+        Some("aarch64-pc-windows-msvc")
+    } else {
+        None
+    }
+}
+
+/// The standalone command inspects the debug profile unless a caller supplies another profile
+/// through the complete lane API. Release evidence never inherits the debug baseline implicitly.
+pub fn check_at(root: &Path, path: &Path, allowed: &[&str]) -> Result<Check, String> {
+    check_impl(root, path, allowed, "debug", true, false)
+}
+
+/// Structural checks only, used before launching an executable. Baseline and startup evidence are
+/// checked after the smoke run so an intentional baseline change cannot prevent its own measurement.
+pub fn check_structure_at(path: &Path, allowed: &[&str]) -> Result<Check, String> {
+    check_impl(Path::new("."), path, allowed, "debug", false, false)
+}
+
+pub fn check_all_at(
+    root: &Path,
+    path: &Path,
+    allowed: &[&str],
+    profile: &str,
+    startup_required: bool,
+) -> Result<Check, String> {
+    check_impl(root, path, allowed, profile, true, startup_required)
+}
+
+fn check_impl(
+    root: &Path,
+    path: &Path,
+    allowed: &[&str],
+    profile: &str,
+    enforce_baseline: bool,
+    startup_required: bool,
+) -> Result<Check, String> {
     let name = path.display().to_string();
     let data = std::fs::read(path).map_err(|error| format!("cannot read {name}: {error}"))?;
     let image = inspect(&data, allowed).map_err(|error| format!("{name}: {error}"))?;
+    let hash = sha256_hex(&data);
+    let Image {
+        problems,
+        imports,
+        machine,
+    } = image;
+    let baseline = if enforce_baseline {
+        baseline_for(machine, profile)
+    } else {
+        None
+    };
     let mut check = Check::default();
-    for problem in image.problems {
+    for problem in problems {
         check.problem(Some(&name), format!("{name}: {problem}"));
+    }
+    if enforce_baseline {
+        if baseline.is_none()
+            && let Some(target) = target_for_machine(machine)
+        {
+            check.problem(
+                Some(&name),
+                format!(
+                    "{name}: no recorded {profile} baseline for {target}; measure a fresh link and add its typed values, ADR annotation, and evidence"
+                ),
+            );
+        }
+        for problem in baseline_problems(root, &data, machine, profile, &hash) {
+            check.problem(Some(&name), format!("{name}: {problem}"));
+        }
     }
     check.notes.push(format!(
         "purity exe: {name}, {} bytes, imports {}",
         data.len(),
-        image.imports.join(", ")
+        imports.join(", ")
     ));
-    check.details.push("| Imported DLL | Result |".to_string());
+    check.notes.push(format!("purity exe SHA-256: {hash}"));
+    check.details.push("| Imported DLL (normalized) | Result |".to_string());
     check.details.push("|---|---|".to_string());
-    for dll in &image.imports {
-        let listed = allowed.contains(&dll.to_ascii_lowercase().as_str());
+    let normalized: BTreeSet<String> = imports
+        .iter()
+        .map(|dll| dll.to_ascii_lowercase())
+        .collect();
+    for dll in normalized {
+        let listed = allowed.contains(&dll.as_str());
         let result = if listed { "system DLL" } else { "NOT ALLOWED" };
         check.details.push(format!("| {dll} | {result} |"));
     }
+    if let Some(baseline) = baseline {
+        check.details.push(String::new());
+        check.details.push("| Baseline field | Recorded | Actual |".to_string());
+        check.details.push("|---|---|---|".to_string());
+        check.details.push(format!(
+            "| target/profile | {} ({}) | {} ({profile}) |",
+            baseline.target,
+            baseline.profile,
+            target_for_machine(machine).unwrap_or("unknown")
+        ));
+        check.details.push(format!(
+            "| bytes | {} | {} |",
+            baseline.bytes,
+            data.len()
+        ));
+        check.details.push(format!(
+            "| SHA-256 | {} | {hash} |",
+            baseline.sha256
+        ));
+        check.details.push(format!("| evidence | {} | |", baseline.evidence));
+        check.details.push(format!("| annotation | {} | |", baseline.annotation));
+    }
+
+    if enforce_baseline || startup_required {
+        let startup_path = path
+            .parent()
+            .unwrap_or_else(|| Path::new("."))
+            .join("startup.json");
+        let expected_target = baseline
+            .map(|baseline| baseline.target)
+            .or_else(|| target_for_machine(machine));
+        match (startup::Evidence::read(&startup_path), expected_target) {
+            (Ok(Some(evidence)), Some(target)) => {
+                if let Err(error) = evidence.matches(target, profile, data.len(), &hash) {
+                    check.problem(Some(&name), format!("{name}: {error}"));
+                } else if startup_required && evidence.runner != startup::HOSTED_RUNNER {
+                    check.problem(
+                        Some(&name),
+                        format!(
+                            "{name}: startup baseline evidence must come from a hosted Windows runner, not {}",
+                            evidence.runner
+                        ),
+                    );
+                } else {
+                    let recorded = baseline.map_or_else(
+                        || "no recorded baseline".to_string(),
+                        |baseline| {
+                            baseline.startup_us.map_or_else(
+                                || "not yet recorded".to_string(),
+                                |micros| format!("{} ms", startup::milliseconds(micros)),
+                            )
+                        },
+                    );
+                    check.notes.push(format!(
+                        "startup {} ms ({}); profile={}, runner={}, recorded baseline={}",
+                        startup::milliseconds(evidence.startup_us),
+                        startup::METRIC,
+                        evidence.profile,
+                        evidence.runner,
+                        recorded
+                    ));
+                    check.details.push(String::new());
+                    check.details.push("| Startup field | Value |".to_string());
+                    check.details.push("|---|---|".to_string());
+                    check.details.push(format!("| metric | {} |", startup::METRIC));
+                    check.details.push(format!("| definition | {} |", startup::DEFINITION));
+                    check.details.push(format!("| limitations | {} |", startup::LIMITATIONS));
+                    check.details.push(format!("| target | {} |", evidence.target));
+                    check.details.push(format!("| profile | {} |", evidence.profile));
+                    check.details.push(format!("| runner | {} |", evidence.runner));
+                    check.details.push(format!(
+                        "| startup | {} ms |",
+                        startup::milliseconds(evidence.startup_us)
+                    ));
+                    check.details.push(format!(
+                        "| process wall | {} ms |",
+                        startup::milliseconds(evidence.process_wall_us)
+                    ));
+                }
+            }
+            (Ok(Some(_)), None) => {
+                check.problem(
+                    Some(&name),
+                    format!("{name}: cannot determine the target for startup evidence"),
+                );
+            }
+            (Ok(None), _) if startup_required => {
+                check.problem(
+                    Some(&name),
+                    format!(
+                        "{name}: missing {} startup evidence after the real smoke run",
+                        startup_path.display()
+                    ),
+                );
+            }
+            (Ok(None), _) => {}
+            (Err(error), _) => check.problem(Some(&name), format!("{name}: {error}")),
+        }
+    }
     Ok(check)
+}
+
+fn baseline_problems(
+    root: &Path,
+    data: &[u8],
+    machine: pe::Machine,
+    profile: &str,
+    hash: &str,
+) -> Vec<String> {
+    let Some(baseline) = baseline_for(machine, profile) else {
+        return Vec::new();
+    };
+    let mut problems = Vec::new();
+    if data.len() != baseline.bytes {
+        problems.push(format!(
+            "binary size {} differs from recorded P-010 baseline {} for {} ({}); update the typed baseline and ADR together with an intentional change note",
+            data.len(),
+            baseline.bytes,
+            baseline.target,
+            baseline.profile
+        ));
+    }
+    if hash != baseline.sha256 {
+        problems.push(format!(
+            "binary SHA-256 {hash} differs from recorded P-010 baseline {} for {} ({}); update the typed baseline and ADR together with an intentional change note",
+            baseline.sha256, baseline.target, baseline.profile
+        ));
+    }
+    let adr_path = root.join(BASELINE_ADR);
+    let adr = match std::fs::read_to_string(&adr_path) {
+        Ok(adr) => adr,
+        Err(error) => {
+            problems.push(format!("cannot read {}: {error}", adr_path.display()));
+            return problems;
+        }
+    };
+    let mut required = vec![
+        baseline.target.to_string(),
+        baseline.profile.to_string(),
+        baseline.bytes.to_string(),
+        baseline.sha256.to_string(),
+        baseline.evidence.to_string(),
+    ];
+    if let Some(startup_us) = baseline.startup_us {
+        required.push(startup_us.to_string());
+    }
+    // All values and the review marker must occur together. A hash pasted elsewhere in the ADR is
+    // not an annotation for this baseline row.
+    let documented = adr.lines().any(|line| {
+        line.contains(baseline.annotation)
+            && required
+                .iter()
+                .all(|value| line.contains(value.as_str()))
+    });
+    if !documented {
+        problems.push(format!(
+            "{} lacks one ADR row containing the target/profile, size, hash, evidence, startup (when recorded), and annotation {} for this baseline",
+            adr_path.display(),
+            baseline.annotation
+        ));
+    }
+    problems
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    Sha256::digest(bytes)
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
 }
 
 /// A leaf of the resource tree, including its ordinal type, name, and language when present.
@@ -62,6 +350,7 @@ struct Image {
     problems: Vec<String>,
     /// Names of the imported and delay-loaded DLLs.
     imports: Vec<String>,
+    machine: pe::Machine,
 }
 
 fn inspect(data: &[u8], allowed: &[&str]) -> Result<Image, String> {
@@ -128,7 +417,11 @@ fn inspect(data: &[u8], allowed: &[&str]) -> Result<Image, String> {
     if manifests == 0 {
         problems.push("has no application manifest".to_string());
     }
-    Ok(Image { problems, imports })
+    Ok(Image {
+        problems,
+        imports,
+        machine,
+    })
 }
 
 fn imports(file: &PeFile64) -> Result<Vec<String>, String> {
@@ -489,5 +782,57 @@ mod tests {
     #[test]
     fn rejects_files_that_are_not_64_bit_programs() {
         assert!(inspect(b"#!/bin/sh\n", SYSTEM_DLLS).is_err());
+    }
+
+    #[test]
+    fn baseline_values_require_their_adr_annotation() {
+        let baseline = &BINARY_BASELINES[0];
+        let root = std::env::temp_dir().join(format!("nalar-baseline-{}", std::process::id()));
+        let adr = root.join(BASELINE_ADR);
+        std::fs::create_dir_all(adr.parent().expect("ADR parent")).expect("ADR directory");
+        let data = vec![0; baseline.bytes];
+        let machine = pe::Machine(baseline.machine);
+        let documented = format!(
+            "{} {} {} {} {}",
+            baseline.target,
+            baseline.profile,
+            baseline.bytes,
+            baseline.sha256,
+            baseline.evidence
+        );
+        std::fs::write(&adr, format!("{documented} {}", baseline.annotation)).expect("ADR");
+        assert!(
+            baseline_problems(&root, &data, machine, baseline.profile, baseline.sha256).is_empty(),
+            "documented baseline should pass"
+        );
+        std::fs::write(&adr, documented).expect("ADR without annotation");
+        let problems = baseline_problems(&root, &data, machine, baseline.profile, baseline.sha256);
+        assert!(
+            problems
+                .iter()
+                .any(|problem| problem.contains("lacks one ADR row")),
+            "{problems:?}"
+        );
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn prelaunch_structure_does_not_confuse_baseline_drift_with_pe_damage() {
+        let root = std::env::temp_dir().join(format!("nalar-structure-{}", std::process::id()));
+        std::fs::create_dir_all(&root).expect("directory");
+        let path = root.join("Nalar.exe");
+        std::fs::write(&path, build(&good())).expect("PE fixture");
+        let structural = check_structure_at(&path, SYSTEM_DLLS).expect("structural check");
+        assert!(structural.findings.is_empty(), "{:?}", structural.findings);
+        let complete = check_at(&root, &path, SYSTEM_DLLS).expect("complete check");
+        assert!(
+            complete
+                .findings
+                .iter()
+                .any(|finding| finding.message.contains("differs from recorded")),
+            "{:?}",
+            complete.findings
+        );
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

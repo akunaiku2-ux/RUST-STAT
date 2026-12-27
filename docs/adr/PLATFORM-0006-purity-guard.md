@@ -55,9 +55,55 @@ list; `vcruntime*` or `msvcp*` means the CRT is not static. A resource that star
 is rejected. The manifest is required: `PerMonitorV2`, `longPathAware`, `activeCodePage` UTF-8,
 `supportedOS` Windows 10/11, `asInvoker`.
 
-**The system DLL list is still provisional** (`SYSTEM_DLLS` in `platform/xtask`): P-010 derives it
-from a real binary and revises it through an ADR, and adds the record of binary size and hash
-(A.14.5: fail when they change without a record).
+### P-010 revision: observed imports and recorded baselines (2026-12-27)
+
+The normalized import set below was observed in both real P-009 debug binaries, x64 job
+`161229415066` and ARM64 job `161229415077` of merged-main CI `52139973134`. Raw PE tables can
+print the same DLL with different casing (for example `kernel32.dll` and `KERNEL32.dll`); the guard
+normalizes case and reports the set, rather than treating casing as a new dependency.
+
+| Normalized DLL | Observed x64 | Observed ARM64 | Decision |
+|---|---|---|---|
+| `api-ms-win-core-synch-l1-2-0.dll` | yes | yes | Windows API-set system DLL |
+| `bcryptprimitives.dll` | yes | yes | Windows cryptography primitive DLL |
+| `gdi32.dll` | yes | yes | Windows graphics DLL |
+| `kernel32.dll` | yes | yes | Windows core DLL |
+| `ntdll.dll` | yes | yes | Windows native system DLL |
+| `user32.dll` | yes | yes | Windows windowing DLL |
+
+This is the reviewed `SYSTEM_DLLS` typed Rust list, not a general exception for third-party or
+runtime DLLs. `vcruntime*.dll`, `msvcp*.dll`, a COM descriptor, and every unlisted import remain
+failures. Adding an import requires new real-binary evidence and a revision of this table and the
+typed list in the same change.
+
+The first size/hash observations are **debug-profile CI observations**, not universal release
+baselines. Their initial annotation is `P-010-DEBUG-X64-BASELINE-001` /
+`P-010-DEBUG-ARM64-BASELINE-001`; startup is deliberately still unrecorded until a real host
+measurement exists.
+
+| Target | Profile | Bytes | SHA-256 | Evidence | Startup | Annotation |
+|---|---|---:|---|---|---|---|
+| `x86_64-pc-windows-msvc` | debug | 1732096 | `3c85dd21cc3fa8b60d4909e41f72acae34594ad5f8c49ed499fb22531a0e3f63` | P-009 merged-main CI 52139973134/job/161229415066; P-010 startup pending | not yet recorded | `P-010-DEBUG-X64-BASELINE-001` |
+| `aarch64-pc-windows-msvc` | debug | 1385984 | `b8fbfd70b682684b91742b9ce9bb31284f26c10483d0919ee857db1fbcd7d62f` | P-009 merged-main CI 52139973134/job/161229415077; P-010 startup pending | not yet recorded | `P-010-DEBUG-ARM64-BASELINE-001` |
+
+These initial values are provisional because the P-009 links did not use the reproducible-link
+policy below. P-010 must replace them with measurements from fresh `/Brepro` links and record the
+new annotation, exact head, run/job IDs, and startup microseconds here and in `BINARY_BASELINES`.
+A size or SHA-256 mismatch fails the complete `purity exe`/`purity all` check. Changing the typed
+values without the matching ADR annotation and evidence also fails; a release profile needs its
+own separately measured baseline and must not inherit these debug values.
+
+For comparable links, Windows MSVC uses `-C link-arg=/Brepro`; the exe lane cleans only
+`nalar-windows` before linking so a cached executable cannot masquerade as a fresh measurement.
+This is a reproducibility control for the stated runner/toolchain/profile scope, not a claim that
+all local toolchains or future release artifacts are byte-identical.
+
+The startup artifact is `startup.json` beside `Nalar.exe`. Its metric is `WaitForInputIdle`:
+host monotonic time from immediately before `Command::spawn` until `WaitForInputIdle` returns
+zero, with a ten-second timeout. It is written only after real screen capture, the existing
+agreement/colour gates, and clean close pass. It is **not** a cold-cache, first-pixel, hardware, or
+UI-responsiveness benchmark. The complete post-smoke `purity all` lane requires this artifact to
+match the current target, byte size, and SHA-256; a missing or stale artifact fails.
 
 ### `purity pkg`
 
@@ -76,7 +122,9 @@ rejected. The installer payload is added in P-036.
 
 - `ci-fast` and `ci-guard` run `purity src` and `purity deps`; `ci-guard` also applies to PRs that
   only change documents.
-- `purity exe` and `purity pkg` are first tested with real binaries in P-010 (hello) and P-036
-  (installer); `purity all` on `main` is added with the Windows lane (P-009/P-010).
+- P-010 runs the structural PE gate before launch and the complete `purity all` gate after the real
+  smoke on both Windows lanes, including merged `main`; it uploads `PURITY-REPORT.md`,
+  `startup.json`, the executable, and its hash with the lane artifacts. Package purity remains
+  separate P-036/P-037 work and is not claimed complete.
 - The source checks are textual heuristics. The last net is `purity exe`, which examines the binary
-  that was actually linked.
+  that was actually linked and compares its recorded size/hash and post-smoke startup evidence.
