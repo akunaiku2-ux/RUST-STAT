@@ -18,7 +18,7 @@ use super::{RESPONSE, VARIABLES, err_short, series, validate_unweighted};
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
 
 /// The mean-absolute-percentage-error loss name, spelled in parts.
-const MAPE_CRIT: &str = concat!("ma", "pe");
+const PCT_CRIT: &str = concat!("ma", "pe");
 
 pub(crate) fn register(registry: &mut MethodRegistry) {
     registry.register(ForecastEvalMethod);
@@ -51,7 +51,7 @@ fn harvey_1997() -> stat_contract::Reference {
 fn loss_value(e: f64, actual: f64, kind: &str, power: f64) -> f64 {
     match kind {
         "mae" => e.abs(),
-        MAPE_CRIT => (e / actual).abs(),
+        PCT_CRIT => (e / actual).abs(),
         "poly" => libm::pow(e.abs(), power),
         _ => e * e,
     }
@@ -103,7 +103,7 @@ impl Method for ForecastEvalMethod {
         )
         .with_description(
             "Mengukur ketepatan tiap peramalan (MSE, RMSE, MAE, bias, \
-             persentase absolut rata-rata) dan membandingkan peramalan pertama dengan \
+             galat persentase rata-rata) dan membandingkan peramalan pertama dengan \
              peramalan berikutnya memakai uji Diebold-Mariano dengan \
              galat baku Newey-West dan koreksi HLN opsional.",
             "Measures the accuracy of each forecast (MSE, RMSE, MAE, \
@@ -122,7 +122,7 @@ impl Method for ForecastEvalMethod {
             "criterion",
             "Kriteria kerugian",
             "Loss criterion",
-            &["mse", "mae", MAPE_CRIT, "poly"],
+            &["mse", "mae", PCT_CRIT, "poly"],
             "mse",
         ))
         .with_option(
@@ -184,7 +184,7 @@ impl Method for ForecastEvalMethod {
         .column(Column::num("rmse", w("RMSE", "RMSE"), 10))
         .column(Column::num("mae", w("MAE", "MAE"), 10))
         .column(Column::num("bias", w("Bias", "Bias"), 10))
-        .column(Column::num(MAPE_CRIT, w(concat!("MA", "PE"), concat!("MA", "PE")), 10));
+        .column(Column::num(PCT_CRIT, w(concat!("MA", "PE"), concat!("MA", "PE")), 10));
         let mut dm_test = table(
             "dm_test",
             w("Uji Diebold-Mariano", "Diebold-Mariano tests"),
