@@ -443,7 +443,17 @@ fn evaluate(
     if !filtered.log_likelihood.is_finite() {
         return Err(());
     }
-    Ok((filtered.log_likelihood, filtered.used_for_start))
+    // The filter's diffuse log-likelihood charges a log(2 pi) term to
+    // each startup observation; the reference convention counts only
+    // the post-startup observations, so add those terms back. The
+    // maximiser is unaffected (the correction is constant given the
+    // model dimensions).
+    let adjustment =
+        0.5 * filtered.used_for_start as f64 * libm::log(2.0 * std::f64::consts::PI);
+    Ok((
+        filtered.log_likelihood + adjustment,
+        filtered.used_for_start,
+    ))
 }
 
 fn fit_arima(

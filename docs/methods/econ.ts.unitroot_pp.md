@@ -37,7 +37,7 @@ Use it as a nonparametric alternative to the Augmented Dickey-Fuller test: the s
 ## References
 
 - Phillips, P. C. B., & Perron, P. (1988). Testing for a unit root in time series regression. Biometrika, 75, 335-346. <https://doi.org/10.1093/biomet/75.2.335> Used for: The nonparametric Z(t) and Z(alpha) corrections for autocorrelated errors.
-- MacKinnon, J. G. (1996). Numerical distribution functions for unit root and cointegration tests. Journal of Applied Econometrics, 11, 601-618. Used for: Critical values for residual-based cointegration tests.
+- MacKinnon, J. G. (1996). Numerical distribution functions for unit root and cointegration tests. Journal of Applied Econometrics, 11, 601-618. Used for: Numerical distribution functions and p-value response surfaces.
 
 ## Verification
 

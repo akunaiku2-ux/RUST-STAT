@@ -38,7 +38,7 @@ Use it to test whether a series has a unit root, the usual first step before cho
 
 - Dickey, D. A., & Fuller, W. A. (1979). Distribution of the estimators for autoregressive time series with a unit root. Journal of the American Statistical Association, 74, 427-431. <https://doi.org/10.1080/01621459.1979.10482531> Used for: The unit-root test regression and the statistic's distribution.
 - Said, S. E., & Dickey, D. A. (1984). Testing for unit roots in autoregressive-moving average models of unknown order. Biometrika, 71, 599-607. <https://doi.org/10.1093/biomet/71.3.599> Used for: The ADF regression with differenced lags for ARMA errors.
-- MacKinnon, J. G. (1996). Numerical distribution functions for unit root and cointegration tests. Journal of Applied Econometrics, 11, 601-618. Used for: Critical values for residual-based cointegration tests.
+- MacKinnon, J. G. (1996). Numerical distribution functions for unit root and cointegration tests. Journal of Applied Econometrics, 11, 601-618. Used for: Numerical distribution functions and p-value response surfaces.
 
 ## Verification
 

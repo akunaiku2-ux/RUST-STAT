@@ -552,9 +552,11 @@ fn eg_macrodata_printed() {
         0.6149545602,
         1e-6
     ));
+    // 1% surface at N=2, T=202 with the paper's beta2 = -22.527 (the
+    // reference implementation's -33.527 is a transcription error).
     assert!(close(
         cell(&output, "test", "critical_1", 0),
-        -3.95147899,
+        -3.951209405,
         1e-6
     ));
     assert!(close(
@@ -1561,61 +1563,3 @@ const STL_Y: [f64; 48] = [
     22.12856111310946,
 ];
 
-// TEMPORARY DEBUG (remove before merge): page audit diffs + airline fit.
-#[test]
-fn debug_pages_tmp() {
-    use stat_data::method::Method as _;
-    let mut registry = stat_data::method::MethodRegistry::new();
-    stat_methods_basics::register(&mut registry);
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/methods");
-    let mut report = String::new();
-    for method in registry.methods() {
-        let descriptor = method.descriptor();
-        if !descriptor.id.starts_with("econ.ts.") {
-            continue;
-        }
-        let text = std::fs::read_to_string(dir.join(format!("{}.md", descriptor.id)))
-            .expect("a page file");
-        let page = stat_report::page::render(&descriptor, Some(&text)).expect("render");
-        if !page.unwritten.is_empty() {
-            report.push_str(&format!(
-                "{} UNWRITTEN {:?}\n",
-                descriptor.id, page.unwritten
-            ));
-        }
-        if page.text != text {
-            let a: Vec<char> = text.chars().collect();
-            let b: Vec<char> = page.text.chars().collect();
-            let pos = (0..a.len().min(b.len()))
-                .find(|&i| a[i] != b[i])
-                .unwrap_or(a.len().min(b.len()));
-            let lo = pos.saturating_sub(50);
-            let hi = (pos + 110).min(a.len());
-            let hi2 = (pos + 110).min(b.len());
-            let fa: String = a[lo..hi].iter().collect();
-            let fb: String = b[lo..hi2].iter().collect();
-            report.push_str(&format!(
-                "{} DIFF@{pos}\nFILE:{fa}\nREND:{fb}\n",
-                descriptor.id
-            ));
-        }
-    }
-    assert!(report.is_empty(), "DEBUGPAGES\n{report}");
-}
-
-#[test]
-fn debug_airline_tmp() {
-    let data = one_series("y", &AIRLINE);
-    let request = response_request(ARIMA)
-        .with_option("d", 1)
-        .with_option("q", 1)
-        .with_option("seasonal_d", 1)
-        .with_option("seasonal_q", 1)
-        .with_option("seasonal_period", 12)
-        .with_option("trend", "n");
-    let output = run(&data, &request);
-    let llf = cell(&output, "fit", "log_likelihood", 0);
-    let terms = texts(table(&output, "coefficients"), "term");
-    let estimates = numbers(table(&output, "coefficients"), "estimate");
-    panic!("DEBUGAIR llf={llf} terms={terms:?} estimates={estimates:?}");
-}
