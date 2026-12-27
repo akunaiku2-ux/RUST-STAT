@@ -107,7 +107,11 @@ impl ResourceFile {
             return Err(ResourceError::new("ICO image count is outside 1..=256"));
         }
         let directory_end = 6_usize
-            .checked_add(count.checked_mul(16).ok_or_else(|| ResourceError::new("ICO directory overflow"))?)
+            .checked_add(
+                count
+                    .checked_mul(16)
+                    .ok_or_else(|| ResourceError::new("ICO directory overflow"))?,
+            )
             .ok_or_else(|| ResourceError::new("ICO directory overflow"))?;
         if directory_end > ico.len() {
             return Err(ResourceError::new("truncated ICO directory"));
@@ -123,12 +127,16 @@ impl ResourceFile {
             let entry = ico
                 .get(at..at + 16)
                 .ok_or_else(|| ResourceError::new("truncated ICO directory entry"))?;
-            let length = u32::from_le_bytes(entry[8..12].try_into().map_err(|_| {
-                ResourceError::new("invalid ICO image length")
-            })?) as usize;
-            let offset = u32::from_le_bytes(entry[12..16].try_into().map_err(|_| {
-                ResourceError::new("invalid ICO image offset")
-            })?) as usize;
+            let length = u32::from_le_bytes(
+                entry[8..12]
+                    .try_into()
+                    .map_err(|_| ResourceError::new("invalid ICO image length"))?,
+            ) as usize;
+            let offset = u32::from_le_bytes(
+                entry[12..16]
+                    .try_into()
+                    .map_err(|_| ResourceError::new("invalid ICO image offset"))?,
+            ) as usize;
             let end = offset
                 .checked_add(length)
                 .ok_or_else(|| ResourceError::new("ICO image range overflow"))?;
@@ -223,8 +231,7 @@ fn validate(entry: &Resource) -> Result<(), ResourceError> {
     if entry.kind == 0 || entry.name == 0 {
         return Err(ResourceError::new("resource type and name must be nonzero"));
     }
-    u32::try_from(entry.data.len())
-        .map_err(|_| ResourceError::new("resource exceeds 4 GiB"))?;
+    u32::try_from(entry.data.len()).map_err(|_| ResourceError::new("resource exceeds 4 GiB"))?;
     Ok(())
 }
 
@@ -236,7 +243,7 @@ fn write_header(
     language: u16,
     flags: u16,
 ) -> Result<(), ResourceError> {
-    if output.len() % 4 != 0 {
+    if !output.len().is_multiple_of(4) {
         return Err(ResourceError::new("resource header is not DWORD-aligned"));
     }
     output.extend_from_slice(&data_size.to_le_bytes());
@@ -336,7 +343,10 @@ mod tests {
         assert_eq!((entries[0].kind, entries[0].name), (RT_ICON, 1));
         assert_eq!((entries[1].kind, entries[1].name), (RT_ICON, 2));
         let group = &entries[2];
-        assert_eq!((group.kind, group.name, group.language), (RT_GROUP_ICON, 1, 0x0409));
+        assert_eq!(
+            (group.kind, group.name, group.language),
+            (RT_GROUP_ICON, 1, 0x0409)
+        );
         assert_eq!(group.data.len(), 6 + 2 * 14);
         assert_eq!(&group.data[..6], &[0, 0, 1, 0, 2, 0]);
         assert_eq!(&group.data[6..18], &ico[6..18]);
@@ -379,7 +389,10 @@ mod tests {
         let mut file = ResourceFile::new();
         file.push(RT_VERSION, 1, 0, MOVEABLE | PURE, b"one")
             .expect("first");
-        assert!(file.push(RT_VERSION, 1, 0, MOVEABLE | PURE, b"two").is_err());
+        assert!(
+            file.push(RT_VERSION, 1, 0, MOVEABLE | PURE, b"two")
+                .is_err()
+        );
         assert_eq!(file.entries().len(), 1);
         assert_eq!(file.entries()[0].data, b"one");
     }

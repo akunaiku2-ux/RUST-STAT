@@ -41,7 +41,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Ukuran | Nilai |
 |---|---|
 | `purity src` | lulus |
-| `purity deps` | lulus |
+| `purity deps` | gagal |
 | Verifikasi referensi | belum ada (P-011, P-012) |
 | Ukuran biner dan waktu mulai | belum ada biner (P-009, P-010) |
 
@@ -958,6 +958,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `app/app-testkit` | 0 |
 | `app/nalar-graphics` | 0 |
 | `app/nalar-identity` | 0 |
+| `platform/nalar-windows` | 0 |
 | `platform/windows-services` | 0 |
 | `platform/xtask` | 0 |
 | `rust-core/stat-api` | 0 |

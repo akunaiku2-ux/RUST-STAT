@@ -33,9 +33,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         .create()?;
     let package_version = std::env::var("CARGO_PKG_VERSION")?;
     let fields = res::numeric_version(&package_version)?;
-    let version_number = win_resource_builder::version_info::Version::new(
-        fields[0], fields[1], fields[2], 0,
-    );
+    let version_number =
+        win_resource_builder::version_info::Version::new(fields[0], fields[1], fields[2], 0);
     let version = VersionInfo::options()
         .comments(format!("Cargo package version {package_version}"))
         .company_name("Nalar contributors")
@@ -49,7 +48,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut resources = ResourceFile::new();
     let icon_count = resources.add_icon(&ico, LANGUAGE_NEUTRAL)?;
     if icon_count != nalar_identity::ICO_SIZES.len() {
-        return Err(format!("expected {} icons, got {icon_count}", nalar_identity::ICO_SIZES.len()).into());
+        return Err(format!(
+            "expected {} icons, got {icon_count}",
+            nalar_identity::ICO_SIZES.len()
+        )
+        .into());
     }
     resources.push(
         RT_VERSION,
@@ -86,4 +89,3 @@ fn write_if_changed(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     }
     std::fs::write(path, bytes)
 }
-
