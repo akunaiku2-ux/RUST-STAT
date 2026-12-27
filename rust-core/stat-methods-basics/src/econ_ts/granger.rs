@@ -78,12 +78,12 @@ fn lag_block(
     }
     let mut restricted: Vec<Vec<f64>> = det_cols.clone();
     for i in 0..m {
-        restricted.push((0..na).map(|t| y[m - i + t]).collect());
+        restricted.push((0..na).map(|t| y[m - 1 - i + t]).collect());
     }
     let mut unrestricted = restricted.clone();
     for cause in causes {
         for i in 0..m {
-            unrestricted.push((0..na).map(|t| cause[m - i + t]).collect());
+            unrestricted.push((0..na).map(|t| cause[m - 1 - i + t]).collect());
         }
     }
     let target: Vec<f64> = (m..n).map(|t| y[t]).collect();

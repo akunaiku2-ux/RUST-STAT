@@ -7,7 +7,7 @@ use stat_contract::{
 };
 use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
 use stat_linalg::least_squares;
-use stat_optim::{Control, bfgs, derivative, nelder_mead};
+use stat_optim::{Control, OptimError, bfgs, derivative, nelder_mead};
 use stat_report::{Cell, Column};
 
 use crate::descriptives::table;
@@ -398,14 +398,23 @@ fn fit_vol(spec: VolSpec, y: &[f64]) -> Result<VolFit, EngineError> {
             .partial_cmp(&objective(b2))
             .unwrap_or(std::cmp::Ordering::Equal)
     });
+    // A Nelder-Mead run that reaches its iteration limit still
+    // returns its best point; accept it as a candidate.
+    let run_nm = |start: &[f64], steps: &[f64], iterations: usize| -> Option<(Vec<f64>, f64)> {
+        match nelder_mead(objective, start, steps, control(iterations)) {
+            Ok(minimum) => Some((minimum.x, minimum.value)),
+            Err(OptimError::IterationLimit { x, value }) => Some((x, value)),
+            Err(_) => None,
+        }
+    };
     let mut best_x: Option<Vec<f64>> = None;
     let mut best_value = f64::INFINITY;
     for start in starts.iter().take(2) {
-        if let Ok(minimum) = nelder_mead(objective, start, &steps_of(start), control(2000))
-            && minimum.value < best_value
+        if let Some((x_cand, value)) = run_nm(start, &steps_of(start), 4000)
+            && value < best_value
         {
-            best_value = minimum.value;
-            best_x = Some(minimum.x);
+            best_value = value;
+            best_x = Some(x_cand);
         }
     }
     let Some(mut best_x) = best_x else {
@@ -427,10 +436,14 @@ fn fit_vol(spec: VolSpec, y: &[f64]) -> Result<VolFit, EngineError> {
         best_value = polished.value;
         best_x = polished.x;
     }
-    if let Ok(restarted) = nelder_mead(objective, &best_x, &steps_of(&best_x), control(2000))
-        && restarted.value < best_value
-    {
-        best_x = restarted.x;
+    for scale in [1.0, 0.25, 0.05] {
+        let shrunk: Vec<f64> = steps_of(&best_x).iter().map(|step| step * scale).collect();
+        if let Some((x_cand, value)) = run_nm(&best_x, &shrunk, 4000)
+            && value < best_value
+        {
+            best_value = value;
+            best_x = x_cand;
+        }
     }
 
     let Some(llf) = loglik(spec, y, &best_x, b) else {

@@ -102,7 +102,7 @@ fn pacf_yw_values(y: &[f64], nlags: usize, adjusted: bool) -> Vec<f64> {
         for j in 0..k - 1 {
             numerator -= phi[j] * acov[k - 1 - j];
         }
-        let denominator = acov[0] - (0..k - 1).map(|j| phi[j] * acov[k - 1 - j]).sum::<f64>();
+        let denominator = acov[0] - (0..k - 1).map(|j| phi[j] * acov[j + 1]).sum::<f64>();
         let last = if denominator == 0.0 {
             f64::NAN
         } else {
