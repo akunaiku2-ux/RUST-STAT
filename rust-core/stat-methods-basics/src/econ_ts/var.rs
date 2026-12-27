@@ -723,12 +723,12 @@ fn ab_objective(
     let Some(b_inv) = inverse(&b) else {
         return 1e12;
     };
-    let Ok(ba) = b_inv.multiply(&a) else {
+    let Ok(wa) = b_inv.multiply(&a) else {
         return 1e12;
     };
-    let Ok(mid) = ba
+    let Ok(mid) = wa
         .multiply(sigma_u)
-        .and_then(|m| m.multiply(&ba.transpose()))
+        .and_then(|m| m.multiply(&wa.transpose()))
     else {
         return 1e12;
     };
