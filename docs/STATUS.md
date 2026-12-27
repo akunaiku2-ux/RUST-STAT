@@ -29,9 +29,9 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-27 UTC, pengukuran fresh-link P-010 dan reproduksibilitas hash
 - AGEN-1: 2026-12-27 UTC, mulai P-010 pemeriksaan PE dan kemurnian
 - AGEN-1: 2026-12-27 UTC, rekonsiliasi bukti final P-009
-- AGEN-1: 2026-12-27 UTC, P-009 closeout DONE untuk scope halo Windows
 - AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai
 - AGEN-2: 2026-12-25 08:14 UTC, C-106: `general.posthoc` [P1] selesai
 - AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai
@@ -43,9 +43,9 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | `purity src` | lulus |
 | `purity deps` | lulus |
 | Verifikasi referensi | belum ada (P-011, P-012) |
-| Ukuran/hash biner x86_64-pc-windows-msvc (debug) | 1732096 bytes; SHA-256 `3c85dd21cc3fa8b60d4909e41f72acae34594ad5f8c49ed499fb22531a0e3f63` |
+| Ukuran/hash biner x86_64-pc-windows-msvc (debug) | 1732096 bytes; SHA-256 `ed838a96f2ece84e9d83a312f67676a2d1a588e4f6fcd3df4a5257ca7e8f65ed` |
 | Waktu mulai x86_64-pc-windows-msvc (debug) | belum diukur (P-010) |
-| Ukuran/hash biner aarch64-pc-windows-msvc (debug) | 1385984 bytes; SHA-256 `b8fbfd70b682684b91742b9ce9bb31284f26c10483d0919ee857db1fbcd7d62f` |
+| Ukuran/hash biner aarch64-pc-windows-msvc (debug) | 1385984 bytes; SHA-256 `6787d1ba88971bcc187ee80348268db50be207d9de4ac2387a14636f0d4b7c4e` |
 | Waktu mulai aarch64-pc-windows-msvc (debug) | belum diukur (P-010) |
 
 ## Katalog metode

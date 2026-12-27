@@ -95,7 +95,9 @@ fn validate_profile(profile: &str) -> Result<(), String> {
     if matches!(profile, "debug" | "release") {
         Ok(())
     } else {
-        Err(format!("unsupported purity profile `{profile}`; expected debug or release"))
+        Err(format!(
+            "unsupported purity profile `{profile}`; expected debug or release"
+        ))
     }
 }
 
