@@ -379,7 +379,7 @@ impl Method for LagSelectionMethod {
 
 struct VarMethod;
 
-impl VarMethod {
+impl Method for VarMethod {
     fn descriptor(&self) -> MethodDescriptor {
         MethodDescriptor::new(
             "econ.ts.var",
@@ -745,7 +745,7 @@ fn ab_objective(
 
 struct SvarMethod;
 
-impl SvarMethod {
+impl Method for SvarMethod {
     fn descriptor(&self) -> MethodDescriptor {
         MethodDescriptor::new(
             "econ.ts.svar",

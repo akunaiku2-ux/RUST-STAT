@@ -17,7 +17,8 @@ use stat_report::Words;
 
 use crate::frame::{Group, unknown, w};
 
-pub(crate) use tables::{Det, ZaModel};
+use tables::Det;
+
 
 /// The single response series of the univariate methods.
 pub(crate) const RESPONSE: &str = "response";

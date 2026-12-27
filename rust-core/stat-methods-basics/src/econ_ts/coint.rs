@@ -206,7 +206,7 @@ fn eg_fit(
 
 struct EgMethod;
 
-impl EgMethod {
+impl Method for EgMethod {
     fn descriptor(&self) -> MethodDescriptor {
         MethodDescriptor::new(
             "econ.ts.coint_engle_granger",
@@ -527,7 +527,7 @@ fn johansen_compute(
 
 struct JohansenMethod;
 
-impl JohansenMethod {
+impl Method for JohansenMethod {
     fn descriptor(&self) -> MethodDescriptor {
         MethodDescriptor::new(
             "econ.ts.coint_johansen",
@@ -808,7 +808,7 @@ fn uecm_aic(fit: &UecmFit) -> f64 {
 
 struct ArdlMethod;
 
-impl ArdlMethod {
+impl Method for ArdlMethod {
     fn descriptor(&self) -> MethodDescriptor {
         MethodDescriptor::new(
             "econ.ts.ardl_bounds",
