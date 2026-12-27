@@ -15,7 +15,7 @@ use crate::frame::{check_numeric, groups, numeric_slot, split_cells, split_colum
 use crate::reg::reference;
 
 use super::tables::{QA_CRIT, QA_SURV, QA_TRIMS};
-use super::{RESPONSE, VARIABLES, RegFrame, err_invalid, err_short, f_sf, full_fit, reg_frame};
+use super::{RESPONSE, RegFrame, VARIABLES, err_invalid, err_short, f_sf, full_fit, reg_frame};
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
 
@@ -113,11 +113,7 @@ fn chow_f(frame: &RegFrame, pooled: f64, split: usize) -> f64 {
     let rss2 = segment_rss(frame, split, n);
     let num = (pooled - rss1 - rss2) / k as f64;
     let den = (rss1 + rss2) / (n - 2 * k) as f64;
-    if den > 0.0 {
-        num / den
-    } else {
-        f64::NAN
-    }
+    if den > 0.0 { num / den } else { f64::NAN }
 }
 
 /// supF scan shared by Quandt-Andrews and the Bai-Perron first-break test.
@@ -167,8 +163,9 @@ fn qa_table(trim: f64, k: usize, stat: f64) -> Option<(f64, [f64; 3])> {
     let logp = |i: usize| libm::log(QA_SURV[i]);
     let seg = |i: usize| -> f64 {
         let (x0, x1) = (row[i], row[i + 1]);
-        logp(i) + (libm::log(stat) - libm::log(x0)) * (logp(i + 1) - logp(i))
-            / (libm::log(x1) - libm::log(x0))
+        logp(i)
+            + (libm::log(stat) - libm::log(x0)) * (logp(i + 1) - logp(i))
+                / (libm::log(x1) - libm::log(x0))
     };
     let lp = if stat < row[0] {
         seg(0)
@@ -264,7 +261,10 @@ impl Method for ChowMethod {
         let mut test = table("test", w("Uji", "Test"), &lead)
             .column(Column::num("statistic", w("statistik", "statistic"), 10))
             .column(Column::num("p_value", w("nilai-p", "p-value"), 10))
-            .column(Column::int("break_index", w("indeks patahan", "break index")))
+            .column(Column::int(
+                "break_index",
+                w("indeks patahan", "break index"),
+            ))
             .column(Column::int("df_num", w("db pembilang", "numerator df")))
             .column(Column::int("df_resid", w("db residual", "residual df")))
             .column(Column::int("nobs", w("Pengamatan", "Observations")));
@@ -350,7 +350,10 @@ impl Method for QuandtAndrewsMethod {
             .column(Column::num("statistic", w("supF", "supF"), 10))
             .column(Column::num("p_value", w("nilai-p", "p-value"), 10))
             .column(Column::num("sup_wald", w("supWald", "supWald"), 10))
-            .column(Column::int("break_index", w("indeks patahan", "break index")))
+            .column(Column::int(
+                "break_index",
+                w("indeks patahan", "break index"),
+            ))
             .column(Column::num("crit_01", w("kritis 1%", "1% critical"), 10))
             .column(Column::num("crit_05", w("kritis 5%", "5% critical"), 10))
             .column(Column::num("crit_10", w("kritis 10%", "10% critical"), 10))
@@ -505,12 +508,21 @@ impl Method for BaiPerronMethod {
             .column(Column::int("nobs", w("Pengamatan", "Observations")));
         let mut breaks_table = table("breaks", w("Patahan", "Breaks"), &lead)
             .column(Column::text("breaks", w("patahan", "breaks")))
-            .column(Column::int("break_number", w("jumlah patahan", "break count")))
-            .column(Column::int("break_index", w("indeks patahan pertama", "first break index")));
+            .column(Column::int(
+                "break_number",
+                w("jumlah patahan", "break count"),
+            ))
+            .column(Column::int(
+                "break_index",
+                w("indeks patahan pertama", "first break index"),
+            ));
         let mut test = table("test", w("Uji", "Test"), &lead)
             .column(Column::num("statistic", w("supF", "supF"), 10))
             .column(Column::num("p_value", w("nilai-p", "p-value"), 10))
-            .column(Column::int("break_index", w("indeks patahan", "break index")))
+            .column(Column::int(
+                "break_index",
+                w("indeks patahan", "break index"),
+            ))
             .column(Column::num("crit_01", w("kritis 1%", "1% critical"), 10))
             .column(Column::num("crit_05", w("kritis 5%", "5% critical"), 10))
             .column(Column::num("crit_10", w("kritis 10%", "10% critical"), 10))
@@ -577,8 +589,7 @@ impl Method for BaiPerronMethod {
                 if !ssr.is_finite() {
                     break;
                 }
-                let bic =
-                    n as f64 * libm::log(ssr / n as f64) + ((m + 1) * k + m) as f64 * logn;
+                let bic = n as f64 * libm::log(ssr / n as f64) + ((m + 1) * k + m) as f64 * logn;
                 bics.push(bic);
                 break_lists.push(backtrack(&parent, m + 1, n));
             }
@@ -636,7 +647,9 @@ fn recursive_residuals(frame: &RegFrame) -> Result<Vec<f64>, EngineError> {
     }
     let row = |t: usize| -> Vec<f64> { frame.x_cols.iter().map(|c| c[t]).collect() };
     let gram0 = Matrix::from_fn(k, k, |i, j| {
-        (0..k).map(|t| frame.x_cols[i][t] * frame.x_cols[j][t]).sum::<f64>()
+        (0..k)
+            .map(|t| frame.x_cols[i][t] * frame.x_cols[j][t])
+            .sum::<f64>()
     });
     let rhs0: Vec<f64> = (0..k)
         .map(|i| (0..k).map(|t| frame.x_cols[i][t] * frame.y[t]).sum())
@@ -731,9 +744,16 @@ impl Method for CusumMethod {
             .column(Column::num("lower", w("batas bawah", "lower bound"), 10))
             .column(Column::num("upper", w("batas atas", "upper bound"), 10));
         let mut test = table("test", w("Uji", "Test"), &lead)
-            .column(Column::num("max_ratio", w("rasio maksimum", "maximum ratio"), 10))
+            .column(Column::num(
+                "max_ratio",
+                w("rasio maksimum", "maximum ratio"),
+                10,
+            ))
             .column(Column::int("crosses", w("persilangan", "crosses")))
-            .column(Column::int("first_crossing", w("persilangan pertama", "first crossing")))
+            .column(Column::int(
+                "first_crossing",
+                w("persilangan pertama", "first crossing"),
+            ))
             .column(Column::int("nobs", w("Pengamatan", "Observations")));
         let client_groups = groups(cx, &mut result);
         for (index, group) in client_groups.iter().enumerate() {

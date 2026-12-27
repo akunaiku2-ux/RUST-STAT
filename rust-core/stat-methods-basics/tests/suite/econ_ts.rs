@@ -1113,7 +1113,6 @@ const MACRO_CPI: [f64; 203] = [
     209.133, 212.495, 213.997, 218.61, 216.889, 212.174, 212.671, 214.469, 216.385,
 ];
 
-
 // ---------------------------------------------------------------------------
 // C-121: econ.diag. Anchors are the values printed by statsmodels on the
 // diff-log macrodata regression (DL realgdp on DL realcons, DL realinv).
@@ -1161,7 +1160,10 @@ fn bg_printed() {
 
 #[test]
 fn arch_lm_printed() {
-    let output = run(&var_dataset(), &diag_request(ARCHLM).with_option("nlags", 4));
+    let output = run(
+        &var_dataset(),
+        &diag_request(ARCHLM).with_option("nlags", 4),
+    );
     assert!(close(cell(&output, "test", "lm", 0), 8.3919086549, 1e-6));
     assert!(close(
         cell(&output, "test", "lm_p_value", 0),
@@ -1184,11 +1186,7 @@ fn arch_lm_printed() {
             .with_option("nlags", 4)
             .with_option("ddof", 3),
     );
-    assert!(close(
-        cell(&corrected, "test", "lm", 0),
-        8.2647585238,
-        1e-6
-    ));
+    assert!(close(cell(&corrected, "test", "lm", 0), 8.2647585238, 1e-6));
 }
 
 #[test]
@@ -1210,7 +1208,10 @@ fn breusch_pagan_printed() {
         0.2629615950,
         1e-6
     ));
-    let classic = run(&var_dataset(), &diag_request(BP).with_option("robust", false));
+    let classic = run(
+        &var_dataset(),
+        &diag_request(BP).with_option("robust", false),
+    );
     assert!(close(cell(&classic, "test", "lm", 0), 5.4726022434, 1e-6));
     assert!(close(
         cell(&classic, "test", "lm_p_value", 0),
@@ -1292,10 +1293,7 @@ fn chow_printed() {
 
 #[test]
 fn quandt_andrews_printed() {
-    let output = run(
-        &var_dataset(),
-        &diag_request(QA).with_option("trim", 0.15),
-    );
+    let output = run(&var_dataset(), &diag_request(QA).with_option("trim", 0.15));
     assert!(close(
         cell(&output, "test", "statistic", 0),
         3.24195497,
@@ -1312,10 +1310,7 @@ fn quandt_andrews_printed() {
     assert!(close(cell(&output, "test", "crit_10", 0), 4.074287, 1e-5));
     let p = cell(&output, "test", "p_value", 0);
     assert!(p > 0.22 && p < 0.25, "supF p-value {p}");
-    let offgrid = run(
-        &var_dataset(),
-        &diag_request(QA).with_option("trim", 0.12),
-    );
+    let offgrid = run(&var_dataset(), &diag_request(QA).with_option("trim", 0.12));
     assert!(cell(&offgrid, "test", "statistic", 0).is_finite());
     assert!(cell(&offgrid, "test", "p_value", 0).is_nan());
     assert!(cell(&offgrid, "test", "crit_05", 0).is_nan());
@@ -1359,11 +1354,7 @@ fn bai_perron_macro_printed() {
     assert!(close(numbers(models, "selected")[0], 1.0, 0.0));
     assert!(close(numbers(models, "selected")[1], 0.0, 0.0));
     assert_eq!(texts(table(&output, "breaks"), "breaks")[1], "33");
-    assert!(close(
-        cell(&output, "test", "break_index", 0),
-        33.0,
-        0.0
-    ));
+    assert!(close(cell(&output, "test", "break_index", 0), 33.0, 0.0));
     assert!(close(cell(&output, "test", "crit_05", 0), 4.692284, 1e-5));
 }
 
@@ -1388,11 +1379,7 @@ fn bai_perron_recovers_synthetic_breaks() {
                 + 0.03 * libm::cos(i as f64 * 0.9)
         })
         .collect();
-    let data = dataset(
-        DatasetBuilder::new()
-            .numeric("y", &ys)
-            .numeric("x", &xs),
-    );
+    let data = dataset(DatasetBuilder::new().numeric("y", &ys).numeric("x", &xs));
     let request = MethodRequest::new(BAIPERRON, "ds-1")
         .with_role("response", &["y"])
         .with_role("variables", &["x"])
@@ -1425,17 +1412,9 @@ fn cusum_crosses_on_shift() {
     let n = 200usize;
     let xs: Vec<f64> = (0..n).map(|i| libm::sin(i as f64 * 0.31)).collect();
     let ys: Vec<f64> = (0..n)
-        .map(|i| {
-            (if i < 100 { 0.0 } else { 2.0 })
-                + 0.5 * xs[i]
-                + 0.05 * libm::sin(i as f64 * 1.7)
-        })
+        .map(|i| (if i < 100 { 0.0 } else { 2.0 }) + 0.5 * xs[i] + 0.05 * libm::sin(i as f64 * 1.7))
         .collect();
-    let data = dataset(
-        DatasetBuilder::new()
-            .numeric("y", &ys)
-            .numeric("x", &xs),
-    );
+    let data = dataset(DatasetBuilder::new().numeric("y", &ys).numeric("x", &xs));
     let request = MethodRequest::new(CUSUM, "ds-1")
         .with_role("response", &["y"])
         .with_role("variables", &["x"]);
@@ -1468,11 +1447,7 @@ fn cusumsq_printed() {
 fn diag_short_samples_error() {
     let y: Vec<f64> = (0..8).map(|i| libm::sin(i as f64)).collect();
     let x: Vec<f64> = (0..8).map(|i| libm::cos(i as f64 * 0.7)).collect();
-    let data = dataset(
-        DatasetBuilder::new()
-            .numeric("y", &y)
-            .numeric("x", &x),
-    );
+    let data = dataset(DatasetBuilder::new().numeric("y", &y).numeric("x", &x));
     let bg = MethodRequest::new(BG, "ds-1")
         .with_role("response", &["y"])
         .with_role("variables", &["x"])
@@ -1494,7 +1469,6 @@ fn diag_short_samples_error() {
         .with_option("trim", 0.01);
     assert!(try_run(&data, &bp).is_err());
 }
-
 
 const MACRO_REALGDP: [f64; 203] = [
     2710.349, 2778.801, 2775.488, 2785.204, 2847.699, 2834.39, 2839.022, 2802.616, 2819.264,

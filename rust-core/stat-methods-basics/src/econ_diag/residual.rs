@@ -167,7 +167,11 @@ impl Method for BreuschGodfreyMethod {
         let mut test = table("test", w("Uji", "Test"), &lead)
             .column(Column::num("lm", w("LM", "LM"), 10))
             .column(Column::num("lm_p_value", w("nilai-p LM", "LM p-value"), 10))
-            .column(Column::num("f_statistic", w("statistik F", "F statistic"), 10))
+            .column(Column::num(
+                "f_statistic",
+                w("statistik F", "F statistic"),
+                10,
+            ))
             .column(Column::num("f_p_value", w("nilai-p F", "F p-value"), 10))
             .column(Column::int("nlags", w("jumlah jeda", "lag count")))
             .column(Column::int("nobs", w("Pengamatan", "Observations")));
@@ -241,7 +245,11 @@ impl Method for ArchLmMethod {
         let mut test = table("test", w("Uji", "Test"), &lead)
             .column(Column::num("lm", w("LM", "LM"), 10))
             .column(Column::num("lm_p_value", w("nilai-p LM", "LM p-value"), 10))
-            .column(Column::num("f_statistic", w("statistik F", "F statistic"), 10))
+            .column(Column::num(
+                "f_statistic",
+                w("statistik F", "F statistic"),
+                10,
+            ))
             .column(Column::num("f_p_value", w("nilai-p F", "F p-value"), 10))
             .column(Column::int("nlags", w("jumlah jeda", "lag count")))
             .column(Column::int("ddof", w("ddof", "ddof")))
@@ -322,7 +330,11 @@ impl Method for BreuschPaganMethod {
         let mut test = table("test", w("Uji", "Test"), &lead)
             .column(Column::num("lm", w("LM", "LM"), 10))
             .column(Column::num("lm_p_value", w("nilai-p LM", "LM p-value"), 10))
-            .column(Column::num("f_statistic", w("statistik F", "F statistic"), 10))
+            .column(Column::num(
+                "f_statistic",
+                w("statistik F", "F statistic"),
+                10,
+            ))
             .column(Column::num("f_p_value", w("nilai-p F", "F p-value"), 10))
             .column(Column::int("nobs", w("Pengamatan", "Observations")));
         let robust = request.option_bool("robust").unwrap_or(true);
@@ -559,9 +571,17 @@ impl Method for LjungBoxMethod {
         let lead = split_columns(&cx.data);
         let mut test = table("test", w("Uji", "Test"), &lead)
             .column(Column::int("lag", w("jeda", "lag")))
-            .column(Column::num("lb_statistic", w("statistik LB", "LB statistic"), 10))
+            .column(Column::num(
+                "lb_statistic",
+                w("statistik LB", "LB statistic"),
+                10,
+            ))
             .column(Column::num("lb_p_value", w("nilai-p LB", "LB p-value"), 10))
-            .column(Column::num("bp_statistic", w("statistik BP", "BP statistic"), 10))
+            .column(Column::num(
+                "bp_statistic",
+                w("statistik BP", "BP statistic"),
+                10,
+            ))
             .column(Column::num("bp_p_value", w("nilai-p BP", "BP p-value"), 10))
             .column(Column::int("df", w("derajat bebas", "degrees of freedom")))
             .column(Column::int("nobs", w("Pengamatan", "Observations")));
