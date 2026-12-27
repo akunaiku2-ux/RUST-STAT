@@ -43,9 +43,9 @@ const SHOWN: usize = 3;
 
 /// Writes every derived document.
 pub fn write(root: &Path) -> Result<(), String> {
-    // Registration facts come from the current source files, not the registry embedded at compile
-    // time in stat-api. Thus autofix can still repair a stale generated registry before CI checks
-    // the actual `list_methods` surface on the resulting commit.
+    // Expected IDs come from the working-tree prompt/additions and status from an independent
+    // `stat_methods::register_all` call, not from the registry embedded in `stat-api`. CI then
+    // checks the actual `list_methods` surface on the resulting commit.
     let catalog = registry::facts(root)?;
     let mut agents = Vec::new();
     for (name, ledger, journal) in AGENTS {
@@ -246,7 +246,7 @@ fn status_document(agents: &[Agent], facts: &Facts) -> String {
     section(
         &mut out,
         "Katalog metode",
-        marked(&method_summary(&facts.catalog)),
+        marked(&method_catalog(&facts.catalog)),
     );
     let unsafe_code = facts
         .unsafe_code
@@ -279,10 +279,11 @@ fn methods_document(agent: &Agent, catalog: &registry::CatalogFacts) -> String {
             .to_string(),
     );
     out.push(String::new());
-    let mut catalog_lines = method_summary(catalog);
-    catalog_lines.push(String::new());
-    catalog_lines.extend(method_rows(catalog));
-    section(&mut out, "Katalog mesin per ID", marked(&catalog_lines));
+    section(
+        &mut out,
+        "Katalog mesin per ID",
+        marked(&method_catalog(catalog)),
+    );
     section(&mut out, "Tugas", counts(&[agent]));
     let active: Vec<String> = agent
         .with_status("IN_PROGRESS")
@@ -367,6 +368,15 @@ fn method_summary(catalog: &registry::CatalogFacts) -> Vec<String> {
     lines
 }
 
+/// The complete generated catalog: summary counts followed by one row per ID. Both status
+/// documents contain this same marked block so neither can drift independently.
+fn method_catalog(catalog: &registry::CatalogFacts) -> Vec<String> {
+    let mut lines = method_summary(catalog);
+    lines.push(String::new());
+    lines.extend(method_rows(catalog));
+    lines
+}
+
 /// One row per registry/addition ID, in the same order as the engine catalog contract.
 fn method_rows(catalog: &registry::CatalogFacts) -> Vec<String> {
     let rows = catalog.methods.iter().map(|method| {
@@ -416,12 +426,9 @@ pub(crate) fn method_document_problems(
     root: &Path,
     catalog: &registry::CatalogFacts,
 ) -> Vec<(&'static str, String)> {
-    let mut summary = method_summary(catalog);
-    summary.push(String::new());
-    summary.extend(method_rows(catalog));
     let expected = [
-        (STATUS, marked(&method_summary(catalog))),
-        (METHODS_STATUS, marked(&summary)),
+        (STATUS, marked(&method_catalog(catalog))),
+        (METHODS_STATUS, marked(&method_catalog(catalog))),
     ];
     let mut problems = Vec::new();
     for (path, lines) in expected {
@@ -735,17 +742,16 @@ mod tests {
             methods.contains("\n| P-001 | Audit | PR #2 |\n"),
             "{methods}"
         );
-        assert!(methods.contains(
-            "| `general.descriptives.summary` | general | descriptives | P1 | `implemented` | A.8 |"
-        ));
-        assert!(methods.contains(
-            "| `general.descriptives.moments` | general | descriptives | P2 | `planned` | additions |"
-        ));
-        let mut lines = method_summary(&facts.catalog);
-        lines.push(String::new());
-        lines.extend(method_rows(&facts.catalog));
-        let expected = marked(&lines).join("\n");
-        assert_eq!(method_block(&methods), Some(expected.as_str()));
+        let expected = marked(&method_catalog(&facts.catalog)).join("\n");
+        for document in [&text, &methods] {
+            assert!(document.contains(
+                "| `general.descriptives.summary` | general | descriptives | P1 | `implemented` | A.8 |"
+            ));
+            assert!(document.contains(
+                "| `general.descriptives.moments` | general | descriptives | P2 | `planned` | additions |"
+            ));
+            assert_eq!(method_block(document), Some(expected.as_str()));
+        }
     }
 
     #[test]
@@ -755,6 +761,36 @@ mod tests {
         assert_eq!(method_block(&format!("{block}\n{block}")), None);
         assert_eq!(method_block(&format!("{METHOD_END}\n{block}")), None);
         assert_eq!(method_block("no markers"), None);
+    }
+
+    #[test]
+    fn catalog_drift_is_checked_in_both_status_documents() {
+        let root = std::env::temp_dir().join(format!("xtask-catalog-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("docs/progress")).expect("directories");
+        let catalog = catalog();
+        let block = marked(&method_catalog(&catalog)).join("\n");
+        let write = |path: &str, text: &str| {
+            std::fs::write(root.join(path), text).expect("status document");
+        };
+        for path in [STATUS, METHODS_STATUS] {
+            write(path, &format!("# status\n\n{block}\n"));
+        }
+        assert!(method_document_problems(&root, &catalog).is_empty());
+
+        write(STATUS, &format!("# status\n\n{}\n", block.replace("P1", "P3")));
+        let problems = method_document_problems(&root, &catalog);
+        assert_eq!(problems.len(), 1, "{problems:?}");
+        assert_eq!(problems[0].0, STATUS);
+        write(STATUS, &format!("# status\n\n{block}\n"));
+        write(
+            METHODS_STATUS,
+            &format!("# status\n\n{}\n", block.replace("P2", "P3")),
+        );
+        let problems = method_document_problems(&root, &catalog);
+        assert_eq!(problems.len(), 1, "{problems:?}");
+        assert_eq!(problems[0].0, METHODS_STATUS);
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

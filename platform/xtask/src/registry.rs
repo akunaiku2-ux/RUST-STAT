@@ -81,8 +81,9 @@ pub fn write(root: &Path) -> Result<(), String> {
     derived::save(root, REGISTRY, &render(&entries))
 }
 
-/// Facts used to render STATUS and METHODS-STATUS. This reads the current source files rather than
-/// the compile-time registry embedded in `stat-api`, so autofix can repair a stale generated file.
+/// Facts used to render STATUS and METHODS-STATUS. IDs come from the working-tree prompt and
+/// additions; registration is called independently rather than read through `stat-api`'s embedded
+/// registry, so generating documents does not mistake that embedded copy for the expected catalog.
 pub(crate) fn facts(root: &Path) -> Result<CatalogFacts, String> {
     let (entries, added) = expected(root).map_err(|problems| {
         problems
@@ -167,6 +168,10 @@ fn check(root: &Path, notes: &mut Vec<String>) -> Vec<(&'static str, String)> {
         facts.planned(),
         facts.additions
     ));
+    // This also proves freshness of stat-api's compile-time copy: the committed registry was
+    // checked against A.8 above, and the public catalog must now agree with those same independent
+    // facts. A semantically stale build-script copy cannot pass merely by being embedded
+    // successfully.
     match machine_catalog() {
         Ok(catalog) => {
             problems.extend(
@@ -597,12 +602,10 @@ fn compare_catalog(facts: &CatalogFacts, catalog: &Catalog) -> Vec<String> {
             ));
         }
         let status = status_name(method.status);
-        if status != Some(wanted.status) {
+        if status != wanted.status {
             problems.push(format!(
-                "`{}` has catalog status {}, expected {} from registration",
-                wanted.id,
-                status.unwrap_or("unknown"),
-                wanted.status
+                "`{}` has catalog status {status}, expected {} from registration",
+                wanted.id, wanted.status
             ));
         }
         if tier_name(method.tier) != Some(wanted.tier.as_str()) {
@@ -631,11 +634,10 @@ fn priority_name(priority: Priority) -> &'static str {
     }
 }
 
-fn status_name(status: MethodStatus) -> Option<&'static str> {
+fn status_name(status: MethodStatus) -> &'static str {
     match status {
-        MethodStatus::Implemented => Some("implemented"),
-        MethodStatus::Planned => Some("planned"),
-        _ => None,
+        MethodStatus::Implemented => "implemented",
+        MethodStatus::Planned => "planned",
     }
 }
 
@@ -804,7 +806,8 @@ general.descriptives.explore [P2]
             Priority::P3,
             MethodStatus::Planned,
         ));
-        broken.methods.push(broken.methods[0].clone());
+        let duplicate = broken.methods[0].clone();
+        broken.methods.push(duplicate);
         let problems = compare_catalog(&facts, &broken).join("\n");
         for expected in [
             "catalog contract",
