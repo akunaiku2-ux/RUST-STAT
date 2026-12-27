@@ -67,8 +67,9 @@ fn newey_west(d: &[f64], lags: usize) -> f64 {
         *g = acc / n as f64;
     }
     let mut value = gamma[0];
-    for l in 1..=lags {
-        value += 2.0 * (1.0 - l as f64 / (lags + 1) as f64) * gamma[l];
+    for (index, g) in gamma[1..].iter().enumerate() {
+        let l = (index + 1) as f64;
+        value += 2.0 * (1.0 - l / (lags + 1) as f64) * g;
     }
     value
 }
