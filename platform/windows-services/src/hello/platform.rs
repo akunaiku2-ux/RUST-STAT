@@ -816,12 +816,14 @@ fn capture_screen(hwnd: HWND, rop: u32) -> Result<ScreenCapture, String> {
         .collect();
     let info = bitmap_info(width, height)?;
     let screen = ScreenDC::new()?;
+    let log_pixels_x = i32::try_from(LOGPIXELSX).map_err(|_| "invalid LOGPIXELSX index")?;
+    let log_pixels_y = i32::try_from(LOGPIXELSY).map_err(|_| "invalid LOGPIXELSY index")?;
     // SAFETY: the screen DC is live and both capability indices are read-only queries.
     #[allow(unsafe_code)]
     let (screen_dpi_x, screen_dpi_y) = unsafe {
         (
-            GetDeviceCaps(screen.0, LOGPIXELSX),
-            GetDeviceCaps(screen.0, LOGPIXELSY),
+            GetDeviceCaps(screen.0, log_pixels_x),
+            GetDeviceCaps(screen.0, log_pixels_y),
         )
     };
     let memory = MemoryDC::new(screen.0)?;
