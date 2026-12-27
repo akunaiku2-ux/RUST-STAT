@@ -148,10 +148,9 @@ fn run_smoke(options: &SmokeOptions) -> Result<(), String> {
     let deadline = started + options.timeout;
     let mut capture: Option<Capture> = None;
     let mut close_posted = false;
-    let mut exit_code = 0;
     let mut timed_out = false;
 
-    'messages: loop {
+    let exit_code = 'messages: loop {
         loop {
             let mut message = MSG::default();
             // SAFETY: `message` is a valid writable MSG; null HWND/filters select this thread's queue.
@@ -161,8 +160,7 @@ fn run_smoke(options: &SmokeOptions) -> Result<(), String> {
                 break;
             }
             if message.message == WM_QUIT {
-                exit_code = i32::try_from(message.wParam).unwrap_or(1);
-                break 'messages;
+                break 'messages i32::try_from(message.wParam).unwrap_or(1);
             }
             // SAFETY: `message` was initialized by PeekMessageW and remains alive for both calls.
             #[allow(unsafe_code)]
@@ -211,7 +209,7 @@ fn run_smoke(options: &SmokeOptions) -> Result<(), String> {
         unsafe {
             Sleep(5);
         }
-    }
+    };
     drop(window);
 
     let failure = failure();
@@ -471,7 +469,7 @@ fn paint_dc(hwnd: HWND, dc: HDC) -> Result<RasterImage, String> {
 fn present(dc: HDC, image: &RasterImage) -> Result<(), String> {
     let (width, height) = (image.width(), image.height());
     let mut bgra = Vec::with_capacity(image.pixels().len());
-    for pixel in image.pixels().chunks_exact(4) {
+    for pixel in image.pixels().as_chunks::<4>().0 {
         bgra.extend_from_slice(&[pixel[2], pixel[1], pixel[0], 255]);
     }
     let info = bitmap_info(width, height)?;
@@ -511,18 +509,19 @@ fn bitmap_info(width: u32, height: u32) -> Result<BITMAPINFO, String> {
         .checked_mul(height)
         .and_then(|pixels| pixels.checked_mul(4))
         .ok_or("DIB size overflow")?;
-    let mut info = BITMAPINFO::default();
-    info.bmiHeader = BITMAPINFOHEADER {
-        biSize: size_of::<BITMAPINFOHEADER>() as u32,
-        biWidth: width_i32,
-        biHeight: -height_i32, // Negative height selects top-down rows.
-        biPlanes: 1,
-        biBitCount: 32,
-        biCompression: BI_RGB,
-        biSizeImage: size,
-        ..BITMAPINFOHEADER::default()
-    };
-    Ok(info)
+    Ok(BITMAPINFO {
+        bmiHeader: BITMAPINFOHEADER {
+            biSize: size_of::<BITMAPINFOHEADER>() as u32,
+            biWidth: width_i32,
+            biHeight: -height_i32, // Negative height selects top-down rows.
+            biPlanes: 1,
+            biBitCount: 32,
+            biCompression: BI_RGB,
+            biSizeImage: size,
+            ..BITMAPINFOHEADER::default()
+        },
+        ..BITMAPINFO::default()
+    })
 }
 
 fn capture_and_save(hwnd: HWND, path: &Path) -> Result<Capture, String> {
@@ -636,7 +635,7 @@ fn capture_screen(hwnd: HWND) -> Result<(RasterImage, bool, bool, bool, i32, i32
     #[allow(unsafe_code)]
     let source = unsafe { std::slice::from_raw_parts(bits.cast::<u8>(), byte_len) };
     let mut rgba = Vec::with_capacity(byte_len);
-    for pixel in source.chunks_exact(4) {
+    for pixel in source.as_chunks::<4>().0 {
         rgba.extend_from_slice(&[pixel[2], pixel[1], pixel[0], 255]);
     }
     let image = RasterImage::new(width, height, rgba).ok_or("invalid captured raster")?;

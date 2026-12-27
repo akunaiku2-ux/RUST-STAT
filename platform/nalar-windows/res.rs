@@ -1,8 +1,8 @@
 //! Minimal, deterministic Win32 `.res` packaging for Nalar's generated resources.
 //!
-//! The typed manifest and version payloads come from `win-resource-builder` without its `images`
-//! feature. This module supplies the small missing piece: ordinal `.res` entries and PNG-backed
-//! ICO images. It does not invoke a resource compiler and contains no unsafe code.
+//! Sibling project modules supply the manifest and version payloads. This module packages ordinal
+//! `.res` entries and PNG-backed ICO images. It does not invoke a resource compiler and contains no
+//! unsafe code.
 
 use std::error::Error;
 use std::fmt::{Display, Formatter};
@@ -366,7 +366,7 @@ mod tests {
         assert!(file.add_icon(&truncated, 0).is_err());
         assert!(file.entries().is_empty());
         let mut overlapping = icon(&[b"abc", b"def"]);
-        let second_offset = 6 + 2 * 16 + 3;
+        let second_offset = 6 + 2 * 16 + 2;
         overlapping[6 + 16 + 12..6 + 16 + 16]
             .copy_from_slice(&(second_offset as u32).to_le_bytes());
         assert!(file.add_icon(&overlapping, 0).is_err());

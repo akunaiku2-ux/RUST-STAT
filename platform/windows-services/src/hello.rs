@@ -1,5 +1,6 @@
 //! The P-009 hello window: deterministic Rust pixels with a small Win32 host adapter.
 
+#[cfg(any(windows, test))]
 mod raster;
 
 #[cfg(windows)]

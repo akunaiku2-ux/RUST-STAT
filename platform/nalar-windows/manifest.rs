@@ -43,6 +43,11 @@ pub const TEXT: &str = concat!(
 
 /// Parses the complete XML on every Windows build, rather than assuming a static string is valid.
 pub fn validate() -> Result<(), ResourceError> {
+    if !TEXT.contains(WINDOWS_10_AND_11_ID) {
+        return Err(ResourceError::new(
+            "Nalar manifest lacks the Windows 10/11 supportedOS ID",
+        ));
+    }
     roxmltree::Document::parse(TEXT)
         .map(|_| ())
         .map_err(|error| ResourceError::new(format!("invalid Nalar manifest XML: {error}")))

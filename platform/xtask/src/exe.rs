@@ -455,8 +455,10 @@ fn validate_screenshot(report: &Value, image: &RasterImage, byte_len: usize) -> 
 fn image_color_count(image: &RasterImage) -> usize {
     image
         .pixels()
-        .chunks_exact(4)
-        .map(|pixel| [pixel[0], pixel[1], pixel[2], pixel[3]])
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .copied()
         .collect::<HashSet<_>>()
         .len()
 }

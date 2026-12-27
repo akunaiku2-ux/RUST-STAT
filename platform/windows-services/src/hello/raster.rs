@@ -24,8 +24,8 @@ pub fn draw(width: u32, height: u32) -> Result<RasterImage, String> {
         .and_then(|pixels| pixels.checked_mul(4))
         .ok_or("hello image size overflow")?;
     let mut pixels = vec![0_u8; length];
-    for pixel in pixels.chunks_exact_mut(4) {
-        pixel.copy_from_slice(&[BACKGROUND.r, BACKGROUND.g, BACKGROUND.b, 255]);
+    for pixel in pixels.as_chunks_mut::<4>().0 {
+        *pixel = [BACKGROUND.r, BACKGROUND.g, BACKGROUND.b, 255];
     }
 
     let header_height = (height / 5).clamp(72, 96);
@@ -161,13 +161,15 @@ pub fn agreement(expected: &RasterImage, actual: &RasterImage, tolerance: u8) ->
     let mut total = 0_usize;
     for (expected, actual) in expected
         .pixels()
-        .chunks_exact(4)
-        .zip(actual.pixels().chunks_exact(4))
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .zip(actual.pixels().as_chunks::<4>().0.iter())
     {
         total += 1;
         if expected
             .iter()
-            .zip(actual)
+            .zip(actual.iter())
             .all(|(&left, &right)| left.abs_diff(right) <= tolerance)
         {
             matching += 1;
@@ -182,8 +184,10 @@ pub fn agreement(expected: &RasterImage, actual: &RasterImage, tolerance: u8) ->
 pub fn color_count(image: &RasterImage) -> usize {
     image
         .pixels()
-        .chunks_exact(4)
-        .map(|pixel| [pixel[0], pixel[1], pixel[2], pixel[3]])
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .copied()
         .collect::<HashSet<_>>()
         .len()
 }
