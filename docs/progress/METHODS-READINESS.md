@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 64 | 0 | 143 |
+| P1 | `not_ready` | 71 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -79,6 +79,13 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `econ.ts.coint_engle_granger` | T2 | statsmodels `coint` pada macrodata (nilai tercetak) | belum |
 | `econ.ts.coint_johansen` | T2 | statsmodels `coint_johansen` pada log macrodata (nilai tercetak) | belum |
 | `econ.ts.svar` | T2 | statsmodels VAR/SVAR Cholesky pada macrodata diff-log (nilai tercetak) | belum |
+| `econ.ts.vecm` | T2 | statsmodels VECM (ML) pada log macrodata (nilai tercetak) | belum |
+| `econ.ts.granger` | T2 | statsmodels `grangercausalitytests` pada macrodata diff-log (nilai tercetak) | belum |
+| `econ.ts.garch` | T2 | arch GARCH pada 100*diff-log realgdp (nilai tercetak) | belum |
+| `econ.ts.egarch` | T2 | arch EGARCH pada 100*diff-log realgdp (nilai tercetak) | belum |
+| `econ.ts.gjr_garch` | T2 | arch GJR-GARCH pada 100*diff-log realgdp (nilai tercetak) | belum |
+| `econ.ts.forecast_eval` | T2 | statsmodels `diebold_mariano_test` pada diff-log realcons (nilai tercetak) | belum |
+| `econ.ts.acf_pacf` | T2 | statsmodels `acf`/`pacf` pada unemp macrodata (nilai tercetak) | belum |
 
 ## Keterbatasan
 
