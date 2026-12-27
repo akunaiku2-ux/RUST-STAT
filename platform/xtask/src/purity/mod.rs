@@ -71,7 +71,7 @@ pub fn deps_step(root: &Path) -> Step {
 
 /// Checks one built Windows executable for callers that assemble a larger lane.
 pub fn exe_step_at(root: &Path, path: &Path) -> Step {
-    exe_step_at_profile(root, path, "debug")
+    step("purity exe", || exe::check_at(root, path, exe::SYSTEM_DLLS)).0
 }
 
 pub fn exe_step_at_profile(root: &Path, path: &Path, profile: &str) -> Step {
