@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 50 | 0 | 143 |
+| P1 | `not_ready` | 64 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -65,6 +65,20 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `general.diag.roc_auc` | T2 | pROC pada `aSAH` (AUC dan interval DeLong tercetak) | belum |
 | `general.diag.confusion_metrics` | T2 | contoh terdokumentasi caret `confusionMatrix` (nilai tercetak) | belum |
 | `general.missing.pattern_analysis` | T2 | naniar `miss_var_summary` pada `airquality` R (nilai tercetak) | belum |
+| `econ.ts.unitroot_adf` | T2 | statsmodels `adfuller` pada sunspots dan macrodata (nilai tercetak) | belum |
+| `econ.ts.unitroot_pp` | T2 | arch `PhillipsPerron` pada inflasi macrodata (nilai tercetak) | belum |
+| `econ.ts.unitroot_kpss` | T2 | statsmodels `kpss` pada unemp macrodata (nilai tercetak) | belum |
+| `econ.ts.unitroot_zivot_andrews` | T2 | arch `ZivotAndrews` dan urca pada data Zivot-Andrews (nilai tercetak) | belum |
+| `econ.ts.filter_hp` | T2 | filter HP statsmodels pada realgdp macrodata (nilai tercetak) | belum |
+| `econ.ts.stl` | T2 | statsmodels `STL` pada deret fixture (nilai tercetak) | belum |
+| `econ.ts.lag_selection` | T2 | statsmodels VAR `select_order` pada macrodata diff-log (urutan terpilih) | belum |
+| `econ.ts.var` | T2 | statsmodels VAR pada macrodata diff-log (nilai tercetak) | belum |
+| `econ.ts.arima` | T2 | statsmodels SARIMAX ML pada WPI dan AirPassengers (nilai tercetak) | belum |
+| `econ.ts.sarimax` | T2 | statsmodels SARIMAX ML pada AirPassengers (nilai tercetak) | belum |
+| `econ.ts.ardl_bounds` | T2 | statsmodels ARDL bounds pada data Denmark (nilai tercetak) | belum |
+| `econ.ts.coint_engle_granger` | T2 | statsmodels `coint` pada macrodata (nilai tercetak) | belum |
+| `econ.ts.coint_johansen` | T2 | statsmodels `coint_johansen` pada log macrodata (nilai tercetak) | belum |
+| `econ.ts.svar` | T2 | statsmodels VAR/SVAR Cholesky pada macrodata diff-log (nilai tercetak) | belum |
 
 ## Keterbatasan
 
