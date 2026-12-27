@@ -13,7 +13,7 @@ use std::path::Path;
 use std::time::Instant;
 
 use serde_json::Value;
-use stat_contract::{Catalog, CONTRACT_VERSION, MethodStatus, Priority, Tier};
+use stat_contract::{CONTRACT_VERSION, Catalog, MethodStatus, Priority, Tier};
 use stat_data::method::MethodRegistry;
 
 use crate::derived;
@@ -125,7 +125,9 @@ fn check(root: &Path, notes: &mut Vec<String>) -> Vec<(&'static str, String)> {
         let prefix = format!("{tier}.");
         let [p1, p2, p3] = tally(&entries, &prefix);
         let total = p1 + p2 + p3;
-        notes.push(format!("tier {tier}: {total} IDs (P1 {p1}, P2 {p2}, P3 {p3})"));
+        notes.push(format!(
+            "tier {tier}: {total} IDs (P1 {p1}, P2 {p2}, P3 {p3})"
+        ));
     }
     let families: HashSet<&str> = entries
         .iter()
@@ -181,15 +183,14 @@ fn check(root: &Path, notes: &mut Vec<String>) -> Vec<(&'static str, String)> {
 /// Reads and validates the prompt registry and the optional additions, without requiring the
 /// generated registry file to be fresh first.
 fn expected(root: &Path) -> Result<(Vec<Entry>, Vec<Entry>), Vec<(&'static str, String)>> {
-    let prompt = derived::read(root, derived::PROMPT)
-        .map_err(|error| vec![(derived::PROMPT, error)])?;
-    let entries = parse(&prompt)
-        .map_err(|problems| {
-            problems
-                .into_iter()
-                .map(|problem| (derived::PROMPT, problem))
-                .collect::<Vec<_>>()
-        })?;
+    let prompt =
+        derived::read(root, derived::PROMPT).map_err(|error| vec![(derived::PROMPT, error)])?;
+    let entries = parse(&prompt).map_err(|problems| {
+        problems
+            .into_iter()
+            .map(|problem| (derived::PROMPT, problem))
+            .collect::<Vec<_>>()
+    })?;
     let added = match std::fs::read_to_string(root.join(ADDITIONS)) {
         Err(error) if error.kind() == ErrorKind::NotFound => Vec::new(),
         Err(error) => return Err(vec![(ADDITIONS, error.to_string())]),
@@ -458,7 +459,9 @@ fn expected_facts(
     }
     for id in registered {
         if !seen.contains(id.as_str()) {
-            problems.push(format!("registered ID `{id}` is absent from registry/additions"));
+            problems.push(format!(
+                "registered ID `{id}` is absent from registry/additions"
+            ));
         }
     }
     if !problems.is_empty() {

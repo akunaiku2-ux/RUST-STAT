@@ -2083,7 +2083,10 @@ dependencies = [
  "schemars",
  "serde",
  "serde_json",
+ "stat-api",
  "stat-contract",
+ "stat-data",
+ "stat-methods",
  "toml",
  "yaml-rust2",
 ]

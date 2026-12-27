@@ -390,7 +390,14 @@ fn method_rows(catalog: &registry::CatalogFacts) -> Vec<String> {
         ]
     });
     table(
-        &["ID", "Tier", "Famili", "Prioritas", "Status katalog", "Sumber"],
+        &[
+            "ID",
+            "Tier",
+            "Famili",
+            "Prioritas",
+            "Status katalog",
+            "Sumber",
+        ],
         rows,
     )
 }
@@ -778,7 +785,10 @@ mod tests {
         }
         assert!(method_document_problems(&root, &catalog).is_empty());
 
-        write(STATUS, &format!("# status\n\n{}\n", block.replace("P1", "P3")));
+        write(
+            STATUS,
+            &format!("# status\n\n{}\n", block.replace("P1", "P3")),
+        );
         let problems = method_document_problems(&root, &catalog);
         assert_eq!(problems.len(), 1, "{problems:?}");
         assert_eq!(problems[0].0, STATUS);
