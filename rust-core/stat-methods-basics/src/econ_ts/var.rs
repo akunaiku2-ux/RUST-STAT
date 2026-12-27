@@ -173,8 +173,8 @@ pub(crate) fn var_fit(
     let Some(logdet) = logdet_spd(&sigma_mle) else {
         return Err(EngineError::new(
             ErrorCode::InvalidRequest,
-            "Matriks kovarians sisa VAR tidak definit positif; sistemnya singular.",
-            "The VAR residual covariance matrix is not positive definite; the system is singular.",
+            "Matriks kovarians sisa VAR tidak dapat diuraikan Cholesky; sistemnya singular.",
+            "The VAR residual covariance matrix has no Cholesky factorisation; the system is singular.",
         ));
     };
     let free = (k * m) as f64;
@@ -377,7 +377,7 @@ impl Method for VarMethod {
     fn descriptor(&self) -> MethodDescriptor {
         MethodDescriptor::new(
             "econ.ts.var",
-            "Autoregresi vektor (VAR)",
+            "Autoregresi VAR",
             "Vector autoregression (VAR)",
         )
         .with_description(
@@ -727,7 +727,7 @@ impl Method for SvarMethod {
     fn descriptor(&self) -> MethodDescriptor {
         MethodDescriptor::new(
             "econ.ts.svar",
-            "Autoregresi vektor struktural (SVAR)",
+            "Autoregresi VAR struktural (SVAR)",
             "Structural vector autoregression (SVAR)",
         )
         .with_description(
@@ -877,8 +877,8 @@ impl Method for SvarMethod {
                 let (a_chol, b_chol) = cholesky_ab(&fit.sigma_u).ok_or_else(|| {
                     EngineError::new(
                         ErrorCode::InvalidRequest,
-                        "Matriks kovarians sisa tidak definit positif.",
-                        "The residual covariance matrix is not positive definite.",
+                        "Matriks kovarians sisa tidak dapat diuraikan Cholesky.",
+                        "The residual covariance matrix has no Cholesky factorisation.",
                     )
                 })?;
                 // Start each free parameter at its Cholesky value.
@@ -921,8 +921,8 @@ impl Method for SvarMethod {
                 cholesky_ab(&fit.sigma_u).ok_or_else(|| {
                     EngineError::new(
                         ErrorCode::InvalidRequest,
-                        "Matriks kovarians sisa tidak definit positif.",
-                        "The residual covariance matrix is not positive definite.",
+                        "Matriks kovarians sisa tidak dapat diuraikan Cholesky.",
+                        "The residual covariance matrix has no Cholesky factorisation.",
                     )
                 })?
             };

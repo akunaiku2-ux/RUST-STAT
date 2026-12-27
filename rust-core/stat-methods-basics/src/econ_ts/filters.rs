@@ -128,7 +128,7 @@ impl Method for HpMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
         )
         .with_option(
             OptionSpec::float("lambda", "Lambda", "Lambda", 1600.0).with_range(Some(0.0), None),
@@ -477,10 +477,10 @@ impl Method for StlMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
         )
         .with_option(
-            OptionSpec::integer("period", "Periode", "Period", 0).with_range(Some(0.0), None),
+            OptionSpec::integer("period", "Panjang musim", "Period", 0).with_range(Some(0.0), None),
         )
         .with_option(
             OptionSpec::integer("seasonal", "Jendela musiman", "Seasonal window", 7)
@@ -535,7 +535,7 @@ impl Method for StlMethod {
         if period < 2 {
             report.push(stat_contract::Issue::error(
                 ErrorCode::InvalidRequest,
-                "Periode musiman sedikitnya 2 harus diberikan.",
+                "Panjang musim sedikitnya 2 harus diberikan.",
                 "A seasonal period of at least 2 must be given.",
             ));
         }
@@ -598,14 +598,14 @@ impl Method for StlMethod {
         {
             return Err(EngineError::new(
                 ErrorCode::InvalidRequest,
-                "Jendela musiman, tren, dan lolos-rendah harus ganjil dan sedikitnya 3; tren dan lolos-rendah harus melebihi periode.",
+                "Jendela musiman, tren, dan lolos-rendah harus ganjil dan sedikitnya 3; tren dan lolos-rendah harus melebihi panjang musim.",
                 "The seasonal, trend and low-pass windows must be odd and at least 3; trend and low-pass must exceed the period.",
             ));
         }
         if period < 2 {
             return Err(EngineError::new(
                 ErrorCode::InvalidRequest,
-                "Periode musiman sedikitnya 2 harus diberikan.",
+                "Panjang musim sedikitnya 2 harus diberikan.",
                 "A seasonal period of at least 2 must be given.",
             ));
         }
@@ -625,7 +625,7 @@ impl Method for StlMethod {
             let y = &columns[0];
             if y.len() <= period {
                 return Err(err_short(
-                    "Deretnya tidak lebih panjang daripada periodenya; STL tidak dapat dihitung.",
+                    "Deretnya tidak lebih panjang daripada panjang musimnya; STL tidak dapat dihitung.",
                     "The series is not longer than its period; STL cannot be computed.",
                 ));
             }

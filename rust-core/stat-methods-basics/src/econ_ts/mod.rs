@@ -36,7 +36,7 @@ pub(crate) fn register(registry: &mut stat_data::method::MethodRegistry) {
 /// Why a p-value is undefined: outside the tabulated surfaces.
 pub(crate) fn reason_p_outside_table() -> Words {
     w(
-        "nilai-p di luar tabel permukaan respons",
+        "nilai-p di luar tabel permukaan",
         "p-value outside the response-surface table",
     )
 }

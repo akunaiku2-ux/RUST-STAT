@@ -57,7 +57,7 @@ fn mackinnon_1996() -> stat_contract::Reference {
         "mackinnon_1996",
         "MacKinnon, J. G. (1996). Numerical distribution functions for unit root and \
          cointegration tests. Journal of Applied Econometrics, 11, 601-618.",
-        "Fungsi distribusi numerik dan permukaan respons nilai-p.",
+        "Fungsi distribusi numerik dan permukaan nilai-p untuk uji akar satuan.",
         "Numerical distribution functions and p-value response surfaces.",
     )
     .verified()
@@ -424,7 +424,7 @@ impl Method for AdfMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
         )
         .with_option(OptionSpec::choice(
             "regression",
@@ -663,7 +663,7 @@ impl Method for PpMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
         )
         .with_option(OptionSpec::choice(
             "trend",
@@ -906,7 +906,7 @@ impl Method for KpssMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
         )
         .with_option(OptionSpec::choice(
             "regression",
@@ -1143,7 +1143,7 @@ impl Method for ZaMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
         )
         .with_option(OptionSpec::choice(
             "model",

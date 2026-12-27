@@ -69,7 +69,7 @@ fn johansen_1991() -> stat_contract::Reference {
          vectors in Gaussian vector autoregressive models. Econometrica, 59, \
          1551-1580.",
         "10.2307/2938278",
-        "Estimasi vektor kointegrasi dalam model VAR Gaussian.",
+        "Estimasi hubungan kointegrasi dalam model VAR Gaussian.",
         "Cointegration-vector estimation in Gaussian VAR models.",
     )
 }
@@ -106,7 +106,7 @@ fn kripfganz_schneider_2020() -> stat_contract::Reference {
          correction models. Oxford Bulletin of Economics and Statistics, 82, \
          1456-1481.",
         "10.1111/obes.12377",
-        "Permukaan respons nilai-p aproksimasi untuk uji bounds.",
+        "Permukaan nilai-p aproksimasi untuk uji bounds.",
         "Approximate p-value response surfaces for the bounds test.",
     )
 }
@@ -211,7 +211,7 @@ impl Method for EgMethod {
         )
         .with_description(
             "Uji kointegrasi dua langkah Engle-Granger: OLS variabel \
-             respons pada regresornya, lalu uji ADF tanpa deterministik \
+             variabel terikat pada regresornya, lalu uji ADF tanpa deterministik \
              pada residunya dengan nilai kritis MacKinnon.",
             "The Engle-Granger two-step cointegration test: OLS of the \
              response on its regressors, then an ADF test without \
@@ -220,7 +220,7 @@ impl Method for EgMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
         )
         .with_slot(crate::frame::numeric_slot(
             VARIABLES,
@@ -333,7 +333,7 @@ impl Method for EgMethod {
                 warned_p = true;
                 result.warn(
                     "W_P_UNDEFINED",
-                    "Nilai-p di luar tabel permukaan respons untuk jumlah variabel ini.",
+                    "Nilai-p di luar tabel permukaan untuk jumlah variabel ini.",
                     "The p-value lies outside the response-surface table for this many variables.",
                 );
             }
@@ -611,20 +611,20 @@ impl Method for JohansenMethod {
                 w("Trace kritis 99%", "99% trace critical"),
                 6,
             ))
-            .column(Column::num("max_eig", w("Eigen maks", "Largest eig."), 6))
+            .column(Column::num("max_eig", w("Eigen terbesar", "Largest eig."), 6))
             .column(Column::num(
                 "max_eig_crit_90",
-                w("Eigen maks kritis 90%", "90% max-eig critical"),
+                w("Eigen terbesar kritis 90%", "90% max-eig critical"),
                 6,
             ))
             .column(Column::num(
                 "max_eig_crit_95",
-                w("Eigen maks kritis 95%", "95% max-eig critical"),
+                w("Eigen terbesar kritis 95%", "95% max-eig critical"),
                 6,
             ))
             .column(Column::num(
                 "max_eig_crit_99",
-                w("Eigen maks kritis 99%", "99% max-eig critical"),
+                w("Eigen terbesar kritis 99%", "99% max-eig critical"),
                 6,
             ));
         let names = request.role(VARIABLES).to_vec();
@@ -854,7 +854,7 @@ impl Method for ArdlMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
         )
         .with_slot(crate::frame::numeric_slot(
             VARIABLES,

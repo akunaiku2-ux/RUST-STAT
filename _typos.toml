@@ -6,12 +6,6 @@ studi = "studi"
 sampel = "sampel"
 tak = "tak"
 variabel = "variabel"
-# Indonesian words in the econ.ts descriptors and messages.
-definit = "definit"
-maks = "maks"
-periode = "periode"
-respons = "respons"
-vektor = "vektor"
 # Method names of the registry (master prompt A.8) that look like misspellings.
 cace = "cace"
 cips = "cips"

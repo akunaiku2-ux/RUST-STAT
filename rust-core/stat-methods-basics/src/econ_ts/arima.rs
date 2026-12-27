@@ -677,7 +677,7 @@ fn run_arima_method(
     if orders.has_seasonal() && orders.s < 2 {
         return Err(EngineError::new(
             ErrorCode::InvalidRequest,
-            "Untuk komponen musiman, periode musiman sedikitnya 2 harus diberikan.",
+            "Untuk komponen musiman, panjang musim sedikitnya 2 harus diberikan.",
             "For seasonal terms a seasonal period of at least 2 must be given.",
         ));
     }
@@ -814,7 +814,7 @@ fn order_options(with_auto: bool) -> Vec<OptionSpec> {
         OptionSpec::integer("seasonal_p", "P musiman", "Seasonal P", 0).with_range(Some(0.0), None),
         OptionSpec::integer("seasonal_d", "D musiman", "Seasonal D", 0).with_range(Some(0.0), None),
         OptionSpec::integer("seasonal_q", "Q musiman", "Seasonal Q", 0).with_range(Some(0.0), None),
-        OptionSpec::integer("seasonal_period", "Periode musiman", "Seasonal period", 0)
+        OptionSpec::integer("seasonal_period", "Panjang musim", "Seasonal period", 0)
             .with_range(Some(0.0), None),
         trend_spec,
     ]
@@ -839,7 +839,7 @@ impl Method for ArimaMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
         );
         for option in order_options(true) {
             descriptor = descriptor.with_option(option);
@@ -892,7 +892,7 @@ impl Method for SarimaxMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
         )
         .with_slot(crate::frame::numeric_slot(EXOG, "Eksogen", "Exogenous").optional());
         for option in order_options(false) {
