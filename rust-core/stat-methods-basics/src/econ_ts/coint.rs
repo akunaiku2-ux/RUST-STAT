@@ -6,7 +6,7 @@ use stat_contract::{
     ValidationReport, VerificationLevel,
 };
 use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
-use stat_linalg::{eigenvalues, Cholesky, Matrix};
+use stat_linalg::{Cholesky, Matrix, eigenvalues};
 use stat_report::{Cell, Column, Words};
 
 use crate::descriptives::table;
@@ -16,8 +16,8 @@ use crate::reg::reference;
 use super::tables::Det;
 use super::unitroot::{Autolag, adf_fit};
 use super::{
-    det_columns, design, err_short, ols, opt_usize, reason_aliased, reason_crit_undefined,
-    reason_p_outside_table, series, validate_unweighted, RESPONSE, VARIABLES,
+    RESPONSE, VARIABLES, design, det_columns, err_short, ols, opt_usize, reason_aliased,
+    reason_crit_undefined, reason_p_outside_table, series, validate_unweighted,
 };
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
@@ -167,11 +167,7 @@ fn eg_fit(
     } else {
         y.iter().map(|v| v * v).sum::<f64>()
     };
-    let r2 = if tss > 0.0 {
-        1.0 - fit.rss / tss
-    } else {
-        1.0
-    };
+    let r2 = if tss > 0.0 { 1.0 - fit.rss / tss } else { 1.0 };
     let n_vars = 1 + xs.len();
     let critical = if det == Det::N {
         None
@@ -224,47 +220,40 @@ impl Method for EgMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response")
-                .with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
         )
         .with_slot(crate::frame::numeric_slot(
             VARIABLES,
             "Regresor",
             "Regressors",
         ))
-        .with_option(
-            OptionSpec::choice(
-                "trend",
-                "Deterministik",
-                "Deterministics",
-                &["c", "ct", "ctt", "n"],
-                "c",
-            ),
-        )
-        .with_option(
-            OptionSpec::choice(
-                "autolag",
-                "Pemilihan lag",
-                "Lag selection",
-                &["aic", "bic", "t-stat", "none"],
-                "aic",
-            ),
-        )
+        .with_option(OptionSpec::choice(
+            "trend",
+            "Deterministik",
+            "Deterministics",
+            &["c", "ct", "ctt", "n"],
+            "c",
+        ))
+        .with_option(OptionSpec::choice(
+            "autolag",
+            "Pemilihan lag",
+            "Lag selection",
+            &["aic", "bic", "t-stat", "none"],
+            "aic",
+        ))
         .with_option(
             OptionSpec::integer("max_lag", "Lag maksimum", "Maximum lag", 0)
                 .with_range(Some(0.0), None),
         )
         .with_verification(
             VerificationLevel::Published,
-            &[
-                "Stata egranger critical values via the statsmodels BSD \
+            &["Stata egranger critical values via the statsmodels BSD \
                  test suite (T=200): trend ct, one regressor \
                  -4.406102369132/-3.82866685109/-3.532082997903; trend c, \
                  one regressor \
                  -3.952321293401682/-3.367006313729/-3.065831247948; on \
                  macrodata realcons on realgdp (trend c, AIC): statistic \
-                 -1.830171, p-value 0.614955; see docs/literature/econ-ts.md",
-            ],
+                 -1.830171, p-value 0.614955; see docs/literature/econ-ts.md"],
         )
         .with_reference(engle_granger_1987())
         .with_reference(mackinnon_1996())
@@ -272,8 +261,16 @@ impl Method for EgMethod {
 
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
         let mut report = validate_unweighted(cx);
-        report.merge(check_numeric(cx, &request.role(RESPONSE).to_vec(), RESPONSE));
-        report.merge(check_numeric(cx, &request.role(VARIABLES).to_vec(), VARIABLES));
+        report.merge(check_numeric(
+            cx,
+            &request.role(RESPONSE).to_vec(),
+            RESPONSE,
+        ));
+        report.merge(check_numeric(
+            cx,
+            &request.role(VARIABLES).to_vec(),
+            VARIABLES,
+        ));
         report
     }
 
@@ -305,7 +302,11 @@ impl Method for EgMethod {
             .column(Column::int("nobs", w("Pengamatan", "Observations")))
             .column(Column::num("critical_1", w("Kritis 1%", "1% critical"), 6))
             .column(Column::num("critical_5", w("Kritis 5%", "5% critical"), 6))
-            .column(Column::num("critical_10", w("Kritis 10%", "10% critical"), 6));
+            .column(Column::num(
+                "critical_10",
+                w("Kritis 10%", "10% critical"),
+                6,
+            ));
         let mut coefs = coef_table("coefficients", &lead);
         let y_names = request.role(RESPONSE).to_vec();
         let x_names = request.role(VARIABLES).to_vec();
@@ -345,10 +346,7 @@ impl Method for EgMethod {
                 );
             }
             let lead_cells = split_cells(&group.split);
-            let reason_perfect = w(
-                "residu tahap pertama nol",
-                "first-stage residuals are zero",
-            );
+            let reason_perfect = w("residu tahap pertama nol", "first-stage residuals are zero");
             let num_or = |value: Option<f64>, reason: &Words| -> Cell {
                 match value {
                     Some(v) => Cell::Number(v),
@@ -410,7 +408,11 @@ fn detrend_columns(data: &[Vec<f64>], f: i32) -> Vec<Vec<f64>> {
     let (_, det_cols) = det_columns(if f == 0 { Det::C } else { Det::Ct }, &times);
     let x = design(&det_cols, rows);
     data.iter()
-        .map(|col| ols(&x, col).map(|fit| fit.resid).unwrap_or_else(|_| col.clone()))
+        .map(|col| {
+            ols(&x, col)
+                .map(|fit| fit.resid)
+                .unwrap_or_else(|_| col.clone())
+        })
         .collect()
 }
 
@@ -423,7 +425,11 @@ fn residualise(data: &[Vec<f64>], z: &[Vec<f64>]) -> Vec<Vec<f64>> {
     let rows = data[0].len();
     let x = design(z, rows);
     data.iter()
-        .map(|col| ols(&x, col).map(|fit| fit.resid).unwrap_or_else(|_| col.clone()))
+        .map(|col| {
+            ols(&x, col)
+                .map(|fit| fit.resid)
+                .unwrap_or_else(|_| col.clone())
+        })
         .collect()
 }
 
@@ -431,12 +437,7 @@ fn residualise(data: &[Vec<f64>], z: &[Vec<f64>]) -> Vec<Vec<f64>> {
 fn cross(a: &[Vec<f64>], b: &[Vec<f64>], t: usize) -> Matrix {
     let k = a.len();
     Matrix::from_fn(k, k, |i, j| {
-        a[i]
-            .iter()
-            .zip(&b[j])
-            .map(|(x, y)| x * y)
-            .sum::<f64>()
-            / t as f64
+        a[i].iter().zip(&b[j]).map(|(x, y)| x * y).sum::<f64>() / t as f64
     })
 }
 
@@ -480,9 +481,7 @@ fn johansen_compute(
     };
     let dx_s = detrend_columns(&slice(&dx, k_ar_diff), f);
     let z: Vec<Vec<f64>> = (1..=k_ar_diff)
-        .flat_map(|lag| {
-            (0..k).map(move |v| dx[v][k_ar_diff - lag..k_ar_diff - lag + t].to_vec())
-        })
+        .flat_map(|lag| (0..k).map(move |v| dx[v][k_ar_diff - lag..k_ar_diff - lag + t].to_vec()))
         .collect();
     let z = detrend_columns(&z, f);
     let lx = detrend_columns(&slice(&levels, k_ar_diff), f);
@@ -558,13 +557,11 @@ impl Method for JohansenMethod {
         )
         .with_verification(
             VerificationLevel::Published,
-            &[
-                "statsmodels coint_johansen on log macrodata levels \
+            &["statsmodels coint_johansen on log macrodata levels \
                  (realgdp, realcons, realinv), k_ar_diff 1: det_order -1 \
                  trace 110.033/12.304/0.055, max-eig 97.728/12.250/0.055; \
                  det_order 0 trace 28.868/11.444/2.591; det_order 1 trace \
-                 26.991/9.229/2.557; see docs/literature/econ-ts.md",
-            ],
+                 26.991/9.229/2.557; see docs/literature/econ-ts.md"],
         )
         .with_reference(johansen_1988())
         .with_reference(johansen_1991())
@@ -573,7 +570,11 @@ impl Method for JohansenMethod {
 
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
         let mut report = validate_unweighted(cx);
-        report.merge(check_numeric(cx, &request.role(VARIABLES).to_vec(), VARIABLES));
+        report.merge(check_numeric(
+            cx,
+            &request.role(VARIABLES).to_vec(),
+            VARIABLES,
+        ));
         report
     }
 
@@ -587,21 +588,45 @@ impl Method for JohansenMethod {
         let det_order = request.option_i64("det_order").unwrap_or(0) as i32;
         let k_ar_diff = opt_usize(request, "k_ar_diff", 1);
         let lead = split_columns(&cx.data);
-        let mut test = table(
-            "test",
-            w("Uji Johansen", "Johansen test"),
-            &lead,
-        )
-        .column(Column::int("rank", w("Peringkat", "Rank")))
-        .column(Column::num("eigenvalue", w("Nilai eigen", "Eigenvalue"), 10))
-        .column(Column::num("trace", w("Trace", "Trace"), 6))
-        .column(Column::num("trace_crit_90", w("Trace kritis 90%", "90% trace critical"), 6))
-        .column(Column::num("trace_crit_95", w("Trace kritis 95%", "95% trace critical"), 6))
-        .column(Column::num("trace_crit_99", w("Trace kritis 99%", "99% trace critical"), 6))
-        .column(Column::num("max_eig", w("Eigen maks", "Largest eig."), 6))
-        .column(Column::num("max_eig_crit_90", w("Eigen maks kritis 90%", "90% max-eig critical"), 6))
-        .column(Column::num("max_eig_crit_95", w("Eigen maks kritis 95%", "95% max-eig critical"), 6))
-        .column(Column::num("max_eig_crit_99", w("Eigen maks kritis 99%", "99% max-eig critical"), 6));
+        let mut test = table("test", w("Uji Johansen", "Johansen test"), &lead)
+            .column(Column::int("rank", w("Peringkat", "Rank")))
+            .column(Column::num(
+                "eigenvalue",
+                w("Nilai eigen", "Eigenvalue"),
+                10,
+            ))
+            .column(Column::num("trace", w("Trace", "Trace"), 6))
+            .column(Column::num(
+                "trace_crit_90",
+                w("Trace kritis 90%", "90% trace critical"),
+                6,
+            ))
+            .column(Column::num(
+                "trace_crit_95",
+                w("Trace kritis 95%", "95% trace critical"),
+                6,
+            ))
+            .column(Column::num(
+                "trace_crit_99",
+                w("Trace kritis 99%", "99% trace critical"),
+                6,
+            ))
+            .column(Column::num("max_eig", w("Eigen maks", "Largest eig."), 6))
+            .column(Column::num(
+                "max_eig_crit_90",
+                w("Eigen maks kritis 90%", "90% max-eig critical"),
+                6,
+            ))
+            .column(Column::num(
+                "max_eig_crit_95",
+                w("Eigen maks kritis 95%", "95% max-eig critical"),
+                6,
+            ))
+            .column(Column::num(
+                "max_eig_crit_99",
+                w("Eigen maks kritis 99%", "99% max-eig critical"),
+                6,
+            ));
         let names = request.role(VARIABLES).to_vec();
         let mut warned = false;
         let client_groups = groups(cx, &mut result);
@@ -680,7 +705,11 @@ struct UecmFit {
 
 /// Deterministic columns of the UECM per case; returns
 /// (names, collector, index of tested deterministic columns).
-fn uecm_case_det(case: usize, rows: usize, start: usize) -> (Vec<&'static str>, Vec<Vec<f64>>, Vec<usize>) {
+fn uecm_case_det(
+    case: usize,
+    rows: usize,
+    start: usize,
+) -> (Vec<&'static str>, Vec<Vec<f64>>, Vec<usize>) {
     match case {
         1 => (vec![], vec![], vec![]),
         2 | 3 => {
@@ -825,8 +854,7 @@ impl Method for ArdlMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response")
-                .with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
         )
         .with_slot(crate::frame::numeric_slot(
             VARIABLES,
@@ -839,20 +867,16 @@ impl Method for ArdlMethod {
         .with_option(
             OptionSpec::integer("y_lags", "Lag y", "y lags", 0).with_range(Some(0.0), None),
         )
-        .with_option(
-            OptionSpec::text("x_lags", "Lag x", "x lags", "").advanced(),
-        )
+        .with_option(OptionSpec::text("x_lags", "Lag x", "x lags", "").advanced())
         .with_verification(
             VerificationLevel::Published,
-            &[
-                "Stata bounds tests via the statsmodels BSD test suite on \
+            &["Stata bounds tests via the statsmodels BSD test suite on \
                  the dane data (UECM y lags 3, x orders 1/3/2 levels-\
                  inclusive): F case 1 = 0.7109023, case 2 = 5.116768, \
                  case 3 = 6.205875, case 4 = 5.430622, case 5 = 6.785325; \
                  case 3 critical values at 90/95/99/99.9%: 2.456553/3.516144, \
                  2.877209/4.010500, 3.779853/5.050468, \
-                 4.985268/6.402243; see docs/literature/econ-ts.md",
-            ],
+                 4.985268/6.402243; see docs/literature/econ-ts.md"],
         )
         .with_reference(pesaran_2001())
         .with_reference(kripfganz_schneider_2020())
@@ -860,8 +884,16 @@ impl Method for ArdlMethod {
 
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
         let mut report = validate_unweighted(cx);
-        report.merge(check_numeric(cx, &request.role(RESPONSE).to_vec(), RESPONSE));
-        report.merge(check_numeric(cx, &request.role(VARIABLES).to_vec(), VARIABLES));
+        report.merge(check_numeric(
+            cx,
+            &request.role(RESPONSE).to_vec(),
+            RESPONSE,
+        ));
+        report.merge(check_numeric(
+            cx,
+            &request.role(VARIABLES).to_vec(),
+            VARIABLES,
+        ));
         report
     }
 
@@ -874,22 +906,42 @@ impl Method for ArdlMethod {
         let mut result = crate::frame::result_of(descriptor);
         let case = opt_usize(request, "case", 3).clamp(1, 5);
         let y_lags_req = opt_usize(request, "y_lags", 0);
-        let x_lags_text = request.option_str("x_lags").unwrap_or("").trim().to_string();
+        let x_lags_text = request
+            .option_str("x_lags")
+            .unwrap_or("")
+            .trim()
+            .to_string();
         let lead = split_columns(&cx.data);
         let mut test = table("test", w("Uji bounds", "Bounds test"), &lead)
-            .column(Column::num("f_statistic", w("Statistik F", "F statistic"), 6))
-            .column(Column::num("p_lower", w("Nilai-p bawah", "Lower p-value"), 6))
-            .column(Column::num("p_upper", w("Nilai-p atas", "Upper p-value"), 6))
+            .column(Column::num(
+                "f_statistic",
+                w("Statistik F", "F statistic"),
+                6,
+            ))
+            .column(Column::num(
+                "p_lower",
+                w("Nilai-p bawah", "Lower p-value"),
+                6,
+            ))
+            .column(Column::num(
+                "p_upper",
+                w("Nilai-p atas", "Upper p-value"),
+                6,
+            ))
             .column(Column::int("nobs", w("Pengamatan", "Observations")))
             .column(Column::int("df_model", w("Restriksi", "Restrictions")))
             .column(Column::int("df_resid", w("df sisa", "Residual df")))
             .column(Column::int("y_lags", w("Lag y", "y lags")))
             .column(Column::text("x_lags", w("Lag x", "x lags")))
             .column(Column::text("conclusion", w("Kesimpulan", "Conclusion")));
-        let mut bounds = table("bounds", w("Nilai kritis bounds", "Bounds critical values"), &lead)
-            .column(Column::num("level", w("Taraf", "Level"), 1))
-            .column(Column::num("lower", w("Batas bawah", "Lower bound"), 6))
-            .column(Column::num("upper", w("Batas atas", "Upper bound"), 6));
+        let mut bounds = table(
+            "bounds",
+            w("Nilai kritis bounds", "Bounds critical values"),
+            &lead,
+        )
+        .column(Column::num("level", w("Taraf", "Level"), 1))
+        .column(Column::num("lower", w("Batas bawah", "Lower bound"), 6))
+        .column(Column::num("upper", w("Batas atas", "Upper bound"), 6));
         let mut coefs = coef_table("coefficients", &lead);
         let y_names = request.role(RESPONSE).to_vec();
         let x_names = request.role(VARIABLES).to_vec();
@@ -930,9 +982,7 @@ impl Method for ArdlMethod {
                         format!(
                             "Lag x membutuhkan satu nilai atau {nv} nilai (satu per regresor)."
                         ),
-                        format!(
-                            "The x lags need one value or {nv} values (one per regressor)."
-                        ),
+                        format!("The x lags need one value or {nv} values (one per regressor)."),
                     ));
                 }
             };
@@ -957,9 +1007,7 @@ impl Method for ArdlMethod {
             if y.len() > holdback + 4 {
                 for &p in &p_options {
                     for qs in &q_options {
-                        if let Ok(candidate) =
-                            uecm_fit(y, &xs, &x_names, p, qs, case, holdback)
-                        {
+                        if let Ok(candidate) = uecm_fit(y, &xs, &x_names, p, qs, case, holdback) {
                             let value = uecm_aic(&candidate);
                             if best.is_none_or(|(_, _, v)| value < v) {
                                 best = Some((p, qs.clone(), value));
@@ -1025,7 +1073,10 @@ impl Method for ArdlMethod {
             row.push(Cell::Number(fitted.df_resid as f64));
             row.push(Cell::Number(p as f64));
             row.push(Cell::name(
-                &qs.iter().map(|q| q.to_string()).collect::<Vec<_>>().join(","),
+                &qs.iter()
+                    .map(|q| q.to_string())
+                    .collect::<Vec<_>>()
+                    .join(","),
             ));
             row.push(conclusion);
             test.row(row);

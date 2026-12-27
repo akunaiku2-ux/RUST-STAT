@@ -2,8 +2,8 @@
 //! Zivot-Andrews. Specification: `docs/literature/econ-ts.md`.
 
 use stat_contract::{
-    EngineError, ErrorCode, MethodDescriptor, MethodRequest, MethodResult, OptionSpec,
-    Profile, ValidationReport, VerificationLevel,
+    EngineError, ErrorCode, MethodDescriptor, MethodRequest, MethodResult, OptionSpec, Profile,
+    ValidationReport, VerificationLevel,
 };
 use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
 use stat_linalg::Matrix;
@@ -16,9 +16,8 @@ use crate::reg::reference;
 
 use super::tables::{Det, ZaModel};
 use super::{
-    Fit, ceil_max_lag, det_columns, design, err_constant, err_short, is_constant, ols, opt_usize,
-    reason_aliased, series, validate_unweighted,
-    RESPONSE,
+    Fit, RESPONSE, ceil_max_lag, design, det_columns, err_constant, err_short, is_constant, ols,
+    opt_usize, reason_aliased, series, validate_unweighted,
 };
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
@@ -123,25 +122,26 @@ fn coef_row(lead: &[Cell], term: &str, estimate: f64, se: f64) -> Vec<Cell> {
 }
 
 fn coef_table(id: &str, lead: &[Column]) -> TableBuilder {
-    let mut builder = table(
-        id,
-        w("Koefisien regresi", "Regression coefficients"),
-        lead,
-    );
+    let mut builder = table(id, w("Koefisien regresi", "Regression coefficients"), lead);
     builder = builder
-        .column(Column::text(
-            "term",
-            w("Istilah", "Term"),
-        ))
+        .column(Column::text("term", w("Istilah", "Term")))
         .column(Column::num("estimate", w("Perkiraan", "Estimate"), 6))
         .column(Column::num("std_error", w("Galat baku", "Std. error"), 6))
-        .column(Column::num("t_statistic", w("Statistik t", "t statistic"), 6));
+        .column(Column::num(
+            "t_statistic",
+            w("Statistik t", "t statistic"),
+            6,
+        ));
     builder
 }
 
 fn validate_response(cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
     let mut report = validate_unweighted(cx);
-    report.merge(check_numeric(cx, &request.role(RESPONSE).to_vec(), RESPONSE));
+    report.merge(check_numeric(
+        cx,
+        &request.role(RESPONSE).to_vec(),
+        RESPONSE,
+    ));
     report
 }
 
@@ -190,10 +190,8 @@ fn adf_design(
     let n = y.len();
     let start = pmax + 1;
     let rows = n - start;
-    let (det_names, det_cols) = det_columns(
-        det,
-        &(start..n).map(|t| (t + 1) as f64).collect::<Vec<_>>(),
-    );
+    let (det_names, det_cols) =
+        det_columns(det, &(start..n).map(|t| (t + 1) as f64).collect::<Vec<_>>());
     let mut columns = det_cols;
     let mut terms: Vec<String> = det_names.iter().map(|s| s.to_string()).collect();
     columns.push((0..rows).map(|i| y[start + i - 1]).collect());
@@ -370,7 +368,11 @@ impl AdfMethod {
             .column(Column::num("ic_best", w("IC terbaik", "Best IC"), 6))
             .column(Column::num("critical_1", w("Kritis 1%", "1% critical"), 6))
             .column(Column::num("critical_5", w("Kritis 5%", "5% critical"), 6))
-            .column(Column::num("critical_10", w("Kritis 10%", "10% critical"), 6));
+            .column(Column::num(
+                "critical_10",
+                w("Kritis 10%", "10% critical"),
+                6,
+            ));
         let mut coefs = coef_table("coefficients", &lead);
         let names = request.role(RESPONSE).to_vec();
         let client_groups = groups(cx, &mut result);
@@ -422,27 +424,22 @@ impl Method for AdfMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response")
-                .with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
         )
-        .with_option(
-            OptionSpec::choice(
-                "regression",
-                "Deterministik",
-                "Deterministics",
-                &["n", "c", "ct", "ctt"],
-                "c",
-            ),
-        )
-        .with_option(
-            OptionSpec::choice(
-                "autolag",
-                "Pemilihan lag",
-                "Lag selection",
-                &["aic", "bic", "t-stat", "none"],
-                "aic",
-            ),
-        )
+        .with_option(OptionSpec::choice(
+            "regression",
+            "Deterministik",
+            "Deterministics",
+            &["n", "c", "ct", "ctt"],
+            "c",
+        ))
+        .with_option(OptionSpec::choice(
+            "autolag",
+            "Pemilihan lag",
+            "Lag selection",
+            &["aic", "bic", "t-stat", "none"],
+            "aic",
+        ))
         .with_option(
             OptionSpec::integer("max_lag", "Lag maksimum", "Maximum lag", 0)
                 .with_range(Some(0.0), None),
@@ -501,11 +498,7 @@ fn newey_west(u: &[f64], lags: usize) -> f64 {
 }
 
 /// Phillips-Perron on one series (`det` may not be `Ctt`).
-pub(crate) fn pp_fit(
-    y: &[f64],
-    det: Det,
-    lags_req: usize,
-) -> Result<PpFit, EngineError> {
+pub(crate) fn pp_fit(y: &[f64], det: Det, lags_req: usize) -> Result<PpFit, EngineError> {
     let n = y.len();
     if n < 3 {
         return Err(err_short(
@@ -590,16 +583,24 @@ impl PpMethod {
         let use_rho = request.option_str("test_type") == Some("rho");
         let lags_req = opt_usize(request, "lags", 0);
         let lead = split_columns(&cx.data);
-        let mut test = table("test", w("Uji Phillips-Perron", "Phillips-Perron test"), &lead)
-            .column(Column::num("statistic", w("Statistik", "Statistic"), 6))
-            .column(Column::num("p_value", w("Nilai-p", "p-value"), 6))
-            .column(Column::num("statistic_tau", w("Z(t)", "Z(t)"), 6))
-            .column(Column::num("statistic_rho", w("Z(alpha)", "Z(alpha)"), 6))
-            .column(Column::int("lags", w("Lag", "Lags")))
-            .column(Column::int("nobs", w("Pengamatan", "Observations")))
-            .column(Column::num("critical_1", w("Kritis 1%", "1% critical"), 6))
-            .column(Column::num("critical_5", w("Kritis 5%", "5% critical"), 6))
-            .column(Column::num("critical_10", w("Kritis 10%", "10% critical"), 6));
+        let mut test = table(
+            "test",
+            w("Uji Phillips-Perron", "Phillips-Perron test"),
+            &lead,
+        )
+        .column(Column::num("statistic", w("Statistik", "Statistic"), 6))
+        .column(Column::num("p_value", w("Nilai-p", "p-value"), 6))
+        .column(Column::num("statistic_tau", w("Z(t)", "Z(t)"), 6))
+        .column(Column::num("statistic_rho", w("Z(alpha)", "Z(alpha)"), 6))
+        .column(Column::int("lags", w("Lag", "Lags")))
+        .column(Column::int("nobs", w("Pengamatan", "Observations")))
+        .column(Column::num("critical_1", w("Kritis 1%", "1% critical"), 6))
+        .column(Column::num("critical_5", w("Kritis 5%", "5% critical"), 6))
+        .column(Column::num(
+            "critical_10",
+            w("Kritis 10%", "10% critical"),
+            6,
+        ));
         let mut coefs = coef_table("coefficients", &lead);
         let names = request.role(RESPONSE).to_vec();
         let client_groups = groups(cx, &mut result);
@@ -662,30 +663,23 @@ impl Method for PpMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response")
-                .with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
         )
-        .with_option(
-            OptionSpec::choice(
-                "trend",
-                "Deterministik",
-                "Deterministics",
-                &["n", "c", "ct"],
-                "ct",
-            ),
-        )
-        .with_option(
-            OptionSpec::choice(
-                "test_type",
-                "Statistik utama",
-                "Primary statistic",
-                &["tau", "rho"],
-                "tau",
-            ),
-        )
-        .with_option(
-            OptionSpec::integer("lags", "Lag", "Lags", 0).with_range(Some(0.0), None),
-        )
+        .with_option(OptionSpec::choice(
+            "trend",
+            "Deterministik",
+            "Deterministics",
+            &["n", "c", "ct"],
+            "ct",
+        ))
+        .with_option(OptionSpec::choice(
+            "test_type",
+            "Statistik utama",
+            "Primary statistic",
+            &["tau", "rho"],
+            "tau",
+        ))
+        .with_option(OptionSpec::integer("lags", "Lag", "Lags", 0).with_range(Some(0.0), None))
         .with_verification(
             VerificationLevel::Published,
             &[
@@ -748,9 +742,7 @@ fn bartlett_variance(e: &[f64], lags: usize) -> f64 {
 fn kpss_auto_lags(e: &[f64]) -> usize {
     let n = e.len();
     let q = libm::pow(n as f64, 2.0 / 9.0) as usize;
-    let gamma = |lag: usize| -> f64 {
-        (lag..n).map(|t| e[t] * e[t - lag]).sum::<f64>() / n as f64
-    };
+    let gamma = |lag: usize| -> f64 { (lag..n).map(|t| e[t] * e[t - lag]).sum::<f64>() / n as f64 };
     let (mut s0, mut s1) = (gamma(0), 0.0);
     for lag in 1..=q.min(n - 1) {
         s0 += 2.0 * gamma(lag);
@@ -852,9 +844,17 @@ impl KpssMethod {
             .column(Column::num("p_value", w("Nilai-p", "p-value"), 6))
             .column(Column::int("lags", w("Lag", "Lags")))
             .column(Column::int("nobs", w("Pengamatan", "Observations")))
-            .column(Column::num("critical_10", w("Kritis 10%", "10% critical"), 6))
+            .column(Column::num(
+                "critical_10",
+                w("Kritis 10%", "10% critical"),
+                6,
+            ))
             .column(Column::num("critical_5", w("Kritis 5%", "5% critical"), 6))
-            .column(Column::num("critical_2_5", w("Kritis 2,5%", "2.5% critical"), 6))
+            .column(Column::num(
+                "critical_2_5",
+                w("Kritis 2,5%", "2.5% critical"),
+                6,
+            ))
             .column(Column::num("critical_1", w("Kritis 1%", "1% critical"), 6));
         let points = kpss_points(det);
         let names = request.role(RESPONSE).to_vec();
@@ -906,34 +906,24 @@ impl Method for KpssMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response")
-                .with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
         )
-        .with_option(
-            OptionSpec::choice(
-                "regression",
-                "Deterministik",
-                "Deterministics",
-                &["c", "ct"],
-                "c",
-            ),
-        )
-        .with_option(
-            OptionSpec::integer("lags", "Lag", "Lags", 0).with_range(Some(0.0), None),
-        )
-        .with_option(
-            OptionSpec::boolean("legacy", "Lag legacy", "Legacy lags", false)
-                .advanced(),
-        )
+        .with_option(OptionSpec::choice(
+            "regression",
+            "Deterministik",
+            "Deterministics",
+            &["c", "ct"],
+            "c",
+        ))
+        .with_option(OptionSpec::integer("lags", "Lag", "Lags", 0).with_range(Some(0.0), None))
+        .with_option(OptionSpec::boolean("legacy", "Lag legacy", "Legacy lags", false).advanced())
         .with_verification(
             VerificationLevel::Published,
-            &[
-                "statsmodels kpss on the sunspots series as printed in the \
+            &["statsmodels kpss on the sunspots series as printed in the \
                  stationarity notebook: regression c, automatic lags 0.669866 \
                  (p-value 0.016285, 7 lags); legacy lags 0.446646 (p-value \
                  0.057049, 16 lags); on macrodata unemp 0.231990 (p-value 0.10, \
-                 9 lags); see docs/literature/econ-ts.md",
-            ],
+                 9 lags); see docs/literature/econ-ts.md"],
         )
         .with_reference(kpss_1992())
     }
@@ -1090,19 +1080,22 @@ impl ZaMethod {
             ));
         }
         let lead = split_columns(&cx.data);
-        let mut test = table(
-            "test",
-            w("Uji Zivot-Andrews", "Zivot-Andrews test"),
-            &lead,
-        )
-        .column(Column::num("statistic", w("Statistik", "Statistic"), 6))
-        .column(Column::num("p_value", w("Nilai-p", "p-value"), 6))
-        .column(Column::int("used_lags", w("Lag terpakai", "Used lags")))
-        .column(Column::int("nobs", w("Pengamatan", "Observations")))
-        .column(Column::int("break_index", w("Indeks patahan", "Break index")))
-        .column(Column::num("critical_1", w("Kritis 1%", "1% critical"), 6))
-        .column(Column::num("critical_5", w("Kritis 5%", "5% critical"), 6))
-        .column(Column::num("critical_10", w("Kritis 10%", "10% critical"), 6));
+        let mut test = table("test", w("Uji Zivot-Andrews", "Zivot-Andrews test"), &lead)
+            .column(Column::num("statistic", w("Statistik", "Statistic"), 6))
+            .column(Column::num("p_value", w("Nilai-p", "p-value"), 6))
+            .column(Column::int("used_lags", w("Lag terpakai", "Used lags")))
+            .column(Column::int("nobs", w("Pengamatan", "Observations")))
+            .column(Column::int(
+                "break_index",
+                w("Indeks patahan", "Break index"),
+            ))
+            .column(Column::num("critical_1", w("Kritis 1%", "1% critical"), 6))
+            .column(Column::num("critical_5", w("Kritis 5%", "5% critical"), 6))
+            .column(Column::num(
+                "critical_10",
+                w("Kritis 10%", "10% critical"),
+                6,
+            ));
         let names = request.role(RESPONSE).to_vec();
         let client_groups = groups(cx, &mut result);
         for (index, group) in client_groups.iter().enumerate() {
@@ -1150,30 +1143,23 @@ impl Method for ZaMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response")
-                .with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
         )
-        .with_option(
-            OptionSpec::choice(
-                "model",
-                "Model patahan",
-                "Break model",
-                &["a", "b", "c"],
-                "a",
-            ),
-        )
-        .with_option(
-            OptionSpec::choice(
-                "method",
-                "Pemilihan lag",
-                "Lag selection",
-                &["fixed", "t-stat", "aic", "bic"],
-                "t-stat",
-            ),
-        )
-        .with_option(
-            OptionSpec::integer("lags", "Lag", "Lags", 1).with_range(Some(0.0), None),
-        )
+        .with_option(OptionSpec::choice(
+            "model",
+            "Model patahan",
+            "Break model",
+            &["a", "b", "c"],
+            "a",
+        ))
+        .with_option(OptionSpec::choice(
+            "method",
+            "Pemilihan lag",
+            "Lag selection",
+            &["fixed", "t-stat", "aic", "bic"],
+            "t-stat",
+        ))
+        .with_option(OptionSpec::integer("lags", "Lag", "Lags", 1).with_range(Some(0.0), None))
         .with_option(
             OptionSpec::integer("max_lags", "Lag maksimum", "Maximum lag", 0)
                 .with_range(Some(0.0), None),
@@ -1184,15 +1170,13 @@ impl Method for ZaMethod {
         )
         .with_verification(
             VerificationLevel::Published,
-            &[
-                "arch ZivotAndrews on the urca fixture series as printed: \
+            &["arch ZivotAndrews on the urca fixture series as printed: \
                  REAL_GNP (model a, 8 lags) -5.57615, p-value 0.00312; \
                  GNP_DEFLATOR (model a, t-stat search to 8 lags) -4.12155 at \
                  5 lags, p-value 0.28024; STOCK_PRICES (model c, t-stat \
                  search to 8) -5.60689 at 1 lag, p-value 0.00894; \
                  REAL_GNP_QTR (model b, t-stat search to 12) -3.02761, \
-                 p-value 0.63993; see docs/literature/econ-ts.md",
-            ],
+                 p-value 0.63993; see docs/literature/econ-ts.md"],
         )
         .with_reference(zivot_andrews_1992())
     }
@@ -1209,4 +1193,3 @@ impl Method for ZaMethod {
         self.run_za(cx, request)
     }
 }
-

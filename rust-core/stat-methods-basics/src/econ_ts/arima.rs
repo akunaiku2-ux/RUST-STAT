@@ -6,7 +6,7 @@ use stat_contract::{
     ValidationReport, VerificationLevel,
 };
 use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
-use stat_linalg::{least_squares, Matrix};
+use stat_linalg::{Matrix, least_squares};
 use stat_optim::{Control, bfgs, derivative, nelder_mead};
 use stat_report::{Cell, Column};
 use stat_ts::{Initial, LagPolynomial, StateSpace, Varying};
@@ -16,7 +16,7 @@ use crate::frame::{check_numeric, groups, split_cells, split_columns, w};
 use crate::reg::reference;
 
 use super::{
-    design, err_short, normal_pvalue, ols, opt_usize, series, validate_unweighted, EXOG, RESPONSE,
+    EXOG, RESPONSE, design, err_short, normal_pvalue, ols, opt_usize, series, validate_unweighted,
 };
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
@@ -274,11 +274,12 @@ fn build_model(
         Some(x) => Varying::ByTime(
             (0..n)
                 .map(|time| {
-                    vec![x
-                        .iter()
-                        .enumerate()
-                        .map(|(v, col)| col[time] * params.beta_exog[v])
-                        .sum()]
+                    vec![
+                        x.iter()
+                            .enumerate()
+                            .map(|(v, col)| col[time] * params.beta_exog[v])
+                            .sum(),
+                    ]
                 })
                 .collect(),
         ),
@@ -299,9 +300,7 @@ fn build_model(
     let mut covariance = Matrix::zeros(m, m);
     if m_ar > 0 {
         let c0 = &intercepts[0];
-        let block = Matrix::from_fn(m_ar, m_ar, |i, j| {
-            f64::from(u8::from(i == j)) - t[(i, j)]
-        });
+        let block = Matrix::from_fn(m_ar, m_ar, |i, j| f64::from(u8::from(i == j)) - t[(i, j)]);
         let rhs: Vec<f64> = (0..m_ar).map(|i| c0[i]).collect();
         if rhs.iter().any(|v| *v != 0.0) {
             if let Ok(solved) = least_squares(&block, &rhs) {
@@ -318,16 +317,22 @@ fn build_model(
                 .multiply(&p)
                 .and_then(|x| x.multiply(&ta.transpose()))
                 .ok()
-                .map(|x| {
-                    Matrix::from_fn(m_ar, m_ar, |i, j| x[(i, j)] + qa[(i, j)])
-                });
+                .map(|x| Matrix::from_fn(m_ar, m_ar, |i, j| x[(i, j)] + qa[(i, j)]));
             let Some(next) = next else { break };
             let change = (0..m_ar)
-                .map(|i| (0..m_ar).map(|j| (next[(i, j)] - p[(i, j)]).abs()).fold(0.0, f64::max))
+                .map(|i| {
+                    (0..m_ar)
+                        .map(|j| (next[(i, j)] - p[(i, j)]).abs())
+                        .fold(0.0, f64::max)
+                })
                 .fold(0.0, f64::max);
             p = next;
             let scale = (0..m_ar)
-                .map(|i| (0..m_ar).map(|j| p[(i, j)]).fold(0.0f64, |a, b| a.max(b.abs())))
+                .map(|i| {
+                    (0..m_ar)
+                        .map(|j| p[(i, j)])
+                        .fold(0.0f64, |a, b| a.max(b.abs()))
+                })
                 .fold(0.0f64, f64::max);
             if change <= 1e-12 * (1.0 + scale) {
                 break;
@@ -340,9 +345,7 @@ fn build_model(
         }
     }
     let diffuse_cols = m - m_ar;
-    let diffuse = Matrix::from_fn(m, diffuse_cols, |i, j| {
-        f64::from(u8::from(i == m_ar + j))
-    });
+    let diffuse = Matrix::from_fn(m, diffuse_cols, |i, j| f64::from(u8::from(i == m_ar + j)));
     let initial = Initial {
         mean,
         covariance,
@@ -377,12 +380,7 @@ struct ArimaFit {
     hessian_inv_diag: Vec<f64>,
 }
 
-fn pack(
-    orders: &Orders,
-    trend: TrendKind,
-    n_exog: usize,
-    params: &Params,
-) -> Vec<f64> {
+fn pack(orders: &Orders, trend: TrendKind, n_exog: usize, params: &Params) -> Vec<f64> {
     let mut x = Vec::new();
     x.extend(&params.phi);
     x.extend(&params.theta);
@@ -395,12 +393,7 @@ fn pack(
     x
 }
 
-fn unpack(
-    orders: &Orders,
-    trend: TrendKind,
-    n_exog: usize,
-    x: &[f64],
-) -> Params {
+fn unpack(orders: &Orders, trend: TrendKind, n_exog: usize, x: &[f64]) -> Params {
     let mut i = 0;
     let take = |i: &mut usize, count: usize| -> Vec<f64> {
         let v = x[*i..*i + count].to_vec();
@@ -434,16 +427,22 @@ fn evaluate(
 ) -> Result<(f64, usize), ()> {
     let n_exog = exog.map_or(0, <[Vec<f64>]>::len);
     let params = unpack(orders, trend, n_exog, x);
-    if !params.phi.iter().chain(&params.theta).chain(&params.big_phi).chain(&params.big_theta).chain(&params.beta_trend).chain(&params.beta_exog).all(|v| v.is_finite())
+    if !params
+        .phi
+        .iter()
+        .chain(&params.theta)
+        .chain(&params.big_phi)
+        .chain(&params.big_theta)
+        .chain(&params.beta_trend)
+        .chain(&params.beta_exog)
+        .all(|v| v.is_finite())
         || !params.sigma2.is_finite()
         || params.sigma2 <= 0.0
     {
         return Err(());
     }
-    let (model, initial) =
-        build_model(orders, &params, y.len(), exog, trend)?;
-    let observations =
-        Matrix::from_columns(y.len(), 1, y.to_vec()).map_err(|_| ())?;
+    let (model, initial) = build_model(orders, &params, y.len(), exog, trend)?;
+    let observations = Matrix::from_columns(y.len(), 1, y.to_vec()).map_err(|_| ())?;
     let filtered = model.filter(&observations, &initial).map_err(|_| ())?;
     if !filtered.log_likelihood.is_finite() {
         return Err(());
@@ -564,8 +563,8 @@ fn fit_arima(
             }
         }
     }
-    let (loglik, used_for_start) = evaluate(orders, trend, exog, y, &best_x)
-        .unwrap_or((f64::NAN, 0));
+    let (loglik, used_for_start) =
+        evaluate(orders, trend, exog, y, &best_x).unwrap_or((f64::NAN, 0));
     let params = unpack(orders, trend, n_exog, &best_x);
     // Standard errors from the numerical Hessian of -loglik.
     let hessian_inv_diag = {
@@ -617,11 +616,7 @@ fn variance(v: &[f64]) -> f64 {
     }
     let mean = v.iter().sum::<f64>() / v.len() as f64;
     let value: f64 = v.iter().map(|x| (x - mean) * (x - mean)).sum::<f64>() / (v.len() - 1) as f64;
-    if value > 0.0 {
-        value
-    } else {
-        1.0
-    }
+    if value > 0.0 { value } else { 1.0 }
 }
 
 fn orders_from(request: &MethodRequest) -> Orders {
@@ -660,7 +655,11 @@ fn validate_arima(
     with_exog: bool,
 ) -> ValidationReport {
     let mut report = validate_unweighted(cx);
-    report.merge(check_numeric(cx, &request.role(RESPONSE).to_vec(), RESPONSE));
+    report.merge(check_numeric(
+        cx,
+        &request.role(RESPONSE).to_vec(),
+        RESPONSE,
+    ));
     if with_exog && !request.role(EXOG).is_empty() {
         report.merge(check_numeric(cx, &request.role(EXOG).to_vec(), EXOG));
     }
@@ -812,12 +811,9 @@ fn order_options(with_auto: bool) -> Vec<OptionSpec> {
         OptionSpec::integer("p", "p", "p", 0).with_range(Some(0.0), None),
         OptionSpec::integer("d", "d", "d", 0).with_range(Some(0.0), None),
         OptionSpec::integer("q", "q", "q", 0).with_range(Some(0.0), None),
-        OptionSpec::integer("seasonal_p", "P musiman", "Seasonal P", 0)
-            .with_range(Some(0.0), None),
-        OptionSpec::integer("seasonal_d", "D musiman", "Seasonal D", 0)
-            .with_range(Some(0.0), None),
-        OptionSpec::integer("seasonal_q", "Q musiman", "Seasonal Q", 0)
-            .with_range(Some(0.0), None),
+        OptionSpec::integer("seasonal_p", "P musiman", "Seasonal P", 0).with_range(Some(0.0), None),
+        OptionSpec::integer("seasonal_d", "D musiman", "Seasonal D", 0).with_range(Some(0.0), None),
+        OptionSpec::integer("seasonal_q", "Q musiman", "Seasonal Q", 0).with_range(Some(0.0), None),
         OptionSpec::integer("seasonal_period", "Periode musiman", "Seasonal period", 0)
             .with_range(Some(0.0), None),
         trend_spec,
@@ -843,8 +839,7 @@ impl Method for ArimaMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response")
-                .with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
         );
         for option in order_options(true) {
             descriptor = descriptor.with_option(option);
@@ -852,16 +847,14 @@ impl Method for ArimaMethod {
         descriptor
             .with_verification(
                 VerificationLevel::Published,
-                &[
-                    "statsmodels SARIMAX (BSD) on the WPI series (124 \
+                &["statsmodels SARIMAX (BSD) on the WPI series (124 \
                      observations), ARIMA(1,1,1) with constant: intercept \
                      0.094303, ar1 0.874227, ma1 -0.412045, sigma2 0.525684, \
                      log-likelihood -135.351314, AIC 278.702628, BIC \
                      289.951365; on the airline series, \
                      ARIMA(0,1,1)(0,1,1)[12]: ma1 -0.308677, sma1 \
                      -0.107449, sigma2 135.42, log-likelihood -507.501484; \
-                     see docs/literature/econ-ts.md",
-                ],
+                     see docs/literature/econ-ts.md"],
             )
             .with_reference(box_jenkins_reinsel_2008())
             .with_reference(durbin_koopman_2012())
@@ -899,26 +892,20 @@ impl Method for SarimaxMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response")
-                .with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
         )
-        .with_slot(
-            crate::frame::numeric_slot(EXOG, "Eksogen", "Exogenous")
-                .optional(),
-        );
+        .with_slot(crate::frame::numeric_slot(EXOG, "Eksogen", "Exogenous").optional());
         for option in order_options(false) {
             descriptor = descriptor.with_option(option);
         }
         descriptor
             .with_verification(
                 VerificationLevel::Published,
-                &[
-                    "statsmodels SARIMAX (BSD) exact-ML printed values: \
+                &["statsmodels SARIMAX (BSD) exact-ML printed values: \
                      airline ARIMA(0,1,1)(0,1,1)[12] ma1 -0.308677, sma1 \
                      -0.107449, sigma2 135.42, log-likelihood -507.501484; \
                      WPI ARIMA(1,1,1) as in econ.ts.arima; see \
-                     docs/literature/econ-ts.md",
-                ],
+                     docs/literature/econ-ts.md"],
             )
             .with_reference(box_jenkins_reinsel_2008())
             .with_reference(durbin_koopman_2012())

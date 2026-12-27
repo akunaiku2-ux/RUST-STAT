@@ -8,17 +8,14 @@ mod tables;
 mod unitroot;
 mod var;
 
-use stat_contract::{
-    EngineError, ErrorCode, Issue, MethodRequest, ValidationReport,
-};
+use stat_contract::{EngineError, ErrorCode, Issue, MethodRequest, ValidationReport};
 use stat_data::method::ValidateCx;
-use stat_linalg::{least_squares, Matrix};
+use stat_linalg::{Matrix, least_squares};
 use stat_report::Words;
 
 use crate::frame::{Group, unknown, w};
 
 use tables::Det;
-
 
 /// The single response series of the univariate methods.
 pub(crate) const RESPONSE: &str = "response";
@@ -78,10 +75,7 @@ pub(crate) fn is_constant(y: &[f64]) -> bool {
 
 /// The complete-case columns of `names` in one group, in request order.
 /// Case weights are an error: the time-series methods do not support them.
-pub(crate) fn series(
-    group: &Group<'_>,
-    names: &[String],
-) -> Result<Vec<Vec<f64>>, EngineError> {
+pub(crate) fn series(group: &Group<'_>, names: &[String]) -> Result<Vec<Vec<f64>>, EngineError> {
     if group.weighted() {
         return Err(EngineError::new(
             ErrorCode::InvalidRequest,

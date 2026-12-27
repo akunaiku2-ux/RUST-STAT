@@ -17,7 +17,7 @@ use crate::frame::{check_numeric, groups, split_cells, split_columns, w};
 use crate::reg::reference;
 
 use super::{
-    auto_max_lag, design, err_short, ols, opt_usize, series, validate_unweighted, VARIABLES,
+    VARIABLES, auto_max_lag, design, err_short, ols, opt_usize, series, validate_unweighted,
 };
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
@@ -230,9 +230,7 @@ fn var_criteria(
             format!(
                 "Lag maksimum {max_req} melebihi orde terbesar yang dapat diestimasi ({estimable})."
             ),
-            format!(
-                "The maximum lag {max_req} exceeds the largest estimable order ({estimable})."
-            ),
+            format!("The maximum lag {max_req} exceeds the largest estimable order ({estimable})."),
         ));
     } else {
         max_req
@@ -254,7 +252,11 @@ fn argmin(fits: &[VarFit], pick: impl Fn(&VarFit) -> f64) -> usize {
 
 fn validate_variables(cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
     let mut report = validate_unweighted(cx);
-    report.merge(check_numeric(cx, &request.role(VARIABLES).to_vec(), VARIABLES));
+    report.merge(check_numeric(
+        cx,
+        &request.role(VARIABLES).to_vec(),
+        VARIABLES,
+    ));
     report
 }
 
@@ -279,28 +281,24 @@ impl Method for LagSelectionMethod {
             "Variabel",
             "Variables",
         ))
-        .with_option(
-            OptionSpec::choice(
-                "trend",
-                "Deterministik",
-                "Deterministics",
-                &["c", "ct", "t", "ctt", "n"],
-                "c",
-            ),
-        )
+        .with_option(OptionSpec::choice(
+            "trend",
+            "Deterministik",
+            "Deterministics",
+            &["c", "ct", "t", "ctt", "n"],
+            "c",
+        ))
         .with_option(
             OptionSpec::integer("max_lag", "Lag maksimum", "Maximum lag", 0)
                 .with_range(Some(0.0), None),
         )
         .with_verification(
             VerificationLevel::Published,
-            &[
-                "statsmodels VAR.select_order on diff-log macrodata \
+            &["statsmodels VAR.select_order on diff-log macrodata \
                  (realgdp, realcons, realinv; 202 observations), max_lag 12: \
                  AIC selects 3, BIC selects 1, HQIC selects 1, FPE selects \
                  3; observation counts by order 202, 201, 200, 199; see \
-                 docs/literature/econ-ts.md",
-            ],
+                 docs/literature/econ-ts.md"],
         )
         .with_reference(sims_1980())
     }
@@ -326,13 +324,9 @@ impl Method for LagSelectionMethod {
             .column(Column::num("bic", w("BIC", "BIC"), 6))
             .column(Column::num("hqic", w("HQIC", "HQIC"), 6))
             .column(Column::num("fpe", w("FPE", "FPE"), 16));
-        let mut selected = table(
-            "selected",
-            w("Orde terpilih", "Selected order"),
-            &lead,
-        )
-        .column(Column::text("criterion", w("Kriteria", "Criterion")))
-        .column(Column::int("lags", w("Lag", "Lags")));
+        let mut selected = table("selected", w("Orde terpilih", "Selected order"), &lead)
+            .column(Column::text("criterion", w("Kriteria", "Criterion")))
+            .column(Column::int("lags", w("Lag", "Lags")));
         let names = request.role(VARIABLES).to_vec();
         let client_groups = groups(cx, &mut result);
         for (index, group) in client_groups.iter().enumerate() {
@@ -400,18 +394,14 @@ impl Method for VarMethod {
             "Variabel",
             "Variables",
         ))
-        .with_option(
-            OptionSpec::choice(
-                "trend",
-                "Deterministik",
-                "Deterministics",
-                &["c", "ct", "t", "ctt", "n"],
-                "c",
-            ),
-        )
-        .with_option(
-            OptionSpec::integer("lags", "Lag", "Lags", 0).with_range(Some(0.0), None),
-        )
+        .with_option(OptionSpec::choice(
+            "trend",
+            "Deterministik",
+            "Deterministics",
+            &["c", "ct", "t", "ctt", "n"],
+            "c",
+        ))
+        .with_option(OptionSpec::integer("lags", "Lag", "Lags", 0).with_range(Some(0.0), None))
         .with_option(
             OptionSpec::integer("max_lag", "Lag maksimum", "Maximum lag", 0)
                 .with_range(Some(0.0), None),
@@ -451,14 +441,10 @@ impl Method for VarMethod {
             .column(Column::text("term", w("Istilah", "Term")))
             .column(Column::num("estimate", w("Perkiraan", "Estimate"), 6))
             .column(Column::num("std_error", w("Galat baku", "Std. error"), 6));
-        let mut sigma = table(
-            "sigma",
-            w("Kovarians sisa", "Residual covariance"),
-            &lead,
-        )
-        .column(Column::text("row", w("Baris", "Row")))
-        .column(Column::text("column", w("Kolom", "Column")))
-        .column(Column::num("value", w("Nilai", "Value"), 10));
+        let mut sigma = table("sigma", w("Kovarians sisa", "Residual covariance"), &lead)
+            .column(Column::text("row", w("Baris", "Row")))
+            .column(Column::text("column", w("Kolom", "Column")))
+            .column(Column::num("value", w("Nilai", "Value"), 10));
         let mut fit_table = table("fit", w("Kesesuaian", "Fit"), &lead)
             .column(Column::int("lags", w("Lag", "Lags")))
             .column(Column::int("nobs", w("Pengamatan", "Observations")))
@@ -583,7 +569,9 @@ fn parse_spec(spec: &str, k: usize, slot: &str) -> Result<(Vec<Vec<Entry>>, usiz
                         return Err(EngineError::new(
                             ErrorCode::InvalidRequest,
                             format!("Entri \"{token}\" pada spesifikasi {slot} tidak dikenal."),
-                            format!("The entry \"{token}\" in the {slot} specification is not recognised."),
+                            format!(
+                                "The entry \"{token}\" in the {slot} specification is not recognised."
+                            ),
                         ));
                     }
                 }
@@ -710,13 +698,7 @@ fn cholesky_ab(sigma_u: &Matrix) -> Option<(Matrix, Matrix)> {
     let diag: Vec<f64> = (0..k).map(|i| l[(i, i)]).collect();
     let l_inv = inverse(&l)?;
     let a = Matrix::from_fn(k, k, |i, j| diag[i] * l_inv[(i, j)]);
-    let b = Matrix::from_fn(k, k, |i, j| {
-        if i == j {
-            diag[i]
-        } else {
-            0.0
-        }
-    });
+    let b = Matrix::from_fn(k, k, |i, j| if i == j { diag[i] } else { 0.0 });
     Some((a, b))
 }
 
@@ -736,11 +718,7 @@ fn ab_objective(
         return 1e12;
     };
     let value = logdet_mid - 2.0 * logdet_b;
-    if value.is_finite() {
-        value
-    } else {
-        1e12
-    }
+    if value.is_finite() { value } else { 1e12 }
 }
 
 struct SvarMethod;
@@ -768,47 +746,35 @@ impl Method for SvarMethod {
             "Variabel",
             "Variables",
         ))
-        .with_option(
-            OptionSpec::choice(
-                "trend",
-                "Deterministik",
-                "Deterministics",
-                &["c", "ct", "t", "ctt", "n"],
-                "c",
-            ),
-        )
-        .with_option(
-            OptionSpec::integer("lags", "Lag", "Lags", 0).with_range(Some(0.0), None),
-        )
+        .with_option(OptionSpec::choice(
+            "trend",
+            "Deterministik",
+            "Deterministics",
+            &["c", "ct", "t", "ctt", "n"],
+            "c",
+        ))
+        .with_option(OptionSpec::integer("lags", "Lag", "Lags", 0).with_range(Some(0.0), None))
         .with_option(
             OptionSpec::integer("max_lag", "Lag maksimum", "Maximum lag", 0)
                 .with_range(Some(0.0), None),
         )
-        .with_option(
-            OptionSpec::choice(
-                "identification",
-                "Identifikasi",
-                "Identification",
-                &["cholesky", "ab"],
-                "cholesky",
-            ),
-        )
-        .with_option(
-            OptionSpec::text("a_spec", "Pola A", "A pattern", "").advanced(),
-        )
-        .with_option(
-            OptionSpec::text("b_spec", "Pola B", "B pattern", "").advanced(),
-        )
+        .with_option(OptionSpec::choice(
+            "identification",
+            "Identifikasi",
+            "Identification",
+            &["cholesky", "ab"],
+            "cholesky",
+        ))
+        .with_option(OptionSpec::text("a_spec", "Pola A", "A pattern", "").advanced())
+        .with_option(OptionSpec::text("b_spec", "Pola B", "B pattern", "").advanced())
         .with_verification(
             VerificationLevel::Published,
-            &[
-                "R vars SVAR printed results via the statsmodels BSD test \
+            &["R vars SVAR printed results via the statsmodels BSD test \
                  suite on diff-log macrodata (realgdp, realcons, realinv), \
                  VAR(3), A lower-triangular ones, B diagonal: A21 \
                  -0.506802245, A31 -5.536056520, A32 3.04117686; B \
                  diagonal 0.0075756676, 0.00512051886, 0.020708948; see \
-                 docs/literature/econ-ts.md",
-            ],
+                 docs/literature/econ-ts.md"],
         )
         .with_reference(sims_1980())
     }
@@ -883,16 +849,10 @@ impl Method for SvarMethod {
             };
             let k = names.len();
             let (a_matrix, b_matrix) = if identification == "ab" {
-                let (a_entries, a_free) = parse_spec(
-                    request.option_str("a_spec").unwrap_or(""),
-                    k,
-                    "A",
-                )?;
-                let (b_entries, b_free) = parse_spec(
-                    request.option_str("b_spec").unwrap_or(""),
-                    k,
-                    "B",
-                )?;
+                let (a_entries, a_free) =
+                    parse_spec(request.option_str("a_spec").unwrap_or(""), k, "A")?;
+                let (b_entries, b_free) =
+                    parse_spec(request.option_str("b_spec").unwrap_or(""), k, "B")?;
                 let free_total = a_free + b_free;
                 if free_total < k * (k + 1) / 2 {
                     return Err(EngineError::new(
@@ -934,10 +894,7 @@ impl Method for SvarMethod {
                 let mut theta = vec![0.0; free_total];
                 start_of(&a_entries, &a_chol, &mut theta);
                 start_of(&b_entries, &b_chol, &mut theta);
-                let steps: Vec<f64> = theta
-                    .iter()
-                    .map(|v| 0.25 * v.abs() + 0.05)
-                    .collect();
+                let steps: Vec<f64> = theta.iter().map(|v| 0.25 * v.abs() + 0.05).collect();
                 let sigma_u = fit.sigma_u.clone();
                 let objective = |x: &[f64]| ab_objective(x, &a_entries, &b_entries, &sigma_u);
                 let minimum = nelder_mead(
@@ -984,8 +941,7 @@ impl Method for SvarMethod {
             }
             // Structural log-likelihood at the implied covariance.
             let t = fit.nobs as f64;
-            let (Some(logdet_a), Some(logdet_b)) =
-                (logdet_abs(&a_matrix), logdet_abs(&b_matrix))
+            let (Some(logdet_a), Some(logdet_b)) = (logdet_abs(&a_matrix), logdet_abs(&b_matrix))
             else {
                 return Err(EngineError::new(
                     ErrorCode::InvalidRequest,
@@ -997,7 +953,10 @@ impl Method for SvarMethod {
             let loglik = match inverse(&b_matrix).and_then(|b_inv| {
                 let bb_inv = b_inv.multiply(&b_inv.transpose()).ok()?;
                 let a_t = a_matrix.transpose();
-                let precision = a_t.multiply(&bb_inv).and_then(|m| m.multiply(&a_matrix)).ok()?;
+                let precision = a_t
+                    .multiply(&bb_inv)
+                    .and_then(|m| m.multiply(&a_matrix))
+                    .ok()?;
                 let mut trace = 0.0;
                 for i in 0..k {
                     for j in 0..k {
@@ -1008,9 +967,7 @@ impl Method for SvarMethod {
             }) {
                 Some(trace) => {
                     -0.5 * t
-                        * (k as f64 * libm::log(2.0 * libm::consts::PI)
-                            + logdet_implied
-                            + trace)
+                        * (k as f64 * libm::log(2.0 * libm::consts::PI) + logdet_implied + trace)
                 }
                 None => f64::NAN,
             };

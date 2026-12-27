@@ -7,16 +7,14 @@ use stat_contract::{
 };
 use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
 use stat_linalg::{Cholesky, Matrix};
-use stat_report::{Cell, Column};
 use stat_math::summation::sum;
+use stat_report::{Cell, Column};
 
 use crate::descriptives::table;
 use crate::frame::{check_numeric, groups, split_cells, split_columns, w};
 use crate::reg::reference;
 
-use super::{
-    err_short, opt_usize, series, validate_unweighted, RESPONSE,
-};
+use super::{RESPONSE, err_short, opt_usize, series, validate_unweighted};
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
 
@@ -50,7 +48,11 @@ fn cleveland_1990() -> stat_contract::Reference {
 
 fn validate_response(cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
     let mut report = validate_unweighted(cx);
-    report.merge(check_numeric(cx, &request.role(RESPONSE).to_vec(), RESPONSE));
+    report.merge(check_numeric(
+        cx,
+        &request.role(RESPONSE).to_vec(),
+        RESPONSE,
+    ));
     report
 }
 
@@ -62,9 +64,7 @@ fn hp_trend(y: &[f64], lambda: f64) -> Result<Vec<f64>, EngineError> {
     if n > 4096 {
         return Err(EngineError::new(
             ErrorCode::InvalidRequest,
-            format!(
-                "Deret dengan {n} pengamatan melebihi batas 4096 untuk filter HP padat."
-            ),
+            format!("Deret dengan {n} pengamatan melebihi batas 4096 untuk filter HP padat."),
             format!(
                 "A series with {n} observations exceeds the 4096 limit for the dense HP filter."
             ),
@@ -128,23 +128,20 @@ impl Method for HpMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response")
-                .with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
         )
         .with_option(
             OptionSpec::float("lambda", "Lambda", "Lambda", 1600.0).with_range(Some(0.0), None),
         )
         .with_verification(
             VerificationLevel::Published,
-            &[
-                "Stata hpfilter expected array for macrodata realgdp (203 \
+            &["Stata hpfilter expected array for macrodata realgdp (203 \
                  observations, lambda 1600) as embedded in the statsmodels BSD \
                  test suite: first cycle/trend rows (39.5119148, 2670.837085), \
                  (80.0885325, 2698.712468), (48.8754551, 2726.612545); last \
                  rows (-349.0478058, 13274.45771), (-397.5570729, \
                  13299.06107), (-333.1152428, 13323.45428); see \
-                 docs/literature/econ-ts.md",
-            ],
+                 docs/literature/econ-ts.md"],
         )
         .with_reference(hodrick_prescott_1997())
     }
@@ -162,12 +159,11 @@ impl Method for HpMethod {
         let mut result = crate::frame::result_of(descriptor);
         let lambda = request.option_f64("lambda").unwrap_or(1600.0);
         let lead = split_columns(&cx.data);
-        let mut components =
-            table("components", w("Komponen", "Components"), &lead)
-                .column(Column::int("index", w("Indeks", "Index")))
-                .column(Column::num("observed", w("Teramati", "Observed"), 6))
-                .column(Column::num("trend", w("Tren", "Trend"), 6))
-                .column(Column::num("cycle", w("Kitaran", "Cycle"), 6));
+        let mut components = table("components", w("Komponen", "Components"), &lead)
+            .column(Column::int("index", w("Indeks", "Index")))
+            .column(Column::num("observed", w("Teramati", "Observed"), 6))
+            .column(Column::num("trend", w("Tren", "Trend"), 6))
+            .column(Column::num("cycle", w("Kitaran", "Cycle"), 6));
         let names = request.role(RESPONSE).to_vec();
         let client_groups = groups(cx, &mut result);
         for (index, group) in client_groups.iter().enumerate() {
@@ -265,13 +261,7 @@ fn stl_est(
 
 /// Loess-smooths the whole series `y` (fitted length = `y.len()`) with
 /// the given window, degree and optional robust weights.
-fn stl_ess(
-    y: &[f64],
-    window: usize,
-    degree: usize,
-    userw: bool,
-    rw: &[f64],
-) -> Vec<f64> {
+fn stl_ess(y: &[f64], window: usize, degree: usize, userw: bool, rw: &[f64]) -> Vec<f64> {
     let n = y.len();
     if n < 2 {
         return y.to_vec();
@@ -291,7 +281,17 @@ fn stl_ess(
                 nleft += 1;
                 nright += 1;
             }
-            let v = stl_est(y, n, window, degree, (i + 1) as i64, nleft, nright, userw, rw);
+            let v = stl_est(
+                y,
+                n,
+                window,
+                degree,
+                (i + 1) as i64,
+                nleft,
+                nright,
+                userw,
+                rw,
+            );
             out[i] = if v.is_nan() { y[i] } else { v };
         }
     }
@@ -424,8 +424,7 @@ fn stl_fit(y: &[f64], cfg: &StlConfig) -> (Vec<f64>, Vec<f64>, Vec<f64>) {
     let mut pass = 0usize;
     loop {
         for _ in 0..cfg.inner_iter {
-            let detrended: Vec<f64> =
-                y.iter().zip(&trend).map(|(a, b)| a - b).collect();
+            let detrended: Vec<f64> = y.iter().zip(&trend).map(|(a, b)| a - b).collect();
             let padded = stl_seasonal_smooth(&detrended, cfg.period, cfg, use_rw, &rw);
             let f = stl_ma(&stl_ma(&stl_ma(&padded, cfg.period), cfg.period), 3);
             let low = stl_ess(&f, cfg.low_pass, cfg.low_pass_deg, false, &rw);
@@ -434,8 +433,7 @@ fn stl_fit(y: &[f64], cfg: &StlConfig) -> (Vec<f64>, Vec<f64>, Vec<f64>) {
                 .zip(&low)
                 .map(|(c, l)| c - l)
                 .collect();
-            let deseas: Vec<f64> =
-                y.iter().zip(&seasonal).map(|(a, b)| a - b).collect();
+            let deseas: Vec<f64> = y.iter().zip(&seasonal).map(|(a, b)| a - b).collect();
             trend = stl_ess(&deseas, cfg.trend, cfg.trend_deg, use_rw, &rw);
         }
         pass += 1;
@@ -479,8 +477,7 @@ impl Method for StlMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Respons", "Response")
-                .with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)),
         )
         .with_option(
             OptionSpec::integer("period", "Periode", "Period", 0).with_range(Some(0.0), None),
@@ -506,13 +503,8 @@ impl Method for StlMethod {
                 .with_range(Some(0.0), Some(1.0)),
         )
         .with_option(
-            OptionSpec::integer(
-                "low_pass_deg",
-                "Derajat lolos-rendah",
-                "Low-pass degree",
-                1,
-            )
-            .with_range(Some(0.0), Some(1.0)),
+            OptionSpec::integer("low_pass_deg", "Derajat lolos-rendah", "Low-pass degree", 1)
+                .with_range(Some(0.0), Some(1.0)),
         )
         .with_option(OptionSpec::boolean("robust", "Robust", "Robust", false))
         .with_option(
@@ -527,14 +519,12 @@ impl Method for StlMethod {
         )
         .with_verification(
             VerificationLevel::Published,
-            &[
-                "statsmodels STL (BSD) on the fixture series \
+            &["statsmodels STL (BSD) on the fixture series \
                  y_t = 10 + 0.3t + 5 sin(2 pi t/12) + eps_t, eps from \
                  RandomState(42), period 12, defaults: resid first values \
                  -0.164147, 0.056077, 0.120829, 0.119899; robust resid \
                  -0.012105, 0.011215, 0.016395, 0.019587; see \
-                 docs/literature/econ-ts.md",
-            ],
+                 docs/literature/econ-ts.md"],
         )
         .with_reference(cleveland_1990())
     }
@@ -620,13 +610,12 @@ impl Method for StlMethod {
             ));
         }
         let lead = split_columns(&cx.data);
-        let mut components =
-            table("components", w("Komponen", "Components"), &lead)
-                .column(Column::int("index", w("Indeks", "Index")))
-                .column(Column::num("observed", w("Teramati", "Observed"), 6))
-                .column(Column::num("seasonal", w("Musiman", "Seasonal"), 6))
-                .column(Column::num("trend", w("Tren", "Trend"), 6))
-                .column(Column::num("resid", w("Sisa", "Residual"), 6));
+        let mut components = table("components", w("Komponen", "Components"), &lead)
+            .column(Column::int("index", w("Indeks", "Index")))
+            .column(Column::num("observed", w("Teramati", "Observed"), 6))
+            .column(Column::num("seasonal", w("Musiman", "Seasonal"), 6))
+            .column(Column::num("trend", w("Tren", "Trend"), 6))
+            .column(Column::num("resid", w("Sisa", "Residual"), 6));
         let names = request.role(RESPONSE).to_vec();
         let client_groups = groups(cx, &mut result);
         for (index, group) in client_groups.iter().enumerate() {
