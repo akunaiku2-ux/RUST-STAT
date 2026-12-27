@@ -7,7 +7,7 @@ use std::time::Instant;
 use crate::diagnostics::{self, CargoLine};
 use crate::git::Repo;
 use crate::report::{self, Finding, Level, Step};
-use crate::{github, guard, purity, quality, registry, schema, status, workflows};
+use crate::{exe, github, guard, purity, quality, registry, schema, status, workflows};
 
 #[derive(Clone, Copy)]
 pub enum Output {
@@ -58,10 +58,13 @@ pub fn fast() -> ExitCode {
     report::publish("ci-fast", &steps)
 }
 
-/// Windows lane: the code is compiled, linted and tested natively on the runner's architecture.
+/// Windows lane: native checks plus the real Nalar.exe launch/screenshot/artifact evidence.
 pub fn windows() -> ExitCode {
     github::silence_rust_matchers();
-    let steps = vec![clippy_step("clippy", &[]), test_step(), lockfile_step()];
+    let mut steps = vec![clippy_step("clippy", &[]), test_step(), lockfile_step()];
+    if steps.iter().all(|step| step.success) {
+        steps.extend(exe::windows_steps(&workspace_root()));
+    }
     let lane = format!("ci-windows-{}", runner_arch());
     report::publish(&lane, &steps)
 }

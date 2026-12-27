@@ -38,7 +38,8 @@ layouts, so they can be emitted directly without invoking `rc.exe` or `cvtres.ex
    `platform/nalar-windows/tests/resources.rs`.
 3. `nalar-identity` draws the existing nine PNG-backed icon sizes in memory. `build.rs` writes only
    `OUT_DIR/nalar.res`, avoids rewriting identical bytes, and emits
-   `cargo:rustc-link-arg-bin=nalar=<path>`. No resource binary is committed. Non-Windows targets do
+   `cargo:rustc-link-arg-bin=nalar=<path>`. No resource binary is committed. The xtask collects the
+   canonical artifact as `Nalar.exe`. Non-Windows targets do
    not receive a linker argument; unsupported Windows GNU targets fail explicitly rather than
    silently losing resources. The supported P-009 targets are x64 and ARM64 MSVC.
 4. `cargo xtask exe` builds the requested target, checks the resulting PE with the existing

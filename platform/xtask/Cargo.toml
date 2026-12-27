@@ -12,9 +12,11 @@ repository.workspace = true
 boon = "=0.6.1"
 miniz_oxide.workspace = true
 object.workspace = true
+nalar-graphics = { path = "../../app/nalar-graphics" }
 schemars = { version = "=1.2.3", default-features = false, features = ["std"] }
 serde = "1.0"
 serde_json.workspace = true
+sha2.workspace = true
 stat-api = { path = "../../rust-core/stat-api" }
 stat-contract = { path = "../../rust-core/stat-contract" }
 stat-data = { path = "../../rust-core/stat-data" }

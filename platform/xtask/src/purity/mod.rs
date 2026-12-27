@@ -1,7 +1,7 @@
 //! `cargo xtask purity`: the product is written in Rust only (master prompt A.14).
 
 mod deps;
-mod exe;
+pub(crate) mod exe;
 mod pkg;
 mod src;
 
@@ -69,13 +69,18 @@ pub fn deps_step(root: &Path) -> Step {
     step("purity deps", || deps::check(root)).0
 }
 
+/// Checks one built Windows executable for callers that assemble a larger lane.
+pub fn exe_step(path: &Path) -> Step {
+    step("purity exe", || exe::check(path, exe::SYSTEM_DLLS)).0
+}
+
 pub fn run(root: &Path, args: &[&str]) -> Result<ExitCode, String> {
     let single = match args {
         ["src"] => src_step(root),
         ["deps"] => deps_step(root),
         ["exe", file] => {
             let file = PathBuf::from(file);
-            step("purity exe", || exe::check(&file, exe::SYSTEM_DLLS)).0
+            exe_step(&file)
         }
         ["pkg", path] => {
             let path = PathBuf::from(path);

@@ -5,7 +5,7 @@
 use std::process::ExitCode;
 
 use crate::ci::{self, Output};
-use crate::{purity, report};
+use crate::{exe, purity, report};
 
 /// What the `command` input of `dev-windows` may select.
 #[derive(Debug)]
@@ -13,6 +13,7 @@ enum Experiment {
     Test,
     CiWindows,
     PurityAll,
+    ExeSmoke,
 }
 
 impl Experiment {
@@ -21,6 +22,7 @@ impl Experiment {
             "test" => Ok(Self::Test),
             "ci windows" => Ok(Self::CiWindows),
             "purity all" => Ok(Self::PurityAll),
+            "exe --smoke" => Ok(Self::ExeSmoke),
             other => Err(format!("`{other}` is not an allowed dev command")),
         }
     }
@@ -93,6 +95,7 @@ pub fn windows() -> Result<ExitCode, String> {
         }
         Experiment::CiWindows => Ok(ci::windows()),
         Experiment::PurityAll => purity::run(&ci::workspace_root(), &["all"]),
+        Experiment::ExeSmoke => exe::run(&["--smoke"]),
     }
 }
 
@@ -140,7 +143,7 @@ mod tests {
         let documents = YamlLoader::load_from_str(workflow).expect("valid YAML");
         let input = &documents[0]["on"]["workflow_dispatch"]["inputs"]["command"];
         let options = input["options"].as_vec().expect("options");
-        assert_eq!(options.len(), 3);
+        assert_eq!(options.len(), 4);
         for option in options {
             let command = option.as_str().expect("a string");
             assert!(Experiment::parse(command).is_ok(), "{command}");

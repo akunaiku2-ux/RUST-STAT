@@ -8,6 +8,7 @@ mod derived;
 mod dev;
 mod diagnostics;
 mod digest;
+mod exe;
 mod git;
 mod github;
 mod guard;
@@ -28,10 +29,12 @@ const USAGE: &str = "usage: cargo xtask <command>
 
 commands:
   ci fast          run the fast lane: workflow lint, purity, format, clippy, tests and docs
-  ci windows       run the Windows lane: clippy and tests on this Windows runner
+  ci windows       run Windows clippy/tests plus the Nalar.exe smoke/artifact lane
   ci guard         run the guard lane: workstream guard, purity and ledger checks
   changes          set the `windows` step output: whether the Windows lane is needed
   digest <dir>     merge the job digests below <dir> into one pull request comment
+  exe [--target <triple>] [--release] [--smoke]
+                   build, inspect, hash and collect Nalar.exe; optionally launch it
   autofix          format, lock and fix the current branch, then push and run CI
   dev rust         run the tests of a dispatched `dev-rust` experiment
   dev windows      run the command of a dispatched `dev-windows` experiment
@@ -69,6 +72,7 @@ fn run(args: &[&str]) -> Result<ExitCode, String> {
         ["ci", "windows"] => Ok(ci::windows()),
         ["changes"] => ci::changes(),
         ["digest", dir] => digest::run(Path::new(dir)),
+        ["exe", rest @ ..] => exe::run(rest),
         ["autofix"] => autofix::run(&ci::workspace_root()),
         ["dev", "rust"] => dev::rust(),
         ["dev", "windows"] => dev::windows(),
