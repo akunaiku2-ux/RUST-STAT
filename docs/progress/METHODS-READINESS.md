@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 82 | 0 | 143 |
+| P1 | `not_ready` | 91 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -97,6 +97,15 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `econ.diag.bai_perron` | T2 | program dinamis Bai-Perron pada regresi diff-log macrodata dan seri sintetik dua patahan | belum |
 | `econ.diag.cusum` | T2 | residual rekursif langsung pada regresi diff-log macrodata (sesuai `recursive_olsresiduals` statsmodels) | belum |
 | `econ.diag.cusumsq` | T2 | residual rekursif langsung pada regresi diff-log macrodata; distribusi jembatan Brownian Kolmogorov | belum |
+| `econ.panel.pooled_ols` | T2 | linearmodels `PooledOLS` pada panel seimbang (50x8) | belum |
+| `econ.panel.fixed_effects` | T2 | linearmodels `PanelOLS` satu arah dan dua arah pada panel seimbang | belum |
+| `econ.panel.first_difference` | T2 | linearmodels `FirstDifferenceOLS` pada panel seimbang dan tak seimbang | belum |
+| `econ.panel.random_effects` | T2 | linearmodels `RandomEffects` (Swamy-Arora) pada panel seimbang | belum |
+| `econ.panel.specification_tests` | T2 | uji Hausman linearmodels pada panel tak seimbang | belum |
+| `econ.panel.hdfe` | T2 | linearmodels `PanelOLS` entity+time dua arah pada panel seimbang | belum |
+| `econ.panel.iv_2sls` | T2 | identitas linearmodels `IV2SLS` sama dengan pooled OLS | belum |
+| `econ.panel.gmm_ab_diff` | T2 | hitungan langsung rumus Arellano-Bond pada panel dinamis sintetik | belum |
+| `econ.panel.gmm_ab_sys` | T2 | hitungan langsung rumus Blundell-Bond pada panel dinamis sintetik | belum |
 
 ## Keterbatasan
 

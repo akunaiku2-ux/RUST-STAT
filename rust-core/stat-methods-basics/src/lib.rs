@@ -14,6 +14,7 @@ pub mod diag;
 pub mod dimred;
 pub mod discriminant;
 pub mod econ_diag;
+pub mod econ_panel;
 pub mod econ_ts;
 mod frame;
 pub mod glm;
@@ -57,4 +58,5 @@ pub fn register(registry: &mut MethodRegistry) {
     survival::register(registry);
     econ_ts::register(registry);
     econ_diag::register(registry);
+    econ_panel::register(registry);
 }
