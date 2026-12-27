@@ -61,8 +61,11 @@ layouts, so they can be emitted directly without invoking `rc.exe` or `cvtres.ex
    from the screen DC, compares them with the painted Rust raster, writes a PNG through
    `nalar-graphics`, posts `WM_CLOSE`, and reports a clean exit. `cargo xtask ci windows` runs this
    same path on `windows-latest` and `windows-11-arm`; workflow YAML only uploads `target/dist/`
-   and digest artifacts. Foreground-window failure is reported as information, not hidden or treated
-   as proof; visibility, non-iconic state, pixel agreement, process exit, and destruction are checked.
+   and digest artifacts. Smoke mode alone raises its window with `SetWindowPos(HWND_TOPMOST)` and
+   `SWP_NOACTIVATE` so another runner window cannot occlude the screen capture; normal windows are
+   not always-on-top. Foreground-window failure is reported as information, not hidden or treated
+   as proof; visibility, non-iconic state, pixel agreement (>= 0.90), process exit, and destruction
+   are checked without a lower-threshold or synthetic-image fallback.
 
 ## Consequences
 

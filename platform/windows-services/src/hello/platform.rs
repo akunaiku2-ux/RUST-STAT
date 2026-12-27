@@ -20,10 +20,11 @@ use windows_sys::Win32::System::Threading::{GetCurrentProcessId, Sleep};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     AdjustWindowRectEx, BringWindowToTop, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, CreateWindowExW,
     DefWindowProcW, DestroyWindow, DispatchMessageW, GetClientRect, GetForegroundWindow,
-    GetMessageW, IDC_ARROW, IMAGE_ICON, IsIconic, IsWindowVisible, LR_SHARED, LoadCursorW,
-    LoadImageW, MSG, PM_REMOVE, PeekMessageW, PostMessageW, PostQuitMessage, RegisterClassExW,
-    SW_SHOW, SetForegroundWindow, ShowWindow, TranslateMessage, WM_CLOSE, WM_DESTROY, WM_PAINT,
-    WM_QUIT, WNDCLASSEXW, WS_OVERLAPPEDWINDOW,
+    GetMessageW, HWND_TOPMOST, IDC_ARROW, IMAGE_ICON, IsIconic, IsWindowVisible, LR_SHARED,
+    LoadCursorW, LoadImageW, MSG, PM_REMOVE, PeekMessageW, PostMessageW, PostQuitMessage,
+    RegisterClassExW, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SW_SHOW,
+    SetForegroundWindow, SetWindowPos, ShowWindow, TranslateMessage, WM_CLOSE, WM_DESTROY,
+    WM_PAINT, WM_QUIT, WNDCLASSEXW, WS_OVERLAPPEDWINDOW,
 };
 
 use super::raster::{agreement, color_count, draw};
@@ -144,8 +145,31 @@ fn run_normal() -> Result<(), String> {
     Ok(())
 }
 
+/// Keeps the one-shot window above other runner windows without requiring foreground activation.
+/// The normal application window is deliberately not always-on-top.
+fn raise_smoke_window(hwnd: HWND) -> Result<(), String> {
+    // SAFETY: hwnd is the live window owned by this thread; the flags preserve its position/size.
+    #[allow(unsafe_code)]
+    let raised = unsafe {
+        SetWindowPos(
+            hwnd,
+            HWND_TOPMOST,
+            0,
+            0,
+            0,
+            0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW | SWP_NOACTIVATE,
+        )
+    };
+    if raised == 0 {
+        return Err(last_error("SetWindowPos(HWND_TOPMOST)"));
+    }
+    Ok(())
+}
+
 fn run_smoke(options: &SmokeOptions) -> Result<(), String> {
     let window = create_window()?;
+    raise_smoke_window(window.0)?;
     let started = Instant::now();
     let deadline = started + options.timeout;
     let mut capture: Option<Capture> = None;
