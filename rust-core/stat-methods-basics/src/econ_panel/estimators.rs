@@ -19,7 +19,7 @@ use crate::frame::{groups, split_cells, split_columns, w};
 use crate::reg::reference;
 
 use super::{
-    ENTITY, RESPONSE, VARIABLES, base_descriptor, cross_inverse, demean_columns, entity_index,
+    VARIABLES, base_descriptor, cross_inverse, demean_columns, entity_index,
     err_invalid, err_short, ols, panel_frame, reason_absorbed, reason_no_df, reason_not_pd,
     time_count, time_index, validate_panel,
 };
