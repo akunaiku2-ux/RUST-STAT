@@ -26,9 +26,9 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 31, TODO 80, BLOCKED_EXTERNAL 0; aktif: P-042; berikutnya: P-009, P-010, P-041.
+- AGEN-1: DONE 32, TODO 80, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-009, P-010, P-041.
 - AGEN-2: DONE 28, TODO 154, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, P-102, P-103.
-- Jurnal terakhir AGEN-1: 2026-12-27 UTC, P-042 dimulai.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-27 UTC), P-042 implementasi merge dan closeout DONE.
 - Jurnal terakhir AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai.
 
 <!-- status:end -->
@@ -60,11 +60,15 @@
   menjaga field aditif tanpa `deny_unknown_fields`. Exception hanya `borrow-or-share@0.2.4` lulus
   `cargo deny check licenses` `51989993576`. Full audit tidak diklaim hijau: chrono lama tetap di Issue
   #104 dan Issue #93 tetap OPEN tanpa root-cause claim. Tugas berikutnya ialah P-042.
-- P-042 IN_PROGRESS: P-042.1 PR #40 `f278f1c` sudah menghasilkan registri 882 ID dan memeriksa
-  jumlah A.8. Pekerjaan aktif melengkapi `registry-check` terhadap keluaran aktual `list_methods` dan
-  registrasi metode, membaca additions secara terpisah, serta mengisi STATUS/METHODS-STATUS dari katalog.
-  Status katalog mengikuti kontrak C-002 (implemented berarti metode teregistrasi); kelengkapan DoI,
-  data referensi P-011/P-012, UI A-037 dan release readiness tidak diklaim oleh penghitungan ini.
+- P-042 DONE untuk katalog/status registrasi C-002: PR #108 merge sebagai `80c8f18c88d0aeabcef8daee5824a2465425ed21`
+  dengan tree identik head `b42f8eb`; merged-main CI `52097859170` (fast `161091620865`, X64
+  `161093201830`, ARM64 `161093201834`; digest `161096003494` skipped sesuai aturan push) dan guard
+  `52097859227` (`161091621532`) hijau. `registry-check` membandingkan A.8/additions, registrasi
+  independen dan aktual `list_methods`: 882 ID, 50 implemented/832 planned, additions 0; blok status per ID
+  di STATUS/METHODS-STATUS diperiksa drift-nya. Sinkronisasi `09de8d861f6e87571ab25e496150e0285b0075c4`
+  tree-identik. Status implemented berarti teregistrasi, bukan seluruh DoI B.8, data referensi P-011/P-012,
+  UI A-037 atau release readiness. Issue #93 tetap OPEN dengan counterexample attempt 1 pada komentar
+  `8118356466` tanpa root-cause/unrelatedness claim; Issue #104 tetap terpisah. Tugas berikutnya P-009 tetap TODO.
 - KIM v1 aditif Issue #57 (PR #60): `text_id` memakai pointer RFC 6901 dengan string dasar Inggris;
   anotasi kanonik `hline`/`vline`/`note`; `TableColumn.bounded` bawaan `false` untuk abs(nilai) ≤ 1.
   Adopsi `stat-report` dilacak di Issue #61; kontrak ini tidak otomatis mengubah builder, UI, renderer,
