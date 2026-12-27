@@ -482,7 +482,7 @@ fn johansen_compute(
     };
     let dx_s = detrend_columns(&slice(&dx, k_ar_diff), f);
     let z: Vec<Vec<f64>> = (1..=k_ar_diff)
-        .flat_map(|lag| (0..k).map(move |v| dx[v][k_ar_diff - lag..k_ar_diff - lag + t].to_vec()))
+        .flat_map(|lag| (0..k).map(|v| dx[v][k_ar_diff - lag..k_ar_diff - lag + t].to_vec()))
         .collect();
     let z = detrend_columns(&z, f);
     let lx = detrend_columns(&slice(&levels, k_ar_diff), f);
@@ -1023,8 +1023,8 @@ impl Method for ArdlMethod {
                     }
                 }
             }
-            let (p, qs) = match best {
-                Some((p, qs, _)) => (p, qs),
+            let (p, qs) = match &best {
+                Some((p, qs, _)) => (*p, qs.clone()),
                 None => {
                     if y_lags_req == 0 && fixed_qs.is_none() && y.len() <= holdback + 4 {
                         return Err(err_short(
