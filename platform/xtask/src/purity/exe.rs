@@ -47,20 +47,20 @@ pub const BINARY_BASELINES: &[BinaryBaseline] = &[
         profile: "debug",
         machine: 0x8664,
         bytes: 1_732_096,
-        sha256: "3c85dd21cc3fa8b60d4909e41f72acae34594ad5f8c49ed499fb22531a0e3f63",
+        sha256: "ed838a96f2ece84e9d83a312f67676a2d1a588e4f6fcd3df4a5257ca7e8f65ed",
         startup_us: None,
-        evidence: "P-009 merged-main CI 52139973134/job/161229415066; P-010 startup pending",
-        annotation: "P-010-DEBUG-X64-BASELINE-001",
+        evidence: "P-010 fresh links ac0723e: CI 52174064273/job/161339311763 and dev 52176715372/job/161344373164; startup pending candidate",
+        annotation: "P-010-DEBUG-X64-BASELINE-002",
     },
     BinaryBaseline {
         target: "aarch64-pc-windows-msvc",
         profile: "debug",
         machine: 0xaa64,
         bytes: 1_385_984,
-        sha256: "b8fbfd70b682684b91742b9ce9bb31284f26c10483d0919ee857db1fbcd7d62f",
+        sha256: "6787d1ba88971bcc187ee80348268db50be207d9de4ac2387a14636f0d4b7c4e",
         startup_us: None,
-        evidence: "P-009 merged-main CI 52139973134/job/161229415077; P-010 startup pending",
-        annotation: "P-010-DEBUG-ARM64-BASELINE-001",
+        evidence: "P-010 fresh links ac0723e: CI 52174064273/job/161339311859 and dev 52176718767/job/161344383580; startup pending candidate",
+        annotation: "P-010-DEBUG-ARM64-BASELINE-002",
     },
 ];
 
@@ -86,10 +86,18 @@ fn target_for_machine(machine: pe::Machine) -> Option<&'static str> {
     }
 }
 
-/// The standalone command inspects the debug profile unless a caller supplies another profile
-/// through the complete lane API. Release evidence never inherits the debug baseline implicitly.
+/// The standalone command defaults to debug; callers can select another recorded profile explicitly.
 pub fn check_at(root: &Path, path: &Path, allowed: &[&str]) -> Result<Check, String> {
-    check_impl(root, path, allowed, "debug", true, false)
+    check_at_profile(root, path, allowed, "debug")
+}
+
+pub fn check_at_profile(
+    root: &Path,
+    path: &Path,
+    allowed: &[&str],
+    profile: &str,
+) -> Result<Check, String> {
+    check_impl(root, path, allowed, profile, true, false)
 }
 
 /// Structural checks only, used before launching an executable. Baseline and startup evidence are

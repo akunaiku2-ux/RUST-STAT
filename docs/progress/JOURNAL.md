@@ -1763,3 +1763,32 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   sampai `WaitForInputIdle` mengembalikan sukses. Ini bukan pengukuran cold-cache, first-pixel,
   hardware benchmark, atau responsivitas UI; capture nyata dan gate agreement P-009 tetap dipertahankan.
   Belum ada hasil CI atau status DONE untuk P-010 pada entri ini.
+
+## 2026-12-27 UTC, pengukuran fresh-link P-010 dan reproduksibilitas hash
+
+- Head `bd331a6` memperoleh autofix hijau `52172762604` dan bot `db5ed12`. CI `52172972870`
+  kemudian menemukan `clippy::too_many_arguments` pada `startup::write` (8/7) pada clippy Linux dan
+  Windows-target; 307 tes dan pemeriksaan lain tetap hijau. Perbaikan memakai struct `Measurement`
+  tanpa allow clippy menghasilkan head `ac0723e013d3c02c834f76c70ab6cb187bbdefe8`. Exact fast
+  `52174064273` job `161335740324` dan guard `52174067110` job `161335753756` lulus.
+- Pada head `ac0723e`, CI Windows x64 job `161339311763` mengukur 1.732.096 byte, SHA-256
+  `ed838a96f2ece84e9d83a312f67676a2d1a588e4f6fcd3df4a5257ca7e8f65ed`, startup 67.530 ms
+  (67530 µs), capture nyata 640×420/113 colours/agreement 1.000 dan clean exit 0. ARM64 job
+  `161339311859` mengukur 1.385.984 byte, SHA-256
+  `6787d1ba88971bcc187ee80348268db50be207d9de4ac2387a14636f0d4b7c4e`, startup 325.993 ms,
+  capture 640×420/480 colours/agreement 1.000 dan clean exit 0. Keduanya lulus struktur PE,
+  resource 12 entri/sembilan ikon PNG/manifes+versi, clippy dan tes native. Satu-satunya finding
+  ialah hash baru berbeda dari baseline P-009 lama; artefak tetap dihasilkan sebelum gate lengkap.
+- Fresh-link kedua pada head yang sama melalui dev x64 `52176715372` job `161344373164` menghasilkan
+  hash x64 yang **identik** dan startup 66.567 ms; dev ARM64 `52176718767` job `161344383580`
+  menghasilkan hash ARM64 yang **identik** dan startup 393.730 ms. Capture tetap nyata dan
+  agreement 1.000. Ini membuktikan reproduksibilitas hash untuk runner/toolchain/profile/head
+  tersebut, bukan keseragaman waktu startup atau jaminan untuk toolchain/release lain. Dev run
+  tetap merah hanya karena baseline lama belum diperbarui; tidak dihitung sebagai run hijau.
+- Download ZIP artefak `nalar-windows-X64` dari run `52174064273` kembali gagal dengan blob `EOF`.
+  Angka di atas diverifikasi dari annotation job melalui GitHub API, termasuk SHA-256 pada step
+  independen dan laporan `purity all`; tidak ada klaim bahwa ZIP telah dibuka secara lokal.
+- Baseline kandidat memakai hash `/Brepro` yang telah direproduksi dengan anotasi `...-002`, sementara
+  `startup_us` tetap `None` sampai head kandidat dengan timer tepat sebelum `spawn` dan pilihan
+  profil eksplisit diukur. Hash P-009 lama tetap dicatat dalam ADR sebagai riwayat yang digantikan.
+  Belum ada klaim DONE, baseline release, package purity, atau hasil merged-main P-010.

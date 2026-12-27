@@ -757,7 +757,7 @@ mod tests {
             "| AGEN-1 | P-002 a\\|b | A-001 Studi |",
             "- AGEN-1: 2026-01-02 00:00 UTC, P-001",
             "| `purity deps` | gagal |",
-            "| Ukuran/hash biner x86_64-pc-windows-msvc (debug) | 1732096 bytes; SHA-256 `3c85dd21cc3fa8b60d4909e41f72acae34594ad5f8c49ed499fb22531a0e3f63` |",
+            "| Ukuran/hash biner x86_64-pc-windows-msvc (debug) | 1732096 bytes; SHA-256 `ed838a96f2ece84e9d83a312f67676a2d1a588e4f6fcd3df4a5257ca7e8f65ed` |",
             "| Waktu mulai x86_64-pc-windows-msvc (debug) | belum diukur (P-010) |",
             "| `platform/xtask` | 0 |",
             "| `for:agent2` | 2 |",

@@ -424,14 +424,16 @@ fn launch_smoke(dist: &Path, target: &str, profile: &str) -> Result<Vec<String>,
     let executable = dist.join("Nalar.exe");
     let screenshot = dist.join("smoke.png");
     let report_path = dist.join("smoke.json");
-    let started = Instant::now();
-    let mut child = Command::new(&executable)
+    let mut command = Command::new(&executable);
+    command
         .current_dir(dist)
         .env("NALAR_SMOKE_SCREENSHOT", &screenshot)
         .env("NALAR_SMOKE_REPORT", &report_path)
         .env("NALAR_SMOKE_TIMEOUT_MS", "15000")
         .stdout(Stdio::null())
-        .stderr(Stdio::null())
+        .stderr(Stdio::null());
+    let started = Instant::now();
+    let mut child = command
         .spawn()
         .map_err(|error| format!("cannot launch {}: {error}", executable.display()))?;
     let startup_elapsed = match startup::measure(child.id(), started, STARTUP_TIMEOUT) {

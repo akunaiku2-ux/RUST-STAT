@@ -12,7 +12,7 @@ use std::time::Instant;
 use crate::github;
 use crate::report::{self, Finding, Level, Step};
 
-const USAGE: &str = "usage: cargo xtask purity src|deps|exe <file>|pkg <dir|zip>|all [--exe <file>] [--pkg <dir|zip>]";
+const USAGE: &str = "usage: cargo xtask purity src|deps|exe <file> [--profile debug|release]|pkg <dir|zip>|all [--exe <file>] [--pkg <dir|zip>] [--profile debug|release]";
 
 /// The C runtime linked by the toolchain is not project code, and the report says so (A.14.4).
 const TOOLCHAIN_NOTE: &str = "The MSVC C runtime is linked statically (`crt-static`). Like `link.exe` \
@@ -71,7 +71,14 @@ pub fn deps_step(root: &Path) -> Step {
 
 /// Checks one built Windows executable for callers that assemble a larger lane.
 pub fn exe_step_at(root: &Path, path: &Path) -> Step {
-    step("purity exe", || exe::check_at(root, path, exe::SYSTEM_DLLS)).0
+    exe_step_at_profile(root, path, "debug")
+}
+
+pub fn exe_step_at_profile(root: &Path, path: &Path, profile: &str) -> Step {
+    step("purity exe", || {
+        exe::check_at_profile(root, path, exe::SYSTEM_DLLS, profile)
+    })
+    .0
 }
 
 /// Pre-launch structural gate; the complete baseline/startup gate runs after smoke evidence.
@@ -84,6 +91,14 @@ pub fn exe_structure_step_at(path: &Path) -> Step {
     step
 }
 
+fn validate_profile(profile: &str) -> Result<(), String> {
+    if matches!(profile, "debug" | "release") {
+        Ok(())
+    } else {
+        Err(format!("unsupported purity profile `{profile}`; expected debug or release"))
+    }
+}
+
 pub fn run(root: &Path, args: &[&str]) -> Result<ExitCode, String> {
     let single = match args {
         ["src"] => src_step(root),
@@ -91,6 +106,11 @@ pub fn run(root: &Path, args: &[&str]) -> Result<ExitCode, String> {
         ["exe", file] => {
             let file = PathBuf::from(file);
             exe_step_at(root, &file)
+        }
+        ["exe", file, "--profile", profile] => {
+            validate_profile(profile)?;
+            let file = PathBuf::from(file);
+            exe_step_at_profile(root, &file, profile)
         }
         ["pkg", path] => {
             let path = PathBuf::from(path);
@@ -104,16 +124,20 @@ pub fn run(root: &Path, args: &[&str]) -> Result<ExitCode, String> {
 
 /// Every check, summarised in `target/PURITY-REPORT.md`.
 fn all(root: &Path, options: &[&str]) -> Result<ExitCode, String> {
-    let (mut exe_file, mut package) = (None, None);
+    let (mut exe_file, mut package, mut profile) = (None, None, "debug");
     let mut options = options.iter();
     while let Some(option) = options.next() {
         match (*option, options.next()) {
             ("--exe", Some(value)) => exe_file = Some(PathBuf::from(value)),
             ("--pkg", Some(value)) => package = Some(PathBuf::from(value)),
+            ("--profile", Some(value)) => {
+                validate_profile(value)?;
+                profile = *value;
+            }
             _ => return Err(USAGE.to_string()),
         }
     }
-    let results = collect(root, exe_file.as_deref(), package.as_deref());
+    let results = collect(root, exe_file.as_deref(), package.as_deref(), profile);
     let report = render(&results, exe_file.is_some(), package.is_some());
     let report_path = write_report_at(root, &report)?;
     if let Some(file) = exe_file.as_deref() {
@@ -162,7 +186,10 @@ pub fn all_step(
         notes.push(format!("PURITY-REPORT.md: {}", path.display()));
     }
     let success = write_ok && results.iter().all(|(step, _)| step.success);
-    let mut command = format!("cargo xtask purity all --exe {}", exe_file.display());
+    let mut command = format!(
+        "cargo xtask purity all --exe {} --profile {profile}",
+        exe_file.display()
+    );
     if let Some(path) = package {
         command.push_str(&format!(" --pkg {}", path.display()));
     }
@@ -181,8 +208,9 @@ fn collect(
     root: &Path,
     exe_file: Option<&Path>,
     package: Option<&Path>,
+    profile: &str,
 ) -> Vec<(Step, Vec<String>)> {
-    collect_with_startup(root, exe_file, package, "debug", false)
+    collect_with_startup(root, exe_file, package, profile, false)
 }
 
 fn collect_with_startup(
@@ -264,6 +292,14 @@ fn write_report_at(root: &Path, report: &str) -> Result<PathBuf, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn profiles_are_explicit_and_limited_to_recorded_cargo_profiles() {
+        assert!(validate_profile("debug").is_ok());
+        assert!(validate_profile("release").is_ok());
+        assert!(validate_profile("Debug").is_err());
+        assert!(validate_profile("bench").is_err());
+    }
 
     #[test]
     fn report_states_the_toolchain_runtime_and_what_was_not_checked() {

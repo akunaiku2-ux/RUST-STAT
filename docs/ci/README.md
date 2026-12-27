@@ -110,7 +110,9 @@ Only Rust/Cargo exists in the repository. The caches are `Swatinem/rust-cache`, 
 - `concurrency` cancels superseded runs of the same ref.
 - Windows runners start only after `ci-fast` passed and only when something besides documentation
   changed.
-- Pull requests build the `dev` profile only; release builds belong to `main` and tags.
+- The current exe lane builds the `debug` profile on pull requests and `main`. `purity exe` and
+  `purity all` accept `--profile debug|release`; a release baseline must be measured and annotated
+  separately and never inherits the debug hash.
 - Every job has `timeout-minutes` and minimal `permissions`; artifacts are kept for 7 days.
 
 ## Fixing CI

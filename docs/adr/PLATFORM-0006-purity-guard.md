@@ -76,22 +76,24 @@ runtime DLLs. `vcruntime*.dll`, `msvcp*.dll`, a COM descriptor, and every unlist
 failures. Adding an import requires new real-binary evidence and a revision of this table and the
 typed list in the same change.
 
-The first size/hash observations are **debug-profile CI observations**, not universal release
-baselines. Their initial annotation is `P-010-DEBUG-X64-BASELINE-001` /
-`P-010-DEBUG-ARM64-BASELINE-001`; startup is deliberately still unrecorded until a real host
-measurement exists.
+The active baselines are **debug-profile CI observations**, not universal release baselines. The
+superseded P-009 links did not use `/Brepro`; their hashes remain here as history under annotation
+`P-010-DEBUG-X64-BASELINE-001` (`3c85dd21cc3fa8b60d4909e41f72acae34594ad5f8c49ed499fb22531a0e3f63`)
+and `P-010-DEBUG-ARM64-BASELINE-001`
+(`b8fbfd70b682684b91742b9ce9bb31284f26c10483d0919ee857db1fbcd7d62f`). Sizes did not change.
 
 | Target | Profile | Bytes | SHA-256 | Evidence | Startup | Annotation |
 |---|---|---:|---|---|---|---|
-| `x86_64-pc-windows-msvc` | debug | 1732096 | `3c85dd21cc3fa8b60d4909e41f72acae34594ad5f8c49ed499fb22531a0e3f63` | P-009 merged-main CI 52139973134/job/161229415066; P-010 startup pending | not yet recorded | `P-010-DEBUG-X64-BASELINE-001` |
-| `aarch64-pc-windows-msvc` | debug | 1385984 | `b8fbfd70b682684b91742b9ce9bb31284f26c10483d0919ee857db1fbcd7d62f` | P-009 merged-main CI 52139973134/job/161229415077; P-010 startup pending | not yet recorded | `P-010-DEBUG-ARM64-BASELINE-001` |
+| `x86_64-pc-windows-msvc` | debug | 1732096 | `ed838a96f2ece84e9d83a312f67676a2d1a588e4f6fcd3df4a5257ca7e8f65ed` | P-010 fresh links ac0723e: CI 52174064273/job/161339311763 and dev 52176715372/job/161344373164; startup pending candidate | not yet recorded | `P-010-DEBUG-X64-BASELINE-002` |
+| `aarch64-pc-windows-msvc` | debug | 1385984 | `6787d1ba88971bcc187ee80348268db50be207d9de4ac2387a14636f0d4b7c4e` | P-010 fresh links ac0723e: CI 52174064273/job/161339311859 and dev 52176718767/job/161344383580; startup pending candidate | not yet recorded | `P-010-DEBUG-ARM64-BASELINE-002` |
 
-These initial values are provisional because the P-009 links did not use the reproducible-link
-policy below. P-010 must replace them with measurements from fresh `/Brepro` links and record the
-new annotation, exact head, run/job IDs, and startup microseconds here and in `BINARY_BASELINES`.
-A size or SHA-256 mismatch fails the complete `purity exe`/`purity all` check. Changing the typed
-values without the matching ADR annotation and evidence also fails; a release profile needs its
-own separately measured baseline and must not inherit these debug values.
+The two active hashes were each reproduced by two fresh `/Brepro` links on head `ac0723e`:
+CI `52174064273` and the respective dev runs `52176715372` (x64) and `52176718767` (ARM64).
+Startup is deliberately still unrecorded until the candidate head containing the final timer and
+profile code is measured. The earlier observations are retained in JOURNAL as measurements, not as
+a performance threshold. A size or SHA-256 mismatch fails the complete `purity exe`/`purity all`
+check. Changing the typed values without the matching ADR row, annotation, and evidence also fails;
+a release profile needs its own separately measured baseline and must not inherit these debug values.
 
 For comparable links, Windows MSVC uses `-C link-arg=/Brepro`; the exe lane cleans only
 `nalar-windows` before linking so a cached executable cannot masquerade as a fresh measurement.
@@ -103,7 +105,8 @@ host monotonic time from immediately before `Command::spawn` until `WaitForInput
 zero, with a ten-second timeout. It is written only after real screen capture, the existing
 agreement/colour gates, and clean close pass. It is **not** a cold-cache, first-pixel, hardware, or
 UI-responsiveness benchmark. The complete post-smoke `purity all` lane requires this artifact to
-match the current target, byte size, and SHA-256; a missing or stale artifact fails.
+match the current target, profile, byte size, and SHA-256; hosted CI also requires the hosted-runner
+marker. A missing or stale artifact fails.
 
 ### `purity pkg`
 
