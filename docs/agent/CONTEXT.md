@@ -59,7 +59,12 @@
   memeriksa 10 root/20 fixture, metaschema/instance/serde dan byte-drift selalu-on; probe `future_field`
   menjaga field aditif tanpa `deny_unknown_fields`. Exception hanya `borrow-or-share@0.2.4` lulus
   `cargo deny check licenses` `51989993576`. Full audit tidak diklaim hijau: chrono lama tetap di Issue
-  #104 dan Issue #93 tetap OPEN tanpa root-cause claim. Tugas berikutnya P-042 tetap TODO.
+  #104 dan Issue #93 tetap OPEN tanpa root-cause claim. Tugas berikutnya ialah P-042.
+- P-042 IN_PROGRESS: P-042.1 PR #40 `f278f1c` sudah menghasilkan registri 882 ID dan memeriksa
+  jumlah A.8. Pekerjaan aktif melengkapi `registry-check` terhadap keluaran aktual `list_methods` dan
+  registrasi metode, membaca additions secara terpisah, serta mengisi STATUS/METHODS-STATUS dari katalog.
+  Status katalog mengikuti kontrak C-002 (implemented berarti metode teregistrasi); kelengkapan DoI,
+  data referensi P-011/P-012, UI A-037 dan release readiness tidak diklaim oleh penghitungan ini.
 - KIM v1 aditif Issue #57 (PR #60): `text_id` memakai pointer RFC 6901 dengan string dasar Inggris;
   anotasi kanonik `hline`/`vline`/`note`; `TableColumn.bounded` bawaan `false` untuk abs(nilai) ≤ 1.
   Adopsi `stat-report` dilacak di Issue #61; kontrak ini tidak otomatis mengubah builder, UI, renderer,
