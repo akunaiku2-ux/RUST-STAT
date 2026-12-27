@@ -19,9 +19,9 @@ use crate::frame::{groups, split_cells, split_columns, w};
 use crate::reg::reference;
 
 use super::{
-    VARIABLES, base_descriptor, cross_inverse, demean_columns, entity_index,
-    err_invalid, err_short, ols, panel_frame, reason_absorbed, reason_no_df, reason_not_pd,
-    time_count, time_index, validate_panel,
+    VARIABLES, base_descriptor, cross_inverse, demean_columns, entity_index, err_invalid,
+    err_short, ols, panel_frame, reason_absorbed, reason_no_df, reason_not_pd, time_count,
+    time_index, validate_panel,
 };
 
 /// Kang, K. (2007) panel fixed-effects reference is not used; the
@@ -147,7 +147,11 @@ fn fit_pooled(frame: &super::PanelFrame) -> Result<StaticResult, EngineError> {
         let m = frame.y.iter().sum::<f64>() / frame.n.max(1) as f64;
         frame.y.iter().map(|v| (v - m) * (v - m)).sum::<f64>()
     };
-    let r2 = if tss > 0.0 { 1.0 - fit.rss / tss } else { f64::NAN };
+    let r2 = if tss > 0.0 {
+        1.0 - fit.rss / tss
+    } else {
+        f64::NAN
+    };
     Ok(StaticResult {
         beta: fit.beta,
         se,
@@ -199,7 +203,11 @@ fn fit_within(
     let df = frame.n.saturating_sub(effect_df + fit.rank);
     let se = fit.se(df);
     let tss = dot(&y_dm, &y_dm);
-    let r2 = if tss > 0.0 { 1.0 - fit.rss / tss } else { f64::NAN };
+    let r2 = if tss > 0.0 {
+        1.0 - fit.rss / tss
+    } else {
+        f64::NAN
+    };
     let res = StaticResult {
         beta: fit.beta,
         se,
@@ -253,7 +261,11 @@ fn fit_fd(frame: &super::PanelFrame) -> Result<(StaticResult, Vec<f64>), EngineE
         let m = dy.iter().sum::<f64>() / n_diff as f64;
         dy.iter().map(|v| (v - m) * (v - m)).sum::<f64>()
     };
-    let r2 = if tss > 0.0 { 1.0 - fit.rss / tss } else { f64::NAN };
+    let r2 = if tss > 0.0 {
+        1.0 - fit.rss / tss
+    } else {
+        f64::NAN
+    };
     let res = StaticResult {
         beta: fit.beta,
         se,
@@ -348,7 +360,7 @@ fn fit_random_effects(frame: &super::PanelFrame) -> Result<ReResult, EngineError
         theta_max = 0.0;
     }
     let mut y_star = frame.y.clone();
-    let mut x_star: Vec<Vec<f64>> = frame.x_cols.iter().map(|c| c.clone()).collect();
+    let mut x_star: Vec<Vec<f64>> = frame.x_cols.to_vec();
     let mut const_star = vec![0.0; frame.n];
     for r in 0..frame.n {
         let j = eidx[r];
@@ -375,7 +387,11 @@ fn fit_random_effects(frame: &super::PanelFrame) -> Result<ReResult, EngineError
         let m = frame.y.iter().sum::<f64>() / frame.n.max(1) as f64;
         frame.y.iter().map(|v| (v - m) * (v - m)).sum::<f64>()
     };
-    let r2 = if tss > 0.0 { 1.0 - fit.rss / tss } else { f64::NAN };
+    let r2 = if tss > 0.0 {
+        1.0 - fit.rss / tss
+    } else {
+        f64::NAN
+    };
     Ok(ReResult {
         static_res: StaticResult {
             beta: fit.beta,
@@ -419,7 +435,8 @@ fn run_static(
     let client_groups = groups(cx, &mut result);
     let time_effects = request.option_bool("time_effects").unwrap_or(false);
     let xnames = request.role(VARIABLES).to_vec();
-    let mut coef_builder = coefficients_table_lead(&lead, "coefficients", "Koefisien", "Coefficients");
+    let mut coef_builder =
+        coefficients_table_lead(&lead, "coefficients", "Koefisien", "Coefficients");
     let mut summary_builder = summary_table(&lead, "summary", "Ringkasan", "Summary");
     for (index, group) in client_groups.iter().enumerate() {
         cx.progress((50 * index / client_groups.len().max(1)) as u8, "groups");
@@ -458,12 +475,20 @@ fn run_static(
         let stats: [(&str, &str, f64); 8] = [
             ("n", "N", res.n as f64),
             ("entities", "Entitas", res.entities as f64),
-            ("observations_per_entity", "Pengamatan per entitas", res.obs_per_entity),
+            (
+                "observations_per_entity",
+                "Pengamatan per entitas",
+                res.obs_per_entity,
+            ),
             ("rank", "Pangkat", res.rank as f64),
             ("df_residual", "db residual", res.df_resid as f64),
             ("rss", "RSS", res.rss),
             ("r_squared", "R-kuadrat", res.r2),
-            ("sigma", "Sigma", (res.rss / res.df_resid.max(1) as f64).sqrt()),
+            (
+                "sigma",
+                "Sigma",
+                (res.rss / res.df_resid.max(1) as f64).sqrt(),
+            ),
         ];
         for (key, _, val) in stats {
             let mut row = split.clone();
@@ -538,7 +563,11 @@ impl Method for PooledMethod {
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
         validate_panel(cx, request)
     }
-    fn run(&self, cx: &mut RunCx<'_>, request: &MethodRequest) -> Result<MethodResult, EngineError> {
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
         run_static(cx, request, "pooled_ols")
     }
 }
@@ -550,7 +579,11 @@ impl Method for FixedEffectsMethod {
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
         validate_panel(cx, request)
     }
-    fn run(&self, cx: &mut RunCx<'_>, request: &MethodRequest) -> Result<MethodResult, EngineError> {
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
         run_static(cx, request, "fixed_effects")
     }
 }
@@ -562,7 +595,11 @@ impl Method for FirstDifferenceMethod {
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
         validate_panel(cx, request)
     }
-    fn run(&self, cx: &mut RunCx<'_>, request: &MethodRequest) -> Result<MethodResult, EngineError> {
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
         run_static(cx, request, "first_difference")
     }
 }
@@ -590,13 +627,18 @@ impl Method for RandomEffectsMethod {
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
         validate_panel(cx, request)
     }
-    fn run(&self, cx: &mut RunCx<'_>, request: &MethodRequest) -> Result<MethodResult, EngineError> {
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
         let descriptor = self.descriptor();
         let mut result = crate::frame::result_of(descriptor);
         let lead = split_columns(&cx.data);
         let client_groups = groups(cx, &mut result);
         let xnames = request.role(VARIABLES).to_vec();
-        let mut coef_builder = coefficients_table_lead(&lead, "coefficients", "Koefisien", "Coefficients");
+        let mut coef_builder =
+            coefficients_table_lead(&lead, "coefficients", "Koefisien", "Coefficients");
         let mut summary_builder = summary_table(&lead, "summary", "Ringkasan", "Summary");
         for (index, group) in client_groups.iter().enumerate() {
             cx.progress((50 * index / client_groups.len().max(1)) as u8, "groups");
@@ -609,7 +651,14 @@ impl Method for RandomEffectsMethod {
             terms.extend(xnames.iter().cloned());
             for (j, term) in terms.iter().enumerate() {
                 let mut row = split.clone();
-                push_coef_row(&mut row, term, res.beta[j], res.se[j], res.dropped[j], res.df_resid);
+                push_coef_row(
+                    &mut row,
+                    term,
+                    res.beta[j],
+                    res.se[j],
+                    res.dropped[j],
+                    res.df_resid,
+                );
                 coef_builder.row(row);
             }
             let stats: [(&str, f64); 12] = [
@@ -666,13 +715,22 @@ impl Method for SpecificationTestsMethod {
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
         validate_panel(cx, request)
     }
-    fn run(&self, cx: &mut RunCx<'_>, request: &MethodRequest) -> Result<MethodResult, EngineError> {
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
         let descriptor = self.descriptor();
         let mut result = crate::frame::result_of(descriptor);
         let lead = split_columns(&cx.data);
         let client_groups = groups(cx, &mut result);
         let xnames = request.role(VARIABLES).to_vec();
-        let mut fwl_builder = coefficients_table_lead(&lead, "fwl", "Regresi dummy (FWL)", "Dummy regression (FWL)");
+        let mut fwl_builder = coefficients_table_lead(
+            &lead,
+            "fwl",
+            "Regresi dummy (FWL)",
+            "Dummy regression (FWL)",
+        );
         let mut test_builder = table("hausman", w("Uji Hausman", "Hausman test"), &lead)
             .column(Column::num("statistic", w("Statistik", "Statistic"), 10))
             .column(Column::int("df", w("db", "df")))
@@ -812,7 +870,7 @@ fn fit_random_effects_cov(frame: &super::PanelFrame) -> Result<Matrix, EngineErr
             1.0
         };
     }
-    let mut x_star: Vec<Vec<f64>> = frame.x_cols.iter().map(|c| c.clone()).collect();
+    let mut x_star: Vec<Vec<f64>> = frame.x_cols.to_vec();
     let mut const_star = vec![0.0; frame.n];
     for r in 0..frame.n {
         let j = eidx[r];
@@ -873,14 +931,19 @@ impl Method for HdfeMethod {
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
         validate_panel(cx, request)
     }
-    fn run(&self, cx: &mut RunCx<'_>, request: &MethodRequest) -> Result<MethodResult, EngineError> {
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
         let descriptor = self.descriptor();
         let mut result = crate::frame::result_of(descriptor);
         let lead = split_columns(&cx.data);
         let client_groups = groups(cx, &mut result);
         let effects = request.option_str("effects").unwrap_or("entity");
         let xnames = request.role(VARIABLES).to_vec();
-        let mut coef_builder = coefficients_table_lead(&lead, "coefficients", "Koefisien", "Coefficients");
+        let mut coef_builder =
+            coefficients_table_lead(&lead, "coefficients", "Koefisien", "Coefficients");
         let mut summary_builder = summary_table(&lead, "summary", "Ringkasan", "Summary");
         for (index, group) in client_groups.iter().enumerate() {
             cx.progress((50 * index / client_groups.len().max(1)) as u8, "groups");
@@ -966,14 +1029,19 @@ impl Method for IvMethod {
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
         validate_panel(cx, request)
     }
-    fn run(&self, cx: &mut RunCx<'_>, request: &MethodRequest) -> Result<MethodResult, EngineError> {
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
         let descriptor = self.descriptor();
         let mut result = crate::frame::result_of(descriptor);
         let lead = split_columns(&cx.data);
         let client_groups = groups(cx, &mut result);
         let use_instruments = request.option_bool("instruments").unwrap_or(true);
         let xnames = request.role(VARIABLES).to_vec();
-        let mut coef_builder = coefficients_table_lead(&lead, "coefficients", "Koefisien", "Coefficients");
+        let mut coef_builder =
+            coefficients_table_lead(&lead, "coefficients", "Koefisien", "Coefficients");
         let mut summary_builder = summary_table(&lead, "summary", "Ringkasan", "Summary");
         for (index, group) in client_groups.iter().enumerate() {
             cx.progress((50 * index / client_groups.len().max(1)) as u8, "groups");
@@ -1108,7 +1176,10 @@ impl Method for IvMethod {
                 summary_builder.row(row);
             }
             let mut row = split.clone();
-            row.push(Cell::Words(w("first_stage_partial_f", "first_stage_partial_f")));
+            row.push(Cell::Words(w(
+                "first_stage_partial_f",
+                "first_stage_partial_f",
+            )));
             row.push(Cell::or(partial_f, &reason_no_df()));
             summary_builder.row(row);
         }

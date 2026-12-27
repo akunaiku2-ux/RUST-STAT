@@ -75,9 +75,9 @@ pub(crate) fn panel_frame(
     let y_names = request.role(RESPONSE);
     let x_names = request.role(VARIABLES);
     let e_names = request.role(ENTITY);
-    let y_col = y_names.first().ok_or_else(|| {
-        err_invalid("Slot response kosong.", "The response slot is empty.")
-    })?;
+    let y_col = y_names
+        .first()
+        .ok_or_else(|| err_invalid("Slot response kosong.", "The response slot is empty."))?;
     let e_col = e_names
         .first()
         .ok_or_else(|| err_invalid("Slot entitas kosong.", "The entity slot is empty."))?;
@@ -318,24 +318,32 @@ pub(crate) fn time_count(frame: &PanelFrame) -> usize {
 /// and variables numeric, entity slot exactly one whole-number column.
 pub(crate) fn validate_panel(cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
     let mut report = crate::econ_ts::validate_unweighted(cx);
-    report.merge(crate::frame::check_numeric(cx, request.role(RESPONSE), RESPONSE));
-    report.merge(crate::frame::check_numeric(cx, request.role(VARIABLES), VARIABLES));
+    report.merge(crate::frame::check_numeric(
+        cx,
+        request.role(RESPONSE),
+        RESPONSE,
+    ));
+    report.merge(crate::frame::check_numeric(
+        cx,
+        request.role(VARIABLES),
+        VARIABLES,
+    ));
     let ent_names = request.role(ENTITY);
     if let Some(name) = ent_names.first() {
         report.merge(crate::frame::check_numeric(cx, ent_names, ENTITY));
-        if let Some(col) = cx.data.column(name) {
-            if let Some(vals) = col.numeric() {
-                let bad = vals.iter().any(|v| v.is_finite() && v.fract() != 0.0);
-                if bad {
-                    report.push(
-                        Issue::error(
-                            ErrorCode::InvalidRequest,
-                            "Variabel entitas harus bilangan bulat yang menamai unit panel.",
-                            "The entity variable must contain whole numbers naming the panel units.",
-                        )
-                        .with_slot(ENTITY),
-                    );
-                }
+        if let Some(col) = cx.data.column(name)
+            && let Some(vals) = col.numeric()
+        {
+            let bad = vals.iter().any(|v| v.is_finite() && v.fract() != 0.0);
+            if bad {
+                report.push(
+                    Issue::error(
+                        ErrorCode::InvalidRequest,
+                        "Variabel entitas harus bilangan bulat yang menamai unit panel.",
+                        "The entity variable must contain whole numbers naming the panel units.",
+                    )
+                    .with_slot(ENTITY),
+                );
             }
         }
     }
@@ -364,7 +372,5 @@ pub(crate) fn base_descriptor(mid: &str, id_title: &str, en_title: &str) -> Meth
             crate::frame::numeric_slot(VARIABLES, "Variabel bebas", "Regressors")
                 .with_count(1, Some(32)),
         )
-        .with_slot(
-            crate::frame::numeric_slot(ENTITY, "Entitas", "Entity").with_count(1, Some(1)),
-        )
+        .with_slot(crate::frame::numeric_slot(ENTITY, "Entitas", "Entity").with_count(1, Some(1)))
 }

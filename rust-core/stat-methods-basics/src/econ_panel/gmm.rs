@@ -4,8 +4,7 @@
 //! Specification: `docs/literature/econ-panel.md`.
 
 use stat_contract::{
-    EngineError, MethodDescriptor, MethodRequest, MethodResult, ValidationReport,
-    VerificationLevel,
+    EngineError, MethodDescriptor, MethodRequest, MethodResult, ValidationReport, VerificationLevel,
 };
 use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
 use stat_linalg::Matrix;
@@ -70,7 +69,17 @@ fn windmeijer_2005() -> stat_contract::Reference {
 fn build_system(
     frame: &PanelFrame,
     system: bool,
-) -> Result<(Vec<Vec<f64>>, Vec<f64>, Vec<Vec<f64>>, Vec<(usize, usize, bool)>, usize, usize), EngineError> {
+) -> Result<
+    (
+        Vec<Vec<f64>>,
+        Vec<f64>,
+        Vec<Vec<f64>>,
+        Vec<(usize, usize, bool)>,
+        usize,
+        usize,
+    ),
+    EngineError,
+> {
     let k_x = frame.x_cols.len().saturating_sub(1);
     let periods: Vec<usize> = vec![2, 3, 4, 5]; // 0-based equation periods t>=2 (need y_{t-2})
     // Instrument layout.
@@ -110,10 +119,7 @@ fn build_system(
             ));
         }
         let y: Vec<f64> = frame.y[a..b].to_vec();
-        let xcols: Vec<Vec<f64>> = frame.x_cols[1..]
-            .iter()
-            .map(|c| c[a..b].to_vec())
-            .collect();
+        let xcols: Vec<Vec<f64>> = frame.x_cols[1..].iter().map(|c| c[a..b].to_vec()).collect();
         for (pi, &t) in periods.iter().enumerate() {
             if t >= len {
                 continue;
@@ -213,13 +219,14 @@ fn gmm_estimate(
                 for v in 0..g {
                     wai += w[(u, v)] * a[(v, i)];
                 }
-                s += a[(u, i)] * wai * 0.0 + a[(u, i)] * {
-                    let mut t = 0.0;
-                    for v in 0..g {
-                        t += w[(u, v)] * a[(v, j)];
-                    }
-                    t
-                };
+                s += a[(u, i)] * wai * 0.0
+                    + a[(u, i)] * {
+                        let mut t = 0.0;
+                        for v in 0..g {
+                            t += w[(u, v)] * a[(v, j)];
+                        }
+                        t
+                    };
             }
             m[(i, j)] = s;
         }
@@ -424,10 +431,10 @@ fn ar_test(meta: &[(usize, usize, bool)], resid: &[f64], j: usize) -> (f64, f64,
     }
     let mut pairs: Vec<(f64, f64)> = Vec::new();
     for (&(e, t), &r) in &map {
-        if let Some(&p) = map.get(&(e, t.wrapping_sub(j))) {
-            if t >= j {
-                pairs.push((p, r));
-            }
+        if let Some(&p) = map.get(&(e, t.wrapping_sub(j)))
+            && t >= j
+        {
+            pairs.push((p, r));
         }
     }
     let n = pairs.len();
@@ -439,9 +446,16 @@ fn ar_test(meta: &[(usize, usize, bool)], resid: &[f64], j: usize) -> (f64, f64,
         return (f64::NAN, f64::NAN, f64::NAN, f64::NAN);
     }
     let rho = pairs.iter().map(|(x, y)| x * y).sum::<f64>() / sxx;
-    let rss: f64 = pairs.iter().map(|(x, y)| (y - rho * x) * (y - rho * x)).sum();
+    let rss: f64 = pairs
+        .iter()
+        .map(|(x, y)| (y - rho * x) * (y - rho * x))
+        .sum();
     let dof = (n - 1) as f64;
-    let se = if dof > 0.0 { ((rss / dof) / sxx).sqrt() } else { f64::NAN };
+    let se = if dof > 0.0 {
+        ((rss / dof) / sxx).sqrt()
+    } else {
+        f64::NAN
+    };
     let z = rho / se;
     let p = 2.0 * Normal::standard().sf(z.abs());
     (rho, se, z, p)
@@ -482,13 +496,25 @@ fn fit_gmm(frame: &PanelFrame, system: bool) -> Result<GmmResult, EngineError> {
     let (beta1, resid1) = gmm_estimate(&x_rows, &yv, &z_rows, &ident)?;
     let cov1 = gmm_covariance(&x_rows, &z_rows, &ident, &resid1)?;
     let se1: Vec<f64> = (0..k_par)
-        .map(|j| if cov1[(j, j)] >= 0.0 { cov1[(j, j)].sqrt() } else { f64::NAN })
+        .map(|j| {
+            if cov1[(j, j)] >= 0.0 {
+                cov1[(j, j)].sqrt()
+            } else {
+                f64::NAN
+            }
+        })
         .collect();
     let w2 = weight_from_residuals(&z_rows, &resid1)?;
     let (beta2, resid2) = gmm_estimate(&x_rows, &yv, &z_rows, &w2)?;
     let cov2 = gmm_covariance(&x_rows, &z_rows, &w2, &resid2)?;
     let se2: Vec<f64> = (0..k_par)
-        .map(|j| if cov2[(j, j)] >= 0.0 { cov2[(j, j)].sqrt() } else { f64::NAN })
+        .map(|j| {
+            if cov2[(j, j)] >= 0.0 {
+                cov2[(j, j)].sqrt()
+            } else {
+                f64::NAN
+            }
+        })
         .collect();
     // Hansen J = n * gbar' W gbar
     let mut gbar = vec![0.0; g];
@@ -579,12 +605,24 @@ fn run_gmm(
     let xnames = request.role(VARIABLES).to_vec();
     let mut coef_builder = table("coefficients", w("Koefisien", "Coefficients"), &lead)
         .column(Column::text("term", w("Istilah", "Term")))
-        .column(Column::num("estimate", w("Taksiran (dua tahap)", "Estimate (two-step)"), 10))
+        .column(Column::num(
+            "estimate",
+            w("Taksiran (dua tahap)", "Estimate (two-step)"),
+            10,
+        ))
         .column(Column::num("se", w("Galat baku", "Std. error"), 10))
         .column(Column::num("z", w("z", "z"), 10))
         .column(Column::p("p", w("nilai-p", "p-value")))
-        .column(Column::num("estimate_1step", w("Taksiran (satu tahap)", "Estimate (one-step)"), 10))
-        .column(Column::num("se_1step", w("Galat baku (satu tahap)", "Std. error (one-step)"), 10));
+        .column(Column::num(
+            "estimate_1step",
+            w("Taksiran (satu tahap)", "Estimate (one-step)"),
+            10,
+        ))
+        .column(Column::num(
+            "se_1step",
+            w("Galat baku (satu tahap)", "Std. error (one-step)"),
+            10,
+        ));
     let mut summary_builder = table("summary", w("Ringkasan", "Summary"), &lead)
         .column(Column::text("statistic", w("Statistik", "Statistic")))
         .column(Column::num("value", w("Nilai", "Value"), 10));
@@ -593,12 +631,23 @@ fn run_gmm(
         .column(Column::num("statistic", w("Statistik", "Statistic"), 10))
         .column(Column::int("df", w("db", "df")))
         .column(Column::p("p_value", w("nilai-p", "p-value")));
-    let mut ar_builder = table("ar_tests", w("Uji serial residual terbeda", "Differenced-residual serial tests"), &lead)
-        .column(Column::int("order", w("Orde", "Order")))
-        .column(Column::num("coefficient", w("Koefisien", "Coefficient"), 10))
-        .column(Column::num("se", w("Galat baku", "Std. error"), 10))
-        .column(Column::num("z", w("z", "z"), 10))
-        .column(Column::p("p_value", w("nilai-p", "p-value")));
+    let mut ar_builder = table(
+        "ar_tests",
+        w(
+            "Uji serial residual terbeda",
+            "Differenced-residual serial tests",
+        ),
+        &lead,
+    )
+    .column(Column::int("order", w("Orde", "Order")))
+    .column(Column::num(
+        "coefficient",
+        w("Koefisien", "Coefficient"),
+        10,
+    ))
+    .column(Column::num("se", w("Galat baku", "Std. error"), 10))
+    .column(Column::num("z", w("z", "z"), 10))
+    .column(Column::p("p_value", w("nilai-p", "p-value")));
     for (index, group) in client_groups.iter().enumerate() {
         cx.progress((50 * index / client_groups.len().max(1)) as u8, "groups");
         cx.check_cancelled()?;
@@ -625,7 +674,11 @@ fn run_gmm(
             let (b, se) = (res.beta2[j], res.se2[j]);
             row.push(Cell::Number(b));
             row.push(Cell::or(se, &reason_no_df()));
-            let z = if se.is_finite() && se != 0.0 { b / se } else { f64::NAN };
+            let z = if se.is_finite() && se != 0.0 {
+                b / se
+            } else {
+                f64::NAN
+            };
             row.push(Cell::or(z, &reason_no_df()));
             let p = if z.is_finite() {
                 2.0 * Normal::standard().sf(z.abs())
@@ -687,7 +740,11 @@ impl Method for DiffGmmMethod {
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
         validate_panel(cx, request)
     }
-    fn run(&self, cx: &mut RunCx<'_>, request: &MethodRequest) -> Result<MethodResult, EngineError> {
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
         run_gmm(cx, request, false)
     }
 }
@@ -699,7 +756,11 @@ impl Method for SysGmmMethod {
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
         validate_panel(cx, request)
     }
-    fn run(&self, cx: &mut RunCx<'_>, request: &MethodRequest) -> Result<MethodResult, EngineError> {
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
         run_gmm(cx, request, true)
     }
 }
