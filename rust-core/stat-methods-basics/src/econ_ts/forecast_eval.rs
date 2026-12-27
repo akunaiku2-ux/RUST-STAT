@@ -109,7 +109,11 @@ impl Method for ForecastEvalMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(crate::frame::numeric_slot(RESPONSE, "Aktual", "Actual").with_count(1, Some(1)))
-        .with_slot(crate::frame::numeric_slot(VARIABLES, "Peramalan", "Forecasts"))
+        .with_slot(crate::frame::numeric_slot(
+            VARIABLES,
+            "Peramalan",
+            "Forecasts",
+        ))
         .with_option(OptionSpec::choice(
             "criterion",
             "Kriteria kerugian",
@@ -126,16 +130,21 @@ impl Method for ForecastEvalMethod {
         .with_option(
             OptionSpec::integer("lags", "Lag NW", "NW lags", 0).with_range(Some(0.0), None),
         )
-        .with_option(
-            OptionSpec::boolean("harvey_adj", "Koreksi HLN", "HLN correction", false),
-        )
+        .with_option(OptionSpec::boolean(
+            "harvey_adj",
+            "Koreksi HLN",
+            "HLN correction",
+            false,
+        ))
         .with_verification(
             VerificationLevel::Published,
-            &["statsmodels diebold_mariano_test on diff-log realcons (n=202), \
+            &[
+                "statsmodels diebold_mariano_test on diff-log realcons (n=202), \
                fa = naive lag with fa[0]=0, fb = mean forecast: mse plain \
                stat 3.0889492693970673 p 0.002008657349727996 lags 6; mse \
                HLN stat 3.081293869103605 p 0.0023498210920925838; mae \
-               plain 3.5647876295558256; see docs/literature/econ-ts.md"],
+               plain 3.5647876295558256; see docs/literature/econ-ts.md",
+            ],
         )
         .with_reference(diebold_mariano_1995_t())
         .with_reference(harvey_1997())
@@ -161,21 +170,29 @@ impl Method for ForecastEvalMethod {
         let lags_opt = request.option_i64("lags").unwrap_or(0);
         let harvey_adj = request.option_bool("harvey_adj").unwrap_or(false);
         let lead = split_columns(&cx.data);
-        let mut accuracy = table("accuracy", w("Ketepatan peramalan", "Forecast accuracy"), &lead)
-            .column(Column::text("forecast", w("Peramalan", "Forecast")))
-            .column(Column::num("mse", w("MSE", "MSE"), 10))
-            .column(Column::num("rmse", w("RMSE", "RMSE"), 10))
-            .column(Column::num("mae", w("MAE", "MAE"), 10))
-            .column(Column::num("bias", w("Bias", "Bias"), 10))
-            .column(Column::num("mape", w("MAPE", "MAPE"), 10));
-        let mut dm_test = table("dm_test", w("Uji Diebold-Mariano", "Diebold-Mariano tests"), &lead)
-            .column(Column::text("forecast_a", w("Peramalan A", "Forecast A")))
-            .column(Column::text("forecast_b", w("Peramalan B", "Forecast B")))
-            .column(Column::text("criterion", w("Kriteria", "Criterion")))
-            .column(Column::num("statistic", w("Statistik", "Statistic"), 10))
-            .column(Column::num("p_value", w("Nilai-p", "p-value"), 6))
-            .column(Column::int("lags", w("Lag NW", "NW lags")))
-            .column(Column::int("nobs", w("Pengamatan", "Observations")));
+        let mut accuracy = table(
+            "accuracy",
+            w("Ketepatan peramalan", "Forecast accuracy"),
+            &lead,
+        )
+        .column(Column::text("forecast", w("Peramalan", "Forecast")))
+        .column(Column::num("mse", w("MSE", "MSE"), 10))
+        .column(Column::num("rmse", w("RMSE", "RMSE"), 10))
+        .column(Column::num("mae", w("MAE", "MAE"), 10))
+        .column(Column::num("bias", w("Bias", "Bias"), 10))
+        .column(Column::num("mape", w("MAPE", "MAPE"), 10));
+        let mut dm_test = table(
+            "dm_test",
+            w("Uji Diebold-Mariano", "Diebold-Mariano tests"),
+            &lead,
+        )
+        .column(Column::text("forecast_a", w("Peramalan A", "Forecast A")))
+        .column(Column::text("forecast_b", w("Peramalan B", "Forecast B")))
+        .column(Column::text("criterion", w("Kriteria", "Criterion")))
+        .column(Column::num("statistic", w("Statistik", "Statistic"), 10))
+        .column(Column::num("p_value", w("Nilai-p", "p-value"), 6))
+        .column(Column::int("lags", w("Lag NW", "NW lags")))
+        .column(Column::int("nobs", w("Pengamatan", "Observations")));
         let actual_names = request.role(RESPONSE).to_vec();
         let forecast_names = request.role(VARIABLES).to_vec();
         if actual_names.is_empty() || forecast_names.len() < 2 {
@@ -202,7 +219,7 @@ impl Method for ForecastEvalMethod {
                 ));
             }
             let lead_cells = split_cells(&group.split);
-            let any_zero_actual = actual.iter().any(|v| *v == 0.0);
+            let any_zero_actual = actual.contains(&0.0);
             for (fi, forecast) in forecasts.iter().enumerate() {
                 let mut se = 0.0;
                 let mut ae = 0.0;
@@ -212,7 +229,11 @@ impl Method for ForecastEvalMethod {
                     let e = actual[t] - forecast[t];
                     se += e * e;
                     ae += e.abs();
-                    pe += if actual[t] == 0.0 { 0.0 } else { (e / actual[t]).abs() };
+                    pe += if actual[t] == 0.0 {
+                        0.0
+                    } else {
+                        (e / actual[t]).abs()
+                    };
                     bias_acc += e;
                 }
                 let mse = se / n as f64;

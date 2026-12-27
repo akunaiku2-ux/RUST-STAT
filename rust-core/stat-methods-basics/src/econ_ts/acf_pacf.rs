@@ -102,8 +102,7 @@ fn pacf_yw_values(y: &[f64], nlags: usize, adjusted: bool) -> Vec<f64> {
         for j in 0..k - 1 {
             numerator -= phi[j] * acov[k - 1 - j];
         }
-        let denominator = acov[0]
-            - (0..k - 1).map(|j| phi[j] * acov[k - 1 - j]).sum::<f64>();
+        let denominator = acov[0] - (0..k - 1).map(|j| phi[j] * acov[k - 1 - j]).sum::<f64>();
         let last = if denominator == 0.0 {
             f64::NAN
         } else {
@@ -157,11 +156,17 @@ impl Method for AcfPacfMethod {
              method.",
         )
         .with_profiles(&PROFILES)
-        .with_slot(crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)))
-        .with_option(
-            OptionSpec::integer("lags", "Jeda", "Lags", 0).with_range(Some(0.0), None),
+        .with_slot(
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response")
+                .with_count(1, Some(1)),
         )
-        .with_option(OptionSpec::boolean("adjusted", "Disesuaikan", "Adjusted", false))
+        .with_option(OptionSpec::integer("lags", "Jeda", "Lags", 0).with_range(Some(0.0), None))
+        .with_option(OptionSpec::boolean(
+            "adjusted",
+            "Disesuaikan",
+            "Adjusted",
+            false,
+        ))
         .with_option(OptionSpec::choice(
             "pacf_method",
             "Metode PACF",
@@ -172,7 +177,8 @@ impl Method for AcfPacfMethod {
         .with_option(OptionSpec::float("alpha", "Alpha", "Alpha", 0.05))
         .with_verification(
             VerificationLevel::Published,
-            &["statsmodels acf/pacf on unemployment (n=203): acf lags 0..10 = \
+            &[
+                "statsmodels acf/pacf on unemployment (n=203): acf lags 0..10 = \
                1, 0.95614769, 0.87964048, 0.79278695, 0.70633772, 0.62703196, \
                0.55577557, 0.49050306, 0.42883932, 0.37625982, 0.33159204 \
                (adjusted lags 1..5 = 0.96088109, 0.88839312, 0.80467876, \
@@ -180,7 +186,8 @@ impl Method for AcfPacfMethod {
                0.96088109, -0.454966484, -0.00280073703, -0.000303139600, \
                0.0313136910, -0.0101684817, -0.0312559448, -0.0370196746, \
                0.0864484350, -0.0159151128; pacf ols lags 1..3 = 0.98804418, \
-               -0.67997394, 0.0680482; see docs/literature/econ-ts.md"],
+               -0.67997394, 0.0680482; see docs/literature/econ-ts.md",
+            ],
         )
         .with_reference(box_pierce_1970())
         .with_reference(quenoille_1947())
@@ -209,11 +216,15 @@ impl Method for AcfPacfMethod {
             .column(Column::num("acf", w("ACF", "ACF"), 10))
             .column(Column::num("ci_lower", w("Batas bawah CI", "CI lower"), 10))
             .column(Column::num("ci_upper", w("Batas atas CI", "CI upper"), 10));
-        let mut pacf_table = table("pacf", w("Autokorelasi parsial", "Partial autocorrelation"), &lead)
-            .column(Column::int("lag", w("Jeda", "Lag")))
-            .column(Column::num("pacf", w("PACF", "PACF"), 10))
-            .column(Column::num("ci_lower", w("Batas bawah CI", "CI lower"), 10))
-            .column(Column::num("ci_upper", w("Batas atas CI", "CI upper"), 10));
+        let mut pacf_table = table(
+            "pacf",
+            w("Autokorelasi parsial", "Partial autocorrelation"),
+            &lead,
+        )
+        .column(Column::int("lag", w("Jeda", "Lag")))
+        .column(Column::num("pacf", w("PACF", "PACF"), 10))
+        .column(Column::num("ci_lower", w("Batas bawah CI", "CI lower"), 10))
+        .column(Column::num("ci_upper", w("Batas atas CI", "CI upper"), 10));
         let names = request.role(RESPONSE).to_vec();
         let client_groups = groups(cx, &mut result);
         for (index, group) in client_groups.iter().enumerate() {

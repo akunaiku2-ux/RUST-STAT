@@ -689,7 +689,6 @@ impl Method for JohansenMethod {
     }
 }
 
-
 // ---------------------------------------------------------------- VECM
 
 /// Gaussian elimination with partial pivoting (small dense systems).
@@ -988,7 +987,11 @@ impl Method for VecmMethod {
              together with the short-run Γ matrices and deterministics.",
         )
         .with_profiles(&PROFILES)
-        .with_slot(crate::frame::numeric_slot(VARIABLES, "Variabel", "Variables"))
+        .with_slot(crate::frame::numeric_slot(
+            VARIABLES,
+            "Variabel",
+            "Variables",
+        ))
         .with_option(
             OptionSpec::integer("rank", "Peringkat kointegrasi", "Cointegration rank", 1)
                 .with_range(Some(0.0), None),
@@ -1006,11 +1009,13 @@ impl Method for VecmMethod {
         ))
         .with_verification(
             VerificationLevel::Published,
-            &["statsmodels VECM on log macrodata levels (realgdp, realcons, \
+            &[
+                "statsmodels VECM on log macrodata levels (realgdp, realcons, \
                realinv), rank 1, k_ar_diff 1, deterministic co: alpha \
                -0.0005697308/0.0001281545/-0.0071397585, beta \
                1/-20.0969063879/15.6607698598, log-likelihood \
-               1972.6571071290368; see docs/literature/econ-ts.md"],
+               1972.6571071290368; see docs/literature/econ-ts.md",
+            ],
         )
         .with_reference(johansen_1988())
         .with_reference(engle_granger_1987())
@@ -1047,9 +1052,16 @@ impl Method for VecmMethod {
             .column(Column::num("estimate", w("Taksiran", "Estimate"), 10));
         let mut fit_table = table("fit", w("Kesesuaian", "Fit"), &lead)
             .column(Column::int("rank", w("Peringkat", "Rank")))
-            .column(Column::int("k_ar_diff", w("Lag AR beda", "AR difference lags")))
+            .column(Column::int(
+                "k_ar_diff",
+                w("Lag AR beda", "AR difference lags"),
+            ))
             .column(Column::int("nobs", w("Pengamatan", "Observations")))
-            .column(Column::num("log_likelihood", w("Log-likelihood", "Log-likelihood"), 6));
+            .column(Column::num(
+                "log_likelihood",
+                w("Log-likelihood", "Log-likelihood"),
+                6,
+            ));
         let names = request.role(VARIABLES).to_vec();
         let client_groups = groups(cx, &mut result);
         for (index, group) in client_groups.iter().enumerate() {

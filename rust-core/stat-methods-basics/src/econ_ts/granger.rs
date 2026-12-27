@@ -13,7 +13,10 @@ use crate::frame::{check_numeric, groups, split_cells, split_columns, w};
 use crate::reg::reference;
 
 use super::tables::Det;
-use super::{RESPONSE, VARIABLES, design, det_columns, err_short, ols, opt_usize, series, validate_unweighted};
+use super::{
+    RESPONSE, VARIABLES, design, det_columns, err_short, ols, opt_usize, series,
+    validate_unweighted,
+};
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
 
@@ -130,7 +133,10 @@ impl Method for GrangerMethod {
              lags; F, chi-squared and LR statistics.",
         )
         .with_profiles(&PROFILES)
-        .with_slot(crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)))
+        .with_slot(
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response")
+                .with_count(1, Some(1)),
+        )
         .with_slot(crate::frame::numeric_slot(VARIABLES, "Penyebab", "Causes"))
         .with_option(
             OptionSpec::integer("max_lag", "Jeda maksimum", "Maximum lag", 4)

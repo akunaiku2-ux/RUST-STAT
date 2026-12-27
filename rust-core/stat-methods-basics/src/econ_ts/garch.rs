@@ -95,7 +95,7 @@ impl VolSpec {
     }
 
     /// Slices of the packed vector [mu?] omega alpha gamma beta.
-    fn parts<'a>(self, x: &'a [f64]) -> (f64, f64, &'a [f64], &'a [f64], &'a [f64]) {
+    fn parts(self, x: &[f64]) -> (f64, f64, &[f64], &[f64], &[f64]) {
         let m = self.mu_len();
         let mu = if self.mean_const { x[0] } else { 0.0 };
         let omega = x[m];
@@ -154,16 +154,19 @@ fn garch_variances(
     for t in 0..n {
         let mut value = omega;
         for (i, a) in alphas.iter().enumerate() {
-            value += a * if t > i { e[t - 1 - i] * e[t - 1 - i] } else { b };
+            value += a * if t > i {
+                e[t - 1 - i] * e[t - 1 - i]
+            } else {
+                b
+            };
         }
         for (j, g) in gammas.iter().enumerate() {
-            value += g
-                * if t > j {
-                    let lag = e[t - 1 - j];
-                    if lag < 0.0 { lag * lag } else { 0.0 }
-                } else {
-                    0.5 * b
-                };
+            value += g * if t > j {
+                let lag = e[t - 1 - j];
+                if lag < 0.0 { lag * lag } else { 0.0 }
+            } else {
+                0.5 * b
+            };
         }
         for (j, beta) in betas.iter().enumerate() {
             value += beta * if t > j { s2[t - 1 - j] } else { b };
@@ -248,11 +251,7 @@ fn loglik(spec: VolSpec, y: &[f64], x: &[f64], b: f64) -> Option<f64> {
         total -= libm::log(2.0 * std::f64::consts::PI * s2[t]) + e[t] * e[t] / s2[t];
     }
     let value = 0.5 * total;
-    if value.is_finite() {
-        Some(value)
-    } else {
-        None
-    }
+    if value.is_finite() { Some(value) } else { None }
 }
 
 /// Squared hinge violations of the parameter constraints, scaled.
@@ -283,8 +282,9 @@ fn penalty(spec: VolSpec, x: &[f64], scale: f64) -> f64 {
             for beta in betas {
                 hinge(-*beta, &mut pen);
             }
-            let persistence =
-                alphas.iter().sum::<f64>() + 0.5 * gammas.iter().sum::<f64>() + betas.iter().sum::<f64>();
+            let persistence = alphas.iter().sum::<f64>()
+                + 0.5 * gammas.iter().sum::<f64>()
+                + betas.iter().sum::<f64>();
             hinge(persistence - 0.999, &mut pen);
         }
     }
@@ -401,11 +401,11 @@ fn fit_vol(spec: VolSpec, y: &[f64]) -> Result<VolFit, EngineError> {
     let mut best_x: Option<Vec<f64>> = None;
     let mut best_value = f64::INFINITY;
     for start in starts.iter().take(2) {
-        if let Ok(minimum) = nelder_mead(objective, start, &steps_of(start), control(2000)) {
-            if minimum.value < best_value {
-                best_value = minimum.value;
-                best_x = Some(minimum.x);
-            }
+        if let Ok(minimum) = nelder_mead(objective, start, &steps_of(start), control(2000))
+            && minimum.value < best_value
+        {
+            best_value = minimum.value;
+            best_x = Some(minimum.x);
         }
     }
     let Some(mut best_x) = best_x else {
@@ -498,14 +498,26 @@ fn run_vol(
         .column(Column::num("z_value", w("z", "z"), 6))
         .column(Column::num("p_value", w("Nilai-p", "p-value"), 6));
     let mut fit_table = table("fit", w("Kesesuaian", "Fit"), &lead)
-        .column(Column::num("log_likelihood", w("Log-likelihood", "Log-likelihood"), 6))
+        .column(Column::num(
+            "log_likelihood",
+            w("Log-likelihood", "Log-likelihood"),
+            6,
+        ))
         .column(Column::num("aic", w("AIC", "AIC"), 6))
         .column(Column::num("bic", w("BIC", "BIC"), 6))
         .column(Column::int("nobs", w("Pengamatan", "Observations")))
         .column(Column::int("n_params", w("Parameter", "Parameters")));
-    let mut var_table = table("variance", w("Varians kondisional", "Conditional variance"), &lead)
-        .column(Column::int("index", w("Indeks", "Index")))
-        .column(Column::num("conditional_variance", w("Varians", "Variance"), 10));
+    let mut var_table = table(
+        "variance",
+        w("Varians kondisional", "Conditional variance"),
+        &lead,
+    )
+    .column(Column::int("index", w("Indeks", "Index")))
+    .column(Column::num(
+        "conditional_variance",
+        w("Varians", "Variance"),
+        10,
+    ));
     let names = request.role(RESPONSE).to_vec();
     let client_groups = groups(cx, &mut result);
     for (index, group) in client_groups.iter().enumerate() {
@@ -585,32 +597,39 @@ struct GarchMethod;
 
 impl Method for GarchMethod {
     fn descriptor(&self) -> MethodDescriptor {
-        MethodDescriptor::new(
-            "econ.ts.garch",
-            "Model GARCH",
-            "GARCH model",
-        )
-        .with_description(
-            "Mengestimasi model GARCH(p,q) dengan likelihood Gaussian \
+        MethodDescriptor::new("econ.ts.garch", "Model GARCH", "GARCH model")
+            .with_description(
+                "Mengestimasi model GARCH(p,q) dengan likelihood Gaussian \
              maksimum: varians kondisional mengikuti \
              ω + Σ αᵢ ε²ᵢ + Σ βⱼ σ²ⱼ atas galat model rerata.",
-            "Estimates a GARCH(p,q) model by Gaussian maximum likelihood: \
+                "Estimates a GARCH(p,q) model by Gaussian maximum likelihood: \
              the conditional variance follows ω + Σ αᵢ ε²ᵢ + Σ βⱼ σ²ⱼ \
              of the mean-model errors.",
-        )
-        .with_profiles(&PROFILES)
-        .with_slot(crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)))
-        .with_option(OptionSpec::integer("p", "p", "p", 1).with_range(Some(0.0), None))
-        .with_option(OptionSpec::integer("q", "q", "q", 1).with_range(Some(0.0), None))
-        .with_option(OptionSpec::choice("mean", "Rerata", "Mean", &["constant", "zero"], "constant"))
-        .with_verification(
-            VerificationLevel::Published,
-            &["arch GARCH(1,1) on 100*diff-log realgdp (n=202): mu 0.85174873, \
+            )
+            .with_profiles(&PROFILES)
+            .with_slot(
+                crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response")
+                    .with_count(1, Some(1)),
+            )
+            .with_option(OptionSpec::integer("p", "p", "p", 1).with_range(Some(0.0), None))
+            .with_option(OptionSpec::integer("q", "q", "q", 1).with_range(Some(0.0), None))
+            .with_option(OptionSpec::choice(
+                "mean",
+                "Rerata",
+                "Mean",
+                &["constant", "zero"],
+                "constant",
+            ))
+            .with_verification(
+                VerificationLevel::Published,
+                &[
+                    "arch GARCH(1,1) on 100*diff-log realgdp (n=202): mu 0.85174873, \
                omega 0.03322788, alpha1 0.23643621, beta1 0.74852538, \
-               log-likelihood -244.59051100550636; see docs/literature/econ-ts.md"],
-        )
-        .with_reference(engle_1982())
-        .with_reference(bollerslev_1986())
+               log-likelihood -244.59051100550636; see docs/literature/econ-ts.md",
+                ],
+            )
+            .with_reference(engle_1982())
+            .with_reference(bollerslev_1986())
     }
 
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
@@ -648,33 +667,40 @@ struct EgarchMethod;
 
 impl Method for EgarchMethod {
     fn descriptor(&self) -> MethodDescriptor {
-        MethodDescriptor::new(
-            "econ.ts.egarch",
-            "Model EGARCH",
-            "EGARCH model",
-        )
-        .with_description(
-            "Mengestimasi model EGARCH(p,o,q) dengan likelihood Gaussian \
+        MethodDescriptor::new("econ.ts.egarch", "Model EGARCH", "EGARCH model")
+            .with_description(
+                "Mengestimasi model EGARCH(p,o,q) dengan likelihood Gaussian \
              maksimum: log varians kondisional mengikuti suku |z| dan z \
              tertunda serta log varians tertunda.",
-            "Estimates an EGARCH(p,o,q) model by Gaussian maximum \
+                "Estimates an EGARCH(p,o,q) model by Gaussian maximum \
              likelihood: the log conditional variance follows lagged |z| \
              and z terms and lagged log variances.",
-        )
-        .with_profiles(&PROFILES)
-        .with_slot(crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)))
-        .with_option(OptionSpec::integer("p", "p", "p", 1).with_range(Some(0.0), None))
-        .with_option(OptionSpec::integer("o", "o", "o", 1).with_range(Some(0.0), None))
-        .with_option(OptionSpec::integer("q", "q", "q", 1).with_range(Some(0.0), None))
-        .with_option(OptionSpec::choice("mean", "Rerata", "Mean", &["constant", "zero"], "constant"))
-        .with_verification(
-            VerificationLevel::Published,
-            &["arch EGARCH(1,1,1) on 100*diff-log realgdp (n=202): mu 0.85478153, \
+            )
+            .with_profiles(&PROFILES)
+            .with_slot(
+                crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response")
+                    .with_count(1, Some(1)),
+            )
+            .with_option(OptionSpec::integer("p", "p", "p", 1).with_range(Some(0.0), None))
+            .with_option(OptionSpec::integer("o", "o", "o", 1).with_range(Some(0.0), None))
+            .with_option(OptionSpec::integer("q", "q", "q", 1).with_range(Some(0.0), None))
+            .with_option(OptionSpec::choice(
+                "mean",
+                "Rerata",
+                "Mean",
+                &["constant", "zero"],
+                "constant",
+            ))
+            .with_verification(
+                VerificationLevel::Published,
+                &[
+                    "arch EGARCH(1,1,1) on 100*diff-log realgdp (n=202): mu 0.85478153, \
                omega -0.05251856, alpha1 0.48012854, gamma1 -0.15456501, \
                beta1 0.86292913, log-likelihood -240.64338283817273; \
-               see docs/literature/econ-ts.md"],
-        )
-        .with_reference(nelson_1991())
+               see docs/literature/econ-ts.md",
+                ],
+            )
+            .with_reference(nelson_1991())
     }
 
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
@@ -705,34 +731,41 @@ struct GjrMethod;
 
 impl Method for GjrMethod {
     fn descriptor(&self) -> MethodDescriptor {
-        MethodDescriptor::new(
-            "econ.ts.gjr_garch",
-            "Model GJR-GARCH",
-            "GJR-GARCH model",
-        )
-        .with_description(
-            "Mengestimasi model GJR-GARCH(p,o,q) dengan likelihood \
+        MethodDescriptor::new("econ.ts.gjr_garch", "Model GJR-GARCH", "GJR-GARCH model")
+            .with_description(
+                "Mengestimasi model GJR-GARCH(p,o,q) dengan likelihood \
              Gaussian maksimum: varians kondisional GARCH ditambah \
              suku asimetri untuk galat negatif.",
-            "Estimates a GJR-GARCH(p,o,q) model by Gaussian maximum \
+                "Estimates a GJR-GARCH(p,o,q) model by Gaussian maximum \
              likelihood: the GARCH conditional variance plus an \
              asymmetry term for negative errors.",
-        )
-        .with_profiles(&PROFILES)
-        .with_slot(crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)))
-        .with_option(OptionSpec::integer("p", "p", "p", 1).with_range(Some(0.0), None))
-        .with_option(OptionSpec::integer("o", "o", "o", 1).with_range(Some(0.0), None))
-        .with_option(OptionSpec::integer("q", "q", "q", 1).with_range(Some(0.0), None))
-        .with_option(OptionSpec::choice("mean", "Rerata", "Mean", &["constant", "zero"], "constant"))
-        .with_verification(
-            VerificationLevel::Published,
-            &["arch GJR-GARCH(1,1,1) on 100*diff-log realgdp (n=202): mu 0.87233896, \
+            )
+            .with_profiles(&PROFILES)
+            .with_slot(
+                crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response")
+                    .with_count(1, Some(1)),
+            )
+            .with_option(OptionSpec::integer("p", "p", "p", 1).with_range(Some(0.0), None))
+            .with_option(OptionSpec::integer("o", "o", "o", 1).with_range(Some(0.0), None))
+            .with_option(OptionSpec::integer("q", "q", "q", 1).with_range(Some(0.0), None))
+            .with_option(OptionSpec::choice(
+                "mean",
+                "Rerata",
+                "Mean",
+                &["constant", "zero"],
+                "constant",
+            ))
+            .with_verification(
+                VerificationLevel::Published,
+                &[
+                    "arch GJR-GARCH(1,1,1) on 100*diff-log realgdp (n=202): mu 0.87233896, \
                omega 0.05637906, alpha1 0.1705032, gamma1 0.30347899, \
                beta1 0.64910704, log-likelihood -243.18561828321032; \
-               see docs/literature/econ-ts.md"],
-        )
-        .with_reference(glosten_jagannathan_runkle_1993())
-        .with_reference(bollerslev_1986())
+               see docs/literature/econ-ts.md",
+                ],
+            )
+            .with_reference(glosten_jagannathan_runkle_1993())
+            .with_reference(bollerslev_1986())
     }
 
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {

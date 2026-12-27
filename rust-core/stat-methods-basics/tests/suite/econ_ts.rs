@@ -719,7 +719,6 @@ fn ardl_bounds_dane_printed() {
 
 // Reference data (printed fixtures, BSD sources; see docs/literature/econ-ts.md).
 
-
 const VECM: &str = "econ.ts.vecm";
 const GRANGER: &str = "econ.ts.granger";
 const GARCH: &str = "econ.ts.garch";
@@ -757,14 +756,32 @@ fn vecm_printed() {
     let gamma = numbers(table(&output, "gamma"), "estimate");
     // Equation-major rows: lag1 terms then const, per equation.
     let expected_gamma = [
-        -0.3145163602, 0.7412426710, 0.0609022066, -0.0270795592,
-        -0.1393475469, 0.3288845881, 0.0418543864, 0.0131823264,
-        -1.9258635500, 4.5227959397, 0.3381235681, -0.4000221732,
+        -0.3145163602,
+        0.7412426710,
+        0.0609022066,
+        -0.0270795592,
+        -0.1393475469,
+        0.3288845881,
+        0.0418543864,
+        0.0131823264,
+        -1.9258635500,
+        4.5227959397,
+        0.3381235681,
+        -0.4000221732,
     ];
     for (actual, expected) in gamma.iter().zip(expected_gamma.iter()) {
-        assert!(rel_close(*actual, *expected, 1e-6), "{} vs {}", actual, expected);
+        assert!(
+            rel_close(*actual, *expected, 1e-6),
+            "{} vs {}",
+            actual,
+            expected
+        );
     }
-    assert!(close(cell(&output, "fit", "log_likelihood", 0), 1972.6571071290368, 1e-4));
+    assert!(close(
+        cell(&output, "fit", "log_likelihood", 0),
+        1972.6571071290368,
+        1e-4
+    ));
     assert!(close(cell(&output, "fit", "nobs", 0), 201.0, 0.0));
 
     // Rank 0 reduces to a VAR in differences: alpha/beta empty.
@@ -837,7 +854,11 @@ fn garch_printed() {
     let data = one_series("y", &y);
     let request = response_request(GARCH);
     let output = run(&data, &request);
-    assert!(close(vol_coef(&output, "const"), 0.85174873, 2e-3), "{}", vol_coef(&output, "const"));
+    assert!(
+        close(vol_coef(&output, "const"), 0.85174873, 2e-3),
+        "{}",
+        vol_coef(&output, "const")
+    );
     assert!(close(vol_coef(&output, "omega"), 0.03322788, 2e-3));
     assert!(close(vol_coef(&output, "alpha1"), 0.23643621, 2e-3));
     assert!(close(vol_coef(&output, "beta1"), 0.74852538, 2e-3));
@@ -946,21 +967,40 @@ fn acf_pacf_printed() {
     let output = run(&data, &request);
     let acf = numbers(table(&output, "acf"), "acf");
     let expected_acf = [
-        1.0, 0.95614769, 0.87964048, 0.79278695, 0.70633772, 0.62703196, 0.55577557,
-        0.49050306, 0.42883932, 0.37625982, 0.33159204,
+        1.0, 0.95614769, 0.87964048, 0.79278695, 0.70633772, 0.62703196, 0.55577557, 0.49050306,
+        0.42883932, 0.37625982, 0.33159204,
     ];
     assert_eq!(acf.len(), expected_acf.len());
     for (actual, expected) in acf.iter().zip(expected_acf.iter()) {
-        assert!(close(*actual, *expected, 1e-7), "{} vs {}", actual, expected);
+        assert!(
+            close(*actual, *expected, 1e-7),
+            "{} vs {}",
+            actual,
+            expected
+        );
     }
     let pacf = numbers(table(&output, "pacf"), "pacf");
     let expected_pacf = [
-        1.0, 0.96088109, -0.454966484, -0.00280073703, -0.000303139600, 0.0313136910,
-        -0.0101684817, -0.0312559448, -0.0370196746, 0.0864484350, -0.0159151128,
+        1.0,
+        0.96088109,
+        -0.454966484,
+        -0.00280073703,
+        -0.000303139600,
+        0.0313136910,
+        -0.0101684817,
+        -0.0312559448,
+        -0.0370196746,
+        0.0864484350,
+        -0.0159151128,
     ];
     assert_eq!(pacf.len(), expected_pacf.len());
     for (actual, expected) in pacf.iter().zip(expected_pacf.iter()) {
-        assert!(close(*actual, *expected, 1e-7), "{} vs {}", actual, expected);
+        assert!(
+            close(*actual, *expected, 1e-7),
+            "{} vs {}",
+            actual,
+            expected
+        );
     }
 
     // Adjusted ACF.
@@ -969,9 +1009,16 @@ fn acf_pacf_printed() {
         .with_option("adjusted", true);
     let output_adj = run(&data, &request_adj);
     let acf_adj = numbers(table(&output_adj, "acf"), "acf");
-    let expected_adj = [1.0, 0.96088109, 0.88839312, 0.80467876, 0.72053546, 0.6428661];
+    let expected_adj = [
+        1.0, 0.96088109, 0.88839312, 0.80467876, 0.72053546, 0.6428661,
+    ];
     for (actual, expected) in acf_adj.iter().zip(expected_adj.iter()) {
-        assert!(close(*actual, *expected, 1e-7), "{} vs {}", actual, expected);
+        assert!(
+            close(*actual, *expected, 1e-7),
+            "{} vs {}",
+            actual,
+            expected
+        );
     }
 
     // OLS PACF.
@@ -981,11 +1028,25 @@ fn acf_pacf_printed() {
     let output_ols = run(&data, &request_ols);
     let pacf_ols = numbers(table(&output_ols, "pacf"), "pacf");
     let expected_ols = [
-        1.0, 0.98804418, -0.67997394, 0.0680482, -0.03680567, 0.08014381, -0.05814555,
-        -0.09134986, 0.05586672, 0.16594103, -0.16514345,
+        1.0,
+        0.98804418,
+        -0.67997394,
+        0.0680482,
+        -0.03680567,
+        0.08014381,
+        -0.05814555,
+        -0.09134986,
+        0.05586672,
+        0.16594103,
+        -0.16514345,
     ];
     for (actual, expected) in pacf_ols.iter().zip(expected_ols.iter()) {
-        assert!(close(*actual, *expected, 1e-7), "{} vs {}", actual, expected);
+        assert!(
+            close(*actual, *expected, 1e-7),
+            "{} vs {}",
+            actual,
+            expected
+        );
     }
 
     // Default lag counts: ACF min(int(10*log10 203), 202) = 23 rows 0..=23;
