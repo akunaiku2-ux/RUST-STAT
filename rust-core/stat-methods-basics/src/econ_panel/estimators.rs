@@ -82,9 +82,9 @@ fn guimaraes_portugal_2010() -> stat_contract::Reference {
 
 fn coefficients_table_lead(
     lead: &[Column],
-    id: &str,
-    title_id: &str,
-    title_en: &str,
+    id: &'static str,
+    title_id: &'static str,
+    title_en: &'static str,
 ) -> stat_report::TableBuilder {
     table(id, w(title_id, title_en), lead)
         .column(Column::text("term", w("Istilah", "Term")))
@@ -413,9 +413,9 @@ fn fit_random_effects(frame: &super::PanelFrame) -> Result<ReResult, EngineError
 
 fn summary_table(
     lead: &[Column],
-    id: &str,
-    title_id: &str,
-    title_en: &str,
+    id: &'static str,
+    title_id: &'static str,
+    title_en: &'static str,
 ) -> stat_report::TableBuilder {
     table(id, w(title_id, title_en), lead)
         .column(Column::text("statistic", w("Statistik", "Statistic")))
