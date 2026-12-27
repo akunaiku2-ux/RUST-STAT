@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 71 | 0 | 143 |
+| P1 | `not_ready` | 82 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -86,6 +86,17 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `econ.ts.gjr_garch` | T2 | arch GJR-GARCH pada 100*diff-log realgdp (nilai tercetak) | belum |
 | `econ.ts.forecast_eval` | T2 | statsmodels `diebold_mariano_test` pada diff-log realcons (nilai tercetak) | belum |
 | `econ.ts.acf_pacf` | T2 | statsmodels `acf`/`pacf` pada unemp macrodata (nilai tercetak) | belum |
+| `econ.diag.breusch_godfrey` | T2 | statsmodels `acorr_breusch_godfrey` pada residual regresi diff-log macrodata (nilai tercetak) | belum |
+| `econ.diag.arch_lm` | T2 | statsmodels `het_arch` pada residual regresi diff-log macrodata (nilai tercetak) | belum |
+| `econ.diag.breusch_pagan` | T2 | statsmodels `het_breuschpagan` pada regresi diff-log macrodata (nilai tercetak) | belum |
+| `econ.diag.jarque_bera` | T2 | statsmodels `jarque_bera` pada residual regresi diff-log macrodata (nilai tercetak) | belum |
+| `econ.diag.durbin_watson` | T2 | statsmodels `durbin_watson` pada residual regresi diff-log macrodata (nilai tercetak) | belum |
+| `econ.diag.ljung_box` | T2 | statsmodels `acorr_ljungbox` pada residual regresi diff-log macrodata (nilai tercetak) | belum |
+| `econ.diag.chow` | T2 | hitungan langsung rumus Chow pada regresi diff-log macrodata | belum |
+| `econ.diag.quandt_andrews` | T2 | hitungan langsung supF pada regresi diff-log macrodata; tabel kritis simulasi proses Andrews (1993) | belum |
+| `econ.diag.bai_perron` | T2 | program dinamis Bai-Perron pada regresi diff-log macrodata dan seri sintetik dua patahan | belum |
+| `econ.diag.cusum` | T2 | residual rekursif langsung pada regresi diff-log macrodata (sesuai `recursive_olsresiduals` statsmodels) | belum |
+| `econ.diag.cusumsq` | T2 | residual rekursif langsung pada regresi diff-log macrodata; distribusi jembatan Brownian Kolmogorov | belum |
 
 ## Keterbatasan
 
