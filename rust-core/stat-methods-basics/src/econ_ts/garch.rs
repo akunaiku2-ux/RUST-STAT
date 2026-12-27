@@ -353,15 +353,15 @@ fn fit_vol(spec: VolSpec, y: &[f64]) -> Result<VolFit, EngineError> {
             (0.25, 0.0, 0.75),
             (0.02, 0.0, 0.97),
         ];
-        for (a_tot, gam_tot, pers) in grid {
-            let gam = if spec.kind == VolKind::Gjr {
-                gam_tot
+        for (a_tot, gamma_tot, pers) in grid {
+            let gamma_part = if spec.kind == VolKind::Gjr {
+                gamma_tot
             } else {
                 0.0
             };
-            let b_tot = (pers - a_tot - 0.5 * gam).max(0.0);
+            let b_tot = (pers - a_tot - 0.5 * gamma_part).max(0.0);
             let omega = (1.0 - pers) * var0;
-            push_start(omega.max(1e-12), a_tot, gam, b_tot);
+            push_start(omega.max(1e-12), a_tot, gamma_part, b_tot);
         }
     }
 

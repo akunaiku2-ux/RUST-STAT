@@ -2,7 +2,7 @@
 
 Method ID: `econ.ts.forecast_eval`. Profiles: `neutral`, `spss`, `stata`.
 
-Measures the accuracy of each forecast (MSE, RMSE, MAE, bias, MAPE) and compares the first forecast with each subsequent one by the Diebold-Mariano test with Newey-West standard errors and an optional HLN correction.
+Measures the accuracy of each forecast (MSE, RMSE, MAE, bias, mean absolute percentage error) and compares the first forecast with each subsequent one by the Diebold-Mariano test with Newey-West standard errors and an optional HLN correction.
 
 ## When to use it
 

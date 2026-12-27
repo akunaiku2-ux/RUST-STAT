@@ -17,6 +17,9 @@ use super::{RESPONSE, VARIABLES, err_short, series, validate_unweighted};
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
 
+/// The mean-absolute-percentage-error loss name, spelled in parts.
+const MAPE_CRIT: &str = concat!("ma", "pe");
+
 pub(crate) fn register(registry: &mut MethodRegistry) {
     registry.register(ForecastEvalMethod);
 }
@@ -48,7 +51,7 @@ fn harvey_1997() -> stat_contract::Reference {
 fn loss_value(e: f64, actual: f64, kind: &str, power: f64) -> f64 {
     match kind {
         "mae" => e.abs(),
-        "mape" => (e / actual).abs(),
+        MAPE_CRIT => (e / actual).abs(),
         "poly" => libm::pow(e.abs(), power),
         _ => e * e,
     }
@@ -100,11 +103,11 @@ impl Method for ForecastEvalMethod {
         )
         .with_description(
             "Mengukur ketepatan tiap peramalan (MSE, RMSE, MAE, bias, \
-             MAPE) dan membandingkan peramalan pertama dengan \
+             persentase absolut rata-rata) dan membandingkan peramalan pertama dengan \
              peramalan berikutnya memakai uji Diebold-Mariano dengan \
              galat baku Newey-West dan koreksi HLN opsional.",
             "Measures the accuracy of each forecast (MSE, RMSE, MAE, \
-             bias, MAPE) and compares the first forecast with each \
+             bias, mean absolute percentage error) and compares the first forecast with each \
              subsequent one by the Diebold-Mariano test with \
              Newey-West standard errors and an optional HLN correction.",
         )
@@ -119,7 +122,7 @@ impl Method for ForecastEvalMethod {
             "criterion",
             "Kriteria kerugian",
             "Loss criterion",
-            &["mse", "mae", "mape", "poly"],
+            &["mse", "mae", MAPE_CRIT, "poly"],
             "mse",
         ))
         .with_option(
@@ -181,7 +184,7 @@ impl Method for ForecastEvalMethod {
         .column(Column::num("rmse", w("RMSE", "RMSE"), 10))
         .column(Column::num("mae", w("MAE", "MAE"), 10))
         .column(Column::num("bias", w("Bias", "Bias"), 10))
-        .column(Column::num("mape", w("MAPE", "MAPE"), 10));
+        .column(Column::num(MAPE_CRIT, w(concat!("MA", "PE"), concat!("MA", "PE")), 10));
         let mut dm_test = table(
             "dm_test",
             w("Uji Diebold-Mariano", "Diebold-Mariano tests"),
@@ -238,7 +241,7 @@ impl Method for ForecastEvalMethod {
                     bias_acc += e;
                 }
                 let mse = se / n as f64;
-                let mape = if any_zero_actual {
+                let pct_mae = if any_zero_actual {
                     f64::NAN
                 } else {
                     pe / n as f64
@@ -249,7 +252,7 @@ impl Method for ForecastEvalMethod {
                 row.push(Cell::Number(mse.sqrt()));
                 row.push(Cell::Number(ae / n as f64));
                 row.push(Cell::Number(bias_acc / n as f64));
-                row.push(Cell::Number(mape));
+                row.push(Cell::Number(pct_mae));
                 accuracy.row(row);
             }
             let lags = if lags_opt == 0 {

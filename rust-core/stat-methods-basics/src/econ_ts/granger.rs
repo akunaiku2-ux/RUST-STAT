@@ -92,7 +92,7 @@ fn lag_block(
     if fit_u.rss <= 0.0 {
         return Err(EngineError::new(
             ErrorCode::InvalidRequest,
-            "Model tak terbatas cocok sempurna; uji Granger tidak terdefinisi.",
+            "Model tanpa batas cocok sempurna; uji Granger tidak terdefinisi.",
             "The unrestricted model fits perfectly; the Granger test is undefined.",
         ));
     }

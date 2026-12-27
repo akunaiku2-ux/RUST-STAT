@@ -973,7 +973,7 @@ impl Method for VecmMethod {
     fn descriptor(&self) -> MethodDescriptor {
         MethodDescriptor::new(
             "econ.ts.vecm",
-            "Model koreksi kesalahan vektor",
+            "Model koreksi kesalahan (VECM)",
             "Vector error-correction model",
         )
         .with_description(
