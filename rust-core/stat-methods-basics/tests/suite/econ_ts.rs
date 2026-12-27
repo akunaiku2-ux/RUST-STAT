@@ -1451,7 +1451,7 @@ fn diag_short_samples_error() {
     let bg = MethodRequest::new(BG, "ds-1")
         .with_role("response", &["y"])
         .with_role("variables", &["x"])
-        .with_option("nlags", 4);
+        .with_option("nlags", 7);
     assert!(try_run(&data, &bg).is_err());
     let chow = MethodRequest::new(CHOW, "ds-1")
         .with_role("response", &["y"])
