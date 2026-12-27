@@ -179,7 +179,7 @@ pub(crate) fn var_fit(
     };
     let free = (k * m) as f64;
     let loglik =
-        -0.5 * t as f64 * (k as f64 * libm::log(2.0 * libm::consts::PI) + logdet + k as f64);
+        -0.5 * t as f64 * (k as f64 * libm::log(2.0 * std::f64::consts::PI) + logdet + k as f64);
     let aic = logdet + 2.0 * free / t as f64;
     let bic = logdet + libm::log(t as f64) * free / t as f64;
     let hqic = logdet + 2.0 * libm::log(libm::log(t as f64)) * free / t as f64;
@@ -967,7 +967,7 @@ impl Method for SvarMethod {
             }) {
                 Some(trace) => {
                     -0.5 * t
-                        * (k as f64 * libm::log(2.0 * libm::consts::PI) + logdet_implied + trace)
+                        * (k as f64 * libm::log(2.0 * std::f64::consts::PI) + logdet_implied + trace)
                 }
                 None => f64::NAN,
             };

@@ -312,7 +312,7 @@ impl Method for EgMethod {
         let y_names = request.role(RESPONSE).to_vec();
         let x_names = request.role(VARIABLES).to_vec();
         let mut all = y_names.clone();
-        all.extend(&x_names);
+        all.extend_from_slice(&x_names);
         let mut warned_p = false;
         let mut warned_crit = false;
         let client_groups = groups(cx, &mut result);
@@ -518,8 +518,8 @@ fn johansen_compute(
         rows.push(JohRow {
             rank,
             eigenvalue: lambdas[rank],
-            trace: -t as f64 * tail,
-            max_eig: -t as f64 * libm::log(1.0 - lambdas[rank]),
+            trace: -(t as f64) * tail,
+            max_eig: -(t as f64) * libm::log(1.0 - lambdas[rank]),
         });
     }
     Ok(rows)
@@ -825,12 +825,13 @@ fn uecm_fit(
             Err(_) => f64::NAN,
         }
     };
+    let rank = fit.rank;
     Ok(UecmFit {
         terms,
         fit,
         f_stat,
         nobs: rows,
-        df_resid: rows.saturating_sub(fit.rank),
+        df_resid: rows.saturating_sub(rank),
         n_tested,
     })
 }
@@ -952,7 +953,7 @@ impl Method for ArdlMethod {
         let y_names = request.role(RESPONSE).to_vec();
         let x_names = request.role(VARIABLES).to_vec();
         let mut all = y_names.clone();
-        all.extend(&x_names);
+        all.extend_from_slice(&x_names);
         let mut warned = false;
         let client_groups = groups(cx, &mut result);
         for (index, group) in client_groups.iter().enumerate() {

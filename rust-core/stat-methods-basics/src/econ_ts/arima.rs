@@ -457,7 +457,6 @@ fn fit_arima(
     exog: Option<&[Vec<f64>]>,
     exog_names: &[String],
 ) -> Result<ArimaFit, EngineError> {
-    let n = y.len();
     let n_exog = exog.map_or(0, <[Vec<f64>]>::len);
     // Start values from OLS on the differenced sample.
     let start0 = orders.d + orders.s * orders.sd;
@@ -558,7 +557,6 @@ fn fit_arima(
             control(1500),
         ) {
             if restarted.value < best_value {
-                best_value = restarted.value;
                 best_x = restarted.x;
             }
         }
@@ -708,7 +706,7 @@ fn run_arima_method(
         Vec::new()
     };
     let mut all_names = names.clone();
-    all_names.extend(&exog_names);
+    all_names.extend_from_slice(&exog_names);
     let client_groups = groups(cx, &mut result);
     for (index, group) in client_groups.iter().enumerate() {
         cx.progress((50 * index / client_groups.len().max(1)) as u8, "groups");

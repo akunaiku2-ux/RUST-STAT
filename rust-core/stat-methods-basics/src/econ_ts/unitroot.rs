@@ -263,7 +263,7 @@ pub(crate) fn adf_fit(
             rss: f64::NAN,
             rank: 0,
             dropped: Vec::new(),
-            inverse_cross_product: Matrix::zeros(terms.len(), terms.len()),
+            xtx_inv: Matrix::zeros(terms.len(), terms.len()),
         });
         (terms, fit, level_index)
     };
