@@ -18,7 +18,10 @@ windows-services = { path = "../windows-services" }
 
 [build-dependencies]
 nalar-identity = { path = "../../app/nalar-identity" }
-win-resource-builder = { version = "=0.2.0", default-features = false }
+roxmltree = { version = "=0.21.3", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+roxmltree = { version = "=0.21.3", default-features = false, features = ["std"] }
 
 [lints]
 workspace = true

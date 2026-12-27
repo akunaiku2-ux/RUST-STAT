@@ -15,7 +15,10 @@ The investigated alternatives have different limits:
 - `rc.exe`/`windres` adds a resource-compiler toolchain dependency and is not the Rust-only route.
 - `win-resource-builder` with `images` pulls `oxipng`, `libdeflater`, `libdeflate-sys`, and `cc`.
   Without `images`, its typed manifest/version encoders remain pure Rust, but its icon module and
-  raw resource insertion API are unavailable to this crate.
+  raw resource insertion API are unavailable to this crate. More decisively, draft PR #110 guard run
+  `52104957091` rejected the packaged `tests/fixtures/*.obj` files even with default features off.
+  Tag `v0.1.0` was inspected and packages the same binary fixtures, so neither published version is
+  acceptable; the dependency was removed rather than weakening `purity deps` or adding an exception.
 - `editpe` can rewrite an existing PE after linking. That does not literally let `build.rs` insert
   all three resources into Nalar.exe and makes the result depend on a second PE-rewrite step.
 - `embed-manifest` addresses only the manifest, not the complete icon/version requirement.
@@ -26,16 +29,19 @@ layouts, so they can be emitted directly without invoking `rc.exe` or `cvtres.ex
 
 ## Decision
 
-1. `platform/nalar-windows/build.rs` uses `win-resource-builder =0.2.0` with `default-features =
-   false` only for its checked, typed manifest and `VS_VERSION_INFO` payload encoders. The manifest
-   explicitly selects PerMonitorV2, Windows 10/11 `supportedOS`, `longPathAware=true`, UTF-8
-   `activeCodePage`, and `asInvoker`. Version numbers come from `CARGO_PKG_VERSION`; product name,
-   original filename `Nalar.exe`, description, company, and copyright are supplied in Rust.
+1. `platform/nalar-windows/build.rs` uses project-owned `manifest.rs` and `version.rs` encoders.
+   The deterministic manifest explicitly selects Common Controls 6, PerMonitorV2 with PerMonitor
+   fallback, the shared Windows 10/11 `supportedOS` ID, `longPathAware=true`, UTF-8 `activeCodePage`,
+   and `asInvoker`; `roxmltree 0.21.3` parses the complete XML on every Windows build. The bounded
+   version encoder writes fixed file info, UTF-16LE strings, translation, and DWORD-aligned nodes.
+   Version numbers come from `CARGO_PKG_VERSION`; product name, original filename `Nalar.exe`,
+   description, company, and copyright are supplied in Rust.
 2. A small `res.rs` module in the same crate validates the generated ICO and packages ordinal
    `RT_ICON`, `RT_GROUP_ICON`, `RT_VERSION`, and `RT_MANIFEST` entries into a deterministic `.res`.
    It writes the standard empty marker, uses DWORD alignment, rejects duplicate keys and malformed
-   or overlapping ICO ranges, and is transactional on error. Its tests run on non-Windows hosts via
-   `platform/nalar-windows/tests/resources.rs`.
+   or overlapping ICO ranges, and is transactional on error. Tests for all three encoders run on
+   non-Windows hosts via `platform/nalar-windows/tests/resources.rs`; the version tests parse the
+   resulting nodes independently and check fixed numbers, strings, translation, and alignment.
 3. `nalar-identity` draws the existing nine PNG-backed icon sizes in memory. `build.rs` writes only
    `OUT_DIR/nalar.res`, avoids rewriting identical bytes, and emits
    `cargo:rustc-link-arg-bin=nalar=<path>`. No resource binary is committed. The xtask collects the
@@ -60,11 +66,12 @@ layouts, so they can be emitted directly without invoking `rc.exe` or `cvtres.ex
 
 ## Consequences
 
-- The resource container is project code and must remain bounded, tested, and reviewed; using a
-  linker input does not exempt its bytes from A.14 review.
-- The typed payload dependency must stay without `images`, `parallel`, and `svg`; purity checks the
-  resolved graph for both Windows targets. A future feature change that introduces native code is a
-  regression, not an accepted workaround.
+- The resource encoders and container are project code and must remain bounded, tested, and
+  reviewed; using a linker input does not exempt their bytes from A.14 review.
+- `roxmltree` is used only as an XML well-formedness parser, not as a resource compiler. Purity
+  checks the resolved graph and packaged files for both Windows targets. Any future resource
+  dependency must pass that package-content check; disabling a feature is not enough when binary
+  fixtures remain in the crate archive.
 - The direct `.res` route currently targets MSVC only. Adding GNU requires a separately reviewed
   pure-Rust COFF writer or an explicitly approved toolchain decision.
 - GDI is deliberately the first software renderer, not a claim about the production UI framework or

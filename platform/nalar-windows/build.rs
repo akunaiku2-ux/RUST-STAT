@@ -1,20 +1,22 @@
 //! Generates every Nalar.exe resource from Rust and passes one temporary `.res` to MSVC link.exe.
 
+mod manifest;
 mod res;
+mod version;
 
 use std::error::Error;
 use std::path::Path;
 
 use nalar_identity::{BrandTokens, MarkGeometry, MarkPalette, generate_ico};
 use res::{LANGUAGE_NEUTRAL, MOVEABLE, PURE, RT_MANIFEST, RT_VERSION, ResourceFile};
-use win_resource_builder::manifest::{ActiveCodePage, DpiAwareness, Manifest, SupportedOs};
-use win_resource_builder::version_info::VersionInfo;
 
 const EXPECTED_RESOURCES: usize = 12; // Nine icons, one group, one version, one manifest.
 
 fn main() -> Result<(), Box<dyn Error>> {
     println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=manifest.rs");
     println!("cargo:rerun-if-changed=res.rs");
+    println!("cargo:rerun-if-changed=version.rs");
     println!("cargo:rerun-if-changed=../../app/nalar-identity/src");
     println!("cargo:rerun-if-changed=../../app/nalar-graphics/src");
     if std::env::var("CARGO_CFG_TARGET_OS")? != "windows" {
@@ -24,24 +26,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Err("Nalar resources currently require a Windows MSVC target".into());
     }
 
-    let manifest = Manifest::standard()
-        .description("Nalar statistical desktop application")
-        .compatibility(&[SupportedOs::Windows10], None)
-        .dpi_awareness(Some(DpiAwareness::PerMonitorV2))
-        .long_path_aware(Some(true))
-        .active_code_page(Some(ActiveCodePage::Utf8))
-        .create()?;
+    manifest::validate()?;
     let package_version = std::env::var("CARGO_PKG_VERSION")?;
-    let fields = res::numeric_version(&package_version)?;
-    let version_number =
-        win_resource_builder::version_info::Version::new(fields[0], fields[1], fields[2], 0);
-    let version = VersionInfo::options()
-        .comments(format!("Cargo package version {package_version}"))
-        .company_name("Nalar contributors")
-        .file_description("Nalar statistical desktop — Rust Windows hello")
-        .internal_name("Nalar")
-        .legal_copyright("Copyright © 2026 Nalar contributors")
-        .create("Nalar", "Nalar.exe", version_number)?;
+    let version_data = version::encode(&package_version)?;
     let geometry = MarkGeometry::new()?;
     let ico = generate_ico(&geometry, MarkPalette::brand(BrandTokens::LIGHT))?;
 
@@ -57,16 +44,16 @@ fn main() -> Result<(), Box<dyn Error>> {
     resources.push(
         RT_VERSION,
         1,
-        version.language().raw(),
+        LANGUAGE_NEUTRAL,
         MOVEABLE | PURE,
-        version.data(),
+        &version_data,
     )?;
     resources.push(
         RT_MANIFEST,
         1,
-        manifest.language().raw(),
+        LANGUAGE_NEUTRAL,
         MOVEABLE | PURE,
-        manifest.text().as_bytes(),
+        manifest::TEXT.as_bytes(),
     )?;
     if resources.entries().len() != EXPECTED_RESOURCES {
         return Err(format!(
