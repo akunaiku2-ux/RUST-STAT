@@ -53,12 +53,13 @@
 - `ci-guard` menjalankan `cargo xtask ci guard` di semua PR dan push `main` (jalur
   `.github/ownership.toml`, trailer, subjek dan judul PR, ledger). Jalur atau crate baru harus
   didaftarkan di `ownership.toml`.
-- P-008 tetap IN_PROGRESS: CORE PR #103 merge `6070c02`. Head PLATFORM `57cff87` lulus guard
-  `51987649060` dan CI lengkap `51987646208`; generator boon offline memeriksa 10 root/20 fixture,
-  metaschema/instance/serde dan byte-drift selalu-on di fast/guard. Probe `future_field` menjaga field
-  aditif tanpa `deny_unknown_fields`. Exception lisensi hanya untuk `borrow-or-share@0.2.4` lulus
-  `cargo deny check licenses` `51989993576`; advisory chrono lama tetap terbuka di Issue #104 dan Issue
-  #93 tetap OPEN tanpa root-cause claim. Closeout ADR `PLATFORM-0010` menunggu CI/guard head final.
+- P-008 DONE untuk scope schema: CORE PR #103 `6070c02` dan PLATFORM PR #105 `d766d39`. Merged-main CI
+  `51992586845` (fast `160754029932`, ARM64 `160755748600`, X64 `160755749198`; digest skipped sesuai
+  aturan push) dan guard `51992586756` hijau dengan nol failure annotation. Generator boon offline
+  memeriksa 10 root/20 fixture, metaschema/instance/serde dan byte-drift selalu-on; probe `future_field`
+  menjaga field aditif tanpa `deny_unknown_fields`. Exception hanya `borrow-or-share@0.2.4` lulus
+  `cargo deny check licenses` `51989993576`. Full audit tidak diklaim hijau: chrono lama tetap di Issue
+  #104 dan Issue #93 tetap OPEN tanpa root-cause claim. Tugas berikutnya P-042 tetap TODO.
 - KIM v1 aditif Issue #57 (PR #60): `text_id` memakai pointer RFC 6901 dengan string dasar Inggris;
   anotasi kanonik `hline`/`vline`/`note`; `TableColumn.bounded` bawaan `false` untuk abs(nilai) ≤ 1.
   Adopsi `stat-report` dilacak di Issue #61; kontrak ini tidak otomatis mengubah builder, UI, renderer,

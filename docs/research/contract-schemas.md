@@ -100,5 +100,8 @@ semua tag yang diperiksa memaksa `serde_json/preserve_order` dan `float_roundtri
 unification workspace. Validator JavaScript dan dependensi Git juga ditolak sesuai otomasi Rust dan
 `unknown-git = "deny"`. Tidak ada exception purity, perubahan fitur serde_json, atau `deny_unknown_fields`.
 
-Commit closeout yang memuat exception dan dokumentasi ini masih memerlukan autofix serta CI/guard
-Exact-head sendiri. P-008 tetap IN_PROGRESS sampai bukti head final dan merged-main tersedia.
+Implementasi PLATFORM PR #105 merge sebagai `d766d392ced790b5f2b33c2a1536e70da7582c38`. Merged-main CI
+`51992586845` (fast `160754029932`, ARM64 `160755748600`, X64 `160755749198`; digest skipped sesuai aturan
+push) dan guard `51992586756` hijau dengan nol failure annotation. Closeout DONE ditulis dalam PR terpisah
+dan baru berlaku di main setelah PR itu lulus serta merge. Full audit tetap tidak diklaim hijau karena
+Issue #104; Issue #93 juga tetap terbuka.

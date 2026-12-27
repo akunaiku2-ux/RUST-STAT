@@ -49,5 +49,7 @@ the repository's dependency purity and licence policies.
 
 The schema generator remains deterministic and additive. The licence exception is reviewable: an update
 to `borrow-or-share` no longer matches the exact exception and therefore requires a new audit. The chrono
-migration is separate work. Final acceptance of P-008 still requires autofix and green CI/guard on the
-closeout head and on merged main.
+migration is separate work. Implementation merged as `d766d392ced790b5f2b33c2a1536e70da7582c38` and passed
+merged-main CI `51992586845` and guard `51992586756`. The DONE record is limited to the P-008 schema scope
+and takes effect on main only after the separate closeout PR passes; no full `cargo deny check` success is
+claimed.
