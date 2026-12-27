@@ -8,6 +8,8 @@ use app_designsystem::motion::{
     MotionSourceError,
 };
 
+pub mod hello;
+
 /// Read and subscribe to Windows' global UI-animation preference.
 ///
 /// The implementation uses `UISettings.AnimationsEnabled` and `AnimationsEnabledChanged`, not the
