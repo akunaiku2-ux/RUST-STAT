@@ -6,14 +6,14 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-1 | 79 | 1 | 32 | 0 | 182 |
+| AGEN-1 | 79 | 0 | 33 | 0 | 182 |
 | AGEN-2 | 152 | 0 | 30 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
 | Topi | DONE | Belum |
 |---|---|---|
-| PLATFORM | 14 | 27 |
+| PLATFORM | 15 | 26 |
 | MIGRASI | 1 | 0 |
 | RISET | 1 | 0 |
 | CORE | 6 | 5 |
@@ -24,14 +24,14 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Agen | Aktif | Berikutnya |
 |---|---|---|
-| AGEN-1 | P-009 Biner halo Windows Rust-murni | P-010 Pemeriksaan biner PE dan kemurnian; P-041 Rilis Nightly portabel otomatis; P-006.1 `dev-windows`: input unggah tangkapan layar |
+| AGEN-1 | - | P-010 Pemeriksaan biner PE dan kemurnian; P-041 Rilis Nightly portabel otomatis; P-006.1 `dev-windows`: input unggah tangkapan layar |
 | AGEN-2 | - | P-101 Data referensi independen: C-101 sampai C-108; P-102 Data referensi independen: C-109 sampai C-116; P-103 Data referensi independen: C-117 sampai C-118 |
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-27 UTC, P-009 closeout DONE untuk scope halo Windows
 - AGEN-1: 2026-12-27 UTC, P-009 merge dan blocker merged-main
 - AGEN-1: 2026-12-27 UTC, bukti akhir closeout P-042 dan awal P-009
-- AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-27 UTC), P-042 implementasi merge dan closeout DONE
 - AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai
 - AGEN-2: 2026-12-25 08:14 UTC, C-106: `general.posthoc` [P1] selesai
 - AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai
@@ -43,7 +43,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | `purity src` | lulus |
 | `purity deps` | lulus |
 | Verifikasi referensi | belum ada (P-011, P-012) |
-| Ukuran biner dan waktu mulai | belum ada biner (P-009, P-010) |
+| Baseline ukuran biner dan waktu mulai | belum diukur (P-010) |
 
 ## Katalog metode
 
@@ -978,9 +978,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Label | Issue |
 |---|---|
-| `blocked-by-agent2` | 1 |
-| `blocker` | 1 |
 | `bug` | 2 |
-| `for:agent2` | 3 |
+| `for:agent2` | 2 |
 | `for:platform` | 1 |
 | `protocol-gap` | 1 |
