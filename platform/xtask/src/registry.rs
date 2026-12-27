@@ -136,7 +136,7 @@ fn check(root: &Path, notes: &mut Vec<String>) -> Vec<(&'static str, String)> {
     }
     let families: HashSet<&str> = entries
         .iter()
-        .filter_map(|entry| entry.id.split('.').nth(1))
+        .filter_map(|entry| entry.id.rsplit_once('.').map(|(family, _)| family))
         .collect();
     notes.push(format!("families: {}", families.len()));
 
@@ -160,8 +160,9 @@ fn check(root: &Path, notes: &mut Vec<String>) -> Vec<(&'static str, String)> {
         }
     };
     notes.push(format!(
-        "catalog: {} IDs (implemented {}, planned {}; additions {})",
+        "catalog: {} IDs (registry {}; implemented {}, planned {}; additions {})",
         facts.methods.len(),
+        facts.registry,
         facts.implemented(),
         facts.planned(),
         facts.additions
@@ -232,7 +233,7 @@ fn baseline(entries: &[Entry]) -> Result<(), Vec<String>> {
     }
     let families: HashSet<&str> = entries
         .iter()
-        .filter_map(|entry| entry.id.split('.').nth(1))
+        .filter_map(|entry| entry.id.rsplit_once('.').map(|(family, _)| family))
         .collect();
     if families.len() != 56 {
         problems.push(format!(
@@ -614,8 +615,10 @@ fn compare_catalog(facts: &CatalogFacts, catalog: &Catalog) -> Vec<String> {
             ));
         }
     }
-    for id in actual.keys().filter(|id| !expected.contains(**id)) {
-        problems.push(format!("catalog has unexpected ID `{id}`"));
+    for id in actual.keys() {
+        if !expected.contains(id) {
+            problems.push(format!("catalog has unexpected ID `{id}`"));
+        }
     }
     problems
 }

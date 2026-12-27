@@ -274,13 +274,6 @@ fn status_document(agents: &[Agent], facts: &Facts) -> String {
 fn methods_document(agent: &Agent, catalog: &registry::CatalogFacts) -> String {
     let mut out = document("Status metode (AGEN-2)");
     out.push(
-        "Status di bawah dibaca dari registri A.8, additions dan registrasi mesin. Sesuai kontrak \
-         C-002, `implemented` berarti metode teregistrasi dan `planned` berarti belum teregistrasi; \
-         ini bukan klaim seluruh Definition of Implemented B.8 atau release readiness."
-            .to_string(),
-    );
-    out.push(String::new());
-    out.push(
         "Data referensi independen tetap milik P-011/P-012 dan integrasi UI otomatis milik A-037. \
          Jumlah additions dilaporkan terpisah dan tidak mengubah baseline 882 ID A.8."
             .to_string(),
@@ -333,10 +326,16 @@ fn method_summary(catalog: &registry::CatalogFacts) -> Vec<String> {
         ]
     })
     .collect::<Vec<_>>();
-    let mut lines = table(
+    let mut lines = vec![
+        "`implemented` berarti metode ada dalam registrasi mesin (C-002); `planned` berarti belum ada."
+            .to_string(),
+        "Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.".to_string(),
+        String::new(),
+    ];
+    lines.extend(table(
         &["Cakupan", "implemented", "planned", "Total"],
         overall,
-    );
+    ));
     lines.push(String::new());
     let priorities = METHOD_PRIORITIES
         .iter()
@@ -377,7 +376,7 @@ fn method_rows(catalog: &registry::CatalogFacts) -> Vec<String> {
             cell(&method.family),
             method.priority.to_string(),
             format!("`{}`", method.status),
-            if method.addition { "additions" } else { "A.8" }.to_string(),
+            (if method.addition { "additions" } else { "A.8" }).to_string(),
         ]
     });
     table(
