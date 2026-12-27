@@ -26,9 +26,9 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 31, TODO 80, BLOCKED_EXTERNAL 0; aktif: P-042; berikutnya: P-009, P-010, P-041.
+- AGEN-1: DONE 32, TODO 80, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-009, P-010, P-041.
 - AGEN-2: DONE 28, TODO 154, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, P-102, P-103.
-- Jurnal terakhir AGEN-1: 2026-12-27 UTC, P-042 dimulai.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-27 UTC), P-042 implementasi merge dan closeout DONE.
 - Jurnal terakhir AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai.
 
 <!-- status:end -->
