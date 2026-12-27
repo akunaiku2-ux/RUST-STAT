@@ -386,6 +386,7 @@ fn sha256_hex(bytes: &[u8]) -> String {
 }
 
 fn launch_smoke(dist: &Path, target: &str) -> Result<Vec<String>, String> {
+    let desktop_notes = crate::desktop::prepare_smoke(target)?;
     let executable = dist.join("Nalar.exe");
     let screenshot = dist.join("smoke.png");
     let report_path = dist.join("smoke.json");
@@ -427,7 +428,8 @@ fn launch_smoke(dist: &Path, target: &str) -> Result<Vec<String>, String> {
     let image =
         decode_nalar_png(&png).map_err(|error| format!("invalid screenshot PNG: {error}"))?;
     validate_screenshot(&report, &image, png.len())?;
-    Ok(vec![
+    let mut notes = desktop_notes;
+    notes.extend([
         format!("Nalar.exe exited cleanly with {status}"),
         format!(
             "screen capture {}x{}, {} colours, agreement {:.3}",
@@ -438,7 +440,8 @@ fn launch_smoke(dist: &Path, target: &str) -> Result<Vec<String>, String> {
         ),
         format!("screenshot: {}", screenshot.display()),
         format!("smoke report: {}", report_path.display()),
-    ])
+    ]);
+    Ok(notes)
 }
 
 fn validate_smoke_report(

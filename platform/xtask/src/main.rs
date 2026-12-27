@@ -5,6 +5,7 @@
 mod autofix;
 mod ci;
 mod derived;
+mod desktop;
 mod dev;
 mod diagnostics;
 mod digest;
