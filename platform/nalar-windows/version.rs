@@ -22,7 +22,10 @@ pub fn encode(package_version: &str) -> Result<Vec<u8>, ResourceError> {
     let fields = numeric_version(package_version)?;
     let number = format!("{}.{}.{}.0", fields[0], fields[1], fields[2]);
     let strings = [
-        ("Comments", format!("Cargo package version {package_version}")),
+        (
+            "Comments",
+            format!("Cargo package version {package_version}"),
+        ),
         ("CompanyName", "Nalar contributors".to_string()),
         (
             "FileDescription",
@@ -43,37 +46,43 @@ pub fn encode(package_version: &str) -> Result<Vec<u8>, ResourceError> {
     }
 
     let mut output = Vec::with_capacity(1024);
-    write_node(&mut output, "VS_VERSION_INFO", 0, FIXED_FILE_INFO_BYTES, |out| {
-        put_u32(out, 0xFEEF_04BD);
-        put_u32(out, 0x0001_0000);
-        write_version(out, fields);
-        write_version(out, fields);
-        put_u32(out, FILE_FLAG_MASK);
-        put_u32(out, 0); // No debug/prerelease/private/special-build flags.
-        put_u32(out, VOS_NT_WINDOWS32);
-        put_u32(out, VFT_APP);
-        put_u32(out, 0); // dwFileSubtype
-        put_u32(out, 0); // dwFileDateMS
-        put_u32(out, 0); // dwFileDateLS
+    write_node(
+        &mut output,
+        "VS_VERSION_INFO",
+        0,
+        FIXED_FILE_INFO_BYTES,
+        |out| {
+            put_u32(out, 0xFEEF_04BD);
+            put_u32(out, 0x0001_0000);
+            write_version(out, fields);
+            write_version(out, fields);
+            put_u32(out, FILE_FLAG_MASK);
+            put_u32(out, 0); // No debug/prerelease/private/special-build flags.
+            put_u32(out, VOS_NT_WINDOWS32);
+            put_u32(out, VFT_APP);
+            put_u32(out, 0); // dwFileSubtype
+            put_u32(out, 0); // dwFileDateMS
+            put_u32(out, 0); // dwFileDateLS
 
-        write_node(out, "StringFileInfo", 1, 0, |out| {
-            let table = format!("{LANGUAGE_NEUTRAL:04X}04B0");
-            write_node(out, &table, 1, 0, |out| {
-                for (key, value) in &strings {
-                    write_text_node(out, key, value)?;
-                }
-                Ok(())
-            })
-        })?;
-        write_node(out, "VarFileInfo", 1, 0, |out| {
-            write_node(out, "Translation", 0, 4, |out| {
-                put_u16(out, LANGUAGE_NEUTRAL);
-                put_u16(out, UTF16_CODE_PAGE);
-                Ok(())
-            })
-        })?;
-        Ok(())
-    })?;
+            write_node(out, "StringFileInfo", 1, 0, |out| {
+                let table = format!("{LANGUAGE_NEUTRAL:04X}04B0");
+                write_node(out, &table, 1, 0, |out| {
+                    for (key, value) in &strings {
+                        write_text_node(out, key, value)?;
+                    }
+                    Ok(())
+                })
+            })?;
+            write_node(out, "VarFileInfo", 1, 0, |out| {
+                write_node(out, "Translation", 0, 4, |out| {
+                    put_u16(out, LANGUAGE_NEUTRAL);
+                    put_u16(out, UTF16_CODE_PAGE);
+                    Ok(())
+                })
+            })?;
+            Ok(())
+        },
+    )?;
     Ok(output)
 }
 
@@ -98,18 +107,11 @@ fn is_bidi_control(character: char) -> bool {
 
 fn write_version(output: &mut Vec<u8>, fields: [u16; 3]) {
     // FILEVERSION/PRODUCTVERSION are two DWORDs: major.minor, then patch.build (build is zero).
-    put_u32(
-        output,
-        (u32::from(fields[0]) << 16) | u32::from(fields[1]),
-    );
+    put_u32(output, (u32::from(fields[0]) << 16) | u32::from(fields[1]));
     put_u32(output, u32::from(fields[2]) << 16);
 }
 
-fn write_text_node(
-    output: &mut Vec<u8>,
-    key: &str,
-    value: &str,
-) -> Result<(), ResourceError> {
+fn write_text_node(output: &mut Vec<u8>, key: &str, value: &str) -> Result<(), ResourceError> {
     let units = value
         .encode_utf16()
         .count()

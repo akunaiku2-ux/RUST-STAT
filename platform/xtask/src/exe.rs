@@ -15,10 +15,7 @@ use sha2::{Digest, Sha256};
 use crate::report::{Finding, Level, Step};
 use crate::{ci, purity, report};
 
-const TARGETS: [&str; 2] = [
-    "x86_64-pc-windows-msvc",
-    "aarch64-pc-windows-msvc",
-];
+const TARGETS: [&str; 2] = ["x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"];
 const SMOKE_TIMEOUT: Duration = Duration::from_secs(25);
 const MINIMUM_AGREEMENT: f64 = 0.90;
 
@@ -42,9 +39,9 @@ impl Options {
                 "--release" => options.release = true,
                 "--smoke" => options.smoke = true,
                 "--target" => {
-                    let target = arguments
-                        .next()
-                        .ok_or("--target needs x86_64-pc-windows-msvc or aarch64-pc-windows-msvc")?;
+                    let target = arguments.next().ok_or(
+                        "--target needs x86_64-pc-windows-msvc or aarch64-pc-windows-msvc",
+                    )?;
                     options.target = (*target).to_string();
                 }
                 _ => {
@@ -99,9 +96,11 @@ fn execute(root: &Path, options: &Options) -> Vec<Step> {
         .join("nalar.exe");
     let dist = root.join("target").join("dist").join(&options.target);
     let executable = dist.join("Nalar.exe");
-    steps.push(run_step("collect Nalar.exe", "copy the built binary into target/dist", || {
-        prepare_dist(&built, &dist, &executable)
-    }));
+    steps.push(run_step(
+        "collect Nalar.exe",
+        "copy the built binary into target/dist",
+        || prepare_dist(&built, &dist, &executable),
+    ));
     if !steps.last().is_some_and(|step| step.success) {
         return steps;
     }
@@ -110,22 +109,28 @@ fn execute(root: &Path, options: &Options) -> Vec<Step> {
     if !steps.last().is_some_and(|step| step.success) {
         return steps;
     }
-    steps.push(run_step("Nalar resources", "verify manifest, version and icon resources", || {
-        inspect_and_write_resources(&executable, &dist.join("resources.json"))
-    }));
+    steps.push(run_step(
+        "Nalar resources",
+        "verify manifest, version and icon resources",
+        || inspect_and_write_resources(&executable, &dist.join("resources.json")),
+    ));
     if !steps.last().is_some_and(|step| step.success) {
         return steps;
     }
-    steps.push(run_step("SHA-256", "hash Nalar.exe and write SHA256SUMS", || {
-        hash_and_write(&executable, &dist.join("SHA256SUMS"))
-    }));
+    steps.push(run_step(
+        "SHA-256",
+        "hash Nalar.exe and write SHA256SUMS",
+        || hash_and_write(&executable, &dist.join("SHA256SUMS")),
+    ));
     if !steps.last().is_some_and(|step| step.success) {
         return steps;
     }
     if options.smoke {
-        steps.push(run_step("launch and screenshot", "launch Nalar.exe, capture and close it", || {
-            launch_smoke(&dist, &options.target)
-        }));
+        steps.push(run_step(
+            "launch and screenshot",
+            "launch Nalar.exe, capture and close it",
+            || launch_smoke(&dist, &options.target),
+        ));
     }
     steps
 }
@@ -165,7 +170,11 @@ fn prepare_dist(built: &Path, dist: &Path, executable: &Path) -> Result<Vec<Stri
         }
     }
     let bytes = std::fs::copy(built, executable).map_err(|error| {
-        format!("cannot copy {} to {}: {error}", built.display(), executable.display())
+        format!(
+            "cannot copy {} to {}: {error}",
+            built.display(),
+            executable.display()
+        )
     })?;
     Ok(vec![
         format!("collected {} bytes at {}", bytes, executable.display()),
@@ -223,7 +232,11 @@ fn inspect_resources(executable: &Path) -> Result<Value, String> {
             return Err(format!("version resource lacks {required:?}"));
         }
     }
-    if !version.content.windows(4).any(|window| window == [0xBD, 0x04, 0xEF, 0xFE]) {
+    if !version
+        .content
+        .windows(4)
+        .any(|window| window == [0xBD, 0x04, 0xEF, 0xFE])
+    {
         return Err("version resource lacks VS_FIXEDFILEINFO signature".to_string());
     }
 
@@ -255,7 +268,9 @@ fn only_resource<'a, 'data>(
         .next()
         .ok_or_else(|| format!("missing {description} resource type {kind}, name {name}"))?;
     if found.next().is_some() {
-        return Err(format!("duplicate {description} resource type {kind}, name {name}"));
+        return Err(format!(
+            "duplicate {description} resource type {kind}, name {name}"
+        ));
     }
     if resource.language != Some(0) {
         return Err(format!("{description} resource is not language-neutral"));
@@ -276,7 +291,10 @@ fn inspect_icon_group(
         return Err("invalid RT_GROUP_ICON entry count or length".to_string());
     }
     if icons.len() != count {
-        return Err(format!("group lists {count} icons but PE holds {}", icons.len()));
+        return Err(format!(
+            "group lists {count} icons but PE holds {}",
+            icons.len()
+        ));
     }
     let mut summary = Vec::with_capacity(count);
     for index in 0..count {
@@ -294,11 +312,21 @@ fn inspect_icon_group(
             .find(|resource| resource.name == Some(id))
             .ok_or_else(|| format!("icon group references missing RT_ICON {id}"))?;
         if icon.language != Some(0) || icon.content.len() != expected_bytes {
-            return Err(format!("RT_ICON {id} has the wrong language or byte length"));
+            return Err(format!(
+                "RT_ICON {id} has the wrong language or byte length"
+            ));
         }
         let (width, height) = png_dimensions(icon.content)?;
-        let directory_width = if entry[0] == 0 { 256 } else { u32::from(entry[0]) };
-        let directory_height = if entry[1] == 0 { 256 } else { u32::from(entry[1]) };
+        let directory_width = if entry[0] == 0 {
+            256
+        } else {
+            u32::from(entry[0])
+        };
+        let directory_height = if entry[1] == 0 {
+            256
+        } else {
+            u32::from(entry[1])
+        };
         if (width, height) != (directory_width, directory_height) {
             return Err(format!(
                 "RT_ICON {id} dimensions {width}x{height} differ from group {directory_width}x{directory_height}"
@@ -344,7 +372,10 @@ fn hash_and_write(executable: &Path, sums: &Path) -> Result<Vec<String>, String>
     let hash = sha256_hex(&bytes);
     std::fs::write(sums, format!("{hash}  Nalar.exe\n"))
         .map_err(|error| format!("cannot write {}: {error}", sums.display()))?;
-    Ok(vec![format!("SHA-256 {hash}"), format!("checksums: {}", sums.display())])
+    Ok(vec![
+        format!("SHA-256 {hash}"),
+        format!("checksums: {}", sums.display()),
+    ])
 }
 
 fn sha256_hex(bytes: &[u8]) -> String {
@@ -378,21 +409,23 @@ fn launch_smoke(dist: &Path, target: &str) -> Result<Vec<String>, String> {
         if started.elapsed() >= SMOKE_TIMEOUT {
             let _ = child.kill();
             let _ = child.wait();
-            return Err(format!("Nalar.exe exceeded {} seconds", SMOKE_TIMEOUT.as_secs()));
+            return Err(format!(
+                "Nalar.exe exceeded {} seconds",
+                SMOKE_TIMEOUT.as_secs()
+            ));
         }
         std::thread::sleep(Duration::from_millis(50));
     };
     let report_bytes = std::fs::read(&report_path).map_err(|error| {
-        format!(
-            "Nalar.exe exited with {status}, but smoke report is unavailable: {error}"
-        )
+        format!("Nalar.exe exited with {status}, but smoke report is unavailable: {error}")
     })?;
     let report: Value = serde_json::from_slice(&report_bytes)
         .map_err(|error| format!("invalid smoke report: {error}"))?;
     validate_smoke_report(&report, target, status.success())?;
-    let png = std::fs::read(&screenshot)
-        .map_err(|error| format!("cannot read screenshot: {error}"))?;
-    let image = decode_nalar_png(&png).map_err(|error| format!("invalid screenshot PNG: {error}"))?;
+    let png =
+        std::fs::read(&screenshot).map_err(|error| format!("cannot read screenshot: {error}"))?;
+    let image =
+        decode_nalar_png(&png).map_err(|error| format!("invalid screenshot PNG: {error}"))?;
     validate_screenshot(&report, &image, png.len())?;
     Ok(vec![
         format!("Nalar.exe exited cleanly with {status}"),
@@ -408,7 +441,11 @@ fn launch_smoke(dist: &Path, target: &str) -> Result<Vec<String>, String> {
     ])
 }
 
-fn validate_smoke_report(report: &Value, target: &str, process_success: bool) -> Result<(), String> {
+fn validate_smoke_report(
+    report: &Value,
+    target: &str,
+    process_success: bool,
+) -> Result<(), String> {
     if !process_success {
         return Err(format!("Nalar.exe did not exit successfully: {report}"));
     }
@@ -418,28 +455,66 @@ fn validate_smoke_report(report: &Value, target: &str, process_success: bool) ->
         "x86_64"
     };
     let checks = [
-        (report["status"].as_str() == Some("success"), "status is not success"),
-        (report["clean_close"].as_bool() == Some(true), "clean_close is not true"),
-        (report["destroyed"].as_bool() == Some(true), "window was not destroyed"),
-        (report["exit_code"].as_i64() == Some(0), "reported exit code is not zero"),
-        (report["visible"].as_bool() == Some(true), "window was not visible"),
-        (report["iconic"].as_bool() == Some(false), "window was iconic"),
-        (report["capture"].as_str() == Some("screen-client"), "capture was not from the screen client"),
-        (report["arch"].as_str() == Some(expected_arch), "architecture differs from the target"),
-        (report["agreement"].as_f64().is_some_and(|value| value >= MINIMUM_AGREEMENT), "pixel agreement is too low"),
-        (report["colors"].as_u64().is_some_and(|value| value >= 8), "too few capture colours"),
+        (
+            report["status"].as_str() == Some("success"),
+            "status is not success",
+        ),
+        (
+            report["clean_close"].as_bool() == Some(true),
+            "clean_close is not true",
+        ),
+        (
+            report["destroyed"].as_bool() == Some(true),
+            "window was not destroyed",
+        ),
+        (
+            report["exit_code"].as_i64() == Some(0),
+            "reported exit code is not zero",
+        ),
+        (
+            report["visible"].as_bool() == Some(true),
+            "window was not visible",
+        ),
+        (
+            report["iconic"].as_bool() == Some(false),
+            "window was iconic",
+        ),
+        (
+            report["capture"].as_str() == Some("screen-client"),
+            "capture was not from the screen client",
+        ),
+        (
+            report["arch"].as_str() == Some(expected_arch),
+            "architecture differs from the target",
+        ),
+        (
+            report["agreement"]
+                .as_f64()
+                .is_some_and(|value| value >= MINIMUM_AGREEMENT),
+            "pixel agreement is too low",
+        ),
+        (
+            report["colors"].as_u64().is_some_and(|value| value >= 8),
+            "too few capture colours",
+        ),
     ];
     for (passed, message) in checks {
         if !passed {
-            return Err(format!("smoke report check failed: {message}; report={report}"));
+            return Err(format!(
+                "smoke report check failed: {message}; report={report}"
+            ));
         }
     }
     Ok(())
 }
 
 fn validate_screenshot(report: &Value, image: &RasterImage, byte_len: usize) -> Result<(), String> {
-    let width = report["width"].as_u64().and_then(|value| u32::try_from(value).ok());
-    let height = report["height"].as_u64().and_then(|value| u32::try_from(value).ok());
+    let width = report["width"]
+        .as_u64()
+        .and_then(|value| u32::try_from(value).ok());
+    let height = report["height"]
+        .as_u64()
+        .and_then(|value| u32::try_from(value).ok());
     if width != Some(image.width()) || height != Some(image.height()) {
         return Err("screenshot dimensions differ from smoke report".to_string());
     }
@@ -465,18 +540,12 @@ fn image_color_count(image: &RasterImage) -> usize {
 
 fn expected_numeric_version() -> String {
     let version = env!("CARGO_PKG_VERSION");
-    let core = version
-        .split(['-', '+'])
-        .next()
-        .unwrap_or(version);
+    let core = version.split(['-', '+']).next().unwrap_or(version);
     format!("{core}.0")
 }
 
 fn contains_utf16(data: &[u8], text: &str) -> bool {
-    let needle: Vec<u8> = text
-        .encode_utf16()
-        .flat_map(u16::to_le_bytes)
-        .collect();
+    let needle: Vec<u8> = text.encode_utf16().flat_map(u16::to_le_bytes).collect();
     !needle.is_empty() && data.windows(needle.len()).any(|window| window == needle)
 }
 

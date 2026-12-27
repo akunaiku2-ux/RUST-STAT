@@ -29,7 +29,16 @@ pub fn draw(width: u32, height: u32) -> Result<RasterImage, String> {
     }
 
     let header_height = (height / 5).clamp(72, 96);
-    rectangle(&mut pixels, width, height, 0, 0, width, header_height, HEADER);
+    rectangle(
+        &mut pixels,
+        width,
+        height,
+        0,
+        0,
+        width,
+        header_height,
+        HEADER,
+    );
     let margin = 24_u32;
     let gap = 16_u32;
     let card_y = header_height + margin;
@@ -134,20 +143,32 @@ pub fn draw(width: u32, height: u32) -> Result<RasterImage, String> {
         .render(mark_size, MarkPalette::brand(BrandTokens::LIGHT))
         .map_err(|error| format!("Nalar mark render: {error}"))?;
     image
-        .blit_over_opaque(&mark, margin as i32, ((header_height - mark_size) / 2) as i32)
+        .blit_over_opaque(
+            &mark,
+            margin as i32,
+            ((header_height - mark_size) / 2) as i32,
+        )
         .map_err(|error| format!("Nalar mark composite: {error}"))?;
     let wordmark = Wordmark::new()
         .map_err(|error| format!("Nalar wordmark: {error}"))?
         .render(40, Rgba::WHITE)
         .map_err(|error| format!("Nalar wordmark render: {error}"))?;
     image
-        .blit_over_opaque(&wordmark, (margin + mark_size + 16) as i32, ((header_height - 40) / 2) as i32)
+        .blit_over_opaque(
+            &wordmark,
+            (margin + mark_size + 16) as i32,
+            ((header_height - 40) / 2) as i32,
+        )
         .map_err(|error| format!("Nalar wordmark composite: {error}"))?;
     Ok(image)
 }
 
 /// Fraction of pixels whose RGBA channels are within `tolerance` of the expected image.
-pub fn agreement(expected: &RasterImage, actual: &RasterImage, tolerance: u8) -> Result<f64, String> {
+pub fn agreement(
+    expected: &RasterImage,
+    actual: &RasterImage,
+    tolerance: u8,
+) -> Result<f64, String> {
     if expected.width() != actual.width() || expected.height() != actual.height() {
         return Err(format!(
             "capture dimensions {}x{} differ from painted {}x{}",

@@ -2,8 +2,8 @@
 
 use std::path::{Path, PathBuf};
 use std::ptr::{null, null_mut};
-use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::time::{Duration, Instant};
 
 use nalar_graphics::RasterImage;
@@ -11,19 +11,19 @@ use nalar_graphics::encode::encode_png;
 use serde_json::json;
 use windows_sys::Win32::Foundation::{GetLastError, HINSTANCE, HWND, POINT, RECT};
 use windows_sys::Win32::Graphics::Gdi::{
-    BeginPaint, BITMAPINFO, BITMAPINFOHEADER, BitBlt, ClientToScreen, CreateCompatibleDC,
+    BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BeginPaint, BitBlt, ClientToScreen, CreateCompatibleDC,
     CreateDIBSection, DIB_RGB_COLORS, DeleteDC, DeleteObject, EndPaint, GdiFlush, GetDC, HDC,
-    HGDIOBJ, PAINTSTRUCT, ReleaseDC, SRCCOPY, SelectObject, SetDIBitsToDevice, UpdateWindow, BI_RGB,
+    HGDIOBJ, PAINTSTRUCT, ReleaseDC, SRCCOPY, SelectObject, SetDIBitsToDevice, UpdateWindow,
 };
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::Threading::{GetCurrentProcessId, Sleep};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    AdjustWindowRectEx, BringWindowToTop, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT,
-    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetClientRect,
-    GetForegroundWindow, GetMessageW, IDC_ARROW, IMAGE_ICON, IsIconic, IsWindowVisible, LR_SHARED,
-    LoadCursorW, LoadImageW, MSG, PM_REMOVE, PeekMessageW, PostMessageW, PostQuitMessage,
-    RegisterClassExW, SW_SHOW, SetForegroundWindow, ShowWindow, TranslateMessage, WM_CLOSE,
-    WM_DESTROY, WM_PAINT, WM_QUIT, WNDCLASSEXW, WS_OVERLAPPEDWINDOW,
+    AdjustWindowRectEx, BringWindowToTop, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, CreateWindowExW,
+    DefWindowProcW, DestroyWindow, DispatchMessageW, GetClientRect, GetForegroundWindow,
+    GetMessageW, IDC_ARROW, IMAGE_ICON, IsIconic, IsWindowVisible, LR_SHARED, LoadCursorW,
+    LoadImageW, MSG, PM_REMOVE, PeekMessageW, PostMessageW, PostQuitMessage, RegisterClassExW,
+    SW_SHOW, SetForegroundWindow, ShowWindow, TranslateMessage, WM_CLOSE, WM_DESTROY, WM_PAINT,
+    WM_QUIT, WNDCLASSEXW, WS_OVERLAPPEDWINDOW,
 };
 
 use super::raster::{agreement, color_count, draw};
@@ -56,7 +56,8 @@ impl SmokeOptions {
             (None, None) => return Ok(None),
             _ => {
                 return Err(
-                    "smoke mode needs both NALAR_SMOKE_REPORT and NALAR_SMOKE_SCREENSHOT".to_string(),
+                    "smoke mode needs both NALAR_SMOKE_REPORT and NALAR_SMOKE_SCREENSHOT"
+                        .to_string(),
                 );
             }
         };
@@ -94,7 +95,8 @@ pub fn run_from_env() -> Result<(), String> {
     if let Some(path) = &report
         && path.exists()
     {
-        std::fs::remove_file(path).map_err(|error| format!("cannot remove old smoke report: {error}"))?;
+        std::fs::remove_file(path)
+            .map_err(|error| format!("cannot remove old smoke report: {error}"))?;
     }
     let result = run_selected();
     if let Err(error) = &result
@@ -188,7 +190,10 @@ fn run_smoke(options: &SmokeOptions) -> Result<(), String> {
         }
         if !timed_out && Instant::now() >= deadline {
             timed_out = true;
-            record_failure(format!("smoke test exceeded {} ms", options.timeout.as_millis()));
+            record_failure(format!(
+                "smoke test exceeded {} ms",
+                options.timeout.as_millis()
+            ));
             if !DESTROYED.load(Ordering::SeqCst) {
                 // SAFETY: `window.0` is owned by this thread and destroyed at most once via the guard.
                 #[allow(unsafe_code)]
@@ -559,7 +564,9 @@ fn capture_screen(hwnd: HWND) -> Result<(RasterImage, bool, bool, bool, i32, i32
         )
     };
     if !visible || iconic {
-        return Err(format!("window is not visible for capture (visible={visible}, iconic={iconic})"));
+        return Err(format!(
+            "window is not visible for capture (visible={visible}, iconic={iconic})"
+        ));
     }
     let mut client = RECT::default();
     let mut origin = POINT::default();
@@ -579,7 +586,9 @@ fn capture_screen(hwnd: HWND) -> Result<(RasterImage, bool, bool, bool, i32, i32
         .checked_mul(height as usize)
         .ok_or("capture size overflow")?;
     if pixels == 0 || pixels > MAX_CAPTURE_PIXELS {
-        return Err(format!("capture pixel count {pixels} exceeds the safety budget"));
+        return Err(format!(
+            "capture pixel count {pixels} exceeds the safety budget"
+        ));
     }
     let info = bitmap_info(width, height)?;
     let screen = ScreenDC::new()?;
@@ -587,16 +596,8 @@ fn capture_screen(hwnd: HWND) -> Result<(RasterImage, bool, bool, bool, i32, i32
     let mut bits = null_mut();
     // SAFETY: info is a valid top-down DIB description and `bits` is a valid out-pointer.
     #[allow(unsafe_code)]
-    let bitmap = unsafe {
-        CreateDIBSection(
-            screen.0,
-            &info,
-            DIB_RGB_COLORS,
-            &mut bits,
-            null_mut(),
-            0,
-        )
-    };
+    let bitmap =
+        unsafe { CreateDIBSection(screen.0, &info, DIB_RGB_COLORS, &mut bits, null_mut(), 0) };
     if bitmap.is_null() {
         return Err(last_error("CreateDIBSection"));
     }
@@ -629,7 +630,9 @@ fn capture_screen(hwnd: HWND) -> Result<(RasterImage, bool, bool, bool, i32, i32
     if unsafe { GdiFlush() } == 0 {
         return Err(last_error("GdiFlush(capture)"));
     }
-    let byte_len = pixels.checked_mul(4).ok_or("capture byte length overflow")?;
+    let byte_len = pixels
+        .checked_mul(4)
+        .ok_or("capture byte length overflow")?;
     // SAFETY: CreateDIBSection returned `bits` for exactly byte_len bytes; the bitmap is deselected,
     // flushed, and kept alive by `bitmap` while this shared slice is copied.
     #[allow(unsafe_code)]
@@ -808,7 +811,9 @@ fn failure() -> Option<String> {
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    mutex
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
 fn wide(text: &str) -> Vec<u16> {
@@ -835,6 +840,8 @@ fn write_json(path: &Path, value: &serde_json::Value) -> Result<(), String> {
         std::fs::create_dir_all(parent)
             .map_err(|error| format!("cannot create report directory: {error}"))?;
     }
-    let bytes = serde_json::to_vec_pretty(value).map_err(|error| format!("encode report: {error}"))?;
-    std::fs::write(path, bytes).map_err(|error| format!("cannot write report {}: {error}", path.display()))
+    let bytes =
+        serde_json::to_vec_pretty(value).map_err(|error| format!("encode report: {error}"))?;
+    std::fs::write(path, bytes)
+        .map_err(|error| format!("cannot write report {}: {error}", path.display()))
 }

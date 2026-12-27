@@ -152,9 +152,7 @@ fn imports(file: &PeFile64) -> Result<Vec<String>, String> {
 }
 
 /// Every leaf of the resource tree.
-pub(crate) fn resources<'data>(
-    file: &PeFile64<'data>,
-) -> Result<Vec<Resource<'data>>, String> {
+pub(crate) fn resources<'data>(file: &PeFile64<'data>) -> Result<Vec<Resource<'data>>, String> {
     let broken = |error: object::Error| format!("broken resources: {error}");
     let data = file.data();
     let sections = file.section_table();
