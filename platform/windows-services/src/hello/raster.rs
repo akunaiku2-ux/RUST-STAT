@@ -163,12 +163,33 @@ pub fn draw(width: u32, height: u32) -> Result<RasterImage, String> {
     Ok(image)
 }
 
-/// Fraction of pixels whose RGBA channels are within `tolerance` of the expected image.
-pub fn agreement(
+/// Pixel agreement plus bounded diagnostics for a failed screen capture.
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub struct Comparison {
+    pub matching: usize,
+    pub total: usize,
+    /// Inclusive `(min_x, min_y, max_x, max_y)` bounds of mismatching pixels.
+    pub mismatch_bounds: Option<[u32; 4]>,
+    pub band_matching: [usize; 4],
+    pub band_total: [usize; 4],
+}
+
+impl Comparison {
+    pub fn fraction(&self) -> f64 {
+        self.matching as f64 / self.total as f64
+    }
+
+    pub fn band_fraction(&self, band: usize) -> f64 {
+        self.band_matching[band] as f64 / self.band_total[band] as f64
+    }
+}
+
+/// Compares actual screen pixels with the painted raster and localizes every mismatch.
+pub fn compare(
     expected: &RasterImage,
     actual: &RasterImage,
     tolerance: u8,
-) -> Result<f64, String> {
+) -> Result<Comparison, String> {
     if expected.width() != actual.width() || expected.height() != actual.height() {
         return Err(format!(
             "capture dimensions {}x{} differ from painted {}x{}",
@@ -178,28 +199,60 @@ pub fn agreement(
             expected.height()
         ));
     }
-    let mut matching = 0_usize;
-    let mut total = 0_usize;
-    for (expected, actual) in expected
+    let width = expected.width() as usize;
+    let height = expected.height() as usize;
+    let mut comparison = Comparison {
+        matching: 0,
+        total: 0,
+        mismatch_bounds: None,
+        band_matching: [0; 4],
+        band_total: [0; 4],
+    };
+    for (index, (expected, actual)) in expected
         .pixels()
         .as_chunks::<4>()
         .0
         .iter()
         .zip(actual.pixels().as_chunks::<4>().0.iter())
+        .enumerate()
     {
-        total += 1;
+        let x = (index % width) as u32;
+        let y = (index / width) as u32;
+        let band = (y as usize * 4 / height).min(3);
+        comparison.total += 1;
+        comparison.band_total[band] += 1;
         if expected
             .iter()
             .zip(actual.iter())
             .all(|(&left, &right)| left.abs_diff(right) <= tolerance)
         {
-            matching += 1;
+            comparison.matching += 1;
+            comparison.band_matching[band] += 1;
+        } else {
+            match &mut comparison.mismatch_bounds {
+                Some(bounds) => {
+                    bounds[0] = bounds[0].min(x);
+                    bounds[1] = bounds[1].min(y);
+                    bounds[2] = bounds[2].max(x);
+                    bounds[3] = bounds[3].max(y);
+                }
+                None => comparison.mismatch_bounds = Some([x, y, x, y]),
+            }
         }
     }
-    if total == 0 {
+    if comparison.total == 0 {
         return Err("cannot compare an empty image".to_string());
     }
-    Ok(matching as f64 / total as f64)
+    Ok(comparison)
+}
+
+/// Fraction of pixels whose RGBA channels are within `tolerance` of the expected image.
+pub fn agreement(
+    expected: &RasterImage,
+    actual: &RasterImage,
+    tolerance: u8,
+) -> Result<f64, String> {
+    compare(expected, actual, tolerance).map(|comparison| comparison.fraction())
 }
 
 pub fn color_count(image: &RasterImage) -> usize {
@@ -246,6 +299,13 @@ mod tests {
         assert_eq!((first.width(), first.height()), (640, 420));
         assert!(color_count(&first) > 16);
         assert_eq!(agreement(&first, &second, 0).expect("agreement"), 1.0);
+        let comparison = compare(&first, &second, 0).expect("detailed agreement");
+        assert_eq!(comparison.matching, comparison.total);
+        assert_eq!(comparison.mismatch_bounds, None);
+        assert_eq!(
+            comparison.band_matching.iter().sum::<usize>(),
+            comparison.total
+        );
     }
 
     #[test]
@@ -255,6 +315,13 @@ mod tests {
         changed[..4].copy_from_slice(&[0, 0, 0, 255]);
         let changed = RasterImage::new(640, 420, changed).expect("changed raster");
         assert!(agreement(&expected, &changed, 0).expect("agreement") < 1.0);
+        let comparison = compare(&expected, &changed, 0).expect("detailed comparison");
+        assert_eq!(comparison.matching + 1, comparison.total);
+        assert_eq!(comparison.mismatch_bounds, Some([0, 0, 0, 0]));
+        assert_eq!(
+            comparison.band_matching.iter().sum::<usize>(),
+            comparison.matching
+        );
         let smaller = draw(320, 240).expect("smaller raster");
         assert!(agreement(&expected, &smaller, 0).is_err());
         assert!(draw(10, 10).is_err());

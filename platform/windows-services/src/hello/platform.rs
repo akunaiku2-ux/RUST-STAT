@@ -9,29 +9,34 @@ use std::time::{Duration, Instant};
 use nalar_graphics::RasterImage;
 use nalar_graphics::encode::encode_png;
 use serde_json::json;
-use windows_sys::Win32::Foundation::{GetLastError, HINSTANCE, HWND, POINT, RECT};
+use windows_sys::Win32::Foundation::{GetLastError, HINSTANCE, HWND, POINT, RECT, SetLastError};
 use windows_sys::Win32::Graphics::Gdi::{
-    BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BeginPaint, BitBlt, ClientToScreen, CreateCompatibleDC,
-    CreateDIBSection, DIB_RGB_COLORS, DeleteDC, DeleteObject, EndPaint, GdiFlush, GetDC, HDC,
-    HGDIOBJ, PAINTSTRUCT, ReleaseDC, SRCCOPY, SelectObject, SetDIBitsToDevice, UpdateWindow,
+    BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CAPTUREBLT, BeginPaint, BitBlt, ClientToScreen,
+    CreateCompatibleDC, CreateDIBSection, DIB_RGB_COLORS, DeleteDC, DeleteObject, EndPaint,
+    GdiFlush, GetDC, GetDeviceCaps, HDC, HGDIOBJ, LOGPIXELSX, LOGPIXELSY, PAINTSTRUCT, ReleaseDC,
+    SRCCOPY, SelectObject, SetDIBitsToDevice, UpdateWindow,
 };
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::Threading::{GetCurrentProcessId, Sleep};
+use windows_sys::Win32::UI::HiDpi::{GetDpiForWindow, GetThreadDpiAwarenessContext};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     AdjustWindowRectEx, BringWindowToTop, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, CreateWindowExW,
-    DefWindowProcW, DestroyWindow, DispatchMessageW, GetClientRect, GetForegroundWindow,
-    GetMessageW, HWND_TOPMOST, IDC_ARROW, IMAGE_ICON, IsIconic, IsWindowVisible, LR_SHARED,
-    LoadCursorW, LoadImageW, MSG, PM_REMOVE, PeekMessageW, PostMessageW, PostQuitMessage,
-    RegisterClassExW, SW_SHOW, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW,
+    DefWindowProcW, DestroyWindow, DispatchMessageW, GWL_EXSTYLE, GetClientRect,
+    GetForegroundWindow, GetMessageW, GetSystemMetrics, GetWindowLongW, GetWindowRect, HWND_TOPMOST,
+    IDC_ARROW, IMAGE_ICON, IsIconic, IsWindowVisible, LR_SHARED, LoadCursorW, LoadImageW, MSG,
+    PM_REMOVE, PeekMessageW, PostMessageW, PostQuitMessage, RegisterClassExW, SM_CXSCREEN,
+    SM_CYSCREEN, SW_SHOW, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW,
     SetForegroundWindow, SetWindowPos, ShowWindow, TranslateMessage, WM_CLOSE, WM_DESTROY,
-    WM_PAINT, WM_QUIT, WNDCLASSEXW, WS_OVERLAPPEDWINDOW,
+    WM_PAINT, WM_QUIT, WNDCLASSEXW, WS_EX_TOPMOST, WS_OVERLAPPEDWINDOW, WindowFromPoint,
 };
 
-use super::raster::{agreement, color_count, draw};
+use super::raster::{color_count, compare, draw};
 
 const CLIENT_WIDTH: i32 = 640;
 const CLIENT_HEIGHT: i32 = 420;
 const CAPTURE_DELAY: Duration = Duration::from_millis(250);
+const CAPTURE_RETRY_DELAY: Duration = Duration::from_millis(250);
+const MAX_CAPTURE_ATTEMPTS: usize = 6;
 const CAPTURE_TOLERANCE: u8 = 24;
 const MINIMUM_AGREEMENT: f64 = 0.90;
 const MAX_CAPTURE_PIXELS: usize = 16_777_216;
@@ -77,17 +82,100 @@ impl SmokeOptions {
     }
 }
 
-#[derive(Debug)]
+struct ScreenCapture {
+    image: RasterImage,
+    visible: bool,
+    iconic: bool,
+    foreground: bool,
+    origin_x: i32,
+    origin_y: i32,
+    client_screen_right: i32,
+    client_screen_bottom: i32,
+    window_rect: RECT,
+    dpi: u32,
+    dpi_context: isize,
+    screen_dpi_x: i32,
+    screen_dpi_y: i32,
+    screen_width: i32,
+    screen_height: i32,
+    ex_style: u32,
+    ex_style_error: u32,
+    hit_tests: Vec<serde_json::Value>,
+}
+
 struct Capture {
     image: RasterImage,
+    attempt: usize,
     agreement: f64,
+    matching_pixels: usize,
+    total_pixels: usize,
+    mismatch_bounds: Option<[u32; 4]>,
+    band_agreements: [f64; 4],
     colors: usize,
     visible: bool,
     iconic: bool,
     foreground: bool,
     origin_x: i32,
     origin_y: i32,
+    client_screen_right: i32,
+    client_screen_bottom: i32,
+    window_rect: RECT,
+    dpi: u32,
+    dpi_context: isize,
+    screen_dpi_x: i32,
+    screen_dpi_y: i32,
+    screen_width: i32,
+    screen_height: i32,
+    ex_style: u32,
+    ex_style_error: u32,
+    hit_tests: Vec<serde_json::Value>,
     screenshot_bytes: usize,
+    captureblt_agreement: Option<f64>,
+    captureblt_error: Option<String>,
+}
+
+impl Capture {
+    fn to_json(&self) -> serde_json::Value {
+        json!({
+            "attempt": self.attempt,
+            "visible": self.visible,
+            "iconic": self.iconic,
+            "foreground": self.foreground,
+            "origin_x": self.origin_x,
+            "origin_y": self.origin_y,
+            "client_screen_right": self.client_screen_right,
+            "client_screen_bottom": self.client_screen_bottom,
+            "client_screen_width": self.client_screen_right - self.origin_x,
+            "client_screen_height": self.client_screen_bottom - self.origin_y,
+            "window_rect": [
+                self.window_rect.left,
+                self.window_rect.top,
+                self.window_rect.right,
+                self.window_rect.bottom
+            ],
+            "dpi": self.dpi,
+            "dpi_context": self.dpi_context,
+            "screen_dpi_x": self.screen_dpi_x,
+            "screen_dpi_y": self.screen_dpi_y,
+            "screen_width": self.screen_width,
+            "screen_height": self.screen_height,
+            "ex_style": self.ex_style,
+            "ex_style_error": self.ex_style_error,
+            "topmost": (self.ex_style & WS_EX_TOPMOST) != 0,
+            "hit_tests": self.hit_tests.clone(),
+            "width": self.image.width(),
+            "height": self.image.height(),
+            "colors": self.colors,
+            "agreement": self.agreement,
+            "matching_pixels": self.matching_pixels,
+            "total_pixels": self.total_pixels,
+            "mismatch_bounds": self.mismatch_bounds,
+            "band_agreements": self.band_agreements,
+            "screenshot_bytes": self.screenshot_bytes,
+            "captureblt_agreement": self.captureblt_agreement,
+            "captureblt_error": self.captureblt_error.as_deref()
+        })
+    }
 }
 
 /// Runs the normal window or the environment-selected one-shot smoke test.
@@ -172,7 +260,8 @@ fn run_smoke(options: &SmokeOptions) -> Result<(), String> {
     raise_smoke_window(window.0)?;
     let started = Instant::now();
     let deadline = started + options.timeout;
-    let mut capture: Option<Capture> = None;
+    let mut next_capture = started + CAPTURE_DELAY;
+    let mut captures = Vec::new();
     let mut close_posted = false;
     let mut timed_out = false;
 
@@ -200,17 +289,30 @@ fn run_smoke(options: &SmokeOptions) -> Result<(), String> {
             post_close(window.0);
             close_posted = true;
         }
-        if capture.is_none()
-            && !close_posted
+        let now = Instant::now();
+        if !close_posted
             && painted().is_some()
-            && started.elapsed() >= CAPTURE_DELAY
+            && now >= next_capture
+            && captures.len() < MAX_CAPTURE_ATTEMPTS
         {
-            match capture_and_save(window.0, &options.screenshot) {
-                Ok(found) => capture = Some(found),
-                Err(error) => record_failure(error),
+            let attempt = captures.len() + 1;
+            match capture_and_save(window.0, &options.screenshot, attempt) {
+                Ok(found) => {
+                    let passed = found.agreement >= MINIMUM_AGREEMENT && found.colors >= 8;
+                    captures.push(found);
+                    if passed || captures.len() == MAX_CAPTURE_ATTEMPTS {
+                        post_close(window.0);
+                        close_posted = true;
+                    } else {
+                        next_capture = Instant::now() + CAPTURE_RETRY_DELAY;
+                    }
+                }
+                Err(error) => {
+                    record_failure(error);
+                    post_close(window.0);
+                    close_posted = true;
+                }
             }
-            post_close(window.0);
-            close_posted = true;
         }
         if !timed_out && Instant::now() >= deadline {
             timed_out = true;
@@ -244,7 +346,7 @@ fn run_smoke(options: &SmokeOptions) -> Result<(), String> {
     let failure = failure();
     let destroyed = DESTROYED.load(Ordering::SeqCst);
     let clean_close = destroyed && exit_code == 0 && failure.is_none();
-    let result: Result<(), String> = match (failure, capture.as_ref()) {
+    let result: Result<(), String> = match (failure, captures.last()) {
         (Some(error), _) => Err(error),
         (None, _) if exit_code != 0 => Err(format!("window exit code was {exit_code}")),
         (None, _) if !destroyed => Err("window was not destroyed".to_string()),
@@ -268,7 +370,7 @@ fn run_smoke(options: &SmokeOptions) -> Result<(), String> {
         clean_close,
         exit_code,
         destroyed,
-        capture.as_ref(),
+        &captures,
     );
     write_json(&options.report, &report)?;
     result
@@ -280,7 +382,7 @@ fn smoke_report(
     clean_close: bool,
     exit_code: i32,
     destroyed: bool,
-    capture: Option<&Capture>,
+    captures: &[Capture],
 ) -> serde_json::Value {
     let mut report = json!({
         "status": status,
@@ -293,19 +395,17 @@ fn smoke_report(
         "renderer": "rust-rgba-gdi-dib-software",
         "capture": "screen-client",
         "capture_tolerance": CAPTURE_TOLERANCE,
-        "minimum_agreement": MINIMUM_AGREEMENT
+        "minimum_agreement": MINIMUM_AGREEMENT,
+        "capture_attempt_count": captures.len(),
+        "capture_attempts": captures.iter().map(Capture::to_json).collect::<Vec<_>>()
     });
-    if let Some(found) = capture {
-        report["visible"] = json!(found.visible);
-        report["iconic"] = json!(found.iconic);
-        report["foreground"] = json!(found.foreground);
-        report["origin_x"] = json!(found.origin_x);
-        report["origin_y"] = json!(found.origin_y);
-        report["width"] = json!(found.image.width());
-        report["height"] = json!(found.image.height());
-        report["colors"] = json!(found.colors);
-        report["agreement"] = json!(found.agreement);
-        report["screenshot_bytes"] = json!(found.screenshot_bytes);
+    if let Some(found) = captures.last() {
+        let details = found.to_json();
+        if let Some(values) = details.as_object() {
+            for (key, value) in values {
+                report[key.as_str()] = value.clone();
+            }
+        }
     } else {
         report["visible"] = json!(false);
         report["iconic"] = json!(true);
@@ -553,31 +653,62 @@ fn bitmap_info(width: u32, height: u32) -> Result<BITMAPINFO, String> {
     })
 }
 
-fn capture_and_save(hwnd: HWND, path: &Path) -> Result<Capture, String> {
+fn capture_and_save(hwnd: HWND, path: &Path, attempt: usize) -> Result<Capture, String> {
     let expected = painted().ok_or("no successful Rust paint preceded capture")?;
-    let (image, visible, iconic, foreground, origin_x, origin_y) = capture_screen(hwnd)?;
-    let agreement = agreement(&expected, &image, CAPTURE_TOLERANCE)?;
-    let colors = color_count(&image);
-    let png = encode_png(&image).map_err(|error| format!("encode screenshot: {error}"))?;
+    let screen = capture_screen(hwnd, SRCCOPY)?;
+    let comparison = compare(&expected, &screen.image, CAPTURE_TOLERANCE)?;
+    let colors = color_count(&screen.image);
+    let (captureblt_agreement, captureblt_error) =
+        if comparison.fraction() < MINIMUM_AGREEMENT || colors < 8 {
+            match capture_screen(hwnd, SRCCOPY | CAPTUREBLT) {
+                Ok(other) => match compare(&expected, &other.image, CAPTURE_TOLERANCE) {
+                    Ok(other_comparison) => (Some(other_comparison.fraction()), None),
+                    Err(error) => (None, Some(error)),
+                },
+                Err(error) => (None, Some(error)),
+            }
+        } else {
+            (None, None)
+        };
+    let png = encode_png(&screen.image).map_err(|error| format!("encode screenshot: {error}"))?;
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)
             .map_err(|error| format!("cannot create screenshot directory: {error}"))?;
     }
     std::fs::write(path, &png).map_err(|error| format!("cannot write screenshot: {error}"))?;
     Ok(Capture {
-        image,
-        agreement,
+        image: screen.image,
+        attempt,
+        agreement: comparison.fraction(),
+        matching_pixels: comparison.matching,
+        total_pixels: comparison.total,
+        mismatch_bounds: comparison.mismatch_bounds,
+        band_agreements: std::array::from_fn(|band| comparison.band_fraction(band)),
         colors,
-        visible,
-        iconic,
-        foreground,
-        origin_x,
-        origin_y,
+        visible: screen.visible,
+        iconic: screen.iconic,
+        foreground: screen.foreground,
+        origin_x: screen.origin_x,
+        origin_y: screen.origin_y,
+        client_screen_right: screen.client_screen_right,
+        client_screen_bottom: screen.client_screen_bottom,
+        window_rect: screen.window_rect,
+        dpi: screen.dpi,
+        dpi_context: screen.dpi_context,
+        screen_dpi_x: screen.screen_dpi_x,
+        screen_dpi_y: screen.screen_dpi_y,
+        screen_width: screen.screen_width,
+        screen_height: screen.screen_height,
+        ex_style: screen.ex_style,
+        ex_style_error: screen.ex_style_error,
+        hit_tests: screen.hit_tests,
         screenshot_bytes: png.len(),
+        captureblt_agreement,
+        captureblt_error,
     })
 }
 
-fn capture_screen(hwnd: HWND) -> Result<(RasterImage, bool, bool, bool, i32, i32), String> {
+fn capture_screen(hwnd: HWND, rop: u32) -> Result<ScreenCapture, String> {
     // SAFETY: hwnd is live during capture; these queries have no pointers.
     #[allow(unsafe_code)]
     let (visible, iconic, foreground) = unsafe {
@@ -593,16 +724,29 @@ fn capture_screen(hwnd: HWND) -> Result<(RasterImage, bool, bool, bool, i32, i32
         ));
     }
     let mut client = RECT::default();
+    let mut window_rect = RECT::default();
     let mut origin = POINT::default();
-    // SAFETY: both output structs are writable and hwnd is live.
+    // SAFETY: all output structs are writable and hwnd is live.
     #[allow(unsafe_code)]
     unsafe {
         if GetClientRect(hwnd, &mut client) == 0 {
             return Err(last_error("GetClientRect(capture)"));
         }
-        if ClientToScreen(hwnd, &mut origin) == 0 {
-            return Err(last_error("ClientToScreen"));
+        if GetWindowRect(hwnd, &mut window_rect) == 0 {
+            return Err(last_error("GetWindowRect(capture)"));
         }
+        if ClientToScreen(hwnd, &mut origin) == 0 {
+            return Err(last_error("ClientToScreen(origin)"));
+        }
+    }
+    let mut bottom_right = POINT {
+        x: client.right,
+        y: client.bottom,
+    };
+    // SAFETY: `bottom_right` is writable and hwnd remains live for the coordinate conversion.
+    #[allow(unsafe_code)]
+    if unsafe { ClientToScreen(hwnd, &mut bottom_right) } == 0 {
+        return Err(last_error("ClientToScreen(bottom-right)"));
     }
     let width = u32::try_from(client.right - client.left).map_err(|_| "invalid capture width")?;
     let height = u32::try_from(client.bottom - client.top).map_err(|_| "invalid capture height")?;
@@ -614,8 +758,72 @@ fn capture_screen(hwnd: HWND) -> Result<(RasterImage, bool, bool, bool, i32, i32
             "capture pixel count {pixels} exceeds the safety budget"
         ));
     }
+    // SAFETY: hwnd is live; the context/metrics queries have no pointer arguments. SetLastError
+    // clears stale state so a zero extended style can be distinguished from a failed query.
+    #[allow(unsafe_code)]
+    let (dpi, dpi_context, screen_width, screen_height, ex_style, ex_style_error) = unsafe {
+        let dpi = GetDpiForWindow(hwnd);
+        let context = GetThreadDpiAwarenessContext() as isize;
+        let screen_width = GetSystemMetrics(SM_CXSCREEN);
+        let screen_height = GetSystemMetrics(SM_CYSCREEN);
+        SetLastError(0);
+        let ex_style = GetWindowLongW(hwnd, GWL_EXSTYLE);
+        let ex_style_error = GetLastError();
+        (
+            dpi,
+            context,
+            screen_width,
+            screen_height,
+            ex_style as u32,
+            ex_style_error,
+        )
+    };
+    let hit_points = [
+        POINT {
+            x: origin.x + width as i32 / 2,
+            y: origin.y + height as i32 / 2,
+        },
+        POINT {
+            x: origin.x + 8,
+            y: origin.y + 8,
+        },
+        POINT {
+            x: origin.x + width as i32 - 9,
+            y: origin.y + 8,
+        },
+        POINT {
+            x: origin.x + 8,
+            y: origin.y + height as i32 - 9,
+        },
+        POINT {
+            x: origin.x + width as i32 - 9,
+            y: origin.y + height as i32 - 9,
+        },
+    ];
+    let hit_tests = hit_points
+        .iter()
+        .map(|point| {
+            // SAFETY: each point is a plain value inside the live window's screen rectangle.
+            #[allow(unsafe_code)]
+            let hit = unsafe { WindowFromPoint(*point) };
+            json!({
+                "x": point.x,
+                "y": point.y,
+                "hwnd": hit as usize,
+                "own_window": hit == hwnd
+            })
+        })
+        .collect();
     let info = bitmap_info(width, height)?;
     let screen = ScreenDC::new()?;
+    // SAFETY: the screen DC is live and both capability indices are read-only queries.
+    #[allow(unsafe_code)]
+    let (screen_dpi_x, screen_dpi_y) = unsafe {
+        (
+            GetDeviceCaps(screen.0, LOGPIXELSX),
+            GetDeviceCaps(screen.0, LOGPIXELSY),
+        )
+    };
     let memory = MemoryDC::new(screen.0)?;
     let mut bits = null_mut();
     // SAFETY: info is a valid top-down DIB description and `bits` is a valid out-pointer.
@@ -642,7 +850,7 @@ fn capture_screen(hwnd: HWND) -> Result<(RasterImage, bool, bool, bool, i32, i32
             screen.0,
             origin.x,
             origin.y,
-            SRCCOPY,
+            rop,
         )
     };
     if copied == 0 {
@@ -666,7 +874,26 @@ fn capture_screen(hwnd: HWND) -> Result<(RasterImage, bool, bool, bool, i32, i32
         rgba.extend_from_slice(&[pixel[2], pixel[1], pixel[0], 255]);
     }
     let image = RasterImage::new(width, height, rgba).ok_or("invalid captured raster")?;
-    Ok((image, visible, iconic, foreground, origin.x, origin.y))
+    Ok(ScreenCapture {
+        image,
+        visible,
+        iconic,
+        foreground,
+        origin_x: origin.x,
+        origin_y: origin.y,
+        client_screen_right: bottom_right.x,
+        client_screen_bottom: bottom_right.y,
+        window_rect,
+        dpi,
+        dpi_context,
+        screen_dpi_x,
+        screen_dpi_y,
+        screen_width,
+        screen_height,
+        ex_style,
+        ex_style_error,
+        hit_tests,
+    })
 }
 
 struct ScreenDC(HDC);
