@@ -543,21 +543,29 @@ impl Method for BaiPerronMethod {
             let max_segments = max_breaks + 1;
             let mut dp = vec![vec![f64::INFINITY; n + 1]; max_segments + 1];
             let mut parent = vec![vec![0usize; n + 1]; max_segments + 1];
-            for t in h..=n {
-                dp[1][t] = prefix.rss(0, t);
+            for (t, cell) in dp[1].iter_mut().enumerate().skip(h) {
+                *cell = prefix.rss(0, t);
             }
             for j in 2..=max_segments {
-                for t in (j * h)..=n {
+                let (prev_rows, cur_rows) = dp.split_at_mut(j);
+                let prev = &prev_rows[j - 1];
+                let cur = &mut cur_rows[0];
+                for (t, cell) in cur.iter_mut().enumerate().skip(j * h) {
                     let mut best = f64::INFINITY;
                     let mut bs = (j - 1) * h;
-                    for s in ((j - 1) * h)..=(t - h) {
-                        let v = dp[j - 1][s] + prefix.rss(s, t);
+                    for (s, pv) in prev
+                        .iter()
+                        .enumerate()
+                        .skip((j - 1) * h)
+                        .take(t - h + 1 - (j - 1) * h)
+                    {
+                        let v = pv + prefix.rss(s, t);
                         if v < best {
                             best = v;
                             bs = s;
                         }
                     }
-                    dp[j][t] = best;
+                    *cell = best;
                     parent[j][t] = bs;
                 }
             }
