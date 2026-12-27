@@ -7,7 +7,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
 | AGEN-1 | 79 | 1 | 32 | 0 | 182 |
-| AGEN-2 | 154 | 0 | 28 | 0 | 0 |
+| AGEN-2 | 153 | 0 | 29 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -53,16 +53,16 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Cakupan | implemented | planned | Total |
 |---|---|---|---|
-| A.8 | 50 | 832 | 882 |
+| A.8 | 64 | 818 | 882 |
 | Additions AGEN-2 | 0 | 0 | 0 |
-| Katalog total | 50 | 832 | 882 |
+| Katalog total | 64 | 818 | 882 |
 
 | Prioritas | A.8 implemented | A.8 planned | Additions implemented | Additions planned | Total |
 |---|---|---|---|---|---|
-| P1 | 50 | 93 | 0 | 0 | 143 |
+| P1 | 64 | 79 | 0 | 0 | 143 |
 | P2 | 0 | 313 | 0 | 0 | 313 |
 | P3 | 0 | 426 | 0 | 0 | 426 |
-| Total | 50 | 832 | 0 | 0 | 882 |
+| Total | 64 | 818 | 0 | 0 | 882 |
 
 | ID | Tier | Famili | Prioritas | Status katalog | Sumber |
 |---|---|---|---|---|---|
@@ -470,20 +470,20 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `general.doe.optimal_design` | general | doe | P3 | `planned` | A.8 |
 | `general.sampling.simple_systematic_stratified` | general | sampling | P2 | `planned` | A.8 |
 | `general.sampling.randomization_lists` | general | sampling | P3 | `planned` | A.8 |
-| `econ.ts.unitroot_adf` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.unitroot_pp` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.unitroot_kpss` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.unitroot_zivot_andrews` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.filter_hp` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.stl` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.lag_selection` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.arima` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.sarimax` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.ardl_bounds` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.coint_engle_granger` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.coint_johansen` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.var` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.svar` | econ | ts | P1 | `planned` | A.8 |
+| `econ.ts.unitroot_adf` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.unitroot_pp` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.unitroot_kpss` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.unitroot_zivot_andrews` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.filter_hp` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.stl` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.lag_selection` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.arima` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.sarimax` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.ardl_bounds` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.coint_engle_granger` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.coint_johansen` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.var` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.svar` | econ | ts | P1 | `implemented` | A.8 |
 | `econ.ts.vecm` | econ | ts | P1 | `planned` | A.8 |
 | `econ.ts.granger` | econ | ts | P1 | `planned` | A.8 |
 | `econ.ts.garch` | econ | ts | P1 | `planned` | A.8 |
