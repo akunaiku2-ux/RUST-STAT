@@ -1,17 +1,20 @@
 //! `contracts/v1/method-registry.json`, derived from section A.8 of the master prompt, and the
-//! `registry-check` step that keeps both in agreement (task P-042).
+//! `registry-check` step that keeps the file, the additions and the engine catalog in agreement.
 //!
 //! `cargo xtask status` (workflow `autofix`) writes the file. Every count that A.8 states (summary
 //! table, tier headings, family comments) must match the listed IDs. AGEN-2 lists added IDs in
-//! `method-registry-additions.json`, in the same format.
+//! `method-registry-additions.json`, in the same format. The status documents use the same
+//! registration facts, while `registry-check` independently compares them with `list_methods`.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fmt::Write as _;
 use std::io::ErrorKind;
 use std::path::Path;
 use std::time::Instant;
 
 use serde_json::Value;
+use stat_contract::{Catalog, CONTRACT_VERSION, MethodStatus, Priority, Tier};
+use stat_data::method::MethodRegistry;
 
 use crate::derived;
 use crate::report::{Finding, Level, Step};
@@ -19,6 +22,14 @@ use crate::report::{Finding, Level, Step};
 const REGISTRY: &str = "contracts/v1/method-registry.json";
 const ADDITIONS: &str = "contracts/v1/method-registry-additions.json";
 const PRIORITIES: [&str; 3] = ["P1", "P2", "P3"];
+const TIERS: [&str; 5] = ["general", "econ", "causal", "sem", "script"];
+const EXPECTED_TIERS: [(&str, [usize; 3]); 5] = [
+    ("general", [50, 145, 209]),
+    ("econ", [50, 99, 140]),
+    ("causal", [15, 46, 62]),
+    ("sem", [25, 20, 15]),
+    ("script", [3, 3, 0]),
+];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Entry {
@@ -27,11 +38,60 @@ struct Entry {
     priority: usize,
 }
 
+/// One row of the derived method-status documents.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct StatusEntry {
+    pub(crate) id: String,
+    pub(crate) tier: String,
+    pub(crate) family: String,
+    pub(crate) priority: &'static str,
+    pub(crate) status: &'static str,
+    pub(crate) addition: bool,
+}
+
+/// Registration facts shared by the derived documents and the engine-catalog check.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct CatalogFacts {
+    pub(crate) registry: usize,
+    pub(crate) additions: usize,
+    pub(crate) methods: Vec<StatusEntry>,
+}
+
+impl CatalogFacts {
+    pub(crate) fn implemented(&self) -> usize {
+        self.methods
+            .iter()
+            .filter(|method| method.status == "implemented")
+            .count()
+    }
+
+    pub(crate) fn planned(&self) -> usize {
+        self.methods
+            .iter()
+            .filter(|method| method.status == "planned")
+            .count()
+    }
+}
+
 /// Writes the registry file from the master prompt.
 pub fn write(root: &Path) -> Result<(), String> {
     let prompt = derived::read(root, derived::PROMPT)?;
     let entries = parse(&prompt).map_err(|problems| problems.join("; "))?;
+    baseline(&entries).map_err(|problems| problems.join("; "))?;
     derived::save(root, REGISTRY, &render(&entries))
+}
+
+/// Facts used to render STATUS and METHODS-STATUS. This reads the current source files rather than
+/// the compile-time registry embedded in `stat-api`, so autofix can repair a stale generated file.
+pub(crate) fn facts(root: &Path) -> Result<CatalogFacts, String> {
+    let (entries, added) = expected(root).map_err(|problems| {
+        problems
+            .into_iter()
+            .map(|(file, problem)| format!("{file}: {problem}"))
+            .collect::<Vec<_>>()
+            .join("; ")
+    })?;
+    facts_for(&entries, &added).map_err(|problems| problems.join("; "))
 }
 
 /// The `registry-check` step of the fast lane.
@@ -62,20 +122,24 @@ pub fn step(root: &Path) -> Step {
 
 /// Problems as `(file, message)`.
 fn check(root: &Path, notes: &mut Vec<String>) -> Vec<(&'static str, String)> {
-    let prompt = match derived::read(root, derived::PROMPT) {
-        Ok(prompt) => prompt,
-        Err(error) => return vec![(derived::PROMPT, error)],
-    };
-    let entries = match parse(&prompt) {
-        Ok(entries) => entries,
-        Err(problems) => {
-            return problems
-                .into_iter()
-                .map(|problem| (derived::PROMPT, problem))
-                .collect();
-        }
+    let (entries, added) = match expected(root) {
+        Ok(expected) => expected,
+        Err(problems) => return problems,
     };
     notes.push(summary("registry", &entries));
+    notes.push(summary("additions", &added));
+    for tier in TIERS {
+        let prefix = format!("{tier}.");
+        let [p1, p2, p3] = tally(&entries, &prefix);
+        let total = p1 + p2 + p3;
+        notes.push(format!("tier {tier}: {total} IDs (P1 {p1}, P2 {p2}, P3 {p3})"));
+    }
+    let families: HashSet<&str> = entries
+        .iter()
+        .filter_map(|entry| entry.id.split('.').nth(1))
+        .collect();
+    notes.push(format!("families: {}", families.len()));
+
     let mut problems = Vec::new();
     match derived::read(root, REGISTRY) {
         // Line endings may differ in a Windows checkout.
@@ -87,17 +151,100 @@ fn check(root: &Path, notes: &mut Vec<String>) -> Vec<(&'static str, String)> {
         )),
         Err(error) => problems.push((REGISTRY, error)),
     }
-    match std::fs::read_to_string(root.join(ADDITIONS)) {
-        Err(error) if error.kind() == ErrorKind::NotFound => {
-            notes.push("additions: none".to_string());
+
+    let facts = match facts_for(&entries, &added) {
+        Ok(facts) => facts,
+        Err(found) => {
+            problems.extend(found.into_iter().map(|problem| (REGISTRY, problem)));
+            return problems;
         }
-        Err(error) => problems.push((ADDITIONS, error.to_string())),
-        Ok(text) => match additions(&text, &entries) {
-            Ok(added) => notes.push(summary("additions", &added)),
-            Err(found) => problems.extend(found.into_iter().map(|problem| (ADDITIONS, problem))),
-        },
+    };
+    notes.push(format!(
+        "catalog: {} IDs (implemented {}, planned {}; additions {})",
+        facts.methods.len(),
+        facts.implemented(),
+        facts.planned(),
+        facts.additions
+    ));
+    match machine_catalog() {
+        Ok(catalog) => {
+            problems.extend(
+                compare_catalog(&facts, &catalog)
+                    .into_iter()
+                    .map(|problem| (REGISTRY, problem)),
+            );
+        }
+        Err(error) => problems.push((REGISTRY, error)),
     }
+    problems.extend(derived::method_document_problems(root, &facts));
     problems
+}
+
+/// Reads and validates the prompt registry and the optional additions, without requiring the
+/// generated registry file to be fresh first.
+fn expected(root: &Path) -> Result<(Vec<Entry>, Vec<Entry>), Vec<(&'static str, String)>> {
+    let prompt = derived::read(root, derived::PROMPT)
+        .map_err(|error| vec![(derived::PROMPT, error)])?;
+    let entries = parse(&prompt)
+        .map_err(|problems| {
+            problems
+                .into_iter()
+                .map(|problem| (derived::PROMPT, problem))
+                .collect::<Vec<_>>()
+        })?;
+    baseline(&entries).map_err(|problems| {
+        problems
+            .into_iter()
+            .map(|problem| (derived::PROMPT, problem))
+            .collect::<Vec<_>>()
+    })?;
+    let added = match std::fs::read_to_string(root.join(ADDITIONS)) {
+        Err(error) if error.kind() == ErrorKind::NotFound => Vec::new(),
+        Err(error) => return Err(vec![(ADDITIONS, error.to_string())]),
+        Ok(text) => additions(&text, &entries).map_err(|problems| {
+            problems
+                .into_iter()
+                .map(|problem| (ADDITIONS, problem))
+                .collect::<Vec<_>>()
+        })?,
+    };
+    Ok((entries, added))
+}
+
+/// The pinned A.8 baseline. Additions are deliberately counted separately and do not alter it.
+fn baseline(entries: &[Entry]) -> Result<(), Vec<String>> {
+    let mut problems = Vec::new();
+    let total = tally(entries, "");
+    if entries.len() != 882 || total != [143, 313, 426] {
+        problems.push(format!(
+            "A.8 baseline is 882 IDs with P1/P2/P3 [143, 313, 426], found {} IDs with {total:?}",
+            entries.len()
+        ));
+    }
+    for (tier, expected) in EXPECTED_TIERS {
+        let prefix = format!("{tier}.");
+        let found = tally(entries, &prefix);
+        if found != expected {
+            problems.push(format!(
+                "A.8 tier {tier} requires P1/P2/P3 {expected:?}, found {found:?}"
+            ));
+        }
+    }
+    let families: HashSet<&str> = entries
+        .iter()
+        .filter_map(|entry| entry.id.split('.').nth(1))
+        .collect();
+    if families.len() != 56 {
+        problems.push(format!(
+            "A.8 requires 56 tier/family pairs, found {}",
+            families.len()
+        ));
+    }
+    if problems.is_empty() {
+        Ok(())
+    } else {
+        Err(problems)
+    }
 }
 
 fn summary(name: &str, entries: &[Entry]) -> String {
@@ -207,7 +354,7 @@ fn entry(line: &str) -> Option<Entry> {
     })
 }
 
-/// `<tier>.<family>.<method>` in lower-case snake case.
+/// `<tier>.<family>.<method>` in lower-case snake case, with a tier defined by A.8.
 fn is_id(id: &str) -> bool {
     let part = |part: &str| {
         part.starts_with(|c: char| c.is_ascii_lowercase())
@@ -215,7 +362,12 @@ fn is_id(id: &str) -> bool {
                 .bytes()
                 .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'_')
     };
-    id.split('.').count() == 3 && id.split('.').all(part)
+    let mut parts = id.split('.');
+    let tier = parts.next();
+    let valid_tier = tier.is_some_and(|tier| TIERS.contains(&tier));
+    valid_tier
+        && id.split('.').count() == 3
+        && id.split('.').all(part)
 }
 
 /// The numbers after `P1`, `P2` and `P3` in a heading or comment.
@@ -317,8 +469,188 @@ fn additions(text: &str, registry: &[Entry]) -> Result<Vec<Entry>, Vec<String>> 
     }
 }
 
+/// Independently registers AGEN-2's methods. Duplicate registration and unknown IDs are errors,
+/// never silently deduplicated into an apparently complete catalog.
+fn registration() -> Result<BTreeSet<String>, String> {
+    let (ids, problems) = std::panic::catch_unwind(|| {
+        let mut methods = MethodRegistry::new();
+        stat_methods::register_all(&mut methods);
+        let ids = methods.methods().map(|method| method.id()).collect();
+        let problems = methods.problems().to_vec();
+        (ids, problems)
+    })
+    .map_err(|_| "stat_methods::register_all panicked".to_string())?;
+    if problems.is_empty() {
+        Ok(ids)
+    } else {
+        Err(format!("method registration: {}", problems.join("; ")))
+    }
+}
+
+fn facts_for(entries: &[Entry], added: &[Entry]) -> Result<CatalogFacts, Vec<String>> {
+    let registered = registration().map_err(|error| vec![error])?;
+    expected_facts(entries, added, &registered)
+}
+
+/// Builds the status that C-002 defines: implemented exactly when a method is registered.
+fn expected_facts(
+    registry: &[Entry],
+    additions: &[Entry],
+    registered: &BTreeSet<String>,
+) -> Result<CatalogFacts, Vec<String>> {
+    let mut problems = Vec::new();
+    let mut seen = HashSet::new();
+    for entry in registry.iter().chain(additions) {
+        if !seen.insert(entry.id.as_str()) {
+            problems.push(format!("duplicate expected ID `{}`", entry.id));
+        }
+    }
+    for id in registered {
+        if !seen.contains(id.as_str()) {
+            problems.push(format!("registered ID `{id}` is absent from registry/additions"));
+        }
+    }
+    if !problems.is_empty() {
+        return Err(problems);
+    }
+
+    let methods = registry
+        .iter()
+        .chain(additions)
+        .enumerate()
+        .map(|(index, entry)| {
+            let mut parts = entry.id.split('.');
+            let tier = parts.next().unwrap_or_default().to_string();
+            let family = parts.next().unwrap_or_default().to_string();
+            let status = if registered.contains(&entry.id) {
+                "implemented"
+            } else {
+                "planned"
+            };
+            StatusEntry {
+                id: entry.id.clone(),
+                tier,
+                family,
+                priority: PRIORITIES[entry.priority],
+                status,
+                addition: index >= registry.len(),
+            }
+        })
+        .collect();
+    Ok(CatalogFacts {
+        registry: registry.len(),
+        additions: additions.len(),
+        methods,
+    })
+}
+
+/// Calls the actual public engine surface, rather than reconstructing its output in xtask.
+fn machine_catalog() -> Result<Catalog, String> {
+    let answer = stat_api::list_methods();
+    let value: Value = serde_json::from_str(&answer)
+        .map_err(|error| format!("list_methods returned invalid JSON: {error}"))?;
+    if !value["methods"].is_array() {
+        let code = value["code"].as_str().unwrap_or("invalid response");
+        let message = value["message_en"]
+            .as_str()
+            .or_else(|| value["message_id"].as_str())
+            .unwrap_or("no catalog methods list");
+        return Err(format!("list_methods returned {code}: {message}"));
+    }
+    serde_json::from_value(value).map_err(|error| format!("invalid list_methods catalog: {error}"))
+}
+
+/// Compares the actual engine catalog with the independent registry/registration facts.
+fn compare_catalog(facts: &CatalogFacts, catalog: &Catalog) -> Vec<String> {
+    let mut problems = Vec::new();
+    if catalog.contract != CONTRACT_VERSION {
+        problems.push(format!(
+            "catalog contract is `{}`, expected `{CONTRACT_VERSION}`",
+            catalog.contract
+        ));
+    }
+    let mut actual = BTreeMap::new();
+    for method in &catalog.methods {
+        if actual.contains_key(method.id.as_str()) {
+            problems.push(format!("duplicate catalog ID `{}`", method.id));
+        } else {
+            actual.insert(method.id.as_str(), method);
+        }
+    }
+    let expected: HashSet<&str> = facts
+        .methods
+        .iter()
+        .map(|method| method.id.as_str())
+        .collect();
+    for wanted in &facts.methods {
+        let Some(method) = actual.get(wanted.id.as_str()) else {
+            problems.push(format!("catalog is missing `{}`", wanted.id));
+            continue;
+        };
+        if priority_name(method.priority) != wanted.priority {
+            problems.push(format!(
+                "`{}` has priority {}, expected {}",
+                wanted.id,
+                priority_name(method.priority),
+                wanted.priority
+            ));
+        }
+        let status = status_name(method.status);
+        if status != Some(wanted.status) {
+            problems.push(format!(
+                "`{}` has catalog status {}, expected {} from registration",
+                wanted.id,
+                status.unwrap_or("unknown"),
+                wanted.status
+            ));
+        }
+        if tier_name(method.tier) != Some(wanted.tier.as_str()) {
+            problems.push(format!("`{}` has the wrong tier", wanted.id));
+        }
+        if method.family != wanted.family {
+            problems.push(format!(
+                "`{}` has family `{}`, expected `{}`",
+                wanted.id, method.family, wanted.family
+            ));
+        }
+    }
+    for id in actual.keys().filter(|id| !expected.contains(**id)) {
+        problems.push(format!("catalog has unexpected ID `{id}`"));
+    }
+    problems
+}
+
+fn priority_name(priority: Priority) -> &'static str {
+    match priority {
+        Priority::P1 => "P1",
+        Priority::P2 => "P2",
+        Priority::P3 => "P3",
+    }
+}
+
+fn status_name(status: MethodStatus) -> Option<&'static str> {
+    match status {
+        MethodStatus::Implemented => Some("implemented"),
+        MethodStatus::Planned => Some("planned"),
+        _ => None,
+    }
+}
+
+fn tier_name(tier: Tier) -> Option<&'static str> {
+    match tier {
+        Tier::General => Some("general"),
+        Tier::Econ => Some("econ"),
+        Tier::Causal => Some("causal"),
+        Tier::Sem => Some("sem"),
+        Tier::Script => Some("script"),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    use stat_contract::MethodDescriptor;
+
     use super::*;
 
     const PROMPT: &str = "\
@@ -341,6 +673,37 @@ general.descriptives.explore [P2]
 
     fn prompt(text: &str) -> String {
         format!("intro\n{text}")
+    }
+
+    fn small_facts() -> CatalogFacts {
+        let entries = parse(&prompt(PROMPT)).expect("consistent");
+        let registered = BTreeSet::from(["general.descriptives.summary".to_string()]);
+        expected_facts(&entries, &[], &registered).expect("registration facts")
+    }
+
+    fn descriptor(id: &str, priority: Priority, status: MethodStatus) -> MethodDescriptor {
+        let mut descriptor = MethodDescriptor::new(id, "Metode", "Method");
+        descriptor.priority = priority;
+        descriptor.status = status;
+        descriptor
+    }
+
+    fn small_catalog() -> Catalog {
+        Catalog {
+            contract: CONTRACT_VERSION.to_string(),
+            methods: vec![
+                descriptor(
+                    "general.descriptives.summary",
+                    Priority::P1,
+                    MethodStatus::Implemented,
+                ),
+                descriptor(
+                    "general.descriptives.explore",
+                    Priority::P2,
+                    MethodStatus::Planned,
+                ),
+            ],
+        }
     }
 
     #[test]
@@ -379,6 +742,7 @@ general.descriptives.explore [P2]
             problems.iter().any(|p| p.contains("General.x")),
             "{problems:?}"
         );
+        assert!(!is_id("unknown.descriptives.summary"));
     }
 
     #[test]
@@ -393,10 +757,90 @@ general.descriptives.explore [P2]
     }
 
     #[test]
+    fn status_follows_registration_and_additions_stay_separate() {
+        let entries = parse(&prompt(PROMPT)).expect("consistent");
+        let added = additions(
+            r#"{"methods": [{"id": "general.descriptives.moments", "priority": "P3"}]}"#,
+            &entries,
+        )
+        .expect("new ID");
+        let registered = BTreeSet::from([
+            "general.descriptives.summary".to_string(),
+            "general.descriptives.moments".to_string(),
+        ]);
+        let facts = expected_facts(&entries, &added, &registered).expect("facts");
+        assert_eq!((facts.registry, facts.additions), (2, 1));
+        assert_eq!((facts.implemented(), facts.planned()), (2, 1));
+        assert_eq!(facts.methods[0].status, "implemented");
+        assert_eq!(facts.methods[1].status, "planned");
+        assert!(facts.methods[2].addition);
+        assert_eq!(facts.methods[2].status, "implemented");
+    }
+
+    #[test]
+    fn registration_cannot_introduce_an_unregistered_catalog_id() {
+        let entries = parse(&prompt(PROMPT)).expect("consistent");
+        let registered = BTreeSet::from(["general.descriptives.unknown".to_string()]);
+        let problems = expected_facts(&entries, &[], &registered).expect_err("unknown ID");
+        assert!(problems[0].contains("absent from registry/additions"));
+    }
+
+    #[test]
+    fn actual_catalog_must_match_ids_priorities_tiers_and_status() {
+        let facts = small_facts();
+        assert_eq!(compare_catalog(&facts, &small_catalog()), &[] as &[String]);
+
+        let mut broken = small_catalog();
+        broken.contract = "2.0".to_string();
+        broken.methods[0].priority = Priority::P2;
+        broken.methods[0].status = MethodStatus::Planned;
+        broken.methods[1].status = MethodStatus::Implemented;
+        broken.methods[1].family = "wrong".to_string();
+        broken.methods.push(descriptor(
+            "general.descriptives.extra",
+            Priority::P3,
+            MethodStatus::Planned,
+        ));
+        broken.methods.push(broken.methods[0].clone());
+        let problems = compare_catalog(&facts, &broken).join("\n");
+        for expected in [
+            "catalog contract",
+            "duplicate catalog ID",
+            "has priority P2, expected P1",
+            "expected implemented from registration",
+            "expected planned from registration",
+            "has family `wrong`",
+            "catalog has unexpected ID `general.descriptives.extra`",
+        ] {
+            assert!(problems.contains(expected), "{expected}\n{problems}");
+        }
+
+        let mut missing = small_catalog();
+        missing.methods.pop();
+        assert!(
+            compare_catalog(&facts, &missing)[0]
+                .contains("catalog is missing `general.descriptives.explore`")
+        );
+    }
+
+    #[test]
     fn the_prompt_of_this_repository_is_consistent() {
         let root = crate::ci::workspace_root();
         let prompt = derived::read(&root, derived::PROMPT).expect("prompt");
         let entries = parse(&prompt).expect("consistent");
+        assert_eq!(entries.len(), 882);
         assert_eq!(tally(&entries, ""), [143, 313, 426]);
+        assert_eq!(baseline(&entries), Ok(()));
+    }
+
+    #[test]
+    fn the_actual_engine_catalog_of_this_repository_is_consistent() {
+        let root = crate::ci::workspace_root();
+        let facts = facts(&root).expect("registration facts");
+        let catalog = machine_catalog().expect("engine catalog");
+        assert_eq!(compare_catalog(&facts, &catalog), &[] as &[String]);
+        assert_eq!(facts.registry, 882);
+        assert_eq!(facts.methods.len(), 882 + facts.additions);
+        assert_eq!(facts.implemented() + facts.planned(), facts.methods.len());
     }
 }

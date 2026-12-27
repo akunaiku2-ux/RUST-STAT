@@ -15,7 +15,10 @@ object.workspace = true
 schemars = { version = "=1.2.3", default-features = false, features = ["std"] }
 serde = "1.0"
 serde_json.workspace = true
+stat-api = { path = "../../rust-core/stat-api" }
 stat-contract = { path = "../../rust-core/stat-contract" }
+stat-data = { path = "../../rust-core/stat-data" }
+stat-methods = { path = "../../rust-core/stat-methods" }
 toml.workspace = true
 yaml-rust2.workspace = true
 
