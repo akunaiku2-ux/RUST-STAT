@@ -1,9 +1,13 @@
 //! `econ.ts`: unit-root tests, filters and decompositions, autoregressions
 //! and cointegration tests. Specification: `docs/literature/econ-ts.md`.
 
+mod acf_pacf;
 mod arima;
 mod coint;
 mod filters;
+mod forecast_eval;
+mod garch;
+mod granger;
 mod tables;
 mod unitroot;
 mod var;
@@ -24,13 +28,17 @@ pub(crate) const VARIABLES: &str = "variables";
 /// Exogenous regressors of `sarimax`.
 pub(crate) const EXOG: &str = "exog";
 
-/// Registers the fourteen methods of part 1 of C-119.
+/// Registers the methods of C-119 part 1 and C-120 part 2.
 pub(crate) fn register(registry: &mut stat_data::method::MethodRegistry) {
     unitroot::register(registry);
     filters::register(registry);
     var::register(registry);
     arima::register(registry);
     coint::register(registry);
+    garch::register(registry);
+    granger::register(registry);
+    forecast_eval::register(registry);
+    acf_pacf::register(registry);
 }
 
 /// Why a p-value is undefined: outside the tabulated surfaces.

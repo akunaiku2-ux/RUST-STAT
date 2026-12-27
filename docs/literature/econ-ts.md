@@ -567,6 +567,138 @@ Note on the ref q convention: statsmodels' UECM order q^ref_i
 counts the level term, so q^ref_i = q_i + 1 in this specification;
 the Stata example above uses q^ref = (1, 3, 2) = our q = (0, 2, 1).
 
+## `econ.ts.vecm` — Vector error-correction model (C-120)
+
+    Δy_t = Π·y_{t-1} + Σ_{i=1..k_ar_diff} Γ_i·Δy_{t-i} + det terms + ε_t,
+    Π = α·β'
+
+with β the (k × r) cointegrating matrix (augmented by any deterministic
+terms inside the relation). Options: `rank` r (default 1, 0 ≤ r ≤ k),
+`k_ar_diff` (default 1), `deterministic` ∈ {`n`, `co`, `ci`, `lo`, `li`,
+`colo`, `cili`} (default `co`) with the reference placements (const/trend
+outside `co`/`lo`, inside `ci`/`li`; `colo` = const outside + trend
+outside, `cili` = const inside + trend inside). Estimation is the
+reference ML reduced-rank regression on the sample after the presample
+(p = k_ar_diff + 1 levels, T = n − p): residualise Δy and the augmented
+lagged levels on Δx (lagged differences plus outside deterministics),
+form S00, S01, S11, take the r largest generalized eigenvalues and
+eigenvectors v, set β̃ = S11^{-1/2}v (top r×r block then normalised to
+the identity), α = S01 β̃ (β̃'S11β̃)^{-1}, Γ and the outside-deterministic
+coefficients from the regression of Δy − αβ̃'y_{t-1} on Δx, and
+Σ_u = RSS/T. Trend timing inside the relation is j + p and outside
+j + p + 1 at estimation index j = 0..T−1 (the reference convention).
+Outputs: `alpha` (row = equation variable, column = cointegration
+index 1..r, value), `beta` (row = variable or inside-deterministic term
+(`const`/`trend`), column, value), `gamma` (equation, term
+(`lag{i}_{var}`, `const`, `trend`), estimate), `fit` (`rank`,
+`k_ar_diff`, `nobs`, `log_likelihood` with
+llf = −T/2·(k·log 2π + logdet Σ_u + k)). Rank 0 reduces to a VAR in
+differences (α and β tables empty).
+
+Anchor (log macrodata levels realgdp/realcons/realinv, r = 1,
+k_ar_diff = 1, deterministic `co`): α = (−0.0005697308, 0.0001281545,
+−0.0071397585), β = (1, −20.0969063879, 15.6607698598), Γ row 1 =
+(−0.3145163602, 0.741242671, 0.0609022066), outside const =
+(−0.0270795592, 0.0131823264, −0.4000221732), llf = 1972.6571071290368,
+T = 201.
+
+## `econ.ts.granger` — Granger causality tests (C-120)
+
+Generalisation of the reference bivariate tests: `response` is the
+target series y, `variables` (≥ 1) are the candidate causes X. For each
+lag order p = 1..`max_lag` (default 4), on the common sample of that
+order, the unrestricted regression of y_t on the deterministics
+(`trend`, default `c`) and p lags of (y, X) is compared with the
+restricted regression without the X lags (df_num = p·|X|). Statistics:
+the SSR F statistic, the SSR chi-square T·(RSS_r − RSS_u)/RSS_u, and
+the Gaussian likelihood-ratio statistic −2(llf_r − llf_u), each with
+its F or chi-square p-value (the reference's fourth, parameter-based F
+test is numerically identical to the SSR F). A perfect unrestricted fit
+(zero RSS) is an error, as in the reference. Output `test`: `lags`,
+`f_statistic`, `f_p_value`, `chi2_statistic`, `chi2_p_value`,
+`lr_statistic`, `lr_p_value`, `nobs`, `df_resid` per order.
+
+Anchor (Δlog realgdp ← Δlog realcons, trend `c`): lag 1: F = 28.9969709,
+χ² = 29.4363189, LR = 27.4705981 (df_resid 198); lag 4: F = 11.0070212,
+χ² = 46.12466026, LR = 41.4635694 (df_resid 189).
+
+## `econ.ts.garch`, `econ.ts.egarch`, `econ.ts.gjr_garch` (C-120)
+
+Gaussian conditional-variance models on the residuals
+ε_t = y_t − μ (μ estimated under `mean = constant`, the default, and
+zero under `mean = zero`), estimated by maximum likelihood over all
+observations and maximised by multi-start Nelder–Mead with a BFGS
+polish on the constraint-penalised objective; standard errors from the
+numerical Hessian of the unpenalised log-likelihood at the optimum.
+
+- `garch` (`p`, `q` default 1): σ²_t = ω + Σ_{i=1..p} α_i ε²_{t-i} +
+  Σ_{j=1..q} β_j σ²_{t-j}.
+- `gjr_garch` (`p`, `o`, `q` default 1): adds
+  Σ_{j=1..o} γ_j ε²_{t-j}·1[ε_{t-j} < 0].
+- `egarch` (`p`, `o`, `q` default 1): log σ²_t = ω +
+  Σ α_i (|z_{t-i}| − √(2/π)) + Σ γ_i z_{t-i} + Σ β_j log σ²_{t-j},
+  z_t = ε_t/σ_t.
+
+Startup (the reference convention): a backcast b = Σ_{i<min(75,n)} w_i
+ε̃²_i with w_i ∝ 0.94^i from the *initial* residuals ε̃ (sample-mean
+centred under `mean = constant`, raw y under `mean = zero`) is held
+fixed during estimation; pre-sample ε² and σ² lags take the value b,
+pre-sample GJR terms take γ·0.5·b, pre-sample EGARCH z terms are
+omitted and pre-sample log σ² lags take log b. Constraints (penalised):
+GARCH/GJR — ω > 0, α_i ≥ 0, γ_j ≥ −α_j for j ≤ p and γ_j ≥ 0 after,
+β_j ≥ 0, Σα + ½Σγ + Σβ < 1; EGARCH — Σβ < 1. Outputs: `coefficients`
+(term `const`, `omega`, `alpha1`…, `gamma1`…, `beta1`…; estimate,
+std_error, z_value, p_value), `fit` (`log_likelihood`, `aic`, `bic`,
+`nobs`, `n_params`), `variance` (`index`, `conditional_variance`).
+
+Anchors (arch, BSD; y = 100·Δlog realgdp, n = 202, mean constant,
+normal): GARCH(1,1): μ 0.85174873, ω 0.03322788, α 0.23643621,
+β 0.74852538, llf −244.59051100550636. GJR(1,1,1): μ 0.87233896,
+ω 0.05637906, α 0.1705032, γ 0.30347899, β 0.64910704,
+llf −243.18561828321032. EGARCH(1,1,1): μ 0.85478153, ω −0.05251856,
+α 0.48012854, γ −0.15456501, β 0.86292913, llf −240.64338283817273.
+
+## `econ.ts.forecast_eval` — Forecast accuracy and Diebold–Mariano (C-120)
+
+`response` holds the actuals y; `variables` (≥ 2) are competing
+forecasts of the same length. Per forecast the `accuracy` table reports
+mse, rmse, mae, bias (mean of y − f) and mape (mean |(y − f)/y|;
+undefined when any actual is zero). The `dm_test` table compares the
+first forecast (`forecast_a`) with each subsequent one (`forecast_b`)
+under the loss `criterion` ∈ {`mse`, `mae`, `mape`, `poly`} (default
+`mse`; `poly` uses |y − f|^`power`, `power` default 2): with the loss
+differential d_t the statistic is d̄ over its Newey–West (Bartlett)
+standard error with `lags` lags (default 0 = automatic
+max(h − 1, ceil(T^{1/3})) at horizon `h` = `horizon`, default 1); under
+`harvey_adj` (default false) the statistic is rescaled by
+√((T + 1 − 2h + h(h − 1)/T)/T) and the p-value taken from t_{T−1},
+otherwise from the standard normal (two-sided throughout).
+
+Anchor (y = Δlog realcons, naive lag forecast vs constant-mean
+forecast): DM (mse, plain) = 3.0889492693970673 (p 0.002008657349727996,
+lags 6); DM (mae, HLN) = 3.555952950224637 (p 0.0004695963896414262).
+
+## `econ.ts.acf_pacf` — Autocorrelations and partial autocorrelations (C-120)
+
+ACF from the demeaned autocovariances with divisor n (`adjusted`
+false, default) or n − k (`adjusted` true); ρ_k = γ_k/γ_0. Bartlett
+confidence intervals at `alpha` (default 0.05): the lag-0 interval is
+degenerate, lag 1 has variance 1/n, and lag k ≥ 2 has variance
+(1/n)(1 + 2Σ_{j=1}^{k−1} ρ_j²). PACF by `pacf_method`: `ywadjusted`
+(default) Yule–Walker on the adjusted autocovariances, `yw` on the
+unadjusted ones (both via the Levinson–Durbin recursion), or `ols`
+(per-order regression on a constant and the lags); intervals
+±z_{1−α/2}/√n for lags ≥ 1. `lags` = 0 (default) selects
+min(int(10·log10 n), n − 1) for the ACF and min(int(10·log10 n),
+n//2 − 1) (at least 1) for the PACF; a requested PACF lag count above
+n//2 is an error (the reference behaviour). Outputs: `acf` and `pacf`
+tables (`lag`, `acf`/`pacf`, `ci_lower`, `ci_upper`).
+
+Anchors (macrodata unemp, n = 203): ACF lags 1..3 = 0.95614769,
+0.87964048, 0.79278695 (adjusted: 0.96088109, 0.88839312, 0.80467876);
+PACF (ywadjusted) lags 1..3 = 0.96088109, −0.454966484, −0.00280073703;
+PACF (ols) lag 1..3 = 0.98804418, −0.67997394, 0.0680482.
+
 ## Edge cases
 
 - A series shorter than the method needs (regression degrees of

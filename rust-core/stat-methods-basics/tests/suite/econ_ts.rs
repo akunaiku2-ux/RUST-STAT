@@ -719,6 +719,287 @@ fn ardl_bounds_dane_printed() {
 
 // Reference data (printed fixtures, BSD sources; see docs/literature/econ-ts.md).
 
+
+const VECM: &str = "econ.ts.vecm";
+const GRANGER: &str = "econ.ts.granger";
+const GARCH: &str = "econ.ts.garch";
+const EGARCH: &str = "econ.ts.egarch";
+const GJR: &str = "econ.ts.gjr_garch";
+const FORECAST_EVAL: &str = "econ.ts.forecast_eval";
+const ACF_PACF: &str = "econ.ts.acf_pacf";
+
+#[test]
+fn vecm_printed() {
+    let log_gdp: Vec<f64> = MACRO_REALGDP.iter().map(|v| libm::log(*v)).collect();
+    let log_cons: Vec<f64> = MACRO_REALCONS.iter().map(|v| libm::log(*v)).collect();
+    let log_inv: Vec<f64> = MACRO_REALINV.iter().map(|v| libm::log(*v)).collect();
+    let data = dataset(
+        DatasetBuilder::new()
+            .numeric("realgdp", &log_gdp)
+            .numeric("realcons", &log_cons)
+            .numeric("realinv", &log_inv),
+    );
+    let names = ["realgdp", "realcons", "realinv"];
+    let request = MethodRequest::new(VECM, "ds-1")
+        .with_role("variables", &names)
+        .with_option("rank", 1)
+        .with_option("k_ar_diff", 1)
+        .with_option("deterministic", "co");
+    let output = run(&data, &request);
+    let alpha = numbers(table(&output, "alpha"), "value");
+    assert!(close(alpha[0], -0.0005697308, 1e-9), "{}", alpha[0]);
+    assert!(close(alpha[1], 0.0001281545, 1e-9), "{}", alpha[1]);
+    assert!(close(alpha[2], -0.0071397585, 1e-9), "{}", alpha[2]);
+    let beta = numbers(table(&output, "beta"), "value");
+    assert!(close(beta[0], 1.0, 1e-12), "{}", beta[0]);
+    assert!(rel_close(beta[1], -20.0969063879, 1e-7), "{}", beta[1]);
+    assert!(rel_close(beta[2], 15.6607698598, 1e-7), "{}", beta[2]);
+    let gamma = numbers(table(&output, "gamma"), "estimate");
+    // Equation-major rows: lag1 terms then const, per equation.
+    let expected_gamma = [
+        -0.3145163602, 0.7412426710, 0.0609022066, -0.0270795592,
+        -0.1393475469, 0.3288845881, 0.0418543864, 0.0131823264,
+        -1.9258635500, 4.5227959397, 0.3381235681, -0.4000221732,
+    ];
+    for (actual, expected) in gamma.iter().zip(expected_gamma.iter()) {
+        assert!(rel_close(*actual, *expected, 1e-6), "{} vs {}", actual, expected);
+    }
+    assert!(close(cell(&output, "fit", "log_likelihood", 0), 1972.6571071290368, 1e-4));
+    assert!(close(cell(&output, "fit", "nobs", 0), 201.0, 0.0));
+
+    // Rank 0 reduces to a VAR in differences: alpha/beta empty.
+    let request0 = MethodRequest::new(VECM, "ds-1")
+        .with_role("variables", &names)
+        .with_option("rank", 0)
+        .with_option("k_ar_diff", 1)
+        .with_option("deterministic", "co");
+    let output0 = run(&data, &request0);
+    assert!(numbers(table(&output0, "alpha"), "value").is_empty());
+    assert!(numbers(table(&output0, "beta"), "value").is_empty());
+    assert!(cell(&output0, "gamma", "estimate", 0).is_finite());
+}
+
+#[test]
+fn granger_printed() {
+    let (gdp, cons, _inv) = macro_logs();
+    let data = dataset(
+        DatasetBuilder::new()
+            .numeric("realgdp", &gdp)
+            .numeric("realcons", &cons),
+    );
+    let request = MethodRequest::new(GRANGER, "ds-1")
+        .with_role("response", &["realgdp"])
+        .with_role("variables", &["realcons"])
+        .with_option("max_lag", 4)
+        .with_option("trend", "c");
+    let output = run(&data, &request);
+    let f_stat = numbers(table(&output, "test"), "f_statistic");
+    let chi2 = numbers(table(&output, "test"), "chi2_statistic");
+    let lr = numbers(table(&output, "test"), "lr_statistic");
+    assert!(rel_close(f_stat[0], 28.9969709, 1e-6), "{}", f_stat[0]);
+    assert!(rel_close(chi2[0], 29.4363189, 1e-6), "{}", chi2[0]);
+    assert!(rel_close(lr[0], 27.4705981, 1e-6), "{}", lr[0]);
+    assert!(rel_close(f_stat[1], 19.0353176, 1e-6), "{}", f_stat[1]);
+    assert!(rel_close(f_stat[2], 13.5290023, 1e-6), "{}", f_stat[2]);
+    assert!(rel_close(f_stat[3], 11.0070212, 1e-6), "{}", f_stat[3]);
+    let p_f = cell(&output, "test", "f_p_value", 0);
+    assert!(p_f > 0.0 && p_f < 1e-6, "{p_f}");
+    assert!(close(cell(&output, "test", "df_resid", 0), 198.0, 0.0));
+    assert!(close(cell(&output, "test", "df_resid", 3), 189.0, 0.0));
+    assert!(close(cell(&output, "test", "nobs", 0), 201.0, 0.0));
+}
+
+#[test]
+fn granger_needs_cause_and_response() {
+    let (gdp, _cons, _inv) = macro_logs();
+    let data = one_series("y", &gdp);
+    let request = MethodRequest::new(GRANGER, "ds-1").with_role("response", &["y"]);
+    assert!(try_run(&data, &request).is_err());
+}
+
+fn pct_growth() -> Vec<f64> {
+    MACRO_REALGDP
+        .windows(2)
+        .map(|w| 100.0 * (libm::log(w[1]) - libm::log(w[0])))
+        .collect()
+}
+
+fn vol_coef(output: &MethodResult, term: &str) -> f64 {
+    let terms = texts(table(output, "coefficients"), "term");
+    let ests = numbers(table(output, "coefficients"), "estimate");
+    let pos = terms.iter().position(|t| *t == term).expect("term present");
+    ests[pos]
+}
+
+#[test]
+fn garch_printed() {
+    let y = pct_growth();
+    let data = one_series("y", &y);
+    let request = response_request(GARCH);
+    let output = run(&data, &request);
+    assert!(close(vol_coef(&output, "const"), 0.85174873, 2e-3), "{}", vol_coef(&output, "const"));
+    assert!(close(vol_coef(&output, "omega"), 0.03322788, 2e-3));
+    assert!(close(vol_coef(&output, "alpha1"), 0.23643621, 2e-3));
+    assert!(close(vol_coef(&output, "beta1"), 0.74852538, 2e-3));
+    let llf = cell(&output, "fit", "log_likelihood", 0);
+    assert!(llf >= -244.59051100550636 - 0.01, "{llf}");
+    assert!(close(llf, -244.59051100550636, 0.05), "{llf}");
+    assert!(close(cell(&output, "fit", "nobs", 0), 202.0, 0.0));
+    assert!(close(cell(&output, "fit", "n_params", 0), 4.0, 0.0));
+    let variances = numbers(table(&output, "variance"), "conditional_variance");
+    assert_eq!(variances.len(), 202);
+    assert!(variances.iter().all(|v| *v > 0.0));
+}
+
+#[test]
+fn gjr_garch_printed() {
+    let y = pct_growth();
+    let data = one_series("y", &y);
+    let request = response_request(GJR);
+    let output = run(&data, &request);
+    assert!(close(vol_coef(&output, "const"), 0.87233896, 3e-3));
+    assert!(close(vol_coef(&output, "omega"), 0.05637906, 3e-3));
+    assert!(close(vol_coef(&output, "alpha1"), 0.1705032, 3e-3));
+    assert!(close(vol_coef(&output, "gamma1"), 0.30347899, 5e-3));
+    assert!(close(vol_coef(&output, "beta1"), 0.64910704, 3e-3));
+    let llf = cell(&output, "fit", "log_likelihood", 0);
+    assert!(llf >= -243.18561828321032 - 0.01, "{llf}");
+    assert!(close(llf, -243.18561828321032, 0.05), "{llf}");
+}
+
+#[test]
+fn egarch_printed() {
+    let y = pct_growth();
+    let data = one_series("y", &y);
+    let request = response_request(EGARCH);
+    let output = run(&data, &request);
+    assert!(close(vol_coef(&output, "const"), 0.85478153, 3e-3));
+    assert!(close(vol_coef(&output, "omega"), -0.05251856, 3e-3));
+    assert!(close(vol_coef(&output, "alpha1"), 0.48012854, 5e-3));
+    assert!(close(vol_coef(&output, "gamma1"), -0.15456501, 5e-3));
+    assert!(close(vol_coef(&output, "beta1"), 0.86292913, 3e-3));
+    let llf = cell(&output, "fit", "log_likelihood", 0);
+    assert!(llf >= -240.64338283817273 - 0.01, "{llf}");
+    assert!(close(llf, -240.64338283817273, 0.05), "{llf}");
+}
+
+#[test]
+fn garch_constant_series_is_error() {
+    let data = one_series("y", &[3.0; 40]);
+    assert!(try_run(&data, &response_request(GARCH)).is_err());
+    assert!(try_run(&data, &response_request(EGARCH)).is_err());
+    assert!(try_run(&data, &response_request(GJR)).is_err());
+}
+
+fn dm_dataset() -> Dataset {
+    let y = diff_log(&MACRO_REALCONS);
+    let mean = y.iter().sum::<f64>() / y.len() as f64;
+    let mut fa = vec![0.0];
+    fa.extend_from_slice(&y[..y.len() - 1]);
+    let fb = vec![mean; y.len()];
+    dataset(
+        DatasetBuilder::new()
+            .numeric("y", &y)
+            .numeric("fa", &fa)
+            .numeric("fb", &fb),
+    )
+}
+
+#[test]
+fn forecast_eval_printed() {
+    let data = dm_dataset();
+    let make = |harvey: bool, criterion: &str| {
+        MethodRequest::new(FORECAST_EVAL, "ds-1")
+            .with_role("response", &["y"])
+            .with_role("variables", &["fa", "fb"])
+            .with_option("criterion", criterion)
+            .with_option("harvey_adj", harvey)
+    };
+    let output = run(&data, &make(false, "mse"));
+    let stat = cell(&output, "dm_test", "statistic", 0);
+    let p_value = cell(&output, "dm_test", "p_value", 0);
+    assert!(close(stat, 3.0889492693970673, 1e-9), "{stat}");
+    assert!(close(p_value, 0.002008657349727996, 1e-9), "{p_value}");
+    assert!(close(cell(&output, "dm_test", "lags", 0), 6.0, 0.0));
+    assert!(close(cell(&output, "dm_test", "nobs", 0), 202.0, 0.0));
+
+    let output_hln = run(&data, &make(true, "mse"));
+    let stat_hln = cell(&output_hln, "dm_test", "statistic", 0);
+    let p_hln = cell(&output_hln, "dm_test", "p_value", 0);
+    assert!(close(stat_hln, 3.081293869103605, 1e-9), "{stat_hln}");
+    assert!(close(p_hln, 0.0023498210920925838, 1e-9), "{p_hln}");
+
+    let output_mae = run(&data, &make(false, "mae"));
+    let stat_mae = cell(&output_mae, "dm_test", "statistic", 0);
+    assert!(close(stat_mae, 3.5647876295558256, 1e-9), "{stat_mae}");
+
+    // Accuracy rows exist for both forecasts and are finite.
+    let mses = numbers(table(&output, "accuracy"), "mse");
+    assert_eq!(mses.len(), 2);
+    assert!(mses.iter().all(|v| v.is_finite() && *v > 0.0));
+}
+
+#[test]
+fn acf_pacf_printed() {
+    let data = macro_unemp();
+    let request = response_request(ACF_PACF).with_option("lags", 10);
+    let output = run(&data, &request);
+    let acf = numbers(table(&output, "acf"), "acf");
+    let expected_acf = [
+        1.0, 0.95614769, 0.87964048, 0.79278695, 0.70633772, 0.62703196, 0.55577557,
+        0.49050306, 0.42883932, 0.37625982, 0.33159204,
+    ];
+    assert_eq!(acf.len(), expected_acf.len());
+    for (actual, expected) in acf.iter().zip(expected_acf.iter()) {
+        assert!(close(*actual, *expected, 1e-7), "{} vs {}", actual, expected);
+    }
+    let pacf = numbers(table(&output, "pacf"), "pacf");
+    let expected_pacf = [
+        1.0, 0.96088109, -0.454966484, -0.00280073703, -0.000303139600, 0.0313136910,
+        -0.0101684817, -0.0312559448, -0.0370196746, 0.0864484350, -0.0159151128,
+    ];
+    assert_eq!(pacf.len(), expected_pacf.len());
+    for (actual, expected) in pacf.iter().zip(expected_pacf.iter()) {
+        assert!(close(*actual, *expected, 1e-7), "{} vs {}", actual, expected);
+    }
+
+    // Adjusted ACF.
+    let request_adj = response_request(ACF_PACF)
+        .with_option("lags", 5)
+        .with_option("adjusted", true);
+    let output_adj = run(&data, &request_adj);
+    let acf_adj = numbers(table(&output_adj, "acf"), "acf");
+    let expected_adj = [1.0, 0.96088109, 0.88839312, 0.80467876, 0.72053546, 0.6428661];
+    for (actual, expected) in acf_adj.iter().zip(expected_adj.iter()) {
+        assert!(close(*actual, *expected, 1e-7), "{} vs {}", actual, expected);
+    }
+
+    // OLS PACF.
+    let request_ols = response_request(ACF_PACF)
+        .with_option("lags", 10)
+        .with_option("pacf_method", "ols");
+    let output_ols = run(&data, &request_ols);
+    let pacf_ols = numbers(table(&output_ols, "pacf"), "pacf");
+    let expected_ols = [
+        1.0, 0.98804418, -0.67997394, 0.0680482, -0.03680567, 0.08014381, -0.05814555,
+        -0.09134986, 0.05586672, 0.16594103, -0.16514345,
+    ];
+    for (actual, expected) in pacf_ols.iter().zip(expected_ols.iter()) {
+        assert!(close(*actual, *expected, 1e-7), "{} vs {}", actual, expected);
+    }
+
+    // Default lag counts: ACF min(int(10*log10 203), 202) = 23 rows 0..=23;
+    // PACF min(23, 100) = 23.
+    let output_default = run(&data, &response_request(ACF_PACF));
+    assert_eq!(numbers(table(&output_default, "acf"), "acf").len(), 24);
+    assert_eq!(numbers(table(&output_default, "pacf"), "pacf").len(), 24);
+
+    // Requested lags above n/2 are an error.
+    let data_short = one_series("y", &[1.0, 2.0, 4.0, 7.0, 11.0, 16.0, 22.0, 29.0]);
+    let request_bad = response_request(ACF_PACF).with_option("lags", 5);
+    assert!(try_run(&data_short, &request_bad).is_err());
+}
+
 const MACRO_UNEMP: [f64; 203] = [
     5.8, 5.1, 5.3, 5.6, 5.2, 5.2, 5.6, 6.3, 6.8, 7.0, 6.8, 6.2, 5.6, 5.5, 5.6, 5.5, 5.8, 5.7, 5.5,
     5.6, 5.5, 5.2, 5.0, 5.0, 4.9, 4.7, 4.4, 4.1, 3.9, 3.8, 3.8, 3.7, 3.8, 3.8, 3.8, 3.9, 3.7, 3.5,
