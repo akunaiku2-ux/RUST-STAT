@@ -989,9 +989,8 @@ impl Method for ArdlMethod {
             // Common selection hold-back: the smallest start that fits
             // every candidate in the grid (p response lags back, or a
             // differenced regressor lag qs[v] back plus its own base).
-            let need_of = |p: usize, qs: &[usize]| {
-                p.max(qs.iter().copied().max().map_or(0, |m| m + 1))
-            };
+            let need_of =
+                |p: usize, qs: &[usize]| p.max(qs.iter().copied().max().map_or(0, |m| m + 1));
             let holdback = p_options
                 .iter()
                 .flat_map(|&p| q_options.iter().map(move |qs| need_of(p, qs)))

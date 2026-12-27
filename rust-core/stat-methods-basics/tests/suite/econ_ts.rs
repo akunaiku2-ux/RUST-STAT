@@ -635,7 +635,10 @@ fn johansen_critical_values_undefined_beyond_table() {
         // Deterministic pseudo-random values: smooth series would make
         // the Johansen moment matrices singular before the critical
         // values are even consulted.
-        let mut state = 0x2545_F491_4F6C_DD1Du64 ^ u64::try_from(v).unwrap().wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        let mut state = 0x2545_F491_4F6C_DD1Du64
+            ^ u64::try_from(v)
+                .unwrap()
+                .wrapping_mul(0x9E37_79B9_7F4A_7C15);
         let values: Vec<f64> = (0..60)
             .map(|i| {
                 state = state
@@ -1575,7 +1578,10 @@ fn debug_pages_tmp() {
             .expect("a page file");
         let page = stat_report::page::render(&descriptor, Some(&text)).expect("render");
         if !page.unwritten.is_empty() {
-            report.push_str(&format!("{} UNWRITTEN {:?}\n", descriptor.id, page.unwritten));
+            report.push_str(&format!(
+                "{} UNWRITTEN {:?}\n",
+                descriptor.id, page.unwritten
+            ));
         }
         if page.text != text {
             let a: Vec<char> = text.chars().collect();

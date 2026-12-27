@@ -144,8 +144,7 @@ pub(crate) fn var_fit(
     let x = design(&columns, t);
     let mut beta = Vec::with_capacity(k);
     let mut resid = Matrix::zeros(t, k);
-    let (mut dropped_rank, mut dropped, mut xtx_inv) =
-        (0, Vec::new(), Matrix::zeros(m, m));
+    let (mut dropped_rank, mut dropped, mut xtx_inv) = (0, Vec::new(), Matrix::zeros(m, m));
     for v in 0..k {
         let response: Vec<f64> = (lags..n).map(|i| data[v][i]).collect();
         let fit = ols(&x, &response)?;
