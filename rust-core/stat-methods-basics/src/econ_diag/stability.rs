@@ -285,7 +285,7 @@ impl Method for ChowMethod {
             let b = (frac * n as f64).floor() as usize;
             if b <= k || n - b <= k {
                 return Err(err_short(
-                    "Segmen terlalu pendek untuk uji Chow.",
+                    "Bagian terlalu pendek untuk uji Chow.",
                     "A Chow segment is too short.",
                 ));
             }
@@ -314,7 +314,7 @@ impl Method for QuandtAndrewsMethod {
             "Quandt-Andrews supF test",
         )
         .with_description(
-            "Uji supF/supWald untuk satu patahan struktural dengan waktu tak diketahui, dengan nilai kritis asimtotik Andrews pada sampel tertrim.",
+            "Uji supF/supWald untuk satu patahan struktural dengan waktu yang tidak diketahui, dengan nilai kritis asimtotik Andrews pada sampel tertrim.",
             "Supremum Wald/F test for a single structural break of unknown timing, with Andrews asymptotic critical values over the trimmed sample.",
         )
         .with_profiles(&PROFILES)
@@ -372,7 +372,7 @@ impl Method for QuandtAndrewsMethod {
             let h = (trim * n as f64).ceil() as usize;
             if n < 2 * h || h <= k {
                 return Err(err_short(
-                    "Segmen terlalu pendek untuk uji Quandt-Andrews.",
+                    "Bagian terlalu pendek untuk uji Quandt-Andrews.",
                     "A Quandt-Andrews segment is too short.",
                 ));
             }
@@ -533,7 +533,7 @@ impl Method for BaiPerronMethod {
             let h = (trim * n as f64).ceil() as usize;
             if h <= k {
                 return Err(err_short(
-                    "Trimming terlalu kecil; segmen tidak melewati jumlah parameter.",
+                    "Trimming terlalu kecil; bagian tidak melewati jumlah parameter.",
                     "The trimming is too small; segments must exceed the parameter count.",
                 ));
             }

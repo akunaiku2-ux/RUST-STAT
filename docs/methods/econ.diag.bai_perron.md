@@ -6,7 +6,7 @@ Global least-squares search over the number and timing of structural breaks by d
 
 ## When to use it
 
-Use it when the coefficients of the regression of the `response` on a constant and the `variables` may have changed several times: for m = 0..`max_breaks` (default 5) breaks, the exact global minimum of the total residual sum of squares over all break sets with segment length at least ceil(`trim` * n) (`trim` default 0.15) is found by the Bai-Perron dynamic program over prefix Gram matrices. Each candidate model reports its SSR and BIC = n log(SSR/n) + ((m+1)k + m) log n, the BIC-minimising model is selected, and a Quandt-Andrews supF test of the first break at the same trimming accompanies the search. Break positions are 1-based first observations of the new regime.
+Use it when the coefficients of the regression of the `response` on a constant and the `variables` may have changed several times: for m = 0..`max_breaks` (default 5) breaks, the exact global minimum of the total residual sum of squares over all break sets with segment length at least ceil(trim times n) (`trim` default 0.15) is found by the Bai-Perron dynamic program over prefix Gram matrices. Each candidate model reports its SSR and BIC = n log(SSR/n) + ((m+1)k + m) log n, the BIC-minimising model is selected, and a Quandt-Andrews supF test of the first break at the same trimming accompanies the search. Break positions are 1-based first observations of the new regime.
 
 ## Assumptions
 

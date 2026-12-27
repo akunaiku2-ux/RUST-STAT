@@ -6,7 +6,7 @@ Supremum Wald/F test for a single structural break of unknown timing, with Andre
 
 ## When to use it
 
-Use it when the coefficients of the regression of the `response` on a constant and the `variables` may have changed once, at an unknown date: the Chow F statistic is computed at every candidate split whose first segment has at least ceil(`trim` * n) observations (`trim` default 0.15; Andrews trimming), and the maximum (supF, and supWald = k * supF) is reported with the 1-based break index at which it occurs. P-values and the 1/5/10% critical values come from the Andrews (1993) asymptotic distribution, tabulated by simulation for trims 0.05, 0.10, 0.15, 0.20, 0.25 and k = 1..8 design columns; off-grid trims or larger k leave the p-value and critical values undefined while the statistic itself is still reported.
+Use it when the coefficients of the regression of the `response` on a constant and the `variables` may have changed once, at an unknown date: the Chow F statistic is computed at every candidate split whose first segment has at least ceil(trim times n) observations (`trim` default 0.15; Andrews trimming), and the maximum (supF, and supWald = k times supF) is reported with the 1-based break index at which it occurs. P-values and the 1/5/10% critical values come from the Andrews (1993) asymptotic distribution, tabulated by simulation for trims 0.05, 0.10, 0.15, 0.20, 0.25 and k = 1..8 design columns; off-grid trims or larger k leave the p-value and critical values undefined while the statistic itself is still reported.
 
 ## Assumptions
 

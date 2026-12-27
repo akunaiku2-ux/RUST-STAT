@@ -6,7 +6,7 @@ F test of coefficient equality between the two regimes split at a given break fr
 
 ## When to use it
 
-Use it when a break date is hypothesized in advance: the regression of the `response` on a constant and the `variables` is fitted pooled and separately in the two regimes split after floor(`break_fraction` * n) observations (default one half), and F = ((RSS_pooled - RSS_1 - RSS_2)/k) / ((RSS_1 + RSS_2)/(n - 2k)) is compared with F(k, n-2k), k being the number of design columns. The reported break_index is the 1-based first observation of the second regime. For an unknown break date use the Quandt-Andrews test instead.
+Use it when a break date is hypothesized in advance: the regression of the `response` on a constant and the `variables` is fitted pooled and separately in the two regimes split after floor(break_fraction times n) observations (default one half), and F = ((RSS_pooled - RSS_1 - RSS_2)/k) / ((RSS_1 + RSS_2)/(n - 2k)) is compared with F(k, n-2k), k being the number of design columns. The reported break_index is the 1-based first observation of the second regime. For an unknown break date use the Quandt-Andrews test instead.
 
 ## Assumptions
 

@@ -12,7 +12,7 @@ stability tests). Per split group the computations repeat.
 Auxiliary regression of e on the original design and the first `nlags`
 lags of e, over rows nlags+1..n (zero-padded lags trimmed, the reference
 convention). `nlags` defaults to min(10, n div 5). Statistics:
-LM = (n - nlags) * R^2 of the auxiliary regression, chi-square with
+LM = `(n - nlags) * R^2` of the auxiliary regression, chi-square with
 `nlags` df; F = (R^2/nlags) / ((1-R^2)/(n - nlags - k - nlags)) with
 F(nlags, n - nlags - k - nlags). Requires n - nlags > k + nlags.
 Output `test`: `lm`, `lm_p_value`, `f_statistic`, `f_p_value`, `nlags`,
@@ -28,7 +28,7 @@ F 0.3652315916996476.
 
 The Breusch-Godfrey machinery applied to e^2: auxiliary regression of
 e^2 on a constant and its `nlags` lags (default min(10, n div 5));
-LM = (n - nlags - `ddof`) * R^2 (option `ddof`, default 0), chi-square
+LM = (n - nlags - ddof) times R^2 (option `ddof`, default 0), chi-square
 (`nlags`); F as above from the auxiliary regression. Output `test`:
 `lm`, `lm_p_value`, `f_statistic`, `f_p_value`, `nlags`, `ddof`, `nobs`.
 
@@ -39,7 +39,7 @@ LM 8.391908654898604 (p 0.07823219474693549), F 2.1355079824198597
 ## `econ.diag.breusch_pagan` — heteroskedasticity LM test
 
 Auxiliary regression of e^2 on the design. With `robust` true (default,
-the Koenker studentization) LM = n * R^2, chi-square with |X| df. With
+the Koenker studentization) LM = n times R^2, chi-square with |X| df. With
 `robust` false (the original Breusch-Pagan normalization) the auxiliary
 regression uses e^2 / mean(e^2) and LM = ESS/2. The F statistic is the
 overall-slopes F of the auxiliary regression in both cases. Output
@@ -85,8 +85,9 @@ BP 8.102994; h=10: LB 14.382455 (p 0.156250); h=20: LB 26.851740
 
 ## `econ.diag.chow` — Chow break test at a given point
 
-`break_fraction` (default 0.5) puts the break after b = floor(fraction
-* n) observations (the second regime starts at observation b+1,
+`break_fraction` (default 0.5) puts the break after
+b = floor(fraction times n) observations (the second regime starts at
+observation b+1,
 1-based); b > k and n - b > k are required. With pooled RSS_p and
 regime RSS_1, RSS_2: F = ((RSS_p - RSS_1 - RSS_2)/k) /
 ((RSS_1 + RSS_2)/(n - 2k)), F(k, n-2k). Output `test`: `statistic`,
@@ -98,8 +99,8 @@ Anchor (same regression, break_fraction 0.5, b = 101): F 1.4053175160
 ## `econ.diag.quandt_andrews` — supF test for an unknown break
 
 For every split with first segment length tau in [h, n-h],
-h = ceil(`trim` * n), `trim` default 0.15, the Chow F(tau); supF is the
-maximum, supWald = k * supF. The break index reported is tau+1
+h = ceil(trim times n), `trim` default 0.15, the Chow F(tau); supF is the
+maximum, supWald = k times supF. The break index reported is tau+1
 (1-based first observation of the second regime) at the maximum.
 P-values and critical values use the Andrews (1993) asymptotic
 distribution, tabulated by simulation (see below) for trim in
@@ -124,7 +125,7 @@ break_index 33 (first segment 32 observations).
 
 Exact global minimisation (Bai-Perron dynamic programming) of the total
 SSR over m breaks, m = 0..`max_breaks` (default 5), every segment at
-least h = ceil(`trim` * n) observations (`trim` default 0.15). Segment
+least h = ceil(trim times n) observations (`trim` default 0.15). Segment
 SSRs come from prefix Gram matrices. Per m the BIC is
 n log(SSR_m/n) + ((m+1)k + m) log n; the selected model minimises it.
 The supF(1|0) test of the first break reuses the Quandt-Andrews
@@ -160,7 +161,7 @@ exact value in the tests).
 ## `econ.diag.cusumsq` — recursive-residual CUSUMSQ
 
 With the same recursive residuals, S_j = sum_{t<=j} w_t^2 / sum w_t^2
-and D_j = S_j - j/m. The statistic is sqrt(m) * max_j |D_j|; under the
+and D_j = S_j - j/m. The statistic is `sqrt(m) * max_j |D_j|`; under the
 null sqrt(m) D converges to a Brownian bridge, so the p-value uses the
 Kolmogorov (two-sided Brownian-bridge supremum) survival function
 P(sup|BB| > x) = 2 sum_{j>=1} (-1)^{j-1} exp(-2 j^2 x^2), evaluated by
