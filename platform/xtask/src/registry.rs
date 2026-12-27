@@ -564,7 +564,7 @@ fn compare_catalog(facts: &CatalogFacts, catalog: &Catalog) -> Vec<String> {
         }
     }
     for id in actual.keys() {
-        if !expected.contains(id) {
+        if !expected.contains(*id) {
             problems.push(format!("catalog has unexpected ID `{id}`"));
         }
     }
