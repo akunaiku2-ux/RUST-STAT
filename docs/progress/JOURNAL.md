@@ -1595,3 +1595,37 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   integrasi UI A-037, Issue #93 dan advisory chrono Issue #104 tetap terpisah. Rancangan awal hanya
   mengubah PLATFORM/`contracts/v1` dan dokumen AGEN-1; bila kemudian terbukti memerlukan perubahan CORE,
   pekerjaan itu akan dipisahkan menjadi PR serial sendiri.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-27 UTC), P-042 implementasi merge dan closeout DONE
+
+- PR #108 merge squash sebagai `80c8f18c88d0aeabcef8daee5824a2465425ed21`; tree `4ffeea4e82ade96d361ddb5c9d5a750a0666987a`
+  identik dengan head `b42f8eb4776341b583b992745d18df43981a124d` yang diuji. Exact-head tersebut lulus
+  dev-rust `52092045172` (74 tes), autofix `52092149910` tanpa commit baru, dispatch CI `52092313559`
+  (fast `161073882886`, X64 `161076009446`, ARM64 `161076009510`, digest `161078126920`) dan guard
+  `52092316378` (`161073750321`). PR guard `52093893583`/`52097708058` serta check rollup PR CI
+  `52093893589` attempt 2 juga hijau: fast `161087974184`, X64 `161087936535`, ARM64 `161087934580`,
+  digest `161090568948`.
+- Attempt 1 PR `52093893589` tidak disembunyikan: job ARM64 `161080364495` gagal pada
+  `assumptions::normality_does_not_depend_on_scale_shift_or_direction` dengan values
+  `[-2.125, -1.5, -0.875]`, scale `1.154838088811207`, shift `-72.38606619869714`, successes 5 dan
+  local rejects 0. Counterexample dicatat di Issue #93 komentar `8118356466`; hanya job gagal yang
+  di-rerun tanpa perubahan head. Attempt 2 hijau tidak menghapus attempt merah dan bukan klaim root
+  cause/unrelatedness. Tidak ada file metode atau CORE yang diubah AGEN-1.
+- Merged-main `80c8f18` lulus CI `52097859170`: fast `161091620865`, X64 `161093201830`, ARM64
+  `161093201834`; digest `161096003494` skipped sesuai rule `github.event_name != 'push'`, bukan failure.
+  Guard push `52097859227` job `161091621532` juga hijau. Digest main melaporkan registry-check nol finding,
+  882 ID (P1/P2/P3 143/313/426), 56 tier/family, catalog 50 implemented/832 planned dan additions 0;
+  schema 10 root/30 file, purity, rustfmt, clippy, tes, doc dan lockfile juga nol finding.
+- Sinkronisasi branch sesi menggunakan `git merge --no-edit origin/main` sebagai
+  `09de8d861f6e87571ab25e496150e0285b0075c4`, bukan reset/force-push. Tree sync sama dengan main dan
+  head implementasi; pemeriksaan range non-merge setelah mengecualikan sync point menghasilkan nol.
+  Sync sudah didorong ke branch sesi yang sama.
+- LEDGER/TRACEABILITY/CONTEXT closeout menandai P-042 **DONE/`terbukti` hanya untuk registri, katalog
+  aktual dan status registrasi C-002**: IDs/prioritas/tier/family/status dibandingkan dengan registrasi
+  independen dan `list_methods`, additions dibaca terpisah, serta blok per ID di STATUS dan METHODS-STATUS
+  mempunyai drift-check. Status ini diusulkan melalui PR closeout terpisah dan baru berlaku di main setelah
+  PR itu lulus serta merge. Dokumen turunan diregenerasi melalui autofix, bukan diedit tangan.
+- Batas tetap eksplisit: implemented berarti teregistrasi, bukan seluruh DoI B.8, verifikasi data referensi
+  P-011/P-012, integrasi UI A-037 atau release readiness. Issue #93 tetap OPEN dengan seluruh counterexample
+  tanpa root-cause/unrelatedness claim; advisory chrono Issue #104 dan full cargo deny tetap terpisah.
+  Tidak ada tugas berikutnya yang dimulai dalam record closeout ini.
