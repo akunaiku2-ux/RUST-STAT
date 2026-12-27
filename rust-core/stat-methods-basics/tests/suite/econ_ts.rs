@@ -1155,7 +1155,7 @@ fn bg_printed() {
         0.0874276756,
         1e-6
     ));
-    assert!(close(cell(&output, "test", "nobs", 0), 198.0, 0.0));
+    assert!(close(cell(&output, "test", "nobs", 0), 202.0, 0.0));
 }
 
 #[test]
@@ -1401,7 +1401,7 @@ fn cusum_printed() {
     assert!(close(*values.last().unwrap(), -19.49076007, 1e-5));
     assert!(close(
         cell(&output, "test", "max_ratio", 0),
-        0.70692133,
+        0.70939741,
         1e-6
     ));
     assert!(close(cell(&output, "test", "crosses", 0), 0.0, 0.0));

@@ -646,33 +646,20 @@ fn recursive_residuals(frame: &RegFrame) -> Result<Vec<f64>, EngineError> {
         ));
     }
     let row = |t: usize| -> Vec<f64> { frame.x_cols.iter().map(|c| c[t]).collect() };
-    let gram0 = Matrix::from_fn(k, k, |i, j| {
-        (0..k)
-            .map(|t| frame.x_cols[i][t] * frame.x_cols[j][t])
-            .sum::<f64>()
-    });
-    let rhs0: Vec<f64> = (0..k)
-        .map(|i| (0..k).map(|t| frame.x_cols[i][t] * frame.y[t]).sum())
-        .collect();
-    let mut beta = super::solve_spd(&gram0, &rhs0).ok_or_else(|| {
-        err_invalid(
+    // Initial fit and cross-product inverse from the QR engine on the
+    // first k rows (normal equations would lose accuracy here).
+    let initial = ols(&super::frame_design(frame, 0, k), &frame.y[..k])?;
+    if initial.rank < k {
+        return Err(err_invalid(
             "Matriks desain awal singular.",
             "The initial design matrix is singular.",
-        )
-    })?;
-    let mut inv: Vec<Vec<f64>> = vec![vec![0.0; k]; k];
-    for j in 0..k {
-        let e: Vec<f64> = (0..k).map(|i| if i == j { 1.0 } else { 0.0 }).collect();
-        let col = super::solve_spd(&gram0, &e).ok_or_else(|| {
-            err_invalid(
-                "Matriks desain awal singular.",
-                "The initial design matrix is singular.",
-            )
-        })?;
-        for (i, inv_row) in inv.iter_mut().enumerate() {
-            inv_row[j] = col[i];
-        }
+        ));
     }
+    let mut beta = initial.beta.clone();
+    let inv_full = initial.inverse_cross_product();
+    let mut inv: Vec<Vec<f64>> = (0..k)
+        .map(|i| (0..k).map(|j| inv_full[(i, j)]).collect())
+        .collect();
     let rows: Vec<Vec<f64>> = (k..n).map(&row).collect();
     let mut w = Vec::with_capacity(n - k);
     for (xt, yi) in rows.into_iter().zip(&frame.y[k..]) {
@@ -721,7 +708,7 @@ impl Method for CusumMethod {
         .with_slot(variables_slot(1))
         .with_verification(
             VerificationLevel::Published,
-            &["Direct computation on diff-log macrodata (m=199): sigma 0.00319387, first process value 0.06897356, last -19.49076007, maximum ratio 0.70692133 (no crossing); see docs/literature/econ-diag.md"],
+            &["Direct computation on diff-log macrodata (m=199): sigma 0.00319387, first process value 0.06897356, last -19.49076007, maximum ratio 0.70939741 (no crossing); see docs/literature/econ-diag.md"],
         )
         .with_reference(brown_durbin_evans_1975())
     }

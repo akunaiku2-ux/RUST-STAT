@@ -6,7 +6,7 @@ Tests normality of the regression residuals by their skewness and kurtosis again
 
 ## When to use it
 
-Use it to check whether the residuals of the regression of the `response` on a constant and the `variables` look normal: with sample skewness S and kurtosis K (divisors n), JB = n (S^2 + (K-3)^2/4) is compared with chi-square(2). With no `variables` the tested series is the response less its mean. Skewness and kurtosis are reported alongside so the direction of any departure is visible.
+Use it to check whether the residuals of the regression of the `response` on a constant and the `variables` look normal: with sample skewness S and kurtosis K (divisors n), JB = n (S^2/6 + (K-3)^2/24) is compared with chi-square(2). With no `variables` the tested series is the response less its mean. Skewness and kurtosis are reported alongside so the direction of any departure is visible.
 
 ## Assumptions
 

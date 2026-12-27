@@ -134,7 +134,10 @@ pub(crate) struct AuxTest {
 }
 
 /// Auxiliary regression of `series` on `extra` (or a constant) and the
-/// first `nlags` lags of `series`, over rows nlags..n. LM uses the factor
+/// first `nlags` lags of `series`. With `pad_zero` the sample is all n
+/// rows and the first `nlags` rows carry zero-padded lags (the
+/// Breusch-Godfrey reference convention); otherwise it is the last
+/// n - nlags rows (the ARCH convention). LM uses the factor
 /// `nobs - ddof`; the F statistic is the plain overall test of the lag
 /// block, as in the reference implementation.
 pub(crate) fn aux_lm_test(
@@ -142,6 +145,7 @@ pub(crate) fn aux_lm_test(
     extra: Option<&[Vec<f64>]>,
     nlags: usize,
     ddof: usize,
+    pad_zero: bool,
 ) -> Result<AuxTest, EngineError> {
     let n = series.len();
     if n <= nlags {
@@ -150,19 +154,26 @@ pub(crate) fn aux_lm_test(
             "Not enough observations for the lag test.",
         ));
     }
-    let nobs = n - nlags;
-    let y: Vec<f64> = series[nlags..].to_vec();
+    let start = if pad_zero { 0 } else { nlags };
+    let nobs = n - start;
+    let y: Vec<f64> = series[start..].to_vec();
     let mut columns: Vec<Vec<f64>> = Vec::new();
     match extra {
         Some(extra) => {
             for col in extra {
-                columns.push(col[nlags..].to_vec());
+                columns.push(col[start..].to_vec());
             }
         }
         None => columns.push(vec![1.0; nobs]),
     }
     for j in 1..=nlags {
-        columns.push(series[nlags - j..n - j].to_vec());
+        if pad_zero {
+            let mut col = vec![0.0; j];
+            col.extend_from_slice(&series[..n - j]);
+            columns.push(col);
+        } else {
+            columns.push(series[nlags - j..n - j].to_vec());
+        }
     }
     let ncols = columns.len();
     let df_resid = nobs as isize - ncols as isize;

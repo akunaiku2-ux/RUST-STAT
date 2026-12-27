@@ -182,9 +182,9 @@ impl Method for BreuschGodfreyMethod {
             let frame = reg_frame(group, request)?;
             let fit = full_fit(&frame)?;
             let nlags = lag_count(request, frame.n)?;
-            // Reference convention: the auxiliary regression runs over rows
-            // nlags..n with the design and true residual lags aligned there.
-            let aux = aux_lm_test(&fit.resid, Some(&frame.x_cols), nlags, 0)?;
+            // Reference convention: all n rows enter, with zero-padded
+            // lags in the first nlags rows.
+            let aux = aux_lm_test(&fit.resid, Some(&frame.x_cols), nlags, 0, true)?;
             let mut row = split_cells(&group.split);
             row.push(Cell::Number(aux.lm));
             row.push(Cell::Number(aux.lm_p));
@@ -269,7 +269,7 @@ impl Method for ArchLmMethod {
             let fit = full_fit(&frame)?;
             let nlags = lag_count(request, frame.n)?;
             let sq: Vec<f64> = fit.resid.iter().map(|e| e * e).collect();
-            let aux = aux_lm_test(&sq, None, nlags, ddof as usize)?;
+            let aux = aux_lm_test(&sq, None, nlags, ddof as usize, false)?;
             let mut row = split_cells(&group.split);
             row.push(Cell::Number(aux.lm));
             row.push(Cell::Number(aux.lm_p));
@@ -447,7 +447,7 @@ impl Method for JarqueBeraMethod {
             }
             let skew = m3 / libm::pow(m2, 1.5);
             let kurt = m4 / (m2 * m2);
-            let jb = n * (skew * skew + (kurt - 3.0) * (kurt - 3.0) / 4.0);
+            let jb = n / 6.0 * (skew * skew + (kurt - 3.0) * (kurt - 3.0) / 4.0);
             let mut row = split_cells(&group.split);
             row.push(Cell::Number(jb));
             row.push(Cell::Number(chi2_sf(jb, 2.0)));

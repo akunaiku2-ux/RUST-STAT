@@ -10,13 +10,13 @@ stability tests). Per split group the computations repeat.
 ## `econ.diag.breusch_godfrey` — serial-correlation LM test
 
 Auxiliary regression of e on the original design and the first `nlags`
-lags of e, over rows nlags+1..n (zero-padded lags trimmed, the reference
-convention). `nlags` defaults to min(10, n div 5). Statistics:
-LM = `(n - nlags) * R^2` of the auxiliary regression, chi-square with
-`nlags` df; F = (R^2/nlags) / ((1-R^2)/(n - nlags - k - nlags)) with
-F(nlags, n - nlags - k - nlags). Requires n - nlags > k + nlags.
+lags of e, over all n rows with the first `nlags` lag positions
+zero-padded (the reference convention). `nlags` defaults to
+min(10, n div 5). Statistics: LM = n * R^2 of the auxiliary regression,
+chi-square with `nlags` df; F = (R^2/nlags) / ((1-R^2)/(n - k - nlags))
+with F(nlags, n - k - nlags). Requires n > k + nlags.
 Output `test`: `lm`, `lm_p_value`, `f_statistic`, `f_p_value`, `nlags`,
-`nobs` (the auxiliary sample size).
+`nobs` (the auxiliary sample size, n).
 
 Anchor (diff-log macrodata: y = DL realgdp on DL realcons, DL realinv,
 n = 202, k = 3; statsmodels `acorr_breusch_godfrey`): nlags 4:
@@ -53,7 +53,7 @@ LM 2.693647338198094 (p 0.2600650026298696), F 1.3447534740927416
 ## `econ.diag.jarque_bera` — normality of the residuals
 
 With central moments m2, m3, m4 of e (divisor n), skewness S = m3/m2^1.5
-and kurtosis K = m4/m2^2: JB = n (S^2 + (K-3)^2/4), chi-square(2).
+and kurtosis K = m4/m2^2: JB = n (S^2/6 + (K-3)^2/24), chi-square(2).
 `variables` may be empty, in which case e is y less its mean. Output
 `test`: `statistic`, `p_value`, `skewness`, `kurtosis`, `nobs`.
 
@@ -155,7 +155,7 @@ j = 1..m, against the 5% BDE boundary lines
 1-based observation index or undefined, `nobs`).
 
 Anchor (same regression): sigma 0.00319387, W_1 0.06897356 (at
-observation 4), W_m -19.49076007, max_ratio about 0.707 (no crossing;
+observation 4), W_m -19.49076007, max_ratio 0.70939741 (no crossing;
 exact value in the tests).
 
 ## `econ.diag.cusumsq` — recursive-residual CUSUMSQ

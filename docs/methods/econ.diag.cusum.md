@@ -38,4 +38,4 @@ This method has no options.
 
 T2, compared with published values.
 
-- Direct computation on diff-log macrodata (m=199): sigma 0.00319387, first process value 0.06897356, last -19.49076007, maximum ratio 0.70692133 (no crossing); see docs/literature/econ-diag.md
+- Direct computation on diff-log macrodata (m=199): sigma 0.00319387, first process value 0.06897356, last -19.49076007, maximum ratio 0.70939741 (no crossing); see docs/literature/econ-diag.md

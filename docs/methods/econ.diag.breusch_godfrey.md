@@ -6,12 +6,12 @@ Lagrange-multiplier test for residual autocorrelation up to a chosen lag order, 
 
 ## When to use it
 
-Use it after fitting a regression of the `response` on a constant and the `variables` to test whether the residuals are serially correlated up to lag `nlags`. The residuals are regressed on the original design and their own first `nlags` lags over the last n - nlags observations; LM = (n - nlags) R^2 is compared with chi-square(`nlags`), and the equivalent F statistic on the lag coefficients is reported as well. `nlags` 0 (the default) uses min(10, n div 5). Unlike the Durbin-Watson statistic it stays valid when lagged responses are among the regressors.
+Use it after fitting a regression of the `response` on a constant and the `variables` to test whether the residuals are serially correlated up to lag `nlags`. The residuals are regressed on the original design and their own first `nlags` lags over all n observations, the first `nlags` rows carrying zero-padded lags; LM = n R^2 is compared with chi-square(`nlags`), and the equivalent F statistic on the lag coefficients is reported as well. `nlags` 0 (the default) uses min(10, n div 5). Unlike the Durbin-Watson statistic it stays valid when lagged responses are among the regressors.
 
 ## Assumptions
 
-- The auxiliary regression is estimated over rows nlags+1..n, so the reported nobs is smaller than the regression sample by the lag count.
-- The design must have strictly fewer columns than the auxiliary sample minus the lag block, otherwise the test is an error.
+- The auxiliary regression uses all n observations with zero-padded initial lags, as in the reference implementation.
+- The design plus the lag block must leave residual degrees of freedom, otherwise the test is an error.
 - Case weights are not supported.
 
 ## Variables
