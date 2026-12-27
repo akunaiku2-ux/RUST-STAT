@@ -1721,3 +1721,15 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   bukan diedit manual. **Status DONE dalam record closeout ini efektif di main setelah PR closeout
   sendiri lulus exact/PR, merge, dan memperoleh merged-main hijau**; sebelum itu status main tetap
   IN_PROGRESS. Tidak ada tugas berikutnya yang dimulai.
+- Catatan operasional closeout: commit awal `46629e5ec16f0ce94bbd9cacc86fee81b542c36b` keliru memakai
+  trailer `Workstream: PLATFORM`/`Agent: AGEN-1`; autofix `52133624561`/job `161206022278` gagal dengan
+  annotation `unknown workstream 'PLATFORM'` sebelum menghasilkan delta. Karena commit itu baru dibuat
+  dan belum mempunyai PR/merge, ia diamendemen menjadi `a7cd416c679b84a764393538d5bdb6cbe46d6007`
+  dengan token kanonik `Workstream: platform`/`Agent: 1` dan tree yang sama, lalu didorong dengan
+  `--force-with-lease` terikat pada SHA lama. Dua request dispatch yang sama-sama diterima kemudian
+  membuat run `52133787520` dan `52133796816`; yang pertama sukses dan membuat bot
+  `01577a8dcafc0514d9adc2bbf7a0ddd8e000fcfc`, sedangkan duplikat kedua gagal pada push non-fast-forward
+  setelah run pertama memajukan branch. Kegagalan duplikat ini bukan tes merah dan tidak digunakan
+  sebagai bukti produk. Exact guard `52133942456`/job `161207053320` pada bot hijau dengan nol finding;
+  exact CI `52133939851` masih menunggu hasil saat catatan ini ditulis. Tidak ada dispatch tambahan
+  untuk mengejar atau menyembunyikan kejadian tersebut.
