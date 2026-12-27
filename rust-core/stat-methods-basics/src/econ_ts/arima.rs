@@ -448,8 +448,7 @@ fn evaluate(
     // the post-startup observations, so add those terms back. The
     // maximiser is unaffected (the correction is constant given the
     // model dimensions).
-    let adjustment =
-        0.5 * filtered.used_for_start as f64 * libm::log(2.0 * std::f64::consts::PI);
+    let adjustment = 0.5 * filtered.used_for_start as f64 * libm::log(2.0 * std::f64::consts::PI);
     Ok((
         filtered.log_likelihood + adjustment,
         filtered.used_for_start,
