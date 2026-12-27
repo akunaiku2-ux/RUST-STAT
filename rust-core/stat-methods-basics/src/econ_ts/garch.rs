@@ -171,7 +171,7 @@ fn garch_variances(
         for (j, beta) in betas.iter().enumerate() {
             value += beta * if t > j { s2[t - 1 - j] } else { b };
         }
-        if !(value > 0.0) || !value.is_finite() {
+        if value <= 0.0 || !value.is_finite() {
             return None;
         }
         s2[t] = value;
@@ -215,7 +215,7 @@ fn egarch_variances(
             value = ln_max;
         }
         let variance = libm::exp(value);
-        if !(variance > 0.0) || !variance.is_finite() {
+        if variance <= 0.0 || !variance.is_finite() {
             return None;
         }
         ls[t] = value;
@@ -233,7 +233,7 @@ fn model_at(spec: VolSpec, y: &[f64], x: &[f64], b: f64) -> Option<(Vec<f64>, Ve
     let (mu, omega, alphas, gammas, betas) = spec.parts(x);
     let e: Vec<f64> = y.iter().map(|v| v - mu).collect();
     let s2 = if spec.kind == VolKind::Egarch {
-        if !(b > 0.0) {
+        if b <= 0.0 || b.is_nan() {
             return None;
         }
         egarch_variances(spec, &e, alphas, gammas, betas, omega, libm::log(b))?
@@ -309,7 +309,7 @@ fn fit_vol(spec: VolSpec, y: &[f64]) -> Result<VolFit, EngineError> {
         y.to_vec()
     };
     let var0 = e0.iter().map(|v| v * v).sum::<f64>() / n as f64;
-    if !(var0 > 0.0) || !var0.is_finite() {
+    if var0 <= 0.0 || !var0.is_finite() {
         return Err(EngineError::new(
             ErrorCode::InvalidRequest,
             "Deretnya konstan; model volatilitasnya tidak terdefinisi.",

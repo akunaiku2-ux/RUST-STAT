@@ -61,8 +61,8 @@ fn newey_west(d: &[f64], lags: usize) -> f64 {
     let mut gamma = vec![0.0; lags + 1];
     for (l, g) in gamma.iter_mut().enumerate() {
         let mut acc = 0.0;
-        for t in l..n {
-            acc += (d[t] - mean) * (d[t - l] - mean);
+        for (now, earlier) in d[l..].iter().zip(&d[..n - l]) {
+            acc += (now - mean) * (earlier - mean);
         }
         *g = acc / n as f64;
     }
@@ -78,7 +78,7 @@ fn dm_statistic(d: &[f64], lags: usize) -> f64 {
     let n = d.len();
     let mean = d.iter().sum::<f64>() / n as f64;
     let nw = newey_west(d, lags);
-    if !(nw > 0.0) || !nw.is_finite() {
+    if nw <= 0.0 || !nw.is_finite() {
         return if mean == 0.0 {
             0.0
         } else {

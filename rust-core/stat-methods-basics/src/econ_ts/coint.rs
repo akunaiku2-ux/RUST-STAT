@@ -918,9 +918,7 @@ fn vecm_fit(
         for j in 0..k {
             let rhs: Vec<f64> = (0..rank).map(|c| bts10[(c, j)]).collect();
             let solved = chol_inner.solve(&rhs).map_err(|_| singular())?;
-            for c in 0..rank {
-                alpha[j][c] = solved[c];
-            }
+            alpha[j].copy_from_slice(&solved);
         }
         let beta: Vec<Vec<f64>> = (0..ka)
             .map(|i| (0..rank).map(|j| beta_tilde[(i, j)]).collect())
