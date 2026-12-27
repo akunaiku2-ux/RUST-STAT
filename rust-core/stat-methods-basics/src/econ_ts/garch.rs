@@ -345,6 +345,8 @@ fn fit_vol(spec: VolSpec, y: &[f64]) -> Result<VolFit, EngineError> {
             push_start(omega, 0.2, 0.0, beta_tot);
         }
         push_start((1.0 - 0.85) * log_target, 0.4, -0.1, 0.85);
+        push_start((1.0 - 0.95) * log_target, 0.1, 0.0, 0.95);
+        push_start((1.0 - 0.75) * log_target, 0.6, -0.2, 0.75);
     } else {
         let grid: [(f64, f64, f64); 5] = [
             (0.05, 0.0, 0.90),
@@ -409,7 +411,7 @@ fn fit_vol(spec: VolSpec, y: &[f64]) -> Result<VolFit, EngineError> {
     };
     let mut best_x: Option<Vec<f64>> = None;
     let mut best_value = f64::INFINITY;
-    for start in starts.iter().take(2) {
+    for start in starts.iter() {
         if let Some((x_cand, value)) = run_nm(start, &steps_of(start), 4000)
             && value < best_value
         {
