@@ -23,7 +23,7 @@ fn response_slot() -> Slot {
     numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1))
 }
 
-fn variables_slot(min: usize) -> Slot {
+fn variables_slot(min: u32) -> Slot {
     numeric_slot(VARIABLES, "Regresor", "Regressors").with_count(min, Some(32))
 }
 

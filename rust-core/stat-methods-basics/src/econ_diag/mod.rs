@@ -115,13 +115,13 @@ pub(crate) fn lag_count(request: &MethodRequest, n: usize) -> Result<usize, Engi
 }
 
 pub(crate) fn f_sf(stat: f64, df1: f64, df2: f64) -> f64 {
-    use stat_math::distribution::trait_def::Continuous;
-    stat_math::distribution::FisherF::new(df1, df2).map_or(f64::NAN, |law| law.sf(stat))
+    use stat_math::distribution::{Continuous, FisherF};
+    FisherF::new(df1, df2).map_or(f64::NAN, |law| law.sf(stat))
 }
 
 pub(crate) fn chi2_sf(stat: f64, df: f64) -> f64 {
-    use stat_math::distribution::trait_def::Continuous;
-    stat_math::distribution::ChiSquared::new(df).map_or(f64::NAN, |law| law.sf(stat))
+    use stat_math::distribution::{ChiSquared, Continuous};
+    ChiSquared::new(df).map_or(f64::NAN, |law| law.sf(stat))
 }
 
 /// Result of an auxiliary-regression LM/F test.
@@ -155,7 +155,7 @@ pub(crate) fn aux_lm_test(
     let mut columns: Vec<Vec<f64>> = Vec::new();
     match extra {
         Some(extra) => {
-            for col in *extra {
+            for col in extra {
                 columns.push(col[nlags..].to_vec());
             }
         }
