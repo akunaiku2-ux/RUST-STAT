@@ -1681,3 +1681,55 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   dibuat agar autofix berikutnya dapat berjalan; dokumen turunan tetap harus dihasilkan workflow,
   bukan diedit manual. **P-009 tetap IN_PROGRESS**, belum DONE; merged-main hijau masih wajib dan
   P-010/P-041 tidak dimulai.
+
+## 2026-12-27 UTC, P-009 closeout DONE untuk scope halo Windows
+
+- Head record/derived-refresh `21dd1cc84465cba488d818f1006b7cba17035121` dibuat oleh record `00fed6c`
+  dan autofix `52130079547`/job `161194610588`. Diff bot hanya mengubah `docs/STATUS.md`, blok status
+  turunan di `docs/agent/CONTEXT.md`, dan `docs/progress/METHODS-STATUS.md`: katalog aktual 71
+  implemented/811 planned, AGEN-2 DONE 30/TODO 152, serta hitung Issue #113. Probe statis menemukan
+  882 ID unik dan blok katalog byte-identik; ini pra-pemeriksaan, bukan pengganti CI. Exact CI
+  `52130260002` (fast `161195211199`, digest `161199100223`) dan guard `52130262268` (`161195219634`)
+  hijau; PR CI `52130334264` (fast `161195455059`, digest `161199988675`), guard `52130335918`
+  (`161195464921`), dan guard metadata `52131924448` (`161200565532`) juga hijau. Keduanya melaporkan
+  307 tes dan `registry-check` nol finding pada 71/811. Windows exact `161199101261`/`161199101659`
+  dan PR `161199990508`/`161199990482` skipped karena dokumentasi-only, bukan dieksekusi. Guard awal
+  `52130334107` cancelled oleh concurrency dan tidak dihitung sebagai bukti.
+- PR #114 merge squash sebagai `4c500ba1b22c975df018849d17d43aef1cb5b8c9` pada
+  `2026-12-27T15:43:11Z`; patch-id `f5d51c9074f2c24b4c49ed053eb93919c8262fad` identik dengan patch
+  head yang diuji terhadap `a2d4eb1`. Merged-main CI `52132096976`/fast `161201127533` **hijau** dengan
+  307 tes, registry-check nol finding pada 71/811, dan seluruh pemeriksaan lain nol finding. Guard
+  `52132096896`/job `161201127219` juga hijau. Windows ARM64 `161204885212`, x64 `161204885956`, dan
+  digest `161204886500` skipped sesuai aturan dokumentasi/push. Issue **#113 ditutup** setelah komentar
+  bukti `issuecomment-8124317976`; komentar yang sama ada di PR #114 sebagai `issuecomment-8124317985`.
+- Penerimaan P-009 memakai bukti yang berbeda dan tidak menghapus riwayat merah: head sumber `5ab25fb`
+  mempunyai exact/PR CI serta capture nyata x64/ARM64 agreement 1.000; merge implementasi `a2d4eb1`
+  mempunyai CI merged-main merah `52128172687` karena turunan stale; integrated tree berikutnya
+  `4c500ba` mempunyai CI/guard merged-main hijau setelah regenerasi resmi. Patch-id kedua squash
+  dicocokkan dengan head masing-masing. **DONE dibatasi** pada resource, native window x64/ARM64,
+  real pixels, clean close, dan artefak P-009. Ini bukan klaim bahwa commit merah sebelumnya berubah
+  menjadi hijau, bukan root-cause universal ARM64/DPI, dan bukan review visual pemilik atau pembukaan
+  ZIP artefak. Hardware/live-DPI, accessibility/UIA, performa, framework produksi, P-010, dan P-041
+  tetap di luar scope; Issue #93/#104 tetap terpisah.
+- Sinkronisasi normal `617e02f3b1f885b618fe168f3ea8f8fc14e26224` mempunyai tree
+  `2586e1a74931847cd25580c0b60f77579c4e295a` identik dengan `origin/main` `4c500ba` dan sudah
+  didorong tanpa force-push. ADR PLATFORM-0003 dikoreksi agar tidak lagi mengklaim `HWND_TOPMOST`
+  mencegah occlusion; keputusan hosted cleanup dan bukti merah/hijau dicatat dengan batasnya.
+  Generator `derived.rs` juga dikoreksi dengan assertion agar STATUS tidak lagi berkata "belum ada
+  biner" setelah P-009: baris berikutnya hanya menyatakan baseline ukuran/waktu mulai belum diukur
+  pada P-010. Output `STATUS.md`/`METHODS-STATUS.md`/blok status tetap harus dihasilkan autofix,
+  bukan diedit manual. **Status DONE dalam record closeout ini efektif di main setelah PR closeout
+  sendiri lulus exact/PR, merge, dan memperoleh merged-main hijau**; sebelum itu status main tetap
+  IN_PROGRESS. Tidak ada tugas berikutnya yang dimulai.
+- Catatan operasional closeout: commit awal `46629e5ec16f0ce94bbd9cacc86fee81b542c36b` keliru memakai
+  trailer `Workstream: PLATFORM`/`Agent: AGEN-1`; autofix `52133624561`/job `161206022278` gagal dengan
+  annotation `unknown workstream 'PLATFORM'` sebelum menghasilkan delta. Karena commit itu baru dibuat
+  dan belum mempunyai PR/merge, ia diamendemen menjadi `a7cd416c679b84a764393538d5bdb6cbe46d6007`
+  dengan token kanonik `Workstream: platform`/`Agent: 1` dan tree yang sama, lalu didorong dengan
+  `--force-with-lease` terikat pada SHA lama. Dua request dispatch yang sama-sama diterima kemudian
+  membuat run `52133787520` dan `52133796816`; yang pertama sukses dan membuat bot
+  `01577a8dcafc0514d9adc2bbf7a0ddd8e000fcfc`, sedangkan duplikat kedua gagal pada push non-fast-forward
+  setelah run pertama memajukan branch. Kegagalan duplikat ini bukan tes merah dan tidak digunakan
+  sebagai bukti produk. Exact guard `52133942456`/job `161207053320` pada bot hijau dengan nol finding;
+  exact CI `52133939851` masih menunggu hasil saat catatan ini ditulis. Tidak ada dispatch tambahan
+  untuk mengejar atau menyembunyikan kejadian tersebut.
