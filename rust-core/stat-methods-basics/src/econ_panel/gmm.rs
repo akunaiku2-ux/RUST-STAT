@@ -621,7 +621,7 @@ fn run_gmm(
         }
         for (j, term) in terms.iter().enumerate() {
             let mut row = split.clone();
-            row.push(Cell::Words(w(term, term)));
+            row.push(Cell::Words(stat_report::Words::same(term)));
             let (b, se) = (res.beta2[j], res.se2[j]);
             row.push(Cell::Number(b));
             row.push(Cell::or(se, &reason_no_df()));
@@ -648,12 +648,12 @@ fn run_gmm(
         ];
         for (key, val) in stats {
             let mut row = split.clone();
-            row.push(Cell::Words(w(key, key)));
+            row.push(Cell::Words(stat_report::Words::same(key)));
             row.push(Cell::or(val, &reason_no_df()));
             summary_builder.row(row);
         }
         let mut trow = split.clone();
-        trow.push(Cell::Words(w("hansen_j", "hansen_j")));
+        trow.push(Cell::Words(stat_report::Words::same("hansen_j")));
         trow.push(Cell::Number(res.j_stat));
         trow.push(Cell::Number(res.j_df as f64));
         trow.push(Cell::or(res.j_p, &reason_no_df()));

@@ -19,9 +19,9 @@ use crate::frame::{groups, split_cells, split_columns, w};
 use crate::reg::reference;
 
 use super::{
-    ENTITY, RESPONSE, VARIABLES, Fit, base_descriptor, cross_inverse, demean_columns,
-    design_rows, entity_index, err_invalid, err_short, ols, panel_frame, reason_absorbed,
-    reason_no_df, reason_not_pd, time_count, time_index, validate_panel,
+    ENTITY, RESPONSE, VARIABLES, base_descriptor, cross_inverse, demean_columns, entity_index,
+    err_invalid, err_short, ols, panel_frame, reason_absorbed, reason_no_df, reason_not_pd,
+    time_count, time_index, validate_panel,
 };
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
@@ -102,7 +102,7 @@ fn push_coef_row(
     dropped: bool,
     df_resid: usize,
 ) {
-    row.push(Cell::Words(w(term, term)));
+    row.push(Cell::Words(stat_report::Words::same(term)));
     let (tval, pval) = if dropped || !se.is_finite() || se == 0.0 {
         (f64::NAN, f64::NAN)
     } else {
@@ -481,7 +481,7 @@ fn run_static(
         ];
         for (key, _, val) in stats {
             let mut row = split.clone();
-            row.push(Cell::Words(w(key, key)));
+            row.push(Cell::Words(stat_report::Words::same(key)));
             row.push(Cell::Number(val));
             summary_builder.row(row);
         }
@@ -642,7 +642,7 @@ impl Method for RandomEffectsMethod {
             ];
             for (key, val) in stats {
                 let mut row = split.clone();
-                row.push(Cell::Words(w(key, key)));
+                row.push(Cell::Words(stat_report::Words::same(key)));
                 row.push(Cell::Number(val));
                 summary_builder.row(row);
             }
@@ -904,23 +904,11 @@ impl Method for HdfeMethod {
             let tidx = time_index(&frame);
             let n_ent = frame.entity_ids.len();
             let n_time = time_count(&frame);
-            let mut keys: Vec<Vec<usize>> = Vec::new();
-            let mut effect_df = 0usize;
-            match effects {
-                "time" => {
-                    keys.push(tidx);
-                    effect_df = n_time;
-                }
-                "entity_time" => {
-                    keys.push(eidx);
-                    keys.push(tidx);
-                    effect_df = n_ent + n_time - 1;
-                }
-                _ => {
-                    keys.push(eidx);
-                    effect_df = n_ent;
-                }
-            }
+            let (keys, effect_df): (Vec<Vec<usize>>, usize) = match effects {
+                "time" => (vec![tidx], n_time),
+                "entity_time" => (vec![eidx, tidx], n_ent + n_time - 1),
+                _ => (vec![eidx], n_ent),
+            };
             let mut cols_in: Vec<Vec<f64>> = vec![frame.y.clone()];
             cols_in.extend(frame.x_cols.iter().cloned());
             let (cols, iterations, converged) = demean_columns(&cols_in, &keys, 10000);
@@ -953,7 +941,7 @@ impl Method for HdfeMethod {
             ];
             for (key, val) in stats {
                 let mut row = split.clone();
-                row.push(Cell::Words(w(key, key)));
+                row.push(Cell::Words(stat_report::Words::same(key)));
                 row.push(Cell::Number(val));
                 summary_builder.row(row);
             }
@@ -1090,7 +1078,7 @@ impl Method for IvMethod {
                 se[j] = if v >= 0.0 { v.sqrt() } else { f64::NAN };
             }
             // First-stage partial F for excluded instruments.
-            let partial_f = if let Some(k_end) = endogenous {
+            let partial_f = if endogenous.is_some() {
                 let xend: Vec<f64> = (0..n).map(|r| xmat[(r, k - 1)]).collect();
                 let full = ols(&zmat, &xend)?;
                 // Restricted: [1, included exog] (drop last instrument col).
@@ -1129,7 +1117,7 @@ impl Method for IvMethod {
             ];
             for (key, val) in stats1 {
                 let mut row = split.clone();
-                row.push(Cell::Words(w(key, key)));
+                row.push(Cell::Words(stat_report::Words::same(key)));
                 row.push(Cell::Number(val));
                 summary_builder.row(row);
             }
