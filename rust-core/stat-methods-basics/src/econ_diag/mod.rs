@@ -43,7 +43,7 @@ pub(crate) fn reg_frame(
     group: &Group<'_>,
     request: &MethodRequest,
 ) -> Result<RegFrame, EngineError> {
-    let mut names = vec![RESPONSE.to_string()];
+    let mut names = request.role(RESPONSE).to_vec();
     names.extend(request.role(VARIABLES).iter().cloned());
     let cols = series(group, &names)?;
     let y = cols[0].clone();

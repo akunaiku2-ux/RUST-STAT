@@ -19,7 +19,7 @@ Use it to look for instability in the residual variance (or, jointly, the parame
 | Role | Key | Columns | Measurement level | Storage type |
 |---|---|---|---|---|
 | Response | `response` | 1 | any | number, whole number, true or false |
-| Regressors | `variables` | 1 or more | any | number, whole number, true or false |
+| Regressors | `variables` | 1 to 32 | any | number, whole number, true or false |
 
 ## Options
 
@@ -32,10 +32,10 @@ This method has no options.
 
 ## References
 
-- Brown, R. L., Durbin, J., & Evans, J. M. (1975). Techniques for testing the constancy of regression relationships over time. Journal of the Royal Statistical Society B, 37, 149-163. <https://doi.org/10.1111/j.2517-6161.1975.tb01532.x> Used for: The cumulative sum of squared recursive residuals and its bridge limit.
+- Brown, R. L., Durbin, J., & Evans, J. M. (1975). Techniques for testing the constancy of regression relationships over time. Journal of the Royal Statistical Society B, 37, 149-163. <https://doi.org/10.1111/j.2517-6161.1975.tb01532.x> Used for: The recursive-residual CUSUM process and its significance boundaries.
 
 ## Verification
 
 T2, compared with published values.
 
-- Direct computation on the diff-log macrodata regression: S_1 0.00002403, maximum deviation 0.18077667, statistic 2.55016870; see docs/literature/econ-diag.md
+- Direct computation on diff-log macrodata: S\_1 0.00002403, maximum deviation 0.18077667, statistic 2.55016870; see docs/literature/econ-diag.md

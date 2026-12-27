@@ -19,7 +19,7 @@ Use it after fitting a regression of the `response` on a constant and the `varia
 | Role | Key | Columns | Measurement level | Storage type |
 |---|---|---|---|---|
 | Response | `response` | 1 | any | number, whole number, true or false |
-| Regressors | `variables` | 0 or more | any | number, whole number, true or false |
+| Regressors | `variables` | 0 to 32 | any | number, whole number, true or false |
 
 ## Options
 
@@ -34,10 +34,10 @@ Use it after fitting a regression of the `response` on a constant and the `varia
 ## References
 
 - Breusch, T. S. (1978). Testing for autocorrelation in dynamic linear models. Australian Economic Papers, 17, 334-355. <https://doi.org/10.1111/j.1467-8454.1978.tb00635.x> Used for: The LM test for serial correlation, including with lagged dependent variables.
-- Godfrey, L. G. (1978). Testing against general autoregressive and moving average error models when the regressors include lagged dependent variables. Econometrica, 46, 1293. <https://doi.org/10.2307/1913829> Used for: The auxiliary-regression form of the test.
+- Godfrey, L. G. (1978). Testing against general autoregressive and moving average error models when the regressors include lagged dependent variables. Econometrica, 46, 1293. <https://doi.org/10.2307/1913829> Used for: The auxiliary-regression form of the serial-correlation test.
 
 ## Verification
 
 T2, compared with published values.
 
-- statsmodels acorr_breusch_godfrey on the diff-log macrodata regression (DL realgdp on DL realcons, DL realinv, n=202): nlags 4 LM 8.1936716144 p 0.0847359024, F 2.0610343044 p 0.0874276756; nlags 2 LM 0.7462358641; see docs/literature/econ-diag.md
+- statsmodels acorr\_breusch\_godfrey on diff-log macrodata residuals: nlags 4 LM 8.1936716144 p 0.0847359024, F 2.0610343044 p 0.0874276756; nlags 2 LM 0.7462358641; see docs/literature/econ-diag.md

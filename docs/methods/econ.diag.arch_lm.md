@@ -19,7 +19,7 @@ Use it to test whether the residual variance is predictable from its own past, t
 | Role | Key | Columns | Measurement level | Storage type |
 |---|---|---|---|---|
 | Response | `response` | 1 | any | number, whole number, true or false |
-| Regressors | `variables` | 0 or more | any | number, whole number, true or false |
+| Regressors | `variables` | 0 to 32 | any | number, whole number, true or false |
 
 ## Options
 
@@ -40,4 +40,4 @@ Use it to test whether the residual variance is predictable from its own past, t
 
 T2, compared with published values.
 
-- statsmodels het_arch on the diff-log macrodata residuals: nlags 4, ddof 0: LM 8.3919086549 p 0.0782321947, F 2.1355079824 p 0.0779318859; ddof 3: LM 8.2647585238; see docs/literature/econ-diag.md
+- statsmodels het\_arch on diff-log macrodata residuals: nlags 4 ddof 0 LM 8.3919086549 p 0.0782321947, F 2.1355079824 p 0.0779318859; ddof 3 LM 8.2647585238; see docs/literature/econ-diag.md

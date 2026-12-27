@@ -19,7 +19,7 @@ Use it to test whether the residual variance depends on the regressors. The squa
 | Role | Key | Columns | Measurement level | Storage type |
 |---|---|---|---|---|
 | Response | `response` | 1 | any | number, whole number, true or false |
-| Regressors | `variables` | 1 or more | any | number, whole number, true or false |
+| Regressors | `variables` | 1 to 32 | any | number, whole number, true or false |
 
 ## Options
 
@@ -40,4 +40,4 @@ Use it to test whether the residual variance depends on the regressors. The squa
 
 T2, compared with published values.
 
-- statsmodels het_breuschpagan on the diff-log macrodata regression: robust LM 2.6936473382 p 0.2600650026, F 1.3447534741 p 0.2629615950; non-robust LM 5.4726022434 p 0.0648096270; see docs/literature/econ-diag.md
+- statsmodels het\_breuschpagan on diff-log macrodata: robust LM 2.6936473382 p 0.2600650026, F 1.3447534741 p 0.2629615950; non-robust LM 5.4726022434 p 0.0648096270; see docs/literature/econ-diag.md

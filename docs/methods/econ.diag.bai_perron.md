@@ -20,14 +20,14 @@ Use it when the coefficients of the regression of the `response` on a constant a
 | Role | Key | Columns | Measurement level | Storage type |
 |---|---|---|---|---|
 | Response | `response` | 1 | any | number, whole number, true or false |
-| Regressors | `variables` | 1 or more | any | number, whole number, true or false |
+| Regressors | `variables` | 1 to 32 | any | number, whole number, true or false |
 
 ## Options
 
 | Option | Key | Values | Default |
 |---|---|---|---|
 | Trimming fraction | `trim` | number | `0.15` |
-| Maximum number of breaks | `max_breaks` | whole number, at least 0 | `5` |
+| Maximum number of breaks | `max_breaks` | whole number, 0 to 20 | `5` |
 
 ## Output
 
@@ -44,4 +44,4 @@ Use it when the coefficients of the regression of the `response` on a constant a
 
 T2, compared with published values.
 
-- Direct computation on the diff-log macrodata regression (trim 0.15): m=0 SSR 0.0020197544 BIC -2309.710703 (selected); m=1 SSR 0.0019242688 break at 33; m=2 SSR 0.0018284328 breaks 33, 64; on a synthetic series with level shifts at 71 and 141 (n=210) BIC selects both; see docs/literature/econ-diag.md
+- Direct computation on diff-log macrodata (trim 0.15): m=0 SSR 0.0020197544 BIC -2309.710703 (selected); m=1 break at 33; m=2 breaks 33, 64; synthetic level shifts at 71 and 141 recovered; see docs/literature/econ-diag.md

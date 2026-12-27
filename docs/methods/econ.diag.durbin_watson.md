@@ -19,7 +19,7 @@ Use it as a quick first-order serial-correlation check on the residuals of the r
 | Role | Key | Columns | Measurement level | Storage type |
 |---|---|---|---|---|
 | Response | `response` | 1 | any | number, whole number, true or false |
-| Regressors | `variables` | 0 or more | any | number, whole number, true or false |
+| Regressors | `variables` | 0 to 32 | any | number, whole number, true or false |
 
 ## Options
 
@@ -37,4 +37,4 @@ This method has no options.
 
 T2, compared with published values.
 
-- statsmodels durbin_watson on the diff-log macrodata residuals: 1.9346813624; see docs/literature/econ-diag.md
+- statsmodels durbin\_watson on diff-log macrodata residuals: 1.9346813624; see docs/literature/econ-diag.md

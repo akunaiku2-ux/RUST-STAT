@@ -19,7 +19,7 @@ Use it to check whether the residuals of the regression of the `response` on a c
 | Role | Key | Columns | Measurement level | Storage type |
 |---|---|---|---|---|
 | Response | `response` | 1 | any | number, whole number, true or false |
-| Regressors | `variables` | 0 or more | any | number, whole number, true or false |
+| Regressors | `variables` | 0 to 32 | any | number, whole number, true or false |
 
 ## Options
 
@@ -38,4 +38,4 @@ This method has no options.
 
 T2, compared with published values.
 
-- statsmodels jarque_bera on the diff-log macrodata residuals: JB 43.3512726043 p 3.8582535303e-10, skewness 0.4725661442, kurtosis 5.0633398187; see docs/literature/econ-diag.md
+- statsmodels jarque\_bera on diff-log macrodata residuals: JB 43.3512726043 p 3.8582535303e-10, skewness 0.4725661442, kurtosis 5.0633398187; see docs/literature/econ-diag.md

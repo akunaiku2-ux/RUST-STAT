@@ -19,7 +19,7 @@ Use it to look for parameter instability over time in the regression of the `res
 | Role | Key | Columns | Measurement level | Storage type |
 |---|---|---|---|---|
 | Response | `response` | 1 | any | number, whole number, true or false |
-| Regressors | `variables` | 1 or more | any | number, whole number, true or false |
+| Regressors | `variables` | 1 to 32 | any | number, whole number, true or false |
 
 ## Options
 
@@ -38,4 +38,4 @@ This method has no options.
 
 T2, compared with published values.
 
-- Direct computation on the diff-log macrodata regression (m=199): sigma 0.00319387, first process value 0.06897356, last -19.49076007, maximum ratio 0.70692133 (no crossing); recursive residuals agree with statsmodels recursive_olsresiduals; see docs/literature/econ-diag.md
+- Direct computation on diff-log macrodata (m=199): sigma 0.00319387, first process value 0.06897356, last -19.49076007, maximum ratio 0.70692133 (no crossing); see docs/literature/econ-diag.md

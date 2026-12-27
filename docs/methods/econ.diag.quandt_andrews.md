@@ -19,7 +19,7 @@ Use it when the coefficients of the regression of the `response` on a constant a
 | Role | Key | Columns | Measurement level | Storage type |
 |---|---|---|---|---|
 | Response | `response` | 1 | any | number, whole number, true or false |
-| Regressors | `variables` | 1 or more | any | number, whole number, true or false |
+| Regressors | `variables` | 1 to 32 | any | number, whole number, true or false |
 
 ## Options
 
@@ -40,4 +40,4 @@ Use it when the coefficients of the regression of the `response` on a constant a
 
 T2, compared with published values.
 
-- Direct computation on the diff-log macrodata regression (trim 0.15): supF 3.24195497 at break_index 33; simulated 5% critical value for k=3 is 4.692284; see docs/literature/econ-diag.md
+- Direct computation on diff-log macrodata (trim 0.15): supF 3.24195497 at break\_index 33; simulated 5% critical value for k=3 is 4.692284; see docs/literature/econ-diag.md

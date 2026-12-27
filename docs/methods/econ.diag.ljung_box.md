@@ -19,7 +19,7 @@ Use it to test jointly whether the first h residual autocorrelations are all zer
 | Role | Key | Columns | Measurement level | Storage type |
 |---|---|---|---|---|
 | Response | `response` | 1 | any | number, whole number, true or false |
-| Regressors | `variables` | 0 or more | any | number, whole number, true or false |
+| Regressors | `variables` | 0 to 32 | any | number, whole number, true or false |
 
 ## Options
 
@@ -34,10 +34,10 @@ Use it to test jointly whether the first h residual autocorrelations are all zer
 
 ## References
 
-- Ljung, G. M., & Box, G. E. P. (1978). On a measure of lack of fit in time series models. Biometrika, 65, 297-303. <https://doi.org/10.1093/biomet/65.2.297> Used for: The Ljung-Box weighted portmanteau statistic.
+- Ljung, G. M., & Box, G. E. P. (1978). On a measure of lack of fit in time series models. Biometrika, 65, 297-303. <https://doi.org/10.1093/biomet/65.2.297> Used for: The weighted Ljung-Box portmanteau statistic.
 
 ## Verification
 
 T2, compared with published values.
 
-- statsmodels acorr_ljungbox on the diff-log macrodata residuals: h=1 LB 0.164506, BP 0.162087; h=4 LB 8.331701 p 0.080156; h=20 LB 26.851740 p 0.139487, BP 25.368059; with model_df 2, h=10 p 0.072326; see docs/literature/econ-diag.md
+- statsmodels acorr\_ljungbox on diff-log macrodata residuals: h=20 LB 26.851740 p 0.139487, BP 25.368059; h=4 LB 8.331701 p 0.080156; model\_df 2 h=10 p 0.072326; see docs/literature/econ-diag.md

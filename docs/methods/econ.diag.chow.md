@@ -19,7 +19,7 @@ Use it when a break date is hypothesized in advance: the regression of the `resp
 | Role | Key | Columns | Measurement level | Storage type |
 |---|---|---|---|---|
 | Response | `response` | 1 | any | number, whole number, true or false |
-| Regressors | `variables` | 1 or more | any | number, whole number, true or false |
+| Regressors | `variables` | 1 to 32 | any | number, whole number, true or false |
 
 ## Options
 
@@ -39,4 +39,4 @@ Use it when a break date is hypothesized in advance: the regression of the `resp
 
 T2, compared with published values.
 
-- Direct computation on the diff-log macrodata regression (break_fraction 0.5, split after 101 observations): F 1.4053175160 p 0.242485, pooled RSS 0.00201975; see docs/literature/econ-diag.md
+- Direct computation on diff-log macrodata (break\_fraction 0.5): F 1.4053175160 p 0.242485, pooled RSS 0.00201975; see docs/literature/econ-diag.md
