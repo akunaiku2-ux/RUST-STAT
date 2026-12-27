@@ -1113,6 +1113,363 @@ const MACRO_CPI: [f64; 203] = [
     209.133, 212.495, 213.997, 218.61, 216.889, 212.174, 212.671, 214.469, 216.385,
 ];
 
+// ---------------------------------------------------------------------------
+// C-121: econ.diag. Anchors are the values printed by statsmodels on the
+// diff-log macrodata regression (DL realgdp on DL realcons, DL realinv).
+// Specification: docs/literature/econ-diag.md.
+
+const BG: &str = "econ.diag.breusch_godfrey";
+const ARCHLM: &str = "econ.diag.arch_lm";
+const BP: &str = "econ.diag.breusch_pagan";
+const JB: &str = "econ.diag.jarque_bera";
+const DW: &str = "econ.diag.durbin_watson";
+const LB: &str = "econ.diag.ljung_box";
+const CHOW: &str = "econ.diag.chow";
+const QA: &str = "econ.diag.quandt_andrews";
+const BAIPERRON: &str = "econ.diag.bai_perron";
+const CUSUM: &str = "econ.diag.cusum";
+const CUSUMSQ: &str = "econ.diag.cusumsq";
+
+fn diag_request(id: &str) -> MethodRequest {
+    MethodRequest::new(id, "ds-1")
+        .with_role("response", &["realgdp"])
+        .with_role("variables", &["realcons", "realinv"])
+}
+
+#[test]
+fn bg_printed() {
+    let output = run(&var_dataset(), &diag_request(BG).with_option("nlags", 4));
+    assert!(close(cell(&output, "test", "lm", 0), 8.1936716144, 1e-6));
+    assert!(close(
+        cell(&output, "test", "lm_p_value", 0),
+        0.0847359024,
+        1e-6
+    ));
+    assert!(close(
+        cell(&output, "test", "f_statistic", 0),
+        2.0610343044,
+        1e-6
+    ));
+    assert!(close(
+        cell(&output, "test", "f_p_value", 0),
+        0.0874276756,
+        1e-6
+    ));
+    assert!(close(cell(&output, "test", "nobs", 0), 202.0, 0.0));
+}
+
+#[test]
+fn arch_lm_printed() {
+    let output = run(
+        &var_dataset(),
+        &diag_request(ARCHLM).with_option("nlags", 4),
+    );
+    assert!(close(cell(&output, "test", "lm", 0), 8.3919086549, 1e-6));
+    assert!(close(
+        cell(&output, "test", "lm_p_value", 0),
+        0.0782321947,
+        1e-6
+    ));
+    assert!(close(
+        cell(&output, "test", "f_statistic", 0),
+        2.1355079824,
+        1e-6
+    ));
+    assert!(close(
+        cell(&output, "test", "f_p_value", 0),
+        0.0779318859,
+        1e-6
+    ));
+    let corrected = run(
+        &var_dataset(),
+        &diag_request(ARCHLM)
+            .with_option("nlags", 4)
+            .with_option("ddof", 3),
+    );
+    assert!(close(cell(&corrected, "test", "lm", 0), 8.2647585238, 1e-6));
+}
+
+#[test]
+fn breusch_pagan_printed() {
+    let output = run(&var_dataset(), &diag_request(BP));
+    assert!(close(cell(&output, "test", "lm", 0), 2.6936473382, 1e-6));
+    assert!(close(
+        cell(&output, "test", "lm_p_value", 0),
+        0.2600650026,
+        1e-6
+    ));
+    assert!(close(
+        cell(&output, "test", "f_statistic", 0),
+        1.3447534741,
+        1e-6
+    ));
+    assert!(close(
+        cell(&output, "test", "f_p_value", 0),
+        0.2629615950,
+        1e-6
+    ));
+    let classic = run(
+        &var_dataset(),
+        &diag_request(BP).with_option("robust", false),
+    );
+    assert!(close(cell(&classic, "test", "lm", 0), 5.4726022434, 1e-6));
+    assert!(close(
+        cell(&classic, "test", "lm_p_value", 0),
+        0.0648096270,
+        1e-5
+    ));
+}
+
+#[test]
+fn jarque_bera_printed() {
+    let output = run(&var_dataset(), &diag_request(JB));
+    assert!(close(
+        cell(&output, "test", "statistic", 0),
+        43.3512726043,
+        1e-5
+    ));
+    assert!(rel_close(
+        cell(&output, "test", "p_value", 0),
+        3.8582535303e-10,
+        1e-3
+    ));
+    assert!(close(
+        cell(&output, "test", "skewness", 0),
+        0.4725661442,
+        1e-7
+    ));
+    assert!(close(
+        cell(&output, "test", "kurtosis", 0),
+        5.0633398187,
+        1e-7
+    ));
+}
+
+#[test]
+fn durbin_watson_printed() {
+    let output = run(&var_dataset(), &diag_request(DW));
+    assert!(close(
+        cell(&output, "test", "statistic", 0),
+        1.9346813624,
+        1e-7
+    ));
+}
+
+#[test]
+fn ljung_box_printed() {
+    let output = run(&var_dataset(), &diag_request(LB).with_option("nlags", 20));
+    let tt = table(&output, "test");
+    assert!(close(numbers(tt, "lb_statistic")[0], 0.164506, 1e-4));
+    assert!(close(numbers(tt, "lb_statistic")[3], 8.331701, 1e-4));
+    assert!(close(numbers(tt, "lb_p_value")[3], 0.080156, 1e-4));
+    assert!(close(numbers(tt, "lb_statistic")[19], 26.851740, 1e-4));
+    assert!(close(numbers(tt, "lb_p_value")[19], 0.139487, 1e-4));
+    assert!(close(numbers(tt, "bp_statistic")[19], 25.368059, 1e-4));
+    assert!(close(numbers(tt, "df")[19], 20.0, 0.0));
+    let adjusted = run(
+        &var_dataset(),
+        &diag_request(LB)
+            .with_option("nlags", 10)
+            .with_option("model_df", 2),
+    );
+    let atable = table(&adjusted, "test");
+    assert!(close(numbers(atable, "lb_p_value")[9], 0.072326, 1e-4));
+    assert!(numbers(atable, "lb_p_value")[1].is_nan());
+}
+
+#[test]
+fn chow_printed() {
+    let output = run(&var_dataset(), &diag_request(CHOW));
+    assert!(close(
+        cell(&output, "test", "statistic", 0),
+        1.4053175160,
+        1e-6
+    ));
+    assert!(close(cell(&output, "test", "p_value", 0), 0.242485, 1e-4));
+    assert!(close(cell(&output, "test", "break_index", 0), 102.0, 0.0));
+    assert!(close(cell(&output, "test", "df_num", 0), 3.0, 0.0));
+    assert!(close(cell(&output, "test", "df_resid", 0), 196.0, 0.0));
+}
+
+#[test]
+fn quandt_andrews_printed() {
+    let output = run(&var_dataset(), &diag_request(QA).with_option("trim", 0.15));
+    assert!(close(
+        cell(&output, "test", "statistic", 0),
+        3.24195497,
+        1e-6
+    ));
+    assert!(close(cell(&output, "test", "break_index", 0), 33.0, 0.0));
+    assert!(close(
+        cell(&output, "test", "sup_wald", 0),
+        9.7258649100,
+        3e-6
+    ));
+    assert!(close(cell(&output, "test", "crit_01", 0), 6.027440, 1e-5));
+    assert!(close(cell(&output, "test", "crit_05", 0), 4.692284, 1e-5));
+    assert!(close(cell(&output, "test", "crit_10", 0), 4.074287, 1e-5));
+    let p = cell(&output, "test", "p_value", 0);
+    assert!(p > 0.22 && p < 0.25, "supF p-value {p}");
+    let offgrid = run(&var_dataset(), &diag_request(QA).with_option("trim", 0.12));
+    assert!(cell(&offgrid, "test", "statistic", 0).is_finite());
+    assert!(cell(&offgrid, "test", "p_value", 0).is_nan());
+    assert!(cell(&offgrid, "test", "crit_05", 0).is_nan());
+}
+
+#[test]
+fn quandt_andrews_many_parameters_undefined() {
+    let (gdp, _, _) = macro_logs();
+    let mut builder = DatasetBuilder::new().numeric("realgdp", &gdp);
+    let mut names: Vec<String> = Vec::new();
+    for j in 0..9usize {
+        let col: Vec<f64> = (0..gdp.len())
+            .map(|i| libm::sin((i as f64) * 0.11 * (j as f64 + 1.0)) + 0.01 * i as f64)
+            .collect();
+        let name = format!("v{j}");
+        builder = builder.numeric(&name, &col);
+        names.push(name);
+    }
+    let refs: Vec<&str> = names.iter().map(String::as_str).collect();
+    let data = dataset(builder);
+    let request = MethodRequest::new(QA, "ds-1")
+        .with_role("response", &["realgdp"])
+        .with_role("variables", &refs)
+        .with_option("trim", 0.15);
+    let output = run(&data, &request);
+    assert!(cell(&output, "test", "statistic", 0).is_finite());
+    assert!(cell(&output, "test", "p_value", 0).is_nan());
+}
+
+#[test]
+fn bai_perron_macro_printed() {
+    let output = run(
+        &var_dataset(),
+        &diag_request(BAIPERRON)
+            .with_option("trim", 0.15)
+            .with_option("max_breaks", 4),
+    );
+    let models = table(&output, "models");
+    assert!(rel_close(numbers(models, "ssr")[0], 0.0020197544, 1e-6));
+    assert!(close(numbers(models, "bic")[0], -2309.710703, 1e-3));
+    assert!(close(numbers(models, "selected")[0], 1.0, 0.0));
+    assert!(close(numbers(models, "selected")[1], 0.0, 0.0));
+    assert_eq!(texts(table(&output, "breaks"), "breaks")[1], "33");
+    assert!(close(cell(&output, "test", "break_index", 0), 33.0, 0.0));
+    assert!(close(cell(&output, "test", "crit_05", 0), 4.692284, 1e-5));
+}
+
+#[test]
+fn bai_perron_recovers_synthetic_breaks() {
+    let n = 210usize;
+    let xs: Vec<f64> = (0..n)
+        .map(|i| libm::sin(i as f64 * 0.7) + 0.5 * libm::sin(i as f64 * 1.9 + 1.0))
+        .collect();
+    let ys: Vec<f64> = (0..n)
+        .map(|i| {
+            let level = if i < 70 {
+                0.0
+            } else if i < 140 {
+                2.0
+            } else {
+                -1.0
+            };
+            level
+                + 0.5 * xs[i]
+                + 0.04 * libm::sin(i as f64 * 2.3 + 0.5)
+                + 0.03 * libm::cos(i as f64 * 0.9)
+        })
+        .collect();
+    let data = dataset(DatasetBuilder::new().numeric("y", &ys).numeric("x", &xs));
+    let request = MethodRequest::new(BAIPERRON, "ds-1")
+        .with_role("response", &["y"])
+        .with_role("variables", &["x"])
+        .with_option("trim", 0.15);
+    let output = run(&data, &request);
+    let models = table(&output, "models");
+    assert_eq!(texts(models, "breaks")[2], "71, 141");
+    assert!(close(numbers(models, "selected")[2], 1.0, 0.0));
+    assert_eq!(texts(table(&output, "breaks"), "breaks")[2], "71, 141");
+}
+
+#[test]
+fn cusum_printed() {
+    let output = run(&var_dataset(), &diag_request(CUSUM));
+    let series = table(&output, "cusum");
+    let values = numbers(series, "cusum");
+    assert_eq!(values.len(), 199);
+    assert!(close(values[0], 0.06897356, 1e-5));
+    assert!(close(*values.last().unwrap(), -19.49076007, 1e-5));
+    assert!(close(
+        cell(&output, "test", "max_ratio", 0),
+        0.70939741,
+        1e-6
+    ));
+    assert!(close(cell(&output, "test", "crosses", 0), 0.0, 0.0));
+}
+
+#[test]
+fn cusum_crosses_on_shift() {
+    let n = 200usize;
+    let xs: Vec<f64> = (0..n).map(|i| libm::sin(i as f64 * 0.31)).collect();
+    let ys: Vec<f64> = (0..n)
+        .map(|i| (if i < 100 { 0.0 } else { 2.0 }) + 0.5 * xs[i] + 0.05 * libm::sin(i as f64 * 1.7))
+        .collect();
+    let data = dataset(DatasetBuilder::new().numeric("y", &ys).numeric("x", &xs));
+    let request = MethodRequest::new(CUSUM, "ds-1")
+        .with_role("response", &["y"])
+        .with_role("variables", &["x"]);
+    let output = run(&data, &request);
+    assert!(close(cell(&output, "test", "crosses", 0), 1.0, 0.0));
+    assert!(cell(&output, "test", "first_crossing", 0).is_finite());
+}
+
+#[test]
+fn cusumsq_printed() {
+    let output = run(&var_dataset(), &diag_request(CUSUMSQ));
+    assert!(close(
+        cell(&output, "test", "statistic", 0),
+        2.55016870,
+        1e-5
+    ));
+    assert!(rel_close(
+        cell(&output, "test", "p_value", 0),
+        4.4903783e-6,
+        0.02
+    ));
+    assert!(close(cell(&output, "test", "crit_01", 0), 1.6276, 0.0));
+    assert!(close(cell(&output, "test", "crit_05", 0), 1.3581, 0.0));
+    let series = numbers(table(&output, "cusumsq"), "cusumsq");
+    assert!(close(series[0], 0.00002403, 1e-7));
+    assert!(close(*series.last().unwrap(), 1.0, 1e-12));
+}
+
+#[test]
+fn diag_short_samples_error() {
+    let y: Vec<f64> = (0..8).map(|i| libm::sin(i as f64)).collect();
+    let x: Vec<f64> = (0..8).map(|i| libm::cos(i as f64 * 0.7)).collect();
+    let data = dataset(DatasetBuilder::new().numeric("y", &y).numeric("x", &x));
+    let bg = MethodRequest::new(BG, "ds-1")
+        .with_role("response", &["y"])
+        .with_role("variables", &["x"])
+        .with_option("nlags", 7);
+    assert!(try_run(&data, &bg).is_err());
+    let chow = MethodRequest::new(CHOW, "ds-1")
+        .with_role("response", &["y"])
+        .with_role("variables", &["x"])
+        .with_option("break_fraction", 0.01);
+    assert!(try_run(&data, &chow).is_err());
+    let qa = MethodRequest::new(QA, "ds-1")
+        .with_role("response", &["y"])
+        .with_role("variables", &["x"])
+        .with_option("trim", 0.6);
+    assert!(try_run(&data, &qa).is_err());
+    let bp = MethodRequest::new(BAIPERRON, "ds-1")
+        .with_role("response", &["y"])
+        .with_role("variables", &["x"])
+        .with_option("trim", 0.01);
+    assert!(try_run(&data, &bp).is_err());
+}
+
 const MACRO_REALGDP: [f64; 203] = [
     2710.349, 2778.801, 2775.488, 2785.204, 2847.699, 2834.39, 2839.022, 2802.616, 2819.264,
     2872.005, 2918.419, 2977.83, 3031.241, 3064.709, 3093.047, 3100.563, 3141.087, 3180.447,
