@@ -1618,7 +1618,8 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   schema 10 root/30 file, purity, rustfmt, clippy, tes, doc dan lockfile juga nol finding.
 - Sinkronisasi branch sesi menggunakan `git merge --no-edit origin/main` sebagai
   `09de8d861f6e87571ab25e496150e0285b0075c4`, bukan reset/force-push. Tree sync sama dengan main dan
-  head implementasi; pemeriksaan range non-merge setelah mengecualikan sync point menghasilkan nol.
+  head implementasi. Klaim range non-merge nol yang sempat disusun tidak dipakai karena range tersebut
+  mengecualikan head yang diperiksa; bukti yang dipakai ialah tree-identik dan push normal.
   Sync sudah didorong ke branch sesi yang sama.
 - LEDGER/TRACEABILITY/CONTEXT closeout menandai P-042 **DONE/`terbukti` hanya untuk registri, katalog
   aktual dan status registrasi C-002**: IDs/prioritas/tier/family/status dibandingkan dengan registrasi
