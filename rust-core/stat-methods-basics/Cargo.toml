@@ -14,8 +14,10 @@ stat-contract = { path = "../stat-contract" }
 stat-data = { path = "../stat-data" }
 stat-linalg = { path = "../stat-linalg" }
 stat-math = { path = "../stat-math" }
+stat-optim = { path = "../stat-optim" }
 stat-report = { path = "../stat-report" }
 stat-resample = { path = "../stat-resample" }
+stat-ts = { path = "../stat-ts" }
 
 [dev-dependencies]
 proptest = { version = "1.12", default-features = false, features = ["std"] }

@@ -8,6 +8,7 @@ mod cluster;
 mod corr;
 mod dimred;
 mod discriminant;
+mod econ_ts;
 mod explore;
 mod frequencies;
 mod glm;

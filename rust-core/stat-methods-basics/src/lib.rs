@@ -13,6 +13,7 @@ mod descriptives;
 pub mod diag;
 pub mod dimred;
 pub mod discriminant;
+pub mod econ_ts;
 mod frame;
 pub mod glm;
 pub mod missing;
@@ -53,4 +54,5 @@ pub fn register(registry: &mut MethodRegistry) {
     missing::register(registry);
     diag::register(registry);
     survival::register(registry);
+    econ_ts::register(registry);
 }

@@ -1614,8 +1614,10 @@ dependencies = [
  "stat-data",
  "stat-linalg",
  "stat-math",
+ "stat-optim",
  "stat-report",
  "stat-resample",
+ "stat-ts",
 ]
 
 [[package]]
