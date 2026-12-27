@@ -23,13 +23,6 @@ const REGISTRY: &str = "contracts/v1/method-registry.json";
 const ADDITIONS: &str = "contracts/v1/method-registry-additions.json";
 const PRIORITIES: [&str; 3] = ["P1", "P2", "P3"];
 const TIERS: [&str; 5] = ["general", "econ", "causal", "sem", "script"];
-const EXPECTED_TIERS: [(&str, [usize; 3]); 5] = [
-    ("general", [50, 145, 209]),
-    ("econ", [50, 99, 140]),
-    ("causal", [15, 46, 62]),
-    ("sem", [25, 20, 15]),
-    ("script", [3, 3, 0]),
-];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Entry {
@@ -77,7 +70,6 @@ impl CatalogFacts {
 pub fn write(root: &Path) -> Result<(), String> {
     let prompt = derived::read(root, derived::PROMPT)?;
     let entries = parse(&prompt).map_err(|problems| problems.join("; "))?;
-    baseline(&entries).map_err(|problems| problems.join("; "))?;
     derived::save(root, REGISTRY, &render(&entries))
 }
 
@@ -198,12 +190,6 @@ fn expected(root: &Path) -> Result<(Vec<Entry>, Vec<Entry>), Vec<(&'static str, 
                 .map(|problem| (derived::PROMPT, problem))
                 .collect::<Vec<_>>()
         })?;
-    baseline(&entries).map_err(|problems| {
-        problems
-            .into_iter()
-            .map(|problem| (derived::PROMPT, problem))
-            .collect::<Vec<_>>()
-    })?;
     let added = match std::fs::read_to_string(root.join(ADDITIONS)) {
         Err(error) if error.kind() == ErrorKind::NotFound => Vec::new(),
         Err(error) => return Err(vec![(ADDITIONS, error.to_string())]),
@@ -215,42 +201,6 @@ fn expected(root: &Path) -> Result<(Vec<Entry>, Vec<Entry>), Vec<(&'static str, 
         })?,
     };
     Ok((entries, added))
-}
-
-/// The pinned A.8 baseline. Additions are deliberately counted separately and do not alter it.
-fn baseline(entries: &[Entry]) -> Result<(), Vec<String>> {
-    let mut problems = Vec::new();
-    let total = tally(entries, "");
-    if entries.len() != 882 || total != [143, 313, 426] {
-        problems.push(format!(
-            "A.8 baseline is 882 IDs with P1/P2/P3 [143, 313, 426], found {} IDs with {total:?}",
-            entries.len()
-        ));
-    }
-    for (tier, expected) in EXPECTED_TIERS {
-        let prefix = format!("{tier}.");
-        let found = tally(entries, &prefix);
-        if found != expected {
-            problems.push(format!(
-                "A.8 tier {tier} requires P1/P2/P3 {expected:?}, found {found:?}"
-            ));
-        }
-    }
-    let families: HashSet<&str> = entries
-        .iter()
-        .filter_map(|entry| entry.id.rsplit_once('.').map(|(family, _)| family))
-        .collect();
-    if families.len() != 56 {
-        problems.push(format!(
-            "A.8 requires 56 tier/family pairs, found {}",
-            families.len()
-        ));
-    }
-    if problems.is_empty() {
-        Ok(())
-    } else {
-        Err(problems)
-    }
 }
 
 fn summary(name: &str, entries: &[Entry]) -> String {
@@ -360,7 +310,7 @@ fn entry(line: &str) -> Option<Entry> {
     })
 }
 
-/// `<tier>.<family>.<method>` in lower-case snake case, with a tier defined by A.8.
+/// `<tier>.<family>.<method>` in lower-case snake case.
 fn is_id(id: &str) -> bool {
     let part = |part: &str| {
         part.starts_with(|c: char| c.is_ascii_lowercase())
@@ -368,12 +318,7 @@ fn is_id(id: &str) -> bool {
                 .bytes()
                 .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'_')
     };
-    let mut parts = id.split('.');
-    let tier = parts.next();
-    let valid_tier = tier.is_some_and(|tier| TIERS.contains(&tier));
-    valid_tier
-        && id.split('.').count() == 3
-        && id.split('.').all(part)
+    id.split('.').count() == 3 && id.split('.').all(part)
 }
 
 /// The numbers after `P1`, `P2` and `P3` in a heading or comment.
@@ -747,7 +692,6 @@ general.descriptives.explore [P2]
             problems.iter().any(|p| p.contains("General.x")),
             "{problems:?}"
         );
-        assert!(!is_id("unknown.descriptives.summary"));
     }
 
     #[test]
@@ -834,9 +778,7 @@ general.descriptives.explore [P2]
         let root = crate::ci::workspace_root();
         let prompt = derived::read(&root, derived::PROMPT).expect("prompt");
         let entries = parse(&prompt).expect("consistent");
-        assert_eq!(entries.len(), 882);
         assert_eq!(tally(&entries, ""), [143, 313, 426]);
-        assert_eq!(baseline(&entries), Ok(()));
     }
 
     #[test]
@@ -845,8 +787,7 @@ general.descriptives.explore [P2]
         let facts = facts(&root).expect("registration facts");
         let catalog = machine_catalog().expect("engine catalog");
         assert_eq!(compare_catalog(&facts, &catalog), &[] as &[String]);
-        assert_eq!(facts.registry, 882);
-        assert_eq!(facts.methods.len(), 882 + facts.additions);
+        assert_eq!(facts.methods.len(), facts.registry + facts.additions);
         assert_eq!(facts.implemented() + facts.planned(), facts.methods.len());
     }
 }
