@@ -209,8 +209,9 @@ mod imp {
         let own_process = unsafe { GetCurrentProcessId() };
         let deadline = Instant::now() + DISMISS_TIMEOUT;
         loop {
-            let remaining = candidate(hwnd)
-                .is_some_and(|candidate| matches_candidate(&candidate, target, in_actions, own_process));
+            let remaining = candidate(hwnd).is_some_and(|candidate| {
+                matches_candidate(&candidate, target, in_actions, own_process)
+            });
             if !remaining {
                 return Ok(());
             }

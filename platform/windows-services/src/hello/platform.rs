@@ -12,7 +12,7 @@ use nalar_graphics::encode::encode_png;
 use serde_json::json;
 use windows_sys::Win32::Foundation::{GetLastError, HINSTANCE, HWND, POINT, RECT, SetLastError};
 use windows_sys::Win32::Graphics::Gdi::{
-    BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CAPTUREBLT, BeginPaint, BitBlt, ClientToScreen,
+    BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BeginPaint, BitBlt, CAPTUREBLT, ClientToScreen,
     CreateCompatibleDC, CreateDIBSection, DIB_RGB_COLORS, DeleteDC, DeleteObject, EndPaint,
     GdiFlush, GetDC, GetDeviceCaps, HDC, HGDIOBJ, LOGPIXELSX, LOGPIXELSY, PAINTSTRUCT, ReleaseDC,
     SRCCOPY, SelectObject, SetDIBitsToDevice, UpdateWindow,
@@ -27,9 +27,9 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     GetWindowLongW, GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, HWND_TOPMOST,
     IDC_ARROW, IMAGE_ICON, IsIconic, IsWindowVisible, LR_SHARED, LoadCursorW, LoadImageW, MSG,
     PM_REMOVE, PeekMessageW, PostMessageW, PostQuitMessage, RegisterClassExW, SM_CXSCREEN,
-    SM_CYSCREEN, SW_SHOW, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SetForegroundWindow, SetWindowPos,
-    ShowWindow, TranslateMessage, WM_CLOSE, WM_DESTROY,
-    WM_PAINT, WM_QUIT, WNDCLASSEXW, WS_EX_TOPMOST, WS_OVERLAPPEDWINDOW, WindowFromPoint,
+    SM_CYSCREEN, SW_SHOW, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SetForegroundWindow,
+    SetWindowPos, ShowWindow, TranslateMessage, WM_CLOSE, WM_DESTROY, WM_PAINT, WM_QUIT,
+    WNDCLASSEXW, WS_EX_TOPMOST, WS_OVERLAPPEDWINDOW, WindowFromPoint,
 };
 
 use super::raster::{color_count, compare, draw};
@@ -378,14 +378,7 @@ fn run_smoke(options: &SmokeOptions) -> Result<(), String> {
         Ok(()) => ("success", None),
         Err(error) => ("error", Some(error.as_str())),
     };
-    let report = smoke_report(
-        status,
-        error,
-        clean_close,
-        exit_code,
-        destroyed,
-        &captures,
-    );
+    let report = smoke_report(status, error, clean_close, exit_code, destroyed, &captures);
     write_json(&options.report, &report)?;
     result
 }
