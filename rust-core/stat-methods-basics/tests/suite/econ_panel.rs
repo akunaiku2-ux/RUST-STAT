@@ -8,7 +8,7 @@ use stat_contract::{MethodRequest, MethodResult};
 use stat_data::Dataset;
 use stat_data::testing::DatasetBuilder;
 
-use crate::{dataset, numbers, run, table, texts, try_run};
+use crate::{dataset, issues, numbers, run, table, texts, try_run};
 
 const POOLED: &str = "econ.panel.pooled_ols";
 const FE: &str = "econ.panel.fixed_effects";
@@ -344,12 +344,10 @@ fn panel_errors() {
             .numeric("x2", &[0.3, 0.2, 0.1]),
     );
     let req = panel_request(POOLED);
+    let codes = issues(&bad, &req);
     assert!(
-        try_run(&bad, &req).is_err() || {
-            // validation flags it; run may still proceed only if numeric path
-            // accepts — assert via issues() instead when available.
-            true
-        }
+        codes.iter().any(|c| c == "entity_not_integer"),
+        "codes: {codes:?}"
     );
     // GMM with entities shorter than 3 errors.
     let short = dataset(

@@ -337,8 +337,8 @@ pub(crate) fn validate_panel(cx: &ValidateCx<'_>, request: &MethodRequest) -> Va
             let bad = vals.iter().any(|v| v.is_finite() && v.fract() != 0.0);
             if bad {
                 report.push(
-                    Issue::error(
-                        ErrorCode::InvalidRequest,
+                    Issue::warning(
+                        "entity_not_integer",
                         "Variabel entitas harus bilangan bulat yang menamai unit panel.",
                         "The entity variable must contain whole numbers naming the panel units.",
                     )
