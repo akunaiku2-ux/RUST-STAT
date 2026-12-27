@@ -40,7 +40,7 @@ commands:
   purity           check that only Rust is built: src, deps, exe <file>, pkg <path>, all
   quality          check spelling, Markdown, workflows, secrets and repository hygiene
   registry         write contracts/v1/method-registry.json from master prompt A.8
-  registry-check   check the method registry, its counts and the additions file
+  registry-check   check registry counts, additions, the engine catalog and status documents
   schemas          write contracts/v1 schemas and fixtures from stat-contract
   schemas-check    check schema/fixture freshness, metaschemas, instances and serde
   status           write docs/STATUS.md and other derived documents, then check the ledgers

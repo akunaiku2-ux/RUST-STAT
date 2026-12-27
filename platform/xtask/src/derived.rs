@@ -20,6 +20,9 @@ const STATUS: &str = "docs/STATUS.md";
 const METHODS_STATUS: &str = "docs/progress/METHODS-STATUS.md";
 const BEGIN: &str = "<!-- status:begin -->";
 const END: &str = "<!-- status:end -->";
+const METHOD_BEGIN: &str = "<!-- method-catalog:begin -->";
+const METHOD_END: &str = "<!-- method-catalog:end -->";
+const METHOD_PRIORITIES: [&str; 3] = ["P1", "P2", "P3"];
 const GENERATED: &str =
     "Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tangan.";
 /// Name, ledger and journal of each agent.
@@ -40,12 +43,17 @@ const SHOWN: usize = 3;
 
 /// Writes every derived document.
 pub fn write(root: &Path) -> Result<(), String> {
+    // Expected IDs come from the working-tree prompt/additions and status from an independent
+    // `stat_methods::register_all` call, not from the registry embedded in `stat-api`. CI then
+    // checks the actual `list_methods` surface on the resulting commit.
+    let catalog = registry::facts(root)?;
     let mut agents = Vec::new();
     for (name, ledger, journal) in AGENTS {
         let agent = Agent::new(name, &optional(root, ledger)?, &optional(root, journal)?);
         agents.push(agent);
     }
     let facts = Facts {
+        catalog,
         purity: [purity::src_step(root), purity::deps_step(root)]
             .map(|step| (step.name, step.success)),
         unsafe_code: unsafe_by_crate(root)?,
@@ -54,7 +62,11 @@ pub fn write(root: &Path) -> Result<(), String> {
             .ok(),
     };
     save(root, STATUS, &status_document(&agents, &facts))?;
-    save(root, METHODS_STATUS, &methods_document(&agents[1]))?;
+    save(
+        root,
+        METHODS_STATUS,
+        &methods_document(&agents[1], &facts.catalog),
+    )?;
     let context = with_block(&read(root, CONTEXT)?, &context_block(&agents))?;
     save(root, CONTEXT, &context)?;
     save(root, CHARTER, charter(&read(root, PROMPT)?)?)?;
@@ -102,6 +114,7 @@ impl Agent {
 
 /// What the ledgers do not say, read from the working tree and from GitHub.
 struct Facts {
+    catalog: registry::CatalogFacts,
     purity: [(&'static str, bool); 2],
     unsafe_code: BTreeMap<String, usize>,
     /// Open issues per label; `None` without access to GitHub.
@@ -218,10 +231,6 @@ fn status_document(agents: &[Agent], facts: &Facts) -> String {
     let pending = [
         ("Verifikasi referensi", "belum ada (P-011, P-012)"),
         (
-            "Metode `implemented` dan `planned`",
-            "katalog mesin belum dibuat (P-042)",
-        ),
-        (
             "Ukuran biner dan waktu mulai",
             "belum ada biner (P-009, P-010)",
         ),
@@ -233,6 +242,11 @@ fn status_document(agents: &[Agent], facts: &Facts) -> String {
         &mut out,
         "Mutu",
         table(&["Ukuran", "Nilai"], purity.chain(pending)),
+    );
+    section(
+        &mut out,
+        "Katalog metode",
+        marked(&method_catalog(&facts.catalog)),
     );
     let unsafe_code = facts
         .unsafe_code
@@ -257,14 +271,19 @@ fn status_document(agents: &[Agent], facts: &Facts) -> String {
     out.join("\n")
 }
 
-fn methods_document(agent: &Agent) -> String {
+fn methods_document(agent: &Agent, catalog: &registry::CatalogFacts) -> String {
     let mut out = document("Status metode (AGEN-2)");
     out.push(
-        "Katalog mesin (`contracts/v1/method-registry.json`) dan hasil verifikasi referensi \
-         belum ada, jadi status per ID metode belum tersedia (P-042, P-011, P-012)."
+        "Data referensi independen tetap milik P-011/P-012 dan integrasi UI otomatis milik A-037. \
+         Jumlah additions dilaporkan terpisah dan tidak mengubah baseline 882 ID A.8."
             .to_string(),
     );
     out.push(String::new());
+    section(
+        &mut out,
+        "Katalog mesin per ID",
+        marked(&method_catalog(catalog)),
+    );
     section(&mut out, "Tugas", counts(&[agent]));
     let active: Vec<String> = agent
         .with_status("IN_PROGRESS")
@@ -276,6 +295,172 @@ fn methods_document(agent: &Agent) -> String {
         .map(|task| vec![task.id.clone(), cell(&task.title), cell(&task.evidence)]);
     section(&mut out, "Selesai", table(&["ID", "Tugas", "Bukti"], done));
     out.join("\n")
+}
+
+/// Counts used in both derived documents. The main registry and AGEN-2 additions never share a
+/// subtotal, so an addition cannot silently change the pinned A.8 baseline.
+fn method_summary(catalog: &registry::CatalogFacts) -> Vec<String> {
+    let count = |addition: Option<bool>, priority: Option<&str>, status: &str| {
+        catalog
+            .methods
+            .iter()
+            .filter(|method| addition.is_none_or(|wanted| method.addition == wanted))
+            .filter(|method| priority.is_none_or(|wanted| method.priority == wanted))
+            .filter(|method| method.status == status)
+            .count()
+    };
+    let total = |addition: Option<bool>, priority: Option<&str>| {
+        count(addition, priority, "implemented") + count(addition, priority, "planned")
+    };
+    let overall = [
+        ("A.8", Some(false)),
+        ("Additions AGEN-2", Some(true)),
+        ("Katalog total", None),
+    ]
+    .into_iter()
+    .map(|(name, addition)| {
+        vec![
+            name.to_string(),
+            count(addition, None, "implemented").to_string(),
+            count(addition, None, "planned").to_string(),
+            total(addition, None).to_string(),
+        ]
+    })
+    .collect::<Vec<_>>();
+    let mut lines = vec![
+        "`implemented` berarti metode ada dalam registrasi mesin (C-002); `planned` berarti belum ada."
+            .to_string(),
+        "Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.".to_string(),
+        String::new(),
+    ];
+    lines.extend(table(
+        &["Cakupan", "implemented", "planned", "Total"],
+        overall,
+    ));
+    lines.push(String::new());
+    let priorities = METHOD_PRIORITIES
+        .iter()
+        .map(|priority| Some(*priority))
+        .chain([None])
+        .map(|priority| {
+            let name = priority.unwrap_or("Total");
+            vec![
+                name.to_string(),
+                count(Some(false), priority, "implemented").to_string(),
+                count(Some(false), priority, "planned").to_string(),
+                count(Some(true), priority, "implemented").to_string(),
+                count(Some(true), priority, "planned").to_string(),
+                total(None, priority).to_string(),
+            ]
+        })
+        .collect::<Vec<_>>();
+    lines.extend(table(
+        &[
+            "Prioritas",
+            "A.8 implemented",
+            "A.8 planned",
+            "Additions implemented",
+            "Additions planned",
+            "Total",
+        ],
+        priorities,
+    ));
+    lines
+}
+
+/// The complete generated catalog: summary counts followed by one row per ID. Both status
+/// documents contain this same marked block so neither can drift independently.
+fn method_catalog(catalog: &registry::CatalogFacts) -> Vec<String> {
+    let mut lines = method_summary(catalog);
+    lines.push(String::new());
+    lines.extend(method_rows(catalog));
+    lines
+}
+
+/// One row per registry/addition ID, in the same order as the engine catalog contract.
+fn method_rows(catalog: &registry::CatalogFacts) -> Vec<String> {
+    let rows = catalog.methods.iter().map(|method| {
+        vec![
+            format!("`{}`", cell(&method.id)),
+            cell(&method.tier),
+            cell(&method.family),
+            method.priority.to_string(),
+            format!("`{}`", method.status),
+            (if method.addition { "additions" } else { "A.8" }).to_string(),
+        ]
+    });
+    table(
+        &[
+            "ID",
+            "Tier",
+            "Famili",
+            "Prioritas",
+            "Status katalog",
+            "Sumber",
+        ],
+        rows,
+    )
+}
+
+/// Adds exactly one pair of drift-check markers around generated catalog lines.
+fn marked(lines: &[String]) -> Vec<String> {
+    let mut marked = vec![METHOD_BEGIN.to_string()];
+    marked.extend(lines.iter().cloned());
+    marked.push(METHOD_END.to_string());
+    marked
+}
+
+/// Returns the single marked block, rejecting missing, duplicate or out-of-order markers.
+fn method_block(text: &str) -> Option<&str> {
+    let start = text.find(METHOD_BEGIN)?;
+    if text[..start].contains(METHOD_END) {
+        return None;
+    }
+    let body = start + METHOD_BEGIN.len();
+    if text[body..].contains(METHOD_BEGIN) {
+        return None;
+    }
+    let end = body + text[body..].find(METHOD_END)?;
+    if text[end + METHOD_END.len()..].contains(METHOD_END) {
+        return None;
+    }
+    Some(&text[start..end + METHOD_END.len()])
+}
+
+/// Checks only the deterministic catalog blocks. Issue counts and ledger prose elsewhere in the
+/// documents may change independently and therefore are not byte-compared here.
+pub(crate) fn method_document_problems(
+    root: &Path,
+    catalog: &registry::CatalogFacts,
+) -> Vec<(&'static str, String)> {
+    let expected = [
+        (STATUS, marked(&method_catalog(catalog))),
+        (METHODS_STATUS, marked(&method_catalog(catalog))),
+    ];
+    let mut problems = Vec::new();
+    for (path, lines) in expected {
+        let expected = lines.join("\n");
+        match derived_text(root, path) {
+            Ok(text) => match method_block(&text) {
+                Some(found) if found == expected => {}
+                Some(_) => problems.push((
+                    path,
+                    "method catalog block is stale: run `gh workflow run autofix.yml --ref <branch>`"
+                        .to_string(),
+                )),
+                None => problems.push((
+                    path,
+                    "method catalog markers are missing, duplicate or out of order".to_string(),
+                )),
+            },
+            Err(error) => problems.push((path, error)),
+        }
+    }
+    problems
+}
+
+fn derived_text(root: &Path, path: &str) -> Result<String, String> {
+    std::fs::read_to_string(root.join(path)).map_err(|error| format!("cannot read {path}: {error}"))
 }
 
 /// The short form for the working memory of AGEN-1.
@@ -504,8 +689,34 @@ mod tests {
         ]
     }
 
+    fn catalog() -> registry::CatalogFacts {
+        registry::CatalogFacts {
+            registry: 1,
+            additions: 1,
+            methods: vec![
+                registry::StatusEntry {
+                    id: "general.descriptives.summary".to_string(),
+                    tier: "general".to_string(),
+                    family: "descriptives".to_string(),
+                    priority: "P1",
+                    status: "implemented",
+                    addition: false,
+                },
+                registry::StatusEntry {
+                    id: "general.descriptives.moments".to_string(),
+                    tier: "general".to_string(),
+                    family: "descriptives".to_string(),
+                    priority: "P2",
+                    status: "planned",
+                    addition: true,
+                },
+            ],
+        }
+    }
+
     fn facts() -> Facts {
         Facts {
+            catalog: catalog(),
             purity: [("purity src", true), ("purity deps", false)],
             unsafe_code: BTreeMap::from([("platform/xtask".to_string(), 0)]),
             issues: Some(BTreeMap::from([("for:agent2".to_string(), 2)])),
@@ -514,7 +725,8 @@ mod tests {
 
     #[test]
     fn summarises_the_ledgers() {
-        let text = status_document(&agents(), &facts());
+        let facts = facts();
+        let text = status_document(&agents(), &facts);
         for line in [
             "| AGEN-1 | 1 | 1 | 1 | 0 | 1 |",
             "| PLATFORM | 1 | 1 |",
@@ -524,16 +736,71 @@ mod tests {
             "| `purity deps` | gagal |",
             "| `platform/xtask` | 0 |",
             "| `for:agent2` | 2 |",
+            "| A.8 | 1 | 0 | 1 |",
+            "| Additions AGEN-2 | 0 | 1 | 1 |",
+            "| Katalog total | 1 | 1 | 2 |",
         ] {
             assert!(text.lines().any(|l| l == line), "{line}\n{text}");
         }
         assert!(!text.contains("| METHODS |"), "{text}");
         assert!(text.ends_with("|\n") && !text.contains("\n\n\n"), "{text}");
-        let methods = methods_document(&agents()[0]);
+        let methods = methods_document(&agents()[0], &facts.catalog);
         assert!(
             methods.contains("\n| P-001 | Audit | PR #2 |\n"),
             "{methods}"
         );
+        let expected = marked(&method_catalog(&facts.catalog)).join("\n");
+        for document in [&text, &methods] {
+            assert!(document.contains(
+                "| `general.descriptives.summary` | general | descriptives | P1 | `implemented` | A.8 |"
+            ));
+            assert!(document.contains(
+                "| `general.descriptives.moments` | general | descriptives | P2 | `planned` | additions |"
+            ));
+            assert_eq!(method_block(document), Some(expected.as_str()));
+        }
+    }
+
+    #[test]
+    fn method_markers_reject_duplicates_and_disorder() {
+        let block = marked(&["| A | B |".to_string()]).join("\n");
+        assert_eq!(method_block(&block), Some(block.as_str()));
+        assert_eq!(method_block(&format!("{block}\n{block}")), None);
+        assert_eq!(method_block(&format!("{METHOD_END}\n{block}")), None);
+        assert_eq!(method_block("no markers"), None);
+    }
+
+    #[test]
+    fn catalog_drift_is_checked_in_both_status_documents() {
+        let root = std::env::temp_dir().join(format!("xtask-catalog-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("docs/progress")).expect("directories");
+        let catalog = catalog();
+        let block = marked(&method_catalog(&catalog)).join("\n");
+        let write = |path: &str, text: &str| {
+            std::fs::write(root.join(path), text).expect("status document");
+        };
+        for path in [STATUS, METHODS_STATUS] {
+            write(path, &format!("# status\n\n{block}\n"));
+        }
+        assert!(method_document_problems(&root, &catalog).is_empty());
+
+        write(
+            STATUS,
+            &format!("# status\n\n{}\n", block.replace("P1", "P3")),
+        );
+        let problems = method_document_problems(&root, &catalog);
+        assert_eq!(problems.len(), 1, "{problems:?}");
+        assert_eq!(problems[0].0, STATUS);
+        write(STATUS, &format!("# status\n\n{block}\n"));
+        write(
+            METHODS_STATUS,
+            &format!("# status\n\n{}\n", block.replace("P2", "P3")),
+        );
+        let problems = method_document_problems(&root, &catalog);
+        assert_eq!(problems.len(), 1, "{problems:?}");
+        assert_eq!(problems[0].0, METHODS_STATUS);
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

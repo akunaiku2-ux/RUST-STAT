@@ -26,9 +26,9 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 31, TODO 81, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-042, P-009, P-010.
+- AGEN-1: DONE 31, TODO 80, BLOCKED_EXTERNAL 0; aktif: P-042; berikutnya: P-009, P-010, P-041.
 - AGEN-2: DONE 28, TODO 154, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, P-102, P-103.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-27 UTC), P-008 implementasi merge dan closeout DONE.
+- Jurnal terakhir AGEN-1: 2026-12-27 UTC, P-042 dimulai.
 - Jurnal terakhir AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai.
 
 <!-- status:end -->
@@ -59,7 +59,12 @@
   memeriksa 10 root/20 fixture, metaschema/instance/serde dan byte-drift selalu-on; probe `future_field`
   menjaga field aditif tanpa `deny_unknown_fields`. Exception hanya `borrow-or-share@0.2.4` lulus
   `cargo deny check licenses` `51989993576`. Full audit tidak diklaim hijau: chrono lama tetap di Issue
-  #104 dan Issue #93 tetap OPEN tanpa root-cause claim. Tugas berikutnya P-042 tetap TODO.
+  #104 dan Issue #93 tetap OPEN tanpa root-cause claim. Tugas berikutnya ialah P-042.
+- P-042 IN_PROGRESS: P-042.1 PR #40 `f278f1c` sudah menghasilkan registri 882 ID dan memeriksa
+  jumlah A.8. Pekerjaan aktif melengkapi `registry-check` terhadap keluaran aktual `list_methods` dan
+  registrasi metode, membaca additions secara terpisah, serta mengisi STATUS/METHODS-STATUS dari katalog.
+  Status katalog mengikuti kontrak C-002 (implemented berarti metode teregistrasi); kelengkapan DoI,
+  data referensi P-011/P-012, UI A-037 dan release readiness tidak diklaim oleh penghitungan ini.
 - KIM v1 aditif Issue #57 (PR #60): `text_id` memakai pointer RFC 6901 dengan string dasar Inggris;
   anotasi kanonik `hline`/`vline`/`note`; `TableColumn.bounded` bawaan `false` untuk abs(nilai) ≤ 1.
   Adopsi `stat-report` dilacak di Issue #61; kontrak ini tidak otomatis mengubah builder, UI, renderer,

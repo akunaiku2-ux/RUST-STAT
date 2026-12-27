@@ -1,7 +1,9 @@
-# Contract v1 JSON Schemas
+# Contract v1 artifacts
 
-These files are derived from the serde types in `rust-core/stat-contract`; do not edit them by hand.
-The Charter remains the contract authority, and the Rust types are the derivation source.
+The `*.schema.json` files and their fixtures are derived from the serde types in
+`rust-core/stat-contract`; do not edit them by hand. The Charter remains the contract authority, and
+the Rust types are the derivation source. `method-registry.json` has a separate derivation source:
+section A.8 of the master prompt, as documented below.
 
 ## Roots and API direction
 
@@ -73,3 +75,27 @@ Invalid fixtures are deterministic mutations of their valid counterparts:
 
 The bilingual fixtures contain non-empty Indonesian and English messages and action labels. The
 `technical` error field remains diagnostic data; these schemas do not claim that a UI displays it.
+
+## Method registry
+
+`method-registry.json` is generated from the explicit IDs in A.8 by `cargo xtask registry` (also run
+through `cargo xtask status`). It is not a hand-written second registry. The pinned baseline is 882
+IDs: 143 P1, 313 P2, and 426 P3, with the per-tier and 56 tier/family counts stated in A.8.
+AGEN-2 owns any additive IDs in `method-registry-additions.json`; that file is optional and its
+counts are always reported separately from the A.8 baseline.
+
+```text
+cargo xtask registry        # derive method-registry.json from A.8
+cargo xtask registry-check # check sources, actual list_methods, and derived status blocks
+```
+
+`registry-check` runs in `ci-fast` and validates ID syntax, uniqueness, all stated counts, registry
+freshness, and additions. It independently registers the methods, calls the public
+`stat_api::list_methods()` surface, and rejects missing, extra, or duplicate catalog IDs as well as
+priority, tier, family, or status mismatches. Following C-002, `implemented` means that a method is
+registered and `planned` means that it is not. This catalog status is not a claim of complete B.8
+DoI or release readiness; independent reference data and UI integration remain separate tasks.
+
+The deterministic catalog blocks in `docs/STATUS.md` and `docs/progress/METHODS-STATUS.md` carry
+`method-catalog` markers. The same check compares those blocks, including per-ID rows and separate
+implemented/planned/addition counts, so stale or hand-edited generated blocks fail CI.

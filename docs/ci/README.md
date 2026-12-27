@@ -64,6 +64,13 @@ of `docs/agent/CONTEXT.md`, `docs/CHARTER.md` (part A of the master prompt, chec
 task boundary formats the code, locks dependencies and refreshes these documents. The open Issue
 counts come from the GitHub API and only appear when the command runs in Actions.
 
+`registry-check` also compares the actual `list_methods` response with the A.8 registry, optional
+additions and an independent method registration. It checks IDs, priorities, tiers, families and
+registration-derived `implemented`/`planned` status, then byte-compares the marked catalog blocks in
+`STATUS.md` and `METHODS-STATUS.md`, including every per-ID row and separate addition counts. Catalog
+`implemented` follows C-002 and means registered in the engine; it is not a claim of complete B.8 DoI,
+independent reference verification or release readiness.
+
 ## Reading CI results
 
 Run logs are not available to the development agents, so each lane publishes its findings as

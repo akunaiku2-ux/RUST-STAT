@@ -1575,3 +1575,23 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   annotation dan menghasilkan `e7f184c`; dokumen turunan menunjukkan DONE 31, IN_PROGRESS 0 dan aktif kosong.
   Bagian CONTEXT yang masih menyebut implementasi "belum terbukti"/aktif juga dikoreksi tanpa mengubah
   batas A-045 atau memulai P-042.
+
+## 2026-12-27 UTC, P-042 dimulai
+
+- P-008 closeout PR #106 telah merge sebagai `671d97bddccf827cfe107a0bfa0bd26a4be0d1de`; CI/guard main
+  `52084740227`/`52084740254` hijau dan branch sesi sudah tree-identik. Tidak ada tugas AGEN-1 aktif,
+  Issue `for:agent1`/`interface-request`/`ci-request` terbuka, atau PR sesi terbuka saat P-042 diambil.
+- Reconnaissance memisahkan pekerjaan yang sudah ada: P-042.1 PR #40 `f278f1c` telah menghasilkan
+  `contracts/v1/method-registry.json` (882 ID; P1 143, P2 313, P3 426) dan parser pemeriksa jumlah A.8;
+  C-002 PR #44 telah menyediakan `list_methods` dan katalog gabungan. P-042 bukan alasan menulis ulang
+  registri atau metode AGEN-2.
+- Scope aktif adalah memeriksa keluaran aktual `list_methods` terhadap registri utama dan additions,
+  membandingkan status dengan registrasi mesin agar planned jujur menurut kontrak C-002, melaporkan
+  additions terpisah, serta mengisi STATUS dan METHODS-STATUS dengan hitungan serta status per ID.
+  Pemeriksaan negatif wajib mencakup ID hilang/ekstra/duplikat, prioritas berbeda, dan status yang
+  bertentangan dengan registrasi. Dokumen turunan akan membawa penanda agar drift dapat diperiksa.
+- Status `implemented` dalam dokumen ini diberi label eksplisit sebagai status registrasi katalog C-002,
+  bukan klaim seluruh Definition of Implemented B.8 atau release readiness. Data referensi P-011/P-012,
+  integrasi UI A-037, Issue #93 dan advisory chrono Issue #104 tetap terpisah. Rancangan awal hanya
+  mengubah PLATFORM/`contracts/v1` dan dokumen AGEN-1; bila kemudian terbukti memerlukan perubahan CORE,
+  pekerjaan itu akan dipisahkan menjadi PR serial sendiri.
