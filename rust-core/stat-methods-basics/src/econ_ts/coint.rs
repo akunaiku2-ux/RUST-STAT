@@ -481,8 +481,11 @@ fn johansen_compute(
         cols.iter().map(|c| c[from..from + t].to_vec()).collect()
     };
     let dx_s = detrend_columns(&slice(&dx, k_ar_diff), f);
+    let dx_ref = &dx;
     let z: Vec<Vec<f64>> = (1..=k_ar_diff)
-        .flat_map(|lag| (0..k).map(|v| dx[v][k_ar_diff - lag..k_ar_diff - lag + t].to_vec()))
+        .flat_map(|lag| {
+            (0..k).map(move |v| dx_ref[v][k_ar_diff - lag..k_ar_diff - lag + t].to_vec())
+        })
         .collect();
     let z = detrend_columns(&z, f);
     let lx = detrend_columns(&slice(&levels, k_ar_diff), f);
@@ -1016,7 +1019,11 @@ impl Method for ArdlMethod {
                     for qs in &q_options {
                         if let Ok(candidate) = uecm_fit(y, &xs, &x_names, p, qs, case, holdback) {
                             let value = uecm_aic(&candidate);
-                            if best.is_none_or(|(_, _, v)| value < v) {
+                            let better = match &best {
+                                Some((_, _, v)) => value < *v,
+                                None => true,
+                            };
+                            if better {
                                 best = Some((p, qs.clone(), value));
                             }
                         }
