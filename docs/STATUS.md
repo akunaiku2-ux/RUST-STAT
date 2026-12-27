@@ -6,7 +6,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-1 | 80 | 0 | 32 | 0 | 182 |
+| AGEN-1 | 79 | 1 | 32 | 0 | 182 |
 | AGEN-2 | 154 | 0 | 28 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
@@ -24,14 +24,14 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Agen | Aktif | Berikutnya |
 |---|---|---|
-| AGEN-1 | - | P-009 Biner halo Windows Rust-murni; P-010 Pemeriksaan biner PE dan kemurnian; P-041 Rilis Nightly portabel otomatis |
+| AGEN-1 | P-009 Biner halo Windows Rust-murni | P-010 Pemeriksaan biner PE dan kemurnian; P-041 Rilis Nightly portabel otomatis; P-006.1 `dev-windows`: input unggah tangkapan layar |
 | AGEN-2 | - | P-101 Data referensi independen: C-101 sampai C-108; P-102 Data referensi independen: C-109 sampai C-116; P-103 Data referensi independen: C-117 sampai C-118 |
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-27 UTC, bukti akhir closeout P-042 dan awal P-009
 - AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-27 UTC), P-042 implementasi merge dan closeout DONE
 - AGEN-1: 2026-12-27 UTC, P-042 dimulai
-- AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-27 UTC), P-008 implementasi merge dan closeout DONE
 - AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai
 - AGEN-2: 2026-12-25 08:14 UTC, C-106: `general.posthoc` [P1] selesai
 - AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai
