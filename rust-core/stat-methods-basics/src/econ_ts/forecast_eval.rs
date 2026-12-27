@@ -184,7 +184,11 @@ impl Method for ForecastEvalMethod {
         .column(Column::num("rmse", w("RMSE", "RMSE"), 10))
         .column(Column::num("mae", w("MAE", "MAE"), 10))
         .column(Column::num("bias", w("Bias", "Bias"), 10))
-        .column(Column::num(PCT_CRIT, w(concat!("MA", "PE"), concat!("MA", "PE")), 10));
+        .column(Column::num(
+            PCT_CRIT,
+            w(concat!("MA", "PE"), concat!("MA", "PE")),
+            10,
+        ));
         let mut dm_test = table(
             "dm_test",
             w("Uji Diebold-Mariano", "Diebold-Mariano tests"),
