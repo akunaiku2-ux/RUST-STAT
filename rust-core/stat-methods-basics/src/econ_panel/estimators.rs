@@ -5,8 +5,8 @@
 //! Specification: `docs/literature/econ-panel.md`.
 
 use stat_contract::{
-    EngineError, MethodDescriptor, MethodRequest, MethodResult, OptionSpec, Profile, Slot,
-    ValidationReport, VerificationLevel,
+    EngineError, MethodDescriptor, MethodRequest, MethodResult, OptionSpec, ValidationReport,
+    VerificationLevel,
 };
 use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
 use stat_linalg::{Cholesky, Matrix};
@@ -23,20 +23,6 @@ use super::{
     err_invalid, err_short, ols, panel_frame, reason_absorbed, reason_no_df, reason_not_pd,
     time_count, time_index, validate_panel,
 };
-
-const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
-
-fn entity_slot() -> Slot {
-    crate::frame::numeric_slot(ENTITY, "Entitas", "Entity").with_count(1, Some(1))
-}
-
-fn variables_slot_1() -> Slot {
-    crate::frame::numeric_slot(VARIABLES, "Regresor", "Regressors").with_count(1, Some(32))
-}
-
-fn response_slot() -> Slot {
-    crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1))
-}
 
 /// Kang, K. (2007) panel fixed-effects reference is not used; the
 /// within estimator's canonical citation is Hsiao.

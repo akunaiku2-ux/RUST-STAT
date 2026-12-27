@@ -116,12 +116,6 @@ pub(crate) fn panel_frame(
     })
 }
 
-/// Design matrix of the given columns over rows `a..b`.
-pub(crate) fn design_rows(columns: &[Vec<f64>], a: usize, b: usize) -> Matrix {
-    let cols: Vec<Vec<f64>> = columns.iter().map(|c| c[a..b].to_vec()).collect();
-    crate::econ_ts::design(&cols, b - a)
-}
-
 /// A solved OLS fit on a design matrix.
 pub(crate) struct Fit {
     pub beta: Vec<f64>,
