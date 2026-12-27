@@ -7,7 +7,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
 | AGEN-1 | 79 | 1 | 32 | 0 | 182 |
-| AGEN-2 | 153 | 0 | 29 | 0 | 0 |
+| AGEN-2 | 152 | 0 | 30 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -29,9 +29,9 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-27 UTC, P-009 merge dan blocker merged-main
 - AGEN-1: 2026-12-27 UTC, bukti akhir closeout P-042 dan awal P-009
 - AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-27 UTC), P-042 implementasi merge dan closeout DONE
-- AGEN-1: 2026-12-27 UTC, P-042 dimulai
 - AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai
 - AGEN-2: 2026-12-25 08:14 UTC, C-106: `general.posthoc` [P1] selesai
 - AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai
@@ -53,16 +53,16 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Cakupan | implemented | planned | Total |
 |---|---|---|---|
-| A.8 | 64 | 818 | 882 |
+| A.8 | 71 | 811 | 882 |
 | Additions AGEN-2 | 0 | 0 | 0 |
-| Katalog total | 64 | 818 | 882 |
+| Katalog total | 71 | 811 | 882 |
 
 | Prioritas | A.8 implemented | A.8 planned | Additions implemented | Additions planned | Total |
 |---|---|---|---|---|---|
-| P1 | 64 | 79 | 0 | 0 | 143 |
+| P1 | 71 | 72 | 0 | 0 | 143 |
 | P2 | 0 | 313 | 0 | 0 | 313 |
 | P3 | 0 | 426 | 0 | 0 | 426 |
-| Total | 64 | 818 | 0 | 0 | 882 |
+| Total | 71 | 811 | 0 | 0 | 882 |
 
 | ID | Tier | Famili | Prioritas | Status katalog | Sumber |
 |---|---|---|---|---|---|
@@ -484,13 +484,13 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `econ.ts.coint_johansen` | econ | ts | P1 | `implemented` | A.8 |
 | `econ.ts.var` | econ | ts | P1 | `implemented` | A.8 |
 | `econ.ts.svar` | econ | ts | P1 | `implemented` | A.8 |
-| `econ.ts.vecm` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.granger` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.garch` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.egarch` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.gjr_garch` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.forecast_eval` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.acf_pacf` | econ | ts | P1 | `planned` | A.8 |
+| `econ.ts.vecm` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.granger` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.garch` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.egarch` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.gjr_garch` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.forecast_eval` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.acf_pacf` | econ | ts | P1 | `implemented` | A.8 |
 | `econ.ts.unitroot_dfgls` | econ | ts | P2 | `planned` | A.8 |
 | `econ.ts.unitroot_lee_strazicich` | econ | ts | P2 | `planned` | A.8 |
 | `econ.ts.filter_hamilton` | econ | ts | P2 | `planned` | A.8 |
@@ -978,7 +978,9 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Label | Issue |
 |---|---|
+| `blocked-by-agent2` | 1 |
+| `blocker` | 1 |
 | `bug` | 2 |
-| `for:agent2` | 2 |
+| `for:agent2` | 3 |
 | `for:platform` | 1 |
 | `protocol-gap` | 1 |

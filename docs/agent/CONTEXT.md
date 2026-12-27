@@ -27,8 +27,8 @@
 <!-- status:begin -->
 
 - AGEN-1: DONE 32, TODO 79, BLOCKED_EXTERNAL 0; aktif: P-009; berikutnya: P-010, P-041, P-006.1.
-- AGEN-2: DONE 29, TODO 153, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, P-102, P-103.
-- Jurnal terakhir AGEN-1: 2026-12-27 UTC, bukti akhir closeout P-042 dan awal P-009.
+- AGEN-2: DONE 30, TODO 152, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, P-102, P-103.
+- Jurnal terakhir AGEN-1: 2026-12-27 UTC, P-009 merge dan blocker merged-main.
 - Jurnal terakhir AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai.
 
 <!-- status:end -->
@@ -77,6 +77,15 @@
   hijau dengan nol finding; guard melaporkan AGEN-1 DONE 32/IN_PROGRESS 0/TODO 80. Sinkronisasi normal
   `82c37616586cabf9562fec0d86cfb1fc209fc65c` mempunyai tree yang sama dan sudah didorong tanpa force-push.
   P-009 kemudian ditandai IN_PROGRESS pada `d1545c8db8db39b12312edd6cffcedb01a1f5f3e`.
+- P-009 **belum DONE**: PR #110 merge sebagai `a2d4eb1ac2ee954ddb58e28207f6c0127353d66f` setelah
+  pemilik menyetujui hosted cleanup dan merge. Head `5ab25fb` lulus exact CI/guard `52125161011`/
+  `52125164044`, PR CI/guard `52124987773`/`52124987808`, dan guard metadata `52127987691`; capture
+  nyata x64/ARM64 pada kedua event ber-agreement 1.000. Merged-main guard `52128172633` hijau, tetapi
+  CI `52128172687` merah pada blok katalog turunan yang stale setelah C-120 (71 implemented/811 planned);
+  307 tes lulus dan Windows/digest skipped. Issue **#113 OPEN** menyimpan bukti ini. Sinkronisasi
+  `a2696dee02312c876c84553a59c82b747ae95360` tree-identik dengan main; autofix `52129834817` gagal sebelum
+  delta karena tidak ada commit baru penentu workstream pada sync head. Record bertrailer dan regenerasi
+  autofix berikutnya tidak boleh mengedit turunan manual atau file metode, dan merged-main hijau tetap wajib.
 - KIM v1 aditif Issue #57 (PR #60): `text_id` memakai pointer RFC 6901 dengan string dasar Inggris;
   anotasi kanonik `hline`/`vline`/`note`; `TableColumn.bounded` bawaan `false` untuk abs(nilai) ≤ 1.
   Adopsi `stat-report` dilacak di Issue #61; kontrak ini tidak otomatis mengubah builder, UI, renderer,

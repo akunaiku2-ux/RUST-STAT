@@ -1650,3 +1650,34 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - P-009 ditandai IN_PROGRESS dan didorong sebagai `d1545c8db8db39b12312edd6cffcedb01a1f5f3e` pada
   `2026-12-27T11:33:39Z`. Belum ada implementasi, PR, autofix, CI, atau klaim DONE untuk P-009.
   PR #107 milik AGEN-2 tidak disentuh; Issue #93/#104 tetap terpisah.
+
+## 2026-12-27 UTC, P-009 merge dan blocker merged-main
+
+- Head implementasi `5ab25fb2f2377c271bf1b92ef5ee629d85bc6974` lulus exact dispatch CI `52125161011`
+  (fast `161178910421`, x64 `161183036620`, ARM64 `161183036608`, digest `161187147353`) dan guard
+  `52125164044`, serta PR CI `52124987773` (fast `161178367064`, x64 `161181121388`, ARM64
+  `161181121333`, digest `161186243089`), guard `52124987808`, dan guard metadata `52127987691`.
+  Suite 298 tes lulus pada fast dan kedua Windows lane di kedua event. Capture nyata x64/ARM64 pada
+  kedua event ialah 640×420, 113 colours, agreement **1.000**, dengan exit 0; gate 0.90 dan capture
+  asli tidak diubah. Diagnosis hosted setup-window didukung oleh run final, tetapi kegagalan E0308,
+  occlusion/Z-order-only dengan agreement 0.6455654761904762, dan dead-code `band_fraction` tetap
+  dicatat di badan PR #110, bukan dihapus oleh hasil hijau.
+- Pemilik secara eksplisit menyetujui hosted cleanup dan merge melalui Arena. PR #110 merge squash sebagai
+  `a2d4eb1ac2ee954ddb58e28207f6c0127353d66f` pada `2026-12-27T15:11:47Z`; `git patch-id --stable`
+  patch squash terhadap parent `c016151` sama dengan patch head terhadap `81d61bd`
+  (`9c171a40a735fd8302c467c0cd1e004c9431deaa`). Main telah memuat integrasi C-120 sebelum squash.
+- Merged-main `a2d4eb1` guard `52128172633`/job `161188498994` hijau dengan nol finding, tetapi CI
+  `52128172687`/job `161188499424` **merah** pada tepat dua finding `registry-check`: blok katalog di
+  `docs/STATUS.md` dan `docs/progress/METHODS-STATUS.md` stale terhadap katalog aktual 71
+  implemented/811 planned setelah C-120. Suite 307 tes, Clippy, rustfmt, purity, schema, doc, dan
+  lockfile lulus; Windows x64 `161193184920`, ARM64 `161193185067`, dan digest `161193185079` skipped,
+  bukan lulus. Issue **#113** dibuka dengan label blocker/for:agent2/blocked-by-agent2; bukti merah
+  juga dikomentari pada Issue dan PR #110 (`issuecomment-8123740274`/`8123740297`).
+- Sinkronisasi normal `a2696dee02312c876c84553a59c82b747ae95360` mempunyai tree
+  `c68adc14003d814618a40d8f38b2c04d395bbf24` identik dengan `origin/main` dan sudah didorong tanpa
+  force-push. Perubahan C-120 di branch berasal dari merge main, bukan edit AGEN-1. Autofix
+  `52129834817`/job `161193828373` kemudian gagal sebelum menghasilkan delta karena sync head
+  tree-identik tidak mempunyai commit baru yang menentukan `Workstream:`. Record bertrailer ini
+  dibuat agar autofix berikutnya dapat berjalan; dokumen turunan tetap harus dihasilkan workflow,
+  bukan diedit manual. **P-009 tetap IN_PROGRESS**, belum DONE; merged-main hijau masih wajib dan
+  P-010/P-041 tidak dimulai.
