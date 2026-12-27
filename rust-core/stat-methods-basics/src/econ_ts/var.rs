@@ -252,11 +252,7 @@ fn argmin(fits: &[VarFit], pick: impl Fn(&VarFit) -> f64) -> usize {
 
 fn validate_variables(cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
     let mut report = validate_unweighted(cx);
-    report.merge(check_numeric(
-        cx,
-        &request.role(VARIABLES).to_vec(),
-        VARIABLES,
-    ));
+    report.merge(check_numeric(cx, request.role(VARIABLES), VARIABLES));
     report
 }
 

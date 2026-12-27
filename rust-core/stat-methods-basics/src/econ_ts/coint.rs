@@ -262,16 +262,8 @@ impl Method for EgMethod {
 
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
         let mut report = validate_unweighted(cx);
-        report.merge(check_numeric(
-            cx,
-            &request.role(RESPONSE).to_vec(),
-            RESPONSE,
-        ));
-        report.merge(check_numeric(
-            cx,
-            &request.role(VARIABLES).to_vec(),
-            VARIABLES,
-        ));
+        report.merge(check_numeric(cx, request.role(RESPONSE), RESPONSE));
+        report.merge(check_numeric(cx, request.role(VARIABLES), VARIABLES));
         report
     }
 
@@ -574,11 +566,7 @@ impl Method for JohansenMethod {
 
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
         let mut report = validate_unweighted(cx);
-        report.merge(check_numeric(
-            cx,
-            &request.role(VARIABLES).to_vec(),
-            VARIABLES,
-        ));
+        report.merge(check_numeric(cx, request.role(VARIABLES), VARIABLES));
         report
     }
 
@@ -894,16 +882,8 @@ impl Method for ArdlMethod {
 
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
         let mut report = validate_unweighted(cx);
-        report.merge(check_numeric(
-            cx,
-            &request.role(RESPONSE).to_vec(),
-            RESPONSE,
-        ));
-        report.merge(check_numeric(
-            cx,
-            &request.role(VARIABLES).to_vec(),
-            VARIABLES,
-        ));
+        report.merge(check_numeric(cx, request.role(RESPONSE), RESPONSE));
+        report.merge(check_numeric(cx, request.role(VARIABLES), VARIABLES));
         report
     }
 

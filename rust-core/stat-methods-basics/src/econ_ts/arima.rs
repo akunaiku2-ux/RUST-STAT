@@ -302,11 +302,11 @@ fn build_model(
         let c0 = &intercepts[0];
         let block = Matrix::from_fn(m_ar, m_ar, |i, j| f64::from(u8::from(i == j)) - t[(i, j)]);
         let rhs: Vec<f64> = (0..m_ar).map(|i| c0[i]).collect();
-        if rhs.iter().any(|v| *v != 0.0) {
-            if let Ok(solved) = least_squares(&block, &rhs) {
-                for i in 0..m_ar {
-                    mean[i] = solved.coefficients[i];
-                }
+        if rhs.iter().any(|v| *v != 0.0)
+            && let Ok(solved) = least_squares(&block, &rhs)
+        {
+            for i in 0..m_ar {
+                mean[i] = solved.coefficients[i];
             }
         }
         let ta = Matrix::from_fn(m_ar, m_ar, |i, j| t[(i, j)]);
@@ -544,21 +544,20 @@ fn fit_arima(
             grad.copy_from_slice(&g);
             objective(x)
         };
-        if let Ok(polished) = bfgs(gradient_fn, &minimum.x, control(500)) {
-            if polished.value < best_value {
-                best_value = polished.value;
-                best_x = polished.x.clone();
-            }
+        if let Ok(polished) = bfgs(gradient_fn, &minimum.x, control(500))
+            && polished.value < best_value
+        {
+            best_value = polished.value;
+            best_x = polished.x.clone();
         }
         if let Ok(restarted) = nelder_mead(
             objective,
             &best_x.clone(),
             &make_steps(&best_x, 0.25),
             control(1500),
-        ) {
-            if restarted.value < best_value {
-                best_x = restarted.x;
-            }
+        ) && restarted.value < best_value
+        {
+            best_x = restarted.x;
         }
     }
     let (loglik, used_for_start) =
@@ -653,13 +652,9 @@ fn validate_arima(
     with_exog: bool,
 ) -> ValidationReport {
     let mut report = validate_unweighted(cx);
-    report.merge(check_numeric(
-        cx,
-        &request.role(RESPONSE).to_vec(),
-        RESPONSE,
-    ));
+    report.merge(check_numeric(cx, request.role(RESPONSE), RESPONSE));
     if with_exog && !request.role(EXOG).is_empty() {
-        report.merge(check_numeric(cx, &request.role(EXOG).to_vec(), EXOG));
+        report.merge(check_numeric(cx, request.role(EXOG), EXOG));
     }
     report
 }

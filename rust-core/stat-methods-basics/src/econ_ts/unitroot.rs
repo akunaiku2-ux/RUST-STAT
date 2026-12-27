@@ -137,11 +137,7 @@ fn coef_table(id: &str, lead: &[Column]) -> TableBuilder {
 
 fn validate_response(cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
     let mut report = validate_unweighted(cx);
-    report.merge(check_numeric(
-        cx,
-        &request.role(RESPONSE).to_vec(),
-        RESPONSE,
-    ));
+    report.merge(check_numeric(cx, request.role(RESPONSE), RESPONSE));
     report
 }
 

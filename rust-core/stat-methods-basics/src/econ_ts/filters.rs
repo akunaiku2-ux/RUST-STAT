@@ -48,11 +48,7 @@ fn cleveland_1990() -> stat_contract::Reference {
 
 fn validate_response(cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
     let mut report = validate_unweighted(cx);
-    report.merge(check_numeric(
-        cx,
-        &request.role(RESPONSE).to_vec(),
-        RESPONSE,
-    ));
+    report.merge(check_numeric(cx, request.role(RESPONSE), RESPONSE));
     report
 }
 
@@ -88,7 +84,7 @@ fn hp_trend(y: &[f64], lambda: f64) -> Result<Vec<f64>, EngineError> {
                     };
                     value += k(i) * k(j);
                 }
-                a[(i, j)] = a[(i, j)] + lambda * value;
+                a[(i, j)] += lambda * value;
                 if j != i {
                     a[(j, i)] = a[(i, j)];
                 }
@@ -312,7 +308,7 @@ fn stl_ma(x: &[f64], width: usize) -> Vec<f64> {
 /// Least odd integer greater than `x`.
 fn next_odd_above(x: f64) -> usize {
     let mut v = libm::floor(x) as usize + 1;
-    if v % 2 == 0 {
+    if v.is_multiple_of(2) {
         v += 1;
     }
     v
@@ -321,7 +317,7 @@ fn next_odd_above(x: f64) -> usize {
 /// Least odd integer at least `x`.
 fn next_odd_at_least(x: f64) -> usize {
     let mut v = libm::ceil(x) as usize;
-    if v % 2 == 0 {
+    if v.is_multiple_of(2) {
         v += 1;
     }
     v
