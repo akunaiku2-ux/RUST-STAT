@@ -246,15 +246,6 @@ pub fn compare(
     Ok(comparison)
 }
 
-/// Fraction of pixels whose RGBA channels are within `tolerance` of the expected image.
-pub fn agreement(
-    expected: &RasterImage,
-    actual: &RasterImage,
-    tolerance: u8,
-) -> Result<f64, String> {
-    compare(expected, actual, tolerance).map(|comparison| comparison.fraction())
-}
-
 pub fn color_count(image: &RasterImage) -> usize {
     image
         .pixels()
@@ -298,8 +289,8 @@ mod tests {
         assert_eq!(first, second);
         assert_eq!((first.width(), first.height()), (640, 420));
         assert!(color_count(&first) > 16);
-        assert_eq!(agreement(&first, &second, 0).expect("agreement"), 1.0);
         let comparison = compare(&first, &second, 0).expect("detailed agreement");
+        assert_eq!(comparison.fraction(), 1.0);
         assert_eq!(comparison.matching, comparison.total);
         assert_eq!(comparison.mismatch_bounds, None);
         assert_eq!(
@@ -314,8 +305,8 @@ mod tests {
         let mut changed = expected.pixels().to_vec();
         changed[..4].copy_from_slice(&[0, 0, 0, 255]);
         let changed = RasterImage::new(640, 420, changed).expect("changed raster");
-        assert!(agreement(&expected, &changed, 0).expect("agreement") < 1.0);
         let comparison = compare(&expected, &changed, 0).expect("detailed comparison");
+        assert!(comparison.fraction() < 1.0);
         assert_eq!(comparison.matching + 1, comparison.total);
         assert_eq!(comparison.mismatch_bounds, Some([0, 0, 0, 0]));
         assert_eq!(
@@ -323,7 +314,7 @@ mod tests {
             comparison.matching
         );
         let smaller = draw(320, 240).expect("smaller raster");
-        assert!(agreement(&expected, &smaller, 0).is_err());
+        assert!(compare(&expected, &smaller, 0).is_err());
         assert!(draw(10, 10).is_err());
     }
 }

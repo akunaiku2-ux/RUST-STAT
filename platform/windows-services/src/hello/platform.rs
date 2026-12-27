@@ -1,5 +1,6 @@
 //! Win32 host for the hello window. All application-facing unsafe Win32 calls live in this module.
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::ptr::{null, null_mut};
 use std::sync::Mutex;
@@ -21,12 +22,13 @@ use windows_sys::Win32::System::Threading::{GetCurrentProcessId, Sleep};
 use windows_sys::Win32::UI::HiDpi::{GetDpiForWindow, GetThreadDpiAwarenessContext};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     AdjustWindowRectEx, BringWindowToTop, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, CreateWindowExW,
-    DefWindowProcW, DestroyWindow, DispatchMessageW, GWL_EXSTYLE, GetClientRect,
-    GetForegroundWindow, GetMessageW, GetSystemMetrics, GetWindowLongW, GetWindowRect, HWND_TOPMOST,
+    DefWindowProcW, DestroyWindow, DispatchMessageW, GA_ROOT, GWL_EXSTYLE, GetAncestor,
+    GetClassNameW, GetClientRect, GetForegroundWindow, GetMessageW, GetSystemMetrics,
+    GetWindowLongW, GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, HWND_TOPMOST,
     IDC_ARROW, IMAGE_ICON, IsIconic, IsWindowVisible, LR_SHARED, LoadCursorW, LoadImageW, MSG,
     PM_REMOVE, PeekMessageW, PostMessageW, PostQuitMessage, RegisterClassExW, SM_CXSCREEN,
-    SM_CYSCREEN, SW_SHOW, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW,
-    SetForegroundWindow, SetWindowPos, ShowWindow, TranslateMessage, WM_CLOSE, WM_DESTROY,
+    SM_CYSCREEN, SW_SHOW, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SetForegroundWindow, SetWindowPos,
+    ShowWindow, TranslateMessage, WM_CLOSE, WM_DESTROY,
     WM_PAINT, WM_QUIT, WNDCLASSEXW, WS_EX_TOPMOST, WS_OVERLAPPEDWINDOW, WindowFromPoint,
 };
 
@@ -233,9 +235,11 @@ fn run_normal() -> Result<(), String> {
     Ok(())
 }
 
-/// Keeps the one-shot window above other runner windows without requiring foreground activation.
+/// Places the one-shot window at the top of the topmost group for real screen capture.
 /// The normal application window is deliberately not always-on-top.
 fn raise_smoke_window(hwnd: HWND) -> Result<(), String> {
+    // HWND_TOPMOST alone only crosses non-topmost windows. Activation without SWP_NOACTIVATE and
+    // BringWindowToTop afterwards also move the window above other topmost runner windows.
     // SAFETY: hwnd is the live window owned by this thread; the flags preserve its position/size.
     #[allow(unsafe_code)]
     let raised = unsafe {
@@ -246,11 +250,21 @@ fn raise_smoke_window(hwnd: HWND) -> Result<(), String> {
             0,
             0,
             0,
-            SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW | SWP_NOACTIVATE,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW,
         )
     };
     if raised == 0 {
         return Err(last_error("SetWindowPos(HWND_TOPMOST)"));
+    }
+    // SAFETY: hwnd remains live. Foreground requests can be denied by runner policy, so the capture
+    // report records the resulting foreground and hit-test state instead of assuming success.
+    #[allow(unsafe_code)]
+    unsafe {
+        SetForegroundWindow(hwnd);
+        BringWindowToTop(hwnd);
+        if UpdateWindow(hwnd) == 0 {
+            return Err(last_error("UpdateWindow(raised smoke window)"));
+        }
     }
     Ok(())
 }
@@ -800,17 +814,23 @@ fn capture_screen(hwnd: HWND, rop: u32) -> Result<ScreenCapture, String> {
             y: origin.y + height as i32 - 9,
         },
     ];
+    let mut described = BTreeSet::new();
     let hit_tests = hit_points
         .iter()
         .map(|point| {
             // SAFETY: each point is a plain value inside the live window's screen rectangle.
             #[allow(unsafe_code)]
             let hit = unsafe { WindowFromPoint(*point) };
+            let details = described
+                .insert(hit as usize)
+                .then(|| describe_window(hit, hwnd));
             json!({
                 "x": point.x,
                 "y": point.y,
                 "hwnd": hit as usize,
-                "own_window": hit == hwnd
+                "own_hwnd": hwnd as usize,
+                "own_window": hit == hwnd,
+                "window": details
             })
         })
         .collect();
@@ -896,6 +916,57 @@ fn capture_screen(hwnd: HWND, rop: u32) -> Result<ScreenCapture, String> {
         ex_style_error,
         hit_tests,
     })
+}
+
+/// Identifies a window returned by WindowFromPoint without changing its state or Z order.
+fn describe_window(hwnd: HWND, own_hwnd: HWND) -> serde_json::Value {
+    if hwnd.is_null() {
+        return json!({ "hwnd": 0, "own_hwnd": own_hwnd as usize });
+    }
+    let mut rectangle = RECT::default();
+    let mut process_id = 0_u32;
+    // SAFETY: hwnd came from WindowFromPoint; all output pointers refer to live local values.
+    #[allow(unsafe_code)]
+    let (rectangle_ok, thread_id, root, visible) = unsafe {
+        let rectangle_ok = GetWindowRect(hwnd, &mut rectangle) != 0;
+        let thread_id = GetWindowThreadProcessId(hwnd, &mut process_id);
+        let root = GetAncestor(hwnd, GA_ROOT);
+        let visible = IsWindowVisible(hwnd) != 0;
+        (rectangle_ok, thread_id, root, visible)
+    };
+    json!({
+        "hwnd": hwnd as usize,
+        "own_hwnd": own_hwnd as usize,
+        "root_hwnd": root as usize,
+        "process_id": process_id,
+        "same_process": process_id == current_process_id(),
+        "thread_id": thread_id,
+        "visible": visible,
+        "class_name": window_text(hwnd, false),
+        "title": window_text(hwnd, true),
+        "rect": rectangle_ok.then_some([
+            rectangle.left,
+            rectangle.top,
+            rectangle.right,
+            rectangle.bottom
+        ])
+    })
+}
+
+fn window_text(hwnd: HWND, title: bool) -> String {
+    let mut buffer = [0_u16; 256];
+    // SAFETY: buffer is writable for its full length and hwnd is borrowed only for this query.
+    #[allow(unsafe_code)]
+    let length = unsafe {
+        let capacity = i32::try_from(buffer.len()).unwrap_or(i32::MAX);
+        if title {
+            GetWindowTextW(hwnd, buffer.as_mut_ptr(), capacity)
+        } else {
+            GetClassNameW(hwnd, buffer.as_mut_ptr(), capacity)
+        }
+    };
+    let length = usize::try_from(length).unwrap_or(0).min(buffer.len());
+    String::from_utf16_lossy(&buffer[..length])
 }
 
 struct ScreenDC(HDC);
