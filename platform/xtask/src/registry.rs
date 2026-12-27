@@ -31,6 +31,9 @@ struct Entry {
     priority: usize,
 }
 
+type CatalogProblems = Vec<(&'static str, String)>;
+type ExpectedCatalog = (Vec<Entry>, Vec<Entry>);
+
 /// One row of the derived method-status documents.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct StatusEntry {
@@ -114,7 +117,7 @@ pub fn step(root: &Path) -> Step {
 }
 
 /// Problems as `(file, message)`.
-fn check(root: &Path, notes: &mut Vec<String>) -> Vec<(&'static str, String)> {
+fn check(root: &Path, notes: &mut Vec<String>) -> CatalogProblems {
     let (entries, added) = match expected(root) {
         Ok(expected) => expected,
         Err(problems) => return problems,
@@ -182,7 +185,7 @@ fn check(root: &Path, notes: &mut Vec<String>) -> Vec<(&'static str, String)> {
 
 /// Reads and validates the prompt registry and the optional additions, without requiring the
 /// generated registry file to be fresh first.
-fn expected(root: &Path) -> Result<(Vec<Entry>, Vec<Entry>), Vec<(&'static str, String)>> {
+fn expected(root: &Path) -> Result<ExpectedCatalog, CatalogProblems> {
     let prompt =
         derived::read(root, derived::PROMPT).map_err(|error| vec![(derived::PROMPT, error)])?;
     let entries = parse(&prompt).map_err(|problems| {
