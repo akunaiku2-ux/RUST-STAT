@@ -12,16 +12,16 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Cakupan | implemented | planned | Total |
 |---|---|---|---|
-| A.8 | 64 | 818 | 882 |
+| A.8 | 71 | 811 | 882 |
 | Additions AGEN-2 | 0 | 0 | 0 |
-| Katalog total | 64 | 818 | 882 |
+| Katalog total | 71 | 811 | 882 |
 
 | Prioritas | A.8 implemented | A.8 planned | Additions implemented | Additions planned | Total |
 |---|---|---|---|---|---|
-| P1 | 64 | 79 | 0 | 0 | 143 |
+| P1 | 71 | 72 | 0 | 0 | 143 |
 | P2 | 0 | 313 | 0 | 0 | 313 |
 | P3 | 0 | 426 | 0 | 0 | 426 |
-| Total | 64 | 818 | 0 | 0 | 882 |
+| Total | 71 | 811 | 0 | 0 | 882 |
 
 | ID | Tier | Famili | Prioritas | Status katalog | Sumber |
 |---|---|---|---|---|---|
@@ -443,13 +443,13 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `econ.ts.coint_johansen` | econ | ts | P1 | `implemented` | A.8 |
 | `econ.ts.var` | econ | ts | P1 | `implemented` | A.8 |
 | `econ.ts.svar` | econ | ts | P1 | `implemented` | A.8 |
-| `econ.ts.vecm` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.granger` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.garch` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.egarch` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.gjr_garch` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.forecast_eval` | econ | ts | P1 | `planned` | A.8 |
-| `econ.ts.acf_pacf` | econ | ts | P1 | `planned` | A.8 |
+| `econ.ts.vecm` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.granger` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.garch` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.egarch` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.gjr_garch` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.forecast_eval` | econ | ts | P1 | `implemented` | A.8 |
+| `econ.ts.acf_pacf` | econ | ts | P1 | `implemented` | A.8 |
 | `econ.ts.unitroot_dfgls` | econ | ts | P2 | `planned` | A.8 |
 | `econ.ts.unitroot_lee_strazicich` | econ | ts | P2 | `planned` | A.8 |
 | `econ.ts.filter_hamilton` | econ | ts | P2 | `planned` | A.8 |
@@ -913,7 +913,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 153 | 0 | 29 | 0 | 0 |
+| AGEN-2 | 152 | 0 | 30 | 0 | 0 |
 
 ## Aktif
 
@@ -952,3 +952,4 @@ Tidak ada.
 | C-117 | Metode `general.diag` [P1]: 2 ID | - |
 | C-118 | Metode `general.missing` [P1]: 1 ID | - |
 | C-119 | Metode `econ.ts` [P1] (bagian 1/2): 14 ID | - |
+| C-120 | Metode `econ.ts` [P1] (bagian 2/2): 7 ID | - |
