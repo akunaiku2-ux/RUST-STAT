@@ -6,7 +6,7 @@ use stat_contract::{
     ValidationReport, VerificationLevel,
 };
 use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
-use stat_linalg::{Cholesky, Matrix, eigenvalues};
+use stat_linalg::{Cholesky, Matrix, SymmetricEigen, eigenvalues};
 use stat_report::{Cell, Column, Words};
 
 use crate::descriptives::table;
@@ -25,6 +25,7 @@ const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata]
 pub(crate) fn register(registry: &mut MethodRegistry) {
     registry.register(EgMethod);
     registry.register(JohansenMethod);
+    registry.register(VecmMethod);
     registry.register(ArdlMethod);
 }
 
@@ -684,6 +685,446 @@ impl Method for JohansenMethod {
             }
         }
         result.push(test.build());
+        Ok(result)
+    }
+}
+
+// ---------------------------------------------------------------- VECM
+
+/// Gaussian elimination with partial pivoting (small dense systems).
+fn solve_dense(a: &Matrix, b: &Matrix) -> Option<Matrix> {
+    let n = a.rows();
+    let cols = b.columns();
+    let mut aug: Vec<Vec<f64>> = (0..n)
+        .map(|i| {
+            let mut row: Vec<f64> = (0..n).map(|j| a[(i, j)]).collect();
+            row.extend((0..cols).map(|j| b[(i, j)]));
+            row
+        })
+        .collect();
+    for col in 0..n {
+        let mut pivot = col;
+        for r in col..n {
+            if aug[r][col].abs() > aug[pivot][col].abs() {
+                pivot = r;
+            }
+        }
+        if aug[pivot][col].abs() == 0.0 {
+            return None;
+        }
+        aug.swap(col, pivot);
+        let d = aug[col][col];
+        for r in 0..n {
+            if r != col {
+                let factor = aug[r][col] / d;
+                if factor != 0.0 {
+                    for c in col..(n + cols) {
+                        aug[r][c] -= factor * aug[col][c];
+                    }
+                }
+            }
+        }
+    }
+    Some(Matrix::from_fn(n, cols, |i, j| aug[i][n + j] / aug[i][i]))
+}
+
+/// Forward substitution `L X = B` for a lower-triangular `L`.
+fn solve_lower(l: &Matrix, b: &Matrix) -> Option<Matrix> {
+    let n = l.rows();
+    let cols = b.columns();
+    let mut out = Matrix::zeros(n, cols);
+    for i in 0..n {
+        if l[(i, i)] == 0.0 {
+            return None;
+        }
+        for j in 0..cols {
+            let mut acc = b[(i, j)];
+            for m in 0..i {
+                acc -= l[(i, m)] * out[(m, j)];
+            }
+            out[(i, j)] = acc / l[(i, i)];
+        }
+    }
+    Some(out)
+}
+
+/// Backward substitution `U X = B` for an upper-triangular `U`.
+fn solve_upper(u: &Matrix, b: &Matrix) -> Option<Matrix> {
+    let n = u.rows();
+    let cols = b.columns();
+    let mut out = Matrix::zeros(n, cols);
+    for i in (0..n).rev() {
+        if u[(i, i)] == 0.0 {
+            return None;
+        }
+        for j in 0..cols {
+            let mut acc = b[(i, j)];
+            for m in (i + 1)..n {
+                acc -= u[(i, m)] * out[(m, j)];
+            }
+            out[(i, j)] = acc / u[(i, i)];
+        }
+    }
+    Some(out)
+}
+
+fn logdet_spd_c(m: &Matrix) -> Option<f64> {
+    let chol = Cholesky::new(m).ok()?;
+    let l = chol.l();
+    let mut value = 0.0;
+    for i in 0..m.rows() {
+        value += libm::log(l[(i, i)]);
+    }
+    Some(2.0 * value)
+}
+
+/// One estimated VECM.
+struct VecmFit {
+    alpha: Vec<Vec<f64>>,
+    beta: Vec<Vec<f64>>,
+    beta_rows: Vec<String>,
+    gamma: Vec<Vec<f64>>,
+    gamma_terms: Vec<String>,
+    loglik: f64,
+    nobs: usize,
+}
+
+#[allow(clippy::too_many_arguments)]
+fn vecm_fit(
+    data: &[Vec<f64>],
+    names: &[String],
+    rank: usize,
+    k_ar_diff: usize,
+    deterministic: &str,
+) -> Result<VecmFit, EngineError> {
+    let k = data.len();
+    let n = data[0].len();
+    let p = k_ar_diff + 1;
+    let singular = || {
+        EngineError::new(
+            ErrorCode::InvalidRequest,
+            "Matriks momen VECM singular; sistemnya tidak dapat diestimasi.",
+            "The VECM moment matrices are singular; the system cannot be estimated.",
+        )
+    };
+    if n < p + 2 {
+        return Err(err_short(
+            "Deretnya terlalu pendek untuk VECM yang diminta.",
+            "The series are too short for the requested VECM.",
+        ));
+    }
+    let t = n - p;
+    let has_const_out = deterministic == "co" || deterministic == "colo";
+    let has_const_in = deterministic == "ci" || deterministic == "cili";
+    let has_trend_out = deterministic == "lo" || deterministic == "colo";
+    let has_trend_in = deterministic == "li" || deterministic == "cili";
+
+    // Estimation-sample differences and lagged levels (augmented by
+    // the inside-deterministic terms).
+    let dy: Vec<Vec<f64>> = data
+        .iter()
+        .map(|col| (0..t).map(|j| col[p + j] - col[p + j - 1]).collect())
+        .collect();
+    let mut z1: Vec<Vec<f64>> = data
+        .iter()
+        .map(|col| (0..t).map(|j| col[p + j - 1]).collect())
+        .collect();
+    let mut beta_rows: Vec<String> = names.to_vec();
+    if has_const_in {
+        z1.push(vec![1.0; t]);
+        beta_rows.push("const".to_string());
+    }
+    if has_trend_in {
+        z1.push((0..t).map(|j| (j + p) as f64).collect());
+        beta_rows.push("trend".to_string());
+    }
+
+    // Short-run regressors: lagged differences, then outside terms.
+    let mut delta_x: Vec<Vec<f64>> = Vec::new();
+    let mut gamma_terms: Vec<String> = Vec::new();
+    for lag in 1..=k_ar_diff {
+        for (v, col) in data.iter().enumerate() {
+            delta_x.push(
+                (0..t)
+                    .map(|j| col[p + j - lag] - col[p + j - lag - 1])
+                    .collect(),
+            );
+            gamma_terms.push(format!("lag{lag}_{}", names[v]));
+        }
+    }
+    if has_const_out {
+        delta_x.push(vec![1.0; t]);
+        gamma_terms.push("const".to_string());
+    }
+    if has_trend_out {
+        delta_x.push((0..t).map(|j| (j + p + 1) as f64).collect());
+        gamma_terms.push("trend".to_string());
+    }
+    if t <= delta_x.len() + z1.len() {
+        return Err(err_short(
+            "Deretnya terlalu pendek untuk VECM yang diminta.",
+            "The series are too short for the requested VECM.",
+        ));
+    }
+
+    let r0 = residualise(&dy, &delta_x);
+    let r1 = residualise(&z1, &delta_x);
+    let s00 = cross(&r0, &r0, t);
+    let s01 = cross(&r0, &r1, t);
+    let s10 = cross(&r1, &r0, t);
+    let s11 = cross(&r1, &r1, t);
+    let ka = z1.len();
+
+    let (alpha, beta) = if rank == 0 {
+        (Vec::new(), Vec::new())
+    } else {
+        let chol11 = Cholesky::new(&s11).map_err(|_| singular())?;
+        let l11 = chol11.l().clone();
+        let x2 = solve_spd(&s00, &s01).ok_or_else(singular)?;
+        let mid = s10.multiply(&x2).map_err(|_| singular())?;
+        let y = solve_lower(&l11, &mid).ok_or_else(singular)?;
+        // M = L^{-1} S10 S00^{-1} S01 L'^{-1} = (L^{-1} Y')'.
+        let yt = y.transpose();
+        let mt = solve_lower(&l11, &yt).ok_or_else(singular)?;
+        let m = mt.transpose();
+        let eigen = SymmetricEigen::new(&m).map_err(|_| singular())?;
+        // Beta columns for the rank largest eigenvalues (values ascend).
+        let mut beta_cols = Matrix::zeros(ka, rank);
+        let lt = l11.transpose();
+        for c in 0..rank {
+            let src = ka - rank + c;
+            let u: Vec<f64> = (0..ka).map(|i| eigen.vectors[(i, src)]).collect();
+            let u_mat = Matrix::from_fn(ka, 1, |i, _| u[i]);
+            let solved = solve_upper(&lt, &u_mat).ok_or_else(singular)?;
+            for i in 0..ka {
+                beta_cols[(i, c)] = solved[(i, 0)];
+            }
+        }
+        // Normalise: the top rank-by-rank block becomes the identity.
+        let top = Matrix::from_fn(rank, rank, |i, j| beta_cols[(i, j)]);
+        let ident = Matrix::from_fn(rank, rank, |i, j| f64::from(u8::from(i == j)));
+        let top_inv = solve_dense(&top, &ident).ok_or_else(singular)?;
+        let beta_tilde = beta_cols.multiply(&top_inv).map_err(|_| singular())?;
+        // Alpha = S01 beta (beta' S11 beta)^{-1}; with A = beta' S11 beta
+        // symmetric, alpha' = A^{-1} beta' S10, solved column by column.
+        let bt = beta_tilde.transpose();
+        let inner = bt
+            .multiply(&s11)
+            .and_then(|m| m.multiply(&beta_tilde))
+            .map_err(|_| singular())?;
+        let chol_inner = Cholesky::new(&inner).map_err(|_| singular())?;
+        let bts10 = bt.multiply(&s10).map_err(|_| singular())?;
+        let mut alpha = vec![vec![0.0; rank]; k];
+        for j in 0..k {
+            let rhs: Vec<f64> = (0..rank).map(|c| bts10[(c, j)]).collect();
+            let solved = chol_inner.solve(&rhs).map_err(|_| singular())?;
+            alpha[j].copy_from_slice(&solved);
+        }
+        let beta: Vec<Vec<f64>> = (0..ka)
+            .map(|i| (0..rank).map(|j| beta_tilde[(i, j)]).collect())
+            .collect();
+        (alpha, beta)
+    };
+
+    // Long-run component alpha beta' z1 (zero when rank is 0).
+    let long_run: Vec<Vec<f64>> = if rank == 0 {
+        vec![vec![0.0; t]; k]
+    } else {
+        let pi = Matrix::from_fn(k, ka, |i, j| {
+            (0..rank).map(|c| alpha[i][c] * beta[j][c]).sum::<f64>()
+        });
+        let z1_mat = Matrix::from_fn(ka, t, |i, j| z1[i][j]);
+        let prod = pi.multiply(&z1_mat).map_err(|_| singular())?;
+        (0..k)
+            .map(|i| (0..t).map(|j| prod[(i, j)]).collect())
+            .collect()
+    };
+    let adjusted: Vec<Vec<f64>> = dy
+        .iter()
+        .zip(&long_run)
+        .map(|(d, l)| d.iter().zip(l).map(|(a, b)| a - b).collect())
+        .collect();
+    let x = design(&delta_x, t);
+    let mut gamma: Vec<Vec<f64>> = Vec::with_capacity(k);
+    let mut resid_rows: Vec<Vec<f64>> = Vec::with_capacity(k);
+    for eq in adjusted.iter() {
+        let fit = ols(&x, eq)?;
+        gamma.push(fit.beta);
+        resid_rows.push(fit.resid);
+    }
+    let sigma_u = cross(&resid_rows, &resid_rows, t);
+    let logdet = logdet_spd_c(&sigma_u).ok_or_else(singular)?;
+    let loglik =
+        -0.5 * t as f64 * (k as f64 * libm::log(2.0 * std::f64::consts::PI) + logdet + k as f64);
+    Ok(VecmFit {
+        alpha,
+        beta,
+        beta_rows,
+        gamma,
+        gamma_terms,
+        loglik,
+        nobs: t,
+    })
+}
+
+struct VecmMethod;
+
+impl Method for VecmMethod {
+    fn descriptor(&self) -> MethodDescriptor {
+        MethodDescriptor::new(
+            "econ.ts.vecm",
+            "Model koreksi kesalahan (VECM)",
+            "Vector error-correction model",
+        )
+        .with_description(
+            "Mengestimasi VECM dengan likelihood maksimum: Π diuraikan \
+             menjadi αβ' dari regresi peringkat tereduksi Johansen, \
+             bersama matriks Γ jangka pendek dan deterministik.",
+            "Estimates a VECM by maximum likelihood: Π is decomposed \
+             into αβ' from the Johansen reduced-rank regression, \
+             together with the short-run Γ matrices and deterministics.",
+        )
+        .with_profiles(&PROFILES)
+        .with_slot(crate::frame::numeric_slot(
+            VARIABLES,
+            "Variabel",
+            "Variables",
+        ))
+        .with_option(
+            OptionSpec::integer("rank", "Peringkat kointegrasi", "Cointegration rank", 1)
+                .with_range(Some(0.0), None),
+        )
+        .with_option(
+            OptionSpec::integer("k_ar_diff", "Lag AR beda", "AR difference lags", 1)
+                .with_range(Some(0.0), None),
+        )
+        .with_option(OptionSpec::choice(
+            "deterministic",
+            "Deterministik",
+            "Deterministics",
+            &["n", "co", "ci", "lo", "li", "colo", "cili"],
+            "co",
+        ))
+        .with_verification(
+            VerificationLevel::Published,
+            &[
+                "statsmodels VECM on log macrodata levels (realgdp, realcons, \
+               realinv), rank 1, k_ar_diff 1, deterministic co: alpha \
+               -0.0005697308/0.0001281545/-0.0071397585, beta \
+               1/-20.0969063879/15.6607698598, log-likelihood \
+               1972.6571071290368; see docs/literature/econ-ts.md",
+            ],
+        )
+        .with_reference(johansen_1988())
+        .with_reference(engle_granger_1987())
+    }
+
+    fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
+        let mut report = validate_unweighted(cx);
+        report.merge(check_numeric(cx, request.role(VARIABLES), VARIABLES));
+        report
+    }
+
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
+        let descriptor = self.descriptor();
+        let mut result = crate::frame::result_of(descriptor);
+        let rank = opt_usize(request, "rank", 1);
+        let k_ar_diff = opt_usize(request, "k_ar_diff", 1);
+        let deterministic = request.option_str("deterministic").unwrap_or("co");
+        let lead = split_columns(&cx.data);
+        let mut alpha_table = table("alpha", w("Alpha", "Alpha"), &lead)
+            .column(Column::text("row", w("Baris", "Row")))
+            .column(Column::int("column", w("Kolom", "Column")))
+            .column(Column::num("value", w("Nilai", "Value"), 10));
+        let mut beta_table = table("beta", w("Beta", "Beta"), &lead)
+            .column(Column::text("row", w("Baris", "Row")))
+            .column(Column::int("column", w("Kolom", "Column")))
+            .column(Column::num("value", w("Nilai", "Value"), 10));
+        let mut gamma_table = table("gamma", w("Gamma", "Gamma"), &lead)
+            .column(Column::text("equation", w("Persamaan", "Equation")))
+            .column(Column::text("term", w("Suku", "Term")))
+            .column(Column::num("estimate", w("Taksiran", "Estimate"), 10));
+        let mut fit_table = table("fit", w("Kesesuaian", "Fit"), &lead)
+            .column(Column::int("rank", w("Peringkat", "Rank")))
+            .column(Column::int(
+                "k_ar_diff",
+                w("Lag AR beda", "AR difference lags"),
+            ))
+            .column(Column::int("nobs", w("Pengamatan", "Observations")))
+            .column(Column::num(
+                "log_likelihood",
+                w("Log-likelihood", "Log-likelihood"),
+                6,
+            ));
+        let names = request.role(VARIABLES).to_vec();
+        let client_groups = groups(cx, &mut result);
+        for (index, group) in client_groups.iter().enumerate() {
+            cx.progress((50 * index / client_groups.len().max(1)) as u8, "groups");
+            cx.check_cancelled()?;
+            let data = series(group, &names)?;
+            if data[0].len() < 3 {
+                return Err(err_short(
+                    "Deretnya terlalu pendek untuk VECM.",
+                    "The series are too short for a VECM.",
+                ));
+            }
+            if rank > names.len() {
+                return Err(EngineError::new(
+                    ErrorCode::InvalidRequest,
+                    format!(
+                        "Peringkat kointegrasi {rank} melebihi jumlah variabel {}.",
+                        names.len()
+                    ),
+                    format!(
+                        "The cointegration rank {rank} exceeds the number of variables {}.",
+                        names.len()
+                    ),
+                ));
+            }
+            let fitted = vecm_fit(&data, &names, rank, k_ar_diff, deterministic)?;
+            let lead_cells = split_cells(&group.split);
+            for (i, row) in fitted.alpha.iter().enumerate() {
+                for (j, v) in row.iter().enumerate() {
+                    let mut cells = lead_cells.clone();
+                    cells.push(Cell::name(&names[i]));
+                    cells.push(Cell::Number((j + 1) as f64));
+                    cells.push(Cell::Number(*v));
+                    alpha_table.row(cells);
+                }
+            }
+            for (i, row) in fitted.beta.iter().enumerate() {
+                for (j, v) in row.iter().enumerate() {
+                    let mut cells = lead_cells.clone();
+                    cells.push(Cell::name(&fitted.beta_rows[i]));
+                    cells.push(Cell::Number((j + 1) as f64));
+                    cells.push(Cell::Number(*v));
+                    beta_table.row(cells);
+                }
+            }
+            for (i, eq) in fitted.gamma.iter().enumerate() {
+                for (j, v) in eq.iter().enumerate() {
+                    let mut cells = lead_cells.clone();
+                    cells.push(Cell::name(&names[i]));
+                    cells.push(Cell::name(&fitted.gamma_terms[j]));
+                    cells.push(Cell::Number(*v));
+                    gamma_table.row(cells);
+                }
+            }
+            let mut cells = lead_cells;
+            cells.push(Cell::Number(rank as f64));
+            cells.push(Cell::Number(k_ar_diff as f64));
+            cells.push(Cell::Number(fitted.nobs as f64));
+            cells.push(Cell::Number(fitted.loglik));
+            fit_table.row(cells);
+        }
+        result.push(alpha_table.build());
+        result.push(beta_table.build());
+        result.push(gamma_table.build());
+        result.push(fit_table.build());
         Ok(result)
     }
 }
