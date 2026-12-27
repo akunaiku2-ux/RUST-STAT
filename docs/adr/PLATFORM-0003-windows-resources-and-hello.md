@@ -1,6 +1,6 @@
 # PLATFORM-0003: Rust-generated Windows resources and the hello window
 
-- Status: accepted (design); runner verification is tracked in P-009
+- Status: accepted; scoped runner verification is recorded in P-009's ledger/journal and below
 - Date: 2026-12-22 (task P-009)
 
 ## Context
@@ -62,10 +62,14 @@ layouts, so they can be emitted directly without invoking `rc.exe` or `cvtres.ex
    `nalar-graphics`, posts `WM_CLOSE`, and reports a clean exit. `cargo xtask ci windows` runs this
    same path on `windows-latest` and `windows-11-arm`; workflow YAML only uploads `target/dist/`
    and digest artifacts. Smoke mode alone raises its window with `SetWindowPos(HWND_TOPMOST)` and
-   `SWP_NOACTIVATE` so another runner window cannot occlude the screen capture; normal windows are
-   not always-on-top. Foreground-window failure is reported as information, not hidden or treated
-   as proof; visibility, non-iconic state, pixel agreement (>= 0.90), process exit, and destruction
-   are checked without a lower-threshold or synthetic-image fallback.
+   `SWP_NOACTIVATE`; normal windows are not always-on-top. This Z-order request is not treated as
+   proof that the screen is unoccluded: a hosted ARM64 first-run setup window still caused a real
+   mismatch in the diagnostic runs. Only the CI host then matches an exact visible full-screen
+   `Windows.UI.Core.CoreWindow` titled `Microsoft account` at the foreground/screen centre and posts
+   a bounded, verified `WM_CLOSE`; product startup never performs this cleanup. Foreground and
+   occlusion diagnostics remain visible. Visibility, non-iconic state, real screen-pixel agreement
+   (>= 0.90), process exit, and destruction are checked without a lower threshold or synthetic-image
+   fallback.
 
 ## Consequences
 
@@ -80,5 +84,27 @@ layouts, so they can be emitted directly without invoking `rc.exe` or `cvtres.ex
 - GDI is deliberately the first software renderer, not a claim about the production UI framework or
   about A-009/A-034. This task proves resources, native x64/ARM64 launch, real pixels, clean close,
   and artifacts only.
-- Runner evidence and exact run/artifact IDs must be appended to P-009's ledger/journal before the
-  design is represented as verified. Until then, this ADR records the decision, not a DONE claim.
+- Runner evidence and exact run/job IDs are recorded in P-009's ledger/journal and the scoped
+  verification below. Design acceptance alone is not a DONE claim, and the evidence does not extend
+  to the production UI framework, hardware/live DPI, accessibility/UIA, or performance tasks.
+
+## Scoped verification
+
+- Source head `5ab25fb2f2377c271bf1b92ef5ee629d85bc6974` passed distinct exact-head CI/guard
+  `52125161011`/`52125164044` and PR-event CI/guard `52124987773`/`52124987808`, plus metadata guard
+  `52127987691`. Both Windows lanes on both events launched Nalar.exe, reported a real 640x420
+  capture with 113 colours and agreement 1.000, and exited cleanly. Resources reported 12 entries,
+  nine PNG icons, and manifest/version present; SHA-256 was recorded independently for each run.
+- The earlier Z-order-only ARM64 run `52122797594` remained red at agreement 0.6455654761904762,
+  and exact CI `52123661307` exposed dead code for `band_fraction` outside tests. Those attempts
+  remain in PR #110's history; the final green runs do not erase them or prove a universal ARM64/DPI
+  root cause. The evidence supports the observed hosted setup-window occlusion only.
+- PR #110 merged as `a2d4eb1ac2ee954ddb58e28207f6c0127353d66f`. Its merged-main CI `52128172687`
+  was red because derived method-catalog blocks were stale after C-120, although its 307 tests passed.
+  PR #114 regenerated those blocks through autofix and merged as
+  `4c500ba1b22c975df018849d17d43aef1cb5b8c9`; merged-main CI `52132096976` and guard `52132096896`
+  then passed with `registry-check` at zero findings. Issue #113 preserves both the red and green
+  evidence. This later green integrated-tree result is not represented as erasing the earlier red.
+- Artifact annotations and check-run results are the evidence used here. Artifact ZIP contents were
+  not visually reviewed because artifact/raw-log transports were unreliable; no owner visual-review,
+  hardware-DPI, accessibility, performance, P-010, or P-041 claim is made.

@@ -77,15 +77,17 @@
   hijau dengan nol finding; guard melaporkan AGEN-1 DONE 32/IN_PROGRESS 0/TODO 80. Sinkronisasi normal
   `82c37616586cabf9562fec0d86cfb1fc209fc65c` mempunyai tree yang sama dan sudah didorong tanpa force-push.
   P-009 kemudian ditandai IN_PROGRESS pada `d1545c8db8db39b12312edd6cffcedb01a1f5f3e`.
-- P-009 **belum DONE**: PR #110 merge sebagai `a2d4eb1ac2ee954ddb58e28207f6c0127353d66f` setelah
-  pemilik menyetujui hosted cleanup dan merge. Head `5ab25fb` lulus exact CI/guard `52125161011`/
-  `52125164044`, PR CI/guard `52124987773`/`52124987808`, dan guard metadata `52127987691`; capture
-  nyata x64/ARM64 pada kedua event ber-agreement 1.000. Merged-main guard `52128172633` hijau, tetapi
-  CI `52128172687` merah pada blok katalog turunan yang stale setelah C-120 (71 implemented/811 planned);
-  307 tes lulus dan Windows/digest skipped. Issue **#113 OPEN** menyimpan bukti ini. Sinkronisasi
-  `a2696dee02312c876c84553a59c82b747ae95360` tree-identik dengan main; autofix `52129834817` gagal sebelum
-  delta karena tidak ada commit baru penentu workstream pada sync head. Record bertrailer dan regenerasi
-  autofix berikutnya tidak boleh mengedit turunan manual atau file metode, dan merged-main hijau tetap wajib.
+- P-009 **DONE hanya untuk scope halo Windows**: PR #110/`a2d4eb1` dan PR #114/`4c500ba` menyimpan
+  implementasi serta koreksi turunan. Head `5ab25fb` lulus exact CI/guard `52125161011`/`52125164044`,
+  PR CI/guard `52124987773`/`52124987808`, dan metadata `52127987691`; capture nyata x64/ARM64 pada
+  kedua event ber-agreement 1.000 dengan gate 0.90 utuh. Head turunan `21dd1cc` lulus exact
+  `52130260002`/`52130262268`, PR `52130334264`/`52130335918`, dan metadata `52131924448`. Merged-main
+  `4c500ba` CI `52132096976` dan guard `52132096896` hijau dengan 307 tes serta registry-check nol
+  finding pada 71/811. CI merah `52128172687` pada `a2d4eb1` tetap dicatat; Issue #113 ditutup dengan
+  bukti hijau berikutnya. Sinkronisasi `617e02f3b1f885b618fe168f3ea8f8fc14e26224` tree-identik.
+  ADR PLATFORM-0003 mengoreksi klaim Z-order dan memuat batas bukti. Tidak ada klaim review visual/
+  ZIP, hardware/live-DPI, accessibility/UIA, performa, framework produksi, P-010 atau P-041. Status
+  DONE record ini efektif di main setelah PR closeout sendiri hijau, merge, dan merged-main hijau.
 - KIM v1 aditif Issue #57 (PR #60): `text_id` memakai pointer RFC 6901 dengan string dasar Inggris;
   anotasi kanonik `hline`/`vline`/`note`; `TableColumn.bounded` bawaan `false` untuk abs(nilai) ≤ 1.
   Adopsi `stat-report` dilacak di Issue #61; kontrak ini tidak otomatis mengubah builder, UI, renderer,

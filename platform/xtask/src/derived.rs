@@ -231,8 +231,8 @@ fn status_document(agents: &[Agent], facts: &Facts) -> String {
     let pending = [
         ("Verifikasi referensi", "belum ada (P-011, P-012)"),
         (
-            "Ukuran biner dan waktu mulai",
-            "belum ada biner (P-009, P-010)",
+            "Baseline ukuran biner dan waktu mulai",
+            "belum diukur (P-010)",
         ),
     ];
     let pending = pending
@@ -734,6 +734,7 @@ mod tests {
             "| AGEN-1 | P-002 a\\|b | A-001 Studi |",
             "- AGEN-1: 2026-01-02 00:00 UTC, P-001",
             "| `purity deps` | gagal |",
+            "| Baseline ukuran biner dan waktu mulai | belum diukur (P-010) |",
             "| `platform/xtask` | 0 |",
             "| `for:agent2` | 2 |",
             "| A.8 | 1 | 0 | 1 |",
@@ -743,6 +744,7 @@ mod tests {
             assert!(text.lines().any(|l| l == line), "{line}\n{text}");
         }
         assert!(!text.contains("| METHODS |"), "{text}");
+        assert!(!text.contains("belum ada biner (P-009, P-010)"), "{text}");
         assert!(text.ends_with("|\n") && !text.contains("\n\n\n"), "{text}");
         let methods = methods_document(&agents()[0], &facts.catalog);
         assert!(
