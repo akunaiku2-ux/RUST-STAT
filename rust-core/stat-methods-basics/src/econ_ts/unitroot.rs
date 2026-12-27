@@ -424,7 +424,8 @@ impl Method for AdfMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response")
+                .with_count(1, Some(1)),
         )
         .with_option(OptionSpec::choice(
             "regression",
@@ -663,7 +664,8 @@ impl Method for PpMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response")
+                .with_count(1, Some(1)),
         )
         .with_option(OptionSpec::choice(
             "trend",
@@ -906,7 +908,8 @@ impl Method for KpssMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response")
+                .with_count(1, Some(1)),
         )
         .with_option(OptionSpec::choice(
             "regression",
@@ -1143,7 +1146,8 @@ impl Method for ZaMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response")
+                .with_count(1, Some(1)),
         )
         .with_option(OptionSpec::choice(
             "model",

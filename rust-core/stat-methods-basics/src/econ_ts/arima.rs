@@ -839,7 +839,8 @@ impl Method for ArimaMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response")
+                .with_count(1, Some(1)),
         );
         for option in order_options(true) {
             descriptor = descriptor.with_option(option);
@@ -892,7 +893,8 @@ impl Method for SarimaxMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response")
+                .with_count(1, Some(1)),
         )
         .with_slot(crate::frame::numeric_slot(EXOG, "Eksogen", "Exogenous").optional());
         for option in order_options(false) {

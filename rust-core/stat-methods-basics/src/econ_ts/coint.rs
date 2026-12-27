@@ -220,7 +220,8 @@ impl Method for EgMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response")
+                .with_count(1, Some(1)),
         )
         .with_slot(crate::frame::numeric_slot(
             VARIABLES,
@@ -611,7 +612,11 @@ impl Method for JohansenMethod {
                 w("Trace kritis 99%", "99% trace critical"),
                 6,
             ))
-            .column(Column::num("max_eig", w("Eigen terbesar", "Largest eig."), 6))
+            .column(Column::num(
+                "max_eig",
+                w("Eigen terbesar", "Largest eig."),
+                6,
+            ))
             .column(Column::num(
                 "max_eig_crit_90",
                 w("Eigen terbesar kritis 90%", "90% max-eig critical"),
@@ -854,7 +859,8 @@ impl Method for ArdlMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response")
+                .with_count(1, Some(1)),
         )
         .with_slot(crate::frame::numeric_slot(
             VARIABLES,

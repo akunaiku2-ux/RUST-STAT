@@ -128,7 +128,8 @@ impl Method for HpMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response")
+                .with_count(1, Some(1)),
         )
         .with_option(
             OptionSpec::float("lambda", "Lambda", "Lambda", 1600.0).with_range(Some(0.0), None),
@@ -477,7 +478,8 @@ impl Method for StlMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(
-            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response").with_count(1, Some(1)),
+            crate::frame::numeric_slot(RESPONSE, "Variabel terikat", "Response")
+                .with_count(1, Some(1)),
         )
         .with_option(
             OptionSpec::integer("period", "Panjang musim", "Period", 0).with_range(Some(0.0), None),
