@@ -297,6 +297,9 @@ mod tests {
             comparison.band_matching.iter().sum::<usize>(),
             comparison.total
         );
+        for band in 0..4 {
+            assert_eq!(comparison.band_fraction(band), 1.0);
+        }
     }
 
     #[test]
@@ -313,6 +316,10 @@ mod tests {
             comparison.band_matching.iter().sum::<usize>(),
             comparison.matching
         );
+        assert!(comparison.band_fraction(0) < 1.0);
+        for band in 1..4 {
+            assert_eq!(comparison.band_fraction(band), 1.0);
+        }
         let smaller = draw(320, 240).expect("smaller raster");
         assert!(compare(&expected, &smaller, 0).is_err());
         assert!(draw(10, 10).is_err());
