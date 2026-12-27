@@ -669,27 +669,27 @@ fn recursive_residuals(frame: &RegFrame) -> Result<Vec<f64>, EngineError> {
                 "The initial design matrix is singular.",
             )
         })?;
-        for i in 0..k {
-            inv[i][j] = col[i];
+        for (i, inv_row) in inv.iter_mut().enumerate() {
+            inv_row[j] = col[i];
         }
     }
+    let rows: Vec<Vec<f64>> = (k..n).map(&row).collect();
     let mut w = Vec::with_capacity(n - k);
-    for t in k..n {
-        let xt = row(t);
+    for (xt, yi) in rows.into_iter().zip(&frame.y[k..]) {
         let mut tmp = vec![0.0; k];
         for i in 0..k {
             tmp[i] = inv[i].iter().zip(&xt).map(|(a, b)| a * b).sum::<f64>();
         }
         let quad: f64 = xt.iter().zip(&tmp).map(|(a, b)| a * b).sum();
         let ft = 1.0 + quad;
-        if !(ft > 0.0) {
+        if ft.is_nan() || ft <= 0.0 {
             return Err(err_invalid(
                 "Pembagi residual rekursif tidak positif.",
                 "The recursive-residual divisor is not positive.",
             ));
         }
         let pred: f64 = xt.iter().zip(&beta).map(|(a, b)| a * b).sum();
-        let resid = frame.y[t] - pred;
+        let resid = yi - pred;
         w.push(resid / libm::sqrt(ft));
         for i in 0..k {
             for j in 0..k {

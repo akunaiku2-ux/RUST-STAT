@@ -1258,14 +1258,14 @@ fn durbin_watson_printed() {
 #[test]
 fn ljung_box_printed() {
     let output = run(&var_dataset(), &diag_request(LB).with_option("nlags", 20));
-    let table = table(&output, "test");
-    assert!(close(numbers(table, "lb_statistic")[0], 0.164506, 1e-4));
-    assert!(close(numbers(table, "lb_statistic")[3], 8.331701, 1e-4));
-    assert!(close(numbers(table, "lb_p_value")[3], 0.080156, 1e-4));
-    assert!(close(numbers(table, "lb_statistic")[19], 26.851740, 1e-4));
-    assert!(close(numbers(table, "lb_p_value")[19], 0.139487, 1e-4));
-    assert!(close(numbers(table, "bp_statistic")[19], 25.368059, 1e-4));
-    assert!(close(numbers(table, "df")[19], 20.0, 0.0));
+    let tt = table(&output, "test");
+    assert!(close(numbers(tt, "lb_statistic")[0], 0.164506, 1e-4));
+    assert!(close(numbers(tt, "lb_statistic")[3], 8.331701, 1e-4));
+    assert!(close(numbers(tt, "lb_p_value")[3], 0.080156, 1e-4));
+    assert!(close(numbers(tt, "lb_statistic")[19], 26.851740, 1e-4));
+    assert!(close(numbers(tt, "lb_p_value")[19], 0.139487, 1e-4));
+    assert!(close(numbers(tt, "bp_statistic")[19], 25.368059, 1e-4));
+    assert!(close(numbers(tt, "df")[19], 20.0, 0.0));
     let adjusted = run(
         &var_dataset(),
         &diag_request(LB)
