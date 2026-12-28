@@ -134,8 +134,9 @@ rejected. The installer payload is added in P-036.
 - `ci-fast` and `ci-guard` run `purity src` and `purity deps`; `ci-guard` also applies to PRs that
   only change documents.
 - P-010 runs the structural PE gate before launch and the complete `purity all` gate after the real
-  smoke on both Windows lanes, including merged `main`; it uploads `PURITY-REPORT.md`,
-  `startup.json`, the executable, and its hash with the lane artifacts. Package purity remains
-  separate P-036/P-037 work and is not claimed complete.
+  smoke on both Windows lanes, including merged `main`. A subsequent workflow step runs the
+  standalone `cargo xtask purity exe <real-halo> --profile debug` command on the same executable.
+  The lane uploads `PURITY-REPORT.md`, `startup.json`, the executable, and its hash as artifacts.
+  Package purity remains separate P-036/P-037 work and is not claimed complete.
 - The source checks are textual heuristics. The last net is `purity exe`, which examines the binary
   that was actually linked and compares its recorded size/hash and post-smoke startup evidence.

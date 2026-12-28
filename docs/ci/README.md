@@ -9,7 +9,7 @@ Decisions: `docs/adr/PLATFORM-0007-ci-lanes.md`.
 | Workflow / job | Runner | Triggers | Purpose |
 |---|---|---|---|
 | `ci` / `ci-fast` | `ubuntu-latest` | push to `main`, pull requests into `main`, manual | workflow lint, purity, method registry, rustfmt, clippy (Linux and the x64 Windows target), tests, rustdoc, lockfile |
-| `ci` / `ci-windows-x64` | `windows-latest` | after `ci-fast`, unless only documentation changed | clippy/tests, real exe smoke, structural PE and post-smoke `purity all` |
+| `ci` / `ci-windows-x64` | `windows-latest` | after `ci-fast`, unless only documentation changed | clippy/tests, real exe smoke, standalone and structural `purity exe`, post-smoke `purity all` |
 | `ci` / `ci-windows-arm64` | `windows-11-arm` | the same | the same, on ARM64 |
 | `ci` / `ci-digest` | `ubuntu-latest` | after the lanes, on pull requests and manual runs | one sticky pull request comment and `digest.json` |
 | `ci-guard` | `ubuntu-latest` | push to `main`, pull requests into `main` (also label and title edits), manual | workstream boundaries, purity, task ledgers, repository quality |

@@ -57,6 +57,12 @@ jobs:
           components: clippy
           cache-shared-key: windows-${{ runner.arch }}
       - run: cargo xtask ci windows
+      - name: purity exe standalone x64
+        if: runner.arch == 'X64'
+        run: cargo xtask purity exe target/dist/x86_64-pc-windows-msvc/Nalar.exe --profile debug
+      - name: purity exe standalone ARM64
+        if: runner.arch == 'ARM64'
+        run: cargo xtask purity exe target/dist/aarch64-pc-windows-msvc/Nalar.exe --profile debug
       - uses: actions/upload-artifact@v7
         if: always()
         with:
