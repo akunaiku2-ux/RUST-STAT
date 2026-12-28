@@ -436,8 +436,9 @@ impl Method for MarginsMethod {
                 ));
             }
 
-            let mean_fitted = fit.as_ref().map(|f|        f.mu.iter().sum::<f64>() / n.max(1) as f64
-            });
+            let mean_fitted = fit
+                .as_ref()
+                .map(|f| f.mu.iter().sum::<f64>() / n.max(1) as f64);
             let stats: [(&str, Option<f64>); 5] = [
                 ("n", Some(n as f64)),
                 ("parameters", Some(terms as f64)),
@@ -515,8 +516,5 @@ fn z_p(estimate: Option<f64>, se: Option<f64>) -> (Option<f64>, Option<f64>) {
             (Some(z), Some(p_z(z)))
         }
         _ => (None, None),
-    }
-}
-),
     }
 }
