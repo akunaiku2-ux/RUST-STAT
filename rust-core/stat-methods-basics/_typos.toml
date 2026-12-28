@@ -16,3 +16,5 @@ ttest = "ttest"
 # Indonesian words in econ.panel strings.
 respons = "respons"
 definit = "definit"
+# Indonesian words in econ.micro strings.
+invers = "invers"
