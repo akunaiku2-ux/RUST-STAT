@@ -12,16 +12,16 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Cakupan | implemented | planned | Total |
 |---|---|---|---|
-| A.8 | 71 | 811 | 882 |
+| A.8 | 95 | 787 | 882 |
 | Additions AGEN-2 | 0 | 0 | 0 |
-| Katalog total | 71 | 811 | 882 |
+| Katalog total | 95 | 787 | 882 |
 
 | Prioritas | A.8 implemented | A.8 planned | Additions implemented | Additions planned | Total |
 |---|---|---|---|---|---|
-| P1 | 71 | 72 | 0 | 0 | 143 |
+| P1 | 95 | 48 | 0 | 0 | 143 |
 | P2 | 0 | 313 | 0 | 0 | 313 |
 | P3 | 0 | 426 | 0 | 0 | 426 |
-| Total | 71 | 811 | 0 | 0 | 882 |
+| Total | 95 | 787 | 0 | 0 | 882 |
 
 | ID | Tier | Famili | Prioritas | Status katalog | Sumber |
 |---|---|---|---|---|---|
@@ -530,17 +530,17 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `econ.ts.midas_regression` | econ | ts | P3 | `planned` | A.8 |
 | `econ.ts.mixed_frequency_var` | econ | ts | P3 | `planned` | A.8 |
 | `econ.ts.nowcasting_dfm` | econ | ts | P3 | `planned` | A.8 |
-| `econ.diag.breusch_godfrey` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.arch_lm` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.jarque_bera` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.chow` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.quandt_andrews` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.bai_perron` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.cusum` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.cusumsq` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.breusch_pagan` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.durbin_watson` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.ljung_box` | econ | diag | P1 | `planned` | A.8 |
+| `econ.diag.breusch_godfrey` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.arch_lm` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.jarque_bera` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.chow` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.quandt_andrews` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.bai_perron` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.cusum` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.cusumsq` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.breusch_pagan` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.durbin_watson` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.ljung_box` | econ | diag | P1 | `implemented` | A.8 |
 | `econ.diag.ramsey_reset` | econ | diag | P2 | `planned` | A.8 |
 | `econ.diag.white_heteroskedasticity` | econ | diag | P2 | `planned` | A.8 |
 | `econ.diag.goldfeld_quandt` | econ | diag | P2 | `planned` | A.8 |
@@ -556,15 +556,15 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `econ.diag.doornik_hansen_normality` | econ | diag | P3 | `planned` | A.8 |
 | `econ.diag.koenker_heteroskedasticity` | econ | diag | P3 | `planned` | A.8 |
 | `econ.diag.andrews_ploberger` | econ | diag | P3 | `planned` | A.8 |
-| `econ.panel.pooled_ols` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.fixed_effects` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.random_effects` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.first_difference` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.specification_tests` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.hdfe` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.iv_2sls` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.gmm_ab_diff` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.gmm_ab_sys` | econ | panel | P1 | `planned` | A.8 |
+| `econ.panel.pooled_ols` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.fixed_effects` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.random_effects` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.first_difference` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.specification_tests` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.hdfe` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.iv_2sls` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.gmm_ab_diff` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.gmm_ab_sys` | econ | panel | P1 | `implemented` | A.8 |
 | `econ.panel.between` | econ | panel | P2 | `planned` | A.8 |
 | `econ.panel.hausman_taylor` | econ | panel | P2 | `planned` | A.8 |
 | `econ.panel.fgls_ar1` | econ | panel | P2 | `planned` | A.8 |
@@ -600,10 +600,10 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `econ.panel.slope_homogeneity_pesaran_yamagata` | econ | panel | P3 | `planned` | A.8 |
 | `econ.panel.mundlak_cre` | econ | panel | P3 | `planned` | A.8 |
 | `econ.panel.wild_cluster_bootstrap` | econ | panel | P3 | `planned` | A.8 |
-| `econ.micro.margins` | econ | micro | P1 | `planned` | A.8 |
-| `econ.micro.tobit` | econ | micro | P1 | `planned` | A.8 |
-| `econ.micro.heckman_two_step` | econ | micro | P1 | `planned` | A.8 |
-| `econ.micro.quantile_regression` | econ | micro | P1 | `planned` | A.8 |
+| `econ.micro.margins` | econ | micro | P1 | `implemented` | A.8 |
+| `econ.micro.tobit` | econ | micro | P1 | `implemented` | A.8 |
+| `econ.micro.heckman_two_step` | econ | micro | P1 | `implemented` | A.8 |
+| `econ.micro.quantile_regression` | econ | micro | P1 | `implemented` | A.8 |
 | `econ.micro.conditional_logit` | econ | micro | P2 | `planned` | A.8 |
 | `econ.micro.ivprobit` | econ | micro | P2 | `planned` | A.8 |
 | `econ.micro.oaxaca_blinder` | econ | micro | P2 | `planned` | A.8 |
@@ -913,7 +913,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 152 | 0 | 30 | 0 | 0 |
+| AGEN-2 | 149 | 0 | 33 | 0 | 0 |
 
 ## Aktif
 
@@ -953,3 +953,6 @@ Tidak ada.
 | C-118 | Metode `general.missing` [P1]: 1 ID | - |
 | C-119 | Metode `econ.ts` [P1] (bagian 1/2): 14 ID | - |
 | C-120 | Metode `econ.ts` [P1] (bagian 2/2): 7 ID | - |
+| C-121 | Metode `econ.diag` [P1]: 11 ID | - |
+| C-122 | Metode `econ.panel` [P1]: 9 ID | - |
+| C-123 | Metode `econ.micro` [P1]: 4 ID | - |

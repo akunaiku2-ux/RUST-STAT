@@ -20,6 +20,7 @@ mod quality;
 mod registry;
 mod report;
 mod schema;
+mod startup;
 mod status;
 mod workflows;
 

@@ -13,10 +13,11 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 use crate::report::{Finding, Level, Step};
-use crate::{ci, purity, report};
+use crate::{ci, github, purity, report, startup};
 
 const TARGETS: [&str; 2] = ["x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"];
 const SMOKE_TIMEOUT: Duration = Duration::from_secs(25);
+const STARTUP_TIMEOUT: Duration = Duration::from_secs(10);
 const MINIMUM_AGREEMENT: f64 = 0.90;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -84,8 +85,14 @@ pub fn windows_steps(root: &Path) -> Vec<Step> {
 }
 
 fn execute(root: &Path, options: &Options) -> Vec<Step> {
-    let mut steps = vec![build_step(options)];
+    // A hash baseline is meaningful only for a fresh link, not a binary silently restored from
+    // Cargo's cache. Cleaning just this package keeps dependency caches and forces Nalar to link.
+    let mut steps = vec![clean_step(options)];
     if !steps[0].success {
+        return steps;
+    }
+    steps.push(build_step(options));
+    if !steps[1].success {
         return steps;
     }
     let profile = if options.release { "release" } else { "debug" };
@@ -105,7 +112,7 @@ fn execute(root: &Path, options: &Options) -> Vec<Step> {
         return steps;
     }
 
-    steps.push(purity::exe_step(&executable));
+    steps.push(purity::exe_structure_step_at(&executable));
     if !steps.last().is_some_and(|step| step.success) {
         return steps;
     }
@@ -129,10 +136,36 @@ fn execute(root: &Path, options: &Options) -> Vec<Step> {
         steps.push(run_step(
             "launch and screenshot",
             "launch Nalar.exe, capture and close it",
-            || launch_smoke(&dist, &options.target),
+            || launch_smoke(&dist, &options.target, profile),
         ));
     }
+    // The structural exe check above happens before launch. This second, complete pass writes the
+    // report after smoke evidence exists, so the report can include the matching startup artifact.
+    steps.push(purity::all_step(
+        root,
+        &executable,
+        None,
+        profile,
+        options.smoke,
+    ));
     steps
+}
+
+fn clean_step(options: &Options) -> Step {
+    let args = [
+        "clean",
+        "--locked",
+        "--package",
+        "nalar-windows",
+        "--target",
+        options.target.as_str(),
+    ];
+    ci::cargo_step(
+        "clean Nalar.exe for a fresh link",
+        &args,
+        &[],
+        ci::Output::CargoLog,
+    )
 }
 
 fn build_step(options: &Options) -> Step {
@@ -162,6 +195,7 @@ fn prepare_dist(built: &Path, dist: &Path, executable: &Path) -> Result<Vec<Stri
         "resources.json",
         "smoke.json",
         "smoke.png",
+        "startup.json",
     ] {
         let path = dist.join(name);
         if path.exists() {
@@ -385,21 +419,31 @@ fn sha256_hex(bytes: &[u8]) -> String {
         .collect()
 }
 
-fn launch_smoke(dist: &Path, target: &str) -> Result<Vec<String>, String> {
+fn launch_smoke(dist: &Path, target: &str, profile: &str) -> Result<Vec<String>, String> {
     let desktop_notes = crate::desktop::prepare_smoke(target)?;
     let executable = dist.join("Nalar.exe");
     let screenshot = dist.join("smoke.png");
     let report_path = dist.join("smoke.json");
-    let mut child = Command::new(&executable)
+    let mut command = Command::new(&executable);
+    command
         .current_dir(dist)
         .env("NALAR_SMOKE_SCREENSHOT", &screenshot)
         .env("NALAR_SMOKE_REPORT", &report_path)
         .env("NALAR_SMOKE_TIMEOUT_MS", "15000")
         .stdout(Stdio::null())
-        .stderr(Stdio::null())
+        .stderr(Stdio::null());
+    let started = Instant::now();
+    let mut child = command
         .spawn()
         .map_err(|error| format!("cannot launch {}: {error}", executable.display()))?;
-    let started = Instant::now();
+    let startup_elapsed = match startup::measure(child.id(), started, STARTUP_TIMEOUT) {
+        Ok(elapsed) => elapsed,
+        Err(error) => {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(error);
+        }
+    };
     let status = loop {
         if let Some(status) = child
             .try_wait()
@@ -417,6 +461,7 @@ fn launch_smoke(dist: &Path, target: &str) -> Result<Vec<String>, String> {
         }
         std::thread::sleep(Duration::from_millis(50));
     };
+    let process_wall = started.elapsed();
     let report_bytes = std::fs::read(&report_path).map_err(|error| {
         format!("Nalar.exe exited with {status}, but smoke report is unavailable: {error}")
     })?;
@@ -428,6 +473,27 @@ fn launch_smoke(dist: &Path, target: &str) -> Result<Vec<String>, String> {
     let image =
         decode_nalar_png(&png).map_err(|error| format!("invalid screenshot PNG: {error}"))?;
     validate_screenshot(&report, &image, png.len())?;
+    let binary = std::fs::read(&executable)
+        .map_err(|error| format!("cannot read {}: {error}", executable.display()))?;
+    let binary_hash = sha256_hex(&binary);
+    let runner = if github::in_actions() {
+        startup::HOSTED_RUNNER
+    } else {
+        startup::LOCAL_RUNNER
+    };
+    let startup_path = dist.join("startup.json");
+    let evidence = startup::write(
+        &startup_path,
+        startup::Measurement {
+            target,
+            profile,
+            runner,
+            startup: startup_elapsed,
+            process_wall,
+            binary_bytes: binary.len(),
+            sha256: &binary_hash,
+        },
+    )?;
     let mut notes = desktop_notes;
     notes.extend([
         format!("Nalar.exe exited cleanly with {status}"),
@@ -438,6 +504,16 @@ fn launch_smoke(dist: &Path, target: &str) -> Result<Vec<String>, String> {
             image_color_count(&image),
             report["agreement"].as_f64().unwrap_or(0.0)
         ),
+        format!(
+            "startup {} ms ({} us; {}; {}; {}); artifact: {}",
+            startup::milliseconds(evidence.startup_us),
+            evidence.startup_us,
+            startup::METRIC,
+            evidence.profile,
+            evidence.runner,
+            startup_path.display()
+        ),
+        format!("startup metric limits: {}", startup::LIMITATIONS),
         format!("screenshot: {}", screenshot.display()),
         format!("smoke report: {}", report_path.display()),
     ]);

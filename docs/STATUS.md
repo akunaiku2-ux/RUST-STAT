@@ -6,8 +6,8 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-1 | 79 | 0 | 33 | 0 | 182 |
-| AGEN-2 | 152 | 0 | 30 | 0 | 0 |
+| AGEN-1 | 78 | 1 | 33 | 0 | 182 |
+| AGEN-2 | 149 | 0 | 33 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -24,14 +24,14 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Agen | Aktif | Berikutnya |
 |---|---|---|
-| AGEN-1 | - | P-010 Pemeriksaan biner PE dan kemurnian; P-041 Rilis Nightly portabel otomatis; P-006.1 `dev-windows`: input unggah tangkapan layar |
+| AGEN-1 | P-010 Pemeriksaan biner PE dan kemurnian | P-041 Rilis Nightly portabel otomatis; P-006.1 `dev-windows`: input unggah tangkapan layar; A-009 Gerbang kelayakan kerangka UI |
 | AGEN-2 | - | P-101 Data referensi independen: C-101 sampai C-108; P-102 Data referensi independen: C-109 sampai C-116; P-103 Data referensi independen: C-117 sampai C-118 |
 
 ## Jurnal terakhir
 
-- AGEN-1: 2026-12-27 UTC, P-009 closeout DONE untuk scope halo Windows
-- AGEN-1: 2026-12-27 UTC, P-009 merge dan blocker merged-main
-- AGEN-1: 2026-12-27 UTC, bukti akhir closeout P-042 dan awal P-009
+- AGEN-1: 2026-12-27 UTC, pengukuran fresh-link P-010 dan reproduksibilitas hash
+- AGEN-1: 2026-12-27 UTC, mulai P-010 pemeriksaan PE dan kemurnian
+- AGEN-1: 2026-12-27 UTC, rekonsiliasi bukti final P-009
 - AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai
 - AGEN-2: 2026-12-25 08:14 UTC, C-106: `general.posthoc` [P1] selesai
 - AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai
@@ -43,7 +43,10 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | `purity src` | lulus |
 | `purity deps` | lulus |
 | Verifikasi referensi | belum ada (P-011, P-012) |
-| Baseline ukuran biner dan waktu mulai | belum diukur (P-010) |
+| Ukuran/hash biner x86_64-pc-windows-msvc (debug) | 1732096 bytes; SHA-256 `ed838a96f2ece84e9d83a312f67676a2d1a588e4f6fcd3df4a5257ca7e8f65ed` |
+| Waktu mulai x86_64-pc-windows-msvc (debug) | 91.884 ms; metric `WaitForInputIdle`; P-010 hosted debug 796b241: dev 52379570233/job/162016334878; hash reproduced on 6519d5a dev 52378912480/job/162014051836 |
+| Ukuran/hash biner aarch64-pc-windows-msvc (debug) | 1385984 bytes; SHA-256 `6787d1ba88971bcc187ee80348268db50be207d9de4ac2387a14636f0d4b7c4e` |
+| Waktu mulai aarch64-pc-windows-msvc (debug) | 308.012 ms; metric `WaitForInputIdle`; P-010 hosted debug 796b241: dev 52379574493/job/162016350430; hash reproduced on 6519d5a dev 52378916689/job/162014067895 |
 
 ## Katalog metode
 
@@ -53,16 +56,16 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Cakupan | implemented | planned | Total |
 |---|---|---|---|
-| A.8 | 71 | 811 | 882 |
+| A.8 | 95 | 787 | 882 |
 | Additions AGEN-2 | 0 | 0 | 0 |
-| Katalog total | 71 | 811 | 882 |
+| Katalog total | 95 | 787 | 882 |
 
 | Prioritas | A.8 implemented | A.8 planned | Additions implemented | Additions planned | Total |
 |---|---|---|---|---|---|
-| P1 | 71 | 72 | 0 | 0 | 143 |
+| P1 | 95 | 48 | 0 | 0 | 143 |
 | P2 | 0 | 313 | 0 | 0 | 313 |
 | P3 | 0 | 426 | 0 | 0 | 426 |
-| Total | 71 | 811 | 0 | 0 | 882 |
+| Total | 95 | 787 | 0 | 0 | 882 |
 
 | ID | Tier | Famili | Prioritas | Status katalog | Sumber |
 |---|---|---|---|---|---|
@@ -571,17 +574,17 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `econ.ts.midas_regression` | econ | ts | P3 | `planned` | A.8 |
 | `econ.ts.mixed_frequency_var` | econ | ts | P3 | `planned` | A.8 |
 | `econ.ts.nowcasting_dfm` | econ | ts | P3 | `planned` | A.8 |
-| `econ.diag.breusch_godfrey` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.arch_lm` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.jarque_bera` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.chow` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.quandt_andrews` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.bai_perron` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.cusum` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.cusumsq` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.breusch_pagan` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.durbin_watson` | econ | diag | P1 | `planned` | A.8 |
-| `econ.diag.ljung_box` | econ | diag | P1 | `planned` | A.8 |
+| `econ.diag.breusch_godfrey` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.arch_lm` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.jarque_bera` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.chow` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.quandt_andrews` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.bai_perron` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.cusum` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.cusumsq` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.breusch_pagan` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.durbin_watson` | econ | diag | P1 | `implemented` | A.8 |
+| `econ.diag.ljung_box` | econ | diag | P1 | `implemented` | A.8 |
 | `econ.diag.ramsey_reset` | econ | diag | P2 | `planned` | A.8 |
 | `econ.diag.white_heteroskedasticity` | econ | diag | P2 | `planned` | A.8 |
 | `econ.diag.goldfeld_quandt` | econ | diag | P2 | `planned` | A.8 |
@@ -597,15 +600,15 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `econ.diag.doornik_hansen_normality` | econ | diag | P3 | `planned` | A.8 |
 | `econ.diag.koenker_heteroskedasticity` | econ | diag | P3 | `planned` | A.8 |
 | `econ.diag.andrews_ploberger` | econ | diag | P3 | `planned` | A.8 |
-| `econ.panel.pooled_ols` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.fixed_effects` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.random_effects` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.first_difference` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.specification_tests` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.hdfe` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.iv_2sls` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.gmm_ab_diff` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.gmm_ab_sys` | econ | panel | P1 | `planned` | A.8 |
+| `econ.panel.pooled_ols` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.fixed_effects` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.random_effects` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.first_difference` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.specification_tests` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.hdfe` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.iv_2sls` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.gmm_ab_diff` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.gmm_ab_sys` | econ | panel | P1 | `implemented` | A.8 |
 | `econ.panel.between` | econ | panel | P2 | `planned` | A.8 |
 | `econ.panel.hausman_taylor` | econ | panel | P2 | `planned` | A.8 |
 | `econ.panel.fgls_ar1` | econ | panel | P2 | `planned` | A.8 |
@@ -641,10 +644,10 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `econ.panel.slope_homogeneity_pesaran_yamagata` | econ | panel | P3 | `planned` | A.8 |
 | `econ.panel.mundlak_cre` | econ | panel | P3 | `planned` | A.8 |
 | `econ.panel.wild_cluster_bootstrap` | econ | panel | P3 | `planned` | A.8 |
-| `econ.micro.margins` | econ | micro | P1 | `planned` | A.8 |
-| `econ.micro.tobit` | econ | micro | P1 | `planned` | A.8 |
-| `econ.micro.heckman_two_step` | econ | micro | P1 | `planned` | A.8 |
-| `econ.micro.quantile_regression` | econ | micro | P1 | `planned` | A.8 |
+| `econ.micro.margins` | econ | micro | P1 | `implemented` | A.8 |
+| `econ.micro.tobit` | econ | micro | P1 | `implemented` | A.8 |
+| `econ.micro.heckman_two_step` | econ | micro | P1 | `implemented` | A.8 |
+| `econ.micro.quantile_regression` | econ | micro | P1 | `implemented` | A.8 |
 | `econ.micro.conditional_logit` | econ | micro | P2 | `planned` | A.8 |
 | `econ.micro.ivprobit` | econ | micro | P2 | `planned` | A.8 |
 | `econ.micro.oaxaca_blinder` | econ | micro | P2 | `planned` | A.8 |
@@ -960,7 +963,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `app/nalar-identity` | 0 |
 | `platform/nalar-windows` | 0 |
 | `platform/windows-services` | 52 |
-| `platform/xtask` | 7 |
+| `platform/xtask` | 11 |
 | `rust-core/stat-api` | 0 |
 | `rust-core/stat-contract` | 0 |
 | `rust-core/stat-data` | 0 |

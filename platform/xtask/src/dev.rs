@@ -95,7 +95,14 @@ pub fn windows() -> Result<ExitCode, String> {
         }
         Experiment::CiWindows => Ok(ci::windows()),
         Experiment::PurityAll => purity::run(&ci::workspace_root(), &["all"]),
-        Experiment::ExeSmoke => exe::run(&["--smoke"]),
+        Experiment::ExeSmoke => {
+            let inputs = Inputs::read();
+            let mut args = vec!["--smoke"];
+            if inputs.release {
+                args.push("--release");
+            }
+            exe::run(&args)
+        }
     }
 }
 

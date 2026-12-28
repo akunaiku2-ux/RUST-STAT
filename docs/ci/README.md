@@ -9,7 +9,7 @@ Decisions: `docs/adr/PLATFORM-0007-ci-lanes.md`.
 | Workflow / job | Runner | Triggers | Purpose |
 |---|---|---|---|
 | `ci` / `ci-fast` | `ubuntu-latest` | push to `main`, pull requests into `main`, manual | workflow lint, purity, method registry, rustfmt, clippy (Linux and the x64 Windows target), tests, rustdoc, lockfile |
-| `ci` / `ci-windows-x64` | `windows-latest` | after `ci-fast`, unless only documentation changed | clippy and tests on Windows |
+| `ci` / `ci-windows-x64` | `windows-latest` | after `ci-fast`, unless only documentation changed | clippy/tests, real exe smoke, standalone and structural `purity exe`, post-smoke `purity all` |
 | `ci` / `ci-windows-arm64` | `windows-11-arm` | the same | the same, on ARM64 |
 | `ci` / `ci-digest` | `ubuntu-latest` | after the lanes, on pull requests and manual runs | one sticky pull request comment and `digest.json` |
 | `ci-guard` | `ubuntu-latest` | push to `main`, pull requests into `main` (also label and title edits), manual | workstream boundaries, purity, task ledgers, repository quality |
@@ -24,6 +24,7 @@ gh workflow run autofix.yml --ref <branch>     # formatting or Cargo.lock differ
 gh workflow run ci.yml --ref <branch>          # run CI again without a new commit
 gh workflow run dev-rust.yml --ref <branch> -f package=xtask -f filter=digest
 gh workflow run dev-windows.yml --ref <branch> -f target=arm64 -f command="ci windows"
+gh workflow run dev-windows.yml --ref <branch> -f target=x64 -f command="exe --smoke"
 ```
 
 `autofix` commits as `github-actions[bot]` with the branch's `Workstream:` and `Agent:` trailers,
@@ -41,10 +42,11 @@ and the pull request page show these statuses.
 `dev-rust` and `dev-windows` run one experiment on the chosen ref without a pull request, for
 example whether a Windows API compiles or what a test measures. Inputs: `package` (empty: the whole
 workspace), `filter`, `features`, `release`; `dev-windows` also takes `target` (`x64`, `arm64`) and
-`command` (`test`, `ci windows`, `purity all`). Tests run with `--nocapture`; the job summary and the
-`dev-rust digest N/M` annotations show the findings and the last 100 output lines. These runs set no
-commit status and never count as a check. Reference verification (`dev-oracle`) comes with the
-harness (P-012).
+`command` (`test`, `ci windows`, `purity all`, `exe --smoke`). Tests run with `--nocapture`; the job
+summary and the `dev-rust digest N/M` annotations show the findings and the last 100 output lines.
+The exe experiment cleans only `nalar-windows` before linking, then uploads the real executable,
+`SHA256SUMS`, `startup.json`, and `PURITY-REPORT.md`. These runs set no commit status and never count
+as a check. Reference verification (`dev-oracle`) comes with the harness (P-012).
 
 ## Repository quality
 
@@ -108,7 +110,9 @@ Only Rust/Cargo exists in the repository. The caches are `Swatinem/rust-cache`, 
 - `concurrency` cancels superseded runs of the same ref.
 - Windows runners start only after `ci-fast` passed and only when something besides documentation
   changed.
-- Pull requests build the `dev` profile only; release builds belong to `main` and tags.
+- The current exe lane builds the `debug` profile on pull requests and `main`. `purity exe` and
+  `purity all` accept `--profile debug|release`; a release baseline must be measured and annotated
+  separately and never inherits the debug hash.
 - Every job has `timeout-minutes` and minimal `permissions`; artifacts are kept for 7 days.
 
 ## Fixing CI

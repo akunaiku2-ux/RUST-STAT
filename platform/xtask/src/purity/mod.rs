@@ -9,10 +9,10 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Instant;
 
+use crate::github;
 use crate::report::{self, Finding, Level, Step};
-use crate::{ci, github};
 
-const USAGE: &str = "usage: cargo xtask purity src|deps|exe <file>|pkg <dir|zip>|all [--exe <file>] [--pkg <dir|zip>]";
+const USAGE: &str = "usage: cargo xtask purity src|deps|exe <file> [--profile debug|release]|pkg <dir|zip>|all [--exe <file>] [--pkg <dir|zip>] [--profile debug|release]";
 
 /// The C runtime linked by the toolchain is not project code, and the report says so (A.14.4).
 const TOOLCHAIN_NOTE: &str = "The MSVC C runtime is linked statically (`crt-static`). Like `link.exe` \
@@ -70,8 +70,35 @@ pub fn deps_step(root: &Path) -> Step {
 }
 
 /// Checks one built Windows executable for callers that assemble a larger lane.
-pub fn exe_step(path: &Path) -> Step {
-    step("purity exe", || exe::check(path, exe::SYSTEM_DLLS)).0
+pub fn exe_step_at(root: &Path, path: &Path) -> Step {
+    step("purity exe", || exe::check_at(root, path, exe::SYSTEM_DLLS)).0
+}
+
+pub fn exe_step_at_profile(root: &Path, path: &Path, profile: &str) -> Step {
+    step("purity exe", || {
+        exe::check_at_profile(root, path, exe::SYSTEM_DLLS, profile)
+    })
+    .0
+}
+
+/// Pre-launch structural gate; the complete baseline/startup gate runs after smoke evidence.
+pub fn exe_structure_step_at(path: &Path) -> Step {
+    let (mut step, _) = step("purity exe", || {
+        exe::check_structure_at(path, exe::SYSTEM_DLLS)
+    });
+    step.name = "purity exe structure";
+    step.command = "pre-launch structural PE inspection".to_string();
+    step
+}
+
+fn validate_profile(profile: &str) -> Result<(), String> {
+    if matches!(profile, "debug" | "release") {
+        Ok(())
+    } else {
+        Err(format!(
+            "unsupported purity profile `{profile}`; expected debug or release"
+        ))
+    }
 }
 
 pub fn run(root: &Path, args: &[&str]) -> Result<ExitCode, String> {
@@ -80,7 +107,12 @@ pub fn run(root: &Path, args: &[&str]) -> Result<ExitCode, String> {
         ["deps"] => deps_step(root),
         ["exe", file] => {
             let file = PathBuf::from(file);
-            exe_step(&file)
+            exe_step_at(root, &file)
+        }
+        ["exe", file, "--profile", profile] => {
+            validate_profile(profile)?;
+            let file = PathBuf::from(file);
+            exe_step_at_profile(root, &file, profile)
         }
         ["pkg", path] => {
             let path = PathBuf::from(path);
@@ -94,28 +126,130 @@ pub fn run(root: &Path, args: &[&str]) -> Result<ExitCode, String> {
 
 /// Every check, summarised in `target/PURITY-REPORT.md`.
 fn all(root: &Path, options: &[&str]) -> Result<ExitCode, String> {
-    let (mut exe_file, mut package) = (None, None);
+    let (mut exe_file, mut package, mut profile) = (None, None, "debug");
     let mut options = options.iter();
     while let Some(option) = options.next() {
         match (*option, options.next()) {
             ("--exe", Some(value)) => exe_file = Some(PathBuf::from(value)),
             ("--pkg", Some(value)) => package = Some(PathBuf::from(value)),
+            ("--profile", Some(value)) => {
+                validate_profile(value)?;
+                profile = *value;
+            }
             _ => return Err(USAGE.to_string()),
         }
     }
+    let results = collect(root, exe_file.as_deref(), package.as_deref(), profile);
+    let report = render(&results, exe_file.is_some(), package.is_some());
+    let report_path = write_report_at(root, &report)?;
+    if let Some(file) = exe_file.as_deref() {
+        copy_report_beside_executable(&report_path, file)?;
+    }
+    let steps: Vec<Step> = results.into_iter().map(|(step, _)| step).collect();
+    Ok(report::publish("purity", &steps))
+}
+
+/// Runs the complete check set as one lane step and writes the report after smoke evidence exists.
+pub fn all_step(
+    root: &Path,
+    exe_file: &Path,
+    package: Option<&Path>,
+    profile: &str,
+    startup_required: bool,
+) -> Step {
+    let started = Instant::now();
+    let results = collect_with_startup(root, Some(exe_file), package, profile, startup_required);
+    let report = render(&results, true, package.is_some());
+    let (write_ok, write_error, report_path) = match write_report_at(root, &report)
+        .and_then(|path| copy_report_beside_executable(&path, exe_file).map(|()| path))
+    {
+        Ok(path) => (true, None, Some(path)),
+        Err(error) => (false, Some(error), None),
+    };
+    let mut findings: Vec<Finding> = results
+        .iter()
+        .flat_map(|(step, _)| step.findings.iter().cloned())
+        .collect();
+    let mut notes: Vec<String> = results
+        .iter()
+        .flat_map(|(step, _)| step.notes.iter().cloned())
+        .collect();
+    if let Some(error) = write_error {
+        findings.push(Finding {
+            level: Level::Error,
+            tool: "purity",
+            code: None,
+            message: error,
+            file: None,
+            line: None,
+        });
+    }
+    if let Some(path) = report_path {
+        notes.push(format!("PURITY-REPORT.md: {}", path.display()));
+    }
+    let success = write_ok && results.iter().all(|(step, _)| step.success);
+    let mut command = format!(
+        "cargo xtask purity all --exe {} --profile {profile}",
+        exe_file.display()
+    );
+    if let Some(path) = package {
+        command.push_str(&format!(" --pkg {}", path.display()));
+    }
+    Step {
+        name: "purity all",
+        command,
+        success,
+        duration: started.elapsed(),
+        findings,
+        notes,
+        tail: Vec::new(),
+    }
+}
+
+fn collect(
+    root: &Path,
+    exe_file: Option<&Path>,
+    package: Option<&Path>,
+    profile: &str,
+) -> Vec<(Step, Vec<String>)> {
+    collect_with_startup(root, exe_file, package, profile, false)
+}
+
+fn collect_with_startup(
+    root: &Path,
+    exe_file: Option<&Path>,
+    package: Option<&Path>,
+    profile: &str,
+    startup_required: bool,
+) -> Vec<(Step, Vec<String>)> {
     let mut results = vec![
         step("purity src", || src::check(root)),
         step("purity deps", || deps::check(root)),
     ];
-    if let Some(file) = &exe_file {
-        results.push(step("purity exe", || exe::check(file, exe::SYSTEM_DLLS)));
+    if let Some(file) = exe_file {
+        results.push(step("purity exe", || {
+            exe::check_all_at(root, file, exe::SYSTEM_DLLS, profile, startup_required)
+        }));
     }
-    if let Some(path) = &package {
+    if let Some(path) = package {
         results.push(step("purity pkg", || pkg::check(path)));
     }
-    write_report(&render(&results, exe_file.is_some(), package.is_some()))?;
-    let steps: Vec<Step> = results.into_iter().map(|(step, _)| step).collect();
-    Ok(report::publish("purity", &steps))
+    results
+}
+
+fn copy_report_beside_executable(report: &Path, executable: &Path) -> Result<(), String> {
+    let Some(parent) = executable.parent() else {
+        return Ok(());
+    };
+    let destination = parent.join("PURITY-REPORT.md");
+    std::fs::copy(report, &destination).map_err(|error| {
+        format!(
+            "cannot copy {} to {}: {error}",
+            report.display(),
+            destination.display()
+        )
+    })?;
+    Ok(())
 }
 
 /// `PURITY-REPORT.md`: one row per check, then each check's notes, details and findings.
@@ -146,20 +280,28 @@ fn render(results: &[(Step, Vec<String>)], exe_checked: bool, pkg_checked: bool)
     lines.join("\n")
 }
 
-fn write_report(report: &str) -> Result<(), String> {
-    let dir = ci::workspace_root().join("target");
+fn write_report_at(root: &Path, report: &str) -> Result<PathBuf, String> {
+    let dir = root.join("target");
     let path = dir.join("PURITY-REPORT.md");
     std::fs::create_dir_all(&dir)
         .and_then(|()| std::fs::write(&path, report))
         .map_err(|error| format!("cannot write {}: {error}", path.display()))?;
     println!("{report}");
     github::append_summary(&format!("{report}\n"));
-    Ok(())
+    Ok(path)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn profiles_are_explicit_and_limited_to_recorded_cargo_profiles() {
+        assert!(validate_profile("debug").is_ok());
+        assert!(validate_profile("release").is_ok());
+        assert!(validate_profile("Debug").is_err());
+        assert!(validate_profile("bench").is_err());
+    }
 
     #[test]
     fn report_states_the_toolchain_runtime_and_what_was_not_checked() {
