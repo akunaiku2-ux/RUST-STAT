@@ -7,7 +7,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
 | AGEN-1 | 78 | 1 | 33 | 0 | 182 |
-| AGEN-2 | 150 | 0 | 32 | 0 | 0 |
+| AGEN-2 | 149 | 0 | 33 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -56,16 +56,16 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Cakupan | implemented | planned | Total |
 |---|---|---|---|
-| A.8 | 91 | 791 | 882 |
+| A.8 | 95 | 787 | 882 |
 | Additions AGEN-2 | 0 | 0 | 0 |
-| Katalog total | 91 | 791 | 882 |
+| Katalog total | 95 | 787 | 882 |
 
 | Prioritas | A.8 implemented | A.8 planned | Additions implemented | Additions planned | Total |
 |---|---|---|---|---|---|
-| P1 | 91 | 52 | 0 | 0 | 143 |
+| P1 | 95 | 48 | 0 | 0 | 143 |
 | P2 | 0 | 313 | 0 | 0 | 313 |
 | P3 | 0 | 426 | 0 | 0 | 426 |
-| Total | 91 | 791 | 0 | 0 | 882 |
+| Total | 95 | 787 | 0 | 0 | 882 |
 
 | ID | Tier | Famili | Prioritas | Status katalog | Sumber |
 |---|---|---|---|---|---|
@@ -644,10 +644,10 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `econ.panel.slope_homogeneity_pesaran_yamagata` | econ | panel | P3 | `planned` | A.8 |
 | `econ.panel.mundlak_cre` | econ | panel | P3 | `planned` | A.8 |
 | `econ.panel.wild_cluster_bootstrap` | econ | panel | P3 | `planned` | A.8 |
-| `econ.micro.margins` | econ | micro | P1 | `planned` | A.8 |
-| `econ.micro.tobit` | econ | micro | P1 | `planned` | A.8 |
-| `econ.micro.heckman_two_step` | econ | micro | P1 | `planned` | A.8 |
-| `econ.micro.quantile_regression` | econ | micro | P1 | `planned` | A.8 |
+| `econ.micro.margins` | econ | micro | P1 | `implemented` | A.8 |
+| `econ.micro.tobit` | econ | micro | P1 | `implemented` | A.8 |
+| `econ.micro.heckman_two_step` | econ | micro | P1 | `implemented` | A.8 |
+| `econ.micro.quantile_regression` | econ | micro | P1 | `implemented` | A.8 |
 | `econ.micro.conditional_logit` | econ | micro | P2 | `planned` | A.8 |
 | `econ.micro.ivprobit` | econ | micro | P2 | `planned` | A.8 |
 | `econ.micro.oaxaca_blinder` | econ | micro | P2 | `planned` | A.8 |
