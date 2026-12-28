@@ -15,7 +15,7 @@ use crate::frame::{result_of, w};
 use crate::glm::poisson;
 use crate::reg::coefficients::{cross_weighted, logit_binary, ols};
 use crate::reg::{
-    RegData, build_numeric, intercept_option_spec, level_option, opt_cell, p_z, reason_df,
+    RegData, build_numeric, intercept_option_spec, opt_cell, p_z, reason_df,
     reason_singular, row_of, scale_lead,
 };
 
@@ -517,4 +517,8 @@ fn z_p(estimate: Option<f64>, se: Option<f64>) -> (Option<f64>, Option<f64>) {
         }
         _ => (None, None),
     }
+}
+
+pub(crate) fn register(registry: &mut MethodRegistry) {
+    registry.register(MarginsMethod);
 }

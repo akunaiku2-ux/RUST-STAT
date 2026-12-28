@@ -74,7 +74,7 @@ fn fit_quantile(x: &Matrix, y: &[f64], q: f64) -> Option<QuantFit> {
         return None;
     }
     let mut beta_prev = vec![1.0; k];
-    let mut weights = vec![1.0; n];
+    let mut weights: Vec<f64> = vec![1.0; n];
     let mut difference = 10.0f64;
     let mut beta: Vec<f64> = Vec::new();
     let mut iterations = 0usize;

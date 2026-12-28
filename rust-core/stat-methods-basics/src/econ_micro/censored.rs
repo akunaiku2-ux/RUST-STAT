@@ -472,7 +472,7 @@ impl Method for HeckmanMethod {
                 let term: Words = if j == 0 {
                     Words::same("(Intercept)")
                 } else {
-                    Words::same(selection_preds[j - 1].clone())
+                    Words::same(&selection_preds[j - 1])
                 };
                 let (est, se) = match &probit {
                     Some(p) => (Some(p.beta[j]), p.se[j]),
@@ -493,7 +493,7 @@ impl Method for HeckmanMethod {
                 out_terms.push(Words::same("(Intercept)"));
             }
             for name in &outcome_preds {
-                out_terms.push(Words::same(name.clone()));
+                out_terms.push(Words::same(name));
             }
             out_terms.push(Words::same("lambda"));
             for j in 0..out_terms.len() {
