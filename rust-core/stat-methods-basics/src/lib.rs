@@ -14,6 +14,7 @@ pub mod diag;
 pub mod dimred;
 pub mod discriminant;
 pub mod econ_diag;
+pub mod econ_micro;
 pub mod econ_panel;
 pub mod econ_ts;
 mod frame;
