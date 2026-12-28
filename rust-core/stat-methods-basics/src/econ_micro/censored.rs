@@ -43,6 +43,10 @@ fn heckman_1979() -> stat_contract::Reference {
     )
 }
 
+/// Outcome-stage Heckman fit: coefficients, naive standard errors,
+/// error scale sigma, and the raw rho ratio.
+type HeckmanFit = (Vec<Option<f64>>, Vec<Option<f64>>, f64, f64);
+
 fn tobit_eval(x: &Matrix, y: &[f64], theta: &[f64]) -> Option<(f64, Vec<f64>, Matrix)> {
     let (n, k) = (x.rows(), x.columns());
     let beta = &theta[..k];
@@ -426,7 +430,7 @@ impl Method for HeckmanMethod {
             let kw = outcome_preds.len() + usize::from(outcome_intercept);
             let ktot = kw + 1;
             let mut outcome_blocked: Option<Words> = None;
-            let mut fit: Option<(Vec<Option<f64>>, Vec<Option<f64>>, f64, f64)> = None;
+            let mut fit: Option<HeckmanFit> = None;
             if !classes_ok {
                 outcome_blocked = Some(reason_selection());
             } else if out_rows.len() <= ktot {
