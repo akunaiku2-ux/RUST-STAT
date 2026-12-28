@@ -47,7 +47,7 @@ fn heckman_1979() -> stat_contract::Reference {
 type HeckmanFit = (Vec<Option<f64>>, Vec<Option<f64>>, f64, f64);
 
 fn tobit_eval(x: &Matrix, y: &[f64], theta: &[f64]) -> Option<(f64, Vec<f64>, Matrix)> {
-    let (n, k) = (x.rows(), x.columns());
+    let (_n, k) = (x.rows(), x.columns());
     let beta = &theta[..k];
     let log_sigma = theta[k];
     if !log_sigma.is_finite() || log_sigma.abs() > 50.0 {

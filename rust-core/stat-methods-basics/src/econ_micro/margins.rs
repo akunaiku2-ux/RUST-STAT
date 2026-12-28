@@ -403,7 +403,13 @@ impl Method for MarginsMethod {
 
 /// Delta-method SE: central finite-difference gradient of the scalar
 /// effect in all parameters, combined with the full covariance.
-fn delta_se(kind: ModelKind, x: &Matrix, cov: &Matrix, beta: &[f64], spec: &MarginSpec) -> Option<f64> {
+fn delta_se(
+    kind: ModelKind,
+    x: &Matrix,
+    cov: &Matrix,
+    beta: &[f64],
+    spec: &MarginSpec,
+) -> Option<f64> {
     let k = beta.len();
     let mut grad = vec![0.0; k];
     let mut ok = true;

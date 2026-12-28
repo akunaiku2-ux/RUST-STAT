@@ -82,11 +82,7 @@ fn fit_quantile(x: &Matrix, y: &[f64], q: f64) -> Option<QuantFit> {
         // statsmodels solves pinv(X*'X) X*'y on the row-scaled design;
         // with weights w_i = 1/a_i that is the normal equation below.
         let xtwx = crate::reg::coefficients::cross_weighted(x, &weights);
-        let weighted_y: Vec<f64> = y
-            .iter()
-            .zip(&weights)
-            .map(|(&yi, &wi)| wi * yi)
-            .collect();
+        let weighted_y: Vec<f64> = y.iter().zip(&weights).map(|(&yi, &wi)| wi * yi).collect();
         let xtwy = crate::reg::coefficients::cross_vector(x, &weighted_y);
         let inv = invert_spd(&xtwx)?;
         let solved: Vec<f64> = (0..k)
@@ -169,8 +165,10 @@ fn residuals(x: &Matrix, y: &[f64], beta: &[f64]) -> Vec<f64> {
 fn quantile_se(x: &Matrix, resid: &[f64], q: f64, bandwidth: f64) -> (Vec<Option<f64>>, f64) {
     let (n, k) = (x.rows(), x.columns());
     let none_se = vec![None; k];
-    if !matches!(bandwidth.partial_cmp(&0.0), Some(std::cmp::Ordering::Greater))
-        || !bandwidth.is_finite()
+    if !matches!(
+        bandwidth.partial_cmp(&0.0),
+        Some(std::cmp::Ordering::Greater)
+    ) || !bandwidth.is_finite()
     {
         return (none_se, f64::NAN);
     }
