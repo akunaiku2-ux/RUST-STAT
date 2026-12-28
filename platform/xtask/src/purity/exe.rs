@@ -230,8 +230,9 @@ fn check_impl(
                         },
                     );
                     check.notes.push(format!(
-                        "startup {} ms ({}); profile={}, runner={}, recorded baseline={}",
+                        "startup {} ms ({} us; {}); profile={}, runner={}, recorded baseline={}",
                         startup::milliseconds(evidence.startup_us),
+                        evidence.startup_us,
                         startup::METRIC,
                         evidence.profile,
                         evidence.runner,

@@ -505,8 +505,9 @@ fn launch_smoke(dist: &Path, target: &str, profile: &str) -> Result<Vec<String>,
             report["agreement"].as_f64().unwrap_or(0.0)
         ),
         format!(
-            "startup {} ms ({}; {}; {}); artifact: {}",
+            "startup {} ms ({} us; {}; {}; {}); artifact: {}",
             startup::milliseconds(evidence.startup_us),
+            evidence.startup_us,
             startup::METRIC,
             evidence.profile,
             evidence.runner,
