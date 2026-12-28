@@ -6,9 +6,7 @@ pub(crate) mod censored;
 pub(crate) mod margins;
 pub(crate) mod quantile;
 
-use stat_contract::{
-    EngineError, ErrorCode, MethodDescriptor, MethodRequest, ValidationReport,
-};
+use stat_contract::{EngineError, ErrorCode, MethodDescriptor, MethodRequest, ValidationReport};
 use stat_data::method::ValidateCx;
 use stat_linalg::{Cholesky, Matrix};
 use stat_math::special::{ln_normal_sf, normal_pdf};
@@ -92,18 +90,12 @@ pub(crate) fn probit_fit(x: &Matrix, y: &[f64]) -> Option<ProbitFit> {
 }
 
 /// Validation for the `reg`-based methods (tobit, quantile, margins).
-pub(crate) fn validate_micro(
-    cx: &ValidateCx<'_>,
-    request: &MethodRequest,
-) -> ValidationReport {
+pub(crate) fn validate_micro(cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
     validate_regression(cx, request, true, usize::MAX)
 }
 
 /// Validation for Heckman: unweighted, all three slots numeric.
-pub(crate) fn validate_heckman(
-    cx: &ValidateCx<'_>,
-    request: &MethodRequest,
-) -> ValidationReport {
+pub(crate) fn validate_heckman(cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
     let mut report = crate::econ_ts::validate_unweighted(cx);
     report.merge(check_numeric(cx, request.role(RESPONSE), RESPONSE));
     report.merge(check_numeric(cx, request.role(PREDICTORS), PREDICTORS));

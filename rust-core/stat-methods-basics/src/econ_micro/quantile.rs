@@ -15,8 +15,8 @@ use crate::descriptives::table;
 use crate::frame::{result_of, w};
 use crate::reg::coefficients::ols;
 use crate::reg::{
-    build_numeric, intercept_option_spec, opt_cell, p_z, reason_df, reason_singular,
-    row_of, scale_lead,
+    build_numeric, intercept_option_spec, opt_cell, p_z, reason_df, reason_singular, row_of,
+    scale_lead,
 };
 
 use super::{err_invalid, invert_spd, validate_micro};
@@ -126,12 +126,7 @@ fn fit_quantile(x: &Matrix, y: &[f64], q: f64) -> Option<QuantFit> {
     sorted_e.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
     let iqr_e = percentile(&sorted_e, 75.0) - percentile(&sorted_e, 25.0);
     let mean_y: f64 = y.iter().sum::<f64>() / n as f64;
-    let sd_y = (y
-        .iter()
-        .map(|&v| (v - mean_y) * (v - mean_y))
-        .sum::<f64>()
-        / n as f64)
-        .sqrt();
+    let sd_y = (y.iter().map(|&v| (v - mean_y) * (v - mean_y)).sum::<f64>() / n as f64).sqrt();
     let bandwidth =
         sd_y.min(iqr_e / 1.34) * (normal_quantile(q + h_prob) - normal_quantile(q - h_prob));
     let (se, sparsity) = quantile_se(x, &resid, q, bandwidth);
@@ -141,7 +136,11 @@ fn fit_quantile(x: &Matrix, y: &[f64], q: f64) -> Option<QuantFit> {
     let yq = percentile(&sorted_y, 100.0 * q);
     let ered: Vec<f64> = y.iter().map(|&v| v - yq).collect();
     let v0 = check_loss(&ered, q);
-    let pseudo_r2 = if v0 > 0.0 { 1.0 - objective / v0 } else { f64::NAN };
+    let pseudo_r2 = if v0 > 0.0 {
+        1.0 - objective / v0
+    } else {
+        f64::NAN
+    };
     Some(QuantFit {
         beta,
         se,
@@ -332,10 +331,7 @@ impl Method for QuantileMethod {
             for (key, val) in stats {
                 summary.row(row_of(
                     data,
-                    vec![
-                        Cell::Words(Words::same(key)),
-                        opt_cell(val, &reason_df()),
-                    ],
+                    vec![Cell::Words(Words::same(key)), opt_cell(val, &reason_df())],
                 ));
             }
         }

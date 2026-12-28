@@ -3,8 +3,7 @@
 //! Specification: `docs/literature/econ-micro.md`.
 
 use stat_contract::{
-    EngineError, MethodDescriptor, MethodRequest, MethodResult, ValidationReport,
-    VerificationLevel,
+    EngineError, MethodDescriptor, MethodRequest, MethodResult, ValidationReport, VerificationLevel,
 };
 use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
 use stat_linalg::Matrix;
@@ -136,10 +135,12 @@ fn fit_tobit(x: &Matrix, y: &[f64]) -> Option<TobitFit> {
         let xs = Matrix::from_fn(keep.len(), k, |r, c| x[(keep[r], c)]);
         let ys: Vec<f64> = keep.iter().map(|&i| y[i]).collect();
         ols(&xs, &ys).and_then(|fit| {
-            fit.beta
-                .iter()
-                .all(|b| b.is_some())
-                .then(|| fit.beta.iter().map(|b| b.unwrap_or(0.0)).collect::<Vec<f64>>())
+            fit.beta.iter().all(|b| b.is_some()).then(|| {
+                fit.beta
+                    .iter()
+                    .map(|b| b.unwrap_or(0.0))
+                    .collect::<Vec<f64>>()
+            })
         })
     } else {
         None
@@ -154,7 +155,11 @@ fn fit_tobit(x: &Matrix, y: &[f64]) -> Option<TobitFit> {
                 })
                 .sum();
             let sd = (rss / keep.len().max(1) as f64).sqrt();
-            let ls = if sd > 0.0 && sd.is_finite() { sd.ln() } else { 0.0 };
+            let ls = if sd > 0.0 && sd.is_finite() {
+                sd.ln()
+            } else {
+                0.0
+            };
             (b, ls)
         }
         None => (vec![0.0; k], 0.0),
@@ -280,10 +285,7 @@ impl Method for TobitMethod {
             for (key, val) in stats {
                 summary.row(crate::reg::row_of(
                     data,
-                    vec![
-                        Cell::Words(Words::same(key)),
-                        opt_cell(val, &reason_df()),
-                    ],
+                    vec![Cell::Words(Words::same(key)), opt_cell(val, &reason_df())],
                 ));
             }
         }
@@ -295,10 +297,7 @@ impl Method for TobitMethod {
 
 /// Full-length numeric column (NaN for missing) of one group.
 fn full_column(group: &Group<'_>, name: &str) -> Result<Vec<f64>, EngineError> {
-    let column = group
-        .data
-        .column(name)
-        .ok_or_else(|| unknown(name))?;
+    let column = group.data.column(name).ok_or_else(|| unknown(name))?;
     let numbers = column.numeric().ok_or_else(|| {
         EngineError::new(
             stat_contract::ErrorCode::TypeMismatch,
@@ -346,11 +345,7 @@ impl Method for HeckmanMethod {
         cx: &mut RunCx<'_>,
         request: &MethodRequest,
     ) -> Result<MethodResult, EngineError> {
-        let outcome_name = request
-            .role(RESPONSE)
-            .first()
-            .cloned()
-            .unwrap_or_default();
+        let outcome_name = request.role(RESPONSE).first().cloned().unwrap_or_default();
         let outcome_preds = request.role(PREDICTORS).to_vec();
         let selection_preds = request.role(SELECTION).to_vec();
         let outcome_intercept = request.option_bool("intercept").unwrap_or(true);
@@ -410,11 +405,7 @@ impl Method for HeckmanMethod {
             let kz = z_cols.len() + 1;
             let z_design = |rows: &[usize]| -> Matrix {
                 Matrix::from_fn(rows.len(), kz, |r, c| {
-                    if c == 0 {
-                        1.0
-                    } else {
-                        z_cols[c - 1][rows[r]]
-                    }
+                    if c == 0 { 1.0 } else { z_cols[c - 1][rows[r]] }
                 })
             };
             let y_sel: Vec<f64> = sel_rows
@@ -463,7 +454,11 @@ impl Method for HeckmanMethod {
                         let se: Vec<Option<f64>> = (0..ktot).map(|j| f.se(j)).collect();
                         let lam_coef = beta[ktot - 1].unwrap_or(0.0);
                         let sigma = f.sigma2.map_or(f64::NAN, |s| s.sqrt());
-                        let rho = if sigma > 0.0 { lam_coef / sigma } else { f64::NAN };
+                        let rho = if sigma > 0.0 {
+                            lam_coef / sigma
+                        } else {
+                            f64::NAN
+                        };
                         fit = Some((beta, se, sigma, rho));
                     }
                     _ => outcome_blocked = Some(reason_singular()),

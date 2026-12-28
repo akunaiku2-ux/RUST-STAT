@@ -15,8 +15,8 @@ use crate::frame::{result_of, w};
 use crate::glm::poisson;
 use crate::reg::coefficients::{cross_weighted, logit_binary, ols};
 use crate::reg::{
-    RegData, build_numeric, intercept_option_spec, opt_cell, p_z, reason_df,
-    reason_singular, row_of, scale_lead,
+    RegData, build_numeric, intercept_option_spec, opt_cell, p_z, reason_df, reason_singular,
+    row_of, scale_lead,
 };
 
 use super::{err_invalid, invert_spd, probit_fit, validate_micro};
@@ -82,11 +82,7 @@ fn fit_model(data: &RegData, kind: ModelKind) -> Option<FittedModel> {
         }
         ModelKind::Logit => {
             let fit = logit_binary(x, y)?;
-            let weights: Vec<f64> = fit
-                .fitted
-                .iter()
-                .map(|&p| p * (1.0 - p))
-                .collect();
+            let weights: Vec<f64> = fit.fitted.iter().map(|&p| p * (1.0 - p)).collect();
             let info = cross_weighted(x, &weights);
             let cov = invert_spd(&info)?;
             Some(FittedModel {
@@ -222,9 +218,7 @@ fn effect_scalar(
         let means: Vec<f64> = (0..k)
             .map(|j| (0..n).map(|i| x[(i, j)]).sum::<f64>() / n as f64)
             .collect();
-        let point = || -> Matrix {
-            Matrix::from_fn(1, k, |_, j| means[j])
-        };
+        let point = || -> Matrix { Matrix::from_fn(1, k, |_, j| means[j]) };
         if binary {
             let mut x1r = point();
             let mut x0r = point();
@@ -322,23 +316,23 @@ impl Method for MarginsMethod {
         cx: &mut RunCx<'_>,
         request: &MethodRequest,
     ) -> Result<MethodResult, EngineError> {
-        let kind = parse_kind(
-            request
-                .option_str("model")
-                .unwrap_or("logit"),
-        )
-        .unwrap_or(ModelKind::Logit);
+        let kind =
+            parse_kind(request.option_str("model").unwrap_or("logit")).unwrap_or(ModelKind::Logit);
         let at_mean = request.option_str("at").unwrap_or("average") == "mean";
         let eyex = request.option_str("method").unwrap_or("dydx") == "eyex";
         let mut result = result_of(self.descriptor());
         let groups_data = build_numeric(cx, &mut result, request)?;
 
-        let mut margins = table("margins", w("Efek marginal", "Marginal effects"), &scale_lead(cx))
-            .column(Column::text("term", w("Istilah", "Term")))
-            .column(Column::num("effect", w("Efek", "Effect"), 10))
-            .column(Column::num("se", w("Galat baku", "Std. error"), 10))
-            .column(Column::num("z", w("z", "z"), 10))
-            .column(Column::p("p", w("nilai-p", "p-value")));
+        let mut margins = table(
+            "margins",
+            w("Efek marginal", "Marginal effects"),
+            &scale_lead(cx),
+        )
+        .column(Column::text("term", w("Istilah", "Term")))
+        .column(Column::num("effect", w("Efek", "Effect"), 10))
+        .column(Column::num("se", w("Galat baku", "Std. error"), 10))
+        .column(Column::num("z", w("z", "z"), 10))
+        .column(Column::p("p", w("nilai-p", "p-value")));
         let mut coefficients = table(
             "coefficients",
             w("Koefisien", "Coefficients"),
@@ -405,15 +399,12 @@ impl Method for MarginsMethod {
             // Marginal effects per slope.
             for s in 0..data.predictor_names.len() {
                 let col = s + offset;
-                let binary = data
-                    .x
-                    .column(col)
-                    .iter()
-                    .all(|&v| v == 0.0 || v == 1.0);
+                let binary = data.x.column(col).iter().all(|&v| v == 0.0 || v == 1.0);
                 let (effect, se) = match &fit {
                     Some(f) => {
                         let eff = effect_scalar(kind, &data.x, &f.beta, col, binary, at_mean, eyex);
-                        let se = delta_se(kind, &data.x, &f.cov, &f.beta, col, binary, at_mean, eyex);
+                        let se =
+                            delta_se(kind, &data.x, &f.cov, &f.beta, col, binary, at_mean, eyex);
                         (Some(eff), se)
                     }
                     None => (None, None),
@@ -444,10 +435,7 @@ impl Method for MarginsMethod {
             for (key, val) in stats {
                 summary.row(row_of(
                     data,
-                    vec![
-                        Cell::Words(Words::same(key)),
-                        opt_cell(val, &reason_df()),
-                    ],
+                    vec![Cell::Words(Words::same(key)), opt_cell(val, &reason_df())],
                 ));
             }
         }
