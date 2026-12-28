@@ -60,4 +60,5 @@ pub fn register(registry: &mut MethodRegistry) {
     econ_ts::register(registry);
     econ_diag::register(registry);
     econ_panel::register(registry);
+    econ_micro::register(registry);
 }
