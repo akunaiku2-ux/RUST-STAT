@@ -44,9 +44,9 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | `purity deps` | lulus |
 | Verifikasi referensi | belum ada (P-011, P-012) |
 | Ukuran/hash biner x86_64-pc-windows-msvc (debug) | 1732096 bytes; SHA-256 `ed838a96f2ece84e9d83a312f67676a2d1a588e4f6fcd3df4a5257ca7e8f65ed` |
-| Waktu mulai x86_64-pc-windows-msvc (debug) | belum diukur (P-010) |
+| Waktu mulai x86_64-pc-windows-msvc (debug) | 91.884 ms; metric `WaitForInputIdle`; P-010 hosted debug 796b241: dev 52379570233/job/162016334878; hash reproduced on 6519d5a dev 52378912480/job/162014051836 |
 | Ukuran/hash biner aarch64-pc-windows-msvc (debug) | 1385984 bytes; SHA-256 `6787d1ba88971bcc187ee80348268db50be207d9de4ac2387a14636f0d4b7c4e` |
-| Waktu mulai aarch64-pc-windows-msvc (debug) | belum diukur (P-010) |
+| Waktu mulai aarch64-pc-windows-msvc (debug) | 308.012 ms; metric `WaitForInputIdle`; P-010 hosted debug 796b241: dev 52379574493/job/162016350430; hash reproduced on 6519d5a dev 52378916689/job/162014067895 |
 
 ## Katalog metode
 
