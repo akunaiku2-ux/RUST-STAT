@@ -7,7 +7,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
 | AGEN-1 | 78 | 1 | 33 | 0 | 182 |
-| AGEN-2 | 151 | 0 | 31 | 0 | 0 |
+| AGEN-2 | 150 | 0 | 32 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -56,16 +56,16 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Cakupan | implemented | planned | Total |
 |---|---|---|---|
-| A.8 | 82 | 800 | 882 |
+| A.8 | 91 | 791 | 882 |
 | Additions AGEN-2 | 0 | 0 | 0 |
-| Katalog total | 82 | 800 | 882 |
+| Katalog total | 91 | 791 | 882 |
 
 | Prioritas | A.8 implemented | A.8 planned | Additions implemented | Additions planned | Total |
 |---|---|---|---|---|---|
-| P1 | 82 | 61 | 0 | 0 | 143 |
+| P1 | 91 | 52 | 0 | 0 | 143 |
 | P2 | 0 | 313 | 0 | 0 | 313 |
 | P3 | 0 | 426 | 0 | 0 | 426 |
-| Total | 82 | 800 | 0 | 0 | 882 |
+| Total | 91 | 791 | 0 | 0 | 882 |
 
 | ID | Tier | Famili | Prioritas | Status katalog | Sumber |
 |---|---|---|---|---|---|
@@ -600,15 +600,15 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `econ.diag.doornik_hansen_normality` | econ | diag | P3 | `planned` | A.8 |
 | `econ.diag.koenker_heteroskedasticity` | econ | diag | P3 | `planned` | A.8 |
 | `econ.diag.andrews_ploberger` | econ | diag | P3 | `planned` | A.8 |
-| `econ.panel.pooled_ols` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.fixed_effects` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.random_effects` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.first_difference` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.specification_tests` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.hdfe` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.iv_2sls` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.gmm_ab_diff` | econ | panel | P1 | `planned` | A.8 |
-| `econ.panel.gmm_ab_sys` | econ | panel | P1 | `planned` | A.8 |
+| `econ.panel.pooled_ols` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.fixed_effects` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.random_effects` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.first_difference` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.specification_tests` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.hdfe` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.iv_2sls` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.gmm_ab_diff` | econ | panel | P1 | `implemented` | A.8 |
+| `econ.panel.gmm_ab_sys` | econ | panel | P1 | `implemented` | A.8 |
 | `econ.panel.between` | econ | panel | P2 | `planned` | A.8 |
 | `econ.panel.hausman_taylor` | econ | panel | P2 | `planned` | A.8 |
 | `econ.panel.fgls_ar1` | econ | panel | P2 | `planned` | A.8 |
