@@ -49,12 +49,11 @@ fn parse_kind(s: &str) -> Option<ModelKind> {
     }
 }
 
-/// A fitted model: parameters, full covariance, fitted means, kind.
+/// A fitted model: parameters, full covariance, and fitted means.
 struct FittedModel {
     beta: Vec<f64>,
     cov: Matrix,
     mu: Vec<f64>,
-    kind: ModelKind,
 }
 
 fn fit_model(data: &RegData, kind: ModelKind) -> Option<FittedModel> {
@@ -79,7 +78,6 @@ fn fit_model(data: &RegData, kind: ModelKind) -> Option<FittedModel> {
                 beta,
                 cov,
                 mu: fit.fitted.clone(),
-                kind,
             })
         }
         ModelKind::Logit => {
@@ -95,7 +93,6 @@ fn fit_model(data: &RegData, kind: ModelKind) -> Option<FittedModel> {
                 beta: fit.beta,
                 cov,
                 mu: fit.fitted.clone(),
-                kind,
             })
         }
         ModelKind::Probit => {
@@ -106,7 +103,6 @@ fn fit_model(data: &RegData, kind: ModelKind) -> Option<FittedModel> {
                 beta: fit.beta,
                 cov,
                 mu,
-                kind,
             })
         }
         ModelKind::Poisson => {
@@ -117,7 +113,6 @@ fn fit_model(data: &RegData, kind: ModelKind) -> Option<FittedModel> {
                 beta: fit.beta,
                 cov,
                 mu: fit.fitted.clone(),
-                kind,
             })
         }
     }
