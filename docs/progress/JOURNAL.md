@@ -1828,3 +1828,45 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   menjadi superseded/cancelled oleh sinkronisasi dan bukan bukti head final maupun kegagalan produk.
   Autofix harus meregenerasi katalog C-123, kemudian exact-head dan PR-event wajib diulang. P-010 tetap
   IN_PROGRESS dan belum ada klaim merged-main/DONE.
+
+## 2026-12-28 UTC, P-010 merged-main dan record closeout
+
+- PR implementasi **#118** merge squash sebagai
+  `c3af0de4e850ecd2f97c439c4807b0c8eec042c5` pada `2026-12-28T21:48:10Z`. Head final
+  `a749ab938ba6fbe7ca2a8bf9066a3e2e2ff6f415` telah lulus exact CI `52387022729` (fast
+  `162041770785`, x64 `162046102888`, ARM64 `162046102845`, digest `162052361085`) dan guard
+  `52387028081`/`162041787420`; PR-event attempt 2 juga lulus melalui CI `52387036775` (fast
+  `162047768335`, x64 `162052038427`, ARM64 `162052038486`, digest `162058931699`) dan guard
+  `52387036962`/`162047617205`. Guard metadata terakhir `52392392830`/`162059989984` lulus;
+  `52392374610` yang cancelled oleh concurrency tidak dihitung sebagai bukti. Patch-id diff 17 file
+  `b74b7a3d13ba60719adabde5e72524b546429973` sama antara head diuji dan squash, dan tree keduanya
+  `4349a3562897c192fffdcd9cf60727b0e8f6ecef`. Sinkronisasi normal
+  `b7b3cfda0657df61762af3b1d9b8d58c929d7cf9` mempunyai tree identik dengan main dan sudah didorong
+  tanpa force-push.
+- API GitHub akhirnya memverifikasi merged-main CI `52392640552` sebagai `completed/success` pada
+  `c3af0de`: fast `162060813171`, x64 `162064641467`, dan ARM64 `162064641469` sukses; digest
+  `162072010653` skipped sesuai aturan push. Step standalone x64 sukses pada job x64 dan skipped
+  pada ARM64, sedangkan standalone ARM64 sukses pada job ARM64 dan skipped pada x64. Guard
+  `52392640659`/job `162060813307` juga sukses dengan nol finding. Fast melaporkan registry 882 ID,
+  95 implemented/787 planned, additions 0, serta seluruh lint/purity/schema/fmt/clippy/test/doc/
+  lockfile hijau.
+- Anotasi merged-main x64 mengulang ukuran 1732096 byte dan SHA-256
+  `ed838a96f2ece84e9d83a312f67676a2d1a588e4f6fcd3df4a5257ca7e8f65ed`, startup **76689 µs
+  (76.689 ms)**, capture 640×420/113 colours/agreement 1.000, clean exit 0, resource 12 entri/
+  sembilan PNG/manifes+versi, serta `purity all` nol finding. ARM64 mengulang 1385984 byte dan
+  SHA-256 `6787d1ba88971bcc187ee80348268db50be207d9de4ac2387a14636f0d4b7c4e`, startup **579191 µs
+  (579.191 ms)**, capture/agreement/clean-close/resource/`purity all` yang sama. Baseline typed
+  `P-010-DEBUG-X64-BASELINE-003` dan `P-010-DEBUG-ARM64-BASELINE-003` tetap memakai 91884 µs dan
+  308012 µs dari dev hijau `52379570233`/`162016334878` serta `52379574493`/`162016350430` pada
+  `796b241`; observasi baru tidak menggantikan baseline dan bukan ambang performa.
+- Metric tetap waktu monotonic host segera sebelum `Command::spawn` sampai `WaitForInputIdle`
+  sukses, bukan cold-cache, first-pixel, hardware, atau UI-responsiveness benchmark. Download ZIP
+  tetap gagal dengan blob `EOF`; bukti diambil dari completed job steps/annotations dan tidak ada
+  klaim pemeriksaan ZIP lokal. DONE dibatasi pada pemeriksaan PE/impor/mitigasi/resource, artefak
+  startup dan laporan, `purity all`, standalone `purity exe`, serta record untuk biner halo debug
+  hosted x64/ARM64. Release memerlukan baseline terukur sendiri; package/installer P-036/P-037 dan
+  portable Nightly P-041 tidak diklaim selesai. Issue #93/#104 tetap terpisah.
+- LEDGER/TRACEABILITY/ADR pada branch closeout kini mencatat bukti di atas dan mengusulkan DONE.
+  **Status DONE belum efektif di main pada entri ini**: ia hanya efektif setelah PR closeout sendiri
+  lulus exact-head dan PR-event, digabung, lalu memperoleh merged-main CI/guard hijau. File turunan
+  STATUS/CONTEXT/METHODS-STATUS harus dihasilkan autofix. Tidak ada tugas berikutnya yang dimulai.
