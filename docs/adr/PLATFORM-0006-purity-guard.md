@@ -76,24 +76,31 @@ runtime DLLs. `vcruntime*.dll`, `msvcp*.dll`, a COM descriptor, and every unlist
 failures. Adding an import requires new real-binary evidence and a revision of this table and the
 typed list in the same change.
 
-The active baselines are **debug-profile CI observations**, not universal release baselines. The
+The same normalized six-DLL set was observed again on head `796b241` in hosted dev runs
+`52379570233` (x64) and `52379574493` (ARM64), including the raw `KERNEL32.dll` casing variant.
+The active baselines are **debug-profile hosted observations**, not universal release baselines. The
 superseded P-009 links did not use `/Brepro`; their hashes remain here as history under annotation
 `P-010-DEBUG-X64-BASELINE-001` (`3c85dd21cc3fa8b60d4909e41f72acae34594ad5f8c49ed499fb22531a0e3f63`)
 and `P-010-DEBUG-ARM64-BASELINE-001`
 (`b8fbfd70b682684b91742b9ce9bb31284f26c10483d0919ee857db1fbcd7d62f`). Sizes did not change.
+Candidate annotations `P-010-DEBUG-X64-BASELINE-002` and `P-010-DEBUG-ARM64-BASELINE-002` recorded
+the same current sizes/hashes with startup unrecorded; the `...-003` rows below supersede them by
+adding the measured raw startup integers and their hosted evidence.
 
 | Target | Profile | Bytes | SHA-256 | Evidence | Startup | Annotation |
 |---|---|---:|---|---|---|---|
-| `x86_64-pc-windows-msvc` | debug | 1732096 | `ed838a96f2ece84e9d83a312f67676a2d1a588e4f6fcd3df4a5257ca7e8f65ed` | P-010 fresh links ac0723e: CI 52174064273/job/161339311763 and dev 52176715372/job/161344373164; startup pending candidate | not yet recorded | `P-010-DEBUG-X64-BASELINE-002` |
-| `aarch64-pc-windows-msvc` | debug | 1385984 | `6787d1ba88971bcc187ee80348268db50be207d9de4ac2387a14636f0d4b7c4e` | P-010 fresh links ac0723e: CI 52174064273/job/161339311859 and dev 52176718767/job/161344383580; startup pending candidate | not yet recorded | `P-010-DEBUG-ARM64-BASELINE-002` |
+| `x86_64-pc-windows-msvc` | debug | 1732096 | `ed838a96f2ece84e9d83a312f67676a2d1a588e4f6fcd3df4a5257ca7e8f65ed` | P-010 hosted debug 796b241: dev 52379570233/job/162016334878; hash reproduced on 6519d5a dev 52378912480/job/162014051836 | 91884 us (91.884 ms) | `P-010-DEBUG-X64-BASELINE-003` |
+| `aarch64-pc-windows-msvc` | debug | 1385984 | `6787d1ba88971bcc187ee80348268db50be207d9de4ac2387a14636f0d4b7c4e` | P-010 hosted debug 796b241: dev 52379574493/job/162016350430; hash reproduced on 6519d5a dev 52378916689/job/162014067895 | 308012 us (308.012 ms) | `P-010-DEBUG-ARM64-BASELINE-003` |
 
-The two active hashes were each reproduced by two fresh `/Brepro` links on head `ac0723e`:
-CI `52174064273` and the respective dev runs `52176715372` (x64) and `52176718767` (ARM64).
-Startup is deliberately still unrecorded until the candidate head containing the final timer and
-profile code is measured. The earlier observations are retained in JOURNAL as measurements, not as
-a performance threshold. A size or SHA-256 mismatch fails the complete `purity exe`/`purity all`
-check. Changing the typed values without the matching ADR row, annotation, and evidence also fails;
-a release profile needs its own separately measured baseline and must not inherit these debug values.
+Both `...-003` measurements came from fresh `/Brepro` links on head `796b241`; both complete dev
+smoke/`purity all` runs passed with real 640×420 captures, agreement 1.000, and clean exit zero.
+The raw integer microseconds were read from the hosted job annotations after artifact ZIP downloads
+failed with blob `EOF`; no claim is made that those ZIPs were inspected. Each hash was also
+reproduced on integrated head `6519d5a` by the second dev run named in its evidence cell. Startup
+varies between runs and is recorded evidence, not a pass/fail performance threshold. A size or
+SHA-256 mismatch fails the complete `purity exe`/`purity all` check. Changing the typed values
+without the matching ADR row, annotation, raw startup integer, and evidence also fails; a release
+profile needs its own separately measured baseline and must not inherit these debug values.
 
 For comparable links, Windows MSVC uses `-C link-arg=/Brepro`; the exe lane cleans only
 `nalar-windows` before linking so a cached executable cannot masquerade as a fresh measurement.
@@ -102,9 +109,10 @@ all local toolchains or future release artifacts are byte-identical.
 
 The startup artifact is `startup.json` beside `Nalar.exe`. Its metric is `WaitForInputIdle`:
 host monotonic time from immediately before `Command::spawn` until `WaitForInputIdle` returns
-zero, with a ten-second timeout. It is written only after real screen capture, the existing
-agreement/colour gates, and clean close pass. It is **not** a cold-cache, first-pixel, hardware, or
-UI-responsiveness benchmark. The complete post-smoke `purity all` lane requires this artifact to
+zero, with a ten-second timeout. The smoke notes and `PURITY-REPORT.md` include both the raw
+`startup_us` integer and formatted milliseconds. The artifact is written only after real screen
+capture, the existing agreement/colour gates, and clean close pass. It is **not** a cold-cache,
+first-pixel, hardware, or UI-responsiveness benchmark. The complete post-smoke `purity all` lane requires this artifact to
 match the current target, profile, byte size, and SHA-256; hosted CI also requires the hosted-runner
 marker. A missing or stale artifact fails.
 

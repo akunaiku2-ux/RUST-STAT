@@ -1792,3 +1792,23 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   `startup_us` tetap `None` sampai head kandidat dengan timer tepat sebelum `spawn` dan pilihan
   profil eksplisit diukur. Hash P-009 lama tetap dicatat dalam ADR sebagai riwayat yang digantikan.
   Belum ada klaim DONE, baseline release, package purity, atau hasil merged-main P-010.
+- Workspace yang menampilkan HEAD lama `a86ad4d` diverifikasi dengan membandingkan SHA-256 setiap
+  file: seluruh 767 file tracked byte-identik dengan tree remote `e3b17c1`, tanpa file hilang,
+  berbeda, atau ekstra non-target. HEAD/index dipulihkan dengan `reset --mixed` tanpa mengubah isi
+  file. Merge main `0caceab` (PR #116/C-122) menghasilkan `a44eb3d` tanpa konflik; autofix
+  `52378005025` lulus dan menghasilkan `6519d5a` hanya pada file turunan. Guard exact `52378255243`
+  lulus dengan nol finding.
+- Dev x64 `52378912480`/job `162014051836` dan ARM64 `52378916689`/job `162014067895` pada
+  `6519d5a` keduanya lulus lengkap: struktur PE, resource, hash, capture nyata 640×420/113 colours/
+  agreement 1.000, clean exit 0, startup.json, dan `purity all`. Hash tetap
+  `ed838a96…f65ed`/`6787d1ba…d4b7c4e`; startup tercatat 62.930 ms/191.465 ms. Ini bukan ambang
+  performa. Download ZIP kedua artefak kembali gagal dengan blob `EOF`, sehingga tidak ada klaim
+  pemeriksaan ZIP lokal.
+- Agar integer mentah dapat diaudit tanpa transport ZIP, head `796b2414e43f704872f65216455ef1bac50eec26`
+  menambahkan `startup_us` ke annotation dan laporan. Dev x64 `52379570233`/job `162016334878`
+  lulus dengan startup **91884 µs** dan dev ARM64 `52379574493`/job `162016350430` lulus dengan
+  **308012 µs**; keduanya mengulang hash, capture, agreement, clean close, dan `purity all` hijau.
+  Baseline typed dan ADR kini memakai anotasi `P-010-DEBUG-X64-BASELINE-003` dan
+  `P-010-DEBUG-ARM64-BASELINE-003` dengan integer tersebut serta run/job pada baris yang sama.
+  P-010 tetap IN_PROGRESS: exact-head CI/guard final, PR-event, merged-main, dan closeout belum
+  diklaim. Baseline release dan package purity tetap di luar bukti ini.

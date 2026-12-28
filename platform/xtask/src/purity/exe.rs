@@ -48,9 +48,9 @@ pub const BINARY_BASELINES: &[BinaryBaseline] = &[
         machine: 0x8664,
         bytes: 1_732_096,
         sha256: "ed838a96f2ece84e9d83a312f67676a2d1a588e4f6fcd3df4a5257ca7e8f65ed",
-        startup_us: None,
-        evidence: "P-010 fresh links ac0723e: CI 52174064273/job/161339311763 and dev 52176715372/job/161344373164; startup pending candidate",
-        annotation: "P-010-DEBUG-X64-BASELINE-002",
+        startup_us: Some(91_884),
+        evidence: "P-010 hosted debug 796b241: dev 52379570233/job/162016334878; hash reproduced on 6519d5a dev 52378912480/job/162014051836",
+        annotation: "P-010-DEBUG-X64-BASELINE-003",
     },
     BinaryBaseline {
         target: "aarch64-pc-windows-msvc",
@@ -58,9 +58,9 @@ pub const BINARY_BASELINES: &[BinaryBaseline] = &[
         machine: 0xaa64,
         bytes: 1_385_984,
         sha256: "6787d1ba88971bcc187ee80348268db50be207d9de4ac2387a14636f0d4b7c4e",
-        startup_us: None,
-        evidence: "P-010 fresh links ac0723e: CI 52174064273/job/161339311859 and dev 52176718767/job/161344383580; startup pending candidate",
-        annotation: "P-010-DEBUG-ARM64-BASELINE-002",
+        startup_us: Some(308_012),
+        evidence: "P-010 hosted debug 796b241: dev 52379574493/job/162016350430; hash reproduced on 6519d5a dev 52378916689/job/162014067895",
+        annotation: "P-010-DEBUG-ARM64-BASELINE-003",
     },
 ];
 
@@ -260,8 +260,9 @@ fn check_impl(
                         .details
                         .push(format!("| runner | {} |", evidence.runner));
                     check.details.push(format!(
-                        "| startup | {} ms |",
-                        startup::milliseconds(evidence.startup_us)
+                        "| startup | {} ms ({} us) |",
+                        startup::milliseconds(evidence.startup_us),
+                        evidence.startup_us
                     ));
                     check.details.push(format!(
                         "| process wall | {} ms |",
