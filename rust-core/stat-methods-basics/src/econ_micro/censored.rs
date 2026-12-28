@@ -57,11 +57,11 @@ fn tobit_eval(x: &Matrix, y: &[f64], theta: &[f64]) -> Option<(f64, Vec<f64>, Ma
     let mut ll = 0.0;
     let mut grad = vec![0.0; k + 1];
     let mut info = Matrix::zeros(k + 1, k + 1);
-    for i in 0..n {
+    for (i, &yi) in y.iter().enumerate() {
         let row = row_of(x, i);
         let mu: f64 = row.iter().zip(beta.iter()).map(|(&a, &b)| a * b).sum();
-        if y[i] > 0.0 {
-            let a = (y[i] - mu) / sigma;
+        if yi > 0.0 {
+            let a = (yi - mu) / sigma;
             ll += -0.9189385332046727 - log_sigma - 0.5 * a * a;
             for j in 0..k {
                 grad[j] += a / sigma * row[j];
@@ -79,7 +79,9 @@ fn tobit_eval(x: &Matrix, y: &[f64], theta: &[f64]) -> Option<(f64, Vec<f64>, Ma
         } else {
             let a = -mu / sigma;
             let cdf = normal_cdf(a);
-            if !(cdf > 0.0) || !cdf.is_finite() {
+            if !matches!(cdf.partial_cmp(&0.0), Some(std::cmp::Ordering::Greater))
+                || !cdf.is_finite()
+            {
                 return None;
             }
             ll += ln_normal_sf(mu / sigma);
@@ -156,7 +158,7 @@ fn fit_tobit(x: &Matrix, y: &[f64]) -> Option<TobitFit> {
                 .sum();
             let sd = (rss / keep.len().max(1) as f64).sqrt();
             let ls = if sd > 0.0 && sd.is_finite() {
-                sd.ln()
+                libm::log(sd)
             } else {
                 0.0
             };

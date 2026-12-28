@@ -95,21 +95,20 @@ Option `model` (choice `ols`/`logit`/`probit`/`poisson`, default
 `method` (choice `dydx`/`eyex`, default `dydx`). The model is fitted
 by the crate's existing engines (OLS, logit, Poisson) or the probit
 Newton in this module; only numeric predictors are supported (the
-`predictors` slot must be numeric). A predictor whose complete-case
-values are only 0 and 1 is binary.
+`predictors` slot must be numeric). Following the `statsmodels`
+default (`dummy=False`), every predictor — binary ones included —
+is treated as continuous and enters through the analytic
+derivative; there is no discrete-change option.
 
 Effects per non-intercept predictor `j`:
 
-- continuous, `dydx`: the analytic derivative — `beta_j` (OLS),
+- `dydx`: the analytic derivative — `beta_j` (OLS),
   `beta_j mu(1-mu)` (logit), `beta_j phi(eta)` (probit),
   `beta_j mu` (Poisson);
-- binary, `dydx`: the discrete change `mu(x_j=1) - mu(x_j=0)`;
 - `at=average` averages over observations; `at=mean` evaluates once
-  at the column means (binary columns still contrast 1 against 0);
-- `eyex` multiplies each continuous observation's derivative by
-  `x_ij / mu_i` before averaging (at the mean point, analogously);
-  for binary columns `eyex` scales the discrete change by
-  `mean(x_j) / mean(mu)`.
+  at the column means;
+- `eyex` multiplies each observation's derivative by
+  `x_ij / mu_i` before averaging (at the mean point, analogously).
 
 Standard errors are delta-method: the gradient of the effect with
 respect to **all** fitted parameters (intercept included) is taken
@@ -147,7 +146,7 @@ q=0.75 beta `(1.40747985, 1.91574713, 0.62828513)`.
 
 Margins (n=400): logit beta
 `(-0.22228477, 0.79439418, -0.42437746, 0.72302831)`, overall dydx
-`(0.16818736, -0.08984825, 0.15307794)` (third discrete), at-mean
+`(0.16818736, -0.08984825, 0.15307794)`, at-mean
 `(0.19731963, -0.10541115, 0.17959306)`; Poisson beta
 `(-0.49528438, 0.38660971, 0.31306564, 0.21863527)`, overall dydx
 `(0.29962253, 0.24262587, 0.16944234)`, at-mean

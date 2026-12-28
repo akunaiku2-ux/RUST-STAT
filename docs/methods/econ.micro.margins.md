@@ -10,8 +10,8 @@ Use it to translate a fitted OLS, logit, probit or Poisson model into effects on
 
 ## Assumptions
 
-- Only numeric predictors are supported; a predictor whose complete-case values are only 0 and 1 is treated as binary and evaluated by a discrete 0-to-1 contrast.
-- Effects are analytic derivatives (or exact discrete changes) combined with delta-method standard errors from the full parameter covariance, matching statsmodels get_margeff up to finite differencing of the gradient.
+- Only numeric predictors are supported; following the statsmodels default, binary predictors are treated as continuous and enter through the analytic derivative (there is no discrete-change option).
+- Effects are analytic derivatives combined with delta-method standard errors from the full parameter covariance, matching statsmodels get_margeff up to finite differencing of the gradient.
 - The model is refitted internally on the complete cases; for logit and probit the response must be 0 or 1.
 - Case weights are not supported.
 

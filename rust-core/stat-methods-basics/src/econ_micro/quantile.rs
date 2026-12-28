@@ -13,7 +13,6 @@ use stat_report::{Cell, Column, Words};
 
 use crate::descriptives::table;
 use crate::frame::{result_of, w};
-use crate::reg::coefficients::ols;
 use crate::reg::{
     build_numeric, intercept_option_spec, opt_cell, p_z, reason_df, reason_singular, row_of,
     scale_lead,
@@ -80,14 +79,19 @@ fn fit_quantile(x: &Matrix, y: &[f64], q: f64) -> Option<QuantFit> {
     let mut iterations = 0usize;
     while iterations < 1000 && difference > 1e-6 {
         iterations += 1;
-        let scaled = Matrix::from_fn(n, k, |i, j| weights[i].sqrt() * x[(i, j)]);
-        let y_scaled: Vec<f64> = y
+        // statsmodels solves pinv(X*'X) X*'y on the row-scaled design;
+        // with weights w_i = 1/a_i that is the normal equation below.
+        let xtwx = crate::reg::coefficients::cross_weighted(x, &weights);
+        let weighted_y: Vec<f64> = y
             .iter()
             .zip(&weights)
-            .map(|(&yi, &wi)| wi.sqrt() * yi)
+            .map(|(&yi, &wi)| wi * yi)
             .collect();
-        let fit = ols(&scaled, &y_scaled)?;
-        let solved: Vec<f64> = fit.beta.iter().map(|b| b.unwrap_or(f64::NAN)).collect();
+        let xtwy = crate::reg::coefficients::cross_vector(x, &weighted_y);
+        let inv = invert_spd(&xtwx)?;
+        let solved: Vec<f64> = (0..k)
+            .map(|j| (0..k).map(|l| inv[(j, l)] * xtwy[l]).sum())
+            .collect();
         if solved.iter().any(|v| !v.is_finite()) {
             return None;
         }
@@ -165,7 +169,9 @@ fn residuals(x: &Matrix, y: &[f64], beta: &[f64]) -> Vec<f64> {
 fn quantile_se(x: &Matrix, resid: &[f64], q: f64, bandwidth: f64) -> (Vec<Option<f64>>, f64) {
     let (n, k) = (x.rows(), x.columns());
     let none_se = vec![None; k];
-    if !(bandwidth > 0.0) || !bandwidth.is_finite() {
+    if !matches!(bandwidth.partial_cmp(&0.0), Some(std::cmp::Ordering::Greater))
+        || !bandwidth.is_finite()
+    {
         return (none_se, f64::NAN);
     }
     let mut f_sum = 0.0;
@@ -176,7 +182,7 @@ fn quantile_se(x: &Matrix, resid: &[f64], q: f64, bandwidth: f64) -> (Vec<Option
         }
     }
     let f0 = f_sum / (n as f64 * bandwidth);
-    if !(f0 > 0.0) || !f0.is_finite() {
+    if !matches!(f0.partial_cmp(&0.0), Some(std::cmp::Ordering::Greater)) || !f0.is_finite() {
         return (none_se, f64::NAN);
     }
     let d: Vec<f64> = resid

@@ -153,106 +153,59 @@ fn deriv_at(kind: ModelKind, x: &Matrix, beta: &[f64], mu: &[f64]) -> Vec<f64> {
         .collect()
 }
 
-/// Effect of design column `col` (a slope index, intercept excluded)
-/// for every observation, given fitted means/derivatives and rows `x`.
-fn obs_effects(
-    kind: ModelKind,
-    x: &Matrix,
-    beta: &[f64],
+/// Which effect to compute: design column `col` (a slope index,
+/// intercept excluded), at the means or averaged, dydx or eyex.
+struct MarginSpec {
     col: usize,
-    binary: bool,
+    at_mean: bool,
     eyex: bool,
-) -> Vec<f64> {
+}
+
+/// Per-observation analytic derivative effects for one slope column:
+/// `beta_j * dmu/deta` (times `x_ij / mu_i` for eyex).
+fn obs_effects(kind: ModelKind, x: &Matrix, beta: &[f64], spec: &MarginSpec) -> Vec<f64> {
     let n = x.rows();
     let mu = mean_at(kind, x, beta);
-    if binary {
-        let (mut x1, mut x0) = (x.clone(), x.clone());
-        for i in 0..n {
-            x1[(i, col)] = 1.0;
-            x0[(i, col)] = 0.0;
-        }
-        let m1 = mean_at(kind, &x1, beta);
-        let m0 = mean_at(kind, &x0, beta);
-        let diff: Vec<f64> = (0..n).map(|i| m1[i] - m0[i]).collect();
-        if eyex {
-            let mx: f64 = (0..n).map(|i| x[(i, col)]).sum::<f64>() / n as f64;
-            let mmu: f64 = mu.iter().sum::<f64>() / n as f64;
-            let scale = if mmu != 0.0 { mx / mmu } else { f64::NAN };
-            diff.iter().map(|&d| d * scale).collect()
-        } else {
-            diff
-        }
+    let deriv = deriv_at(kind, x, beta, &mu);
+    let bj = beta[spec.col];
+    if spec.eyex {
+        (0..n)
+            .map(|i| {
+                if mu[i] != 0.0 {
+                    bj * deriv[i] * x[(i, spec.col)] / mu[i]
+                } else {
+                    f64::NAN
+                }
+            })
+            .collect()
     } else {
-        let deriv = deriv_at(kind, x, beta, &mu);
-        let bj = beta[col];
-        if eyex {
-            (0..n)
-                .map(|i| {
-                    if mu[i] != 0.0 {
-                        bj * deriv[i] * x[(i, col)] / mu[i]
-                    } else {
-                        f64::NAN
-                    }
-                })
-                .collect()
-        } else {
-            (0..n).map(|i| bj * deriv[i]).collect()
-        }
+        (0..n).map(|i| bj * deriv[i]).collect()
     }
 }
 
 /// The scalar effect for one slope column under the requested
-/// `at`/`method`; `at_mean` evaluates at the column means (binary
-/// columns still contrast 1 against 0).
-fn effect_scalar(
-    kind: ModelKind,
-    x: &Matrix,
-    beta: &[f64],
-    col: usize,
-    binary: bool,
-    at_mean: bool,
-    eyex: bool,
-) -> f64 {
-    if at_mean {
+/// `at`/`method`; `at_mean` evaluates once at the column means.
+fn effect_scalar(kind: ModelKind, x: &Matrix, beta: &[f64], spec: &MarginSpec) -> f64 {
+    if spec.at_mean {
         let (n, k) = (x.rows(), x.columns());
         let means: Vec<f64> = (0..k)
             .map(|j| (0..n).map(|i| x[(i, j)]).sum::<f64>() / n as f64)
             .collect();
-        let point = || -> Matrix { Matrix::from_fn(1, k, |_, j| means[j]) };
-        if binary {
-            let mut x1r = point();
-            let mut x0r = point();
-            x1r[(0, col)] = 1.0;
-            x0r[(0, col)] = 0.0;
-            let m1 = mean_at(kind, &x1r, beta)[0];
-            let m0 = mean_at(kind, &x0r, beta)[0];
-            let diff = m1 - m0;
-            if eyex {
-                let mmu = mean_at(kind, &point(), beta)[0];
-                if mmu != 0.0 {
-                    diff * means[col] / mmu
-                } else {
-                    f64::NAN
-                }
+        let point = Matrix::from_fn(1, k, |_, j| means[j]);
+        let m = mean_at(kind, &point, beta);
+        let d = deriv_at(kind, &point, beta, &m);
+        let bj = beta[spec.col];
+        if spec.eyex {
+            if m[0] != 0.0 {
+                bj * d[0] * means[spec.col] / m[0]
             } else {
-                diff
+                f64::NAN
             }
         } else {
-            let m = mean_at(kind, &point(), beta);
-            let d = deriv_at(kind, &point(), beta, &m);
-            let bj = beta[col];
-            if eyex {
-                if m[0] != 0.0 {
-                    bj * d[0] * means[col] / m[0]
-                } else {
-                    f64::NAN
-                }
-            } else {
-                bj * d[0]
-            }
+            bj * d[0]
         }
     } else {
-        let effs = obs_effects(kind, x, beta, col, binary, eyex);
+        let effs = obs_effects(kind, x, beta, spec);
         effs.iter().sum::<f64>() / effs.len() as f64
     }
 }
@@ -398,13 +351,15 @@ impl Method for MarginsMethod {
 
             // Marginal effects per slope.
             for s in 0..data.predictor_names.len() {
-                let col = s + offset;
-                let binary = data.x.column(col).iter().all(|&v| v == 0.0 || v == 1.0);
+                let spec = MarginSpec {
+                    col: s + offset,
+                    at_mean,
+                    eyex,
+                };
                 let (effect, se) = match &fit {
                     Some(f) => {
-                        let eff = effect_scalar(kind, &data.x, &f.beta, col, binary, at_mean, eyex);
-                        let se =
-                            delta_se(kind, &data.x, &f.cov, &f.beta, col, binary, at_mean, eyex);
+                        let eff = effect_scalar(kind, &data.x, &f.beta, &spec);
+                        let se = delta_se(kind, &data.x, &f.cov, &f.beta, &spec);
                         (Some(eff), se)
                     }
                     None => (None, None),
@@ -448,16 +403,7 @@ impl Method for MarginsMethod {
 
 /// Delta-method SE: central finite-difference gradient of the scalar
 /// effect in all parameters, combined with the full covariance.
-fn delta_se(
-    kind: ModelKind,
-    x: &Matrix,
-    cov: &Matrix,
-    beta: &[f64],
-    col: usize,
-    binary: bool,
-    at_mean: bool,
-    eyex: bool,
-) -> Option<f64> {
+fn delta_se(kind: ModelKind, x: &Matrix, cov: &Matrix, beta: &[f64], spec: &MarginSpec) -> Option<f64> {
     let k = beta.len();
     let mut grad = vec![0.0; k];
     let mut ok = true;
@@ -467,8 +413,8 @@ fn delta_se(
         let mut bm = beta.to_vec();
         bp[j] += h;
         bm[j] -= h;
-        let fp = effect_scalar(kind, x, &bp, col, binary, at_mean, eyex);
-        let fm = effect_scalar(kind, x, &bm, col, binary, at_mean, eyex);
+        let fp = effect_scalar(kind, x, &bp, spec);
+        let fm = effect_scalar(kind, x, &bm, spec);
         if !(fp.is_finite() && fm.is_finite()) {
             ok = false;
             break;
