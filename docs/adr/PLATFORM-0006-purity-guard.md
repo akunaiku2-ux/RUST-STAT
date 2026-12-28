@@ -107,6 +107,23 @@ For comparable links, Windows MSVC uses `-C link-arg=/Brepro`; the exe lane clea
 This is a reproducibility control for the stated runner/toolchain/profile scope, not a claim that
 all local toolchains or future release artifacts are byte-identical.
 
+Final hosted verification on 2026-12-28 used head
+`a749ab938ba6fbe7ca2a8bf9066a3e2e2ff6f415`. Exact dispatch CI/guard `52387022729`/`52387028081`
+and PR attempt-2 CI/guard `52387036775`/`52387036962` passed, including both Windows lanes and the
+architecture-appropriate standalone `purity exe` steps. PR #118 was squash-merged as
+`c3af0de4e850ecd2f97c439c4807b0c8eec042c5`; its patch-id
+`b74b7a3d13ba60719adabde5e72524b546429973` and tree
+`4349a3562897c192fffdcd9cf60727b0e8f6ecef` match the tested head. Merged-main CI `52392640552`
+(fast `162060813171`, x64 `162064641467`, ARM64 `162064641469`) and guard `52392640659`/job
+`162060813307` then passed; digest job `162072010653` was skipped by the push-event rule.
+
+The merged-main annotations again matched both recorded sizes and SHA-256 values, passed the real
+640×420/113-colour capture at agreement 1.000 and clean exit zero, and passed complete `purity all`
+plus standalone `purity exe`. New startup observations were 76689 us (76.689 ms) on x64 and 579191
+us (579.191 ms) on ARM64. These observations do not replace the `...-003` baselines and are not
+performance thresholds. Artifact ZIP downloads still failed with blob `EOF`, so this evidence comes
+from completed GitHub job steps/annotations and does not claim local ZIP inspection.
+
 The startup artifact is `startup.json` beside `Nalar.exe`. Its metric is `WaitForInputIdle`:
 host monotonic time from immediately before `Command::spawn` until `WaitForInputIdle` returns
 zero, with a ten-second timeout. The smoke notes and `PURITY-REPORT.md` include both the raw
