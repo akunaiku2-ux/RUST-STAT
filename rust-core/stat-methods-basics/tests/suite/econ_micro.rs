@@ -162,38 +162,40 @@ fn quantile_half_printed() {
 }
 
 #[test]
+// Quartile IRLS stops at a 1e-6 coefficient-change tolerance, so
+// independent solvers agree only to about 1e-5.
 fn quantile_quartiles_printed() {
     let res = run(&micro_data(), &quantile_request(0.25));
     assert!(close(
         cell(&res, "coefficients", "estimate", 0),
         0.42028627,
-        1e-6
+        1e-5
     ));
     assert!(close(
         cell(&res, "coefficients", "estimate", 1),
         1.95388559,
-        1e-6
+        1e-5
     ));
     assert!(close(
         cell(&res, "coefficients", "estimate", 2),
         0.53253842,
-        1e-6
+        1e-5
     ));
     let res = run(&micro_data(), &quantile_request(0.75));
     assert!(close(
         cell(&res, "coefficients", "estimate", 0),
         1.40747985,
-        1e-6
+        1e-5
     ));
     assert!(close(
         cell(&res, "coefficients", "estimate", 1),
         1.91574713,
-        1e-6
+        1e-5
     ));
     assert!(close(
         cell(&res, "coefficients", "estimate", 2),
         0.62828513,
-        1e-6
+        1e-5
     ));
 }
 
