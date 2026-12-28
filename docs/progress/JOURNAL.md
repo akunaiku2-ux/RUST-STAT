@@ -1815,3 +1815,16 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   juga diperbarui. Step baru itu belum dianggap bukti sebelum run exact-head-nya hijau. P-010 tetap IN_PROGRESS:
   exact-head CI/guard final, PR-event, merged-main, dan closeout belum diklaim. Baseline release dan
   package purity tetap di luar bukti ini.
+- Head `192c089cf68ee7d2b7577a9c7ae1186dbd9e169a` kemudian lulus exact CI `52381214304` (fast
+  `162022131426`, x64 `162027559253`, ARM64 `162027559279`, digest `162033978155`) dan guard
+  `52381218417`/`162021990827`. Standalone purity exe lulus pada kedua arsitektur; startup run tersebut
+  **93690 µs** x64 dan **130998 µs** ARM64, dengan hash baseline tetap, capture 640×420/113 colours/
+  agreement 1.000, dan clean exit 0. PR implementasi **#118** dibuka dengan patch-id diff
+  `c754066819a56b0a977959c269564f01b445bc99`; PR guard `52385066997`/`162035093306` dan PR fast
+  `162035092540` lulus.
+- Saat PR CI `52385066942` masih berjalan, main bergerak ke `1a02d1776f96b03757d88fc422e6fd4da1d1ba55`
+  melalui PR eksternal **#117/C-123**. Merge lokal `6cd4dd92e5d71e41a03c3da761c08cd8edff3423` bersih
+  dan hanya membawa 15 file C-123; tidak ada source eksternal yang ditulis ulang. Run PR pada base lama
+  menjadi superseded/cancelled oleh sinkronisasi dan bukan bukti head final maupun kegagalan produk.
+  Autofix harus meregenerasi katalog C-123, kemudian exact-head dan PR-event wajib diulang. P-010 tetap
+  IN_PROGRESS dan belum ada klaim merged-main/DONE.
