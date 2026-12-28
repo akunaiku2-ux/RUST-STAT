@@ -1811,7 +1811,7 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   Baseline typed dan ADR kini memakai anotasi `P-010-DEBUG-X64-BASELINE-003` dan
   `P-010-DEBUG-ARM64-BASELINE-003` dengan integer tersebut serta run/job pada baris yang sama.
   Step CI standalone `cargo xtask purity exe <real-halo> --profile debug` ditambahkan untuk x64 dan
-  ARM64 setelah lane utama sukses; fixture derived yang masih menunggu startup juga diperbarui.
-  Step baru itu belum dianggap bukti sebelum run exact-head-nya hijau. P-010 tetap IN_PROGRESS:
+  ARM64 setelah lane utama sukses; fixture derived dan uji anotasi ADR yang masih menunggu startup
+  juga diperbarui. Step baru itu belum dianggap bukti sebelum run exact-head-nya hijau. P-010 tetap IN_PROGRESS:
   exact-head CI/guard final, PR-event, merged-main, dan closeout belum diklaim. Baseline release dan
   package purity tetap di luar bukti ini.

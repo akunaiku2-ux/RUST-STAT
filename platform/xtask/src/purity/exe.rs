@@ -807,21 +807,34 @@ mod tests {
     }
 
     #[test]
-    fn baseline_values_require_their_adr_annotation() {
+    fn baseline_values_require_their_adr_annotation_and_startup() {
         let baseline = &BINARY_BASELINES[0];
         let root = std::env::temp_dir().join(format!("nalar-baseline-{}", std::process::id()));
         let adr = root.join(BASELINE_ADR);
         std::fs::create_dir_all(adr.parent().expect("ADR parent")).expect("ADR directory");
         let data = vec![0; baseline.bytes];
         let machine = pe::Machine(baseline.machine);
-        let documented = format!(
+        let without_startup = format!(
             "{} {} {} {} {}",
             baseline.target, baseline.profile, baseline.bytes, baseline.sha256, baseline.evidence
+        );
+        let documented = format!(
+            "{without_startup} {}",
+            baseline.startup_us.expect("recorded startup")
         );
         std::fs::write(&adr, format!("{documented} {}", baseline.annotation)).expect("ADR");
         assert!(
             baseline_problems(&root, &data, machine, baseline.profile, baseline.sha256).is_empty(),
             "documented baseline should pass"
+        );
+        std::fs::write(&adr, format!("{without_startup} {}", baseline.annotation))
+            .expect("ADR without startup");
+        let problems = baseline_problems(&root, &data, machine, baseline.profile, baseline.sha256);
+        assert!(
+            problems
+                .iter()
+                .any(|problem| problem.contains("lacks one ADR row")),
+            "ADR without startup should fail: {problems:?}"
         );
         std::fs::write(&adr, documented).expect("ADR without annotation");
         let problems = baseline_problems(&root, &data, machine, baseline.profile, baseline.sha256);
