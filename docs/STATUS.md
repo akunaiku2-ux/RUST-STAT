@@ -29,7 +29,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 ## Jurnal terakhir
 
-- AGEN-1: 2026-12-22 UTC, P-041 mulai: distribusi portabel untuk halo Windows saat ini
+- AGEN-1: 2026-12-29 UTC, P-041 mulai: distribusi portabel untuk halo Windows saat ini
 - AGEN-1: 2026-12-28 UTC, P-010 merged-main dan record closeout
 - AGEN-1: 2026-12-27 UTC, pengukuran fresh-link P-010 dan reproduksibilitas hash
 - AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai

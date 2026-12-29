@@ -3,7 +3,7 @@
 //! The resolution rules are independent of Win32 so their security-sensitive path behaviour can be
 //! tested on every CI host. Actual directory/report writes are exercised again by the Windows lane.
 
-use std::ffi::{OsStr, OsString};
+use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
