@@ -42,7 +42,11 @@ impl Options {
             match *argument {
                 "--target" => target = Some((*value).to_string()),
                 "--output" => output = Some(PathBuf::from(value)),
-                _ => return Err(format!("unknown `cargo xtask notices` argument: {argument}")),
+                _ => {
+                    return Err(format!(
+                        "unknown `cargo xtask notices` argument: {argument}"
+                    ));
+                }
             }
         }
         let target = target.ok_or_else(|| USAGE.to_string())?;
@@ -140,21 +144,21 @@ fn generate(root: &Path, options: &Options) -> Result<Vec<String>, String> {
     validate_notices(&rendered.text)?;
     if let Some(parent) = options.output.parent() {
         std::fs::create_dir_all(parent).map_err(|error| {
-            format!("cannot create notice directory {}: {error}", parent.display())
+            format!(
+                "cannot create notice directory {}: {error}",
+                parent.display()
+            )
         })?;
     }
-    std::fs::write(&options.output, rendered.text.as_bytes()).map_err(|error| {
-        format!(
-            "cannot write {}: {error}",
-            options.output.display()
-        )
-    })?;
+    std::fs::write(&options.output, rendered.text.as_bytes())
+        .map_err(|error| format!("cannot write {}: {error}", options.output.display()))?;
     Ok(vec![
         format!(
             "cargo-about {TOOL_VERSION}: {} packages and {} license texts for {}",
             rendered.packages, rendered.licenses, options.target
         ),
-        "independent cargo metadata traversal: exact normal/build package set; dev edges excluded".to_string(),
+        "independent cargo metadata traversal: exact normal/build package set; dev edges excluded"
+            .to_string(),
         format!(
             "notices: {} ({} bytes), including reviewed Fluent/Inter assets",
             options.output.display(),
@@ -164,18 +168,22 @@ fn generate(root: &Path, options: &Options) -> Result<Vec<String>, String> {
 }
 
 fn ensure_tool(root: &Path) -> Result<PathBuf, String> {
-    let install = root.join("target/tools").join(format!("cargo-about-{TOOL_VERSION}"));
-    let binary = install.join("bin").join(format!(
-        "cargo-about{}",
-        std::env::consts::EXE_SUFFIX
-    ));
-    let current = Command::new(&binary).arg("--version").output().is_ok_and(|output| {
-        output.status.success()
-            && String::from_utf8_lossy(&output.stdout)
-                .split_whitespace()
-                .next_back()
-                == Some(TOOL_VERSION)
-    });
+    let install = root
+        .join("target/tools")
+        .join(format!("cargo-about-{TOOL_VERSION}"));
+    let binary = install
+        .join("bin")
+        .join(format!("cargo-about{}", std::env::consts::EXE_SUFFIX));
+    let current = Command::new(&binary)
+        .arg("--version")
+        .output()
+        .is_ok_and(|output| {
+            output.status.success()
+                && String::from_utf8_lossy(&output.stdout)
+                    .split_whitespace()
+                    .next_back()
+                    == Some(TOOL_VERSION)
+        });
     if current {
         return Ok(binary);
     }
@@ -227,7 +235,8 @@ fn cargo_metadata(root: &Path, target: &str) -> Result<Value, String> {
     if !output.status.success() {
         return Err(command_failure("cargo metadata", &output));
     }
-    serde_json::from_slice(&output.stdout).map_err(|error| format!("invalid cargo metadata: {error}"))
+    serde_json::from_slice(&output.stdout)
+        .map_err(|error| format!("invalid cargo metadata: {error}"))
 }
 
 fn expected_packages(metadata: &Value) -> Result<BTreeSet<Package>, String> {
@@ -259,7 +268,9 @@ fn expected_packages(metadata: &Value) -> Result<BTreeSet<Package>, String> {
         if !visited.insert(id) {
             continue;
         }
-        let node = nodes.get(id).ok_or_else(|| format!("missing resolve node {id}"))?;
+        let node = nodes
+            .get(id)
+            .ok_or_else(|| format!("missing resolve node {id}"))?;
         for dependency in node["dependencies"]
             .as_array()
             .ok_or_else(|| format!("resolve node {id} has no dependency list"))?
@@ -267,9 +278,9 @@ fn expected_packages(metadata: &Value) -> Result<BTreeSet<Package>, String> {
             let kinds = dependency["dep_kinds"]
                 .as_array()
                 .ok_or_else(|| format!("dependency of {id} has no dep_kinds"))?;
-            let included = kinds.iter().any(|kind| {
-                kind["kind"].is_null() || kind["kind"].as_str() == Some("build")
-            });
+            let included = kinds
+                .iter()
+                .any(|kind| kind["kind"].is_null() || kind["kind"].as_str() == Some("build"));
             if included {
                 let package = dependency["pkg"]
                     .as_str()
@@ -281,7 +292,9 @@ fn expected_packages(metadata: &Value) -> Result<BTreeSet<Package>, String> {
     visited
         .into_iter()
         .map(|id| {
-            let package = packages.get(id).ok_or_else(|| format!("unknown package {id}"))?;
+            let package = packages
+                .get(id)
+                .ok_or_else(|| format!("unknown package {id}"))?;
             Ok((
                 package["name"]
                     .as_str()
@@ -348,7 +361,10 @@ fn render(
             let package = &user["crate"];
             let pair = package_pair(package)?;
             covered.insert(pair.clone());
-            let repository = package["repository"].as_str().unwrap_or_default().to_string();
+            let repository = package["repository"]
+                .as_str()
+                .unwrap_or_default()
+                .to_string();
             licenses
                 .entry((id.clone(), name.clone(), text.clone()))
                 .or_default()
@@ -367,7 +383,12 @@ fn render(
          DEPENDENCY LICENSES\n===================\n"
     );
     for ((id, name, license_text), users) in &licenses {
-        text.push_str(&format!("\n{}\n{} ({id})\n{}\n", "=".repeat(72), name, "-".repeat(72)));
+        text.push_str(&format!(
+            "\n{}\n{} ({id})\n{}\n",
+            "=".repeat(72),
+            name,
+            "-".repeat(72)
+        ));
         text.push_str("Crates:\n");
         for (name, version, repository) in users {
             text.push_str(&format!("- {name} {version}"));
@@ -407,7 +428,10 @@ fn required_text(value: &Value, key: &str) -> Result<String, String> {
     Ok(text.to_string())
 }
 
-fn compare_packages(expected: &BTreeSet<Package>, actual: &BTreeSet<Package>) -> Result<(), String> {
+fn compare_packages(
+    expected: &BTreeSet<Package>,
+    actual: &BTreeSet<Package>,
+) -> Result<(), String> {
     if expected == actual {
         return Ok(());
     }
@@ -478,7 +502,8 @@ mod tests {
 
     #[test]
     fn rendering_covers_the_graph_and_appends_real_asset_licenses() {
-        let package = json!({"name":"demo", "version":"1.2.3", "repository":"https://example.invalid/demo"});
+        let package =
+            json!({"name":"demo", "version":"1.2.3", "repository":"https://example.invalid/demo"});
         let value = json!({
             "crates":[{"package":package.clone(), "license":"MIT"}],
             "licenses":[{
@@ -488,7 +513,9 @@ mod tests {
         });
         let expected = BTreeSet::from([("demo".to_string(), "1.2.3".to_string())]);
         let assets = std::fs::read_to_string(
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..").join(ASSETS),
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../..")
+                .join(ASSETS),
         )
         .expect("asset notices");
         let rendered = render(&value, &expected, TARGETS[0], &assets).expect("render");
