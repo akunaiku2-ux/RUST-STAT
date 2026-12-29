@@ -304,8 +304,8 @@ mod tests {
 
     #[test]
     fn requires_every_listed_file_and_an_empty_marker() {
-        let found = problems(&[("Nalar.exe", b"MZ", false), ("portable.mode", b"x", false)])
-            .join("\n");
+        let found =
+            problems(&[("Nalar.exe", b"MZ", false), ("portable.mode", b"x", false)]).join("\n");
         for expected in [
             "`LICENSE` is missing",
             "`THIRD_PARTY_LICENSES.txt` is missing",

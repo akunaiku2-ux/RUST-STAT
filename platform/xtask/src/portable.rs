@@ -75,7 +75,11 @@ impl Options {
                 "--exe" => executable = Some(PathBuf::from(value)),
                 "--notices" => notices = Some(PathBuf::from(value)),
                 "--output-dir" => output = Some(PathBuf::from(value)),
-                _ => return Err(format!("unknown `cargo xtask portable` argument: {argument}")),
+                _ => {
+                    return Err(format!(
+                        "unknown `cargo xtask portable` argument: {argument}"
+                    ));
+                }
             }
         }
         let target = target.ok_or_else(|| USAGE.to_string())?;
@@ -165,9 +169,8 @@ fn write_and_verify(root: &Path, options: &Options) -> Result<Vec<String>, Strin
             options.output.display()
         )
     })?;
-    std::fs::write(&executable_path, &inputs.executable).map_err(|error| {
-        format!("cannot write {}: {error}", executable_path.display())
-    })?;
+    std::fs::write(&executable_path, &inputs.executable)
+        .map_err(|error| format!("cannot write {}: {error}", executable_path.display()))?;
     write_archive(&archive_path, &inputs.entries())?;
 
     // This read deliberately does not use zip::ZipArchive. It parses the central directory and
@@ -192,15 +195,29 @@ fn write_and_verify(root: &Path, options: &Options) -> Result<Vec<String>, Strin
             .map(|finding| finding.message.as_str())
             .collect::<Vec<_>>()
             .join("; ");
-        return Err(format!("purity pkg rejected {}: {messages}", archive_path.display()));
+        return Err(format!(
+            "purity pkg rejected {}: {messages}",
+            archive_path.display()
+        ));
     }
     if std::fs::read(&executable_path).map_err(|error| error.to_string())? != inputs.executable {
         return Err("standalone executable differs from the executable inside the ZIP".to_string());
     }
     Ok(vec![
-        format!("standalone: {} ({} bytes)", executable_path.display(), inputs.executable.len()),
-        format!("ZIP: {} ({} bytes)", archive_path.display(), std::fs::metadata(&archive_path).map_err(|error| error.to_string())?.len()),
-        "independent reader: exact five entries, stable order, empty marker and identical bytes".to_string(),
+        format!(
+            "standalone: {} ({} bytes)",
+            executable_path.display(),
+            inputs.executable.len()
+        ),
+        format!(
+            "ZIP: {} ({} bytes)",
+            archive_path.display(),
+            std::fs::metadata(&archive_path)
+                .map_err(|error| error.to_string())?
+                .len()
+        ),
+        "independent reader: exact five entries, stable order, empty marker and identical bytes"
+            .to_string(),
     ])
 }
 
@@ -259,9 +276,17 @@ pub(crate) fn validate_notices(notices: &str) -> Result<(), String> {
         }
     }
     let uppercase = notices.to_ascii_uppercase();
-    for placeholder in ["TODO", "TBD", "PLACEHOLDER", "LICENSE UNKNOWN", "LICENSE: UNKNOWN"] {
+    for placeholder in [
+        "TODO",
+        "TBD",
+        "PLACEHOLDER",
+        "LICENSE UNKNOWN",
+        "LICENSE: UNKNOWN",
+    ] {
         if uppercase.contains(placeholder) {
-            return Err(format!("third-party notices contain placeholder `{placeholder}`"));
+            return Err(format!(
+                "third-party notices contain placeholder `{placeholder}`"
+            ));
         }
     }
     Ok(())
@@ -274,7 +299,9 @@ fn write_archive(path: &Path, entries: &[(&str, &[u8])]) -> Result<(), String> {
             .map(|(name, _)| *name)
             .eq(ENTRY_NAMES.iter().copied())
     {
-        return Err("portable writer requires the exact five D.7 entries in canonical order".to_string());
+        return Err(
+            "portable writer requires the exact five D.7 entries in canonical order".to_string(),
+        );
     }
     let options = SimpleFileOptions::default()
         .compression_method(CompressionMethod::Deflated)
@@ -367,21 +394,16 @@ mod tests {
     use super::*;
 
     fn scratch(name: &str) -> PathBuf {
-        let root = std::env::temp_dir().join(format!(
-            "xtask-portable-{name}-{}",
-            std::process::id()
-        ));
+        let root =
+            std::env::temp_dir().join(format!("xtask-portable-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).expect("scratch directory");
         root
     }
 
     fn options(root: &Path) -> Options {
-        Options::parse(
-            &["--target", TARGETS[0], "--channel", "nightly"],
-            root,
-        )
-        .expect("valid options")
+        Options::parse(&["--target", TARGETS[0], "--channel", "nightly"], root)
+            .expect("valid options")
     }
 
     #[test]
