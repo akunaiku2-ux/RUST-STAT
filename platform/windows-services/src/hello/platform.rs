@@ -10,6 +10,9 @@ use std::time::{Duration, Instant};
 use nalar_graphics::RasterImage;
 use nalar_graphics::encode::encode_png;
 use serde_json::json;
+
+use crate::build_info::BuildInfo;
+use crate::data::RuntimeData;
 use windows_sys::Win32::Foundation::{GetLastError, HINSTANCE, HWND, POINT, RECT, SetLastError};
 use windows_sys::Win32::Graphics::Gdi::{
     BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BeginPaint, BitBlt, CAPTUREBLT, ClientToScreen,
@@ -25,8 +28,9 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     DefWindowProcW, DestroyWindow, DispatchMessageW, GA_ROOT, GWL_EXSTYLE, GetAncestor,
     GetClassNameW, GetClientRect, GetForegroundWindow, GetMessageW, GetSystemMetrics,
     GetWindowLongW, GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, HWND_TOPMOST,
-    IDC_ARROW, IMAGE_ICON, IsIconic, IsWindowVisible, LR_SHARED, LoadCursorW, LoadImageW, MSG,
-    PM_REMOVE, PeekMessageW, PostMessageW, PostQuitMessage, RegisterClassExW, SM_CXSCREEN,
+    IDC_ARROW, IMAGE_ICON, IsIconic, IsWindowVisible, LR_SHARED, LoadCursorW, LoadImageW, MB_OK,
+    MB_ICONWARNING, MSG, MessageBoxW, PM_REMOVE, PeekMessageW, PostMessageW, PostQuitMessage,
+    RegisterClassExW, SM_CXSCREEN,
     SM_CYSCREEN, SW_SHOW, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SetForegroundWindow,
     SetWindowPos, ShowWindow, TranslateMessage, WM_CLOSE, WM_DESTROY, WM_PAINT, WM_QUIT,
     WNDCLASSEXW, WS_EX_TOPMOST, WS_OVERLAPPEDWINDOW, WindowFromPoint,
@@ -209,9 +213,11 @@ pub fn run_from_env() -> Result<(), String> {
 
 fn run_selected() -> Result<(), String> {
     reset_state();
+    let build = BuildInfo::from_env()?;
+    let runtime = RuntimeData::from_env(build)?;
     match SmokeOptions::from_env()? {
-        Some(options) => run_smoke(&options),
-        None => run_normal(),
+        Some(options) => run_smoke(&options, &runtime),
+        None => run_normal(&runtime),
     }
 }
 
@@ -222,8 +228,11 @@ fn reset_state() {
     EXIT_CODE.store(0, Ordering::SeqCst);
 }
 
-fn run_normal() -> Result<(), String> {
-    let window = create_window()?;
+fn run_normal(runtime: &RuntimeData) -> Result<(), String> {
+    let window = create_window(runtime.build())?;
+    if let Some(warning) = runtime.warning() {
+        show_data_warning(window.0, warning)?;
+    }
     let exit_code = normal_message_loop()?;
     drop(window);
     if let Some(error) = failure() {
@@ -231,6 +240,21 @@ fn run_normal() -> Result<(), String> {
     }
     if exit_code != 0 || !DESTROYED.load(Ordering::SeqCst) {
         return Err(format!("window did not close cleanly (exit {exit_code})"));
+    }
+    Ok(())
+}
+
+/// Interactive runs must see a fallback; one-shot smoke runs record the same warning in JSON instead
+/// of blocking automation on a modal dialog.
+fn show_data_warning(hwnd: HWND, warning: &str) -> Result<(), String> {
+    let text = wide(&format!("Nalar data location\n\n{warning}"));
+    let caption = wide("Nalar — portable data fallback");
+    // SAFETY: both wide strings are NUL-terminated and live through the call; hwnd is the live
+    // window owned by this thread. MessageBoxW does not retain either pointer.
+    #[allow(unsafe_code)]
+    let selected = unsafe { MessageBoxW(hwnd, text.as_ptr(), caption.as_ptr(), MB_OK | MB_ICONWARNING) };
+    if selected == 0 {
+        return Err(last_error("MessageBoxW(portable data fallback)"));
     }
     Ok(())
 }
@@ -269,8 +293,8 @@ fn raise_smoke_window(hwnd: HWND) -> Result<(), String> {
     Ok(())
 }
 
-fn run_smoke(options: &SmokeOptions) -> Result<(), String> {
-    let window = create_window()?;
+fn run_smoke(options: &SmokeOptions, runtime: &RuntimeData) -> Result<(), String> {
+    let window = create_window(runtime.build())?;
     raise_smoke_window(window.0)?;
     let started = Instant::now();
     let deadline = started + options.timeout;
@@ -378,7 +402,15 @@ fn run_smoke(options: &SmokeOptions) -> Result<(), String> {
         Ok(()) => ("success", None),
         Err(error) => ("error", Some(error.as_str())),
     };
-    let report = smoke_report(status, error, clean_close, exit_code, destroyed, &captures);
+    let report = smoke_report(
+        status,
+        error,
+        clean_close,
+        exit_code,
+        destroyed,
+        &captures,
+        runtime,
+    );
     write_json(&options.report, &report)?;
     result
 }
@@ -390,9 +422,11 @@ fn smoke_report(
     exit_code: i32,
     destroyed: bool,
     captures: &[Capture],
+    runtime: &RuntimeData,
 ) -> serde_json::Value {
     let mut report = json!({
         "status": status,
+        "data": runtime.to_json(),
         "error": error,
         "clean_close": clean_close,
         "exit_code": exit_code,
@@ -421,9 +455,9 @@ fn smoke_report(
     report
 }
 
-fn create_window() -> Result<Window, String> {
+fn create_window(build: &BuildInfo) -> Result<Window, String> {
     let class_name = wide("NalarHelloWindow");
-    let title = wide("Nalar — Windows Rust hello");
+    let title = wide(&build.title());
     // SAFETY: null module name requests this executable; the returned module handle is borrowed.
     #[allow(unsafe_code)]
     let instance = unsafe { GetModuleHandleW(null()) } as HINSTANCE;

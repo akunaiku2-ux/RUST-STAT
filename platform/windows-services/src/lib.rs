@@ -8,6 +8,8 @@ use app_designsystem::motion::{
     MotionSourceError,
 };
 
+pub mod build_info;
+pub mod data;
 pub mod hello;
 
 /// Read and subscribe to Windows' global UI-animation preference.
