@@ -6,7 +6,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-1 | 78 | 0 | 34 | 0 | 182 |
+| AGEN-1 | 77 | 1 | 34 | 0 | 182 |
 | AGEN-2 | 149 | 0 | 33 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
@@ -24,14 +24,14 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Agen | Aktif | Berikutnya |
 |---|---|---|
-| AGEN-1 | - | P-041 Rilis Nightly portabel otomatis; P-006.1 `dev-windows`: input unggah tangkapan layar; A-009 Gerbang kelayakan kerangka UI |
+| AGEN-1 | P-041 Rilis Nightly portabel otomatis | P-006.1 `dev-windows`: input unggah tangkapan layar; A-009 Gerbang kelayakan kerangka UI; A-010 `app-engine-api` dan `app-platform-api` |
 | AGEN-2 | - | P-101 Data referensi independen: C-101 sampai C-108; P-102 Data referensi independen: C-109 sampai C-116; P-103 Data referensi independen: C-117 sampai C-118 |
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-22 UTC, P-041 mulai: distribusi portabel untuk halo Windows saat ini
 - AGEN-1: 2026-12-28 UTC, P-010 merged-main dan record closeout
 - AGEN-1: 2026-12-27 UTC, pengukuran fresh-link P-010 dan reproduksibilitas hash
-- AGEN-1: 2026-12-27 UTC, mulai P-010 pemeriksaan PE dan kemurnian
 - AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai
 - AGEN-2: 2026-12-25 08:14 UTC, C-106: `general.posthoc` [P1] selesai
 - AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai

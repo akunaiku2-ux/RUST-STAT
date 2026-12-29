@@ -26,9 +26,9 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 34, TODO 78, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-041, P-006.1, A-009.
+- AGEN-1: DONE 34, TODO 77, BLOCKED_EXTERNAL 0; aktif: P-041; berikutnya: P-006.1, A-009, A-010.
 - AGEN-2: DONE 33, TODO 149, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: P-101, P-102, P-103.
-- Jurnal terakhir AGEN-1: 2026-12-28 UTC, P-010 merged-main dan record closeout.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC, P-041 mulai: distribusi portabel untuk halo Windows saat ini.
 - Jurnal terakhir AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai.
 
 <!-- status:end -->
