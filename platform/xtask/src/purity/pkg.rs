@@ -20,17 +20,23 @@ const LISTED: [&str; 5] = [
 const MAX_ENTRY: usize = 512 * 1024 * 1024;
 
 /// (name, content); directories of a folder package end in `/`.
-type Entries = Vec<(String, Vec<u8>)>;
+pub(crate) type Entries = Vec<(String, Vec<u8>)>;
 
 pub fn check(path: &Path) -> Result<Check, String> {
+    let entries = read_entries(path)?;
+    Ok(inspect(&entries))
+}
+
+/// Reads bytes through the independent miniz-based reader so a writer can be checked without
+/// relying on the zip crate that produced them.
+pub(crate) fn read_entries(path: &Path) -> Result<Entries, String> {
     let name = path.display();
-    let entries = if path.is_dir() {
-        directory(path)?
+    if path.is_dir() {
+        directory(path)
     } else {
         let data = std::fs::read(path).map_err(|error| format!("cannot read {name}: {error}"))?;
-        zip_entries(&data).map_err(|error| format!("{name}: {error}"))?
-    };
-    Ok(inspect(&entries))
+        zip_entries(&data).map_err(|error| format!("{name}: {error}"))
+    }
 }
 
 fn inspect(entries: &[(String, Vec<u8>)]) -> Check {
@@ -57,8 +63,18 @@ fn inspect(entries: &[(String, Vec<u8>)]) -> Check {
         let size = content.len();
         check.details.push(format!("- `{name}` ({size} bytes)"));
     }
-    if !seen.contains(PROGRAM) {
-        check.problem(None, format!("`{PROGRAM}` is missing"));
+    for required in LISTED {
+        if !seen.contains(required) {
+            check.problem(None, format!("`{required}` is missing"));
+        }
+    }
+    if let Some((_, marker)) = entries.iter().find(|(name, _)| name == "portable.mode")
+        && !marker.is_empty()
+    {
+        check.problem(
+            Some("portable.mode"),
+            "`portable.mode` must be an empty marker file".to_string(),
+        );
     }
     check
         .notes
@@ -228,6 +244,8 @@ mod tests {
             ("Nalar.exe", program, true),
             ("portable.mode", b"", false),
             ("LICENSE", b"Apache License", true),
+            ("THIRD_PARTY_LICENSES.txt", b"MIT License", true),
+            ("README-portable.txt", b"Run Nalar.exe", true),
         ]);
         assert_eq!(found, Vec::<String>::new());
     }
@@ -270,8 +288,31 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("extra")).expect("dirs");
         std::fs::write(dir.join("Nalar.exe"), b"MZ").expect("write");
+        for name in [
+            "portable.mode",
+            "LICENSE",
+            "THIRD_PARTY_LICENSES.txt",
+            "README-portable.txt",
+        ] {
+            std::fs::write(dir.join(name), b"text").expect("write");
+        }
+        std::fs::write(dir.join("portable.mode"), b"").expect("empty marker");
         let found = check(&dir).expect("check").findings;
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(found.len(), 1, "{found:?}");
+    }
+
+    #[test]
+    fn requires_every_listed_file_and_an_empty_marker() {
+        let found = problems(&[("Nalar.exe", b"MZ", false), ("portable.mode", b"x", false)])
+            .join("\n");
+        for expected in [
+            "`LICENSE` is missing",
+            "`THIRD_PARTY_LICENSES.txt` is missing",
+            "`README-portable.txt` is missing",
+            "`portable.mode` must be an empty marker file",
+        ] {
+            assert!(found.contains(expected), "missing {expected}: {found}");
+        }
     }
 }

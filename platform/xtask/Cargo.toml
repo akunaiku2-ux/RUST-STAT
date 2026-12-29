@@ -23,6 +23,7 @@ stat-data = { path = "../../rust-core/stat-data" }
 stat-methods = { path = "../../rust-core/stat-methods" }
 toml.workspace = true
 yaml-rust2.workspace = true
+zip = { version = "=9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "=0.101.0", default-features = false, features = [
