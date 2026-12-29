@@ -13,7 +13,7 @@ use zip::{CompressionMethod, DateTime, ZipWriter};
 
 use crate::ci;
 use crate::purity::pkg;
-use crate::report::{Finding, Level, Step, report};
+use crate::report::{self, Finding, Level, Step};
 
 const TARGETS: [&str; 2] = ["x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"];
 const ENTRY_NAMES: [&str; 5] = [
@@ -170,7 +170,7 @@ fn write_and_verify(root: &Path, options: &Options) -> Result<Vec<String>, Strin
     })?;
     write_archive(&archive_path, &inputs.entries())?;
 
-    // This read deliberately does not use zip::ZipArchive. It parsers the central directory and
+    // This read deliberately does not use zip::ZipArchive. It parses the central directory and
     // decompresses with miniz_oxide through the pre-existing independent purity reader.
     let found = pkg::read_entries(&archive_path)?;
     let expected: Vec<(String, Vec<u8>)> = inputs
@@ -220,7 +220,7 @@ impl Inputs {
             executable: read(&options.executable)?,
             license: read(&root.join("LICENSE"))?,
             notices: read(&options.notices)?,
-            readme: readme().into_bytes(),
+            readme: readme().as_bytes().to_vec(),
         };
         if !inputs.executable.starts_with(b"MZ") {
             return Err(format!(
@@ -245,7 +245,7 @@ impl Inputs {
     }
 }
 
-fn validate_notices(notices: &str) -> Result<(), String> {
+pub(crate) fn validate_notices(notices: &str) -> Result<(), String> {
     for required in [
         "Fluent System Icons",
         "Inter wordmark outlines",
