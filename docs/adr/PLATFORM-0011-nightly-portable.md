@@ -1,7 +1,7 @@
 # PLATFORM-0011: portable Nightly distribution
 
 - Status: proposed; implementation and hosted evidence are in progress (task P-041)
-- Date: 2026-12-22
+- Date: 2026-12-29
 - Related: A.18, D.4 `nightly.yml`, D.7 point 6, P-010 and the later P-014/P-036/P-037 tasks
 
 ## Context

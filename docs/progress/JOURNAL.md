@@ -1871,7 +1871,7 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   lulus exact-head dan PR-event, digabung, lalu memperoleh merged-main CI/guard hijau. File turunan
   STATUS/CONTEXT/METHODS-STATUS harus dihasilkan autofix. Tidak ada tugas berikutnya yang dimulai.
 
-## 2026-12-22 UTC, P-041 mulai: distribusi portabel untuk halo Windows saat ini
+## 2026-12-29 UTC, P-041 mulai: distribusi portabel untuk halo Windows saat ini
 
 - Triage setelah P-010 menemukan nol PR terbuka, nol Issue `for:agent1`, dan tidak ada tugas aktif.
   P-041 kini **IN_PROGRESS**; P-006.1/A-009 belum dimulai. Branch tetap
