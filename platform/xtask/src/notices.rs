@@ -189,7 +189,15 @@ fn ensure_tool(root: &Path) -> Result<PathBuf, String> {
     }
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
     let output = Command::new(cargo)
-        .args(["install", "--locked", "--force", "--version", TOOL_VERSION])
+        .args([
+            "install",
+            "--locked",
+            "--force",
+            "--features",
+            "cli",
+            "--version",
+            TOOL_VERSION,
+        ])
         .arg("--root")
         .arg(&install)
         .arg("cargo-about")
@@ -202,6 +210,22 @@ fn ensure_tool(root: &Path) -> Result<PathBuf, String> {
         .map_err(|error| format!("cannot install cargo-about {TOOL_VERSION}: {error}"))?;
     if !output.status.success() {
         return Err(command_failure("cargo install cargo-about", &output));
+    }
+    // cargo-about 0.9 gates its binary behind `cli`; without that feature cargo install can
+    // succeed without installing anything. Verify the exact pinned executable before returning it.
+    let installed = Command::new(&binary)
+        .arg("--version")
+        .output()
+        .map_err(|error| format!("cannot run installed {}: {error}", binary.display()))?;
+    let version = String::from_utf8_lossy(&installed.stdout);
+    if !installed.status.success() || version.split_whitespace().next_back() != Some(TOOL_VERSION) {
+        return Err(format!(
+            "installed cargo-about failed version verification at {}: status={}; stdout={:?}; stderr={:?}",
+            binary.display(),
+            installed.status,
+            version,
+            String::from_utf8_lossy(&installed.stderr)
+        ));
     }
     Ok(binary)
 }
