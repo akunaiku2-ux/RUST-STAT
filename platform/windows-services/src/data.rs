@@ -322,7 +322,7 @@ mod tests {
         root
     }
 
-    fn absolute(root: &Path, name: &str) -> OsString {
+    fn absolute(root: &Path, name: &str) -> std::ffi::OsString {
         root.join(name).into_os_string()
     }
 
