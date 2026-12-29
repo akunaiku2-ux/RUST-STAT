@@ -14,7 +14,7 @@ on:
       command:
         description: What to run (`test` uses the inputs below)
         type: choice
-        options: [test, ci windows, purity all, exe --smoke]
+        options: [test, ci windows, purity all, exe --smoke, notices, portable]
         default: test
       package:
         description: Cargo package; empty means the whole workspace

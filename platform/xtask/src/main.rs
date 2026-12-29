@@ -14,6 +14,7 @@ mod git;
 mod github;
 mod guard;
 mod ledger;
+mod notices;
 mod ownership;
 mod portable;
 mod purity;
@@ -38,6 +39,10 @@ commands:
   digest <dir>     merge the job digests below <dir> into one pull request comment
   exe [--target <triple>] [--release] [--smoke]
                    build, inspect, hash and collect Nalar.exe; optionally launch it
+  portable --target <triple> --channel <nightly|development>
+                   assemble and independently verify the five-file portable ZIP
+  notices --target <triple> [--output <file>]
+                   generate fail-closed dependency and asset notices
   autofix          format, lock and fix the current branch, then push and run CI
   dev rust         run the tests of a dispatched `dev-rust` experiment
   dev windows      run the command of a dispatched `dev-windows` experiment
@@ -76,6 +81,8 @@ fn run(args: &[&str]) -> Result<ExitCode, String> {
         ["changes"] => ci::changes(),
         ["digest", dir] => digest::run(Path::new(dir)),
         ["exe", rest @ ..] => exe::run(rest),
+        ["portable", rest @ ..] => portable::run(rest),
+        ["notices", rest @ ..] => notices::run(rest),
         ["autofix"] => autofix::run(&ci::workspace_root()),
         ["dev", "rust"] => dev::rust(),
         ["dev", "windows"] => dev::windows(),

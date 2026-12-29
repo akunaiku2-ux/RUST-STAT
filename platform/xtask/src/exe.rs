@@ -635,7 +635,7 @@ fn read_u16(data: &[u8], at: usize) -> Result<u16, String> {
     Ok(u16::from_le_bytes([bytes[0], bytes[1]]))
 }
 
-fn host_target() -> &'static str {
+pub(crate) fn host_target() -> &'static str {
     if cfg!(target_arch = "aarch64") {
         TARGETS[1]
     } else {
