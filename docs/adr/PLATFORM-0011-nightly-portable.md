@@ -1,0 +1,148 @@
+# PLATFORM-0011: portable Nightly distribution
+
+- Status: proposed; implementation and hosted evidence are in progress (task P-041)
+- Date: 2026-12-22
+- Related: A.18, D.4 `nightly.yml`, D.7 point 6, P-010 and the later P-014/P-036/P-037 tasks
+
+## Context
+
+P-009/P-010 produced and checked a Windows halo executable, but there is no portable package,
+portable data-location implementation, release-profile measurement, or Nightly workflow. The
+current program is still the hello window, not the statistical application. P-041 must make that
+existing halo downloadable without pretending that the application shell or statistical checklist
+exists.
+
+Primary sources inspected before implementation:
+
+- GitHub, [events that trigger workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run):
+  `workflow_run` runs for every conclusion, supports a `main` branch filter, and its payload carries
+  the triggering run and head SHA. A successor must check the conclusion itself.
+- GitHub, [workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)
+  and [token permissions](https://docs.github.com/en/actions/concepts/security/github_token):
+  permissions not named by a job are disabled, `contents: write` permits releases, and events caused
+  by `GITHUB_TOKEN` normally do not start another workflow.
+- GitHub, [managing releases](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
+  and the Releases REST documentation: prereleases and release assets are managed independently;
+  immutable releases must be detected rather than assumed writable.
+- `zip-rs/zip2` [9.10.1 manifest](https://github.com/zip-rs/zip2/blob/v9.10.1/Cargo.toml) and
+  [writer](https://github.com/zip-rs/zip2/blob/v9.10.1/src/write.rs): the already locked crate can
+  write ZIP with default features disabled and the Rust zlib backend; `ZipWriter::finish` must not
+  be discarded because finalisation can fail.
+- Cargo, [metadata output](https://doc.rust-lang.org/cargo/commands/cargo-metadata.html):
+  `--filter-platform` narrows the resolve graph and `dep_kinds` distinguishes normal, build and dev
+  edges.
+- Embark Studios, [cargo-about 0.9.3](https://github.com/EmbarkStudios/cargo-about/tree/0.9.3) and
+  [generate documentation](https://embarkstudios.github.io/cargo-about/cli/generate/index.html):
+  the pinned external build tool can fail on an unresolved licence, select targets, omit dev edges,
+  and write output from a template. It is a runner tool, not a dependency of Nalar.exe.
+
+## Decision
+
+### Bounded product scope
+
+P-041 distributes the **current Windows halo**. It implements data-location selection, write-failure
+fallback, build identity in the window title, portable ZIP creation, release measurement, automated
+publication, and post-publication download checks. The existing A-013 shell, A-038 command/menu
+registry, and P-031 host services remain responsible for the full About/Settings pages, Help menu,
+clipboard diagnostics, and statistical owner checklist. Their absence is recorded in release notes
+and must not be described as a completed statistical application. Installer P-036, winget and the
+general portable-package completion in P-037, stable releases/RRG, signing, and unrelated UI or
+statistical work are not absorbed by this task.
+
+The minimal notice generation needed to make this halo package distributable covers the normal and
+build graph of `nalar-windows` for the two Windows targets plus the already reviewed Fluent/Inter
+asset notices. It does not mark the repository-wide P-014 audit DONE.
+
+### Data locations and fallback
+
+A platform-owned, testable Rust module resolves the executable directory, exact `--portable` argument,
+and adjacent `portable.mode` marker. Portable settings and local state both live below adjacent
+`NalarData`; standard settings use `%APPDATA%\Nalar` and standard local state uses
+`%LOCALAPPDATA%\Nalar`. Missing standard variables are errors, never a silent portable fallback.
+
+Startup creates the selected directories and writes a small truthful runtime report. If portable
+initialisation fails, the application retries in standard mode and records/displays a warning; it
+does not crash or silently continue with an unwritable portable path. The normal window title carries
+version, full commit, build date, architecture, and `NIGHTLY` when those compile-time values are
+supplied by the release build.
+
+Hosted verification runs the real executable in portable-marker, `--portable`, standard, and forced
+portable-write-failure cases. A host-side snapshot covers a clean sandbox, a different working
+directory, and canary APPDATA/LOCALAPPDATA/TEMP/TMP directories. Only additions or changes below the
+portable `NalarData` are allowed in portable mode. This is evidence about writes observable in the
+controlled sandbox, not a claim to have audited every Windows system location. The forced failure uses
+an obstructing `NalarData` file; it tests the fallback path but is not represented as an ACL/read-only
+test.
+
+### Package and notices
+
+`cargo xtask portable` uses the locked pure-Rust `zip` crate with default features disabled and only
+the zlib-rs deflate backend. It writes exactly `Nalar.exe`, an empty `portable.mode`, `LICENSE`,
+`THIRD_PARTY_LICENSES.txt`, and a bilingual `README-portable.txt`, with stable entry order and
+timestamps. The independent existing `purity pkg` reader checks the resulting bytes; the test then
+extracts those bytes without an installer and launches the extracted executable.
+
+A pinned `cargo-about` 0.9.3 runner tool generates dependency notices with `--locked --fail`, both
+Windows targets, dev dependencies omitted, and a plain-text template generated below `target/` by
+Rust. The reviewed asset notice is appended. Missing licence information fails packaging; no
+placeholder notice is accepted.
+
+### Release profile and baselines
+
+The workspace release profile is explicit: opt-level 3, thin LTO, one codegen unit, unwind panic,
+and safe stripping subject to PE inspection. Debug and release artifacts use different directories
+and different typed baseline rows. P-010 debug values are never copied into release rows.
+
+Nightly compile-time metadata contains commit/date/run identity, so its bytes intentionally change
+between commits and runs. A fixed cross-commit release hash gate would therefore be false. Release
+baseline rows are **reference measurements**, with initial size/hash/startup and hosted run evidence;
+the complete release check still validates PE structure/imports/resources and requires `startup.json`
+to match the exact current binary. It reports the reference values but does not reject a changed
+nightly hash solely because dynamic metadata changed. The existing debug size/hash gate remains
+unchanged. Initial release values require fresh hosted x64 and ARM64 measurements and an ADR annotation
+before the release lane can pass.
+
+### Workflow and publication
+
+`nightly.yml` is triggered by completed `ci` on `main` and by manual dispatch. A dispatch defaults to
+a dry run. Build jobs use the triggering head SHA, never an unverify moving branch tip. Before any
+publish, Rust code checks the triggering CI conclusion, `main`/push identity, exact head SHA, and a
+successful `ci-guard` check for that same SHA. Both architectures must build and pass their real
+portable/release checks before the publish job starts.
+
+Only the publish job receives `contents: write` (plus artifact-read permission where required).
+Release concurrency is shared and has `cancel-in-progress: false`. The rolling `nightly` prerelease
+and its tag are moved to the verified commit; canonical assets are replaced with `--clobber`, and
+unexpected old assets are removed rather than accumulated. `SHA256SUMS` covers all four architecture
+assets and `BUILD-INFO.txt` records full commit, UTC date, CI run ID/attempt, target and run URL.
+
+GitHub does not offer an atomic multi-asset/tag transaction. Publication is therefore followed by a
+fresh download of the public URLs, hash and purity checks, and another real portable launch on each
+Windows architecture. Any mismatch fails the workflow and is reported honestly; the implementation
+does not claim atomic visibility during replacement. Immutable-release settings or permission errors
+stop publication rather than being bypassed.
+
+## Alternatives
+
+- Embedding no dynamic identity to preserve one fixed release hash: rejected because A.18 requires
+  visible commit/date/run identity. Dynamic release bytes need explicitly different baseline semantics.
+- Treating the existing manual ZIP reader as a writer: rejected; writing and independent validation
+  are separate responsibilities.
+- Committing an incomplete `THIRD_PARTY_LICENSES.txt`: rejected; generated notices must fail closed.
+- Using `pull_request_target` or a write token in build jobs: rejected; only the publish job is
+  privileged and only verified `main` commits are published.
+- Claiming the hello window satisfies the full application About/Help/statistical checklist:
+  rejected; those criteria stay with their existing application tasks.
+
+## Consequences and evidence gates
+
+1. Unit tests and exact-head hosted dev runs prove data selection, fallback, ZIP bytes and real
+   portable/standard launches. No release is published from this gate.
+2. Fresh release links on both hosted architectures supply separate reference size/hash/startup
+   values and ADR annotations. Debug evidence remains unchanged.
+3. An exact-head workflow dispatch passes with publication disabled. Workflow lint alone is not
+   acceptance evidence.
+4. After review/merge, merged-main CI/guard and the real Nightly run must pass. Public assets are
+   downloaded again and checked on both architectures before a bounded P-041 DONE proposal.
+5. A separate closeout records exact-head, PR-event, merged-main and final branch synchronization
+   evidence. Until all applicable gates pass, P-041 remains IN_PROGRESS.

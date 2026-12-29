@@ -1870,3 +1870,40 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   **Status DONE belum efektif di main pada entri ini**: ia hanya efektif setelah PR closeout sendiri
   lulus exact-head dan PR-event, digabung, lalu memperoleh merged-main CI/guard hijau. File turunan
   STATUS/CONTEXT/METHODS-STATUS harus dihasilkan autofix. Tidak ada tugas berikutnya yang dimulai.
+
+## 2026-12-22 UTC, P-041 mulai: distribusi portabel untuk halo Windows saat ini
+
+- Triage setelah P-010 menemukan nol PR terbuka, nol Issue `for:agent1`, dan tidak ada tugas aktif.
+  P-041 kini **IN_PROGRESS**; P-006.1/A-009 belum dimulai. Branch tetap
+  `arena/068c7001-rust-stat`, basis sinkron `ee70e7d7b0f4dc34d43b77bb80a61f7f65e58070` dan main
+  `af591d2a0cda09ec7692ab2177a8e6a25c66c579`.
+- Pemetaan kode membuktikan belum ada `nightly.yml`, perintah `portable`/Nightly, penulisan ZIP,
+  resolusi argumen/lokasi data, atau baseline release. `purity pkg` hanya pembaca/validator;
+  `cargo xtask exe --release --smoke` sudah mempunyai jalur pengukuran yang dapat dipakai tetapi
+  belum boleh lulus sebelum baseline release nyata ada. Hash/startup debug P-010 tidak disalin.
+- ADR **PLATFORM-0011** mencatat sumber primer dan rencana bertahap. Sumber yang dibaca meliputi
+  dokumentasi GitHub `workflow_run`, permissions/token dan Releases; manifes serta writer
+  `zip-rs/zip2` 9.10.1; Cargo `metadata --filter-platform`/`dep_kinds`; serta cargo-about 0.9.3 dan
+  dokumentasi `generate --locked --fail`. Temuan dari halaman lain yang tidak berkaitan tidak
+  dipakai sebagai instruksi atau bukti.
+- Ruang lingkup jujur: rilis berisi **halo Windows saat ini**, bukan aplikasi statistik lengkap.
+  About/Settings penuh, menu Bantuan/diagnostik clipboard dan checklist statistik tetap pada A-013,
+  A-038, P-031 serta tugas metode/aplikasi terkait. Judul jendela akan memuat identitas build.
+  Installer P-036, winget/P-037 umum, stable/RRG/signing tidak diserap. Notice yang dibuat hanya
+  untuk graf normal/build halo dan aset Fluent/Inter; ini bukan klaim P-014 selesai.
+- Rencana data: penanda `portable.mode` di samping exe atau argumen persis `--portable` memilih
+  `NalarData`; standar memakai `%APPDATA%\Nalar` dan `%LOCALAPPDATA%\Nalar`. Kegagalan tulis mode
+  portabel menghasilkan peringatan dan fallback standar yang terekam, bukan crash/diam. Uji nyata
+  mencakup marker, flag, standar, dan kegagalan paksa; snapshot host membatasi perubahan portabel
+  pada `NalarData` di sandbox terkontrol. Ini bukan klaim audit seluruh sistem Windows atau tes ACL.
+- Rencana paket/rilis: ZIP Rust murni berisi tepat lima berkas D.7 dan diperiksa pembaca independen
+  `purity pkg`; notice gagal tertutup bila lisensi tidak ditemukan. Profil release eksplisit dan
+  baseline x64/ARM64 diukur dari fresh link hosted. Karena commit/tanggal/run ID tertanam dan
+  mengubah byte, baseline release berstatus pengukuran referensi dengan validasi struktur serta
+  startup yang cocok pada biner aktual; gate hash tetap debug tidak dilemahkan. Keputusan ini dan
+  batasnya tertulis di ADR, belum dianggap teruji.
+- Gerbang pelaksanaan: (1) tes unit + dev exact-head untuk data/ZIP/portabilitas tanpa publikasi;
+  (2) pengukuran baseline release terpisah; (3) dispatch workflow exact-head dengan publish=false;
+  (4) setelah merge, CI/guard main, publikasi Nightly dan unduhan URL publik serta launch ulang pada
+  x64/ARM64. Update tag/beberapa aset GitHub tidak atomik; verifikasi sesudah publikasi wajib dan
+  tidak akan diklaim sebagai transaksi atomik. P-041 belum DONE dan belum ada rilis dibuat.
