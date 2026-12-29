@@ -3,7 +3,7 @@
 //! The resolution rules are independent of Win32 so their security-sensitive path behaviour can be
 //! tested on every CI host. Actual directory/report writes are exercised again by the Windows lane.
 
-use std::ffi::{OsStr, OsString};
+use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
@@ -274,7 +274,11 @@ fn write_runtime_state(
 ) -> Result<(), String> {
     for (name, directory) in [("settings", &location.settings), ("local", &location.local)] {
         std::fs::create_dir_all(directory).map_err(|error| {
-            format!("cannot create {} data directory {}: {error}", name, directory.display())
+            format!(
+                "cannot create {} data directory {}: {error}",
+                name,
+                directory.display()
+            )
         })?;
         let report = json!({
             "schema": 1,
@@ -329,14 +333,8 @@ mod tests {
         let roaming = absolute(&root, "roaming");
         let local = absolute(&root, "local");
         for (flag, marker) in [(true, false), (false, true), (true, true)] {
-            let found = resolve(
-                &executable,
-                flag,
-                marker,
-                Some(&roaming),
-                Some(&local),
-            )
-            .expect("portable resolution");
+            let found = resolve(&executable, flag, marker, Some(&roaming), Some(&local))
+                .expect("portable resolution");
             assert_eq!(found.mode(), DataMode::Portable);
             assert_eq!(
                 found.settings(),
@@ -379,15 +377,8 @@ mod tests {
         std::fs::create_dir_all(&package).expect("package");
         let executable = package.join("Nalar.exe");
         std::fs::write(&executable, b"MZ test fixture").expect("executable fixture");
-        let runtime = RuntimeData::initialize(
-            &executable,
-            false,
-            true,
-            None,
-            None,
-            build(),
-        )
-        .expect("portable initialisation");
+        let runtime = RuntimeData::initialize(&executable, false, true, None, None, build())
+            .expect("portable initialisation");
         assert_eq!(runtime.location().mode(), DataMode::Portable);
         assert!(runtime.warning().is_none());
         for path in [
@@ -449,5 +440,4 @@ mod tests {
         assert!(error.contains("APPDATA"), "{error}");
         let _ = std::fs::remove_dir_all(root);
     }
-
 }

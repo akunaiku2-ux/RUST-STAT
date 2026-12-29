@@ -962,7 +962,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `app/nalar-graphics` | 0 |
 | `app/nalar-identity` | 0 |
 | `platform/nalar-windows` | 0 |
-| `platform/windows-services` | 52 |
+| `platform/windows-services` | 53 |
 | `platform/xtask` | 11 |
 | `rust-core/stat-api` | 0 |
 | `rust-core/stat-contract` | 0 |

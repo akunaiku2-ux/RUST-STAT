@@ -28,12 +28,12 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     DefWindowProcW, DestroyWindow, DispatchMessageW, GA_ROOT, GWL_EXSTYLE, GetAncestor,
     GetClassNameW, GetClientRect, GetForegroundWindow, GetMessageW, GetSystemMetrics,
     GetWindowLongW, GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, HWND_TOPMOST,
-    IDC_ARROW, IMAGE_ICON, IsIconic, IsWindowVisible, LR_SHARED, LoadCursorW, LoadImageW, MB_OK,
-    MB_ICONWARNING, MSG, MessageBoxW, PM_REMOVE, PeekMessageW, PostMessageW, PostQuitMessage,
-    RegisterClassExW, SM_CXSCREEN,
-    SM_CYSCREEN, SW_SHOW, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SetForegroundWindow,
-    SetWindowPos, ShowWindow, TranslateMessage, WM_CLOSE, WM_DESTROY, WM_PAINT, WM_QUIT,
-    WNDCLASSEXW, WS_EX_TOPMOST, WS_OVERLAPPEDWINDOW, WindowFromPoint,
+    IDC_ARROW, IMAGE_ICON, IsIconic, IsWindowVisible, LR_SHARED, LoadCursorW, LoadImageW,
+    MB_ICONWARNING, MB_OK, MSG, MessageBoxW, PM_REMOVE, PeekMessageW, PostMessageW,
+    PostQuitMessage, RegisterClassExW, SM_CXSCREEN, SM_CYSCREEN, SW_SHOW, SWP_NOMOVE, SWP_NOSIZE,
+    SWP_SHOWWINDOW, SetForegroundWindow, SetWindowPos, ShowWindow, TranslateMessage, WM_CLOSE,
+    WM_DESTROY, WM_PAINT, WM_QUIT, WNDCLASSEXW, WS_EX_TOPMOST, WS_OVERLAPPEDWINDOW,
+    WindowFromPoint,
 };
 
 use super::raster::{color_count, compare, draw};
@@ -252,7 +252,14 @@ fn show_data_warning(hwnd: HWND, warning: &str) -> Result<(), String> {
     // SAFETY: both wide strings are NUL-terminated and live through the call; hwnd is the live
     // window owned by this thread. MessageBoxW does not retain either pointer.
     #[allow(unsafe_code)]
-    let selected = unsafe { MessageBoxW(hwnd, text.as_ptr(), caption.as_ptr(), MB_OK | MB_ICONWARNING) };
+    let selected = unsafe {
+        MessageBoxW(
+            hwnd,
+            text.as_ptr(),
+            caption.as_ptr(),
+            MB_OK | MB_ICONWARNING,
+        )
+    };
     if selected == 0 {
         return Err(last_error("MessageBoxW(portable data fallback)"));
     }

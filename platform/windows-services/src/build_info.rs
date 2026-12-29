@@ -53,11 +53,16 @@ impl BuildInfo {
                 return Err(format!("build {name} is empty"));
             }
             if let Some(character) = value.chars().find(|character| character.is_control()) {
-                return Err(format!("build {name} contains control character {character:?}"));
+                return Err(format!(
+                    "build {name} contains control character {character:?}"
+                ));
             }
         }
         if commit != "unknown"
-            && (commit.len() != 40 || !commit.chars().all(|character| character.is_ascii_hexdigit()))
+            && (commit.len() != 40
+                || !commit
+                    .chars()
+                    .all(|character| character.is_ascii_hexdigit()))
         {
             return Err("build commit must be 40 hexadecimal characters or `unknown`".to_string());
         }
@@ -153,12 +158,8 @@ mod tests {
     #[test]
     fn rejects_ambiguous_or_unsafe_identity() {
         assert!(BuildInfo::new("0.1.0", "short", "date", "1", "1", "nightly", "x64").is_err());
-        assert!(
-            BuildInfo::new("0.1.0", COMMIT, "bad\ntitle", "1", "1", "nightly", "x64").is_err()
-        );
-        assert!(
-            BuildInfo::new("0.1.0", COMMIT, "date", "1", "1", "stable", "x64").is_err()
-        );
+        assert!(BuildInfo::new("0.1.0", COMMIT, "bad\ntitle", "1", "1", "nightly", "x64").is_err());
+        assert!(BuildInfo::new("0.1.0", COMMIT, "date", "1", "1", "stable", "x64").is_err());
         assert!(BuildInfo::new("", COMMIT, "date", "1", "1", "nightly", "x64").is_err());
     }
 }
