@@ -103,7 +103,7 @@ fn generate(root: &Path, options: &Options) -> Result<Vec<String>, String> {
         .map_err(|error| format!("cannot create {}: {error}", work.display()))?;
     let config = work.join("about.toml");
     let json_path = work.join("licenses.json");
-    std::fs::write(&config, config(&options.target))
+    std::fs::write(&config, about_config(&options.target))
         .map_err(|error| format!("cannot write {}: {error}", config.display()))?;
     let manifest = root.join(MANIFEST);
     let output = Command::new(&tool)
@@ -198,7 +198,7 @@ fn ensure_tool(root: &Path) -> Result<PathBuf, String> {
     Ok(binary)
 }
 
-fn config(target: &str) -> String {
+fn about_config(target: &str) -> String {
     format!(
         r#"accepted = [
   "Apache-2.0", "MIT", "BSD-3-Clause", "BSD-2-Clause", "BSD-1-Clause", "0BSD",
