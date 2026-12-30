@@ -84,9 +84,8 @@ fn fit_post(x: &Matrix, y: &[f64], kind: ModelKind) -> Option<PostFit> {
             ) {
                 return None;
             }
-            let loglik = -0.5
-                * n
-                * (libm::log(2.0 * core::f64::consts::PI) + libm::log(fit.rss / n) + 1.0);
+            let loglik =
+                -0.5 * n * (libm::log(2.0 * core::f64::consts::PI) + libm::log(fit.rss / n) + 1.0);
             Some(PostFit {
                 beta,
                 cov,
@@ -150,12 +149,16 @@ fn z_p(estimate: Option<f64>, se: Option<f64>) -> (Option<f64>, Option<f64>) {
 }
 
 fn coefficients_table(cx: &RunCx<'_>) -> TableBuilder {
-    table("coefficients", w("Koefisien", "Coefficients"), &scale_lead(cx))
-        .column(Column::text("term", w("Istilah", "Term")))
-        .column(Column::num("estimate", w("Taksiran", "Estimate"), 10))
-        .column(Column::num("se", w("Galat baku", "Std. error"), 10))
-        .column(Column::num("z", w("z", "z"), 10))
-        .column(Column::p("p", w("nilai-p", "p-value")))
+    table(
+        "coefficients",
+        w("Koefisien", "Coefficients"),
+        &scale_lead(cx),
+    )
+    .column(Column::text("term", w("Istilah", "Term")))
+    .column(Column::num("estimate", w("Taksiran", "Estimate"), 10))
+    .column(Column::num("se", w("Galat baku", "Std. error"), 10))
+    .column(Column::num("z", w("z", "z"), 10))
+    .column(Column::p("p", w("nilai-p", "p-value")))
 }
 
 fn push_coefficients(
@@ -193,21 +196,22 @@ fn push_summary(builder: &mut TableBuilder, data: &RegData, stats: &[(&str, Opti
     for &(key, val) in stats {
         builder.row(row_of(
             data,
-            vec![
-                Cell::Words(Words::same(key)),
-                opt_cell(val, &reason_df()),
-            ],
+            vec![Cell::Words(Words::same(key)), opt_cell(val, &reason_df())],
         ));
     }
 }
 
 fn combination_table(cx: &RunCx<'_>) -> TableBuilder {
-    table("combination", w("Kombinasi", "Combination"), &scale_lead(cx))
-        .column(Column::text("statistic", w("Statistik", "Statistic")))
-        .column(Column::num("estimate", w("Taksiran", "Estimate"), 10))
-        .column(Column::num("se", w("Galat baku", "Std. error"), 10))
-        .column(Column::num("z", w("z", "z"), 10))
-        .column(Column::p("p", w("nilai-p", "p-value")))
+    table(
+        "combination",
+        w("Kombinasi", "Combination"),
+        &scale_lead(cx),
+    )
+    .column(Column::text("statistic", w("Statistik", "Statistic")))
+    .column(Column::num("estimate", w("Taksiran", "Estimate"), 10))
+    .column(Column::num("se", w("Galat baku", "Std. error"), 10))
+    .column(Column::num("z", w("z", "z"), 10))
+    .column(Column::p("p", w("nilai-p", "p-value")))
 }
 
 fn push_combination(
@@ -368,7 +372,8 @@ impl Method for WaldMethod {
         for slot in common_slots() {
             d = d.with_slot(slot);
         }
-        d = d.with_slot(terms_slot())
+        d = d
+            .with_slot(terms_slot())
             .with_option(intercept_option_spec())
             .with_option(model_option());
         d
@@ -397,7 +402,7 @@ impl Method for WaldMethod {
             cx.check_cancelled()?;
             let blocked = data.pre_reason();
             if blocked.is_none() {
-            check_binary(data, kind)?;
+                check_binary(data, kind)?;
             }
             let fit = match &blocked {
                 Some(_) => None,
@@ -529,15 +534,11 @@ impl Method for LincomMethod {
         for slot in common_slots() {
             d = d.with_slot(slot);
         }
-        d = d.with_slot(terms_slot())
+        d = d
+            .with_slot(terms_slot())
             .with_option(intercept_option_spec())
             .with_option(model_option())
-            .with_option(OptionSpec::text(
-                "weights",
-                "Bobot",
-                "Weights",
-                "",
-            ))
+            .with_option(OptionSpec::text("weights", "Bobot", "Weights", ""))
             .with_option(OptionSpec::float(
                 "intercept_weight",
                 "Bobot intersep",
@@ -568,7 +569,7 @@ impl Method for LincomMethod {
             cx.check_cancelled()?;
             let blocked = data.pre_reason();
             if blocked.is_none() {
-            check_binary(data, kind)?;
+                check_binary(data, kind)?;
             }
             let fit = match &blocked {
                 Some(_) => None,
@@ -734,10 +735,7 @@ impl ExprParser<'_> {
     }
 
     fn err(&self) -> EngineError {
-        err_invalid(
-            "Ekspresi tidak valid.",
-            "The expression is invalid.",
-        )
+        err_invalid("Ekspresi tidak valid.", "The expression is invalid.")
     }
 
     fn parse_expr(&mut self) -> Result<Expr, EngineError> {
@@ -876,15 +874,9 @@ fn eval_expr(expr: &Expr, beta: &[f64]) -> f64 {
     }
 }
 
-fn parse_expression(
-    expr_text: &str,
-    vars: &HashMap<String, usize>,
-) -> Result<Expr, EngineError> {
+fn parse_expression(expr_text: &str, vars: &HashMap<String, usize>) -> Result<Expr, EngineError> {
     if expr_text.trim().is_empty() {
-        return Err(err_invalid(
-            "Ekspresi kosong.",
-            "The expression is empty.",
-        ));
+        return Err(err_invalid("Ekspresi kosong.", "The expression is empty."));
     }
     let toks = lex(expr_text)?;
     let mut parser = ExprParser {
@@ -920,15 +912,11 @@ impl Method for NlcomMethod {
         for slot in common_slots() {
             d = d.with_slot(slot);
         }
-        d = d.with_slot(terms_slot())
+        d = d
+            .with_slot(terms_slot())
             .with_option(intercept_option_spec())
             .with_option(model_option())
-            .with_option(OptionSpec::text(
-                "expression",
-                "Ekspresi",
-                "Expression",
-                "",
-            ));
+            .with_option(OptionSpec::text("expression", "Ekspresi", "Expression", ""));
         d
     }
 
@@ -974,7 +962,7 @@ impl Method for NlcomMethod {
             cx.check_cancelled()?;
             let blocked = data.pre_reason();
             if blocked.is_none() {
-            check_binary(data, kind)?;
+                check_binary(data, kind)?;
             }
             let fit = match &blocked {
                 Some(_) => None,
@@ -1060,7 +1048,8 @@ impl Method for LrMethod {
         for slot in common_slots() {
             d = d.with_slot(slot);
         }
-        d = d.with_slot(terms_slot())
+        d = d
+            .with_slot(terms_slot())
             .with_option(intercept_option_spec())
             .with_option(model_option());
         d
@@ -1092,7 +1081,7 @@ impl Method for LrMethod {
             cx.check_cancelled()?;
             let blocked = data.pre_reason();
             if blocked.is_none() {
-            check_binary(data, kind)?;
+                check_binary(data, kind)?;
             }
             let fit = match &blocked {
                 Some(_) => None,
@@ -1101,9 +1090,7 @@ impl Method for LrMethod {
             let reason = blocked.clone().unwrap_or_else(reason_singular);
             let cols = term_columns(data, &terms);
             let (stat, dfree, pv, ll_restricted) = match (&fit, &cols) {
-                (Some(f), Some(cols)) if !cols.is_empty() => {
-                    lr_statistic(data, f, cols, kind)
-                }
+                (Some(f), Some(cols)) if !cols.is_empty() => lr_statistic(data, f, cols, kind),
                 _ => (None, None, None, None),
             };
             lr_tbl.row(row_of(
@@ -1151,14 +1138,13 @@ fn lr_statistic(
     let q = drop_cols.len() as f64;
     let (stat, ll_r) = match kind {
         ModelKind::Ols => {
-            let (rss_f, rss_r) = (full.rss.unwrap_or(f64::NAN), restricted.rss.unwrap_or(f64::NAN));
-            if !matches!(
-                rss_f.partial_cmp(&0.0),
-                Some(core::cmp::Ordering::Greater)
-            ) || !matches!(
-                rss_r.partial_cmp(&0.0),
-                Some(core::cmp::Ordering::Greater)
-            ) {
+            let (rss_f, rss_r) = (
+                full.rss.unwrap_or(f64::NAN),
+                restricted.rss.unwrap_or(f64::NAN),
+            );
+            if !matches!(rss_f.partial_cmp(&0.0), Some(core::cmp::Ordering::Greater))
+                || !matches!(rss_r.partial_cmp(&0.0), Some(core::cmp::Ordering::Greater))
+            {
                 return (None, None, None, None);
             }
             (n as f64 * libm::log(rss_r / rss_f), restricted.loglik)
@@ -1198,7 +1184,8 @@ impl Method for IcMethod {
         for slot in common_slots() {
             d = d.with_slot(slot);
         }
-        d = d.with_option(intercept_option_spec())
+        d = d
+            .with_option(intercept_option_spec())
             .with_option(model_option());
         d
     }
@@ -1221,7 +1208,7 @@ impl Method for IcMethod {
             cx.check_cancelled()?;
             let blocked = data.pre_reason();
             if blocked.is_none() {
-            check_binary(data, kind)?;
+                check_binary(data, kind)?;
             }
             let fit = match &blocked {
                 Some(_) => None,
