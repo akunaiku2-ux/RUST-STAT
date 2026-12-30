@@ -137,6 +137,12 @@ fn generate(root: &Path, options: &Options) -> Result<Vec<String>, String> {
     )
     .map_err(|error| format!("cargo-about produced invalid JSON: {error}"))?;
     let metadata = cargo_metadata(root, &options.target)?;
+    let metadata_path = work.join("metadata.json");
+    std::fs::write(
+        &metadata_path,
+        serde_json::to_vec_pretty(&metadata).map_err(|error| error.to_string())?,
+    )
+    .map_err(|error| format!("cannot write {}: {error}", metadata_path.display()))?;
     let expected = expected_packages(&metadata)?;
     let assets = std::fs::read_to_string(root.join(ASSETS))
         .map_err(|error| format!("cannot read {ASSETS}: {error}"))?;
@@ -163,6 +169,11 @@ fn generate(root: &Path, options: &Options) -> Result<Vec<String>, String> {
             "notices: {} ({} bytes), including reviewed Fluent/Inter assets",
             options.output.display(),
             rendered.text.len()
+        ),
+        format!(
+            "graph evidence: {} and {}",
+            json_path.display(),
+            metadata_path.display()
         ),
     ])
 }
