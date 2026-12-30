@@ -143,12 +143,16 @@ fn generate(root: &Path, options: &Options) -> Result<Vec<String>, String> {
         serde_json::to_vec_pretty(&metadata).map_err(|error| error.to_string())?,
     )
     .map_err(|error| format!("cannot write {}: {error}", metadata_path.display()))?;
-    let expected = expected_packages(&metadata)?;
+    let metadata_expected = expected_packages(&metadata)?;
+    let tree = cargo_tree(root, &options.target, &work)?;
+    let tree_path = work.join("tree.txt");
+    let expected = tree_packages(&metadata, &tree)?;
+    let metadata_only: Vec<Package> = metadata_expected.difference(&expected).cloned().collect();
     let actual = actual_packages(&value)?;
     if let Err(error) = compare_packages(&expected, &actual) {
         return Err(format!(
-            "{error}\n{}",
-            graph_details(&metadata, &expected, &actual)
+            "{error}\n{}\nmetadata-only packages (workspace feature unification): {metadata_only:?}",
+            graph_details(&metadata, &tree, &expected, &actual)
         ));
     }
     let assets = std::fs::read_to_string(root.join(ASSETS))
@@ -170,8 +174,7 @@ fn generate(root: &Path, options: &Options) -> Result<Vec<String>, String> {
             "cargo-about {TOOL_VERSION}: {} packages and {} license texts for {}",
             rendered.packages, rendered.licenses, options.target
         ),
-        "independent cargo metadata traversal: exact normal/build package set; dev edges excluded"
-            .to_string(),
+        "independent cargo tree traversal: exact nalar-windows normal/build package set; dev edges excluded".to_string(),
         format!(
             "notices: {} ({} bytes), including reviewed Fluent/Inter assets",
             options.output.display(),
@@ -180,7 +183,8 @@ fn generate(root: &Path, options: &Options) -> Result<Vec<String>, String> {
         format!(
             "graph evidence: {} and {}",
             json_path.display(),
-            metadata_path.display()
+            metadata_path.display(),
+            tree_path.display()
         ),
     ])
 }
@@ -351,6 +355,63 @@ fn expected_packages(metadata: &Value) -> Result<BTreeSet<Package>, String> {
         .collect()
 }
 
+fn cargo_tree(root: &Path, target: &str, work: &Path) -> Result<String, String> {
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
+    let output = Command::new(cargo)
+        .args(["tree", "--locked", "-p", "nalar-windows", "-e", "normal,build", "--prefix", "none", "--format", "{p}", "--target"])
+        .arg(target)
+        .arg("--manifest-path")
+        .arg(root.join(MANIFEST))
+        .current_dir(root)
+        .output()
+        .map_err(|error| format!("cannot run cargo tree: {error}"))?;
+    if !output.status.success() {
+        return Err(command_failure("cargo tree", &output));
+    }
+    let text = String::from_utf8(output.stdout)
+        .map_err(|error| format!("cargo tree output is not UTF-8: {error}"))?;
+    std::fs::write(work.join("tree.txt"), text.as_bytes())
+        .map_err(|error| format!("cannot write cargo tree evidence: {error}"))?;
+    Ok(text)
+}
+
+fn tree_packages(metadata: &Value, tree: &str) -> Result<BTreeSet<Package>, String> {
+    let packages = metadata["packages"]
+        .as_array()
+        .ok_or("cargo metadata has no packages")?;
+    let mut result = BTreeSet::new();
+    let lines: Vec<&str> = tree.lines().filter(|line| !line.trim().is_empty()).collect();
+    if lines.is_empty() {
+        return Err("cargo tree produced no package rows".to_string());
+    }
+    for line in lines {
+        let fields: Vec<&str> = line.split_whitespace().collect();
+        if fields.len() < 2 || fields[1].strip_prefix('v').is_none() {
+            return Err(format!("unrecognized cargo tree row: {line}"));
+        }
+        let name = fields[0];
+        let version = &fields[1][1..];
+        let matches: Vec<Package> = packages
+            .iter()
+            .filter(|package| {
+                package["name"].as_str() == Some(name)
+                    && package["version"].as_str() == Some(version)
+            })
+            .filter_map(|package| package_pair(package).ok())
+            .collect();
+        let mut unique = BTreeSet::new();
+        unique.extend(matches);
+        if unique.len() != 1 {
+            return Err(format!("ambiguous or unknown cargo tree package: {name} {version}"));
+        }
+        result.extend(unique);
+    }
+    if !result.iter().any(|package| package.0 == "nalar-windows") {
+        return Err("cargo tree does not contain nalar-windows root".to_string());
+    }
+    Ok(result)
+}
+
 struct Rendered {
     text: String,
     packages: usize,
@@ -497,6 +558,7 @@ fn compare_packages(
 /// the package-selected cargo-about graph.
 fn graph_details(
     metadata: &Value,
+    tree: &BTreeSet<Package>,
     expected: &BTreeSet<Package>,
     actual: &BTreeSet<Package>,
 ) -> String {
@@ -546,7 +608,7 @@ fn graph_details(
                         "  <- {} {} kinds={} parent_features={}",
                         parent_pair.0, parent_pair.1, dependency["dep_kinds"], parent["features"]
                     );
-                    if expected.contains(&parent_pair) {
+                    if tree.contains(&parent_pair) {
                         relevant.push(line);
                     } else {
                         outside.push(line);
@@ -628,9 +690,23 @@ mod tests {
         assert!(packages.contains(&("normal".to_string(), "1".to_string())));
         assert!(packages.contains(&("build".to_string(), "1".to_string())));
         assert!(!packages.contains(&("dev".to_string(), "1".to_string())));
-        let details = graph_details(&metadata, &packages, &BTreeSet::new());
+        let details = graph_details(&metadata, &packages, &packages, &BTreeSet::new());
         assert!(details.contains("missing normal 1"));
         assert!(details.contains("kinds="));
+    }
+
+    #[test]
+    fn tree_parser_deduplicates_and_rejects_malformed_rows() {
+        let metadata = json!({"packages":[
+            {"name":"nalar-windows", "version":"0.1.0"},
+            {"name":"demo", "version":"1.2.3"}
+        ]});
+        let tree = "nalar-windows v0.1.0\ndemo v1.2.3\ndemo v1.2.3 (*)\n";
+        let packages = tree_packages(&metadata, tree).expect("valid tree");
+        assert_eq!(packages.len(), 2);
+        assert!(tree_packages(&metadata, "").is_err());
+        assert!(tree_packages(&metadata, "not-a-package-row\n").is_err());
+        assert!(tree_packages(&metadata, "unknown v1.0.0\n").is_err());
     }
 
     #[test]
