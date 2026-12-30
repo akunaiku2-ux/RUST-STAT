@@ -266,7 +266,11 @@ pub(crate) fn base_descriptor(
             numeric_slot(FIRST_TREAT, "Pertama dirawat", "First treated").with_count(1, Some(1)),
         );
     if with_covariates {
-        d = d.with_slot(numeric_slot(COVARIATES, "Kovariat", "Covariates").with_count(0, Some(16)));
+        d = d.with_slot(
+            numeric_slot(COVARIATES, "Kovariat", "Covariates")
+                .with_count(0, Some(16))
+                .optional(),
+        );
     }
     d
 }

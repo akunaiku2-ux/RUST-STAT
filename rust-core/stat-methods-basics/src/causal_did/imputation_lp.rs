@@ -47,8 +47,6 @@ fn num_cell(v: Option<f64>, reason: &Words) -> Cell {
 fn bjs_tau(frame: &DidFrame) -> Vec<(usize, f64)> {
     let n_units = frame.n_units();
     let n_times = frame.n_times();
-    let mut alpha: Vec<Option<f64>> = vec![None; n_units];
-    let mut beta: Vec<Option<f64>> = vec![None; n_times];
     let untreated: Vec<usize> = (0..frame.n).filter(|&r| !frame.treated[r]).collect();
     if untreated.is_empty() {
         return Vec::new();
@@ -60,6 +58,16 @@ fn bjs_tau(frame: &DidFrame) -> Vec<(usize, f64)> {
         by_time[frame.time_idx[r]].push(r);
         by_unit[frame.unit_idx[r]].push(r);
     }
+    // Start at zero where an effect is identified, so the first
+    // sweep already measures its change (mirrors the anchor code).
+    let mut alpha: Vec<Option<f64>> = by_unit
+        .iter()
+        .map(|rows| if rows.is_empty() { None } else { Some(0.0) })
+        .collect();
+    let mut beta: Vec<Option<f64>> = by_time
+        .iter()
+        .map(|rows| if rows.is_empty() { None } else { Some(0.0) })
+        .collect();
     for _ in 0..500 {
         let mut max_change = 0.0f64;
         for t in 0..n_times {
