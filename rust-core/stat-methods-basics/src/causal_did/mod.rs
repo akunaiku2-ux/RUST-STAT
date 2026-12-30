@@ -278,7 +278,6 @@ pub(crate) struct FeFit {
     /// was dropped or no residual df remain.
     pub cov: Matrix,
     pub df_resid: usize,
-    pub rss: f64,
 }
 
 impl FeFit {
@@ -334,7 +333,6 @@ pub(crate) fn fe_ols(frame: &DidFrame, x_cols: &[Vec<f64>]) -> Option<FeFit> {
         beta: fit.beta,
         cov,
         df_resid,
-        rss,
     })
 }
 
