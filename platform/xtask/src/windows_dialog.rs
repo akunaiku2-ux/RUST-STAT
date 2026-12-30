@@ -8,15 +8,13 @@ use std::ffi::OsString;
 use std::os::windows::ffi::OsStringExt;
 use std::time::{Duration, Instant};
 
-use windows_sys::Win32::Foundation::{
-    GetLastError, HWND, LPARAM, LRESULT, SetLastError, WPARAM,
-};
-use windows_sys::core::BOOL;
+use windows_sys::Win32::Foundation::{GetLastError, HWND, LPARAM, LRESULT, SetLastError, WPARAM};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     BM_CLICK, EnumChildWindows, GetClassNameW, GetWindowTextLengthW, GetWindowTextW,
     GetWindowThreadProcessId, IsWindow, IsWindowVisible, SMTO_ABORTIFHUNG, SMTO_BLOCK,
     SendMessageTimeoutW, WM_GETTEXT, WM_GETTEXTLENGTH,
 };
+use windows_sys::core::BOOL;
 
 const CAPACITY: usize = 4096;
 const MESSAGE_TIMEOUT_MS: u32 = 500;
