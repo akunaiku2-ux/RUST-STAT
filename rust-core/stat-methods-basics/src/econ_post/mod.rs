@@ -78,7 +78,10 @@ fn fit_post(x: &Matrix, y: &[f64], kind: ModelKind) -> Option<PostFit> {
                 }
             }
             let n = y.len() as f64;
-            if !(fit.rss > 0.0) {
+            if !matches!(
+                fit.rss.partial_cmp(&0.0),
+                Some(core::cmp::Ordering::Greater)
+            ) {
                 return None;
             }
             let loglik = -0.5
@@ -449,7 +452,11 @@ fn wald_statistic(
             w += fit.beta[ca] * inv[(a, b)] * fit.beta[cb];
         }
     }
-    if !(w >= 0.0) || !w.is_finite() {
+    if !matches!(
+        w.partial_cmp(&0.0),
+        Some(core::cmp::Ordering::Greater | core::cmp::Ordering::Equal)
+    ) || !w.is_finite()
+    {
         return (None, None, None, None);
     }
     if kind == ModelKind::Ols {
@@ -1145,7 +1152,13 @@ fn lr_statistic(
     let (stat, ll_r) = match kind {
         ModelKind::Ols => {
             let (rss_f, rss_r) = (full.rss.unwrap_or(f64::NAN), restricted.rss.unwrap_or(f64::NAN));
-            if !(rss_f > 0.0) || !(rss_r > 0.0) {
+            if !matches!(
+                rss_f.partial_cmp(&0.0),
+                Some(core::cmp::Ordering::Greater)
+            ) || !matches!(
+                rss_r.partial_cmp(&0.0),
+                Some(core::cmp::Ordering::Greater)
+            ) {
                 return (None, None, None, None);
             }
             (n as f64 * libm::log(rss_r / rss_f), restricted.loglik)
