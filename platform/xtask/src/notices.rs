@@ -295,9 +295,9 @@ fn expected_packages(metadata: &Value) -> Result<BTreeSet<Package>, String> {
         let node = nodes
             .get(id)
             .ok_or_else(|| format!("missing resolve node {id}"))?;
-        for dependency in node["dependencies"]
+        for dependency in node["deps"]
             .as_array()
-            .ok_or_else(|| format!("resolve node {id} has no dependency list"))?
+            .ok_or_else(|| format!("resolve node {id} has no deps list"))?
         {
             let kinds = dependency["dep_kinds"]
                 .as_array()
@@ -508,14 +508,14 @@ mod tests {
                 {"id":"dev", "name":"dev", "version":"1"}
             ],
             "resolve": {"nodes": [
-                {"id":"root", "dependencies":[
+                {"id":"root", "dependencies":["normal", "build", "dev"], "deps":[
                     {"pkg":"normal", "dep_kinds":[{"kind":null}]},
                     {"pkg":"build", "dep_kinds":[{"kind":"build"}]},
                     {"pkg":"dev", "dep_kinds":[{"kind":"dev"}]}
                 ]},
-                {"id":"normal", "dependencies":[]},
-                {"id":"build", "dependencies":[]},
-                {"id":"dev", "dependencies":[]}
+                {"id":"normal", "dependencies":[], "deps":[]},
+                {"id":"build", "dependencies":[], "deps":[]},
+                {"id":"dev", "dependencies":[], "deps":[]}
             ]}
         });
         let packages = expected_packages(&metadata).expect("graph");
@@ -538,7 +538,7 @@ mod tests {
         let expected = BTreeSet::from([("demo".to_string(), "1.2.3".to_string())]);
         let assets = std::fs::read_to_string(
             Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../..")
+                .join("../..")
                 .join(ASSETS),
         )
         .expect("asset notices");
