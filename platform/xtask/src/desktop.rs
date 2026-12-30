@@ -17,10 +17,7 @@ pub fn prepare_smoke(target: &str) -> Result<Vec<String>, String> {
 
 /// Reads and closes the exact fallback dialog owned by the launched process. WM_GETTEXT is sent
 /// with a timeout because GetWindowTextW cannot read another process's control text.
-pub fn wait_for_warning(
-    process_id: u32,
-    timeout: std::time::Duration,
-) -> Result<String, String> {
+pub fn wait_for_warning(process_id: u32, timeout: std::time::Duration) -> Result<String, String> {
     #[cfg(windows)]
     {
         imp::wait_for_warning(process_id, timeout)

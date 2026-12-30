@@ -963,7 +963,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `app/nalar-identity` | 0 |
 | `platform/nalar-windows` | 0 |
 | `platform/windows-services` | 53 |
-| `platform/xtask` | 11 |
+| `platform/xtask` | 28 |
 | `rust-core/stat-api` | 0 |
 | `rust-core/stat-contract` | 0 |
 | `rust-core/stat-data` | 0 |

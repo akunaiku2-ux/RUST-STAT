@@ -273,24 +273,22 @@ fn verify_acceptance(root: &Path, options: &Options) -> Result<Vec<String>, Stri
     let scratch = root
         .join("target/portable-acceptance")
         .join(&options.target);
-    let evidence = root
-        .join("target/portable-evidence")
-        .join(&options.target);
+    let evidence = root.join("target/portable-evidence").join(&options.target);
     if scratch.exists() {
-        std::fs::remove_dir_all(&scratch).map_err(|error| {
-            format!("cannot clean {}: {error}", scratch.display())
-        })?;
+        std::fs::remove_dir_all(&scratch)
+            .map_err(|error| format!("cannot clean {}: {error}", scratch.display()))?;
     }
     if evidence.exists() {
-        std::fs::remove_dir_all(&evidence).map_err(|error| {
-            format!("cannot clean {}: {error}", evidence.display())
-        })?;
+        std::fs::remove_dir_all(&evidence)
+            .map_err(|error| format!("cannot clean {}: {error}", evidence.display()))?;
     }
     std::fs::create_dir_all(&scratch)
         .and_then(|()| std::fs::create_dir_all(&evidence))
         .map_err(|error| format!("cannot create acceptance directories: {error}"))?;
 
-    let archive = options.output.join(format!("{}-portable.zip", options.stem()));
+    let archive = options
+        .output
+        .join(format!("{}-portable.zip", options.stem()));
     let entries = pkg::read_entries(&archive)?;
     let expected_names: Vec<&str> = entries.iter().map(|(name, _)| name.as_str()).collect();
     if expected_names.as_slice() != ENTRY_NAMES.as_slice() {
@@ -305,7 +303,11 @@ fn verify_acceptance(root: &Path, options: &Options) -> Result<Vec<String>, Stri
         let path = package.join(name);
         std::fs::write(&path, bytes)
             .map_err(|error| format!("cannot extract {}: {error}", path.display()))?;
-        if std::fs::read(&path).map_err(|error| error.to_string())?.as_slice() != bytes.as_slice() {
+        if std::fs::read(&path)
+            .map_err(|error| error.to_string())?
+            .as_slice()
+            != bytes.as_slice()
+        {
             return Err(format!("clean extraction changed {name}"));
         }
     }
@@ -333,8 +335,11 @@ fn verify_acceptance(root: &Path, options: &Options) -> Result<Vec<String>, Stri
     }
     // A regular file where NalarData must be a directory fails on every Windows privilege level.
     // This is a real write obstruction, not an ACL/read-only simulation.
-    std::fs::write(fallback_dir.join("NalarData"), b"intentional non-directory obstruction")
-        .map_err(|error| error.to_string())?;
+    std::fs::write(
+        fallback_dir.join("NalarData"),
+        b"intentional non-directory obstruction",
+    )
+    .map_err(|error| error.to_string())?;
 
     let mut launches = Vec::new();
     for (name, directory, arguments, requested, active, fallback) in [
@@ -406,17 +411,15 @@ fn verify_acceptance(root: &Path, options: &Options) -> Result<Vec<String>, Stri
     }
 
     let mut notes = vec![
-        format!("clean extraction: {} (exact five entries)", package.display()),
+        format!(
+            "clean extraction: {} (exact five entries)",
+            package.display()
+        ),
         "fallback obstruction: a regular file named NalarData; not an ACL/read-only test"
             .to_string(),
     ];
     for launch in &launches {
-        notes.extend(run_launch(
-            &scratch,
-            &evidence,
-            launch,
-            &options.profile,
-        )?);
+        notes.extend(run_launch(&scratch, &evidence, launch, &options.profile)?);
     }
     if std::fs::read(package.join("Nalar.exe"))
         .map_err(|error| error.to_string())?
@@ -569,10 +572,7 @@ fn snapshot(root: &Path) -> Result<BTreeMap<String, Value>, String> {
     Ok(entries)
 }
 
-fn changed_paths(
-    before: &BTreeMap<String, Value>,
-    after: &BTreeMap<String, Value>,
-) -> Vec<String> {
+fn changed_paths(before: &BTreeMap<String, Value>, after: &BTreeMap<String, Value>) -> Vec<String> {
     before
         .keys()
         .chain(after.keys())
@@ -648,25 +648,22 @@ fn validate_runtime(launch: &Launch, smoke_path: &Path) -> Result<(), String> {
         )
         .map_err(|error| format!("invalid {}: {error}", path.display()))?;
         if runtime["store"] != json!(store) {
-            return Err(format!("{} has wrong store in {}", launch.name, path.display()));
+            return Err(format!(
+                "{} has wrong store in {}",
+                launch.name,
+                path.display()
+            ));
         }
         validate_runtime_value(launch, &runtime, &launch.executable)?;
     }
     Ok(())
 }
 
-fn validate_runtime_value(
-    launch: &Launch,
-    value: &Value,
-    executable: &Path,
-) -> Result<(), String> {
+fn validate_runtime_value(launch: &Launch, value: &Value, executable: &Path) -> Result<(), String> {
     if value["requested_mode"] != json!(launch.requested)
         || value["active_mode"] != json!(launch.active)
     {
-        return Err(format!(
-            "{} runtime mode mismatch: {}",
-            launch.name, value
-        ));
+        return Err(format!("{} runtime mode mismatch: {}", launch.name, value));
     }
     for (key, expected) in [
         ("settings_dir", &launch.settings),
@@ -693,10 +690,18 @@ fn validate_runtime_value(
 }
 
 fn same_existing_path(reported: &Path, expected: &Path) -> Result<bool, String> {
-    let reported = std::fs::canonicalize(reported)
-        .map_err(|error| format!("cannot canonicalize reported {}: {error}", reported.display()))?;
-    let expected = std::fs::canonicalize(expected)
-        .map_err(|error| format!("cannot canonicalize expected {}: {error}", expected.display()))?;
+    let reported = std::fs::canonicalize(reported).map_err(|error| {
+        format!(
+            "cannot canonicalize reported {}: {error}",
+            reported.display()
+        )
+    })?;
+    let expected = std::fs::canonicalize(expected).map_err(|error| {
+        format!(
+            "cannot canonicalize expected {}: {error}",
+            expected.display()
+        )
+    })?;
     Ok(reported == expected)
 }
 

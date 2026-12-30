@@ -80,7 +80,9 @@ fn enumerate(
     if found == 0 {
         // SAFETY: GetLastError has no preconditions and is read on the calling thread.
         let error = unsafe { GetLastError() };
-        return Err(format!("EnumChildWindows failed with Windows error {error}"));
+        return Err(format!(
+            "EnumChildWindows failed with Windows error {error}"
+        ));
     }
     Ok(())
 }
