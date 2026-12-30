@@ -12,7 +12,6 @@ use std::process::ExitCode;
 use std::time::Instant;
 
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, DateTime, ZipWriter};
 
@@ -556,7 +555,7 @@ fn snapshot(root: &Path) -> Result<BTreeMap<String, Value>, String> {
                     json!({
                         "kind": "file",
                         "bytes": bytes.len(),
-                        "sha256": format!("{:x}", Sha256::digest(&bytes)),
+                        "sha256": exe::sha256_hex(&bytes),
                     }),
                 );
             } else {

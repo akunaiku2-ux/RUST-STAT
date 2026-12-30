@@ -428,7 +428,7 @@ fn hash_and_write(executable: &Path, sums: &Path) -> Result<Vec<String>, String>
     ])
 }
 
-fn sha256_hex(bytes: &[u8]) -> String {
+pub(crate) fn sha256_hex(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
         .iter()
         .map(|byte| format!("{byte:02x}"))
