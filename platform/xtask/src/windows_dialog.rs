@@ -9,8 +9,9 @@ use std::os::windows::ffi::OsStringExt;
 use std::time::{Duration, Instant};
 
 use windows_sys::Win32::Foundation::{
-    BOOL, GetLastError, HWND, LPARAM, LRESULT, SetLastError, WPARAM,
+    GetLastError, HWND, LPARAM, LRESULT, SetLastError, WPARAM,
 };
+use windows_sys::core::BOOL;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     BM_CLICK, EnumChildWindows, GetClassNameW, GetWindowTextLengthW, GetWindowTextW,
     GetWindowThreadProcessId, IsWindow, IsWindowVisible, SMTO_ABORTIFHUNG, SMTO_BLOCK,
