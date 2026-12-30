@@ -72,7 +72,11 @@ fn simplex_qp(a: &Matrix, b: &[f64], ridge: f64) -> Vec<f64> {
         let w = ata_times(&v);
         lambda = w.iter().zip(&v).map(|(x, y)| x * y).sum();
         let norm = w.iter().map(|x| x * x).sum::<f64>().sqrt();
-        if !(norm > 0.0) || !norm.is_finite() {
+        if !matches!(
+            norm.partial_cmp(&0.0),
+            Some(core::cmp::Ordering::Greater)
+        ) || !norm.is_finite()
+        {
             break;
         }
         v = w.iter().map(|x| x / norm).collect();
