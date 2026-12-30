@@ -82,10 +82,12 @@ the zlib-rs deflate backend. It writes exactly `Nalar.exe`, an empty `portable.m
 timestamps. The independent existing `purity pkg` reader checks the resulting bytes; the test then
 extracts those bytes without an installer and launches the extracted executable.
 
-A pinned `cargo-about` 0.9.3 runner tool generates dependency notices with `--locked --fail`, both
-Windows targets, dev dependencies omitted, and a plain-text template generated below `target/` by
-Rust. The reviewed asset notice is appended. Missing licence information fails packaging; no
-placeholder notice is accepted.
+A pinned `cargo-about` 0.9.3 runner tool generates structured dependency JSON with `--locked
+--fail` for each Windows target, with dev dependencies omitted. Rust validates that graph against
+independent `cargo metadata`, renders the plain-text notice below `target/`, and appends the
+reviewed asset notice. Both JSON inputs are retained as hosted evidence; a mismatch reports node
+features and incoming edges. Missing licence information fails packaging; no placeholder notice is
+accepted.
 
 ### Release profile and baselines
 

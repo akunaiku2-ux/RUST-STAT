@@ -144,6 +144,13 @@ fn generate(root: &Path, options: &Options) -> Result<Vec<String>, String> {
     )
     .map_err(|error| format!("cannot write {}: {error}", metadata_path.display()))?;
     let expected = expected_packages(&metadata)?;
+    let actual = actual_packages(&value)?;
+    if let Err(error) = compare_packages(&expected, &actual) {
+        return Err(format!(
+            "{error}\n{}",
+            graph_details(&metadata, &expected, &actual)
+        ));
+    }
     let assets = std::fs::read_to_string(root.join(ASSETS))
         .map_err(|error| format!("cannot read {ASSETS}: {error}"))?;
     let rendered = render(&value, &expected, &options.target, &assets)?;
@@ -350,6 +357,15 @@ struct Rendered {
     licenses: usize,
 }
 
+fn actual_packages(value: &Value) -> Result<BTreeSet<Package>, String> {
+    value["crates"]
+        .as_array()
+        .ok_or("cargo-about JSON has no crates array")?
+        .iter()
+        .map(|entry| package_pair(&entry["package"]))
+        .collect()
+}
+
 fn render(
     value: &Value,
     expected: &BTreeSet<Package>,
@@ -359,7 +375,7 @@ fn render(
     let crates = value["crates"]
         .as_array()
         .ok_or("cargo-about JSON has no crates array")?;
-    let mut actual = BTreeSet::new();
+    let actual = actual_packages(value)?;
     for entry in crates {
         let package = &entry["package"];
         let pair = package_pair(package)?;
@@ -370,7 +386,6 @@ fn render(
                 pair.0, pair.1
             ));
         }
-        actual.insert(pair);
     }
     compare_packages(expected, &actual)?;
 
@@ -477,6 +492,86 @@ fn compare_packages(
     ))
 }
 
+/// Explains a graph mismatch without dumping the full metadata into a GitHub annotation. Features
+/// and incoming edges are the relevant evidence when workspace feature unification differs from
+/// the package-selected cargo-about graph.
+fn graph_details(
+    metadata: &Value,
+    expected: &BTreeSet<Package>,
+    actual: &BTreeSet<Package>,
+) -> String {
+    let packages: Vec<&Value> = metadata["packages"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .collect();
+    let nodes: Vec<&Value> = metadata["resolve"]["nodes"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .collect();
+    let mut lines = vec!["graph details (metadata node features and incoming edges):".to_string()];
+    for pair in expected.difference(actual).take(6) {
+        lines.push(format!("missing {} {}:", pair.0, pair.1));
+        for package in packages.iter().filter(|package| {
+            package["name"].as_str() == Some(pair.0.as_str())
+                && package["version"].as_str() == Some(pair.1.as_str())
+        }) {
+            let Some(id) = package["id"].as_str() else {
+                continue;
+            };
+            if let Some(node) = nodes.iter().find(|node| node["id"].as_str() == Some(id)) {
+                lines.push(format!("  id={id} features={}", node["features"]));
+            }
+            let mut relevant = Vec::new();
+            let mut outside = Vec::new();
+            for parent in &nodes {
+                let Some(parent_id) = parent["id"].as_str() else {
+                    continue;
+                };
+                let Some(parent_package) = packages
+                    .iter()
+                    .find(|package| package["id"].as_str() == Some(parent_id))
+                else {
+                    continue;
+                };
+                let Ok(parent_pair) = package_pair(parent_package) else {
+                    continue;
+                };
+                for dependency in parent["deps"].as_array().into_iter().flatten() {
+                    if dependency["pkg"].as_str() != Some(id) {
+                        continue;
+                    }
+                    let line = format!(
+                        "  <- {} {} kinds={} parent_features={}",
+                        parent_pair.0, parent_pair.1, dependency["dep_kinds"], parent["features"]
+                    );
+                    if expected.contains(&parent_pair) {
+                        relevant.push(line);
+                    } else {
+                        outside.push(line);
+                    }
+                }
+            }
+            lines.extend(relevant.into_iter().take(8));
+            lines.extend(outside.into_iter().take(8));
+        }
+    }
+    for pair in actual.difference(expected).take(6) {
+        lines.push(format!("unexpected {} {}", pair.0, pair.1));
+    }
+    let details = lines.join("\n");
+    if details.len() > 12_000 {
+        let mut boundary = 12_000;
+        while !details.is_char_boundary(boundary) {
+            boundary -= 1;
+        }
+        format!("{}\n... diagnostic truncated ...", &details[..boundary])
+    } else {
+        details
+    }
+}
+
 fn asset_sections(assets: &str) -> Result<&str, String> {
     let start = assets
         .find("## Fluent System Icons")
@@ -533,6 +628,9 @@ mod tests {
         assert!(packages.contains(&("normal".to_string(), "1".to_string())));
         assert!(packages.contains(&("build".to_string(), "1".to_string())));
         assert!(!packages.contains(&("dev".to_string(), "1".to_string())));
+        let details = graph_details(&metadata, &packages, &BTreeSet::new());
+        assert!(details.contains("missing normal 1"));
+        assert!(details.contains("kinds="));
     }
 
     #[test]
