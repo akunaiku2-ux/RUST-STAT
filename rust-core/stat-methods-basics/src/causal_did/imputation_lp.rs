@@ -120,10 +120,10 @@ struct BjsRow {
 fn bjs_aggregate(frame: &DidFrame, tau: &[(usize, f64)], kind: &str) -> Vec<BjsRow> {
     let est_se = |sel: &[&(usize, f64)]| -> (f64, f64) {
         let cnt = sel.len() as f64;
-        let est: f64 = sel.iter().map(|(_, v)| v).sum::<f64>() / cnt;
+        let est: f64 = sel.iter().map(|pair| pair.1).sum::<f64>() / cnt;
         let mut scores: HashMap<usize, f64> = HashMap::new();
-        for &(r, v) in sel {
-            *scores.entry(frame.unit_idx[r]).or_insert(0.0) += v - est;
+        for pair in sel {
+            *scores.entry(frame.unit_idx[pair.0]).or_insert(0.0) += pair.1 - est;
         }
         let var: f64 = scores.values().map(|s| s * s).sum::<f64>() / (cnt * cnt);
         (est, var.sqrt())
