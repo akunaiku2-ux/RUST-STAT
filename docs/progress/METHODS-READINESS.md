@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 95 | 0 | 143 |
+| P1 | `not_ready` | 100 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -106,6 +106,15 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `econ.panel.iv_2sls` | T2 | identitas linearmodels `IV2SLS` sama dengan pooled OLS | belum |
 | `econ.panel.gmm_ab_diff` | T2 | hitungan langsung rumus Arellano-Bond pada panel dinamis sintetik | belum |
 | `econ.panel.gmm_ab_sys` | T2 | hitungan langsung rumus Blundell-Bond pada panel dinamis sintetik | belum |
+| `econ.micro.margins` | T2 | statsmodels `get_margeff` logit dan Poisson pada data sintetik (n=400) | belum |
+| `econ.micro.tobit` | T2 | likelihood Tobit BFGS langsung pada data tersensor sintetik (n=300) | belum |
+| `econ.micro.heckman_two_step` | T2 | statsmodels `Probit` tahap pertama dan OLS manual dengan lambda (n=300) | belum |
+| `econ.micro.quantile_regression` | T2 | statsmodels `QuantReg` pada noise heteroskedastik (n=300) | belum |
+| `econ.post.wald_test` | T2 | statsmodels `wald_test` pada data sintetik (n=400) | belum |
+| `econ.post.lincom` | T2 | kombinasi linear manual dari kovarians statsmodels (n=400) | belum |
+| `econ.post.nlcom` | T2 | metode delta manual pada kovarians statsmodels (n=400) | belum |
+| `econ.post.likelihood_ratio_test` | T2 | 2(llf-llr) dan n log RSS pada data sintetik (n=400) | belum |
+| `econ.post.information_criteria` | T2 | AIC/BIC statsmodels pada data sintetik (n=400) | belum |
 
 ## Keterbatasan
 
