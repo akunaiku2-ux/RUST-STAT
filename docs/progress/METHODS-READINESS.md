@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 108 | 0 | 143 |
+| P1 | `not_ready` | 109 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -123,6 +123,7 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `causal.did.imputation_borusyak` | T2 | proyeksi bergantian langsung/numpy (48x6) | belum |
 | `causal.did.lp_did` | T2 | dummy-OLS proyeksi lokal langsung/numpy (48x6) | belum |
 | `causal.did.honest_did` | T2 | hitungan langsung dari koefisien studi peristiwa (48x6) | belum |
+| `causal.sdid.synthetic_did` | T2 | implementasi SLSQP langsung masalah bobot pada panel sintetik (48x6) | belum |
 
 ## Keterbatasan
 
