@@ -13,7 +13,7 @@ control pool and periods before `g` as pre-periods:
 - Unit weights `omega` over never-treated units solve the
   ridge-regularised simplex problem
 
-  ```
+  ```text
   min  sum_{t<g} (sum_i omega_i Y_it - mean_tr Y_t)^2
        + zeta^2 ||omega||^2,   omega >= 0, sum omega = 1,
   ```
@@ -21,14 +21,16 @@ control pool and periods before `g` as pre-periods:
   with `zeta^2 = sqrt(N_tr * T_post) * sigma2`, where `sigma2` is
   the mean squared first difference of treated outcomes over
   pre-periods.
+
 - Time weights `lambda` over pre-periods solve analogously
 
-  ```
+  ```text
   min  sum_i omega_i (sum_{t<g} lambda_t Y_it - mean_post Y_i)^2
        + zeta^2 ||lambda||^2,  lambda >= 0, sum lambda = 1,
   ```
 
   over the never-treated units with their unit weights.
+
 - With `lambda_tilde` equal to `-lambda_t` on pre-periods and
   `1/T_post` on post-periods, and `u_i = sum_t lambda_tilde_t
   Y_it`, the cohort effect is
