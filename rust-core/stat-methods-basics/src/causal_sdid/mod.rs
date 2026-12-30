@@ -62,7 +62,9 @@ fn simplex_qp(a: &Matrix, b: &[f64], ridge: f64) -> Vec<f64> {
             .collect()
     };
     // Power iteration for lambda_max(A'A + ridge I).
-    let mut v: Vec<f64> = (0..n).map(|j| libm::sin(1.7 * (j as f64 + 1.0)) + 0.3).collect();
+    let mut v: Vec<f64> = (0..n)
+        .map(|j| libm::sin(1.7 * (j as f64 + 1.0)) + 0.3)
+        .collect();
     let norm = v.iter().map(|x| x * x).sum::<f64>().sqrt().max(1e-300);
     v.iter_mut().for_each(|x| *x /= norm);
     let mut lambda = 0.0;
@@ -81,9 +83,7 @@ fn simplex_qp(a: &Matrix, b: &[f64], ridge: f64) -> Vec<f64> {
             .map(|i| (0..n).map(|j| a[(i, j)] * x[j]).sum::<f64>() - b[i])
             .collect();
         (0..n)
-            .map(|j| {
-                2.0 * (0..m).map(|i| a[(i, j)] * ax[i]).sum::<f64>() + 2.0 * ridge * x[j]
-            })
+            .map(|j| 2.0 * (0..m).map(|i| a[(i, j)] * ax[i]).sum::<f64>() + 2.0 * ridge * x[j])
             .collect()
     };
     let mut x = vec![1.0 / n as f64; n];
@@ -134,11 +134,7 @@ fn cohort_sdid(frame: &DidFrame, g: f64, controls: &[usize]) -> Option<CohortFit
         .into_iter()
         .filter(|&u| complete(u))
         .collect();
-    let controls: Vec<usize> = controls
-        .iter()
-        .copied()
-        .filter(|&u| complete(u))
-        .collect();
+    let controls: Vec<usize> = controls.iter().copied().filter(|&u| complete(u)).collect();
     if treated.is_empty() || controls.is_empty() {
         return None;
     }
@@ -157,9 +153,7 @@ fn cohort_sdid(frame: &DidFrame, g: f64, controls: &[usize]) -> Option<CohortFit
     let sigma2: f64 = diffs.iter().map(|d| d * d).sum::<f64>() / diffs.len() as f64;
     let zeta2 = (n_tr as f64 * post.len() as f64).sqrt() * sigma2;
     // Unit weights.
-    let a_unit = Matrix::from_fn(pre.len(), controls.len(), |i, j| {
-        y(controls[j], pre[i])
-    });
+    let a_unit = Matrix::from_fn(pre.len(), controls.len(), |i, j| y(controls[j], pre[i]));
     let b_unit: Vec<f64> = pre
         .iter()
         .map(|&t| treated.iter().map(|&u| y(u, t)).sum::<f64>() / n_tr as f64)
@@ -173,9 +167,7 @@ fn cohort_sdid(frame: &DidFrame, g: f64, controls: &[usize]) -> Option<CohortFit
         .iter()
         .enumerate()
         .map(|(i, &u)| {
-            omega[i].sqrt()
-                * post.iter().map(|&t| y(u, t)).sum::<f64>()
-                / post.len() as f64
+            omega[i].sqrt() * post.iter().map(|&t| y(u, t)).sum::<f64>() / post.len() as f64
         })
         .collect();
     let lambda = simplex_qp(&a_time, &b_time, zeta2);
@@ -317,10 +309,7 @@ impl Method for SdidMethod {
                     );
                 }
             } else {
-                let wsum: f64 = fits
-                    .iter()
-                    .map(|f| (f.n_treated * f.t_post) as f64)
-                    .sum();
+                let wsum: f64 = fits.iter().map(|f| (f.n_treated * f.t_post) as f64).sum();
                 let est: f64 = fits
                     .iter()
                     .map(|f| (f.n_treated * f.t_post) as f64 * f.tau)
