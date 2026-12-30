@@ -69,10 +69,7 @@ fn match_frame(
     })
 }
 
-fn validate_matching(
-    cx: &ValidateCx<'_>,
-    request: &MethodRequest,
-) -> ValidationReport {
+fn validate_matching(cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
     let mut report = crate::econ_ts::validate_unweighted(cx);
     for key in [RESPONSE, TREATMENT, COVARIATES] {
         report.merge(check_numeric(cx, request.role(key), key));
@@ -93,11 +90,7 @@ fn design(frame: &MatchFrame, intercept: bool) -> Matrix {
     let cols = k + usize::from(intercept);
     Matrix::from_fn(frame.n, cols, |i, j| {
         if intercept {
-            if j == 0 {
-                1.0
-            } else {
-                frame.covs[j - 1][i]
-            }
+            if j == 0 { 1.0 } else { frame.covs[j - 1][i] }
         } else {
             frame.covs[j][i]
         }
@@ -105,10 +98,7 @@ fn design(frame: &MatchFrame, intercept: bool) -> Matrix {
 }
 
 /// Propensity fit: returns (fitted probabilities, linear predictors).
-fn ps_fit(
-    frame: &MatchFrame,
-    intercept: bool,
-) -> Option<(Vec<f64>, Vec<f64>)> {
+fn ps_fit(frame: &MatchFrame, intercept: bool) -> Option<(Vec<f64>, Vec<f64>)> {
     let x = design(frame, intercept);
     let y01: Vec<f64> = frame.treat.iter().map(|&b| f64::from(b)).collect();
     let fit = logit_binary(&x, &y01)?;
@@ -138,7 +128,7 @@ fn nn_match(
                 }
             }
             match (best, caliper) {
-                (Some((j, dd)), Some(cap)) if dd > cap => None,
+                (Some((_j, dd)), Some(cap)) if dd > cap => None,
                 (Some((j, _)), _) => Some(j),
                 _ => None,
             }
@@ -164,13 +154,9 @@ fn sample_sd(values: &[f64]) -> Option<f64> {
         return None;
     }
     let mean = values.iter().sum::<f64>() / values.len() as f64;
-    let var = values.iter().map(|v| (v - mean) * (v - mean)).sum::<f64>()
-        / (values.len() - 1) as f64;
-    if var >= 0.0 {
-        Some(var.sqrt())
-    } else {
-        None
-    }
+    let var =
+        values.iter().map(|v| (v - mean) * (v - mean)).sum::<f64>() / (values.len() - 1) as f64;
+    if var >= 0.0 { Some(var.sqrt()) } else { None }
 }
 
 fn effect_table(lead: &[Column]) -> stat_report::TableBuilder {
@@ -285,7 +271,11 @@ impl Method for PsmMethod {
             let fit = ps_fit(&frame, true);
             let (est, se, n_matched, n_unique) = match &fit {
                 Some((p, eta)) => {
-                    let dist: Vec<f64> = if by_propensity { p.clone() } else { eta.clone() };
+                    let dist: Vec<f64> = if by_propensity {
+                        p.clone()
+                    } else {
+                        eta.clone()
+                    };
                     let dt: Vec<f64> = tr.iter().map(|&i| dist[i]).collect();
                     let dc: Vec<f64> = co.iter().map(|&i| dist[i]).collect();
                     let cap = if caliper_opt > 0.0 {
@@ -306,13 +296,9 @@ impl Method for PsmMethod {
                     if n_matched == 0 {
                         (None, None, n_matched, n_unique)
                     } else {
-                        let att =
-                            diffs.iter().sum::<f64>() / n_matched as f64;
+                        let att = diffs.iter().sum::<f64>() / n_matched as f64;
                         let se = if n_matched >= 2 {
-                            let var = diffs
-                                .iter()
-                                .map(|d| (d - att) * (d - att))
-                                .sum::<f64>()
+                            let var = diffs.iter().map(|d| (d - att) * (d - att)).sum::<f64>()
                                 / (n_matched as f64 * (n_matched - 1) as f64);
                             if var >= 0.0 { Some(var.sqrt()) } else { None }
                         } else {
@@ -475,12 +461,7 @@ fn wmean_var(values: &[f64], weights: &[f64]) -> Option<(f64, f64)> {
     if !(wsum > 0.0) {
         return None;
     }
-    let mean: f64 = values
-        .iter()
-        .zip(weights)
-        .map(|(v, w)| v * w)
-        .sum::<f64>()
-        / wsum;
+    let mean: f64 = values.iter().zip(weights).map(|(v, w)| v * w).sum::<f64>() / wsum;
     let var: f64 = values
         .iter()
         .zip(weights)
@@ -490,12 +471,7 @@ fn wmean_var(values: &[f64], weights: &[f64]) -> Option<(f64, f64)> {
     Some((mean, var))
 }
 
-fn smd_and_vr(
-    xt: &[f64],
-    wt: &[f64],
-    xc: &[f64],
-    wc: &[f64],
-) -> (Option<f64>, Option<f64>) {
+fn smd_and_vr(xt: &[f64], wt: &[f64], xc: &[f64], wc: &[f64]) -> (Option<f64>, Option<f64>) {
     let (Some((mt, vt)), Some((mc, vc))) = (wmean_var(xt, wt), wmean_var(xc, wc)) else {
         return (None, None);
     };
@@ -547,10 +523,22 @@ impl Method for BalanceMethod {
         let client_groups = groups(cx, &mut result);
         let mut bal_tbl = table("balance", w("Keseimbangan", "Balance"), &lead)
             .column(Column::text("covariate", w("Kovariat", "Covariate")))
-            .column(Column::num("smd_before", w("SMD sebelum", "SMD before"), 10))
+            .column(Column::num(
+                "smd_before",
+                w("SMD sebelum", "SMD before"),
+                10,
+            ))
             .column(Column::num("smd_after", w("SMD sesudah", "SMD after"), 10))
-            .column(Column::num("var_ratio_before", w("Rasio varians sebelum", "Variance ratio before"), 10))
-            .column(Column::num("var_ratio_after", w("Rasio varians sesudah", "Variance ratio after"), 10));
+            .column(Column::num(
+                "var_ratio_before",
+                w("Rasio varians sebelum", "Variance ratio before"),
+                10,
+            ))
+            .column(Column::num(
+                "var_ratio_after",
+                w("Rasio varians sesudah", "Variance ratio after"),
+                10,
+            ));
         let mut summary = summary_table(&lead);
         for group in &client_groups {
             cx.check_cancelled()?;
@@ -566,10 +554,8 @@ impl Method for BalanceMethod {
                 None => vec![None; tr.len()],
             };
             let mut use_counts = vec![0.0; co.len()];
-            for m in &matches {
-                if let Some(j) = m {
-                    use_counts[*j] += 1.0;
-                }
+            for j in matches.iter().flatten() {
+                use_counts[*j] += 1.0;
             }
             let ones_t = vec![1.0; tr.len()];
             let ones_c = vec![1.0; co.len()];
