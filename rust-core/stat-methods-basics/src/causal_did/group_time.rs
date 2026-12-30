@@ -9,7 +9,7 @@ use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
 use stat_report::{Cell, Column, Words};
 
 use super::{
-    DidFrame,base_descriptor, did_frame, err_no_cells, fe_ols, push_summary_row, ref_sun_abraham,
+    DidFrame, base_descriptor, did_frame, err_no_cells, fe_ols, push_summary_row, ref_sun_abraham,
     summary_table, validate_did, z_p,
 };
 use crate::descriptives::table;
@@ -60,7 +60,7 @@ fn cs_cells(frame: &DidFrame, not_yet: bool) -> Vec<CsCell> {
     let mut cells = Vec::new();
     for g in frame.cohorts() {
         let base = g - 1.0;
-        if !frame.times.iter().any(|&t| t == base) {
+        if !frame.times.contains(&base) {
             continue;
         }
         for &t in &frame.times {
@@ -78,15 +78,21 @@ fn cs_cells(frame: &DidFrame, not_yet: bool) -> Vec<CsCell> {
             let control_units: Vec<usize> = (0..n_units)
                 .filter(|&u| {
                     let cg = frame.cohort_of_unit[u];
-                    let eligible = if not_yet { cg == 0.0 || cg > t } else { cg == 0.0 };
+                    let eligible = if not_yet {
+                        cg == 0.0 || cg > t
+                    } else {
+                        cg == 0.0
+                    };
                     eligible && frame.y_at(u, t).is_some() && frame.y_at(u, base).is_some()
                 })
                 .collect();
             if control_units.is_empty() {
                 continue;
             }
-            let delta = |u: usize| frame.y_at(u, t).unwrap_or(0.0) - frame.y_at(u, base).unwrap_or(0.0);
-            let mu_g = treated_units.iter().map(|&u| delta(u)).sum::<f64>() / treated_units.len() as f64;
+            let delta =
+                |u: usize| frame.y_at(u, t).unwrap_or(0.0) - frame.y_at(u, base).unwrap_or(0.0);
+            let mu_g =
+                treated_units.iter().map(|&u| delta(u)).sum::<f64>() / treated_units.len() as f64;
             let mu_c =
                 control_units.iter().map(|&u| delta(u)).sum::<f64>() / control_units.len() as f64;
             let pi_g = treated_units.len() as f64 / n_units.max(1) as f64;
@@ -116,11 +122,7 @@ struct AggRow {
     se: f64,
 }
 
-fn combine_cells(
-    frame: &DidFrame,
-    cells: &[&CsCell],
-    weights: &[f64],
-) -> (f64, f64) {
+fn combine_cells(frame: &DidFrame, cells: &[&CsCell], weights: &[f64]) -> (f64, f64) {
     let est: f64 = cells.iter().zip(weights).map(|(c, w)| w * c.est).sum();
     let n_units = frame.n_units().max(1) as f64;
     let mut total = 0.0;
@@ -188,19 +190,14 @@ fn cs_aggregate(frame: &DidFrame, cells: &[CsCell], kind: &str) -> Vec<AggRow> {
             .collect(),
         _ => {
             // dynamic (event time)
-            let mut events: Vec<i64> = cells
-                .iter()
-                .map(|c| (c.t - c.g) as i64)
-                .collect();
+            let mut events: Vec<i64> = cells.iter().map(|c| (c.t - c.g) as i64).collect();
             events.sort_unstable();
             events.dedup();
             events
                 .iter()
                 .filter_map(|&e| {
-                    let refs: Vec<&CsCell> = cells
-                        .iter()
-                        .filter(|c| (c.t - c.g) as i64 == e)
-                        .collect();
+                    let refs: Vec<&CsCell> =
+                        cells.iter().filter(|c| (c.t - c.g) as i64 == e).collect();
                     let wsum: f64 = refs.iter().map(|c| c.n_treated as f64).sum();
                     if refs.is_empty() || wsum == 0.0 {
                         return None;
@@ -418,13 +415,19 @@ impl Method for SaMethod {
         let client_groups = groups(cx, &mut result);
         let mut ce_tbl = table("cohort_effects", w("Efek kohort", "Cohort effects"), &lead)
             .column(Column::int("cohort", w("Kohort g", "Cohort g")))
-            .column(Column::int("rel_period", w("Periode relatif", "Relative period")))
+            .column(Column::int(
+                "rel_period",
+                w("Periode relatif", "Relative period"),
+            ))
             .column(Column::num("estimate", w("Taksiran", "Estimate"), 10))
             .column(Column::num("se", w("Galat baku", "Std. error"), 10))
             .column(Column::num("t", w("t", "t"), 10))
             .column(Column::p("p", w("nilai-p", "p-value")));
         let mut dyn_tbl = table("dynamic", w("Dinamis", "Dynamic"), &lead)
-            .column(Column::int("rel_period", w("Periode relatif", "Relative period")))
+            .column(Column::int(
+                "rel_period",
+                w("Periode relatif", "Relative period"),
+            ))
             .column(Column::num("estimate", w("Taksiran", "Estimate"), 10))
             .column(Column::num("se", w("Galat baku", "Std. error"), 10))
             .column(Column::num("t", w("t", "t"), 10))
@@ -443,7 +446,11 @@ impl Method for SaMethod {
             let fit = fe_ols(&frame, &cols);
             let reason = reason_absorbed();
             let (df_resid, get_beta, get_se) = match &fit {
-                Some(f) => (f.df_resid, f.beta.clone(), (0..cols.len()).map(|j| f.se_of(j)).collect::<Vec<_>>()),
+                Some(f) => (
+                    f.df_resid,
+                    f.beta.clone(),
+                    (0..cols.len()).map(|j| f.se_of(j)).collect::<Vec<_>>(),
+                ),
                 None => (0, vec![None; cols.len()], vec![None; cols.len()]),
             };
             for cell in &cells {
@@ -460,11 +467,7 @@ impl Method for SaMethod {
                 ce_tbl.row(row);
             }
             // Dynamic aggregation for e >= 0.
-            let mut events: Vec<i64> = cells
-                .iter()
-                .filter(|c| c.e >= 0)
-                .map(|c| c.e)
-                .collect();
+            let mut events: Vec<i64> = cells.iter().filter(|c| c.e >= 0).map(|c| c.e).collect();
             events.sort_unstable();
             events.dedup();
             for e in events {

@@ -38,11 +38,7 @@ pub(crate) fn err_invalid(id: &str, en: &str) -> EngineError {
 }
 
 pub(crate) fn err_no_cells(id: &str, en: &str) -> EngineError {
-    EngineError::new(
-        ErrorCode::InvalidRequest,
-        id.to_string(),
-        en.to_string(),
-    )
+    EngineError::new(ErrorCode::InvalidRequest, id.to_string(), en.to_string())
 }
 
 /// The complete-case DiD panel with dense unit/time indices.
@@ -71,9 +67,7 @@ impl DidFrame {
     /// Outcome of a unit at a time value, when observed.
     pub fn y_at(&self, unit_pos: usize, time_value: f64) -> Option<f64> {
         let time_pos = self.times.iter().position(|&t| t == time_value)?;
-        self.row_of
-            .get(&(unit_pos, time_pos))
-            .map(|&r| self.y[r])
+        self.row_of.get(&(unit_pos, time_pos)).map(|&r| self.y[r])
     }
 
     /// Sorted positive cohorts present among the units.
@@ -100,7 +94,7 @@ impl DidFrame {
     }
 
     pub fn has_never(&self) -> bool {
-        self.cohort_of_unit.iter().any(|&g| g == 0.0)
+        self.cohort_of_unit.contains(&0.0)
     }
 }
 
@@ -249,9 +243,7 @@ pub(crate) fn validate_did(
             && let Some(vals) = col.numeric()
             && vals.iter().any(|v| v.is_finite() && v.fract() != 0.0)
         {
-            report.push(
-                Issue::warning(code, id_msg, en_msg).with_slot(key),
-            );
+            report.push(Issue::warning(code, id_msg, en_msg).with_slot(key));
         }
     }
     report
@@ -259,7 +251,12 @@ pub(crate) fn validate_did(
 
 /// Descriptor helper: response/unit/time/first_treat slots, plus
 /// covariates when `with_covariates`.
-pub(crate) fn base_descriptor(mid: &str, title_id: &str, title_en: &str, with_covariates: bool) -> MethodDescriptor {
+pub(crate) fn base_descriptor(
+    mid: &str,
+    title_id: &str,
+    title_en: &str,
+    with_covariates: bool,
+) -> MethodDescriptor {
     let mut d = MethodDescriptor::new(mid, title_id, title_en)
         .with_profiles(&PROFILES)
         .with_slot(numeric_slot(RESPONSE, "Respons", "Response").with_count(1, Some(1)))
@@ -269,9 +266,7 @@ pub(crate) fn base_descriptor(mid: &str, title_id: &str, title_en: &str, with_co
             numeric_slot(FIRST_TREAT, "Pertama dirawat", "First treated").with_count(1, Some(1)),
         );
     if with_covariates {
-        d = d.with_slot(
-            numeric_slot(COVARIATES, "Kovariat", "Covariates").with_count(0, Some(16)),
-        );
+        d = d.with_slot(numeric_slot(COVARIATES, "Kovariat", "Covariates").with_count(0, Some(16)));
     }
     d
 }
@@ -318,8 +313,8 @@ pub(crate) fn fe_ols(frame: &DidFrame, x_cols: &[Vec<f64>]) -> Option<FeFit> {
     if kept.is_empty() {
         return None;
     }
-    let df_signed = n as i64 - frame.n_units() as i64 - frame.n_times() as i64 + 1
-        - kept.len() as i64;
+    let df_signed =
+        n as i64 - frame.n_units() as i64 - frame.n_times() as i64 + 1 - kept.len() as i64;
     let df_resid = usize::try_from(df_signed.max(0)).unwrap_or(0);
     let mut cov = Matrix::from_fn(k, k, |_, _| f64::NAN);
     if df_resid > 0 {
@@ -343,11 +338,7 @@ pub(crate) fn fe_ols(frame: &DidFrame, x_cols: &[Vec<f64>]) -> Option<FeFit> {
     })
 }
 
-pub(crate) fn t_p(
-    estimate: Option<f64>,
-    se: Option<f64>,
-    df: usize,
-) -> (Option<f64>, Option<f64>) {
+pub(crate) fn t_p(estimate: Option<f64>, se: Option<f64>, df: usize) -> (Option<f64>, Option<f64>) {
     match (estimate, se) {
         (Some(b), Some(s)) if s > 0.0 && df > 0 => {
             let t = b / s;
@@ -551,13 +542,12 @@ impl Method for TwfeMethod {
         let mut result = result_of(self.descriptor());
         let lead = split_columns(&cx.data);
         let client_groups = groups(cx, &mut result);
-        let mut effect_tbl =
-            table("effect", w("Efek", "Effect"), &lead)
-                .column(Column::text("term", w("Istilah", "Term")))
-                .column(Column::num("estimate", w("Taksiran", "Estimate"), 10))
-                .column(Column::num("se", w("Galat baku", "Std. error"), 10))
-                .column(Column::num("t", w("t", "t"), 10))
-                .column(Column::p("p", w("nilai-p", "p-value")));
+        let mut effect_tbl = table("effect", w("Efek", "Effect"), &lead)
+            .column(Column::text("term", w("Istilah", "Term")))
+            .column(Column::num("estimate", w("Taksiran", "Estimate"), 10))
+            .column(Column::num("se", w("Galat baku", "Std. error"), 10))
+            .column(Column::num("t", w("t", "t"), 10))
+            .column(Column::p("p", w("nilai-p", "p-value")));
         let mut summary = summary_table(&lead);
         for group in &client_groups {
             cx.check_cancelled()?;
@@ -700,12 +690,15 @@ impl Method for PretestMethod {
         let mut result = result_of(self.descriptor());
         let lead = split_columns(&cx.data);
         let client_groups = groups(cx, &mut result);
-        let mut pre_tbl =
-            table("pretest", w("Uji awal", "Pre-test"), &lead)
-                .column(Column::num("statistic", w("Statistik F", "F statistic"), 10))
-                .column(Column::int("df_num", w("db pembilang", "Numerator df")))
-                .column(Column::int("df_den", w("db penyebut", "Denominator df")))
-                .column(Column::p("p", w("nilai-p", "p-value")));
+        let mut pre_tbl = table("pretest", w("Uji awal", "Pre-test"), &lead)
+            .column(Column::num(
+                "statistic",
+                w("Statistik F", "F statistic"),
+                10,
+            ))
+            .column(Column::int("df_num", w("db pembilang", "Numerator df")))
+            .column(Column::int("df_den", w("db penyebut", "Denominator df")))
+            .column(Column::p("p", w("nilai-p", "p-value")));
         let mut summary = summary_table(&lead);
         for group in &client_groups {
             cx.check_cancelled()?;
@@ -831,13 +824,12 @@ impl Method for HonestMethod {
         let mut result = result_of(self.descriptor());
         let lead = split_columns(&cx.data);
         let client_groups = groups(cx, &mut result);
-        let mut sens_tbl =
-            table("sensitivity", w("Sensitivitas", "Sensitivity"), &lead)
-                .column(Column::int("horizon", w("Horizon", "Horizon")))
-                .column(Column::num("estimate", w("Taksiran", "Estimate"), 10))
-                .column(Column::num("se", w("Galat baku", "Std. error"), 10))
-                .column(Column::num("lower", w("Bawah", "Lower"), 10))
-                .column(Column::num("upper", w("Atas", "Upper"), 10));
+        let mut sens_tbl = table("sensitivity", w("Sensitivitas", "Sensitivity"), &lead)
+            .column(Column::int("horizon", w("Horizon", "Horizon")))
+            .column(Column::num("estimate", w("Taksiran", "Estimate"), 10))
+            .column(Column::num("se", w("Galat baku", "Std. error"), 10))
+            .column(Column::num("lower", w("Bawah", "Lower"), 10))
+            .column(Column::num("upper", w("Atas", "Upper"), 10));
         let mut summary = summary_table(&lead);
         for group in &client_groups {
             cx.check_cancelled()?;
@@ -882,9 +874,7 @@ impl Method for HonestMethod {
                     let pos = ev.periods.iter().position(|&e| e == horizon);
                     match pos {
                         Some(j) => match (ev.fit.beta[j], ev.fit.se_of(j)) {
-                            (Some(b), Some(s)) => {
-                                Some(((b.abs() - zcrit * s) / mp).max(0.0))
-                            }
+                            (Some(b), Some(s)) => Some(((b.abs() - zcrit * s) / mp).max(0.0)),
                             _ => None,
                         },
                         None => None,
