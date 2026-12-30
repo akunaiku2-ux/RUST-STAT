@@ -94,7 +94,7 @@ impl DidFrame {
         self.cohort_of_unit
             .iter()
             .enumerate()
-            .filter(|(_, &g)| g == cohort)
+            .filter(|(_, g)| *g == cohort)
             .map(|(i, _)| i)
             .collect()
     }
@@ -747,7 +747,7 @@ fn pretest_stats(ev: &EventFit) -> (Option<f64>, Option<f64>, Option<f64>, Optio
         .periods
         .iter()
         .enumerate()
-        .filter(|(_, &e)| e <= -2)
+        .filter(|(_, e)| *e <= -2)
         .map(|(j, _)| j)
         .collect();
     if idx.is_empty() || ev.fit.beta.iter().any(|b| b.is_none()) {
@@ -847,7 +847,7 @@ impl Method for HonestMethod {
                 ev.periods
                     .iter()
                     .enumerate()
-                    .filter(|(_, &e)| e <= -2)
+                    .filter(|(_, e)| *e <= -2)
                     .filter_map(|(j, _)| ev.fit.beta[j].map(f64::abs))
                     .reduce(f64::max)
             });

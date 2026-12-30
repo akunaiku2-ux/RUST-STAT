@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use stat_contract::{
-    MethodDescriptor, MethodRequest, MethodResult, OptionSpec, ValidationReport,
+    EngineError, MethodDescriptor, MethodRequest, MethodResult, OptionSpec, ValidationReport,
     VerificationLevel,
 };
 use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
@@ -137,7 +137,7 @@ fn bjs_aggregate(frame: &DidFrame, tau: &[(usize, f64)], kind: &str) -> Vec<BjsR
             for &g in &frame.cohorts() {
                 let sel: Vec<&(usize, f64)> = tau
                     .iter()
-                    .filter(|&&(r, _)| frame.cohort_of_unit[frame.unit_idx[r]] == g)
+                    .filter(|pair| frame.cohort_of_unit[frame.unit_idx[pair.0]] == g)
                     .collect();
                 if !sel.is_empty() {
                     groups.push((format!("g={}", g as i64), sel));
@@ -148,7 +148,7 @@ fn bjs_aggregate(frame: &DidFrame, tau: &[(usize, f64)], kind: &str) -> Vec<BjsR
             for &t in &frame.times {
                 let sel: Vec<&(usize, f64)> = tau
                     .iter()
-                    .filter(|&&(r, _)| frame.times[frame.time_idx[r]] == t)
+                    .filter(|pair| frame.times[frame.time_idx[pair.0]] == t)
                     .collect();
                 if !sel.is_empty() {
                     groups.push((format!("t={}", t as i64), sel));
@@ -168,9 +168,9 @@ fn bjs_aggregate(frame: &DidFrame, tau: &[(usize, f64)], kind: &str) -> Vec<BjsR
             for e in events {
                 let sel: Vec<&(usize, f64)> = tau
                     .iter()
-                    .filter(|&&(r, _)| {
-                        frame.times[frame.time_idx[r]] as i64
-                            - frame.cohort_of_unit[frame.unit_idx[r]] as i64
+                    .filter(|pair| {
+                        frame.times[frame.time_idx[pair.0]] as i64
+                            - frame.cohort_of_unit[frame.unit_idx[pair.0]] as i64
                             == e
                     })
                     .collect();

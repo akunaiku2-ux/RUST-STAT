@@ -2,7 +2,7 @@
 //! interaction-weighted estimator.
 
 use stat_contract::{
-    MethodDescriptor, MethodRequest, MethodResult, OptionSpec, ValidationReport,
+    EngineError, MethodDescriptor, MethodRequest, MethodResult, OptionSpec, ValidationReport,
     VerificationLevel,
 };
 use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
