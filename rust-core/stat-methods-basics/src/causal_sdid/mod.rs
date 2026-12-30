@@ -88,7 +88,7 @@ fn simplex_qp(a: &Matrix, b: &[f64], ridge: f64) -> Vec<f64> {
     };
     let mut x = vec![1.0 / n as f64; n];
     let mut y = x.clone();
-    let mut t = 1.0;
+    let mut t: f64 = 1.0;
     for _ in 0..8000 {
         let g = grad(&y);
         let stepped: Vec<f64> = y
