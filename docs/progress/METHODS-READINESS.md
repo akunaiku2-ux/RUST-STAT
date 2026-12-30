@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 100 | 0 | 143 |
+| P1 | `not_ready` | 108 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -115,6 +115,14 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `econ.post.nlcom` | T2 | metode delta manual pada kovarians statsmodels (n=400) | belum |
 | `econ.post.likelihood_ratio_test` | T2 | 2(llf-llr) dan n log RSS pada data sintetik (n=400) | belum |
 | `econ.post.information_criteria` | T2 | AIC/BIC statsmodels pada data sintetik (n=400) | belum |
+| `causal.did.twfe_classic` | T2 | dummy-OLS langsung/numpy pada panel bertahap sintetik (48x6) | belum |
+| `causal.did.event_study` | T2 | dummy-OLS langsung/numpy pada panel bertahap sintetik (48x6) | belum |
+| `causal.did.parallel_trends_pretest` | T2 | uji Wald langsung pada koefisien dummy-OLS (48x6) | belum |
+| `causal.did.callaway_santanna` | T2 | rumus ATT(g,t) dan fungsi pengaruh langsung (48x6) | belum |
+| `causal.did.sun_abraham` | T2 | regresi jenuh dummy-OLS langsung/numpy (48x6) | belum |
+| `causal.did.imputation_borusyak` | T2 | proyeksi bergantian langsung/numpy (48x6) | belum |
+| `causal.did.lp_did` | T2 | dummy-OLS proyeksi lokal langsung/numpy (48x6) | belum |
+| `causal.did.honest_did` | T2 | hitungan langsung dari koefisien studi peristiwa (48x6) | belum |
 
 ## Keterbatasan
 
