@@ -152,7 +152,7 @@ fn generate(root: &Path, options: &Options) -> Result<Vec<String>, String> {
     if let Err(error) = compare_packages(&expected, &actual) {
         return Err(format!(
             "{error}\n{}\nmetadata-only packages (workspace feature unification): {metadata_only:?}",
-            graph_details(&metadata, &tree, &expected, &actual)
+            graph_details(&metadata, &expected, &actual)
         ));
     }
     let assets = std::fs::read_to_string(root.join(ASSETS))
@@ -181,7 +181,7 @@ fn generate(root: &Path, options: &Options) -> Result<Vec<String>, String> {
             rendered.text.len()
         ),
         format!(
-            "graph evidence: {} and {}",
+            "graph evidence: {}, {}, and {}",
             json_path.display(),
             metadata_path.display(),
             tree_path.display()
@@ -558,7 +558,6 @@ fn compare_packages(
 /// the package-selected cargo-about graph.
 fn graph_details(
     metadata: &Value,
-    tree: &BTreeSet<Package>,
     expected: &BTreeSet<Package>,
     actual: &BTreeSet<Package>,
 ) -> String {
@@ -608,7 +607,7 @@ fn graph_details(
                         "  <- {} {} kinds={} parent_features={}",
                         parent_pair.0, parent_pair.1, dependency["dep_kinds"], parent["features"]
                     );
-                    if tree.contains(&parent_pair) {
+                    if expected.contains(&parent_pair) {
                         relevant.push(line);
                     } else {
                         outside.push(line);
@@ -690,7 +689,7 @@ mod tests {
         assert!(packages.contains(&("normal".to_string(), "1".to_string())));
         assert!(packages.contains(&("build".to_string(), "1".to_string())));
         assert!(!packages.contains(&("dev".to_string(), "1".to_string())));
-        let details = graph_details(&metadata, &packages, &packages, &BTreeSet::new());
+        let details = graph_details(&metadata, &packages, &BTreeSet::new());
         assert!(details.contains("missing normal 1"));
         assert!(details.contains("kinds="));
     }
