@@ -35,7 +35,7 @@ the logit propensity score give pseudo-outcomes
 phi_i = mu1(x_i) - mu0(x_i)
         + T_i (Y_i - mu1(x_i)) / e(x_i)
         - (1 - T_i) (Y_i - mu0(x_i)) / (1 - e(x_i)),
-```text
+```
 
 with fitted propensities clipped to `[1e-10, 1 - 1e-10]`. The
 ATE is the mean of `phi_i` and its standard error the
