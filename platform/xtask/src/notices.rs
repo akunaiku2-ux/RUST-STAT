@@ -358,7 +358,19 @@ fn expected_packages(metadata: &Value) -> Result<BTreeSet<Package>, String> {
 fn cargo_tree(root: &Path, target: &str, work: &Path) -> Result<String, String> {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
     let output = Command::new(cargo)
-        .args(["tree", "--locked", "-p", "nalar-windows", "-e", "normal,build", "--prefix", "none", "--format", "{p}", "--target"])
+        .args([
+            "tree",
+            "--locked",
+            "-p",
+            "nalar-windows",
+            "-e",
+            "normal,build",
+            "--prefix",
+            "none",
+            "--format",
+            "{p}",
+            "--target",
+        ])
         .arg(target)
         .arg("--manifest-path")
         .arg(root.join(MANIFEST))
@@ -380,7 +392,10 @@ fn tree_packages(metadata: &Value, tree: &str) -> Result<BTreeSet<Package>, Stri
         .as_array()
         .ok_or("cargo metadata has no packages")?;
     let mut result = BTreeSet::new();
-    let lines: Vec<&str> = tree.lines().filter(|line| !line.trim().is_empty()).collect();
+    let lines: Vec<&str> = tree
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .collect();
     if lines.is_empty() {
         return Err("cargo tree produced no package rows".to_string());
     }
@@ -402,7 +417,9 @@ fn tree_packages(metadata: &Value, tree: &str) -> Result<BTreeSet<Package>, Stri
         let mut unique = BTreeSet::new();
         unique.extend(matches);
         if unique.len() != 1 {
-            return Err(format!("ambiguous or unknown cargo tree package: {name} {version}"));
+            return Err(format!(
+                "ambiguous or unknown cargo tree package: {name} {version}"
+            ));
         }
         result.extend(unique);
     }
