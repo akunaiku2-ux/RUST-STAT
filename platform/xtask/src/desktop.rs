@@ -15,6 +15,23 @@ pub fn prepare_smoke(target: &str) -> Result<Vec<String>, String> {
     }
 }
 
+/// Reads and closes the exact fallback dialog owned by the launched process. WM_GETTEXT is sent
+/// with a timeout because GetWindowTextW cannot read another process's control text.
+pub fn wait_for_warning(
+    process_id: u32,
+    timeout: std::time::Duration,
+) -> Result<String, String> {
+    #[cfg(windows)]
+    {
+        imp::wait_for_warning(process_id, timeout)
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (process_id, timeout);
+        Err("the fallback dialog can only be inspected on Windows".to_string())
+    }
+}
+
 #[cfg(any(windows, test))]
 fn hosted_arm64(target: &str, in_actions: bool) -> bool {
     in_actions && target.starts_with("aarch64-")
@@ -29,6 +46,8 @@ fn is_hosted_arm64_setup(target: &str, class_name: &str, title: &str, in_actions
 
 #[cfg(windows)]
 mod imp {
+    pub(super) use crate::windows_dialog::wait_for_warning;
+
     use std::collections::BTreeSet;
     use std::time::{Duration, Instant};
 

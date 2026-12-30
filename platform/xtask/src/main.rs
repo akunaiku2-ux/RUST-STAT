@@ -24,6 +24,11 @@ mod report;
 mod schema;
 mod startup;
 mod status;
+// SAFETY: this module confines the documented Win32 dialog calls, validates every HWND/PID, and
+// keeps every cross-process buffer alive for its bounded synchronous message.
+#[allow(unsafe_code)]
+#[cfg(windows)]
+mod windows_dialog;
 mod workflows;
 
 use std::path::Path;
@@ -39,8 +44,8 @@ commands:
   digest <dir>     merge the job digests below <dir> into one pull request comment
   exe [--target <triple>] [--release] [--smoke]
                    build, inspect, hash and collect Nalar.exe; optionally launch it
-  portable --target <triple> --channel <nightly|development>
-                   assemble and independently verify the five-file portable ZIP
+  portable --target <triple> --channel <nightly|development> [--profile <debug|release>]
+                   verify the five-file ZIP, clean extraction, four launches and data writes
   notices --target <triple> [--output <file>]
                    generate fail-closed dependency and asset notices
   autofix          format, lock and fix the current branch, then push and run CI

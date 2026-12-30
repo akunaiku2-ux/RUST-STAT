@@ -1,7 +1,8 @@
 //! `cargo xtask exe`: build, inspect, hash, collect, and optionally launch Nalar.exe.
 
 use std::collections::HashSet;
-use std::path::Path;
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
 use std::time::{Duration, Instant};
 
@@ -71,6 +72,21 @@ impl Options {
             smoke: true,
         }
     }
+}
+
+/// Process paths and environment for one real smoke launch. Keeping these explicit lets the
+/// portability harness prove where the application wrote instead of inheriting the runner's data.
+pub(crate) struct SmokeRequest {
+    pub executable: PathBuf,
+    pub working_directory: PathBuf,
+    pub report: PathBuf,
+    pub screenshot: PathBuf,
+    pub startup: PathBuf,
+    pub target: String,
+    pub profile: String,
+    pub arguments: Vec<OsString>,
+    pub environment: Vec<(OsString, OsString)>,
+    pub verify_warning_dialog: bool,
 }
 
 pub fn run(args: &[&str]) -> Result<ExitCode, String> {
@@ -420,22 +436,61 @@ fn sha256_hex(bytes: &[u8]) -> String {
 }
 
 fn launch_smoke(dist: &Path, target: &str, profile: &str) -> Result<Vec<String>, String> {
-    let desktop_notes = crate::desktop::prepare_smoke(target)?;
-    let executable = dist.join("Nalar.exe");
-    let screenshot = dist.join("smoke.png");
-    let report_path = dist.join("smoke.json");
-    let mut command = Command::new(&executable);
+    let request = SmokeRequest {
+        executable: dist.join("Nalar.exe"),
+        working_directory: dist.to_path_buf(),
+        report: dist.join("smoke.json"),
+        screenshot: dist.join("smoke.png"),
+        startup: dist.join("startup.json"),
+        target: target.to_string(),
+        profile: profile.to_string(),
+        arguments: Vec::new(),
+        environment: Vec::new(),
+        verify_warning_dialog: false,
+    };
+    launch_smoke_request(&request)
+}
+
+pub(crate) fn launch_smoke_request(request: &SmokeRequest) -> Result<Vec<String>, String> {
+    let desktop_notes = crate::desktop::prepare_smoke(&request.target)?;
+    let executable = &request.executable;
+    let screenshot = &request.screenshot;
+    let report_path = &request.report;
+    let mut command = Command::new(executable);
     command
-        .current_dir(dist)
-        .env("NALAR_SMOKE_SCREENSHOT", &screenshot)
-        .env("NALAR_SMOKE_REPORT", &report_path)
+        .current_dir(&request.working_directory)
+        .args(&request.arguments)
+        .envs(request.environment.iter().map(|(key, value)| (key, value)))
+        .env_remove("NALAR_SMOKE_SHOW_WARNING")
+        .env("NALAR_SMOKE_SCREENSHOT", screenshot)
+        .env("NALAR_SMOKE_REPORT", report_path)
         .env("NALAR_SMOKE_TIMEOUT_MS", "15000")
         .stdout(Stdio::null())
         .stderr(Stdio::null());
+    if request.verify_warning_dialog {
+        command.env("NALAR_SMOKE_SHOW_WARNING", "1");
+    }
     let started = Instant::now();
     let mut child = command
         .spawn()
         .map_err(|error| format!("cannot launch {}: {error}", executable.display()))?;
+    let mut warning_notes = Vec::new();
+    if request.verify_warning_dialog {
+        match crate::desktop::wait_for_warning(child.id(), STARTUP_TIMEOUT) {
+            Ok(note) => {
+                warning_notes.push(note);
+                warning_notes.push(
+                    "fallback startup timing includes dialog automation and is not a baseline sample"
+                        .to_string(),
+                );
+            }
+            Err(error) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(error);
+            }
+        }
+    }
     let startup_elapsed = match startup::measure(child.id(), started, STARTUP_TIMEOUT) {
         Ok(elapsed) => elapsed,
         Err(error) => {
@@ -462,18 +517,18 @@ fn launch_smoke(dist: &Path, target: &str, profile: &str) -> Result<Vec<String>,
         std::thread::sleep(Duration::from_millis(50));
     };
     let process_wall = started.elapsed();
-    let report_bytes = std::fs::read(&report_path).map_err(|error| {
+    let report_bytes = std::fs::read(report_path).map_err(|error| {
         format!("Nalar.exe exited with {status}, but smoke report is unavailable: {error}")
     })?;
     let report: Value = serde_json::from_slice(&report_bytes)
         .map_err(|error| format!("invalid smoke report: {error}"))?;
-    validate_smoke_report(&report, target, status.success())?;
+    validate_smoke_report(&report, &request.target, status.success())?;
     let png =
-        std::fs::read(&screenshot).map_err(|error| format!("cannot read screenshot: {error}"))?;
+        std::fs::read(screenshot).map_err(|error| format!("cannot read screenshot: {error}"))?;
     let image =
         decode_nalar_png(&png).map_err(|error| format!("invalid screenshot PNG: {error}"))?;
     validate_screenshot(&report, &image, png.len())?;
-    let binary = std::fs::read(&executable)
+    let binary = std::fs::read(executable)
         .map_err(|error| format!("cannot read {}: {error}", executable.display()))?;
     let binary_hash = sha256_hex(&binary);
     let runner = if github::in_actions() {
@@ -481,12 +536,12 @@ fn launch_smoke(dist: &Path, target: &str, profile: &str) -> Result<Vec<String>,
     } else {
         startup::LOCAL_RUNNER
     };
-    let startup_path = dist.join("startup.json");
+    let startup_path = &request.startup;
     let evidence = startup::write(
-        &startup_path,
+        startup_path,
         startup::Measurement {
-            target,
-            profile,
+            target: &request.target,
+            profile: &request.profile,
             runner,
             startup: startup_elapsed,
             process_wall,
@@ -495,6 +550,7 @@ fn launch_smoke(dist: &Path, target: &str, profile: &str) -> Result<Vec<String>,
         },
     )?;
     let mut notes = desktop_notes;
+    notes.extend(warning_notes);
     notes.extend([
         format!("Nalar.exe exited cleanly with {status}"),
         format!(

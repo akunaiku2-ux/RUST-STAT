@@ -302,6 +302,13 @@ fn raise_smoke_window(hwnd: HWND) -> Result<(), String> {
 
 fn run_smoke(options: &SmokeOptions, runtime: &RuntimeData) -> Result<(), String> {
     let window = create_window(runtime.build())?;
+    // The portable acceptance harness opts in to the real modal dialog, then reads and dismisses
+    // it cross-process. Ordinary one-shot smoke runs retain their non-blocking JSON warning.
+    if std::env::var("NALAR_SMOKE_SHOW_WARNING").as_deref() == Ok("1")
+        && let Some(warning) = runtime.warning()
+    {
+        show_data_warning(window.0, warning)?;
+    }
     raise_smoke_window(window.0)?;
     let started = Instant::now();
     let deadline = started + options.timeout;

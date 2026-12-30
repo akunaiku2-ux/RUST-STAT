@@ -130,8 +130,19 @@ fn make_portable() -> Result<ExitCode, String> {
     if notices != ExitCode::SUCCESS {
         return Ok(notices);
     }
-    let channel = if release { "nightly" } else { "development" };
-    portable::run(&["--target", exe::host_target(), "--channel", channel])
+    let (channel, profile) = if release {
+        ("nightly", "release")
+    } else {
+        ("development", "debug")
+    };
+    portable::run(&[
+        "--target",
+        exe::host_target(),
+        "--channel",
+        channel,
+        "--profile",
+        profile,
+    ])
 }
 
 fn test(lane: &str, inputs: &Inputs) -> Result<ExitCode, String> {
