@@ -59,7 +59,6 @@ struct PostFit {
     cov: Matrix,
     loglik: f64,
     rss: Option<f64>,
-    mu: Vec<f64>,
 }
 
 fn fit_post(x: &Matrix, y: &[f64], kind: ModelKind) -> Option<PostFit> {
@@ -90,7 +89,6 @@ fn fit_post(x: &Matrix, y: &[f64], kind: ModelKind) -> Option<PostFit> {
                 cov,
                 loglik,
                 rss: Some(fit.rss),
-                mu: fit.fitted,
             })
         }
         ModelKind::Logit => {
@@ -102,24 +100,16 @@ fn fit_post(x: &Matrix, y: &[f64], kind: ModelKind) -> Option<PostFit> {
                 cov,
                 loglik: fit.loglik,
                 rss: None,
-                mu: fit.fitted,
             })
         }
         ModelKind::Probit => {
             let fit = probit_fit(x, y)?;
             let cov = crate::econ_micro::invert_spd(&fit.info)?;
-            let mu = (0..x.rows())
-                .map(|i| {
-                    let eta: f64 = (0..k).map(|j| x[(i, j)] * fit.beta[j]).sum();
-                    stat_math::special::normal_cdf(eta)
-                })
-                .collect();
             Some(PostFit {
                 beta: fit.beta,
                 cov,
                 loglik: fit.loglik,
                 rss: None,
-                mu,
             })
         }
         ModelKind::Poisson => {
@@ -130,7 +120,6 @@ fn fit_post(x: &Matrix, y: &[f64], kind: ModelKind) -> Option<PostFit> {
                 cov,
                 loglik: fit.loglik,
                 rss: None,
-                mu: fit.fitted,
             })
         }
     }
