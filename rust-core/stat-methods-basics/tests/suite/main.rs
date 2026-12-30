@@ -10,6 +10,7 @@ mod dimred;
 mod discriminant;
 mod econ_micro;
 mod econ_panel;
+mod econ_post;
 mod econ_ts;
 mod explore;
 mod frequencies;
