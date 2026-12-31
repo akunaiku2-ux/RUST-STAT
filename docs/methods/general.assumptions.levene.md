@@ -55,4 +55,4 @@ Do not use it to choose between the t test with and without equal variances: tha
 
 T2, compared with published values.
 
-- NIST e-Handbook 1.3.5.10, GEAR data: median version, exact value from the data
+- NIST e-Handbook 1.3.5.10, GEAR data: median version, exact value from the data; mean and median F recomputed with SciPy 1.17.1 (P-101)

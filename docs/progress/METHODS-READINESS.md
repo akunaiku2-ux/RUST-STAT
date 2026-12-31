@@ -21,27 +21,27 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `general.descriptives.proportion_confidence_intervals` | T2 | Stata `ci`, Brown dkk. (2001), NIST 7.2.4.1 | belum |
 | `general.crosstabs.association` | T2 | NIST 7.4.5, Stata `tabulate twoway`, SAS `FREQ`, manual R | belum |
 | `general.crosstabs.risk_odds_ratio` | T2 | Newcombe (1998), Stata `epitab`, SAS `FREQ`, Fagerland dkk. | belum |
-| `general.assumptions.shapiro_wilk` | T2 | Shapiro dan Wilk (1965) dan R lewat SciPy, Stata `swilk` | belum |
+| `general.assumptions.shapiro_wilk` | T2 | Shapiro dan Wilk (1965) dan R lewat SciPy, Stata `swilk`; diverifikasi silang SciPy 1.17.1 (P-101) | belum |
 | `general.assumptions.ks_lilliefors` | T2 | Abdi dan Molin (2007), R `nortest` lewat statsmodels | belum |
-| `general.assumptions.levene` | T2 | NIST GEAR (nilai eksak dari data) | belum |
-| `general.assumptions.bartlett` | T2 | NIST GEAR (nilai eksak dari data) | belum |
+| `general.assumptions.levene` | T2 | NIST GEAR (nilai eksak dari data); diverifikasi silang SciPy 1.17.1 (P-101) | belum |
+| `general.assumptions.bartlett` | T2 | NIST GEAR (nilai eksak dari data); diverifikasi silang SciPy 1.17.1 (P-101) | belum |
 | `general.ttest.one_sample` | T2 | Stata `ttest`, SPSS (Peter 2024) | belum |
 | `general.ttest.independent` | T2 | Stata `ttest` dan `esize`, R `t.test`, SPSS (Peter 2024) | belum |
 | `general.ttest.paired` | T2 | Stata `ttest`, R `t.test`, SPSS (Peter 2024) | belum |
-| `general.anova.oneway` | T1 | NIST StRD (4 set), Stata `esizei`, SPSS (Newsom), R `PlantGrowth` | belum |
+| `general.anova.oneway` | T1 | NIST StRD (4 set), Stata `esizei`, SPSS (Newsom), R `PlantGrowth`; diverifikasi silang SciPy 1.17.1 (P-101) | belum |
 | `general.anova.twoway` | T2 | Manual SAS dan Stata (58 pasien; jenis I, II, III) | belum |
 | `general.anova.ancova` | T2 | SPSS (Field) | belum |
 | `general.anova.manova` | T2 | Stata `manova` (kain), SAS (tembikar) | belum |
 | `general.posthoc.tukey` | T2 | NIST 7.4.7.1, Stata `pwcompare` | belum |
 | `general.posthoc.bonferroni` | T2 | SPSS (handout Purdue) | belum |
 | `general.posthoc.games_howell` | T2 | Dokumentasi `rstatix` (`ToothGrowth`) | belum |
-| `general.nonpar.mann_whitney` | T2 | SciPy `mannwhitneyu`, Stata `ranksum`, Hollander & Wolfe (rank-sum) | belum |
+| `general.nonpar.mann_whitney` | T2 | SciPy `mannwhitneyu`, Stata `ranksum`, Hollander & Wolfe (rank-sum); diverifikasi silang SciPy 1.17.1 (P-101) | belum |
 | `general.nonpar.wilcoxon` | T2 | SciPy `wilcoxon`, Stata `signrank`, Hollander & Wolfe (assembly) | belum |
 | `general.nonpar.chi_square_goodness_of_fit` | T2 | R `chisq.test`, NIST StRD (SmLs02) | belum |
 | `general.nonpar.kruskal_wallis` | T2 | NIST StRD (Chrysler), data Hollander & Wolfe (rank-sum), SAS `NPAR1WAY` | belum |
-| `general.nonpar.friedman` | T2 | Hollander & Wolfe (tuna), Stata `friedman`, SciPy `friedmanchisquare` | belum |
+| `general.nonpar.friedman` | T2 | Hollander & Wolfe (tuna), Stata `friedman`, SciPy `friedmanchisquare`; diverifikasi silang SciPy 1.17.1 (P-101) | belum |
 | `general.corr.pearson` | T2 | Stata `correlate` dan `pcorr` pada dataset `auto`, data tuna Hollander & Wolfe | belum |
-| `general.corr.spearman` | T2 | Stata `spearman` (beta momen), manual SciPy `spearmanr`, data tuna Hollander & Wolfe | belum |
+| `general.corr.spearman` | T2 | Stata `spearman` (beta momen), manual SciPy `spearmanr`, data tuna Hollander & Wolfe; diverifikasi silang SciPy 1.17.1 (P-101) | belum |
 | `general.corr.kendall_tau_b` | T2 | Manual Stata `ktau`, manual SciPy `kendalltau`, data tuna Hollander & Wolfe | belum |
 | `general.corr.partial` | T2 | Stata `pcorr` pada dataset `auto` | belum |
 | `general.reliability.cronbach_alpha` | T2 | MBESS pada data `attitude` R (alpha dan interval Feldt) | belum |

@@ -77,7 +77,7 @@ impl Method for Levene {
         .with_reference(zimmerman())
         .with_verification(
             VerificationLevel::Published,
-            &["NIST e-Handbook 1.3.5.10, GEAR data: median version, exact value from the data"],
+            &["NIST e-Handbook 1.3.5.10, GEAR data: median version, exact value from the data; mean and median F recomputed with SciPy 1.17.1 (P-101)"],
         )
     }
 
