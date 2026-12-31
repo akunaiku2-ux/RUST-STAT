@@ -552,9 +552,9 @@ pub(crate) fn launch_smoke_request(request: &SmokeRequest) -> Result<Vec<String>
         std::thread::sleep(Duration::from_millis(50));
     };
     let monitor_notes = match monitor {
-        Some(monitor) => monitor.finish().map_err(|error| {
-            format!("{error}; hosted preparation notes={desktop_notes:?}")
-        })?,
+        Some(monitor) => monitor
+            .finish()
+            .map_err(|error| format!("{error}; hosted preparation notes={desktop_notes:?}"))?,
         None => Vec::new(),
     };
     let process_wall = started.elapsed();

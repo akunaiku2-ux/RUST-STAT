@@ -29,9 +29,9 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), diagnostik dan perbaikan host Start P-041
 - AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), occluder ARM64 dan orkestrasi Nightly P-041
 - AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), bukti portable release P-041
-- AGEN-1: 2026-12-29 UTC, P-041 mulai: distribusi portabel untuk halo Windows saat ini
 - AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai
 - AGEN-2: 2026-12-25 08:14 UTC, C-106: `general.posthoc` [P1] selesai
 - AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai
