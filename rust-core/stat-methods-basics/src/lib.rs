@@ -5,6 +5,11 @@
 
 mod anova;
 mod assumptions;
+pub mod causal_did;
+pub mod causal_experiment;
+pub mod causal_matching;
+pub mod causal_rdd;
+pub mod causal_sdid;
 pub mod cluster;
 mod comparison;
 pub mod corr;
@@ -16,6 +21,7 @@ pub mod discriminant;
 pub mod econ_diag;
 pub mod econ_micro;
 pub mod econ_panel;
+pub mod econ_post;
 pub mod econ_ts;
 mod frame;
 pub mod glm;
@@ -26,6 +32,8 @@ pub mod posthoc;
 pub mod reg;
 pub mod reliability;
 pub mod sample;
+pub mod sem_eval;
+pub mod sem_pls;
 pub mod survival;
 mod ttest;
 
@@ -61,4 +69,12 @@ pub fn register(registry: &mut MethodRegistry) {
     econ_diag::register(registry);
     econ_panel::register(registry);
     econ_micro::register(registry);
+    econ_post::register(registry);
+    causal_did::register(registry);
+    causal_sdid::register(registry);
+    causal_matching::register(registry);
+    causal_rdd::register(registry);
+    causal_experiment::register(registry);
+    sem_pls::register(registry);
+    sem_eval::register(registry);
 }

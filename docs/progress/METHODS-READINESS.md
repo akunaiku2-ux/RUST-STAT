@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 95 | 0 | 143 |
+| P1 | `not_ready` | 137 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -106,6 +106,52 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `econ.panel.iv_2sls` | T2 | identitas linearmodels `IV2SLS` sama dengan pooled OLS | belum |
 | `econ.panel.gmm_ab_diff` | T2 | hitungan langsung rumus Arellano-Bond pada panel dinamis sintetik | belum |
 | `econ.panel.gmm_ab_sys` | T2 | hitungan langsung rumus Blundell-Bond pada panel dinamis sintetik | belum |
+| `econ.micro.margins` | T2 | statsmodels `get_margeff` logit dan Poisson pada data sintetik (n=400) | belum |
+| `econ.micro.tobit` | T2 | likelihood Tobit BFGS langsung pada data tersensor sintetik (n=300) | belum |
+| `econ.micro.heckman_two_step` | T2 | statsmodels `Probit` tahap pertama dan OLS manual dengan lambda (n=300) | belum |
+| `econ.micro.quantile_regression` | T2 | statsmodels `QuantReg` pada noise heteroskedastik (n=300) | belum |
+| `econ.post.wald_test` | T2 | statsmodels `wald_test` pada data sintetik (n=400) | belum |
+| `econ.post.lincom` | T2 | kombinasi linear manual dari kovarians statsmodels (n=400) | belum |
+| `econ.post.nlcom` | T2 | metode delta manual pada kovarians statsmodels (n=400) | belum |
+| `econ.post.likelihood_ratio_test` | T2 | 2(llf-llr) dan n log RSS pada data sintetik (n=400) | belum |
+| `econ.post.information_criteria` | T2 | AIC/BIC statsmodels pada data sintetik (n=400) | belum |
+| `causal.did.twfe_classic` | T2 | dummy-OLS langsung/numpy pada panel bertahap sintetik (48x6) | belum |
+| `causal.did.event_study` | T2 | dummy-OLS langsung/numpy pada panel bertahap sintetik (48x6) | belum |
+| `causal.did.parallel_trends_pretest` | T2 | uji Wald langsung pada koefisien dummy-OLS (48x6) | belum |
+| `causal.did.callaway_santanna` | T2 | rumus ATT(g,t) dan fungsi pengaruh langsung (48x6) | belum |
+| `causal.did.sun_abraham` | T2 | regresi jenuh dummy-OLS langsung/numpy (48x6) | belum |
+| `causal.did.imputation_borusyak` | T2 | proyeksi bergantian langsung/numpy (48x6) | belum |
+| `causal.did.lp_did` | T2 | dummy-OLS proyeksi lokal langsung/numpy (48x6) | belum |
+| `causal.did.honest_did` | T2 | hitungan langsung dari koefisien studi peristiwa (48x6) | belum |
+| `causal.sdid.synthetic_did` | T2 | implementasi SLSQP langsung masalah bobot pada panel sintetik (48x6) | belum |
+| `causal.matching.psm` | T2 | logit statsmodels + matching NN langsung pada data sintetik (n=300) | belum |
+| `causal.matching.aipw` | T2 | pseudo-outcome langsung dari logit/OLS statsmodels (n=300) | belum |
+| `causal.matching.balance_diagnostics` | T2 | SMD langsung/numpy sebelum-sesudah matching (n=300) | belum |
+| `causal.rdd.sharp` | T2 | regresi linear lokal numpy langsung pada data sintetik (n=400) | belum |
+| `causal.rdd.fuzzy` | T2 | rasio Wald lompatan linear lokal numpy langsung (n=400) | belum |
+| `causal.experiment.difference_in_means` | T2 | selisih rerata numpy langsung pada eksperimen sintetik (n=200) | belum |
+| `sem.pls.pls_sem` | T2 | implementasi numpy langsung algoritma PLS berbobot jalur pada model sintetik (n=300) | belum |
+| `sem.pls.plsc` | T2 | implementasi numpy langsung PLSc melalui rho_A pada model sintetik (n=300) | belum |
+| `sem.pls.bootstrap` | T2 | bootstrap numpy langsung 200 ulangan pada model sintetik (n=300) | belum |
+| `sem.pls.mediation` | T2 | enumerasi jalur numpy langsung pada model sintetik (n=300) | belum |
+| `sem.pls.moderation` | T2 | implementasi numpy langsung dua tahap dan produk-indikator pada model sintetik (n=300) | belum |
+| `sem.pls.quadratic` | T2 | implementasi numpy langsung dua tahap skor kuadrat pada model sintetik (n=300) | belum |
+| `sem.pls.higher_order` | T2 | implementasi numpy langsung indikator berulang dan dua tahap pada model sintetik (n=250) | belum |
+| `sem.pls.mga` | T2 | uji permutasi numpy langsung 200 ulangan pada model sintetik (n=300) | belum |
+| `sem.pls.micom` | T2 | uji permutasi MICOM numpy langsung 200 ulangan pada model sintetik (n=300) | belum |
+| `sem.pls.fimix` | T2 | EM campuran hingga numpy langsung pada model sintetik (n=300) | belum |
+| `sem.pls.copula_endogeneity` | T2 | koreksi kopula Gaussian numpy langsung pada model sintetik (n=300) | belum |
+| `sem.pls.plspredict` | T2 | PLSpredict numpy langsung 5 lipatan pada model sintetik (n=300) | belum |
+| `sem.pls.cvpat` | T2 | CVPAT numpy langsung 5 lipatan pada model sintetik (n=300) | belum |
+| `sem.pls.ipma` | T2 | IPMA numpy langsung pada model sintetik (n=300) | belum |
+| `sem.pls.nca` | T2 | implementasi numpy langsung efek CE-FDH/CR-FDH, uji permutasi 200 ulangan, dan bottleneck pada model sintetik (n=300) | belum |
+| `sem.eval.htmt` | T2 | implementasi numpy langsung HTMT pada model sintetik (n=300) | belum |
+| `sem.eval.fornell_larcker` | T2 | implementasi numpy langsung kriteria Fornell-Larcker pada model sintetik (n=300) | belum |
+| `sem.eval.blindfolding_q2` | T2 | implementasi numpy langsung blindfolding redundansi D=7 pada model sintetik (n=300) | belum |
+| `sem.eval.cross_loadings` | T2 | implementasi numpy langsung cross-loading indikator pada model sintetik (n=300) | belum |
+| `sem.eval.composite_reliability` | T2 | implementasi numpy langsung rho_c pada model sintetik (n=300) | belum |
+| `sem.eval.ave` | T2 | implementasi numpy langsung AVE pada model sintetik (n=300) | belum |
+| `sem.eval.f_squared` | T2 | implementasi numpy langsung f2 Cohen pada model sintetik (n=300) | belum |
 
 ## Keterbatasan
 
