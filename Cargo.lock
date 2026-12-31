@@ -2428,6 +2428,7 @@ dependencies = [
  "egui-wgpu",
  "egui_kittest",
  "nalar-graphics",
+ "serde_json",
  "sha2",
  "wgpu",
 ]

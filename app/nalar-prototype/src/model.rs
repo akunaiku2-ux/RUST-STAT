@@ -771,7 +771,10 @@ mod tests {
             }),
         );
         assert_eq!(
-            state.document.as_ref().map(|document| document.text.as_str()),
+            state
+                .document
+                .as_ref()
+                .map(|document| document.text.as_str()),
             Some("hello")
         );
         reduce(

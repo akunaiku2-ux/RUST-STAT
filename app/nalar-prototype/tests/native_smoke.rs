@@ -52,10 +52,7 @@ fn real_binary_captures_software_rendered_pixels_and_exits() {
         .join("../..")
         .canonicalize()
         .expect("canonicalize workspace root");
-    let evidence_dir = root
-        .join("target/dist")
-        .join(triple)
-        .join("a009-prototype");
+    let evidence_dir = root.join("target/dist").join(triple).join("a009-prototype");
     if evidence_dir.exists() {
         std::fs::remove_dir_all(&evidence_dir).expect("remove stale prototype evidence");
     }
@@ -134,13 +131,16 @@ fn real_binary_captures_software_rendered_pixels_and_exits() {
         Some(u64::from(raster.height()))
     );
     assert_eq!(metadata["sha256"].as_str(), Some(hash.as_str()));
-    assert!(metadata["adapter"].as_str().is_some_and(|value| !value.is_empty()));
+    assert!(
+        metadata["adapter"]
+            .as_str()
+            .is_some_and(|value| !value.is_empty())
+    );
 
     let adapter_path = evidence_dir.join("adapters.json");
-    let adapters: Value = serde_json::from_slice(
-        &std::fs::read(&adapter_path).expect("read prototype adapter log"),
-    )
-    .expect("parse prototype adapter log");
+    let adapters: Value =
+        serde_json::from_slice(&std::fs::read(&adapter_path).expect("read prototype adapter log"))
+            .expect("parse prototype adapter log");
     let records = adapters.as_array().expect("adapter log is an array");
     let selected: Vec<&Value> = records
         .iter()
