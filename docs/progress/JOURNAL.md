@@ -2214,7 +2214,7 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - Semua run/head sebelum perbaikan ini bersifat historis. P-006.1 tetap IN_PROGRESS sampai head baru
   lulus seluruh gate hosted dan closeout.
 
-### Closeout P-006.1 (GitHub 2026-12-31 UTC)
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), closeout P-006.1
 
 - **DONE efektif hanya untuk kontrak input/artefak screenshot `dev-windows` pada merged-main
   `c34f72cd76bd9e908d9664a94cb5229419cb4039`.** Implementation head
