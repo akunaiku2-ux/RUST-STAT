@@ -336,7 +336,7 @@ impl Method for AlphaMethod {
             VerificationLevel::Published,
             &[
                 "MBESS on the R attitude data: alpha 0.8431428, Feldt interval \
-                 0.7393757 to 0.9157731",
+                 0.7393757 to 0.9157731; alpha recomputed with pingouin 0.7.0 (P-102)",
             ],
         )
         .with_reference(cronbach_1951())

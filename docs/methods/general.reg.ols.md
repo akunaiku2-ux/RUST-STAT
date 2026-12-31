@@ -45,4 +45,4 @@ Use it to express a numeric response as a linear combination of numeric predicto
 
 T2, compared with published values.
 
-- R lm(mpg ~ wt + hp, mtcars) as printed: coefficients 37.22727012, -3.87783074, -0.03177295 with standard errors 1.59878754, 0.63273349, 0.00902971; see docs/literature/reg.md
+- R lm(mpg ~ wt + hp, mtcars) as printed: coefficients 37.22727012, -3.87783074, -0.03177295 with standard errors 1.59878754, 0.63273349, 0.00902971; recomputed with statsmodels 0.15.0 (P-102); see docs/literature/reg.md

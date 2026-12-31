@@ -45,4 +45,4 @@ Use it to relate numeric predictors to the hazard of an event over time when som
 
 T2, compared with published values.
 
-- R coxph on NCCTG lung (n=228, 165 events) as printed: Surv(time, status) ~ sex gives coefficient -0.5310 (SE 0.1672, z -3.176, p 0.00149), hazard ratio 0.5880, likelihood ratio statistic 10.63 and concordance 0.579; ~ age + sex + ph.ecog (n=227, 164 events) gives coefficients 0.011067, -0.552612 and 0.463728 with SE 0.009267, 0.167739 and 0.113577 and concordance 0.637; see docs/literature/survival.md
+- R coxph on NCCTG lung (n=228, 165 events) as printed: Surv(time, status) ~ sex gives coefficient -0.5310 (SE 0.1672, z -3.176, p 0.00149), hazard ratio 0.5880, likelihood ratio statistic 10.63 and concordance 0.579; ~ age + sex + ph.ecog (n=227, 164 events) gives coefficients 0.011067, -0.552612 and 0.463728 with SE 0.009267, 0.167739 and 0.113577 and concordance 0.637; sex coefficient recomputed with lifelines 0.30.3 (P-102); see docs/literature/survival.md

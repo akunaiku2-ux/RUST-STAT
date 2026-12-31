@@ -697,7 +697,7 @@ impl Method for KaplanMeierMethod {
                  SE 0.0867 at 1 year and 0.682 (SE 0.1536) at 2 years, median not \
                  reached; group 2 (n=15, 9 events) survival 0.800, 0.600 and 0.375 \
                  with SE 0.103, 0.126 and 0.130 at 0.5, 1 and 1.5 years, median 464 \
-                 days; see docs/literature/survival.md",
+                 days; first-event survival recomputed with lifelines 0.30.3 (P-102); see docs/literature/survival.md",
             ],
         )
         .with_reference(kaplan_meier_1958())
@@ -746,7 +746,7 @@ impl Method for CoxMethod {
                  statistic 10.63 and concordance 0.579; ~ age + sex + ph.ecog \
                  (n=227, 164 events) gives coefficients 0.011067, -0.552612 and \
                  0.463728 with SE 0.009267, 0.167739 and 0.113577 and concordance \
-                 0.637; see docs/literature/survival.md"],
+                 0.637; sex coefficient recomputed with lifelines 0.30.3 (P-102); see docs/literature/survival.md"],
         )
         .with_reference(cox_1972())
         .with_reference(efron_1977())

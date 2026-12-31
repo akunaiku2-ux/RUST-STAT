@@ -47,4 +47,4 @@ Use it to model a count response whose expected value depends multiplicatively o
 
 T2, compared with published values.
 
-- R glm(count ~ spray, InsectSprays, family = poisson) as printed: coefficients 2.67415 and 0.05588 with standard errors 0.07581 and 0.10574, null deviance 409.041 on 71 df, residual deviance 98.329 on 66 df, AIC 376.59; see docs/literature/glm.md
+- R glm(count ~ spray, InsectSprays, family = poisson) as printed: coefficients 2.67415 and 0.05588 with standard errors 0.07581 and 0.10574, null deviance 409.041 on 71 df, residual deviance 98.329 on 66 df, AIC 376.59; recomputed with statsmodels 0.15.0 (P-102); see docs/literature/glm.md

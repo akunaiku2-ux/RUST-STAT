@@ -44,24 +44,24 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `general.corr.spearman` | T2 | Stata `spearman` (beta momen), manual SciPy `spearmanr`, data tuna Hollander & Wolfe; diverifikasi silang SciPy 1.17.1 (P-101) | belum |
 | `general.corr.kendall_tau_b` | T2 | Manual Stata `ktau`, manual SciPy `kendalltau`, data tuna Hollander & Wolfe | belum |
 | `general.corr.partial` | T2 | Stata `pcorr` pada dataset `auto` | belum |
-| `general.reliability.cronbach_alpha` | T2 | MBESS pada data `attitude` R (alpha dan interval Feldt) | belum |
+| `general.reliability.cronbach_alpha` | T2 | MBESS pada data `attitude` R (alpha dan interval Feldt); diverifikasi silang pingouin 0.7.0 (P-102) | belum |
 | `general.reliability.mcdonald_omega` | T2 | MBESS pada data `attitude` R (omega satu faktor ML) | belum |
-| `general.dimred.pca` | T2 | R `prcomp` pada data `USArrests` (terstandar dan tak terstandar) | belum |
+| `general.dimred.pca` | T2 | R `prcomp` pada data `USArrests` (terstandar dan tak terstandar); diverifikasi silang numpy 2.4.6 (P-102) | belum |
 | `general.dimred.efa` | T4 | invariansi rotasi dan pemulihan struktur sederhana; fixture replikasi algoritma PAF/varimax | belum |
 | `general.cluster.kmeans` | T2 | R `kmeans` pada `USArrests` terstandardisasi (ukuran dan pusat tercetak Datanovia) | belum |
 | `general.cluster.hierarchical` | T2 | contoh Ward enam titik terhitung tangan (tinggi `ward.D2` eksak) | belum |
-| `general.discriminant.lda` | T2 | MASS `lda` pada `iris` (rata-rata kelompok dan koefisien scaling tercetak) | belum |
-| `general.reg.ols` | T2 | R `lm` pada `mtcars` (ringkasan tercetak) | belum |
-| `general.reg.logit_binary` | T2 | R `glm` pada `mtcars` (ringkasan tercetak) | belum |
+| `general.discriminant.lda` | T2 | MASS `lda` pada `iris` (rata-rata kelompok dan koefisien scaling tercetak); diverifikasi silang numpy 2.4.6 (P-102) | belum |
+| `general.reg.ols` | T2 | R `lm` pada `mtcars` (ringkasan tercetak); diverifikasi silang statsmodels 0.15.0 (P-102) | belum |
+| `general.reg.logit_binary` | T2 | R `glm` pada `mtcars` (ringkasan tercetak); diverifikasi silang statsmodels 0.15.0 (P-102) | belum |
 | `general.reg.logit_multinomial` | T3 | statsmodels `MNLogit` pada fixture tiga kelas tercatat | belum |
 | `general.reg.ordinal` | T3 | fit Newton independen melawan statsmodels `OrderedModel` pada fixture tiga kelas | belum |
 | `general.reg.influence_diagnostics` | T3 | statsmodels `OLSInfluence` pada fit `mtcars` | belum |
 | `general.reg.multicollinearity_diagnostics` | T3 | regresi bantu dan eigenanalisis Belsley pada prediktor `mtcars` | belum |
-| `general.glm.poisson` | T2 | R `glm` Poisson pada `InsectSprays` (ringkasan tercetak) | belum |
+| `general.glm.poisson` | T2 | R `glm` Poisson pada `InsectSprays` (ringkasan tercetak); diverifikasi silang statsmodels 0.15.0 (P-102) | belum |
 | `general.glm.negbin` | T2 | R `glm.nb` pada `InsectSprays` (ringkasan tercetak) | belum |
 | `general.mixed.lmm` | T2 | lme4 `lmer` pada `sleepstudy` (ringkasan tercetak) | belum |
-| `general.survival.kaplan_meier` | T2 | R `survfit` pada `ovarian` (ringkasan tercetak) | belum |
-| `general.survival.cox` | T2 | R `coxph` pada `lung` NCCTG (ringkasan tercetak) | belum |
+| `general.survival.kaplan_meier` | T2 | R `survfit` pada `ovarian` (ringkasan tercetak); diverifikasi silang lifelines 0.30.3 (P-102) | belum |
+| `general.survival.cox` | T2 | R `coxph` pada `lung` NCCTG (ringkasan tercetak); diverifikasi silang lifelines 0.30.3 (P-102) | belum |
 | `general.diag.roc_auc` | T2 | pROC pada `aSAH` (AUC dan interval DeLong tercetak) | belum |
 | `general.diag.confusion_metrics` | T2 | contoh terdokumentasi caret `confusionMatrix` (nilai tercetak) | belum |
 | `general.missing.pattern_analysis` | T2 | naniar `miss_var_summary` pada `airquality` R (nilai tercetak) | belum |
