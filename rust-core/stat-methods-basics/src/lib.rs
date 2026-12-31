@@ -34,6 +34,7 @@ pub mod reliability;
 pub mod sample;
 pub mod sem_cb;
 pub mod sem_eval;
+pub mod script_run;
 pub mod sem_pls;
 pub mod survival;
 mod ttest;
@@ -79,4 +80,5 @@ pub fn register(registry: &mut MethodRegistry) {
     sem_pls::register(registry);
     sem_cb::register(registry);
     sem_eval::register(registry);
+    script_run::register(registry);
 }

@@ -33,6 +33,7 @@ mod sample;
 mod sem_cb;
 mod sem_eval;
 mod sem_pls;
+mod script_run;
 mod summary;
 mod survival;
 mod ttest;
