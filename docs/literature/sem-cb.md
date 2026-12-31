@@ -90,3 +90,26 @@ Nelder-Mead + BFGS) anchors used by the Rust tests:
   In von Eye & Clogg (Eds.), Latent variables analysis: Applications
   for developmental research (pp. 399-419). Sage. (Book chapter;
   no DOI.)
+
+## P-106 audit (independent cross-check)
+
+On 2026-12-31 the ML fit was cross-checked with semopy 2.3.11
+(an established independent Python CB-SEM implementation; MLW
+objective, SLSQP optimizer) on the same synthetic data:
+
+- Paths: X1-M 0.467762, X2-M 0.328613, X1-Y 0.335738, M-Y
+  0.555815 — all within 5e-4 of the anchors above; free loadings
+  likewise within 5e-4; standard errors within 2e-3.
+- Objective: 0.12778156 vs twin 0.12778065 (semopy stops slightly
+  earlier, hence its chi2 38.33447 vs 38.20642 at the same df 49).
+- TLI 1.004897 vs 1.004972; RMSEA 0.0 both. semopy's CFI is the
+  uncapped variant (1.003635) and its GFI/AGFI use a different
+  normalization (its "GFI" equals the NFI value 0.987221), so
+  those two indexes were not compared; the engine follows the
+  Hu-Bentler definitions in `fit_indices`.
+
+No disagreement beyond optimizer tolerance was found, so no
+`reference-failure` issue was raised. The MLM scaling has no
+semopy counterpart and remains verified by the direct twin only.
+Harness-run reference data (qa/reference-data) still awaits the
+G3 infrastructure (P-011/P-012), as recorded in METHODS-READINESS.

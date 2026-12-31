@@ -36,4 +36,4 @@ The `fit_indices` table reports, in order: chisq, df, p_value, cmin_df, cfi, tli
 
 T2, compared with published values.
 
-- Direct numpy/scipy ML fit on a synthetic reflective model (n=300): CFI 1.00000000, TLI 1.00497245, RMSEA 0.00000000 (90% CI 0.00000000-0.02033584), SRMR 0.02636392; see docs/literature/sem-cb.md
+- Direct numpy/scipy ML fit on a synthetic reflective model (n=300): CFI 1.00000000, TLI 1.00497245, RMSEA 0.00000000 (90% CI 0.00000000-0.02033584), SRMR 0.02636392; cross-checked with semopy 2.3.11: df 49, TLI and RMSEA agree; see docs/literature/sem-cb.md
