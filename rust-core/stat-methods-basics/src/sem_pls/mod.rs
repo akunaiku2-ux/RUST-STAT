@@ -109,10 +109,10 @@ fn parse_spec(request: &MethodRequest) -> Result<SemSpec, EngineError> {
     for p in &model.paths {
         let (Some(f), Some(t)) = (index_of(&p.from), index_of(&p.to)) else {
             return Err(err_model(
+                &format!(
                     "Jalur \"{} -> {}\" merujuk konstruk tak dikenal.",
                     p.from, p.to
                 ),
-                &format!(
                 &format!(
                     "Path \"{} -> {}\" references an unknown construct.",
                     p.from, p.to
