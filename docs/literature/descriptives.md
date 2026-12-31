@@ -131,6 +131,13 @@ weight are left out with a warning. Each split group has its own rows in every t
 | Skewness, kurtosis | G1, G2 (excess) | g1, b2 (normal = 3) | not in base R |
 | Percentiles | type 6; Tukey hinges also in Explore | type 2 | type 7 |
 
+Numerical effect (verified in C-035, `tests/suite/profiles.rs`): on the sample 1 to 74 the quartiles p25/p75 are
+18.9166667/56.0833333 (type 8, `neutral`), 18.75/56.25 (type 6, `spss`) and 19/56 (type 2, `stata`). On the skewed
+sample (1, 1, 2, 3, 4, 5, 9, 20) the adjusted form gives skewness 2.02148913 and excess kurtosis 4.26718692, while the
+moment form of the `stata` profile gives 1.62079709 and b2 = 4.36532711. In Explore the `spss` profile counts
+listwise: with each of two variables missing once at different rows, pairwise counting gives n = (7, 7) and listwise
+n = (6, 6). See `profiles.md`.
+
 ## Published values for T2
 
 | Data | Values | Source |
