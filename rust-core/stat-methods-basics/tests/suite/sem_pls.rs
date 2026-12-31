@@ -520,33 +520,21 @@ fn copula_printed() {
         1.23174483,
         1e-6
     ));
-    assert!(close(
-        cell(&res, "copula", "copula", ac),
-        -0.71371857,
-        1e-6
-    ));
+    assert!(close(cell(&res, "copula", "copula", ac), -0.71371857, 1e-6));
     let cd = row_where(&res, "copula", &[("from", "C"), ("to", "D")]);
     assert!(close(
         cell(&res, "copula", "corrected", cd),
         0.77956542,
         1e-6
     ));
-    assert!(close(
-        cell(&res, "copula", "copula", cd),
-        -0.18381352,
-        1e-6
-    ));
+    assert!(close(cell(&res, "copula", "copula", cd), -0.18381352, 1e-6));
     let ab = row_where(&res, "copula", &[("from", "A"), ("to", "B")]);
     assert!(close(
         cell(&res, "copula", "corrected", ab),
         0.16876196,
         1e-6
     ));
-    assert!(close(
-        cell(&res, "copula", "copula", ab),
-        0.10179515,
-        1e-6
-    ));
+    assert!(close(cell(&res, "copula", "copula", ab), 0.10179515, 1e-6));
 }
 
 #[test]

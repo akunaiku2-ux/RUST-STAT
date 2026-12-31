@@ -33,6 +33,15 @@ const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata]
 /// Bootstrap replicate path coefficients, stacked.
 type BetaStack = Vec<Vec<Vec<Option<f64>>>>;
 
+/// Bootstrap summary of one estimate: (SE, z, p, CI lower, CI upper).
+type BootstrapStat = (
+    Option<f64>,
+    Option<f64>,
+    Option<f64>,
+    Option<f64>,
+    Option<f64>,
+);
+
 fn err_model(id: &str, en: &str) -> EngineError {
     EngineError::new(ErrorCode::InvalidRequest, id.to_string(), en.to_string())
 }
@@ -739,15 +748,7 @@ impl Method for BootstrapMethod {
                 boot_load.push(bf.loadings);
             }
             let reason = reason_absorbed();
-            let stat_of = |est: Option<f64>,
-                           boots: Vec<f64>|
-             -> (
-                Option<f64>,
-                Option<f64>,
-                Option<f64>,
-                Option<f64>,
-                Option<f64>,
-            ) {
+            let stat_of = |est: Option<f64>, boots: Vec<f64>| -> BootstrapStat {
                 let vals: Vec<f64> = boots.into_iter().filter(|v| v.is_finite()).collect();
                 let se = sample_sd(&vals);
                 let (z, p) = z_p(est, se);
@@ -1767,8 +1768,8 @@ impl Method for FimixMethod {
                     }
                 }
                 let mut ll = 0.0;
-                for i in 0..n {
-                    let mix: f64 = (0..segments).map(|k| dens[i][k] * pi[k]).sum();
+                for row in &dens {
+                    let mix: f64 = (0..segments).map(|k| row[k] * pi[k]).sum();
                     ll += libm::log(mix.max(1e-300));
                 }
                 for i in 0..n {
