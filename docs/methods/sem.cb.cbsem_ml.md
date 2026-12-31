@@ -37,4 +37,4 @@ The `loadings` table reports every indicator loading with standard error, z and 
 
 T2, compared with published values.
 
-- Direct numpy/scipy ML fit (BFGS) on a synthetic reflective model (n=300): X1-\>M 0.46786059, M-\>Y 0.55554085, chi2 38.20641564 (df 49); see docs/literature/sem-cb.md
+- Direct numpy/scipy ML fit (BFGS) on a synthetic reflective model (n=300): X1-\>M 0.46786059, M-\>Y 0.55554085, chi2 38.20641564 (df 49); cross-checked with semopy 2.3.11 (MLW/SLSQP): paths and loadings agree within 5e-4; see docs/literature/sem-cb.md
