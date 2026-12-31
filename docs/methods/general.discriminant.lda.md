@@ -48,4 +48,4 @@ Use it to classify cases into known groups from numeric predictors, and to see w
 
 T2, compared with published values.
 
-- MASS lda(Species ~ ., iris) as printed: group means, scaling coefficients, and proportions of trace 0.9912 and 0.0088; see docs/literature/discriminant.md
+- MASS lda(Species ~ ., iris) as printed: group means, scaling coefficients, and proportions of trace 0.9912 and 0.0088; group means recomputed with numpy 2.4.6 (P-102); see docs/literature/discriminant.md

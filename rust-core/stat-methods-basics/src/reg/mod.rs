@@ -784,7 +784,7 @@ impl Method for OlsMethod {
             &[
                 "R lm(mpg ~ wt + hp, mtcars) as printed: coefficients 37.22727012, \
                  -3.87783074, -0.03177295 with standard errors 1.59878754, \
-                 0.63273349, 0.00902971; see docs/literature/reg.md",
+                 0.63273349, 0.00902971; recomputed with statsmodels 0.15.0 (P-102); see docs/literature/reg.md",
             ],
         )
         .with_reference(nelder_wedderburn_1972())
@@ -1338,7 +1338,7 @@ impl Method for LogitBinaryMethod {
             &[
                 "R glm(am ~ disp + hp, mtcars, family = binomial) as printed: \
                  coefficients 1.40342, -0.09518, 0.12170 with standard errors \
-                 1.36757, 0.04800, 0.06777; see docs/literature/reg.md",
+                 1.36757, 0.04800, 0.06777; recomputed with statsmodels 0.15.0 (P-102); see docs/literature/reg.md",
             ],
         )
         .with_reference(nelder_wedderburn_1972())

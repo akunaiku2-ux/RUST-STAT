@@ -43,5 +43,5 @@ Use it to summarise several numeric variables through the `variables` role (at l
 
 T2, compared with published values.
 
-- R prcomp(USArrests, scale = TRUE): standard deviations 1.5749, 0.9949, 0.59713, 0.41645 and proportions 0.62006, 0.24744, 0.08914, 0.04336
+- R prcomp(USArrests, scale = TRUE): standard deviations 1.5749, 0.9949, 0.59713, 0.41645 and proportions 0.62006, 0.24744, 0.08914, 0.04336; recomputed with numpy 2.4.6 (P-102)
 - R prcomp(USArrests): standard deviations 83.732, 14.2124, 6.4894, 2.48279

@@ -43,4 +43,4 @@ Use it to estimate the internal-consistency reliability of a scale through the `
 
 T2, compared with published values.
 
-- MBESS on the R attitude data: alpha 0.8431428, Feldt interval 0.7393757 to 0.9157731
+- MBESS on the R attitude data: alpha 0.8431428, Feldt interval 0.7393757 to 0.9157731; alpha recomputed with pingouin 0.7.0 (P-102)

@@ -44,4 +44,4 @@ Use it to model the probability of the last category of a two-category response 
 
 T2, compared with published values.
 
-- R glm(am ~ disp + hp, mtcars, family = binomial) as printed: coefficients 1.40342, -0.09518, 0.12170 with standard errors 1.36757, 0.04800, 0.06777; see docs/literature/reg.md
+- R glm(am ~ disp + hp, mtcars, family = binomial) as printed: coefficients 1.40342, -0.09518, 0.12170 with standard errors 1.36757, 0.04800, 0.06777; recomputed with statsmodels 0.15.0 (P-102); see docs/literature/reg.md
