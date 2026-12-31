@@ -21,16 +21,9 @@ pub fn prepare_smoke(target: &str) -> Result<Vec<String>, String> {
 
 /// Rechecks the hosted desktop while a child runs. Unlike the initial preparation, an unchanged
 /// desktop is silent so a 50 ms monitor does not flood the evidence log.
+#[cfg(windows)]
 pub fn maintain_smoke(target: &str) -> Result<Vec<String>, String> {
-    #[cfg(windows)]
-    {
-        imp::prepare(target, false)
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = target;
-        Ok(Vec::new())
-    }
+    imp::prepare(target, false)
 }
 
 /// Host-side monitor whose Drop implementation always stops and joins the worker thread.
