@@ -391,10 +391,16 @@ fn verify_artifacts(root: &Path, upload: bool) -> Result<ExitCode, String> {
     for shot in &screenshots {
         let relative = artifact_relative(&shot.artifact)?;
         if relative.file_name().is_none_or(|name| name != "smoke.png") {
-            return Err(format!("manifest entry `{}` is not smoke.png", shot.artifact));
+            return Err(format!(
+                "manifest entry `{}` is not smoke.png",
+                shot.artifact
+            ));
         }
         if shot.source != format!("target/{}", shot.artifact) {
-            return Err(format!("manifest source/artifact mismatch for `{}`", shot.artifact));
+            return Err(format!(
+                "manifest source/artifact mismatch for `{}`",
+                shot.artifact
+            ));
         }
         if !expected.insert(slash_path(&relative)) {
             return Err(format!("duplicate manifest entry `{}`", shot.artifact));
@@ -403,7 +409,10 @@ fn verify_artifacts(root: &Path, upload: bool) -> Result<ExitCode, String> {
         let bytes = std::fs::read(&path)
             .map_err(|error| format!("cannot read uploaded {}: {error}", path.display()))?;
         if bytes.len() != shot.bytes || exe::sha256_hex(&bytes) != shot.sha256 {
-            return Err(format!("uploaded size/SHA-256 mismatch for `{}`", shot.artifact));
+            return Err(format!(
+                "uploaded size/SHA-256 mismatch for `{}`",
+                shot.artifact
+            ));
         }
         if bytes.len() < PNG_SIGNATURE.len() || &bytes[..PNG_SIGNATURE.len()] != PNG_SIGNATURE {
             return Err(format!("uploaded `{}` is not a PNG", shot.artifact));
@@ -504,7 +513,10 @@ fn files_below(directory: &Path) -> Result<Vec<PathBuf>, String> {
             .file_type()
             .map_err(|error| format!("cannot inspect {}: {error}", path.display()))?;
         if file_type.is_symlink() {
-            return Err(format!("symbolic link in downloaded artifact: {}", path.display()));
+            return Err(format!(
+                "symbolic link in downloaded artifact: {}",
+                path.display()
+            ));
         }
         if file_type.is_dir() {
             files.extend(files_below(&path)?);
@@ -782,9 +794,7 @@ mod tests {
             .expect("steps");
         let experiment = steps
             .iter()
-            .find(|step| {
-                step["env"]["DEV_COMMAND"].as_str() == Some("${{ inputs.command }}")
-            })
+            .find(|step| step["env"]["DEV_COMMAND"].as_str() == Some("${{ inputs.command }}"))
             .expect("experiment step");
         assert_eq!(experiment["id"].as_str(), Some("dev"));
         assert_eq!(
