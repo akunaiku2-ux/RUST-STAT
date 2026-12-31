@@ -74,8 +74,8 @@ fn arm_stats(values: &[f64]) -> (Option<f64>, Option<f64>) {
         return (None, None);
     }
     let var = if values.len() >= 2 {
-        let v = values.iter().map(|v| (v - mean) * (v - mean)).sum::<f64>()
-            / (values.len() - 1) as f64;
+        let v =
+            values.iter().map(|v| (v - mean) * (v - mean)).sum::<f64>() / (values.len() - 1) as f64;
         if v.is_finite() && v >= 0.0 {
             Some(v)
         } else {
