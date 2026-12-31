@@ -1,0 +1,23 @@
+# Indonesian words and names in the script interpreter (C-034), plus the
+# repository-root allowances, which this nearest file replaces.
+[default.extend-words]
+jurnal = "jurnal"
+studi = "studi"
+sampel = "sampel"
+tak = "tak"
+variabel = "variabel"
+argumen = "argumen"
+lokal = "lokal"
+paket = "paket"
+portabel = "portabel"
+samping = "samping"
+standar = "standar"
+cace = "cace"
+cips = "cips"
+compliers = "compliers"
+gam = "gam"
+lins = "lins"
+mata = "mata"
+sur = "sur"
+ttest = "ttest"
+skalar = "skalar"

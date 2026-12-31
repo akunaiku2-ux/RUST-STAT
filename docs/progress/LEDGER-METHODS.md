@@ -65,7 +65,7 @@ Gerbang (P.5): `R-002` dan `C-001M` hanya dokumen. `C-003`, `C-008`, `C-009`, `C
 | C-132 | CORE | Metode `sem.eval` [P1]: 7 ID | Seluruh ID `sem.eval.*` berprioritas P1 pada A.8 dari `sem.eval.htmt` sampai `sem.eval.f_squared` (urutan A.8). Setiap ID memenuhi DoI (B.8): riset, halaman metode, implementasi, tes, katalog, data referensi, UI otomatis. | DONE | 2026-12-31 |
 | C-133 | CORE | Metode `sem.cb` [P1]: 3 ID | Seluruh ID `sem.cb.*` berprioritas P1 pada A.8 dari `sem.cb.cbsem_ml` sampai `sem.cb.fit_indices_report` (urutan A.8). Setiap ID memenuhi DoI (B.8): riset, halaman metode, implementasi, tes, katalog, data referensi, UI otomatis. | DONE | 2026-12-31 |
 | P-106 | PLATFORM | Data referensi independen: C-130 sampai C-133 | D.8: tingkat bukti T1–T4 per ID yang selesai pada tugas-tugas itu; `verification` di katalog diperbarui jujur; kegagalan menjadi Issue `reference-failure`. | DONE | 2026-12-31 |
-| C-034 | CORE | `stat-lang` | transpiler `.do/.sps/.prg`, `run_script`. | TODO | - |
+| C-034 | CORE | `stat-lang` | transpiler `.do/.sps/.prg`, `run_script`. | DONE | 2026-12-31 |
 | C-035 | CORE | Konsolidasi profil | tes lintas-profil, dokumentasi perbedaan, perbaikan konvensi. | TODO | - |
 | C-036 | CORE | **Gerbang P1** | Performa 100k×30, 1M×50, dan bootstrap 5.000×; fuzz/proptest diperluas; `cargo deny` dan `purity deps` bersih; rustdoc lengkap; audit literatur; konsistensi x64 vs ARM64; semua metode P1 `implemented`. | TODO | - |
 | C-013 | CORE | Pustaka fondasi: EM dan MCMC | B.8: kerangka iteratif EM dan MCMC murni Rust (diagnostik konvergensi); prasyarat IRT, LCA, MICE, Bayes, SEM tertentu. | TODO | - |

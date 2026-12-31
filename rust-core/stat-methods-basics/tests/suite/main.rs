@@ -30,6 +30,7 @@ mod reg;
 mod reliability;
 mod risk;
 mod sample;
+mod script_run;
 mod sem_cb;
 mod sem_eval;
 mod sem_pls;
