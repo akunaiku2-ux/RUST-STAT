@@ -7,7 +7,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
 | AGEN-1 | 77 | 0 | 35 | 0 | 182 |
-| AGEN-2 | 140 | 0 | 42 | 0 | 0 |
+| AGEN-2 | 138 | 0 | 44 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -60,16 +60,16 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Cakupan | implemented | planned | Total |
 |---|---|---|---|
-| A.8 | 137 | 745 | 882 |
+| A.8 | 140 | 742 | 882 |
 | Additions AGEN-2 | 0 | 0 | 0 |
-| Katalog total | 137 | 745 | 882 |
+| Katalog total | 140 | 742 | 882 |
 
 | Prioritas | A.8 implemented | A.8 planned | Additions implemented | Additions planned | Total |
 |---|---|---|---|---|---|
-| P1 | 137 | 6 | 0 | 0 | 143 |
+| P1 | 140 | 3 | 0 | 0 | 143 |
 | P2 | 0 | 313 | 0 | 0 | 313 |
 | P3 | 0 | 426 | 0 | 0 | 426 |
-| Total | 137 | 745 | 0 | 0 | 882 |
+| Total | 140 | 742 | 0 | 0 | 882 |
 
 | ID | Tier | Famili | Prioritas | Status katalog | Sumber |
 |---|---|---|---|---|---|
@@ -926,9 +926,9 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `sem.eval.d_uls_d_g_fit` | sem | eval | P2 | `planned` | A.8 |
 | `sem.eval.rms_theta` | sem | eval | P3 | `planned` | A.8 |
 | `sem.eval.standardized_residuals` | sem | eval | P3 | `planned` | A.8 |
-| `sem.cb.cbsem_ml` | sem | cb | P1 | `planned` | A.8 |
-| `sem.cb.cbsem_mlm` | sem | cb | P1 | `planned` | A.8 |
-| `sem.cb.fit_indices_report` | sem | cb | P1 | `planned` | A.8 |
+| `sem.cb.cbsem_ml` | sem | cb | P1 | `implemented` | A.8 |
+| `sem.cb.cbsem_mlm` | sem | cb | P1 | `implemented` | A.8 |
+| `sem.cb.fit_indices_report` | sem | cb | P1 | `implemented` | A.8 |
 | `sem.cb.cfa` | sem | cb | P2 | `planned` | A.8 |
 | `sem.cb.cbsem_wlsmv` | sem | cb | P2 | `planned` | A.8 |
 | `sem.cb.mg_cfa_invariance` | sem | cb | P2 | `planned` | A.8 |
