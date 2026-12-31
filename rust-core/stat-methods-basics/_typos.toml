@@ -18,3 +18,8 @@ respons = "respons"
 definit = "definit"
 # Indonesian words in econ.micro strings.
 invers = "invers"
+# Indonesian words in sem.pls strings (C-130).
+analisis = "analisis"
+segmen = "segmen"
+tak = "tak"
+MIS = "MIS"
