@@ -90,7 +90,9 @@ impl Context {
             Ok(value) if value == "true" => true,
             Ok(value) if value.is_empty() || value == "false" => false,
             Ok(value) => {
-                return Err(format!("NALAR_PUBLISH must be true or false, not {value:?}"));
+                return Err(format!(
+                    "NALAR_PUBLISH must be true or false, not {value:?}"
+                ));
             }
             Err(std::env::VarError::NotPresent) => false,
             Err(std::env::VarError::NotUnicode(_)) => {
@@ -102,18 +104,12 @@ impl Context {
             server: server.trim_end_matches('/').to_string(),
             sha,
             ci_run_id: numeric("NALAR_CI_RUN_ID", &required("NALAR_CI_RUN_ID")?)?,
-            ci_run_attempt: numeric(
-                "NALAR_CI_RUN_ATTEMPT",
-                &required("NALAR_CI_RUN_ATTEMPT")?,
-            )?,
+            ci_run_attempt: numeric("NALAR_CI_RUN_ATTEMPT", &required("NALAR_CI_RUN_ATTEMPT")?)?,
             guard_run_id,
             publish,
             build_date,
             nightly_run_id: numeric("GITHUB_RUN_ID", &required("GITHUB_RUN_ID")?)?,
-            nightly_run_attempt: numeric(
-                "GITHUB_RUN_ATTEMPT",
-                &required("GITHUB_RUN_ATTEMPT")?,
-            )?,
+            nightly_run_attempt: numeric("GITHUB_RUN_ATTEMPT", &required("GITHUB_RUN_ATTEMPT")?)?,
             event: required("GITHUB_EVENT_NAME")?,
         };
         // The first verify job exports these values so every architecture uses identical identity.
@@ -131,7 +127,9 @@ impl Context {
         if let Some(problem) = run_problem(&ci_run, self, "ci", &self.ci_run_id) {
             return Err(format!("triggering CI is not eligible: {problem}"));
         }
-        let attempt = ci_run["run_attempt"].as_u64().map(|value| value.to_string());
+        let attempt = ci_run["run_attempt"]
+            .as_u64()
+            .map(|value| value.to_string());
         if attempt.as_deref() != Some(self.ci_run_attempt.as_str()) {
             return Err(format!(
                 "triggering CI attempt {} does not match {}",
@@ -194,9 +192,8 @@ impl Context {
         runs.iter()
             .find(|run| {
                 let id = run["id"].as_u64().map(|value| value.to_string());
-                id.as_deref().is_some_and(|id| {
-                    run_problem(run, self, "ci-guard", id).is_none()
-                })
+                id.as_deref()
+                    .is_some_and(|id| run_problem(run, self, "ci-guard", id).is_none())
             })
             .cloned()
             .ok_or_else(|| {
@@ -214,10 +211,7 @@ impl Context {
     }
 
     fn run_url(&self, id: &str) -> String {
-        format!(
-            "{}/{}/actions/runs/{id}",
-            self.server, self.repository
-        )
+        format!("{}/{}/actions/runs/{id}", self.server, self.repository)
     }
 
     fn nightly_run_url(&self) -> String {
@@ -270,15 +264,25 @@ pub fn run(args: &[&str]) -> Result<ExitCode, String> {
         ["build", "--target", target] => build(&root, target),
         ["assemble"] => assemble(&root),
         ["publish"] => publish(&root),
-        ["verify-download", "--target", target, "--expected-dir", expected, "--output-dir", output] => {
-            verify_download(&root, target, Path::new(expected), Path::new(output))
-        }
+        [
+            "verify-download",
+            "--target",
+            target,
+            "--expected-dir",
+            expected,
+            "--output-dir",
+            output,
+        ] => verify_download(&root, target, Path::new(expected), Path::new(output)),
         _ => Err(USAGE.to_string()),
     }
 }
 
 fn print_verification(context: &Context, verified: &Verification) {
-    let mode = if context.publish { "publish" } else { "dry-run" };
+    let mode = if context.publish {
+        "publish"
+    } else {
+        "dry-run"
+    };
     let lines = [
         format!("Nightly mode: {mode}; event: {}", context.event),
         format!("exact commit: {}", context.sha),
@@ -352,8 +356,12 @@ fn collect_build(
     let exe_sha = exe::sha256_hex(&exe_bytes);
     let zip_sha = exe::sha256_hex(&zip_bytes);
     let startup_path = dist.join("startup.json");
-    let evidence = startup::Evidence::read(&startup_path)?
-        .ok_or_else(|| format!("missing release startup evidence {}", startup_path.display()))?;
+    let evidence = startup::Evidence::read(&startup_path)?.ok_or_else(|| {
+        format!(
+            "missing release startup evidence {}",
+            startup_path.display()
+        )
+    })?;
     evidence.matches(target, "release", exe_bytes.len(), &exe_sha)?;
     let smoke_path = dist.join("smoke.json");
     let smoke: Value = serde_json::from_slice(&read_regular(&smoke_path)?)
@@ -383,9 +391,7 @@ fn collect_build(
         ],
     });
     validate_build_metadata(&metadata, context, verified, target)?;
-    let output = root
-        .join("target/nightly-build")
-        .join(architecture);
+    let output = root.join("target/nightly-build").join(architecture);
     if output.exists() {
         std::fs::remove_dir_all(&output)
             .map_err(|error| format!("cannot clean {}: {error}", output.display()))?;
@@ -408,10 +414,7 @@ fn collect_build(
             .ok_or_else(|| format!("invalid build evidence path {}", source.display()))?;
         copy_regular(&source, &output.join(name))?;
     }
-    write_bytes(
-        &output.join("build.json"),
-        &pretty_json(&metadata)?,
-    )?;
+    write_bytes(&output.join("build.json"), &pretty_json(&metadata)?)?;
     println!(
         "collected verified {} Nightly build at {} (EXE {}, ZIP {})",
         target,
@@ -477,7 +480,10 @@ fn read_build_record(
         .as_array()
         .ok_or_else(|| format!("{} lacks an assets array", path.display()))?;
     if entries.len() != 2 {
-        return Err(format!("{} must describe exactly EXE and ZIP", path.display()));
+        return Err(format!(
+            "{} must describe exactly EXE and ZIP",
+            path.display()
+        ));
     }
     let stem = portable::nightly_stem(target)?;
     let mut assets = Vec::new();
@@ -508,7 +514,12 @@ fn read_build_record(
         .ok_or_else(|| "build record has no EXE".to_string())?;
     let evidence = startup::Evidence::read(&directory.join("startup.json"))?
         .ok_or_else(|| format!("{} has no startup evidence", directory.display()))?;
-    evidence.matches(target, "release", executable.bytes as usize, &executable.sha256)?;
+    evidence.matches(
+        target,
+        "release",
+        executable.bytes as usize,
+        &executable.sha256,
+    )?;
     let smoke: Value = serde_json::from_slice(&read_regular(&directory.join("smoke.json"))?)
         .map_err(|error| format!("invalid collected smoke report for {target}: {error}"))?;
     validate_smoke_identity(&smoke, context, target)?;
@@ -545,22 +556,17 @@ fn validate_build_metadata(
     ] {
         expect_string(metadata, key, expected)?;
     }
-    expect_string(
-        metadata,
-        "nightly_run_url",
-        &context.nightly_run_url(),
-    )?;
-    if !metadata["startup_us"].as_u64().is_some_and(|value| value > 0) {
+    expect_string(metadata, "nightly_run_url", &context.nightly_run_url())?;
+    if !metadata["startup_us"]
+        .as_u64()
+        .is_some_and(|value| value > 0)
+    {
         return Err(format!("{target} has no positive startup measurement"));
     }
     Ok(())
 }
 
-fn validate_smoke_identity(
-    smoke: &Value,
-    context: &Context,
-    target: &str,
-) -> Result<(), String> {
+fn validate_smoke_identity(smoke: &Value, context: &Context, target: &str) -> Result<(), String> {
     let build = smoke
         .get("data")
         .and_then(|data| data.get("build"))
@@ -580,7 +586,9 @@ fn validate_smoke_identity(
         .is_some_and(|value| value >= 0.90)
         || !smoke["colors"].as_u64().is_some_and(|value| value >= 8)
     {
-        return Err(format!("{target} smoke evidence does not meet the real-pixel gate"));
+        return Err(format!(
+            "{target} smoke evidence does not meet the real-pixel gate"
+        ));
     }
     Ok(())
 }
@@ -727,14 +735,12 @@ fn validate_assembled(
     let mut local_names = std::fs::read_dir(assets_dir)
         .map_err(|error| format!("cannot list {}: {error}", assets_dir.display()))?
         .map(|entry| {
-            entry
-                .map_err(|error| error.to_string())
-                .and_then(|entry| {
-                    entry
-                        .file_name()
-                        .into_string()
-                        .map_err(|_| "non-Unicode assembly filename".to_string())
-                })
+            entry.map_err(|error| error.to_string()).and_then(|entry| {
+                entry
+                    .file_name()
+                    .into_string()
+                    .map_err(|_| "non-Unicode assembly filename".to_string())
+            })
         })
         .collect::<Result<Vec<_>, _>>()?;
     local_names.sort();
@@ -754,7 +760,9 @@ fn validate_assembled(
 fn publish(root: &Path) -> Result<ExitCode, String> {
     let context = Context::load()?;
     if !context.publish {
-        return Err("refusing publication: NALAR_PUBLISH is not true (dispatch defaults to dry-run)".into());
+        return Err(
+            "refusing publication: NALAR_PUBLISH is not true (dispatch defaults to dry-run)".into(),
+        );
     }
     let preliminary_verified = context.verify(root)?;
     let assets_dir = root.join("target/nightly-out/assets");
@@ -926,11 +934,9 @@ fn remove_unexpected_assets(context: &Context, release_id: &str) -> Result<(), S
     Ok(())
 }
 
-fn validate_published(
-    context: &Context,
-    assembled: &Assembled,
-) -> Result<Vec<String>, String> {
-    let tag = tag_reference(context)?.ok_or_else(|| "nightly tag is missing after publication".to_string())?;
+fn validate_published(context: &Context, assembled: &Assembled) -> Result<Vec<String>, String> {
+    let tag = tag_reference(context)?
+        .ok_or_else(|| "nightly tag is missing after publication".to_string())?;
     if tag["object"]["type"].as_str() != Some("commit")
         || tag["object"]["sha"].as_str() != Some(context.sha.as_str())
     {
@@ -992,7 +998,9 @@ fn verify_download(
     let output = safe_target_path(root, output)?;
     let public_root = root.join("target/nightly-public");
     if !output.starts_with(&public_root) || output == public_root {
-        return Err("verify-download output must be one architecture below target/nightly-public".into());
+        return Err(
+            "verify-download output must be one architecture below target/nightly-public".into(),
+        );
     }
     let assembled = validate_assembled(&expected, &context, &verified)?;
     let _ = validate_published(&context, &assembled)?;
@@ -1010,11 +1018,15 @@ fn verify_download(
         let destination = output.join(name);
         download_public(&format!("{base}/{name}"), &destination)?;
         if read_regular(&destination)? != read_regular(&assembled.assets_dir.join(name))? {
-            return Err(format!("public {name} differs from the pre-publication bytes"));
+            return Err(format!(
+                "public {name} differs from the pre-publication bytes"
+            ));
         }
     }
-    let sums = parse_sums(&String::from_utf8(read_regular(&output.join("SHA256SUMS"))?)
-        .map_err(|error| format!("public SHA256SUMS is not UTF-8: {error}"))?)?;
+    let sums = parse_sums(
+        &String::from_utf8(read_regular(&output.join("SHA256SUMS"))?)
+            .map_err(|error| format!("public SHA256SUMS is not UTF-8: {error}"))?,
+    )?;
     let stem = portable::nightly_stem(target)?;
     for name in [format!("{stem}.exe"), format!("{stem}-portable.zip")] {
         let destination = output.join(&name);
@@ -1160,13 +1172,21 @@ fn render_build_info(
     writeln!(output, "build_date_utc={}", context.build_date).expect("String write cannot fail");
     writeln!(output, "channel=nightly").expect("String write cannot fail");
     writeln!(output, "ci_run_id={}", context.ci_run_id).expect("String write cannot fail");
-    writeln!(output, "ci_run_attempt={}", context.ci_run_attempt).expect("String write cannot fail");
+    writeln!(output, "ci_run_attempt={}", context.ci_run_attempt)
+        .expect("String write cannot fail");
     writeln!(output, "ci_run_url={}", verified.ci_run_url).expect("String write cannot fail");
     writeln!(output, "guard_run_id={}", verified.guard_run_id).expect("String write cannot fail");
     writeln!(output, "guard_run_url={}", verified.guard_run_url).expect("String write cannot fail");
-    writeln!(output, "nightly_run_id={}", context.nightly_run_id).expect("String write cannot fail");
-    writeln!(output, "nightly_run_attempt={}", context.nightly_run_attempt).expect("String write cannot fail");
-    writeln!(output, "nightly_run_url={}", context.nightly_run_url()).expect("String write cannot fail");
+    writeln!(output, "nightly_run_id={}", context.nightly_run_id)
+        .expect("String write cannot fail");
+    writeln!(
+        output,
+        "nightly_run_attempt={}",
+        context.nightly_run_attempt
+    )
+    .expect("String write cannot fail");
+    writeln!(output, "nightly_run_url={}", context.nightly_run_url())
+        .expect("String write cannot fail");
     for record in records {
         writeln!(output, "target={}", record.target).expect("String write cannot fail");
         let startup = record.metadata["startup_us"].as_u64().unwrap_or(0);
@@ -1180,15 +1200,22 @@ fn render_build_info(
             .expect("String write cannot fail");
         }
     }
-    writeln!(output, "scope=current Windows halo; not the complete statistical application").expect("String write cannot fail");
-    writeln!(output, "startup_metric=WaitForInputIdle reference only; not a performance threshold").expect("String write cannot fail");
+    writeln!(
+        output,
+        "scope=current Windows halo; not the complete statistical application"
+    )
+    .expect("String write cannot fail");
+    writeln!(
+        output,
+        "startup_metric=WaitForInputIdle reference only; not a performance threshold"
+    )
+    .expect("String write cannot fail");
     output
 }
 
 fn render_release_notes(context: &Context, verified: &Verification) -> String {
     format!(
-        "# Nalar Nightly\n\nRolling prerelease of the **current Windows halo**, not the completed statistical application.\n\n- Commit: `{}`\n- Built UTC: `{}`\n- Triggering CI: {}\n- Same-SHA guard: {}\n- Nightly run: {}\n\n## Assets\n\n{}\n\n`SHA256SUMS` covers the four EXE/ZIP assets. Extract a portable ZIP and run `Nalar.exe`; the empty `portable.mode` selects adjacent `NalarData`. The standalone EXE accepts exactly `--portable`. Standard mode uses `%APPDATA%\\Nalar` and `%LOCALAPPDATA%\\Nalar`. A portable write failure displays a warning and falls back to standard mode.\n\n## Scope and limits\n\nThis is a hello-window halo with real resources, release purity checks and portable data evidence. Full About/Settings/Help, host services and the statistical checklist remain in their own tasks. No installer, winget package, stable release, signing claim, cold-start benchmark or hardware/UI-responsiveness claim is made. Startup values are `WaitForInputIdle` reference measurements only.\n\nPublic bytes are checked again after publication; tag/asset replacement is not an atomic transaction.\n"
-        ,
+        "# Nalar Nightly\n\nRolling prerelease of the **current Windows halo**, not the completed statistical application.\n\n- Commit: `{}`\n- Built UTC: `{}`\n- Triggering CI: {}\n- Same-SHA guard: {}\n- Nightly run: {}\n\n## Assets\n\n{}\n\n`SHA256SUMS` covers the four EXE/ZIP assets. Extract a portable ZIP and run `Nalar.exe`; the empty `portable.mode` selects adjacent `NalarData`. The standalone EXE accepts exactly `--portable`. Standard mode uses `%APPDATA%\\Nalar` and `%LOCALAPPDATA%\\Nalar`. A portable write failure displays a warning and falls back to standard mode.\n\n## Scope and limits\n\nThis is a hello-window halo with real resources, release purity checks and portable data evidence. Full About/Settings/Help, host services and the statistical checklist remain in their own tasks. No installer, winget package, stable release, signing claim, cold-start benchmark or hardware/UI-responsiveness claim is made. Startup values are `WaitForInputIdle` reference measurements only.\n\nPublic bytes are checked again after publication; tag/asset replacement is not an atomic transaction.\n",
         context.sha,
         context.build_date,
         verified.ci_run_url,
@@ -1202,8 +1229,7 @@ fn checksum_lines(assets_dir: &Path, names: &[&str]) -> Result<String, String> {
     let mut output = String::new();
     for name in names {
         let bytes = read_regular(&assets_dir.join(name))?;
-        writeln!(output, "{}  {name}", exe::sha256_hex(&bytes))
-            .expect("String write cannot fail");
+        writeln!(output, "{}  {name}", exe::sha256_hex(&bytes)).expect("String write cannot fail");
     }
     Ok(output)
 }
@@ -1230,7 +1256,9 @@ fn parse_sums(text: &str) -> Result<BTreeMap<String, String>, String> {
     let mut actual = names;
     actual.sort();
     if actual != expected {
-        return Err(format!("SHA256SUMS must cover exactly four architecture assets: {actual:?}"));
+        return Err(format!(
+            "SHA256SUMS must cover exactly four architecture assets: {actual:?}"
+        ));
     }
     Ok(values)
 }
@@ -1243,10 +1271,7 @@ fn find_release(context: &Context) -> Result<Option<Value>, String> {
 }
 
 fn release_assets(context: &Context, release_id: &str) -> Result<Vec<Value>, String> {
-    let path = format!(
-        "repos/{}/releases/{release_id}/assets",
-        context.repository
-    );
+    let path = format!("repos/{}/releases/{release_id}/assets", context.repository);
     api_pages(&path)
 }
 
@@ -1307,7 +1332,8 @@ fn api_pages(base: &str) -> Result<Vec<Value>, String> {
 
 fn api_json(path: &str) -> Result<Value, String> {
     let output = github::gh(&["api", path])?;
-    serde_json::from_str(&output).map_err(|error| format!("invalid GitHub JSON from {path}: {error}"))
+    serde_json::from_str(&output)
+        .map_err(|error| format!("invalid GitHub JSON from {path}: {error}"))
 }
 
 fn run_problem(
@@ -1327,8 +1353,7 @@ fn run_problem(
     if run["head_sha"].as_str() != Some(context.sha.as_str()) {
         return Some(format!("head SHA is not {}", context.sha));
     }
-    if run["status"].as_str() != Some("completed")
-        || run["conclusion"].as_str() != Some("success")
+    if run["status"].as_str() != Some("completed") || run["conclusion"].as_str() != Some("success")
     {
         return Some(format!(
             "status/conclusion is {:?}/{:?}",
@@ -1337,8 +1362,7 @@ fn run_problem(
         ));
     }
     if context.publish
-        && (run["event"].as_str() != Some("push")
-            || run["head_branch"].as_str() != Some("main"))
+        && (run["event"].as_str() != Some("push") || run["head_branch"].as_str() != Some("main"))
     {
         return Some("publication requires a successful main push run".to_string());
     }
@@ -1412,8 +1436,8 @@ fn validate_sha(value: &str) -> Result<(), String> {
 
 fn validate_repository(value: &str) -> Result<(), String> {
     let mut parts = value.split('/');
-    let valid = parts.next().is_some_and(|part| valid_repository_part(part))
-        && parts.next().is_some_and(|part| valid_repository_part(part))
+    let valid = parts.next().is_some_and(valid_repository_part)
+        && parts.next().is_some_and(valid_repository_part)
         && parts.next().is_none();
     if valid {
         Ok(())
@@ -1439,11 +1463,9 @@ fn validate_timestamp(value: &str) -> Result<(), String> {
         && bytes[13] == b':'
         && bytes[16] == b':'
         && bytes[19] == b'Z'
-        && digits.iter().all(|range| {
-            bytes[range.clone()]
-                .iter()
-                .all(u8::is_ascii_digit)
-        })
+        && digits
+            .iter()
+            .all(|range| bytes[range.clone()].iter().all(u8::is_ascii_digit))
     {
         Ok(())
     } else {
@@ -1460,8 +1482,8 @@ fn utc_now() -> Result<String, String> {
 }
 
 fn format_unix(seconds: u64) -> Result<String, String> {
-    let days = i64::try_from(seconds / 86_400)
-        .map_err(|_| "system timestamp is too large".to_string())?;
+    let days =
+        i64::try_from(seconds / 86_400).map_err(|_| "system timestamp is too large".to_string())?;
     let second_of_day = seconds % 86_400;
     let (year, month, day) = civil_from_days(days);
     Ok(format!(
@@ -1483,9 +1505,8 @@ fn civil_from_days(days: i64) -> (i64, u64, u64) {
         shifted - 146_096
     } / 146_097;
     let day_of_era = shifted - era * 146_097;
-    let year_of_era = (day_of_era - day_of_era / 1_460 + day_of_era / 36_524
-        - day_of_era / 146_096)
-        / 365;
+    let year_of_era =
+        (day_of_era - day_of_era / 1_460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
     let mut year = year_of_era + era * 400;
     let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
     let month_prime = (5 * day_of_year + 2) / 153;
@@ -1560,8 +1581,8 @@ fn write_bytes(path: &Path, bytes: &[u8]) -> Result<(), String> {
 }
 
 fn pretty_json(value: &Value) -> Result<Vec<u8>, String> {
-    let mut bytes = serde_json::to_vec_pretty(value)
-        .map_err(|error| format!("cannot encode JSON: {error}"))?;
+    let mut bytes =
+        serde_json::to_vec_pretty(value).map_err(|error| format!("cannot encode JSON: {error}"))?;
     bytes.push(b'\n');
     Ok(bytes)
 }
@@ -1660,10 +1681,9 @@ mod tests {
     fn workflow_is_dry_run_by_default_and_only_publish_can_write() {
         use yaml_rust2::YamlLoader;
 
-        let documents = YamlLoader::load_from_str(include_str!(
-            "../../../.github/workflows/nightly.yml"
-        ))
-        .expect("valid nightly workflow");
+        let documents =
+            YamlLoader::load_from_str(include_str!("../../../.github/workflows/nightly.yml"))
+                .expect("valid nightly workflow");
         let document = &documents[0];
         assert_eq!(
             document["on"]["workflow_dispatch"]["inputs"]["publish"]["default"].as_bool(),
@@ -1692,8 +1712,7 @@ mod tests {
     fn output_paths_cannot_escape_target() {
         let root = Path::new("/workspace");
         assert_eq!(
-            safe_target_path(root, Path::new("target/nightly-public/x64"))
-                .expect("valid path"),
+            safe_target_path(root, Path::new("target/nightly-public/x64")).expect("valid path"),
             root.join("target/nightly-public/x64")
         );
         for path in [

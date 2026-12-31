@@ -139,7 +139,7 @@ mod imp {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         GetClassNameW, GetForegroundWindow, GetSystemMetrics, GetWindowRect, GetWindowTextW,
         GetWindowThreadProcessId, IsIconic, IsWindow, IsWindowVisible, PostMessageW, SM_CXSCREEN,
-        SM_CYSCREEN, SW_MINIMIZE, WM_CLOSE, WindowFromPoint, ShowWindowAsync,
+        SM_CYSCREEN, SW_MINIMIZE, ShowWindowAsync, WM_CLOSE, WindowFromPoint,
     };
 
     use super::{
@@ -208,11 +208,7 @@ mod imp {
         })
     }
 
-    fn prepare_setup(
-        target: &str,
-        in_actions: bool,
-        verbose: bool,
-    ) -> Result<Vec<String>, String> {
+    fn prepare_setup(target: &str, in_actions: bool, verbose: bool) -> Result<Vec<String>, String> {
         let mut notes = Vec::new();
         for attempt in 1..=MAX_DISMISS_ATTEMPTS {
             let candidates = matching_windows(target, in_actions, Kind::Setup);
@@ -249,11 +245,7 @@ mod imp {
         }
     }
 
-    fn prepare_start(
-        target: &str,
-        in_actions: bool,
-        verbose: bool,
-    ) -> Result<Vec<String>, String> {
+    fn prepare_start(target: &str, in_actions: bool, verbose: bool) -> Result<Vec<String>, String> {
         let mut notes = Vec::new();
         for attempt in 1..=MAX_DISMISS_ATTEMPTS {
             let candidates = matching_windows(target, in_actions, Kind::Start);
