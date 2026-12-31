@@ -411,7 +411,7 @@ impl Method for SharpRdd {
         )
         .with_verification(
             VerificationLevel::Published,
-            &["Direct numpy local-linear implementation on synthetic cross-section (n=400): jump 1.20911687 (SE 0.22311828) at bandwidth 0.5 with triangular kernel; see docs/literature/causal-rdd.md"],
+            &["Direct numpy local-linear implementation on synthetic cross-section (n=400): jump 1.20911687 (SE 0.22311828) at bandwidth 0.5 with triangular kernel; point estimate recomputed with rdrobust (P-105); see docs/literature/causal-rdd.md"],
         )
         .with_reference(ref_imbens_lemieux())
         .with_reference(ref_hahn_todd_vdk())

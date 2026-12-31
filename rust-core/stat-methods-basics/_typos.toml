@@ -18,6 +18,11 @@ respons = "respons"
 definit = "definit"
 # Indonesian words in econ.micro strings.
 invers = "invers"
+# Indonesian words in causal.did and causal.sdid strings (P-105).
+lokal = "lokal"
+paralel = "paralel"
+periode = "periode"
+studi = "studi"
 # Indonesian words in sem.pls strings (C-130).
 analisis = "analisis"
 segmen = "segmen"

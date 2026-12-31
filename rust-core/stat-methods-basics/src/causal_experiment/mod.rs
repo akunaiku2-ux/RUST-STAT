@@ -153,7 +153,7 @@ impl Method for DimMethod {
         )
         .with_verification(
             VerificationLevel::Published,
-            &["Direct numpy implementation on synthetic randomised experiment (n=200): ATE 0.61769226 (SE 0.15895714); see docs/literature/causal-experiment.md"],
+            &["Direct numpy implementation on synthetic randomised experiment (n=200): ATE 0.61769226 (SE 0.15895714); recomputed with numpy 2.4.6 (P-105); see docs/literature/causal-experiment.md"],
         )
         .with_reference(ref_imbens_rubin())
     }
