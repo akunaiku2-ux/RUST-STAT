@@ -1993,3 +1993,29 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   sebagai `target/p041-recovery/pre-head-recovery-20261231.tar.gz`; HEAD/index dipulihkan dengan
   `reset --mixed` ke ref eksplisit `86df826` tanpa menimpa file, lalu hanya delta diagnostik yang
   dilanjutkan.
+- Autofix `52978387269` sukses pada `e759861`; delta bot `c1eb45d` berisi rustfmt dan dokumen turunan.
+  Guard `52978628454`/`52978791775` kemudian menemukan dua subjek historis `diag(platform)` yang
+  memang tidak termasuk tipe A.5. Policy tidak dilonggarkan: enam commit sejak `86df826` direbase,
+  dua subjek diubah menjadi `fix(platform)`, dan head `6482c75` menjadi `93ddfe2` melalui
+  force-with-lease. Tree sebelum/sesudah identik `c5ba7ea2cedf76c9821dd1e048020daaef4851ec`;
+  patch backup disimpan di `target/p041-recovery/pre-conventional-reword.patch`. Guard
+  `52979375097` pada `93ddfe2` hijau. Run portable `e4da6cb` tetap bukti implementasi historis,
+  bukan acceptance SHA hasil reword.
+- CI `52979378719` pada `93ddfe2` mempunyai fast dan digest hijau, tetapi kedua Windows sengaja
+  dipertahankan sebagai measurement run merah terhadap baseline lama. x64/job `164039264704`
+  mengukur 1.800.704 byte, SHA-256
+  `278dd4daf75f408480354257deac910c7ed613fb0c55fde5511ed41571897bce`, startup 61.982 ms; ARM64/job
+  `164039264712` mengukur 1.446.400 byte, SHA-256
+  `b79ee0b52ce6bac5f1147ac9e1eefe76375c3424557734b5777f40a674e9679a`, startup 215.573 ms.
+  Setiap arsitektur hanya mempunyai dua finding `purity all`: size dan SHA debug lama. Build/tes,
+  struktur PE/resource, capture 640×420/113 colours/agreement 1.000, clean exit, dan artifact startup
+  tersedia. Hash sama seperti measurement `a1ce39b`; file produk tidak berubah antara head tersebut
+  dan `93ddfe2`.
+- Revisi dicatat eksplisit, bukan silent rebaseline: baris debug aktif baru
+  `P-041-DEBUG-X64-BASELINE-001` dan `P-041-DEBUG-ARM64-BASELINE-001` menggantikan baris
+  `P-010-...-003` untuk produk portabel yang memang berubah, sedangkan baris P-010 tetap sebagai
+  histori closeout. Referensi release aktif `P-041-RELEASE-X64-REFERENCE-002` dan
+  `P-041-RELEASE-ARM64-REFERENCE-002` memakai run portable lengkap `e4da6cb` dan startup dist
+  52.206/302.383 ms; `...-001` tetap tercantum sebagai histori. Release tetap bukan cross-commit
+  hash gate dan tetap memerlukan startup artifact yang cocok dengan byte aktual. Acceptance CI
+  descendant dan dry-run Nightly belum terjadi; tidak ada tag, release, publikasi, atau DONE.

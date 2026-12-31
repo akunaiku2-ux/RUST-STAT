@@ -97,12 +97,14 @@ and different typed baseline rows. P-010 debug values are never copied into rele
 
 Nightly compile-time metadata contains commit/date/run identity, so its bytes intentionally change
 between commits and runs. A fixed cross-commit release hash gate would therefore be false. Release
-baseline rows are **reference measurements**, with initial size/hash/startup and hosted run evidence;
-the complete release check still validates PE structure/imports/resources and requires `startup.json`
-to match the exact current binary. It reports the reference values but does not reject a changed
-nightly hash solely because dynamic metadata changed. The existing debug size/hash gate remains
-unchanged. Initial release values require fresh hosted x64 and ARM64 measurements and an ADR annotation
-before the release lane can pass.
+baseline rows are **reference measurements**, with size/hash/startup and hosted run evidence; the
+complete release check still validates PE structure/imports/resources and requires `startup.json` to
+match the exact current binary. It reports the reference values but does not reject a changed Nightly
+hash solely because dynamic metadata changed. The active `...-002` references came from complete
+`e4da6cb` development portable runs; the initial `...-001` rows remain explicit history in
+PLATFORM-0006. The debug exact size/hash gate also remains intact, with a separately annotated P-041
+revision for the intentional portable product changes. Neither kind of row is silently rebased or
+claims final-head Nightly acceptance.
 
 ### Workflow and publication
 
