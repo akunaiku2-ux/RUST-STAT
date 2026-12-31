@@ -1980,8 +1980,13 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   notices 82.132 byte, marker 640×420/821 colours/agreement 0.987, dan marker/argument/standard/
   fallback semuanya exit 0 dengan writes pada root data yang dipilih. Startup dist 302.383 ms;
   marker 63.818 ms, argument 73.876 ms, standard 47.303 ms, fallback 125.029 ms (fallback bukan
-  baseline). Ini bukti dev hosted, bukan artefak Nightly final. x64 `52977830620` dijalankan
-  terpisah dan belum diklaim saat entri ini ditulis.
+  baseline). Ini bukti dev hosted, bukan artefak Nightly final. x64 `52977830620`/job
+  `164029363868` pada head yang sama juga **lulus lengkap**: EXE 833.536 byte/SHA-256
+  `ab78537d0a32e0f573f7fd739acfdd91a87844cf6ea5b0c24bd478058c993014`, ZIP 416.208 byte,
+  notices 82.131 byte, serta marker/argument/standard/fallback exit 0 dengan capture
+  640×420/113 colours/agreement 1.000. Startup dist 52.206 ms; marker 55.770 ms, argument
+  58.649 ms, standard 58.731 ms, fallback 115.824 ms (fallback bukan baseline). Kedua hasil ini
+  adalah dev hosted pada `e4da6cb`, bukan dry-run/publikasi Nightly atau klaim DONE.
 - Jalur publikasi tidak lagi menulis atau mensyaratkan `target_commitish` untuk rolling tag;
   identitas memakai ref tag langsung ke exact SHA dan manifest. Tidak ada tag, release, publikasi,
   dry-run Nightly, atau klaim DONE. Saat sandbox di-clone ulang ke base, backup lengkap disimpan
