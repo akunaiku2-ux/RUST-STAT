@@ -24,6 +24,7 @@ pub struct StudentizedRange {
 }
 
 impl StudentizedRange {
+    /// Creates the studentized range distribution for `groups` (at least 2) samples with `df` degrees of freedom, positive.
     pub fn new(groups: u32, df: f64) -> Result<Self, ParameterError> {
         if groups < 2 {
             return Err(ParameterError {

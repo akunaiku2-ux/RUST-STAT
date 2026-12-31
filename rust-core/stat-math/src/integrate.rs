@@ -32,10 +32,13 @@ const GAUSS: [f64; 5] = [
 const MAX_INTERVALS: usize = 2000;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
+/// The outcome of a numerical integration.
 pub struct Integral {
+    /// The estimated integral.
     pub value: f64,
     /// Estimate of the absolute error, usually much larger than the error itself.
     pub error: f64,
+    /// Number of integrand evaluations used.
     pub evaluations: usize,
 }
 

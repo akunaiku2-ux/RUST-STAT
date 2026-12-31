@@ -45,6 +45,7 @@ pub struct Binomial {
 }
 
 impl Binomial {
+    /// Creates the binomial distribution for `trials` trials with success probability `p` in [0, 1].
     pub fn new(trials: u64, p: f64) -> Result<Self, ParameterError> {
         if !(0.0..=1.0).contains(&p) {
             return Err(ParameterError {
@@ -101,6 +102,7 @@ pub struct Poisson {
 }
 
 impl Poisson {
+    /// Creates the Poisson distribution with the given positive mean.
     pub fn new(mean: f64) -> Result<Self, ParameterError> {
         if mean > MAX_COUNT as f64 {
             return Err(ParameterError {
@@ -155,6 +157,7 @@ pub struct NegativeBinomial {
 }
 
 impl NegativeBinomial {
+    /// Creates the negative binomial distribution: positive `size` and success probability `p` in (0, 1].
     pub fn new(size: f64, p: f64) -> Result<Self, ParameterError> {
         let size = positive("size", size)?;
         if !(p > 0.0 && p <= 1.0) {
@@ -224,6 +227,7 @@ pub struct Hypergeometric {
 }
 
 impl Hypergeometric {
+    /// Creates the hypergeometric distribution for `draws` draws without replacement from a population of `population` with `marked` marked items.
     pub fn new(population: u64, marked: u64, draws: u64) -> Result<Self, ParameterError> {
         let population = count("population size", population)?;
         let within = |parameter, value| {
