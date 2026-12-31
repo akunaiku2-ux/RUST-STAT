@@ -30,6 +30,7 @@ mod reg;
 mod reliability;
 mod risk;
 mod sample;
+mod sem_pls;
 mod summary;
 mod survival;
 mod ttest;

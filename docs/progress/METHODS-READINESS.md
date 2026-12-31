@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 115 | 0 | 143 |
+| P1 | `not_ready` | 129 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -130,6 +130,20 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `causal.rdd.sharp` | T2 | regresi linear lokal numpy langsung pada data sintetik (n=400) | belum |
 | `causal.rdd.fuzzy` | T2 | rasio Wald lompatan linear lokal numpy langsung (n=400) | belum |
 | `causal.experiment.difference_in_means` | T2 | selisih rerata numpy langsung pada eksperimen sintetik (n=200) | belum |
+| `sem.pls.pls_sem` | T2 | implementasi numpy langsung algoritma PLS berbobot jalur pada model sintetik (n=300) | belum |
+| `sem.pls.plsc` | T2 | implementasi numpy langsung PLSc melalui rho_A pada model sintetik (n=300) | belum |
+| `sem.pls.bootstrap` | T2 | bootstrap numpy langsung 200 ulangan pada model sintetik (n=300) | belum |
+| `sem.pls.mediation` | T2 | enumerasi jalur numpy langsung pada model sintetik (n=300) | belum |
+| `sem.pls.moderation` | T2 | implementasi numpy langsung dua tahap dan produk-indikator pada model sintetik (n=300) | belum |
+| `sem.pls.quadratic` | T2 | implementasi numpy langsung dua tahap skor kuadrat pada model sintetik (n=300) | belum |
+| `sem.pls.higher_order` | T2 | implementasi numpy langsung indikator berulang dan dua tahap pada model sintetik (n=250) | belum |
+| `sem.pls.mga` | T2 | uji permutasi numpy langsung 200 ulangan pada model sintetik (n=300) | belum |
+| `sem.pls.micom` | T2 | uji permutasi MICOM numpy langsung 200 ulangan pada model sintetik (n=300) | belum |
+| `sem.pls.fimix` | T2 | EM campuran hingga numpy langsung pada model sintetik (n=300) | belum |
+| `sem.pls.copula_endogeneity` | T2 | koreksi kopula Gaussian numpy langsung pada model sintetik (n=300) | belum |
+| `sem.pls.plspredict` | T2 | PLSpredict numpy langsung 5 lipatan pada model sintetik (n=300) | belum |
+| `sem.pls.cvpat` | T2 | CVPAT numpy langsung 5 lipatan pada model sintetik (n=300) | belum |
+| `sem.pls.ipma` | T2 | IPMA numpy langsung pada model sintetik (n=300) | belum |
 
 ## Keterbatasan
 
