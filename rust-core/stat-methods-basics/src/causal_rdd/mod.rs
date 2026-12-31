@@ -70,13 +70,7 @@ fn rdd_frame(
         request.role(RUNNING).first().cloned().unwrap_or_default(),
     ];
     if fuzzy {
-        names.push(
-            request
-                .role(TREATMENT)
-                .first()
-                .cloned()
-                .unwrap_or_default(),
-        );
+        names.push(request.role(TREATMENT).first().cloned().unwrap_or_default());
     }
     let raw = crate::econ_ts::series(group, &names)?;
     let n = raw[0].len();
@@ -209,13 +203,7 @@ fn side_fit(
 
 /// Local-linear jump of `values` at the cutoff (right minus
 /// left), with per-observation influence contributions.
-fn local_jump(
-    values: &[f64],
-    running: &[f64],
-    cutoff: f64,
-    h: f64,
-    kernel: Kernel,
-) -> JumpOut {
+fn local_jump(values: &[f64], running: &[f64], cutoff: f64, h: f64, kernel: Kernel) -> JumpOut {
     let mut psi = vec![0.0; values.len()];
     let mut intercepts: [Option<f64>; 2] = [None, None];
     let mut counts = [0usize, 0usize];
@@ -384,9 +372,8 @@ fn base_descriptor(mid: &str, title_id: &str, title_en: &str, fuzzy: bool) -> Me
             numeric_slot(RUNNING, "Variabel berjalan", "Running variable").with_count(1, Some(1)),
         );
     if fuzzy {
-        desc = desc.with_slot(
-            numeric_slot(TREATMENT, "Perlakuan", "Treatment").with_count(1, Some(1)),
-        );
+        desc = desc
+            .with_slot(numeric_slot(TREATMENT, "Perlakuan", "Treatment").with_count(1, Some(1)));
     }
     desc.with_option(OptionSpec::float("cutoff", "Titik potong", "Cutoff", 0.0))
         .with_option(OptionSpec::float(
@@ -454,7 +441,13 @@ impl Method for SharpRdd {
                 Some(_) => sandwich_se(&out.psi),
                 None => None,
             };
-            push_effect_row(&mut effect_tbl, &group.split, "Jump at cutoff", out.jump, se);
+            push_effect_row(
+                &mut effect_tbl,
+                &group.split,
+                "Jump at cutoff",
+                out.jump,
+                se,
+            );
             push_common_summary(&mut summary, &group.split, &frame, &out, h, opts.cutoff);
         }
         result.push(effect_tbl.build());
