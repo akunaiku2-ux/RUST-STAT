@@ -92,6 +92,21 @@ adding the measured raw startup integers and their hosted evidence.
 | `x86_64-pc-windows-msvc` | debug | 1732096 | `ed838a96f2ece84e9d83a312f67676a2d1a588e4f6fcd3df4a5257ca7e8f65ed` | P-010 hosted debug 796b241: dev 52379570233/job/162016334878; hash reproduced on 6519d5a dev 52378912480/job/162014051836 | 91884 us (91.884 ms) | `P-010-DEBUG-X64-BASELINE-003` |
 | `aarch64-pc-windows-msvc` | debug | 1385984 | `6787d1ba88971bcc187ee80348268db50be207d9de4ac2387a14636f0d4b7c4e` | P-010 hosted debug 796b241: dev 52379574493/job/162016350430; hash reproduced on 6519d5a dev 52378916689/job/162014067895 | 308012 us (308.012 ms) | `P-010-DEBUG-ARM64-BASELINE-003` |
 
+### P-041 release reference rows (2026-12-31)
+
+The following rows are initial **release-profile reference measurements**, not exact cross-commit
+hash gates. They came from fresh hosted release links on `09e15cf`; the development identity was
+used for these diagnostic measurements. Nightly identity intentionally changes release bytes, so a
+later hash/size difference is reported beside the reference row but is not by itself a finding.
+The complete release lane still requires the typed row and this ADR annotation, PE/import/resource
+checks, and hosted `startup.json` evidence matching the actual current binary. These candidate rows
+do not claim final Nightly acceptance; fresh final-head measurements remain required.
+
+| Target | Profile | Bytes | SHA-256 | Evidence | Startup | Annotation |
+|---|---|---:|---|---|---|---|
+| `x86_64-pc-windows-msvc` | release | 833536 | `ab78537d0a32e0f573f7fd739acfdd91a87844cf6ea5b0c24bd478058c993014` | P-041 hosted release 09e15cf: dev 52959429976/job/163968367521; development identity; reference only | 39252 us (39.252 ms) | `P-041-RELEASE-X64-REFERENCE-001` |
+| `aarch64-pc-windows-msvc` | release | 699392 | `8482408c99e31a78ffc50c29e66557dcf406974fca5b59ae07917e7326ed2f02` | P-041 hosted release 09e15cf: dev 52959432957/job/163968378513; development identity; reference only | 103055 us (103.055 ms) | `P-041-RELEASE-ARM64-REFERENCE-001` |
+
 Both `...-003` measurements came from fresh `/Brepro` links on head `796b241`; both complete dev
 smoke/`purity all` runs passed with real 640×420 captures, agreement 1.000, and clean exit zero.
 The raw integer microseconds were read from the hosted job annotations after artifact ZIP downloads

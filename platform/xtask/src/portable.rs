@@ -537,11 +537,7 @@ fn snapshot(root: &Path) -> Result<BTreeMap<String, Value>, String> {
         {
             let item = item.map_err(|error| error.to_string())?;
             let path = item.path();
-            let relative = path
-                .strip_prefix(root)
-                .map_err(|error| error.to_string())?
-                .to_string_lossy()
-                .into_owned();
+            let relative = snapshot_key(root, &path)?;
             let metadata = std::fs::symlink_metadata(&path)
                 .map_err(|error| format!("cannot inspect {}: {error}", path.display()))?;
             if metadata.file_type().is_symlink() {
@@ -572,6 +568,23 @@ fn snapshot(root: &Path) -> Result<BTreeMap<String, Value>, String> {
     Ok(entries)
 }
 
+fn snapshot_key(root: &Path, path: &Path) -> Result<String, String> {
+    let relative = path
+        .strip_prefix(root)
+        .map_err(|error| format!("cannot make {} relative to {}: {error}", path.display(), root.display()))?;
+    let mut parts = Vec::new();
+    for component in relative.components() {
+        let std::path::Component::Normal(part) = component else {
+            return Err(format!("snapshot path {} is not a normal relative path", path.display()));
+        };
+        parts.push(part.to_string_lossy().into_owned());
+    }
+    if parts.is_empty() {
+        return Err(format!("snapshot path {} is the acceptance root", path.display()));
+    }
+    Ok(parts.join("/"))
+}
+
 fn changed_paths(before: &BTreeMap<String, Value>, after: &BTreeMap<String, Value>) -> Vec<String> {
     before
         .keys()
@@ -591,7 +604,13 @@ fn validate_changes(
     changed: &[String],
 ) -> Result<(), String> {
     for path in changed {
-        let absolute = scratch.join(path);
+        let relative = Path::new(path);
+        if relative.is_absolute()
+            || relative.components().any(|component| !matches!(component, std::path::Component::Normal(_)))
+        {
+            return Err(format!("{} returned unsafe snapshot path {path:?}", launch.name));
+        }
+        let absolute = scratch.join(relative);
         if !launch
             .allowed
             .iter()
@@ -607,11 +626,7 @@ fn validate_changes(
     }
     for directory in [&launch.settings, &launch.local] {
         let path = directory.join("runtime.json");
-        let key = path
-            .strip_prefix(scratch)
-            .map_err(|error| error.to_string())?
-            .to_string_lossy()
-            .into_owned();
+        let key = snapshot_key(scratch, &path)?;
         if before.get(&key) == after.get(&key) || !after.contains_key(&key) {
             return Err(format!(
                 "{} did not create/change {}",
@@ -993,6 +1008,14 @@ mod tests {
         );
         let changed = changed_paths(&before, &after);
         assert!(validate_changes(scratch, &launch, &before, &after, &changed).is_err());
+        assert!(validate_changes(
+            scratch,
+            &launch,
+            &before,
+            &after,
+            &["../outside".to_string()]
+        )
+        .is_err());
     }
 
     #[test]
