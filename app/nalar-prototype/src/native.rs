@@ -1,0 +1,469 @@
+//! Native eframe/wgpu adapter for the A-009 candidate.
+
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex, mpsc::Receiver};
+use std::time::Instant;
+
+use eframe::egui_wgpu::{WgpuSetup, WgpuSetupCreateNew};
+
+use crate::host::{EframeHost, HostCapability, HostEvent, HostReport, HostServices};
+use crate::model::{
+    AdapterRecord, AppState, Effect, Intent, Notice, RendererPreference, ThemeChoice, reduce,
+};
+use crate::ui::{self, UiDiagnostics};
+
+pub type AdapterLog = Arc<Mutex<Vec<AdapterRecord>>>;
+
+fn lock_log(log: &AdapterLog) -> std::sync::MutexGuard<'_, Vec<AdapterRecord>> {
+    log.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+pub fn preference_from_env() -> Result<RendererPreference, String> {
+    match std::env::var("NALAR_RENDERER") {
+        Ok(value) => RendererPreference::parse(&value)
+            .ok_or_else(|| format!("invalid NALAR_RENDERER={value:?}; use auto, dx12, vulkan, or software")),
+        Err(std::env::VarError::NotPresent) => Ok(RendererPreference::Auto),
+        Err(std::env::VarError::NotUnicode(_)) => {
+            Err("NALAR_RENDERER is not valid Unicode".to_owned())
+        }
+    }
+}
+
+fn backends_for(preference: RendererPreference) -> wgpu::Backends {
+    match preference {
+        RendererPreference::Auto | RendererPreference::Software => {
+            wgpu::Backends::DX12 | wgpu::Backends::VULKAN
+        }
+        RendererPreference::Dx12 => wgpu::Backends::DX12,
+        RendererPreference::Vulkan => wgpu::Backends::VULKAN,
+    }
+}
+
+fn backend_rank(backend: wgpu::Backend) -> u32 {
+    match backend {
+        wgpu::Backend::Dx12 => 0,
+        wgpu::Backend::Vulkan => 1,
+        _ => 9,
+    }
+}
+
+fn device_rank(device_type: wgpu::DeviceType) -> u32 {
+    match device_type {
+        wgpu::DeviceType::DiscreteGpu => 0,
+        wgpu::DeviceType::IntegratedGpu => 1,
+        wgpu::DeviceType::VirtualGpu => 2,
+        wgpu::DeviceType::Cpu => 3,
+        wgpu::DeviceType::Other => 4,
+    }
+}
+
+/// Lower ranks win.  Auto prefers hardware DX12, hardware Vulkan, then software DX12/Vulkan.
+fn adapter_rank(
+    info: &wgpu::AdapterInfo,
+    preference: RendererPreference,
+    surface_compatible: bool,
+) -> Option<u32> {
+    if !surface_compatible {
+        return None;
+    }
+    let backend = backend_rank(info.backend);
+    if backend == 9 {
+        return None;
+    }
+    match preference {
+        RendererPreference::Dx12 if info.backend != wgpu::Backend::Dx12 => return None,
+        RendererPreference::Vulkan if info.backend != wgpu::Backend::Vulkan => return None,
+        RendererPreference::Software if info.device_type != wgpu::DeviceType::Cpu => {
+            return None;
+        }
+        _ => {}
+    }
+    let class = if info.device_type == wgpu::DeviceType::Cpu {
+        1
+    } else {
+        0
+    };
+    Some(class * 100 + backend * 10 + device_rank(info.device_type))
+}
+
+fn select_adapter(
+    adapters: &[wgpu::Adapter],
+    surface: Option<&wgpu::Surface<'_>>,
+    preference: RendererPreference,
+    log: &AdapterLog,
+) -> Result<wgpu::Adapter, String> {
+    let mut records = Vec::with_capacity(adapters.len());
+    let mut best: Option<(usize, u32)> = None;
+    for (index, adapter) in adapters.iter().enumerate() {
+        let info = adapter.get_info();
+        let surface_compatible = surface.is_none_or(|surface| {
+            !surface.get_capabilities(adapter).formats.is_empty()
+        });
+        let rank = adapter_rank(&info, preference, surface_compatible);
+        if let Some(rank) = rank
+            && best.is_none_or(|(_, best_rank)| rank < best_rank)
+        {
+            best = Some((index, rank));
+        }
+        records.push(AdapterRecord {
+            name: info.name.clone(),
+            backend: format!("{:?}", info.backend),
+            device_type: format!("{:?}", info.device_type),
+            driver: info.driver.clone(),
+            driver_info: info.driver_info.clone(),
+            vendor: info.vendor,
+            device: info.device,
+            surface_compatible,
+            selected: false,
+            rank: rank.unwrap_or(u32::MAX),
+        });
+    }
+    let Some((selected_index, _)) = best else {
+        lock_log(log).extend(records);
+        return Err(format!(
+            "no surface-compatible adapter for NALAR_RENDERER={}; GL is deliberately disabled",
+            preference.as_str()
+        ));
+    };
+    records[selected_index].selected = true;
+    let selected = adapters[selected_index].clone();
+    let info = selected.get_info();
+    eprintln!(
+        "NALAR_ADAPTER selected name={:?} backend={:?} device_type={:?} driver={:?}",
+        info.name, info.backend, info.device_type, info.driver
+    );
+    lock_log(log).extend(records);
+    Ok(selected)
+}
+
+pub fn wgpu_configuration(preference: RendererPreference, log: AdapterLog) -> eframe::WgpuConfiguration {
+    let mut setup = WgpuSetupCreateNew::without_display_handle();
+    // Do not use WgpuSetup's default PRIMARY|GL backend set.
+    setup.instance_descriptor.backends = backends_for(preference);
+    setup.power_preference = wgpu::PowerPreference::None;
+    let selector_log = Arc::clone(&log);
+    setup.native_adapter_selector = Some(Arc::new(move |adapters, surface| {
+        select_adapter(adapters, surface, preference, &selector_log)
+    }));
+    let mut configuration = eframe::WgpuConfiguration::default();
+    configuration.wgpu_setup = WgpuSetup::CreateNew(setup);
+    configuration
+}
+
+pub struct PrototypeApp {
+    state: AppState,
+    host: EframeHost,
+    events: Receiver<HostEvent>,
+    diagnostics: UiDiagnostics,
+    adapter_log: AdapterLog,
+    adapter_reported: bool,
+    last_theme: ThemeChoice,
+    last_accent: [u8; 3],
+    last_font_scale: f32,
+    last_renderer: RendererPreference,
+}
+
+impl PrototypeApp {
+    pub fn new(
+        ctx: egui::Context,
+        output_dir: PathBuf,
+        renderer: RendererPreference,
+        adapter_log: AdapterLog,
+    ) -> Result<Self, String> {
+        let (mut host, events) = EframeHost::new(ctx.clone(), output_dir)
+            .map_err(|error| error.message)?;
+        let mut state = AppState::default();
+        state.renderer = renderer;
+        let mut diagnostics = UiDiagnostics::default();
+        let mut reports = Vec::new();
+        for result in [
+            host.apply_theme(state.theme),
+            host.apply_accent(state.accent),
+            host.apply_font_scale(state.font_scale),
+        ] {
+            match result {
+                Ok(report) => reports.push(format!("{:?}: {}", report.capability, report.message)),
+                Err(error) => reports.push(format!("{:?}: {}", HostCapability::Unavailable, error.message)),
+            }
+        }
+        diagnostics.host_reports = reports;
+        Ok(Self {
+            state,
+            host,
+            events,
+            diagnostics,
+            adapter_log,
+            adapter_reported: false,
+            last_theme: ThemeChoice::System,
+            last_accent: [35, 118, 171],
+            last_font_scale: 1.0,
+            last_renderer: renderer,
+        })
+    }
+
+    fn record_report(&mut self, report: HostReport) {
+        self.diagnostics.host_reports.push(format!(
+            "{:?}: {}",
+            report.capability, report.message
+        ));
+        if self.diagnostics.host_reports.len() > 32 {
+            let excess = self.diagnostics.host_reports.len() - 32;
+            self.diagnostics.host_reports.drain(..excess);
+        }
+    }
+
+    fn record_error(&mut self, error: crate::host::HostError) {
+        self.diagnostics.host_reports.push(format!(
+            "{:?}: {}",
+            HostCapability::Unavailable, error.message
+        ));
+    }
+
+    fn adapter_summary(&self) -> String {
+        let records = lock_log(&self.adapter_log);
+        records
+            .iter()
+            .find(|record| record.selected)
+            .or_else(|| records.last())
+            .map_or_else(
+                || "pending".to_owned(),
+                |record| {
+                    format!(
+                        "{} · {} · {} · {}",
+                        record.name, record.backend, record.device_type, record.driver
+                    )
+                },
+            )
+    }
+
+    fn report_adapters(&mut self) {
+        let records = lock_log(&self.adapter_log).clone();
+        if records.is_empty() {
+            return;
+        }
+        self.diagnostics.adapter = self.adapter_summary();
+        if !self.adapter_reported {
+            match self.host.report_adapters(records) {
+                Ok(()) => self.adapter_reported = true,
+                Err(error) => self.record_error(error),
+            }
+        }
+    }
+
+    fn poll_events(&mut self) {
+        while let Ok(event) = self.events.try_recv() {
+            match event {
+                HostEvent::ArtifactWritten {
+                    kind,
+                    path,
+                    sha256,
+                    revision,
+                } => {
+                    let message = format!(
+                        "{kind} rev={revision} path={} sha256={sha256}",
+                        path.display()
+                    );
+                    self.state.notice = Notice::Artifact(message.clone());
+                    self.diagnostics.host_reports.push(message);
+                }
+                HostEvent::ArtifactFailed { revision, error } => {
+                    let message = format!("artifact rev={revision} failed: {error}");
+                    self.state.notice = Notice::Error(message.clone());
+                    self.diagnostics.host_reports.push(message);
+                }
+            }
+        }
+    }
+
+    fn sync_host(&mut self, pending: &mut Vec<Intent>) {
+        if self.last_theme != self.state.theme {
+            match self.host.apply_theme(self.state.theme) {
+                Ok(report) => self.record_report(report),
+                Err(error) => {
+                    self.record_error(error.clone());
+                    pending.push(Intent::HostError(error.message));
+                }
+            }
+            self.last_theme = self.state.theme;
+        }
+        if self.last_accent != self.state.accent {
+            match self.host.apply_accent(self.state.accent) {
+                Ok(report) => self.record_report(report),
+                Err(error) => {
+                    self.record_error(error.clone());
+                    pending.push(Intent::HostError(error.message));
+                }
+            }
+            self.last_accent = self.state.accent;
+        }
+        if self.last_font_scale != self.state.font_scale {
+            match self.host.apply_font_scale(self.state.font_scale) {
+                Ok(report) => self.record_report(report),
+                Err(error) => {
+                    self.record_error(error.clone());
+                    pending.push(Intent::HostError(error.message));
+                }
+            }
+            self.last_font_scale = self.state.font_scale;
+        }
+        if self.last_renderer != self.state.renderer {
+            self.record_report(HostReport {
+                capability: HostCapability::Requested,
+                message: format!(
+                    "renderer preference {} saved; restart with NALAR_RENDERER={} to change the actual backend",
+                    self.state.renderer.as_str(),
+                    self.state.renderer.as_str()
+                ),
+            });
+            self.last_renderer = self.state.renderer;
+        }
+    }
+
+    fn execute_effect(&mut self, effect: Effect, pending: &mut Vec<Intent>) {
+        match effect {
+            Effect::None => {}
+            Effect::Copy(payload) => match self.host.copy_clipboard(payload) {
+                Ok(report) => self.record_report(report),
+                Err(error) => {
+                    self.record_error(error.clone());
+                    pending.push(Intent::HostError(error.message));
+                }
+            },
+            Effect::OpenFileDialog => match self.host.open_file_dialog() {
+                Ok(path) => pending.push(Intent::FileDialogResult(Ok(path))),
+                Err(error) => {
+                    self.record_error(error.clone());
+                    pending.push(Intent::HostError(error.message));
+                }
+            },
+            Effect::ReadFile(path) => match self.host.read_file(&path) {
+                Ok(document) => pending.push(Intent::DropDocument(document)),
+                Err(error) => {
+                    self.record_error(error.clone());
+                    pending.push(Intent::DocumentError(error.message));
+                }
+            },
+            Effect::ExportSvg(svg) => {
+                let revision = self.state.revision;
+                match self.host.export_svg(svg, revision) {
+                    Ok(report) => self.record_report(report),
+                    Err(error) => {
+                        self.record_error(error.clone());
+                        pending.push(Intent::HostError(error.message));
+                    }
+                }
+            }
+            Effect::Capture(mut request) => {
+                request.adapter = self.adapter_summary();
+                match self.host.capture(request) {
+                    Ok(report) => self.record_report(report),
+                    Err(error) => {
+                        self.record_error(error.clone());
+                        pending.push(Intent::HostError(error.message));
+                    }
+                }
+            }
+            Effect::OpenSecondWindow => self.record_report(HostReport {
+                capability: HostCapability::Requested,
+                message: "second viewport requested through egui; native Snap Layouts is unverified".to_owned(),
+            }),
+            Effect::CloseSecondWindow => {}
+        }
+    }
+
+    fn process_intents(&mut self, intents: Vec<Intent>) {
+        let mut pending = intents;
+        let mut index = 0;
+        while index < pending.len() {
+            let intent = pending[index].clone();
+            index += 1;
+            let effects = reduce(&mut self.state, intent);
+            for effect in effects {
+                self.execute_effect(effect, &mut pending);
+            }
+            self.sync_host(&mut pending);
+        }
+    }
+}
+
+impl eframe::App for PrototypeApp {
+    fn ui(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        let started = Instant::now();
+        self.poll_events();
+        self.report_adapters();
+        let mut intents = Vec::new();
+        self.diagnostics.visible_cells = ui::show(ctx, &self.state, &self.diagnostics, &mut intents);
+        self.process_intents(intents);
+        self.poll_events();
+        self.diagnostics.frame_count = self.diagnostics.frame_count.saturating_add(1);
+        self.diagnostics.last_callback_ms = started.elapsed().as_secs_f64() * 1000.0;
+        self.diagnostics.repaint_causes = format!("{:?}", ctx.repaint_causes());
+        let idle = self.diagnostics.frame_count > 2
+            && ctx.input(|input| input.events.is_empty())
+            && !ctx.has_requested_repaint();
+        if idle {
+            self.diagnostics.idle_frame_count = self.diagnostics.idle_frame_count.saturating_add(1);
+        }
+    }
+}
+
+pub fn run() -> Result<(), String> {
+    let renderer = preference_from_env()?;
+    let output_dir = std::env::var_os("NALAR_EVIDENCE_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("target/a009-prototype"));
+    let adapter_log = AdapterLog::default();
+    let mut options = eframe::NativeOptions::default();
+    options.renderer = eframe::Renderer::Wgpu;
+    options.viewport = egui::ViewportBuilder::default()
+        .with_title("Nalar — A-009 eframe candidate")
+        .with_decorations(true)
+        .with_drag_and_drop(true)
+        .with_inner_size(egui::vec2(1280.0, 800.0))
+        .with_min_inner_size(egui::vec2(640.0, 480.0));
+    options.wgpu_options = wgpu_configuration(renderer, Arc::clone(&adapter_log));
+    options.system_font_fallback = false;
+    let app_log = Arc::clone(&adapter_log);
+    eframe::run_native(
+        "Nalar A-009",
+        options,
+        Box::new(move |creation| {
+            let app = PrototypeApp::new(
+                creation.egui_ctx.clone(),
+                output_dir,
+                renderer,
+                app_log,
+            )
+            .map_err(std::io::Error::other)?;
+            Ok(Box::new(app))
+        }),
+    )
+    .map_err(|error| error.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn auto_rank_prefers_hardware_then_software_and_dx12_then_vulkan() {
+        let dx12_cpu = wgpu::AdapterInfo::new(wgpu::DeviceType::Cpu, wgpu::Backend::Dx12);
+        let vulkan_cpu = wgpu::AdapterInfo::new(wgpu::DeviceType::Cpu, wgpu::Backend::Vulkan);
+        let dx12_gpu = wgpu::AdapterInfo::new(wgpu::DeviceType::DiscreteGpu, wgpu::Backend::Dx12);
+        let vulkan_gpu = wgpu::AdapterInfo::new(wgpu::DeviceType::DiscreteGpu, wgpu::Backend::Vulkan);
+        let rank = |info: &wgpu::AdapterInfo| adapter_rank(info, RendererPreference::Auto, true);
+        assert!(rank(&dx12_gpu) < rank(&vulkan_gpu));
+        assert!(rank(&vulkan_gpu) < rank(&dx12_cpu));
+        assert!(rank(&dx12_cpu) < rank(&vulkan_cpu));
+        assert_eq!(adapter_rank(&dx12_gpu, RendererPreference::Software, true), None);
+        assert!(adapter_rank(&dx12_cpu, RendererPreference::Software, true).is_some());
+        assert_eq!(adapter_rank(&dx12_gpu, RendererPreference::Vulkan, true), None);
+    }
+
+    #[test]
+    fn invalid_renderer_environment_is_fail_closed() {
+        // Parsing itself is tested without mutating the process environment in parallel tests.
+        assert_eq!(RendererPreference::parse("warp"), Some(RendererPreference::Software));
+        assert_eq!(RendererPreference::parse("gl"), None);
+    }
+}

@@ -1,0 +1,26 @@
+[package]
+name = "nalar-prototype"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+eframe = { version = "=0.38.1", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "wgpu_no_default_features", "x11"] }
+egui = { version = "=0.38.1", default-features = false, features = ["bytemuck", "default_fonts"] }
+egui-wgpu = { version = "=0.38.1", default-features = false }
+nalar-graphics = { path = "../nalar-graphics" }
+sha2.workspace = true
+wgpu = { version = "=30.0.2", default-features = false, features = ["std", "wgsl", "dx12", "vulkan"] }
+
+[dev-dependencies]
+egui_kittest = { version = "=0.38.1", default-features = false }
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "nalar-prototype"
+path = "src/main.rs"
