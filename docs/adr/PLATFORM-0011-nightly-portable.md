@@ -172,7 +172,43 @@ were 1.000/0.987/1.000/1.000; fallback timing includes dialog automation and is 
 Notices contained 37 packages/11 license texts and were 82131 bytes (x64) and 82132 bytes (ARM64).
 The dynamic Nightly EXE hashes differ from the development references, as intended. These
 observations do **not** replace the active `...-002` reference rows or constitute a silent
-rebaseline. No publication, public download, merged-main acceptance, or P-041 DONE is claimed.
+rebaseline. At that dry-run gate, no publication, public download, merged-main acceptance, or
+P-041 DONE was claimed.
+
+### Merged-main publication evidence (session 2026-12-22; GitHub runs 2026-12-31 UTC)
+
+PR #129 final head `9a11fb43846faef348dd4cd47e0677b9037aa7f5` passed PR-event CI
+`53011978916` attempt 2 (fast `164144252208`, x64 `164148758629`, ARM64 `164148758560`, digest
+`164154544299`) and guard `53011978984` attempt 2. Final dry-run `53015381090` used those runs
+with `publish=false`; verify/build/assemble passed and publish/public-download jobs were skipped.
+The squash merge `c5301d609ea12d1091335d5fdc177c21a9097e26` has tree
+`91c2466b205a5c118f173e608aa85d205574640e` and stable patch-id
+`d89f1c425da63d41a907b6cefe6f8971b6000b45`, both identical to the tested PR head. Merged-main CI
+`53016216080` and guard `53016216085` passed. Branch synchronization merge
+`1274927a3c417f9c6c7e71d733eafc5ccf09f7a3` retains that tree.
+
+Real Nightly `53019152319` attempt 1 created the exact-SHA tag and prerelease but stopped at the
+read-after-create check before uploading assets. Investigation verified tag/release identity
+`c5301d609ea12d1091335d5fdc177c21a9097e26`, release `505724254`, `immutable=false`, and zero
+assets; it was not retried blindly. Attempt 2, rerun as `akunaiku2-ux`, used the existing-release
+path and passed every job: verify `164170873647`, ARM64 build `164171174831`, x64 build
+`164171174838`, assemble `164172778771`, publish `164173093632`, public ARM64 verification
+`164173463192`, and public x64 verification `164173463209`.
+
+| Target | EXE bytes / SHA-256 | ZIP bytes | Dist startup | Public-download startup |
+|---|---|---:|---:|---:|
+| x64 | 833536 / `efa2138c72421813df6d2a1eb8c4080559ff41243de7884c0e820d3ee6ce7ec6` | 416313 | 42673 us | 54778 us |
+| ARM64 | 699392 / `dc76de7779ef72ad8e6352d9dfbaca0880cb27f07a38b911bf40be81dd7d9b8f` | 374469 | 137786 us | 83845 us |
+
+The release has exactly six assets: those four EXE/ZIP files plus `SHA256SUMS` (390 bytes) and
+`BUILD-INFO.txt` (1231 bytes). Its tag and `target_commitish` both identify `c5301d6`; the notes
+bind built UTC `2026-12-31T18:50:28Z`, CI `53016216080`, guard `53016216085`, and Nightly
+`53019152319`. Both public jobs completed unauthenticated HTTPS downloads, metadata/SHA-256 and
+assembled-byte comparisons, ZIP/EXE purity, identity-bound launch, and the fail-closed four-launch
+portable verification. Public annotation hashes match the table. Raw job-log downloads returned
+EOF, so no per-launch public capture values are invented or claimed from those failed downloads;
+the successful job/step conclusions and annotations are the evidence. These dynamic observations
+do not replace the typed `...-002` release references.
 
 ## Alternatives
 
@@ -192,10 +228,13 @@ rebaseline. No publication, public download, merged-main acceptance, or P-041 DO
    portable/standard launches. No release is published from this gate.
 2. Fresh release links on both hosted architectures supply separate reference size/hash/startup
    values and ADR annotations. Debug evidence remains unchanged.
-3. Exact-head workflow dispatch `52986597021` on `e33448f` passed with publication disabled;
-   publish and public-download jobs were skipped and no tag/release was created. This satisfies
-   only the branch dry-run gate. Workflow lint alone is not acceptance evidence.
-4. After review/merge, merged-main CI/guard and the real Nightly run must pass. Public assets are
-   downloaded again and checked on both architectures before a bounded P-041 DONE proposal.
-5. A separate closeout records exact-head, PR-event, merged-main and final branch synchronization
-   evidence. Until all applicable gates pass, P-041 remains IN_PROGRESS.
+3. Final exact-head workflow dispatch `53015381090` on `9a11fb4` passed with publication disabled;
+   publish and public-download jobs were skipped and no tag/release was created. Earlier dry-runs
+   remain historical evidence. Workflow lint alone is not acceptance evidence.
+4. Merged-main `c5301d6` passed CI/guard and real Nightly `53019152319` attempt 2, including public
+   downloads and launch verification on both architectures. This satisfies the bounded DONE
+   proposal for the current Windows halo only.
+5. This separate closeout records exact-head, PR-event, merged-main, publication, and branch
+   synchronization `1274927` evidence. LEDGER DONE becomes effective only after this closeout PR
+   merges and its merged-main CI/guard plus successor real Nightly/public-download run are green;
+   until those closeout gates pass, P-041 remains IN_PROGRESS.
