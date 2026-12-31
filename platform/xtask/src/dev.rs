@@ -5,7 +5,7 @@
 use std::process::ExitCode;
 
 use crate::ci::{self, Output};
-use crate::{exe, purity, report};
+use crate::{exe, notices, portable, purity, report};
 
 /// What the `command` input of `dev-windows` may select.
 #[derive(Debug)]
@@ -14,6 +14,8 @@ enum Experiment {
     CiWindows,
     PurityAll,
     ExeSmoke,
+    Notices,
+    Portable,
 }
 
 impl Experiment {
@@ -23,6 +25,8 @@ impl Experiment {
             "ci windows" => Ok(Self::CiWindows),
             "purity all" => Ok(Self::PurityAll),
             "exe --smoke" => Ok(Self::ExeSmoke),
+            "notices" => Ok(Self::Notices),
+            "portable" => Ok(Self::Portable),
             other => Err(format!("`{other}` is not an allowed dev command")),
         }
     }
@@ -103,7 +107,42 @@ pub fn windows() -> Result<ExitCode, String> {
             }
             exe::run(&args)
         }
+        Experiment::Notices => generate_notices(),
+        Experiment::Portable => make_portable(),
     }
+}
+
+fn generate_notices() -> Result<ExitCode, String> {
+    notices::run(&["--target", exe::host_target()])
+}
+
+fn make_portable() -> Result<ExitCode, String> {
+    let release = Inputs::read().release;
+    let mut args = vec!["--smoke"];
+    if release {
+        args.push("--release");
+    }
+    let built = exe::run(&args)?;
+    if built != ExitCode::SUCCESS {
+        return Ok(built);
+    }
+    let notices = generate_notices()?;
+    if notices != ExitCode::SUCCESS {
+        return Ok(notices);
+    }
+    let (channel, profile) = if release {
+        ("nightly", "release")
+    } else {
+        ("development", "debug")
+    };
+    portable::run(&[
+        "--target",
+        exe::host_target(),
+        "--channel",
+        channel,
+        "--profile",
+        profile,
+    ])
 }
 
 fn test(lane: &str, inputs: &Inputs) -> Result<ExitCode, String> {
@@ -150,7 +189,7 @@ mod tests {
         let documents = YamlLoader::load_from_str(workflow).expect("valid YAML");
         let input = &documents[0]["on"]["workflow_dispatch"]["inputs"]["command"];
         let options = input["options"].as_vec().expect("options");
-        assert_eq!(options.len(), 4);
+        assert_eq!(options.len(), 6);
         for option in options {
             let command = option.as_str().expect("a string");
             assert!(Experiment::parse(command).is_ok(), "{command}");

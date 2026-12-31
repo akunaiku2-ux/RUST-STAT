@@ -14,7 +14,10 @@ mod git;
 mod github;
 mod guard;
 mod ledger;
+mod nightly;
+mod notices;
 mod ownership;
+mod portable;
 mod purity;
 mod quality;
 mod registry;
@@ -22,6 +25,11 @@ mod report;
 mod schema;
 mod startup;
 mod status;
+// SAFETY: this module confines the documented Win32 dialog calls, validates every HWND/PID, and
+// keeps every cross-process buffer alive for its bounded synchronous message.
+#[allow(unsafe_code)]
+#[cfg(windows)]
+mod windows_dialog;
 mod workflows;
 
 use std::path::Path;
@@ -37,6 +45,14 @@ commands:
   digest <dir>     merge the job digests below <dir> into one pull request comment
   exe [--target <triple>] [--release] [--smoke]
                    build, inspect, hash and collect Nalar.exe; optionally launch it
+  portable --target <triple> --channel <nightly|development> [--profile <debug|release>]
+                   verify the five-file ZIP, clean extraction, four launches and data writes
+  notices --target <triple> [--output <file>]
+                   generate fail-closed dependency and asset notices
+  nightly verify | build --target <triple> | assemble | publish
+                   verify exact CI/guard/SHA, build or assemble Nightly; publish is opt-in
+  nightly verify-download --target <triple> --expected-dir <dir> --output-dir <dir>
+                   download public assets, then verify hash, purity, startup and portable launches
   autofix          format, lock and fix the current branch, then push and run CI
   dev rust         run the tests of a dispatched `dev-rust` experiment
   dev windows      run the command of a dispatched `dev-windows` experiment
@@ -75,6 +91,9 @@ fn run(args: &[&str]) -> Result<ExitCode, String> {
         ["changes"] => ci::changes(),
         ["digest", dir] => digest::run(Path::new(dir)),
         ["exe", rest @ ..] => exe::run(rest),
+        ["portable", rest @ ..] => portable::run(rest),
+        ["notices", rest @ ..] => notices::run(rest),
+        ["nightly", rest @ ..] => nightly::run(rest),
         ["autofix"] => autofix::run(&ci::workspace_root()),
         ["dev", "rust"] => dev::rust(),
         ["dev", "windows"] => dev::windows(),

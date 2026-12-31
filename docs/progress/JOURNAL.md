@@ -1870,3 +1870,183 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   **Status DONE belum efektif di main pada entri ini**: ia hanya efektif setelah PR closeout sendiri
   lulus exact-head dan PR-event, digabung, lalu memperoleh merged-main CI/guard hijau. File turunan
   STATUS/CONTEXT/METHODS-STATUS harus dihasilkan autofix. Tidak ada tugas berikutnya yang dimulai.
+
+## 2026-12-29 UTC, P-041 mulai: distribusi portabel untuk halo Windows saat ini
+
+- Triage setelah P-010 menemukan nol PR terbuka, nol Issue `for:agent1`, dan tidak ada tugas aktif.
+  P-041 kini **IN_PROGRESS**; P-006.1/A-009 belum dimulai. Branch tetap
+  `arena/068c7001-rust-stat`, basis sinkron `ee70e7d7b0f4dc34d43b77bb80a61f7f65e58070` dan main
+  `af591d2a0cda09ec7692ab2177a8e6a25c66c579`.
+- Pemetaan kode membuktikan belum ada `nightly.yml`, perintah `portable`/Nightly, penulisan ZIP,
+  resolusi argumen/lokasi data, atau baseline release. `purity pkg` hanya pembaca/validator;
+  `cargo xtask exe --release --smoke` sudah mempunyai jalur pengukuran yang dapat dipakai tetapi
+  belum boleh lulus sebelum baseline release nyata ada. Hash/startup debug P-010 tidak disalin.
+- ADR **PLATFORM-0011** mencatat sumber primer dan rencana bertahap. Sumber yang dibaca meliputi
+  dokumentasi GitHub `workflow_run`, permissions/token dan Releases; manifes serta writer
+  `zip-rs/zip2` 9.10.1; Cargo `metadata --filter-platform`/`dep_kinds`; serta cargo-about 0.9.3 dan
+  dokumentasi `generate --locked --fail`. Temuan dari halaman lain yang tidak berkaitan tidak
+  dipakai sebagai instruksi atau bukti.
+- Ruang lingkup jujur: rilis berisi **halo Windows saat ini**, bukan aplikasi statistik lengkap.
+  About/Settings penuh, menu Bantuan/diagnostik clipboard dan checklist statistik tetap pada A-013,
+  A-038, P-031 serta tugas metode/aplikasi terkait. Judul jendela akan memuat identitas build.
+  Installer P-036, winget/P-037 umum, stable/RRG/signing tidak diserap. Notice yang dibuat hanya
+  untuk graf normal/build halo dan aset Fluent/Inter; ini bukan klaim P-014 selesai.
+- Rencana data: penanda `portable.mode` di samping exe atau argumen persis `--portable` memilih
+  `NalarData`; standar memakai `%APPDATA%\Nalar` dan `%LOCALAPPDATA%\Nalar`. Kegagalan tulis mode
+  portabel menghasilkan peringatan dan fallback standar yang terekam, bukan crash/diam. Uji nyata
+  mencakup marker, flag, standar, dan kegagalan paksa; snapshot host membatasi perubahan portabel
+  pada `NalarData` di sandbox terkontrol. Ini bukan klaim audit seluruh sistem Windows atau tes ACL.
+- Rencana paket/rilis: ZIP Rust murni berisi tepat lima berkas D.7 dan diperiksa pembaca independen
+  `purity pkg`; notice gagal tertutup bila lisensi tidak ditemukan. Profil release eksplisit dan
+  baseline x64/ARM64 diukur dari fresh link hosted. Karena commit/tanggal/run ID tertanam dan
+  mengubah byte, baseline release berstatus pengukuran referensi dengan validasi struktur serta
+  startup yang cocok pada biner aktual; gate hash tetap debug tidak dilemahkan. Keputusan ini dan
+  batasnya tertulis di ADR, belum dianggap teruji.
+- Gerbang pelaksanaan: (1) tes unit + dev exact-head untuk data/ZIP/portabilitas tanpa publikasi;
+  (2) pengukuran baseline release terpisah; (3) dispatch workflow exact-head dengan publish=false;
+  (4) setelah merge, CI/guard main, publikasi Nightly dan unduhan URL publik serta launch ulang pada
+  x64/ARM64. Update tag/beberapa aset GitHub tidak atomik; verifikasi sesudah publikasi wajib dan
+  tidak akan diklaim sebagai transaksi atomik. P-041 belum DONE dan belum ada rilis dibuat.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), bukti portable release P-041
+
+- Autofix `52959858400` pada `97a7936` sukses dan menghasilkan `0052454129837c0ca8124fef0df91ac92151d70a`.
+  Guard exact-head `52960078393`/job `163970510854` lulus dengan nol finding. Backup lengkap source head
+  tersebut disimpan di luar Git sebagai `target/p041-recovery/source-0052454129837c0ca8124fef0df91ac92151d70a.tar.gz`;
+  archive memuat seluruh 798 tracked file dan patch worktree saat backup kosong.
+- Dev release portable x64 `52960152969`/job `163970764738` pada `0052454` lulus lengkap. EXE 833.536 byte
+  mempunyai SHA-256 `ab78537d0a32e0f573f7fd739acfdd91a87844cf6ea5b0c24bd478058c993014`; launch dist
+  mengukur startup referensi 55.093 ms dan capture 640×420/113 colours/agreement 1.000. Notices memuat
+  37 package/11 license texts (82.131 byte). Pembaca independen menemukan tepat lima entri ZIP dengan byte
+  EXE identik; marker, argumen `--portable`, standard, dan fallback nyata semuanya exit 0. Snapshot
+  menempatkan seluruh perubahan di root data yang dipilih, dialog fallback diamati/ditutup, dan byte EXE
+  tetap identik setelah launch. Ini identitas development pada head tersebut, bukan artefak Nightly final.
+- Dev release portable ARM64 `52960156133`/job `163970774007` pada head yang sama lulus build, struktur PE,
+  resource, `purity all`, dan notices 37 package/11 license texts (82.132 byte), dengan EXE 699.392 byte dan
+  SHA-256 `8482408c99e31a78ffc50c29e66557dcf406974fca5b59ae07917e7326ed2f02`. Launch dist berhasil dengan
+  startup 101.786 ms dan agreement 1.000, tetapi acceptance marker gagal: enam capture berada pada agreement
+  sekitar 0.726 dan hit-test menunjukkan full-screen `Windows.UI.Core.CoreWindow` berjudul `Start` dari proses
+  hosted lain menutupi Nalar (`foreground=false`). Kegagalan ini tidak dihapus atau dianggap lulus; download
+  artifact `18327918145` juga kembali gagal dengan blob EOF, sehingga bukti dibatasi pada API annotations.
+- Perbaikan berikutnya hanya mengulang `raise_smoke_window` setelah comparison gagal dan sebelum retry
+  berikutnya dalam smoke mode. Normal window tidak menjadi always-on-top, tidak ada foreign window yang
+  ditutup oleh produk, threshold 0.90 tetap, dan tidak ada raster privat yang menggantikan screen capture.
+  Perbaikan ini belum diverifikasi runner ketika dicatat. CI exact-head `52960075280` masih in_progress;
+  belum ada workflow/dry-run/publish Nightly, tag, rilis, atau klaim DONE.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), occluder ARM64 dan orkestrasi Nightly P-041
+
+- Autofix `52961042762` sukses dan menghasilkan `562a0cb247c7e3f0bbb16c0dd7ba73f448fbc0b5`; guard exact
+  `52961266421` hijau. CI `52960075280` memperoleh fast sukses tetapi Windows/digest kemudian cancelled
+  oleh concurrency ketika head berpindah, sehingga run tersebut bukan acceptance Windows. CI pengganti
+  `52961263636` masih berjalan saat catatan ini ditulis.
+- Release portable x64 `52961403848` pada `562a0cb` lulus lengkap; EXE 833.024 byte mempunyai SHA-256
+  `d74ebdf2ba75b18d01136ea37f67b87781391ba1efed1c5e561ca331a7aa0324`, startup dist 45.519 ms, dan
+  capture 640×420/113 colours/agreement 1.000. ARM64 `52961407454` tetap gagal pada marker setelah enam
+  capture dengan agreement terakhir 0.700491 dan hit-test Start yang sama. EXE ARM64 699.392 byte mempunyai
+  SHA-256 `d805e0e06ba0bdcac0ce8c395202c53c6e7536626f6850f1e504aa60df5cb6d0`; build/purity/notices dan
+  launch dist tetap lulus, dengan startup 235.966 ms dan agreement 0.966. Ini membuktikan retry raise di
+  produk tidak cukup; perubahan produk tersebut dicabut, bukan dipertahankan atau dihitung sebagai fix.
+- Working tree berikutnya memindahkan penanganan occluder ke host CI: matcher hanya menerima ARM64 hosted
+  Actions, class/title exact, PID lain, visibilitas/non-iconic dan geometri Start yang menutupi pusat layar.
+  `ShowWindowAsync(SW_MINIMIZE)` diverifikasi dengan timeout sebelum dan selama child melalui monitor yang
+  selalu di-join; shell tidak ditutup, produk tidak memanipulasi foreign window, dan gate 0.90 tidak berubah.
+  Implementasi ini belum mempunyai hasil runner ketika dicatat.
+- Working tree juga menambahkan `nightly.yml` serta perintah Rust `verify`, `build`, `assemble`, `publish`,
+  dan `verify-download`. Dispatch default `publish=false`; build mengikat SHA/CI attempt/guard/run identity,
+  assembly memeriksa kedua arsitektur dan menulis empat aset+SHA256SUMS+BUILD-INFO, publish memeriksa ulang
+  tepat sebelum memindahkan ref tag dan mengganti aset, lalu verifikasi mengunduh URL publik tanpa token dan
+  mengulang hash/purity/startup/empat launch. Kode ini belum di-commit, belum lulus compiler/clippy/runner,
+  dan belum dijalankan sebagai dry-run. Tidak ada tag, rilis, publikasi, atau klaim DONE.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), diagnostik dan perbaikan host Start P-041
+
+- Guard `52963630890` pada `86df826` hijau setelah tiga job `if` memakai konteks yang diizinkan
+  actionlint; default manual tetap `publish=false`. CI fast `52963360202` pada `a1ce39b` lulus
+  rustfmt, clippy Linux/Windows, tes, doc dan lockfile. Job Windows pada run itu tidak dijadikan
+  acceptance: keduanya merah hanya pada drift ukuran/SHA debug terhadap baseline P-010 lama,
+  sedangkan smoke awal lulus. Baseline akan diukur dan dicatat terpisah setelah kode final stabil.
+- Run diagnostik `52975543658` tetap gagal pada marker. Run `52976288848` kemudian membuktikan
+  host menemukan exact Start dan menjalankan `SW_MINIMIZE`, tetapi Start menjadi `iconic=true`
+  sementara tetap `visible=true` pada rect besar/occluding `[0,0,1024,720]`; matcher lama salah
+  menganggap iconic sebagai cleared. Agreement marker akhir tetap `0.7459151785714285`, bukan
+  hasil yang dilonggarkan atau dihapus. Diagnostik disimpan sebelum pesan JSON yang dipotong
+  annotation agar bukti PID/visibility/geometri tetap terlihat.
+- Head `e4da6cb` mengubah hanya host: `SW_HIDE` untuk exact hosted ARM64 Start yang sama, serta
+  syarat cleared berbasis visibility/geometri, bukan flag iconic. Shell tidak ditutup, produk tidak
+  memanipulasi foreign window, dan gate 0.90/screen-client tidak berubah. ARM64 `52977129023`
+  pada head itu **lulus lengkap**: EXE 699.392 byte/SHA-256
+  `8482408c99e31a78ffc50c29e66557dcf406974fca5b59ae07917e7326ed2f02`, ZIP 374.307 byte,
+  notices 82.132 byte, marker 640×420/821 colours/agreement 0.987, dan marker/argument/standard/
+  fallback semuanya exit 0 dengan writes pada root data yang dipilih. Startup dist 302.383 ms;
+  marker 63.818 ms, argument 73.876 ms, standard 47.303 ms, fallback 125.029 ms (fallback bukan
+  baseline). Ini bukti dev hosted, bukan artefak Nightly final. x64 `52977830620`/job
+  `164029363868` pada head yang sama juga **lulus lengkap**: EXE 833.536 byte/SHA-256
+  `ab78537d0a32e0f573f7fd739acfdd91a87844cf6ea5b0c24bd478058c993014`, ZIP 416.208 byte,
+  notices 82.131 byte, serta marker/argument/standard/fallback exit 0 dengan capture
+  640×420/113 colours/agreement 1.000. Startup dist 52.206 ms; marker 55.770 ms, argument
+  58.649 ms, standard 58.731 ms, fallback 115.824 ms (fallback bukan baseline). Kedua hasil ini
+  adalah dev hosted pada `e4da6cb`, bukan dry-run/publikasi Nightly atau klaim DONE.
+- Jalur publikasi tidak lagi menulis atau mensyaratkan `target_commitish` untuk rolling tag;
+  identitas memakai ref tag langsung ke exact SHA dan manifest. Tidak ada tag, release, publikasi,
+  dry-run Nightly, atau klaim DONE. Saat sandbox di-clone ulang ke base, backup lengkap disimpan
+  sebagai `target/p041-recovery/pre-head-recovery-20261231.tar.gz`; HEAD/index dipulihkan dengan
+  `reset --mixed` ke ref eksplisit `86df826` tanpa menimpa file, lalu hanya delta diagnostik yang
+  dilanjutkan.
+- Autofix `52978387269` sukses pada `e759861`; delta bot `c1eb45d` berisi rustfmt dan dokumen turunan.
+  Guard `52978628454`/`52978791775` kemudian menemukan dua subjek historis `diag(platform)` yang
+  memang tidak termasuk tipe A.5. Policy tidak dilonggarkan: enam commit sejak `86df826` direbase,
+  dua subjek diubah menjadi `fix(platform)`, dan head `6482c75` menjadi `93ddfe2` melalui
+  force-with-lease. Tree sebelum/sesudah identik `c5ba7ea2cedf76c9821dd1e048020daaef4851ec`;
+  patch backup disimpan di `target/p041-recovery/pre-conventional-reword.patch`. Guard
+  `52979375097` pada `93ddfe2` hijau. Run portable `e4da6cb` tetap bukti implementasi historis,
+  bukan acceptance SHA hasil reword.
+- CI `52979378719` pada `93ddfe2` mempunyai fast dan digest hijau, tetapi kedua Windows sengaja
+  dipertahankan sebagai measurement run merah terhadap baseline lama. x64/job `164039264704`
+  mengukur 1.800.704 byte, SHA-256
+  `278dd4daf75f408480354257deac910c7ed613fb0c55fde5511ed41571897bce`, startup 61.982 ms; ARM64/job
+  `164039264712` mengukur 1.446.400 byte, SHA-256
+  `b79ee0b52ce6bac5f1147ac9e1eefe76375c3424557734b5777f40a674e9679a`, startup 215.573 ms.
+  Setiap arsitektur hanya mempunyai dua finding `purity all`: size dan SHA debug lama. Build/tes,
+  struktur PE/resource, capture 640×420/113 colours/agreement 1.000, clean exit, dan artifact startup
+  tersedia. Hash sama seperti measurement `a1ce39b`; file produk tidak berubah antara head tersebut
+  dan `93ddfe2`.
+- Revisi dicatat eksplisit, bukan silent rebaseline: baris debug aktif baru
+  `P-041-DEBUG-X64-BASELINE-001` dan `P-041-DEBUG-ARM64-BASELINE-001` menggantikan baris
+  `P-010-...-003` untuk produk portabel yang memang berubah, sedangkan baris P-010 tetap sebagai
+  histori closeout. Referensi release aktif `P-041-RELEASE-X64-REFERENCE-002` dan
+  `P-041-RELEASE-ARM64-REFERENCE-002` memakai run portable lengkap `e4da6cb` dan startup dist
+  52.206/302.383 ms; `...-001` tetap tercantum sebagai histori. Release tetap bukan cross-commit
+  hash gate dan tetap memerlukan startup artifact yang cocok dengan byte aktual. Acceptance CI
+  descendant dan dry-run Nightly belum terjadi; tidak ada tag, release, publikasi, atau DONE.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), acceptance CI dan dry-run Nightly P-041
+
+- Fetch eksplisit memastikan local/remote head sama `e33448f68fafe3611da41d9d1b42e0f74cb7e4b5`
+  dan worktree bersih. CI `52983176068` attempt 1 dan guard `52983178852` pada SHA tersebut sukses.
+  Job CI fast `164047097523`, x64 `164051748681`, ARM64 `164051748737`, dan digest
+  `164057861660` semuanya hijau; standalone debug purity sesuai arsitektur juga lulus. Observasi
+  startup debug baru x64 90.865 ms dan ARM64 429.609 ms tidak menimpa nilai referensi 61.982/
+  215.573 ms. Anotasi diarsipkan di `target/p041-recovery/ci-e33448f-{x64,arm64}-annotations.json`.
+- Dispatch JSON dengan boolean `publish` pertama ditolak CLI sebelum request karena CLI mengharapkan
+  string; API memastikan tidak ada run baru. Dispatch berikutnya memakai string `"false"` dan
+  menghasilkan tepat satu manual run `52986597021` attempt 1 pada `e33448f`, dengan CI
+  `52983176068` attempt 1 dan guard `52983178852`.
+- Dry-run `52986597021` sukses: verify-trigger `164058555936`, build ARM64 `164059000848`, build
+  x64 `164059000863`, dan assemble `164060693010` hijau. Publish `164061083830` serta
+  verify-download x64/ARM64 `164061084763`/`164061084843` skipped. Query setelah selesai masih
+  menunjukkan nol `refs/tags/nightly` dan nol release `nightly`; tidak ada publikasi.
+- Kedua arsitektur lulus purity release/startup terikat byte aktual, notices, independent reader
+  tepat lima entri/stable order/empty marker/identical bytes, dan empat clean launch dengan root
+  data yang disetujui. EXE Nightly x64: 833.536 byte, SHA-256
+  `deaebc27fa3472844c0cf6e1e26800557f09a1c707f595ab3beed252edcffc6f`, startup dist 35.433 ms;
+  ZIP 416.316 byte. ARM64: 699.392 byte, SHA-256
+  `770becf7b569ca2777f178c822bcaf0630c8498dae721e698daa02596a53fea5`, startup dist 216.289 ms;
+  ZIP 374.474 byte. Launch marker/argument/standard/fallback x64: 35.157/33.974/32.028/61.461 ms;
+  ARM64: 64.006/41.714/38.762/119.296 ms. Semua capture x64 agreement 1.000; ARM64
+  1.000/0.987/1.000/1.000. Waktu fallback mencakup automasi dialog dan bukan baseline.
+- Hash identitas Nightly yang dinamis dicatat sebagai observasi exact-run, bukan silent rebaseline;
+  referensi release aktif tetap `P-041-RELEASE-{X64,ARM64}-REFERENCE-002`. Download log mentah
+  kembali EOF dan tidak dijadikan bukti; bukti memakai API job/check-run/annotations yang berhasil.
+  Gate branch dry-run terpenuhi pada `e33448f`; review/merge, merged-main CI/guard, publikasi main,
+  verifikasi unduhan publik, closeout, dan DONE tetap belum terjadi. P-041 tetap IN_PROGRESS.

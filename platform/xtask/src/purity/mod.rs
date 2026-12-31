@@ -2,7 +2,7 @@
 
 mod deps;
 pub(crate) mod exe;
-mod pkg;
+pub(crate) mod pkg;
 mod src;
 
 use std::path::{Path, PathBuf};

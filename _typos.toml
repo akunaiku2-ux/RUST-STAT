@@ -6,6 +6,13 @@ studi = "studi"
 sampel = "sampel"
 tak = "tak"
 variabel = "variabel"
+# Indonesian words in the bilingual portable README embedded by xtask.
+argumen = "argumen"
+lokal = "lokal"
+paket = "paket"
+portabel = "portabel"
+samping = "samping"
+standar = "standar"
 # Method names of the registry (master prompt A.8) that look like misspellings.
 cace = "cace"
 cips = "cips"

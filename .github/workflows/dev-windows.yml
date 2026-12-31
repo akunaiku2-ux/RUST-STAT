@@ -14,7 +14,7 @@ on:
       command:
         description: What to run (`test` uses the inputs below)
         type: choice
-        options: [test, ci windows, purity all, exe --smoke]
+        options: [test, ci windows, purity all, exe --smoke, notices, portable]
         default: test
       package:
         description: Cargo package; empty means the whole workspace
@@ -65,6 +65,9 @@ jobs:
           path: |
             target/digest/
             target/dist/
+            target/notices/
+            target/portable-acceptance/
+            target/portable-evidence/
             target/PURITY-REPORT.md
           if-no-files-found: ignore
           overwrite: true

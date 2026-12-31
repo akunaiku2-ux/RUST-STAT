@@ -757,14 +757,15 @@ mod tests {
             "| AGEN-1 | P-002 a\\|b | A-001 Studi |",
             "- AGEN-1: 2026-01-02 00:00 UTC, P-001",
             "| `purity deps` | gagal |",
-            "| Ukuran/hash biner x86_64-pc-windows-msvc (debug) | 1732096 bytes; SHA-256 `ed838a96f2ece84e9d83a312f67676a2d1a588e4f6fcd3df4a5257ca7e8f65ed` |",
+            "| Ukuran/hash biner x86_64-pc-windows-msvc (debug) | 1800704 bytes; SHA-256 `278dd4daf75f408480354257deac910c7ed613fb0c55fde5511ed41571897bce` |",
+            "| Ukuran/hash biner aarch64-pc-windows-msvc (debug) | 1446400 bytes; SHA-256 `b79ee0b52ce6bac5f1147ac9e1eefe76375c3424557734b5777f40a674e9679a` |",
             concat!(
-                "| Waktu mulai x86_64-pc-windows-msvc (debug) | 91.884 ms; metric `WaitForInputIdle`; ",
-                "P-010 hosted debug 796b241: dev 52379570233/job/162016334878; hash reproduced on 6519d5a dev 52378912480/job/162014051836 |"
+                "| Waktu mulai x86_64-pc-windows-msvc (debug) | 61.982 ms; metric `WaitForInputIdle`; ",
+                "P-041 hosted debug 93ddfe2: ci 52979378719/job/164039264704; intentional portable product change; supersedes P-010-DEBUG-X64-BASELINE-003 |"
             ),
             concat!(
-                "| Waktu mulai aarch64-pc-windows-msvc (debug) | 308.012 ms; metric `WaitForInputIdle`; ",
-                "P-010 hosted debug 796b241: dev 52379574493/job/162016350430; hash reproduced on 6519d5a dev 52378916689/job/162014067895 |"
+                "| Waktu mulai aarch64-pc-windows-msvc (debug) | 215.573 ms; metric `WaitForInputIdle`; ",
+                "P-041 hosted debug 93ddfe2: ci 52979378719/job/164039264712; intentional portable product change; supersedes P-010-DEBUG-ARM64-BASELINE-003 |"
             ),
             "| `platform/xtask` | 0 |",
             "| `for:agent2` | 2 |",

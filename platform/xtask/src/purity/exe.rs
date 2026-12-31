@@ -26,8 +26,10 @@ pub const SYSTEM_DLLS: &[&str] = &[
     "user32.dll",
 ];
 
-/// A recorded target/profile baseline. Startup is filled only from a real hosted measurement;
-/// `None` means that no startup number is being claimed yet.
+/// A recorded target/profile baseline. Debug rows are exact size/hash gates. Release rows are
+/// reference measurements: dynamic Nightly identity may change the bytes, while the row, its ADR
+/// annotation, and startup evidence bound to the actual binary remain mandatory. Startup is filled
+/// only from a real hosted measurement; `None` means that no startup number is being claimed yet.
 #[derive(Clone, Copy, Debug)]
 pub struct BinaryBaseline {
     pub target: &'static str,
@@ -46,21 +48,41 @@ pub const BINARY_BASELINES: &[BinaryBaseline] = &[
         target: "x86_64-pc-windows-msvc",
         profile: "debug",
         machine: 0x8664,
-        bytes: 1_732_096,
-        sha256: "ed838a96f2ece84e9d83a312f67676a2d1a588e4f6fcd3df4a5257ca7e8f65ed",
-        startup_us: Some(91_884),
-        evidence: "P-010 hosted debug 796b241: dev 52379570233/job/162016334878; hash reproduced on 6519d5a dev 52378912480/job/162014051836",
-        annotation: "P-010-DEBUG-X64-BASELINE-003",
+        bytes: 1_800_704,
+        sha256: "278dd4daf75f408480354257deac910c7ed613fb0c55fde5511ed41571897bce",
+        startup_us: Some(61_982),
+        evidence: "P-041 hosted debug 93ddfe2: ci 52979378719/job/164039264704; intentional portable product change; supersedes P-010-DEBUG-X64-BASELINE-003",
+        annotation: "P-041-DEBUG-X64-BASELINE-001",
     },
     BinaryBaseline {
         target: "aarch64-pc-windows-msvc",
         profile: "debug",
         machine: 0xaa64,
-        bytes: 1_385_984,
-        sha256: "6787d1ba88971bcc187ee80348268db50be207d9de4ac2387a14636f0d4b7c4e",
-        startup_us: Some(308_012),
-        evidence: "P-010 hosted debug 796b241: dev 52379574493/job/162016350430; hash reproduced on 6519d5a dev 52378916689/job/162014067895",
-        annotation: "P-010-DEBUG-ARM64-BASELINE-003",
+        bytes: 1_446_400,
+        sha256: "b79ee0b52ce6bac5f1147ac9e1eefe76375c3424557734b5777f40a674e9679a",
+        startup_us: Some(215_573),
+        evidence: "P-041 hosted debug 93ddfe2: ci 52979378719/job/164039264712; intentional portable product change; supersedes P-010-DEBUG-ARM64-BASELINE-003",
+        annotation: "P-041-DEBUG-ARM64-BASELINE-001",
+    },
+    BinaryBaseline {
+        target: "x86_64-pc-windows-msvc",
+        profile: "release",
+        machine: 0x8664,
+        bytes: 833_536,
+        sha256: "ab78537d0a32e0f573f7fd739acfdd91a87844cf6ea5b0c24bd478058c993014",
+        startup_us: Some(52_206),
+        evidence: "P-041 hosted release e4da6cb: dev 52977830620/job/164029363868; development identity; reference only; supersedes P-041-RELEASE-X64-REFERENCE-001",
+        annotation: "P-041-RELEASE-X64-REFERENCE-002",
+    },
+    BinaryBaseline {
+        target: "aarch64-pc-windows-msvc",
+        profile: "release",
+        machine: 0xaa64,
+        bytes: 699_392,
+        sha256: "8482408c99e31a78ffc50c29e66557dcf406974fca5b59ae07917e7326ed2f02",
+        startup_us: Some(302_383),
+        evidence: "P-041 hosted release e4da6cb: dev 52977129023/job/164027048537; development identity; reference only; supersedes P-041-RELEASE-ARM64-REFERENCE-001",
+        annotation: "P-041-RELEASE-ARM64-REFERENCE-002",
     },
 ];
 
@@ -97,7 +119,7 @@ pub fn check_at_profile(
     allowed: &[&str],
     profile: &str,
 ) -> Result<Check, String> {
-    check_impl(root, path, allowed, profile, true, false)
+    check_impl(root, path, allowed, profile, true, profile == "release")
 }
 
 /// Structural checks only, used before launching an executable. Baseline and startup evidence are
@@ -124,6 +146,9 @@ fn check_impl(
     enforce_baseline: bool,
     startup_required: bool,
 ) -> Result<Check, String> {
+    // Every complete release check needs fresh startup evidence bound to the exact binary. Debug
+    // retains its existing optional-standalone/startup-required-after-smoke behavior.
+    let startup_required = startup_required || profile == "release";
     let name = path.display().to_string();
     let data = std::fs::read(path).map_err(|error| format!("cannot read {name}: {error}"))?;
     let image = inspect(&data, allowed).map_err(|error| format!("{name}: {error}"))?;
@@ -197,6 +222,19 @@ fn check_impl(
         check
             .details
             .push(format!("| annotation | {} | |", baseline.annotation));
+        check.details.push(format!(
+            "| policy | {} | {} |",
+            if baseline.profile == "debug" {
+                "exact size/hash gate"
+            } else {
+                "reference only; dynamic identity allowed"
+            },
+            if baseline.profile == "debug" {
+                "exact size/hash gate"
+            } else {
+                "startup artifact must match actual bytes"
+            }
+        ));
     }
 
     if enforce_baseline || startup_required {
@@ -292,6 +330,40 @@ fn check_impl(
     Ok(check)
 }
 
+fn identity_problems(
+    baseline: &BinaryBaseline,
+    actual_bytes: usize,
+    actual_hash: &str,
+) -> Vec<String> {
+    let mut problems = Vec::new();
+    // Nightly release identity is intentionally dynamic. Its typed row is a reference measurement,
+    // not a cross-commit hash allowlist; debug retains the original exact gate.
+    if baseline.profile != "debug" {
+        return problems;
+    }
+    if actual_bytes != baseline.bytes {
+        problems.push(format!(
+            "binary size {} differs from recorded {} baseline {} for {} ({}); update the typed baseline and ADR together with an intentional change note",
+            actual_bytes,
+            baseline.profile,
+            baseline.bytes,
+            baseline.target,
+            baseline.profile
+        ));
+    }
+    if actual_hash != baseline.sha256 {
+        problems.push(format!(
+            "binary SHA-256 {} differs from recorded {} baseline {} for {} ({}); update the typed baseline and ADR together with an intentional change note",
+            actual_hash,
+            baseline.profile,
+            baseline.sha256,
+            baseline.target,
+            baseline.profile
+        ));
+    }
+    problems
+}
+
 fn baseline_problems(
     root: &Path,
     data: &[u8],
@@ -302,22 +374,7 @@ fn baseline_problems(
     let Some(baseline) = baseline_for(machine, profile) else {
         return Vec::new();
     };
-    let mut problems = Vec::new();
-    if data.len() != baseline.bytes {
-        problems.push(format!(
-            "binary size {} differs from recorded P-010 baseline {} for {} ({}); update the typed baseline and ADR together with an intentional change note",
-            data.len(),
-            baseline.bytes,
-            baseline.target,
-            baseline.profile
-        ));
-    }
-    if hash != baseline.sha256 {
-        problems.push(format!(
-            "binary SHA-256 {hash} differs from recorded P-010 baseline {} for {} ({}); update the typed baseline and ADR together with an intentional change note",
-            baseline.sha256, baseline.target, baseline.profile
-        ));
-    }
+    let mut problems = identity_problems(baseline, data.len(), hash);
     let adr_path = root.join(BASELINE_ADR);
     let adr = match std::fs::read_to_string(&adr_path) {
         Ok(adr) => adr,
@@ -845,6 +902,23 @@ mod tests {
             "{problems:?}"
         );
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn release_reference_allows_dynamic_identity_but_debug_does_not() {
+        let debug = BINARY_BASELINES[0];
+        let release = BinaryBaseline {
+            profile: "release",
+            ..debug
+        };
+        assert!(
+            !identity_problems(&debug, debug.bytes + 1, "different").is_empty(),
+            "debug size/hash drift must remain a finding"
+        );
+        assert!(
+            identity_problems(&release, release.bytes + 1, "different").is_empty(),
+            "release reference rows must not become a cross-commit hash gate"
+        );
     }
 
     #[test]

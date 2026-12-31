@@ -92,20 +92,71 @@ adding the measured raw startup integers and their hosted evidence.
 | `x86_64-pc-windows-msvc` | debug | 1732096 | `ed838a96f2ece84e9d83a312f67676a2d1a588e4f6fcd3df4a5257ca7e8f65ed` | P-010 hosted debug 796b241: dev 52379570233/job/162016334878; hash reproduced on 6519d5a dev 52378912480/job/162014051836 | 91884 us (91.884 ms) | `P-010-DEBUG-X64-BASELINE-003` |
 | `aarch64-pc-windows-msvc` | debug | 1385984 | `6787d1ba88971bcc187ee80348268db50be207d9de4ac2387a14636f0d4b7c4e` | P-010 hosted debug 796b241: dev 52379574493/job/162016350430; hash reproduced on 6519d5a dev 52378916689/job/162014067895 | 308012 us (308.012 ms) | `P-010-DEBUG-ARM64-BASELINE-003` |
 
+These two `...-003` rows are the P-010 closeout measurements. Their supersession for the intentionally
+changed P-041 product is recorded explicitly below rather than by rewriting this history.
+
 Both `...-003` measurements came from fresh `/Brepro` links on head `796b241`; both complete dev
 smoke/`purity all` runs passed with real 640×420 captures, agreement 1.000, and clean exit zero.
 The raw integer microseconds were read from the hosted job annotations after artifact ZIP downloads
 failed with blob `EOF`; no claim is made that those ZIPs were inspected. Each hash was also
 reproduced on integrated head `6519d5a` by the second dev run named in its evidence cell. Startup
-varies between runs and is recorded evidence, not a pass/fail performance threshold. A size or
-SHA-256 mismatch fails the complete `purity exe`/`purity all` check. Changing the typed values
-without the matching ADR row, annotation, raw startup integer, and evidence also fails; a release
-profile needs its own separately measured baseline and must not inherit these debug values.
+varies between runs and is recorded evidence, not a pass/fail performance threshold. For the debug
+profile, a size or SHA-256 mismatch fails the complete `purity exe`/`purity all` check. Changing the
+typed values without the matching ADR row, annotation, raw startup integer, and evidence also fails;
+a release profile needs its own separately measured reference and must not inherit these debug values.
 
 For comparable links, Windows MSVC uses `-C link-arg=/Brepro`; the exe lane cleans only
 `nalar-windows` before linking so a cached executable cannot masquerade as a fresh measurement.
 This is a reproducibility control for the stated runner/toolchain/profile scope, not a claim that
 all local toolchains or future release artifacts are byte-identical.
+
+### P-041 debug baseline revision (2026-12-31)
+
+The active typed debug rows now come from exact-head hosted CI `52979378719` on `93ddfe2`.
+Intentional P-041 product changes added build identity, portable data selection, and real fallback
+behavior in `platform/windows-services`; the product files were unchanged between `a1ce39b` and
+`93ddfe2`, and both heads produced the same two hashes. The P-010 `...-003` rows above remain as
+closeout history and are superseded for the current product only by the explicit rows below. This is
+not a relaxed gate: debug size/SHA-256 remain exact, and PE/import/resource, real-capture, clean-exit,
+and hosted startup-evidence checks are unchanged. Run `52979378719` remains a red measurement run
+against the old rows, not green acceptance.
+
+| Target | Profile | Bytes | SHA-256 | Evidence | Startup | Annotation |
+|---|---|---:|---|---|---|---|
+| `x86_64-pc-windows-msvc` | debug | 1800704 | `278dd4daf75f408480354257deac910c7ed613fb0c55fde5511ed41571897bce` | P-041 hosted debug 93ddfe2: ci 52979378719/job/164039264704; intentional portable product change; supersedes P-010-DEBUG-X64-BASELINE-003 | 61982 us (61.982 ms) | `P-041-DEBUG-X64-BASELINE-001` |
+| `aarch64-pc-windows-msvc` | debug | 1446400 | `b79ee0b52ce6bac5f1147ac9e1eefe76375c3424557734b5777f40a674e9679a` | P-041 hosted debug 93ddfe2: ci 52979378719/job/164039264712; intentional portable product change; supersedes P-010-DEBUG-ARM64-BASELINE-003 | 215573 us (215.573 ms) | `P-041-DEBUG-ARM64-BASELINE-001` |
+
+Both fresh links passed build/tests, structural PE and resource inspection, and real 640×420/113-colour
+capture at agreement 1.000 with clean exit zero. Each architecture reported only the two expected
+old-baseline size/SHA findings. The raw startup integers above are observations, not performance
+thresholds. A descendant acceptance head must reproduce the exact debug size/SHA values and pass the
+complete lane with these typed rows and annotations.
+
+### P-041 release reference rows (2026-12-31)
+
+The active typed release rows are **reference measurements**, not exact cross-commit hash gates.
+They were refreshed explicitly from complete hosted development portable runs on `e4da6cb`: x64
+`52977830620` and ARM64 `52977129023` passed fresh EXE links, PE/import/resource and release purity,
+notices, independent ZIP reading, and all four real launches. Nightly identity intentionally changes
+release bytes, so a later hash/size difference is reported beside the reference row but is not by
+itself a finding. The complete release lane still requires the typed row and this ADR annotation,
+PE/import/resource checks, and hosted `startup.json` evidence matching the actual current binary.
+Startup cells below are the initial dist launch, not dialog-inclusive fallback timing.
+
+| Target | Profile | Bytes | SHA-256 | Evidence | Startup | Annotation |
+|---|---|---:|---|---|---|---|
+| `x86_64-pc-windows-msvc` | release | 833536 | `ab78537d0a32e0f573f7fd739acfdd91a87844cf6ea5b0c24bd478058c993014` | P-041 hosted release e4da6cb: dev 52977830620/job/164029363868; development identity; reference only; supersedes P-041-RELEASE-X64-REFERENCE-001 | 52206 us (52.206 ms) | `P-041-RELEASE-X64-REFERENCE-002` |
+| `aarch64-pc-windows-msvc` | release | 699392 | `8482408c99e31a78ffc50c29e66557dcf406974fca5b59ae07917e7326ed2f02` | P-041 hosted release e4da6cb: dev 52977129023/job/164027048537; development identity; reference only; supersedes P-041-RELEASE-ARM64-REFERENCE-001 | 302383 us (302.383 ms) | `P-041-RELEASE-ARM64-REFERENCE-002` |
+
+The initial `...-001` rows are retained here as history and are explicitly superseded by the active
+`...-002` rows above; no reference value was silently replaced. Both generations used development
+identity and neither claims final-head Nightly acceptance. Fresh final-head/Nightly measurements
+remain required.
+
+| Target | Profile | Bytes | SHA-256 | Evidence | Startup | Annotation |
+|---|---|---:|---|---|---|---|
+| `x86_64-pc-windows-msvc` | release | 833536 | `ab78537d0a32e0f573f7fd739acfdd91a87844cf6ea5b0c24bd478058c993014` | P-041 hosted release 09e15cf: dev 52959429976/job/163968367521; development identity; reference only | 39252 us (39.252 ms) | `P-041-RELEASE-X64-REFERENCE-001` |
+| `aarch64-pc-windows-msvc` | release | 699392 | `8482408c99e31a78ffc50c29e66557dcf406974fca5b59ae07917e7326ed2f02` | P-041 hosted release 09e15cf: dev 52959432957/job/163968378513; development identity; reference only | 103055 us (103.055 ms) | `P-041-RELEASE-ARM64-REFERENCE-001` |
 
 Final hosted verification on 2026-12-28 used head
 `a749ab938ba6fbe7ca2a8bf9066a3e2e2ff6f415`. Exact dispatch CI/guard `52387022729`/`52387028081`
@@ -156,4 +207,5 @@ rejected. The installer payload is added in P-036.
   The lane uploads `PURITY-REPORT.md`, `startup.json`, the executable, and its hash as artifacts.
   Package purity remains separate P-036/P-037 work and is not claimed complete.
 - The source checks are textual heuristics. The last net is `purity exe`, which examines the binary
-  that was actually linked and compares its recorded size/hash and post-smoke startup evidence.
+  that was actually linked, enforces the recorded debug size/hash exactly, validates the release
+  reference row, and requires post-smoke startup evidence bound to the actual bytes.

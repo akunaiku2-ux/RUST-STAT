@@ -12,16 +12,16 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Cakupan | implemented | planned | Total |
 |---|---|---|---|
-| A.8 | 95 | 787 | 882 |
+| A.8 | 137 | 745 | 882 |
 | Additions AGEN-2 | 0 | 0 | 0 |
-| Katalog total | 95 | 787 | 882 |
+| Katalog total | 137 | 745 | 882 |
 
 | Prioritas | A.8 implemented | A.8 planned | Additions implemented | Additions planned | Total |
 |---|---|---|---|---|---|
-| P1 | 95 | 48 | 0 | 0 | 143 |
+| P1 | 137 | 6 | 0 | 0 | 143 |
 | P2 | 0 | 313 | 0 | 0 | 313 |
 | P3 | 0 | 426 | 0 | 0 | 426 |
-| Total | 95 | 787 | 0 | 0 | 882 |
+| Total | 137 | 745 | 0 | 0 | 882 |
 
 | ID | Tier | Famili | Prioritas | Status katalog | Sumber |
 |---|---|---|---|---|---|
@@ -639,11 +639,11 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `econ.micro.dea_sbm` | econ | micro | P3 | `planned` | A.8 |
 | `econ.micro.fdh` | econ | micro | P3 | `planned` | A.8 |
 | `econ.micro.tfp_growth_accounting` | econ | micro | P3 | `planned` | A.8 |
-| `econ.post.wald_test` | econ | post | P1 | `planned` | A.8 |
-| `econ.post.lincom` | econ | post | P1 | `planned` | A.8 |
-| `econ.post.nlcom` | econ | post | P1 | `planned` | A.8 |
-| `econ.post.likelihood_ratio_test` | econ | post | P1 | `planned` | A.8 |
-| `econ.post.information_criteria` | econ | post | P1 | `planned` | A.8 |
+| `econ.post.wald_test` | econ | post | P1 | `implemented` | A.8 |
+| `econ.post.lincom` | econ | post | P1 | `implemented` | A.8 |
+| `econ.post.nlcom` | econ | post | P1 | `implemented` | A.8 |
+| `econ.post.likelihood_ratio_test` | econ | post | P1 | `implemented` | A.8 |
+| `econ.post.information_criteria` | econ | post | P1 | `implemented` | A.8 |
 | `econ.post.margins_contrasts` | econ | post | P2 | `planned` | A.8 |
 | `econ.post.predictive_margins` | econ | post | P2 | `planned` | A.8 |
 | `econ.post.hausman_generic` | econ | post | P2 | `planned` | A.8 |
@@ -718,14 +718,14 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `econ.finance.capm_fama_french` | econ | finance | P3 | `planned` | A.8 |
 | `econ.finance.portfolio_var_cvar` | econ | finance | P3 | `planned` | A.8 |
 | `econ.finance.fama_macbeth` | econ | finance | P3 | `planned` | A.8 |
-| `causal.did.callaway_santanna` | causal | did | P1 | `planned` | A.8 |
-| `causal.did.sun_abraham` | causal | did | P1 | `planned` | A.8 |
-| `causal.did.imputation_borusyak` | causal | did | P1 | `planned` | A.8 |
-| `causal.did.lp_did` | causal | did | P1 | `planned` | A.8 |
-| `causal.did.honest_did` | causal | did | P1 | `planned` | A.8 |
-| `causal.did.event_study` | causal | did | P1 | `planned` | A.8 |
-| `causal.did.twfe_classic` | causal | did | P1 | `planned` | A.8 |
-| `causal.did.parallel_trends_pretest` | causal | did | P1 | `planned` | A.8 |
+| `causal.did.callaway_santanna` | causal | did | P1 | `implemented` | A.8 |
+| `causal.did.sun_abraham` | causal | did | P1 | `implemented` | A.8 |
+| `causal.did.imputation_borusyak` | causal | did | P1 | `implemented` | A.8 |
+| `causal.did.lp_did` | causal | did | P1 | `implemented` | A.8 |
+| `causal.did.honest_did` | causal | did | P1 | `implemented` | A.8 |
+| `causal.did.event_study` | causal | did | P1 | `implemented` | A.8 |
+| `causal.did.twfe_classic` | causal | did | P1 | `implemented` | A.8 |
+| `causal.did.parallel_trends_pretest` | causal | did | P1 | `implemented` | A.8 |
 | `causal.did.continuous_cgs` | causal | did | P2 | `planned` | A.8 |
 | `causal.did.dechaisemartin_dhaultfoeuille` | causal | did | P2 | `planned` | A.8 |
 | `causal.did.etwfe_wooldridge` | causal | did | P2 | `planned` | A.8 |
@@ -743,7 +743,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `causal.did.wild_cluster_did` | causal | did | P3 | `planned` | A.8 |
 | `causal.did.randomization_inference_did` | causal | did | P3 | `planned` | A.8 |
 | `causal.did.did_multiplegt_dyn` | causal | did | P3 | `planned` | A.8 |
-| `causal.sdid.synthetic_did` | causal | sdid | P1 | `planned` | A.8 |
+| `causal.sdid.synthetic_did` | causal | sdid | P1 | `implemented` | A.8 |
 | `causal.synth.synthetic_control` | causal | synth | P2 | `planned` | A.8 |
 | `causal.synth.augmented_synth` | causal | synth | P2 | `planned` | A.8 |
 | `causal.synth.conformal_synth` | causal | synth | P2 | `planned` | A.8 |
@@ -754,9 +754,9 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `causal.synth.multiple_units` | causal | synth | P3 | `planned` | A.8 |
 | `causal.synth.bayesian_synth` | causal | synth | P3 | `planned` | A.8 |
 | `causal.synth.interactive_fixed_effects` | causal | synth | P3 | `planned` | A.8 |
-| `causal.matching.psm` | causal | matching | P1 | `planned` | A.8 |
-| `causal.matching.aipw` | causal | matching | P1 | `planned` | A.8 |
-| `causal.matching.balance_diagnostics` | causal | matching | P1 | `planned` | A.8 |
+| `causal.matching.psm` | causal | matching | P1 | `implemented` | A.8 |
+| `causal.matching.aipw` | causal | matching | P1 | `implemented` | A.8 |
+| `causal.matching.balance_diagnostics` | causal | matching | P1 | `implemented` | A.8 |
 | `causal.matching.ipw` | causal | matching | P2 | `planned` | A.8 |
 | `causal.matching.cem` | causal | matching | P2 | `planned` | A.8 |
 | `causal.matching.entropy_balancing` | causal | matching | P2 | `planned` | A.8 |
@@ -774,8 +774,8 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `causal.matching.tmle` | causal | matching | P3 | `planned` | A.8 |
 | `causal.matching.generalized_ps` | causal | matching | P3 | `planned` | A.8 |
 | `causal.matching.marginal_structural` | causal | matching | P3 | `planned` | A.8 |
-| `causal.rdd.sharp` | causal | rdd | P1 | `planned` | A.8 |
-| `causal.rdd.fuzzy` | causal | rdd | P1 | `planned` | A.8 |
+| `causal.rdd.sharp` | causal | rdd | P1 | `implemented` | A.8 |
+| `causal.rdd.fuzzy` | causal | rdd | P1 | `implemented` | A.8 |
 | `causal.rdd.density_test` | causal | rdd | P2 | `planned` | A.8 |
 | `causal.rdd.kink` | causal | rdd | P2 | `planned` | A.8 |
 | `causal.rdd.covariate_balance` | causal | rdd | P2 | `planned` | A.8 |
@@ -823,7 +823,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `causal.mediation.imai_causal` | causal | mediation | P3 | `planned` | A.8 |
 | `causal.mediation.sequential_g` | causal | mediation | P3 | `planned` | A.8 |
 | `causal.mediation.interventional_effects` | causal | mediation | P3 | `planned` | A.8 |
-| `causal.experiment.difference_in_means` | causal | experiment | P1 | `planned` | A.8 |
+| `causal.experiment.difference_in_means` | causal | experiment | P1 | `implemented` | A.8 |
 | `causal.experiment.lin_regression_adjusted` | causal | experiment | P2 | `planned` | A.8 |
 | `causal.experiment.randomization_inference` | causal | experiment | P2 | `planned` | A.8 |
 | `causal.experiment.cluster_randomized` | causal | experiment | P2 | `planned` | A.8 |
@@ -841,21 +841,21 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `causal.policy.cost_effectiveness_icer` | causal | policy | P3 | `planned` | A.8 |
 | `causal.policy.social_return_on_investment` | causal | policy | P3 | `planned` | A.8 |
 | `causal.policy.benefit_cost_npv` | causal | policy | P3 | `planned` | A.8 |
-| `sem.pls.pls_sem` | sem | pls | P1 | `planned` | A.8 |
-| `sem.pls.plsc` | sem | pls | P1 | `planned` | A.8 |
-| `sem.pls.bootstrap` | sem | pls | P1 | `planned` | A.8 |
-| `sem.pls.mediation` | sem | pls | P1 | `planned` | A.8 |
-| `sem.pls.moderation` | sem | pls | P1 | `planned` | A.8 |
-| `sem.pls.quadratic` | sem | pls | P1 | `planned` | A.8 |
-| `sem.pls.higher_order` | sem | pls | P1 | `planned` | A.8 |
-| `sem.pls.mga` | sem | pls | P1 | `planned` | A.8 |
-| `sem.pls.micom` | sem | pls | P1 | `planned` | A.8 |
-| `sem.pls.fimix` | sem | pls | P1 | `planned` | A.8 |
-| `sem.pls.copula_endogeneity` | sem | pls | P1 | `planned` | A.8 |
-| `sem.pls.plspredict` | sem | pls | P1 | `planned` | A.8 |
-| `sem.pls.cvpat` | sem | pls | P1 | `planned` | A.8 |
-| `sem.pls.ipma` | sem | pls | P1 | `planned` | A.8 |
-| `sem.pls.nca` | sem | pls | P1 | `planned` | A.8 |
+| `sem.pls.pls_sem` | sem | pls | P1 | `implemented` | A.8 |
+| `sem.pls.plsc` | sem | pls | P1 | `implemented` | A.8 |
+| `sem.pls.bootstrap` | sem | pls | P1 | `implemented` | A.8 |
+| `sem.pls.mediation` | sem | pls | P1 | `implemented` | A.8 |
+| `sem.pls.moderation` | sem | pls | P1 | `implemented` | A.8 |
+| `sem.pls.quadratic` | sem | pls | P1 | `implemented` | A.8 |
+| `sem.pls.higher_order` | sem | pls | P1 | `implemented` | A.8 |
+| `sem.pls.mga` | sem | pls | P1 | `implemented` | A.8 |
+| `sem.pls.micom` | sem | pls | P1 | `implemented` | A.8 |
+| `sem.pls.fimix` | sem | pls | P1 | `implemented` | A.8 |
+| `sem.pls.copula_endogeneity` | sem | pls | P1 | `implemented` | A.8 |
+| `sem.pls.plspredict` | sem | pls | P1 | `implemented` | A.8 |
+| `sem.pls.cvpat` | sem | pls | P1 | `implemented` | A.8 |
+| `sem.pls.ipma` | sem | pls | P1 | `implemented` | A.8 |
+| `sem.pls.nca` | sem | pls | P1 | `implemented` | A.8 |
 | `sem.pls.pls_pos` | sem | pls | P2 | `planned` | A.8 |
 | `sem.pls.cta_pls` | sem | pls | P2 | `planned` | A.8 |
 | `sem.pls.model_comparison_bic` | sem | pls | P2 | `planned` | A.8 |
@@ -867,13 +867,13 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `sem.pls.gsca` | sem | pls | P3 | `planned` | A.8 |
 | `sem.pls.ordinal_pls` | sem | pls | P3 | `planned` | A.8 |
 | `sem.pls.pls_logistic` | sem | pls | P3 | `planned` | A.8 |
-| `sem.eval.htmt` | sem | eval | P1 | `planned` | A.8 |
-| `sem.eval.fornell_larcker` | sem | eval | P1 | `planned` | A.8 |
-| `sem.eval.blindfolding_q2` | sem | eval | P1 | `planned` | A.8 |
-| `sem.eval.cross_loadings` | sem | eval | P1 | `planned` | A.8 |
-| `sem.eval.composite_reliability` | sem | eval | P1 | `planned` | A.8 |
-| `sem.eval.ave` | sem | eval | P1 | `planned` | A.8 |
-| `sem.eval.f_squared` | sem | eval | P1 | `planned` | A.8 |
+| `sem.eval.htmt` | sem | eval | P1 | `implemented` | A.8 |
+| `sem.eval.fornell_larcker` | sem | eval | P1 | `implemented` | A.8 |
+| `sem.eval.blindfolding_q2` | sem | eval | P1 | `implemented` | A.8 |
+| `sem.eval.cross_loadings` | sem | eval | P1 | `implemented` | A.8 |
+| `sem.eval.composite_reliability` | sem | eval | P1 | `implemented` | A.8 |
+| `sem.eval.ave` | sem | eval | P1 | `implemented` | A.8 |
+| `sem.eval.f_squared` | sem | eval | P1 | `implemented` | A.8 |
 | `sem.eval.srmr_nfi_fit` | sem | eval | P2 | `planned` | A.8 |
 | `sem.eval.d_uls_d_g_fit` | sem | eval | P2 | `planned` | A.8 |
 | `sem.eval.rms_theta` | sem | eval | P3 | `planned` | A.8 |
@@ -913,7 +913,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 149 | 0 | 33 | 0 | 0 |
+| AGEN-2 | 140 | 0 | 42 | 0 | 0 |
 
 ## Aktif
 
@@ -956,3 +956,12 @@ Tidak ada.
 | C-121 | Metode `econ.diag` [P1]: 11 ID | - |
 | C-122 | Metode `econ.panel` [P1]: 9 ID | - |
 | C-123 | Metode `econ.micro` [P1]: 4 ID | - |
+| C-124 | Metode `econ.post` [P1]: 5 ID | 2026-12-28 |
+| C-125 | Metode `causal.did` [P1]: 8 ID | 2026-12-30 |
+| C-126 | Metode `causal.sdid` [P1]: 1 ID | 2026-12-30 |
+| C-127 | Metode `causal.matching` [P1]: 3 ID | 2026-12-30 |
+| C-128 | Metode `causal.rdd` [P1]: 2 ID | 2026-12-30 |
+| C-129 | Metode `causal.experiment` [P1]: 1 ID | 2026-12-30 |
+| C-130 | Metode `sem.pls` [P1] (bagian 1/2): 14 ID | 2026-12-30 |
+| C-131 | Metode `sem.pls` [P1] (bagian 2/2): 1 ID | 2026-12-31 |
+| C-132 | Metode `sem.eval` [P1]: 7 ID | 2026-12-31 |

@@ -61,15 +61,23 @@ layouts, so they can be emitted directly without invoking `rc.exe` or `cvtres.ex
    from the screen DC, compares them with the painted Rust raster, writes a PNG through
    `nalar-graphics`, posts `WM_CLOSE`, and reports a clean exit. `cargo xtask ci windows` runs this
    same path on `windows-latest` and `windows-11-arm`; workflow YAML only uploads `target/dist/`
-   and digest artifacts. Smoke mode alone raises its window with `SetWindowPos(HWND_TOPMOST)` and
-   `SWP_NOACTIVATE`; normal windows are not always-on-top. This Z-order request is not treated as
-   proof that the screen is unoccluded: a hosted ARM64 first-run setup window still caused a real
-   mismatch in the diagnostic runs. Only the CI host then matches an exact visible full-screen
-   `Windows.UI.Core.CoreWindow` titled `Microsoft account` at the foreground/screen centre and posts
-   a bounded, verified `WM_CLOSE`; product startup never performs this cleanup. Foreground and
-   occlusion diagnostics remain visible. Visibility, non-iconic state, real screen-pixel agreement
-   (>= 0.90), process exit, and destruction are checked without a lower threshold or synthetic-image
-   fallback.
+   and digest artifacts. Smoke mode alone raises its window with `SetWindowPos(HWND_TOPMOST)`,
+   activation, and `BringWindowToTop`; normal windows are not always-on-top. This Z-order request
+   is not treated as proof that the screen is unoccluded: a hosted ARM64 first-run setup window
+   caused a real mismatch in the diagnostic runs, and P-041 ARM64 runs `52960156133` and
+   `52961407454` recorded a centre-occluding `Windows.UI.Core.CoreWindow` titled `Start` in the hit
+   tests. Only the CI host matches an exact visible full-screen `Windows.UI.Core.CoreWindow` titled
+   `Microsoft account` and posts a bounded, verified `WM_CLOSE`. A host-side monitor also matches
+   only the exact hosted ARM64 `Start` class/title, another PID, and geometry covering the screen
+   centre, then uses bounded, verified `ShowWindowAsync(SW_HIDE)` before and during launch; it
+   does not close the shell process. Product startup never closes, minimizes, or hides foreign
+   windows. Diagnostic run `52976288848` showed why `SW_MINIMIZE` was insufficient: Start became
+   iconic but remained visible at `[0,0,1024,720]`, so iconic state alone is not accepted as
+   cleared. On `e4da6cb`, ARM64 run `52977129023` hid only the exact matched Start window and
+   passed all four real portable launches; marker capture was 640×420 with agreement 0.987.
+   Foreground and occlusion diagnostics remain visible. Visibility and geometry, real screen-pixel
+   agreement (>= 0.90), process exit, and destruction are checked without a lower threshold or
+   synthetic-image fallback.
 
 ## Consequences
 
