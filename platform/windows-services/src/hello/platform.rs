@@ -355,7 +355,17 @@ fn run_smoke(options: &SmokeOptions, runtime: &RuntimeData) -> Result<(), String
                     if passed || captures.len() == MAX_CAPTURE_ATTEMPTS {
                         post_close(window.0);
                         close_posted = true;
+                    } else if let Err(error) = raise_smoke_window(window.0) {
+                        record_failure(format!(
+                            "could not raise the smoke window before capture retry {}: {error}",
+                            captures.len() + 1
+                        ));
+                        post_close(window.0);
+                        close_posted = true;
                     } else {
+                        // A hosted shell window can take the topmost/foreground position after the
+                        // initial raise. Retry from a freshly raised window; never relax the pixel
+                        // comparison or substitute the privately rendered raster for screen pixels.
                         next_capture = Instant::now() + CAPTURE_RETRY_DELAY;
                     }
                 }

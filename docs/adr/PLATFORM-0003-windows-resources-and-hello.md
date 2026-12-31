@@ -61,15 +61,17 @@ layouts, so they can be emitted directly without invoking `rc.exe` or `cvtres.ex
    from the screen DC, compares them with the painted Rust raster, writes a PNG through
    `nalar-graphics`, posts `WM_CLOSE`, and reports a clean exit. `cargo xtask ci windows` runs this
    same path on `windows-latest` and `windows-11-arm`; workflow YAML only uploads `target/dist/`
-   and digest artifacts. Smoke mode alone raises its window with `SetWindowPos(HWND_TOPMOST)` and
-   `SWP_NOACTIVATE`; normal windows are not always-on-top. This Z-order request is not treated as
-   proof that the screen is unoccluded: a hosted ARM64 first-run setup window still caused a real
-   mismatch in the diagnostic runs. Only the CI host then matches an exact visible full-screen
-   `Windows.UI.Core.CoreWindow` titled `Microsoft account` at the foreground/screen centre and posts
-   a bounded, verified `WM_CLOSE`; product startup never performs this cleanup. Foreground and
-   occlusion diagnostics remain visible. Visibility, non-iconic state, real screen-pixel agreement
-   (>= 0.90), process exit, and destruction are checked without a lower threshold or synthetic-image
-   fallback.
+   and digest artifacts. Smoke mode alone raises its window with `SetWindowPos(HWND_TOPMOST)`,
+   activation, and `BringWindowToTop`, then repeats that raise after a failed screen comparison
+   before each bounded retry; normal windows are not always-on-top. This Z-order request is not
+   treated as proof that the screen is unoccluded: a hosted ARM64 first-run setup window caused a
+   real mismatch in the diagnostic runs, and P-041 ARM64 run `52960156133` recorded a full-screen
+   `Windows.UI.Core.CoreWindow` titled `Start` in the occlusion hit tests. Only the CI host matches
+   an exact visible full-screen `Windows.UI.Core.CoreWindow` titled `Microsoft account` at the
+   foreground/screen centre and posts a bounded, verified `WM_CLOSE`; product startup never closes
+   foreign windows. Foreground and occlusion diagnostics remain visible. Visibility, non-iconic
+   state, real screen-pixel agreement (>= 0.90), process exit, and destruction are checked without
+   a lower threshold or synthetic-image fallback.
 
 ## Consequences
 

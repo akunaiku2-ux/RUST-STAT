@@ -1907,3 +1907,29 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   (4) setelah merge, CI/guard main, publikasi Nightly dan unduhan URL publik serta launch ulang pada
   x64/ARM64. Update tag/beberapa aset GitHub tidak atomik; verifikasi sesudah publikasi wajib dan
   tidak akan diklaim sebagai transaksi atomik. P-041 belum DONE dan belum ada rilis dibuat.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), bukti portable release P-041
+
+- Autofix `52959858400` pada `97a7936` sukses dan menghasilkan `0052454129837c0ca8124fef0df91ac92151d70a`.
+  Guard exact-head `52960078393`/job `163970510854` lulus dengan nol finding. Backup lengkap source head
+  tersebut disimpan di luar Git sebagai `target/p041-recovery/source-0052454129837c0ca8124fef0df91ac92151d70a.tar.gz`;
+  archive memuat seluruh 798 tracked file dan patch worktree saat backup kosong.
+- Dev release portable x64 `52960152969`/job `163970764738` pada `0052454` lulus lengkap. EXE 833.536 byte
+  mempunyai SHA-256 `ab78537d0a32e0f573f7fd739acfdd91a87844cf6ea5b0c24bd478058c993014`; launch dist
+  mengukur startup referensi 55.093 ms dan capture 640×420/113 colours/agreement 1.000. Notices memuat
+  37 package/11 license texts (82.131 byte). Pembaca independen menemukan tepat lima entri ZIP dengan byte
+  EXE identik; marker, argumen `--portable`, standard, dan fallback nyata semuanya exit 0. Snapshot
+  menempatkan seluruh perubahan di root data yang dipilih, dialog fallback diamati/ditutup, dan byte EXE
+  tetap identik setelah launch. Ini identitas development pada head tersebut, bukan artefak Nightly final.
+- Dev release portable ARM64 `52960156133`/job `163970774007` pada head yang sama lulus build, struktur PE,
+  resource, `purity all`, dan notices 37 package/11 license texts (82.132 byte), dengan EXE 699.392 byte dan
+  SHA-256 `8482408c99e31a78ffc50c29e66557dcf406974fca5b59ae07917e7326ed2f02`. Launch dist berhasil dengan
+  startup 101.786 ms dan agreement 1.000, tetapi acceptance marker gagal: enam capture berada pada agreement
+  sekitar 0.726 dan hit-test menunjukkan full-screen `Windows.UI.Core.CoreWindow` berjudul `Start` dari proses
+  hosted lain menutupi Nalar (`foreground=false`). Kegagalan ini tidak dihapus atau dianggap lulus; download
+  artifact `18327918145` juga kembali gagal dengan blob EOF, sehingga bukti dibatasi pada API annotations.
+- Perbaikan berikutnya hanya mengulang `raise_smoke_window` setelah comparison gagal dan sebelum retry
+  berikutnya dalam smoke mode. Normal window tidak menjadi always-on-top, tidak ada foreign window yang
+  ditutup oleh produk, threshold 0.90 tetap, dan tidak ada raster privat yang menggantikan screen capture.
+  Perbaikan ini belum diverifikasi runner ketika dicatat. CI exact-head `52960075280` masih in_progress;
+  belum ada workflow/dry-run/publish Nightly, tag, rilis, atau klaim DONE.
