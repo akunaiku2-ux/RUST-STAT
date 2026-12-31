@@ -190,7 +190,11 @@ mod imp {
         let thread = std::thread::spawn(move || {
             let mut notes = Vec::new();
             while !thread_stop.load(Ordering::Relaxed) {
-                notes.extend(super::maintain_smoke(&target)?);
+                for note in super::maintain_smoke(&target)? {
+                    if !notes.contains(&note) {
+                        notes.push(note);
+                    }
+                }
                 std::thread::sleep(Duration::from_millis(50));
             }
             Ok(notes)
@@ -248,6 +252,7 @@ mod imp {
                         "attempt {attempt}: no exact centre-occluding hosted Start CoreWindow; no window message sent"
                     ));
                 }
+                notes.extend(rejected_start_observations(target, in_actions));
                 return Ok(notes);
             }
             for candidate in candidates {
@@ -273,6 +278,14 @@ mod imp {
     }
 
     fn matching_windows(target: &str, in_actions: bool, kind: Kind) -> Vec<Candidate> {
+        let (candidates, own_process) = desktop_candidates();
+        candidates
+            .into_iter()
+            .filter(|candidate| matches_candidate(candidate, target, in_actions, own_process, kind))
+            .collect()
+    }
+
+    fn desktop_candidates() -> (Vec<Candidate>, u32) {
         // SAFETY: these queries have no pointer arguments except the plain POINT passed by value;
         // null/foreground/center HWNDs are only borrowed for identification.
         #[allow(unsafe_code)]
@@ -288,11 +301,34 @@ mod imp {
             )
         };
         let mut seen = BTreeSet::new();
-        [foreground, centre]
+        let candidates = [foreground, centre]
             .into_iter()
             .filter(|hwnd| seen.insert(*hwnd as usize))
             .filter_map(candidate)
-            .filter(|candidate| matches_candidate(candidate, target, in_actions, own_process, kind))
+            .collect();
+        (candidates, own_process)
+    }
+
+    fn rejected_start_observations(target: &str, in_actions: bool) -> Vec<String> {
+        let (candidates, own_process) = desktop_candidates();
+        candidates
+            .iter()
+            .filter(|candidate| {
+                candidate.class_name == "Windows.UI.Core.CoreWindow" && candidate.title == "Start"
+            })
+            .map(|candidate| {
+                format!(
+                    "observed Start but rejected it: hwnd={} pid={} own_pid={} rect={:?} visible={} iconic={} start_geometry={} matches={}",
+                    candidate.hwnd as usize,
+                    candidate.process_id,
+                    own_process,
+                    rectangle(candidate.rectangle),
+                    candidate.visible,
+                    candidate.iconic,
+                    candidate.start_geometry,
+                    matches_candidate(candidate, target, in_actions, own_process, Kind::Start)
+                )
+            })
             .collect()
     }
 

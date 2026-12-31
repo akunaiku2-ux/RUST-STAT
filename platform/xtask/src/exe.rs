@@ -508,6 +508,7 @@ pub(crate) fn launch_smoke_request(request: &SmokeRequest) -> Result<Vec<String>
     // The hosted ARM64 shell can raise Start after the initial preparation. This host-side monitor
     // runs during warning automation, WaitForInputIdle and capture; Drop joins it on every error.
     let monitor = crate::desktop::monitor_smoke(&request.target);
+    let monitor_active = monitor.is_some();
     let mut warning_notes = Vec::new();
     if request.verify_warning_dialog {
         match crate::desktop::wait_for_warning(child.id(), STARTUP_TIMEOUT) {
@@ -551,7 +552,9 @@ pub(crate) fn launch_smoke_request(request: &SmokeRequest) -> Result<Vec<String>
         std::thread::sleep(Duration::from_millis(50));
     };
     let monitor_notes = match monitor {
-        Some(monitor) => monitor.finish()?,
+        Some(monitor) => monitor.finish().map_err(|error| {
+            format!("{error}; hosted preparation notes={desktop_notes:?}")
+        })?,
         None => Vec::new(),
     };
     let process_wall = started.elapsed();
@@ -560,7 +563,11 @@ pub(crate) fn launch_smoke_request(request: &SmokeRequest) -> Result<Vec<String>
     })?;
     let report: Value = serde_json::from_slice(&report_bytes)
         .map_err(|error| format!("invalid smoke report: {error}"))?;
-    validate_smoke_report(&report, &request.target, status.success())?;
+    if let Err(error) = validate_smoke_report(&report, &request.target, status.success()) {
+        return Err(format!(
+            "{error}; hosted preparation notes={desktop_notes:?}; monitor_active={monitor_active}; monitor notes={monitor_notes:?}"
+        ));
+    }
     let png =
         std::fs::read(screenshot).map_err(|error| format!("cannot read screenshot: {error}"))?;
     let image =
