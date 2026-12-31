@@ -527,7 +527,7 @@ impl Method for TwfeMethod {
         )
         .with_verification(
             VerificationLevel::Published,
-            &["Direct dummy-OLS/numpy on synthetic staggered panel (48x6): ATT 1.45433198 (SE 0.14844395) with covariate; see docs/literature/causal-did.md"],
+            &["Direct dummy-OLS/numpy on synthetic staggered panel (48x6): ATT 1.45433198 (SE 0.14844395) with covariate; recomputed with statsmodels 0.15.0 (P-105); see docs/literature/causal-did.md"],
         )
         .with_reference(ref_classic())
     }

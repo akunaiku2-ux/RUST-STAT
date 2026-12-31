@@ -357,7 +357,7 @@ impl Method for AipwMethod {
         )
         .with_verification(
             VerificationLevel::Published,
-            &["statsmodels Logit/OLS pseudo-outcomes on synthetic cross-section (n=300): ATE 1.97062441 (SE 0.12351341); see docs/literature/causal-matching.md"],
+            &["statsmodels Logit/OLS pseudo-outcomes on synthetic cross-section (n=300): ATE 1.97062441 (SE 0.12351341); recomputed with statsmodels 0.15.0 (P-105); see docs/literature/causal-matching.md"],
         )
         .with_reference(ref_rosenbaum_rubin())
         .with_reference(crate::reg::reference(

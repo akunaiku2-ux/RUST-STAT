@@ -366,7 +366,7 @@ impl Method for WaldMethod {
             )
             .with_verification(
                 VerificationLevel::Published,
-                &["statsmodels wald_test on anchor (n=400): OLS F(2,396)=37.27400804 for a=b=0, logit chi2(2)=45.61668919; see docs/literature/econ-post.md"],
+                &["statsmodels wald_test on anchor (n=400): OLS F(2,396)=37.27400804 for a=b=0, logit chi2(2)=45.61668919; recomputed with statsmodels 0.15.0 (P-104); see docs/literature/econ-post.md"],
             )
             .with_reference(wald_1943());
         for slot in common_slots() {
