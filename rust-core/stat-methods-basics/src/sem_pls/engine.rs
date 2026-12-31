@@ -901,10 +901,7 @@ pub fn ceiling_points(xs: &[f64], ys: &[f64]) -> Vec<(f64, f64)> {
     pairs.sort_by(|a, b| {
         a.0.partial_cmp(&b.0)
             .unwrap_or(core::cmp::Ordering::Equal)
-            .then_with(|| {
-                a.1.partial_cmp(&b.1)
-                    .unwrap_or(core::cmp::Ordering::Equal)
-            })
+            .then_with(|| a.1.partial_cmp(&b.1).unwrap_or(core::cmp::Ordering::Equal))
     });
     let mut distinct: Vec<(f64, f64)> = Vec::new();
     for (x, y) in pairs {
@@ -1036,10 +1033,7 @@ pub fn cr_fdh_accuracy(xs: &[f64], ys: &[f64], line: (f64, f64)) -> f64 {
 pub fn bottleneck_pct(xs: &[f64], points: &[(f64, f64)], y_level: f64) -> f64 {
     let xmin = xs.iter().copied().fold(f64::INFINITY, f64::min);
     let xmax = xs.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-    if !matches!(
-        xmax.partial_cmp(&xmin),
-        Some(core::cmp::Ordering::Greater)
-    ) {
+    if !matches!(xmax.partial_cmp(&xmin), Some(core::cmp::Ordering::Greater)) {
         return 0.0;
     }
     for &(px, py) in points {

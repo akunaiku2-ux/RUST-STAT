@@ -663,9 +663,21 @@ fn nca_printed() {
     // Bottleneck rows: per outcome (construct order A, B, C, D),
     // per Y level 0..100 step 10, per predecessor in path order.
     // A block is rows 0..11 (pred E); C block starts at row 33.
-    assert!(close(cell(&res, "bottleneck", "needed_pct", 5), 37.50949371, 1e-6));
-    assert!(close(cell(&res, "bottleneck", "needed_pct", 48), 70.17737876, 1e-6));
-    assert!(close(cell(&res, "bottleneck", "needed_pct", 59), 39.81642393, 1e-6));
+    assert!(close(
+        cell(&res, "bottleneck", "needed_pct", 5),
+        37.50949371,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "bottleneck", "needed_pct", 48),
+        70.17737876,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "bottleneck", "needed_pct", 59),
+        39.81642393,
+        1e-6
+    ));
     assert!(close(cell(&res, "bottleneck", "y_pct", 48), 50.0, 1e-9));
 }
 

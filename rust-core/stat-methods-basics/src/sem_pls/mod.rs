@@ -2418,7 +2418,11 @@ impl Method for NcaMethod {
             .column(Column::text("outcome", w("Hasil", "Outcome")))
             .column(Column::num("y_pct", w("Level Y (%)", "Y level (%)"), 10))
             .column(Column::text("predictor", w("Prediktor", "Predictor")))
-            .column(Column::num("needed_pct", w("Kebutuhan X (%)", "Required X (%)"), 10));
+            .column(Column::num(
+                "needed_pct",
+                w("Kebutuhan X (%)", "Required X (%)"),
+                10,
+            ));
         let reason = reason_absorbed();
         let mut rng = Rng::new(seed);
         for group in &client_groups {
@@ -2477,14 +2481,11 @@ impl Method for NcaMethod {
                 for &f in &preds[t] {
                     pred_points.push(engine::ceiling_points(&fit.scores[f], ys));
                 }
-                for level in 0..=100usize {
+                for level in (0..=100usize).step_by(10) {
                     let y_level = ymin + level as f64 / 100.0 * (ymax - ymin);
                     for (pi, &f) in preds[t].iter().enumerate() {
-                        let needed = engine::bottleneck_pct(
-                            &fit.scores[f],
-                            &pred_points[pi],
-                            y_level,
-                        );
+                        let needed =
+                            engine::bottleneck_pct(&fit.scores[f], &pred_points[pi], y_level);
                         let mut row = split_cells(&group.split);
                         row.push(txt_cell(&spec.names[t]));
                         row.push(num_cell(Some(level as f64), &reason));
