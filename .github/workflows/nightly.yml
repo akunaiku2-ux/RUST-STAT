@@ -157,7 +157,7 @@ jobs:
   publish:
     name: publish
     needs: [verify, assemble]
-    if: ${{ needs.assemble.result == 'success' && env.NALAR_PUBLISH == 'true' }}
+    if: ${{ needs.assemble.result == 'success' && (github.event_name == 'workflow_run' || inputs.publish) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -184,7 +184,7 @@ jobs:
   verify-download-x64:
     name: verify-download-x64
     needs: [verify, publish]
-    if: ${{ needs.publish.result == 'success' && env.NALAR_PUBLISH == 'true' }}
+    if: ${{ needs.publish.result == 'success' && (github.event_name == 'workflow_run' || inputs.publish) }}
     runs-on: windows-latest
     timeout-minutes: 45
     env:
@@ -208,7 +208,7 @@ jobs:
   verify-download-arm64:
     name: verify-download-arm64
     needs: [verify, publish]
-    if: ${{ needs.publish.result == 'success' && env.NALAR_PUBLISH == 'true' }}
+    if: ${{ needs.publish.result == 'success' && (github.event_name == 'workflow_run' || inputs.publish) }}
     runs-on: windows-11-arm
     timeout-minutes: 45
     env:
