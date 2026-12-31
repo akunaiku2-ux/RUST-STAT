@@ -12,16 +12,16 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Cakupan | implemented | planned | Total |
 |---|---|---|---|
-| A.8 | 137 | 745 | 882 |
+| A.8 | 140 | 742 | 882 |
 | Additions AGEN-2 | 0 | 0 | 0 |
-| Katalog total | 137 | 745 | 882 |
+| Katalog total | 140 | 742 | 882 |
 
 | Prioritas | A.8 implemented | A.8 planned | Additions implemented | Additions planned | Total |
 |---|---|---|---|---|---|
-| P1 | 137 | 6 | 0 | 0 | 143 |
+| P1 | 140 | 3 | 0 | 0 | 143 |
 | P2 | 0 | 313 | 0 | 0 | 313 |
 | P3 | 0 | 426 | 0 | 0 | 426 |
-| Total | 137 | 745 | 0 | 0 | 882 |
+| Total | 140 | 742 | 0 | 0 | 882 |
 
 | ID | Tier | Famili | Prioritas | Status katalog | Sumber |
 |---|---|---|---|---|---|
@@ -878,9 +878,9 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `sem.eval.d_uls_d_g_fit` | sem | eval | P2 | `planned` | A.8 |
 | `sem.eval.rms_theta` | sem | eval | P3 | `planned` | A.8 |
 | `sem.eval.standardized_residuals` | sem | eval | P3 | `planned` | A.8 |
-| `sem.cb.cbsem_ml` | sem | cb | P1 | `planned` | A.8 |
-| `sem.cb.cbsem_mlm` | sem | cb | P1 | `planned` | A.8 |
-| `sem.cb.fit_indices_report` | sem | cb | P1 | `planned` | A.8 |
+| `sem.cb.cbsem_ml` | sem | cb | P1 | `implemented` | A.8 |
+| `sem.cb.cbsem_mlm` | sem | cb | P1 | `implemented` | A.8 |
+| `sem.cb.fit_indices_report` | sem | cb | P1 | `implemented` | A.8 |
 | `sem.cb.cfa` | sem | cb | P2 | `planned` | A.8 |
 | `sem.cb.cbsem_wlsmv` | sem | cb | P2 | `planned` | A.8 |
 | `sem.cb.mg_cfa_invariance` | sem | cb | P2 | `planned` | A.8 |
@@ -913,7 +913,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 140 | 0 | 42 | 0 | 0 |
+| AGEN-2 | 138 | 0 | 44 | 0 | 0 |
 
 ## Aktif
 
@@ -965,3 +965,5 @@ Tidak ada.
 | C-130 | Metode `sem.pls` [P1] (bagian 1/2): 14 ID | 2026-12-30 |
 | C-131 | Metode `sem.pls` [P1] (bagian 2/2): 1 ID | 2026-12-31 |
 | C-132 | Metode `sem.eval` [P1]: 7 ID | 2026-12-31 |
+| C-133 | Metode `sem.cb` [P1]: 3 ID | 2026-12-31 |
+| P-106 | Data referensi independen: C-130 sampai C-133 | 2026-12-31 |
