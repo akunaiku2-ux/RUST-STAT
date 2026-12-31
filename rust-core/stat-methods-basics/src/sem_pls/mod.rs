@@ -42,19 +42,19 @@ type BootstrapStat = (
     Option<f64>,
 );
 
-fn err_model(id: &str, en: &str) -> EngineError {
+pub(crate) fn err_model(id: &str, en: &str) -> EngineError {
     EngineError::new(ErrorCode::InvalidRequest, id.to_string(), en.to_string())
 }
 
 /// A parsed structural model with resolved construct indices.
-struct SemSpec {
-    ids: Vec<String>,
-    names: Vec<String>,
-    modes: Vec<OuterMode>,
-    ind_names: Vec<Vec<String>>,
-    paths: Vec<(usize, usize)>,
-    moderations: Vec<(usize, usize, usize, ModerationApproach)>,
-    higher_order: Vec<Option<(Vec<usize>, HigherOrderApproach)>>,
+pub(crate) struct SemSpec {
+    pub(crate) ids: Vec<String>,
+    pub(crate) names: Vec<String>,
+    pub(crate) modes: Vec<OuterMode>,
+    pub(crate) ind_names: Vec<Vec<String>>,
+    pub(crate) paths: Vec<(usize, usize)>,
+    pub(crate) moderations: Vec<(usize, usize, usize, ModerationApproach)>,
+    pub(crate) higher_order: Vec<Option<(Vec<usize>, HigherOrderApproach)>>,
 }
 
 fn mode_of(m: &ConstructMode) -> OuterMode {
@@ -64,7 +64,7 @@ fn mode_of(m: &ConstructMode) -> OuterMode {
     }
 }
 
-fn parse_spec(request: &MethodRequest) -> Result<SemSpec, EngineError> {
+pub(crate) fn parse_spec(request: &MethodRequest) -> Result<SemSpec, EngineError> {
     let model = request.model.clone().ok_or_else(|| {
         err_model(
             "Model struktural diperlukan untuk metode ini.",
@@ -205,7 +205,7 @@ fn read_columns(
 /// Raw indicator blocks (per construct) from the data group.
 /// Higher-order constructs without method-specific handling are
 /// rejected; `sem.pls.higher_order` builds its own blocks.
-fn read_blocks(
+pub(crate) fn read_blocks(
     group: &crate::frame::Group<'_>,
     spec: &SemSpec,
 ) -> Result<Vec<Vec<Vec<f64>>>, EngineError> {
@@ -257,7 +257,7 @@ fn read_blocks_for(
     Ok(blocks)
 }
 
-fn validate_sem(cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
+pub(crate) fn validate_sem(cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
     let mut report = crate::econ_ts::validate_unweighted(cx);
     if let Ok(spec) = parse_spec(request) {
         for (j, cols) in spec.ind_names.iter().enumerate() {
@@ -270,7 +270,7 @@ fn validate_sem(cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationRepor
 }
 
 #[allow(clippy::too_many_arguments)]
-fn descriptor(
+pub(crate) fn descriptor(
     mid: &str,
     title_id: &str,
     title_en: &str,
@@ -433,14 +433,14 @@ fn ref_ipma() -> Reference {
     )
 }
 
-fn num_cell(v: Option<f64>, reason: &Words) -> Cell {
+pub(crate) fn num_cell(v: Option<f64>, reason: &Words) -> Cell {
     match v {
         Some(x) if x.is_finite() => Cell::Number(x),
         _ => Cell::Undefined(reason.clone()),
     }
 }
 
-fn txt_cell(s: &str) -> Cell {
+pub(crate) fn txt_cell(s: &str) -> Cell {
     Cell::Words(Words::same(s))
 }
 
@@ -469,7 +469,7 @@ fn sample_sd(values: &[f64]) -> Option<f64> {
     if sd.is_finite() { Some(sd) } else { None }
 }
 
-fn preds_of(paths: &[(usize, usize)], j_count: usize) -> Vec<Vec<usize>> {
+pub(crate) fn preds_of(paths: &[(usize, usize)], j_count: usize) -> Vec<Vec<usize>> {
     let mut preds: Vec<Vec<usize>> = vec![Vec::new(); j_count];
     for &(f, t) in paths {
         preds[t].push(f);
