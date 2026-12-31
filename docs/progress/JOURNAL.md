@@ -2126,3 +2126,42 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
 - Status operasional P-041 tetap IN_PROGRESS sampai derived catalog, PR/merged-main CI/guard terbaru,
   real Nightly/public-download penerus, dan sinkronisasi akhir semuanya hijau. Label DONE pada baris
   ledger adalah proposal bersyarat yang dijelaskan di atas, bukan klaim gate closeout telah lulus.
+
+### Acceptance final P-041 (GitHub 2026-12-31 UTC)
+
+- PR #134 head `57fad76538aec0604e23f148bbf66bb8f4042834` lulus PR CI `53024992442` (fast
+  `164187167518`, digest `164191169880`; Windows skipped menurut aturan dokumentasi) dan guard
+  `53024992462` (`164187167129`). Squash merged-main
+  `927f5d044cf2555350a17eac66e655b203568697` lulus push CI `53026400243` (fast `164191989824`) dan
+  guard `53026400219` (`164191858307`). Patch-id delta keduanya identik
+  `6f43097405618fa5e37689ee44fdba1ed59762b8`.
+- Nightly otomatis `53027623450` attempt 1 sebagai `akunaiku2-ux` lulus seluruh tujuh job pada SHA
+  tersebut: verify `164195949689`, build x64/ARM64 `164196215624`/`164196215655`, assemble
+  `164198024479`, publish `164198366443`, public-download x64/ARM64
+  `164198733900`/`164198733939`. Run `53026445322` yang lebih awal gagal verify karena triggering
+  CI cancelled dan tidak memublikasikan apa pun; ia tetap bukti merah historis.
+- Tag langsung `refs/tags/nightly` menunjuk commit `927f5d0`. Release `505724254` tetap
+  non-draft/mutable prerelease dengan enam asset. `target_commitish` API tetap creation-time
+  `c5301d609ea12d1091335d5fdc177c21a9097e26`; field itu tidak diklaim bergerak dan bukan identitas
+  rolling untuk existing tag.
+- EXE/ZIP x64 833536/416311 byte; SHA-256 EXE
+  `2bfc2ee48f81906dd280e9cfbfd3fb1b688bdb1669ea892fffa31ba5cd17fc36`, ZIP
+  `5401c409111ee4c7087b18ecc19e185b18b908eb3bfbc4437a387ed04a290ef0`; startup dist/publik
+  63087/47145 µs. ARM64 699392/374471 byte; SHA-256 EXE
+  `9d5ecba3774fed0da133741d5b5e68c9f4beddf148034d184cf1664072307618`, ZIP
+  `191b905a4679ec588bd8c09b2dab5e69292ea97d991d3f1b743fb4097e7d96cd`; startup dist/publik
+  368449/472577 µs. `SHA256SUMS` 390 byte dan `BUILD-INFO.txt` 1231 byte. Nilai dinamis tidak
+  mengganti referensi typed `...-002` atau menjadi ambang performa.
+- Kedua step public-download lulus beserta assertion unduhan tanpa token, hash/manifes, purity,
+  launch beridentitas, dan portabilitas. Raw-log ketujuh job tetap EOF; annotation/step/API adalah
+  bukti dan tidak ada capture publik per-launch yang dikarang. Unduhan tambahan dari sandbox Linux
+  gagal pada redirect `release-assets.githubusercontent.com` karena egress (`SSL_ERROR_SYSCALL`),
+  sehingga tidak ada klaim unduhan lokal berhasil.
+- Sinkronisasi akhir P-041 `8b21662023a30cb163ba7a5604d961c59cba2d72` mempunyai tree
+  `4d7169f47240e89d7c87ecd7ae31bad9a316a209` identik dengan main saat itu
+  `e9d95f89f22460ba03d017f3e6cb9e4d9c327e2f`; local/remote head sama dan worktree bersih. Bukti
+  final diposting sebagai PR #134 `issuecomment-8264229040`.
+- **P-041 DONE efektif hanya untuk pipeline Nightly portabel halo Windows dan acceptance exact-SHA
+  di atas.** PR audit berikutnya berada di luar scope dan tidak mengubah file implementasi P-041;
+  tidak ada klaim aplikasi statistik lengkap, installer/signing/stable release, hardware/UIA,
+  owner visual approval, atau ambang performa. P-010 tetap DONE dalam scope bounded semula.
