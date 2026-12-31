@@ -7,6 +7,7 @@ mod anova;
 mod assumptions;
 pub mod causal_did;
 pub mod causal_matching;
+pub mod causal_rdd;
 pub mod causal_sdid;
 pub mod cluster;
 mod comparison;
