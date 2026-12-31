@@ -569,18 +569,28 @@ fn snapshot(root: &Path) -> Result<BTreeMap<String, Value>, String> {
 }
 
 fn snapshot_key(root: &Path, path: &Path) -> Result<String, String> {
-    let relative = path
-        .strip_prefix(root)
-        .map_err(|error| format!("cannot make {} relative to {}: {error}", path.display(), root.display()))?;
+    let relative = path.strip_prefix(root).map_err(|error| {
+        format!(
+            "cannot make {} relative to {}: {error}",
+            path.display(),
+            root.display()
+        )
+    })?;
     let mut parts = Vec::new();
     for component in relative.components() {
         let std::path::Component::Normal(part) = component else {
-            return Err(format!("snapshot path {} is not a normal relative path", path.display()));
+            return Err(format!(
+                "snapshot path {} is not a normal relative path",
+                path.display()
+            ));
         };
         parts.push(part.to_string_lossy().into_owned());
     }
     if parts.is_empty() {
-        return Err(format!("snapshot path {} is the acceptance root", path.display()));
+        return Err(format!(
+            "snapshot path {} is the acceptance root",
+            path.display()
+        ));
     }
     Ok(parts.join("/"))
 }
@@ -606,9 +616,14 @@ fn validate_changes(
     for path in changed {
         let relative = Path::new(path);
         if relative.is_absolute()
-            || relative.components().any(|component| !matches!(component, std::path::Component::Normal(_)))
+            || relative
+                .components()
+                .any(|component| !matches!(component, std::path::Component::Normal(_)))
         {
-            return Err(format!("{} returned unsafe snapshot path {path:?}", launch.name));
+            return Err(format!(
+                "{} returned unsafe snapshot path {path:?}",
+                launch.name
+            ));
         }
         let absolute = scratch.join(relative);
         if !launch
@@ -1008,14 +1023,16 @@ mod tests {
         );
         let changed = changed_paths(&before, &after);
         assert!(validate_changes(scratch, &launch, &before, &after, &changed).is_err());
-        assert!(validate_changes(
-            scratch,
-            &launch,
-            &before,
-            &after,
-            &["../outside".to_string()]
-        )
-        .is_err());
+        assert!(
+            validate_changes(
+                scratch,
+                &launch,
+                &before,
+                &after,
+                &["../outside".to_string()]
+            )
+            .is_err()
+        );
     }
 
     #[test]
