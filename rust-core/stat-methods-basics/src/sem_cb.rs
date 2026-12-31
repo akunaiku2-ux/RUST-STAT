@@ -31,8 +31,8 @@ fn zeros(rows: usize, cols: usize) -> Mat {
 
 fn ident(n: usize) -> Mat {
     let mut m = zeros(n, n);
-    for i in 0..n {
-        m[i][i] = 1.0;
+    for (i, row) in m.iter_mut().enumerate() {
+        row[i] = 1.0;
     }
     m
 }
@@ -81,17 +81,14 @@ fn mat_inv(a: &Mat) -> Option<Mat> {
     for col in 0..n {
         let mut piv = col;
         let mut best = aug[col][col].abs();
-        for r in (col + 1)..n {
-            let v = aug[r][col].abs();
+        for (off, row) in aug[(col + 1)..].iter().enumerate() {
+            let v = row[col].abs();
             if v > best {
                 best = v;
-                piv = r;
+                piv = col + 1 + off;
             }
         }
-        if !matches!(
-            best.partial_cmp(&1e-13),
-            Some(core::cmp::Ordering::Greater)
-        ) {
+        if !matches!(best.partial_cmp(&1e-13), Some(core::cmp::Ordering::Greater)) {
             return None;
         }
         if piv != col {
@@ -113,11 +110,7 @@ fn mat_inv(a: &Mat) -> Option<Mat> {
             }
         }
     }
-    Some(
-        aug.iter()
-            .map(|row| row[n..].to_vec())
-            .collect::<Mat>(),
-    )
+    Some(aug.iter().map(|row| row[n..].to_vec()).collect::<Mat>())
 }
 
 /// log|det| by LU with partial pivoting; `None` when singular or
@@ -130,11 +123,11 @@ fn logdet_pd(a: &Mat) -> Option<f64> {
     for col in 0..n {
         let mut piv = col;
         let mut best = m[col][col].abs();
-        for r in (col + 1)..n {
-            let v = m[r][col].abs();
+        for (off, row) in m[(col + 1)..].iter().enumerate() {
+            let v = row[col].abs();
             if v > best {
                 best = v;
-                piv = r;
+                piv = col + 1 + off;
             }
         }
         if !matches!(
@@ -162,11 +155,7 @@ fn logdet_pd(a: &Mat) -> Option<f64> {
             }
         }
     }
-    if sign > 0.0 {
-        Some(logdet)
-    } else {
-        None
-    }
+    if sign > 0.0 { Some(logdet) } else { None }
 }
 
 fn trace(a: &Mat) -> f64 {
@@ -261,8 +250,8 @@ fn build_model(spec: &SemSpec) -> Result<(CbModel, Layout), EngineError> {
         }
     }
     let mut dist: Vec<Option<usize>> = Vec::with_capacity(jcount);
-    for j in 0..jcount {
-        if preds[j].is_empty() {
+    for is_empty in preds.iter().map(Vec::is_empty) {
+        if is_empty {
             dist.push(None);
         } else {
             dist.push(Some(t));
@@ -336,13 +325,7 @@ fn sigma(model: &CbModel, layout: &Layout, theta: &[f64]) -> Option<Mat> {
     Some(sig)
 }
 
-fn f_ml(
-    model: &CbModel,
-    layout: &Layout,
-    theta: &[f64],
-    s: &Mat,
-    logdet_s: f64,
-) -> f64 {
+fn f_ml(model: &CbModel, layout: &Layout, theta: &[f64], s: &Mat, logdet_s: f64) -> f64 {
     let Some(sig) = sigma(model, layout, theta) else {
         return 1e10;
     };
@@ -357,12 +340,8 @@ fn f_ml(
 
 fn start_theta(layout: &Layout) -> Vec<f64> {
     let mut theta = vec![0.3; layout.t];
-    for row in &layout.load {
-        for cell in row {
-            if let Some(idx) = cell {
-                theta[*idx] = 0.8;
-            }
-        }
+    for &idx in layout.load.iter().flatten() {
+        theta[idx] = 0.8;
     }
     for row in &layout.logpsi {
         for &idx in row {
@@ -375,10 +354,8 @@ fn start_theta(layout: &Layout) -> Vec<f64> {
     for &(_, idx) in &layout.exog_cov {
         theta[idx] = 0.0;
     }
-    for cell in &layout.dist {
-        if let Some(idx) = cell {
-            theta[*idx] = libm::log(0.5);
-        }
+    for &idx in layout.dist.iter().flatten() {
+        theta[idx] = libm::log(0.5);
     }
     theta
 }
@@ -416,7 +393,7 @@ fn bfgs_once(f: &dyn Fn(&[f64]) -> f64, x0: &[f64]) -> Vec<f64> {
             .map(|row| -row.iter().zip(g.iter()).map(|(a, b)| a * b).sum::<f64>())
             .collect();
         let mut gp: f64 = g.iter().zip(p.iter()).map(|(a, b)| a * b).sum();
-        if !(gp < 0.0) {
+        if !matches!(gp.partial_cmp(&0.0), Some(core::cmp::Ordering::Less)) {
             inv_h = ident(n);
             p = g.iter().map(|v| -v).collect();
             gp = -g.iter().map(|v| v * v).sum::<f64>();
@@ -424,11 +401,7 @@ fn bfgs_once(f: &dyn Fn(&[f64]) -> f64, x0: &[f64]) -> Vec<f64> {
         let mut alpha = 1.0;
         let mut accepted: Option<(Vec<f64>, f64)> = None;
         for _ in 0..80 {
-            let xn: Vec<f64> = x
-                .iter()
-                .zip(p.iter())
-                .map(|(a, b)| a + alpha * b)
-                .collect();
+            let xn: Vec<f64> = x.iter().zip(p.iter()).map(|(a, b)| a + alpha * b).collect();
             let fn_ = f(&xn);
             if fn_ <= fx + 1e-4 * alpha * gp {
                 accepted = Some((xn, fn_));
@@ -569,6 +542,7 @@ fn rmsea_ci(chisq: f64, df: usize, n_obs: usize) -> (f64, f64) {
     (lo, hi)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn fit_indices(
     chisq: f64,
     df: usize,
@@ -581,8 +555,7 @@ fn fit_indices(
 ) -> FitIx {
     let p = s.len();
     let q = p * (p + 1) / 2;
-    let p_value = ChiSquared::new(df as f64)
-        .map_or(None, |d| Some(d.tails(chisq).upper));
+    let p_value = ChiSquared::new(df as f64).map_or(None, |d| Some(d.tails(chisq).upper));
     let cmin_df = if df > 0 {
         Some(chisq / df as f64)
     } else {
@@ -647,11 +620,7 @@ fn fit_indices(
             let g: Mat = (0..p)
                 .map(|i| {
                     (0..p)
-                        .map(|j| {
-                            (0..p)
-                                .map(|k| sig_inv[i][k] * (s[k][j] - sig[k][j]))
-                                .sum()
-                        })
+                        .map(|j| (0..p).map(|k| sig_inv[i][k] * (s[k][j] - sig[k][j])).sum())
                         .collect()
                 })
                 .collect();
@@ -766,7 +735,7 @@ fn sb_cov_and_scale(
     let a_inv = mat_inv(&a_mat)?;
     // U = Gi - Gi Delta A^-1 Delta^T Gi ; c = tr(U Ghat)/df
     let dt_gi = mul(&transpose(delta), &gi);
-    let mid = mul(&mul(&dt_gi, &a_inv), &gid);
+    let mid = mul(&mul(&gid, &a_inv), &dt_gi);
     let q = gamma.len();
     let mut u = gi.clone();
     for i in 0..q {
@@ -886,8 +855,7 @@ fn fit_cb(
     let df_b = q - p;
     let chisq_b = baseline_chisq(&s, logdet_s, n_obs);
     let cov_ml = param_cov(&f, &theta, n_obs);
-    let (mut cov_sb, mut sb_c, mut chisq_scaled, mut chisq_b_scaled) =
-        (None, None, None, None);
+    let (mut cov_sb, mut sb_c, mut chisq_scaled, mut chisq_b_scaled) = (None, None, None, None);
     if robust {
         let idx = vech_index(p);
         let h = 1e-6;
@@ -897,10 +865,8 @@ fn fit_cb(
             tp[i] += h;
             let mut tm = theta.clone();
             tm[i] -= h;
-            if let (Some(sp), Some(sm)) = (
-                sigma(&model, &layout, &tp),
-                sigma(&model, &layout, &tm),
-            ) {
+            if let (Some(sp), Some(sm)) = (sigma(&model, &layout, &tp), sigma(&model, &layout, &tm))
+            {
                 let vp = vech(&sp, &idx);
                 let vm = vech(&sm, &idx);
                 for (r, &vi) in vp.iter().enumerate() {
@@ -1064,10 +1030,7 @@ fn run_cb(
     for group in &client_groups {
         cx.check_cancelled()?;
         let blocks = read_blocks(group, &spec)?;
-        let n_obs = blocks
-            .first()
-            .and_then(|b| b.first())
-            .map_or(0, Vec::len);
+        let n_obs = blocks.first().and_then(|b| b.first()).map_or(0, Vec::len);
         let (model, layout, fit) = fit_cb(&spec, &blocks, robust)?;
         let cov = if robust {
             fit.cov_sb.as_ref()
@@ -1076,13 +1039,7 @@ fn run_cb(
         };
         let se_of = |idx: usize| -> Option<f64> {
             cov.and_then(|c| c.get(idx).and_then(|r| r.get(idx)))
-                .and_then(|v| {
-                    if *v > 0.0 {
-                        Some(v.sqrt())
-                    } else {
-                        None
-                    }
-                })
+                .and_then(|v| if *v > 0.0 { Some(v.sqrt()) } else { None })
         };
         for j in 0..model.jcount {
             for k in 0..model.counts[j] {
@@ -1168,14 +1125,7 @@ fn run_cb(
             (fit.chisq, fit.chisq_b)
         };
         let ix = fit_indices(
-            chi2_use,
-            fit.df,
-            chi2_b_use,
-            fit.df_b,
-            &fit.s,
-            &fit.sigma,
-            n_obs,
-            false,
+            chi2_use, fit.df, chi2_b_use, fit.df_b, &fit.s, &fit.sigma, n_obs, false,
         );
         let mut measures: Vec<(&str, Option<f64>)> = Vec::new();
         if robust {
@@ -1308,10 +1258,7 @@ impl Method for FitIndicesMethod {
         for group in &client_groups {
             cx.check_cancelled()?;
             let blocks = read_blocks(group, &spec)?;
-            let n_obs = blocks
-                .first()
-                .and_then(|b| b.first())
-                .map_or(0, Vec::len);
+            let n_obs = blocks.first().and_then(|b| b.first()).map_or(0, Vec::len);
             let (_model, _layout, fit) = fit_cb(&spec, &blocks, false)?;
             let ix = fit_indices(
                 fit.chisq,

@@ -3641,8 +3641,7 @@ const CBY3: [f64; 300] = [
     -0.3563562790,
 ];
 
-
-fn cell(result: &MethodResult, table_id: &str, key: &str, row: usize) -> f64 {
+fncell(result: &MethodResult, table_id: &str, key: &str, row: usize) -> f64 {
     numbers(table(result, table_id), key)[row]
 }
 
@@ -3707,16 +3706,36 @@ fn cbsem_ml_printed() {
         0.04122206,
     ];
     for (i, &row) in load_rows.iter().enumerate() {
-        assert!(close(cell(&res, "loadings", "estimate", row), loads[i], 1e-3));
-        assert!(close(cell(&res, "loadings", "se", row), load_ses[i], 1e-3));
+        assert!(close(
+            cell(&res, "loadings", "estimate", row),
+            loads[i],
+            1e-3
+        ));
+        assert!(close(
+            cell(&res, "loadings", "se", row),
+            load_ses[i],
+            1e-3
+        ));
     }
-    assert!(close(cell(&res, "loadings", "estimate", 0), 1.0, 1e-9));
+    assert!(close(
+        cell(&res, "loadings", "estimate", 0),
+        1.0,
+        1e-9
+    ));
     // Paths X1->M, X2->M, X1->Y, M->Y.
     let paths = [0.46786059, 0.32887041, 0.33531181, 0.55554085];
     let path_ses = [0.05586153, 0.05328371, 0.06278712, 0.06502880];
     for row in 0..4 {
-        assert!(close(cell(&res, "paths", "estimate", row), paths[row], 1e-3));
-        assert!(close(cell(&res, "paths", "se", row), path_ses[row], 1e-3));
+        assert!(close(
+            cell(&res, "paths", "estimate", row),
+            paths[row],
+            1e-3
+        ));
+        assert!(close(
+            cell(&res, "paths", "se", row),
+            path_ses[row],
+            1e-3
+        ));
     }
     // Error variances, factor variances/covariance, disturbances.
     let psi = [
@@ -3724,7 +3743,11 @@ fn cbsem_ml_printed() {
         0.24145610, 0.18614369, 0.21073670, 0.16714271, 0.25093440,
     ];
     for row in 0..12 {
-        assert!(close(cell(&res, "errors", "variance", row), psi[row], 1e-3));
+        assert!(close(
+            cell(&res, "errors", "variance", row),
+            psi[row],
+            1e-3
+        ));
     }
     assert!(close(
         cell(&res, "exogenous", "covariance", 0),
@@ -3753,14 +3776,46 @@ fn cbsem_ml_printed() {
     ));
     // Fit rows: chisq, df, p, cmin_df, cfi, tli, rmsea, srmr, gfi,
     // agfi, nfi, rfi, ifi.
-    assert!(close(cell(&res, "fit", "value", 0), 38.20641564, 1e-2));
-    assert!(close(cell(&res, "fit", "value", 1), 49.0, 1e-9));
-    assert!(close(cell(&res, "fit", "value", 2), 0.86732288, 2e-3));
-    assert!(close(cell(&res, "fit", "value", 4), 1.0, 1e-6));
-    assert!(close(cell(&res, "fit", "value", 5), 1.00497245, 2e-3));
-    assert!(close(cell(&res, "fit", "value", 7), 0.02636392, 1e-3));
-    assert!(close(cell(&res, "fit", "value", 8), 0.97970998, 1e-3));
-    assert!(close(cell(&res, "fit", "value", 10), 0.98722095, 1e-3));
+    assert!(close(
+        cell(&res, "fit", "value", 0),
+        38.20641564,
+        1e-2
+    ));
+    assert!(close(
+        cell(&res, "fit", "value", 1),
+        49.0,
+        1e-9
+    ));
+    assert!(close(
+        cell(&res, "fit", "value", 2),
+        0.86732288,
+        2e-3
+    ));
+    assert!(close(
+        cell(&res, "fit", "value", 4),
+        1.0,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "fit", "value", 5),
+        1.00497245,
+        2e-3
+    ));
+    assert!(close(
+        cell(&res, "fit", "value", 7),
+        0.02636392,
+        1e-3
+    ));
+    assert!(close(
+        cell(&res, "fit", "value", 8),
+        0.97970998,
+        1e-3
+    ));
+    assert!(close(
+        cell(&res, "fit", "value", 10),
+        0.98722095,
+        1e-3
+    ));
 }
 
 #[test]
@@ -3768,16 +3823,44 @@ fn cbsem_mlm_printed() {
     let res = run(&cb_data(), &cb_request(CB_MLM));
     // Fit rows: sb_c, chisq, df, p, cmin_df, cfi, tli, rmsea, srmr,
     // gfi, agfi, nfi, rfi, ifi.
-    assert!(close(cell(&res, "fit", "value", 0), 0.98200629, 2e-3));
-    assert!(close(cell(&res, "fit", "value", 1), 38.90648784, 2e-2));
-    assert!(close(cell(&res, "fit", "value", 3), 0.84868529, 2e-3));
-    assert!(close(cell(&res, "fit", "value", 6), 1.00687237, 2e-3));
-    assert!(close(cell(&res, "fit", "value", 11), 0.98096795, 1e-3));
-    assert!(close(cell(&res, "fit", "value", 13), 1.00505874, 1e-3));
+    assert!(close(
+        cell(&res, "fit", "value", 0),
+        0.98200629,
+        2e-3
+    ));
+    assert!(close(
+        cell(&res, "fit", "value", 1),
+        38.90648784,
+        2e-2
+    ));
+    assert!(close(
+        cell(&res, "fit", "value", 3),
+        0.84868529,
+        2e-3
+    ));
+    assert!(close(
+        cell(&res, "fit", "value", 6),
+        1.00687237,
+        2e-3
+    ));
+    assert!(close(
+        cell(&res, "fit", "value", 11),
+        0.98096795,
+        1e-3
+    ));
+    assert!(close(
+        cell(&res, "fit", "value", 13),
+        1.00505874,
+        1e-3
+    ));
     // Robust path standard errors.
     let path_ses = [0.07643573, 0.07114469, 0.08615500, 0.09450321];
     for row in 0..4 {
-        assert!(close(cell(&res, "paths", "se", row), path_ses[row], 2e-3));
+        assert!(close(
+            cell(&res, "paths", "se", row),
+            path_ses[row],
+            2e-3
+        ));
     }
     // Robust free-loading standard errors.
     let load_rows = [1usize, 2, 4, 5, 7, 8, 10, 11];
@@ -3786,7 +3869,11 @@ fn cbsem_mlm_printed() {
         0.05536900,
     ];
     for (i, &row) in load_rows.iter().enumerate() {
-        assert!(close(cell(&res, "loadings", "se", row), load_ses[i], 2e-3));
+        assert!(close(
+            cell(&res, "loadings", "se", row),
+            load_ses[i],
+            2e-3
+        ));
     }
 }
 
@@ -3795,13 +3882,49 @@ fn fit_indices_report_printed() {
     let res = run(&cb_data(), &cb_request(FIT_IX));
     // Rows: chisq, df, p, cmin_df, cfi, tli, rmsea, rmsea_lo,
     // rmsea_hi, srmr, gfi, agfi, nfi, rfi, ifi.
-    assert!(close(cell(&res, "fit_indices", "value", 0), 38.20641564, 1e-2));
-    assert!(close(cell(&res, "fit_indices", "value", 1), 49.0, 1e-9));
-    assert!(close(cell(&res, "fit_indices", "value", 4), 1.0, 1e-6));
-    assert!(close(cell(&res, "fit_indices", "value", 5), 1.00497245, 2e-3));
-    assert!(close(cell(&res, "fit_indices", "value", 6), 0.0, 1e-9));
-    assert!(close(cell(&res, "fit_indices", "value", 7), 0.0, 1e-9));
-    assert!(close(cell(&res, "fit_indices", "value", 8), 0.02033584, 5e-4));
-    assert!(close(cell(&res, "fit_indices", "value", 9), 0.02636392, 1e-3));
-    assert!(close(cell(&res, "fit_indices", "value", 14), 1.00367033, 1e-3));
+    assert!(close(
+        cell(&res, "fit_indices", "value", 0),
+        38.20641564,
+        1e-2
+    ));
+    assert!(close(
+        cell(&res, "fit_indices", "value", 1),
+        49.0,
+        1e-9
+    ));
+    assert!(close(
+        cell(&res, "fit_indices", "value", 4),
+        1.0,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "fit_indices", "value", 5),
+        1.00497245,
+        2e-3
+    ));
+    assert!(close(
+        cell(&res, "fit_indices", "value", 6),
+        0.0,
+        1e-9
+    ));
+    assert!(close(
+        cell(&res, "fit_indices", "value", 7),
+        0.0,
+        1e-9
+    ));
+    assert!(close(
+        cell(&res, "fit_indices", "value", 8),
+        0.02033584,
+        5e-4
+    ));
+    assert!(close(
+        cell(&res, "fit_indices", "value", 9),
+        0.02636392,
+        1e-3
+    ));
+    assert!(close(
+        cell(&res, "fit_indices", "value", 14),
+        1.00367033,
+        1e-3
+    ));
 }
