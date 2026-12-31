@@ -2019,3 +2019,34 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   52.206/302.383 ms; `...-001` tetap tercantum sebagai histori. Release tetap bukan cross-commit
   hash gate dan tetap memerlukan startup artifact yang cocok dengan byte aktual. Acceptance CI
   descendant dan dry-run Nightly belum terjadi; tidak ada tag, release, publikasi, atau DONE.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), acceptance CI dan dry-run Nightly P-041
+
+- Fetch eksplisit memastikan local/remote head sama `e33448f68fafe3611da41d9d1b42e0f74cb7e4b5`
+  dan worktree bersih. CI `52983176068` attempt 1 dan guard `52983178852` pada SHA tersebut sukses.
+  Job CI fast `164047097523`, x64 `164051748681`, ARM64 `164051748737`, dan digest
+  `164057861660` semuanya hijau; standalone debug purity sesuai arsitektur juga lulus. Observasi
+  startup debug baru x64 90.865 ms dan ARM64 429.609 ms tidak menimpa nilai referensi 61.982/
+  215.573 ms. Anotasi diarsipkan di `target/p041-recovery/ci-e33448f-{x64,arm64}-annotations.json`.
+- Dispatch JSON dengan boolean `publish` pertama ditolak CLI sebelum request karena CLI mengharapkan
+  string; API memastikan tidak ada run baru. Dispatch berikutnya memakai string `"false"` dan
+  menghasilkan tepat satu manual run `52986597021` attempt 1 pada `e33448f`, dengan CI
+  `52983176068` attempt 1 dan guard `52983178852`.
+- Dry-run `52986597021` sukses: verify-trigger `164058555936`, build ARM64 `164059000848`, build
+  x64 `164059000863`, dan assemble `164060693010` hijau. Publish `164061083830` serta
+  verify-download x64/ARM64 `164061084763`/`164061084843` skipped. Query setelah selesai masih
+  menunjukkan nol `refs/tags/nightly` dan nol release `nightly`; tidak ada publikasi.
+- Kedua arsitektur lulus purity release/startup terikat byte aktual, notices, independent reader
+  tepat lima entri/stable order/empty marker/identical bytes, dan empat clean launch dengan root
+  data yang disetujui. EXE Nightly x64: 833.536 byte, SHA-256
+  `deaebc27fa3472844c0cf6e1e26800557f09a1c707f595ab3beed252edcffc6f`, startup dist 35.433 ms;
+  ZIP 416.316 byte. ARM64: 699.392 byte, SHA-256
+  `770becf7b569ca2777f178c822bcaf0630c8498dae721e698daa02596a53fea5`, startup dist 216.289 ms;
+  ZIP 374.474 byte. Launch marker/argument/standard/fallback x64: 35.157/33.974/32.028/61.461 ms;
+  ARM64: 64.006/41.714/38.762/119.296 ms. Semua capture x64 agreement 1.000; ARM64
+  1.000/0.987/1.000/1.000. Waktu fallback mencakup automasi dialog dan bukan baseline.
+- Hash identitas Nightly yang dinamis dicatat sebagai observasi exact-run, bukan silent rebaseline;
+  referensi release aktif tetap `P-041-RELEASE-{X64,ARM64}-REFERENCE-002`. Download log mentah
+  kembali EOF dan tidak dijadikan bukti; bukti memakai API job/check-run/annotations yang berhasil.
+  Gate branch dry-run terpenuhi pada `e33448f`; review/merge, merged-main CI/guard, publikasi main,
+  verifikasi unduhan publik, closeout, dan DONE tetap belum terjadi. P-041 tetap IN_PROGRESS.

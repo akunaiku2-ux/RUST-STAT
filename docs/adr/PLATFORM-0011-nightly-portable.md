@@ -136,8 +136,8 @@ old assets. It does not rewrite or require `target_commitish`: GitHub can ignore
 field for an existing tag, so the directly verified tag-to-commit ref and exact-SHA manifest are the
 rolling identity. Public verification compares downloaded metadata with the pre-publication manifest,
 uses unauthenticated HTTPS curl downloads, and repeats hash, package/PE purity, startup, and real
-portable launches. These commands and `nightly.yml` still require hosted dry-run evidence; their
-presence is not a publication or DONE claim.
+portable launches. The exact-head hosted dry-run evidence is recorded below; publication,
+public-download verification, and a DONE claim remain separate gates.
 
 ### Hosted ARM64 occluder correction
 
@@ -149,6 +149,30 @@ and the product does not manipulate foreign windows. On implementation head `e4d
 `52977129023` passed the EXE checks and all four portable launches; marker capture was 640×420,
 821 colours, agreement 0.987, with clean exit and approved data-root writes. This is hosted dev
 evidence only, not a Nightly dry-run, publication, or final-head acceptance claim.
+
+### Exact-head dry-run evidence (session 2026-12-22; GitHub run 2026-12-31 UTC)
+
+Manual `workflow_dispatch` run `52986597021` attempt 1 tested exact commit
+`e33448f68fafe3611da41d9d1b42e0f74cb7e4b5` with successful same-SHA CI `52983176068` attempt 1 and
+guard `52983178852`. The input was `publish=false`. Verify, both architecture builds, and assemble
+succeeded; publish and both public-download jobs were skipped. API queries after completion still
+returned no `refs/tags/nightly` and no `nightly` release. Assemble's success includes exact-SHA
+manifest/identity validation and six canonical release assets: four architecture assets,
+`SHA256SUMS`, and `BUILD-INFO.txt`, plus a local manifest; this is not public-download evidence.
+
+| Target | EXE bytes / SHA-256 | ZIP bytes | Dist startup | Launch startup: marker / argument / standard / fallback |
+|---|---|---:|---:|---|
+| x64 | 833536 / `deaebc27fa3472844c0cf6e1e26800557f09a1c707f595ab3beed252edcffc6f` | 416316 | 35433 us | 35157 / 33974 / 32028 / 61461 us |
+| ARM64 | 699392 / `770becf7b569ca2777f178c822bcaf0630c8498dae721e698daa02596a53fea5` | 374474 | 216289 us | 64006 / 41714 / 38762 / 119296 us |
+
+Both initial dist captures were 640×420/113 colours/agreement 1.000 with clean exit. All four
+portable launches passed on each architecture with approved data-root writes and unchanged EXE
+bytes. Every x64 capture had agreement 1.000. ARM64 marker/argument/standard/fallback agreements
+were 1.000/0.987/1.000/1.000; fallback timing includes dialog automation and is not a baseline.
+Notices contained 37 packages/11 license texts and were 82131 bytes (x64) and 82132 bytes (ARM64).
+The dynamic Nightly EXE hashes differ from the development references, as intended. These
+observations do **not** replace the active `...-002` reference rows or constitute a silent
+rebaseline. No publication, public download, merged-main acceptance, or P-041 DONE is claimed.
 
 ## Alternatives
 
@@ -168,8 +192,9 @@ evidence only, not a Nightly dry-run, publication, or final-head acceptance clai
    portable/standard launches. No release is published from this gate.
 2. Fresh release links on both hosted architectures supply separate reference size/hash/startup
    values and ADR annotations. Debug evidence remains unchanged.
-3. An exact-head workflow dispatch passes with publication disabled. Workflow lint alone is not
-   acceptance evidence.
+3. Exact-head workflow dispatch `52986597021` on `e33448f` passed with publication disabled;
+   publish and public-download jobs were skipped and no tag/release was created. This satisfies
+   only the branch dry-run gate. Workflow lint alone is not acceptance evidence.
 4. After review/merge, merged-main CI/guard and the real Nightly run must pass. Public assets are
    downloaded again and checked on both architectures before a bounded P-041 DONE proposal.
 5. A separate closeout records exact-head, PR-event, merged-main and final branch synchronization
