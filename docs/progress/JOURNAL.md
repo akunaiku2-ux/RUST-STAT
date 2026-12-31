@@ -2050,3 +2050,52 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   kembali EOF dan tidak dijadikan bukti; bukti memakai API job/check-run/annotations yang berhasil.
   Gate branch dry-run terpenuhi pada `e33448f`; review/merge, merged-main CI/guard, publikasi main,
   verifikasi unduhan publik, closeout, dan DONE tetap belum terjadi. P-041 tetap IN_PROGRESS.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), merged-main dan publikasi Nightly P-041
+
+- PR event pertama pada `b55df30` gagal hanya karena katalog turunan stale setelah merge result
+  membawa implementasi metode `main` (implemented 95 menjadi 137); tes/rustfmt/clippy/purity lain
+  lulus. Merge `main` `68e5f9e` menghasilkan `5e04163e94a268ec5b209c2ceb7cc8d78f2489b8` tanpa
+  konflik. Autofix `53011737794` membuat bot commit
+  `9a11fb43846faef348dd4cd47e0677b9037aa7f5` yang hanya mengubah `docs/STATUS.md`,
+  `docs/progress/METHODS-STATUS.md`, dan `docs/agent/CONTEXT.md`, tetapi dispatch CI berikutnya
+  mengalami HTTP 500. Run PR otomatis berstatus `action_required` sebelum job dibuat; rerun sebagai
+  `akunaiku2-ux` menghasilkan attempt 2 yang valid. CI merge lama yang obsolete dibatalkan dan
+  tidak dihitung sebagai acceptance.
+- Pada 17:50 UTC checkout lokal eksternal kembali ke base `a86ad4d` dan menjadi shallow, sementara
+  remote branch/PR tetap aman di `b55df30`. Sebelum recovery, worktree/status diarsipkan sebagai
+  `target/local-reset-pre-recovery-20261231T1750Z.tar.gz` dengan salinan di home; SHA-256 archive
+  `2a8d36a9a5e6aadeecf7cbd9ef24be0d88e1d6cd1a841d1af9b4dd65e18a09ed`. Fetch full history explicit
+  memulihkan objek dan merge-base, lalu checkout dikembalikan tepat ke remote `b55df30`; status
+  bersih tanpa `git clean`. Ini insiden lokal, bukan bukti acceptance produk.
+- Head final PR #129 `9a11fb4` lulus PR CI `53011978916` attempt 2: fast `164144252208`, x64
+  `164148758629`, ARM64 `164148758560`, digest `164154544299`; guard `53011978984` attempt 2 nol
+  finding. Registry-check lulus pada 882 ID/implemented 137/planned 745. Dry-run final
+  `53015381090` memakai CI/guard attempt 2 dengan `publish=false`; verify/build/assemble lulus dan
+  publish serta kedua public-download skipped.
+- PR #129 di-squash sebagai `c5301d609ea12d1091335d5fdc177c21a9097e26`. Tree PR head dan main sama
+  `91c2466b205a5c118f173e608aa85d205574640e`; stable patch-id sama
+  `d89f1c425da63d41a907b6cefe6f8971b6000b45`. Merged-main CI `53016216080` (fast
+  `164157941939`, x64 `164162760713`, ARM64 `164162760702`; digest skipped sesuai aturan push) dan
+  guard `53016216085` hijau. Sinkronisasi branch `1274927a3c417f9c6c7e71d733eafc5ccf09f7a3`
+  mempunyai parents head PR + main dan tree identik.
+- Real Nightly `53019152319` attempt 1 membuat tag/release exact-SHA tetapi gagal pada
+  read-after-create sebelum upload. Investigasi memverifikasi release `505724254`, tag
+  `c5301d6`, `immutable=false`, dan zero assets; tidak ada retry buta atau perubahan
+  `target_commitish`. Attempt 2 rerun sebagai `akunaiku2-ux` lulus verify `164170873647`, build
+  ARM64/x64 `164171174831`/`164171174838`, assemble `164172778771`, publish `164173093632`, dan
+  public-download ARM64/x64 `164173463192`/`164173463209`.
+- Release akhir mempunyai tepat enam asset. EXE/ZIP x64 833.536/416.313 byte, SHA-256 EXE
+  `efa2138c72421813df6d2a1eb8c4080559ff41243de7884c0e820d3ee6ce7ec6`, startup dist/publik
+  42.673/54.778 ms. ARM64 699.392/374.469 byte, SHA-256 EXE
+  `dc76de7779ef72ad8e6352d9dfbaca0880cb27f07a38b911bf40be81dd7d9b8f`, startup dist/publik
+  137.786/83.845 ms. `SHA256SUMS` 390 byte dan `BUILD-INFO.txt` 1.231 byte. Notes mengikat build
+  UTC `2026-12-31T18:50:28Z`, CI/guard/Nightly di atas. Kedua job publik menyelesaikan curl tanpa
+  token, perbandingan hash/manifest, purity ZIP/EXE, launch beridentitas, dan verifikasi empat
+  launch fail-closed. Download log mentah tetap EOF sehingga tidak ada nilai capture publik yang
+  dikarang; annotation dan conclusion job/step adalah bukti. Nilai dinamis ini tidak mengganti
+  referensi typed `...-002`.
+- Closeout mencatat DONE hanya untuk pipeline Nightly portabel halo Windows saat ini. Status DONE
+  efektif setelah PR closeout merge serta merged-main CI/guard dan real Nightly/public-download
+  penerus hijau; sebelum itu P-041 tetap IN_PROGRESS. Tidak ada klaim aplikasi statistik lengkap,
+  hardware/live-DPI, accessibility/UIA, owner visual approval, atau ambang performa.
