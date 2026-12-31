@@ -5,6 +5,7 @@ mod anova;
 mod association;
 mod assumptions;
 mod causal_did;
+mod causal_matching;
 mod causal_sdid;
 mod cluster;
 mod corr;

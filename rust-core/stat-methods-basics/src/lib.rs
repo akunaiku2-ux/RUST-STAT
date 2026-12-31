@@ -6,6 +6,7 @@
 mod anova;
 mod assumptions;
 pub mod causal_did;
+pub mod causal_matching;
 pub mod causal_sdid;
 pub mod cluster;
 mod comparison;
@@ -67,4 +68,5 @@ pub fn register(registry: &mut MethodRegistry) {
     econ_post::register(registry);
     causal_did::register(registry);
     causal_sdid::register(registry);
+    causal_matching::register(registry);
 }
