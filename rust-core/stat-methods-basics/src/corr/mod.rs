@@ -605,7 +605,7 @@ impl Method for SpearmanMethod {
         .with_verification(
             VerificationLevel::Published,
             &[
-                "SciPy manual spearmanr: tied example (1 2 3 4 5, 5 6 7 8 7)",
+                "SciPy manual spearmanr: tied example (1 2 3 4 5, 5 6 7 8 7); rho recomputed with SciPy 1.17.1 (P-101)",
                 "Stata manual [R] spearman: beta Prob 0.0222 (n = 22) and 0.0722, exact enumerated 0.0747 (n = 11)",
                 "Tuna data of Hollander & Wolfe: exact permutation p-value by enumeration",
             ],

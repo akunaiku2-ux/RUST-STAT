@@ -144,7 +144,7 @@ impl Method for OneWayAnova {
         .with_verification(
             VerificationLevel::Certified,
             &[
-                "NIST StRD analysis of variance: SiRstv, AtmWtAg, SmLs01 and SmLs07",
+                "NIST StRD analysis of variance: SiRstv, AtmWtAg, SmLs01 and SmLs07; SiRstv F recomputed with SciPy 1.17.1 (P-101) from the certified data",
                 "Printed SPSS output (Newsom, course handout): F, Welch, effect sizes and intervals",
                 "Stata esizei: eta squared with its interval, epsilon and omega squared",
             ],
