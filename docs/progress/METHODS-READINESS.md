@@ -115,7 +115,7 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `econ.post.nlcom` | T2 | metode delta manual pada kovarians statsmodels (n=400) | belum |
 | `econ.post.likelihood_ratio_test` | T2 | 2(llf-llr) dan n log RSS pada data sintetik (n=400) | belum |
 | `econ.post.information_criteria` | T2 | AIC/BIC statsmodels pada data sintetik (n=400) | belum |
-| `causal.did.twfe_classic` | T2 | dummy-OLS langsung/numpy pada panel bertahap sintetik (48x6) | belum |
+| `causal.did.twfe_classic` | T2 | dummy-OLS langsung/numpy pada panel bertahap sintetik (48x6); diverifikasi silang statsmodels 0.15.0 (P-105) | belum |
 | `causal.did.event_study` | T2 | dummy-OLS langsung/numpy pada panel bertahap sintetik (48x6) | belum |
 | `causal.did.parallel_trends_pretest` | T2 | uji Wald langsung pada koefisien dummy-OLS (48x6) | belum |
 | `causal.did.callaway_santanna` | T2 | rumus ATT(g,t) dan fungsi pengaruh langsung (48x6) | belum |
@@ -125,11 +125,11 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `causal.did.honest_did` | T2 | hitungan langsung dari koefisien studi peristiwa (48x6) | belum |
 | `causal.sdid.synthetic_did` | T2 | implementasi SLSQP langsung masalah bobot pada panel sintetik (48x6) | belum |
 | `causal.matching.psm` | T2 | logit statsmodels + matching NN langsung pada data sintetik (n=300) | belum |
-| `causal.matching.aipw` | T2 | pseudo-outcome langsung dari logit/OLS statsmodels (n=300) | belum |
+| `causal.matching.aipw` | T2 | pseudo-outcome langsung dari logit/OLS statsmodels (n=300); diverifikasi silang statsmodels 0.15.0 (P-105) | belum |
 | `causal.matching.balance_diagnostics` | T2 | SMD langsung/numpy sebelum-sesudah matching (n=300) | belum |
-| `causal.rdd.sharp` | T2 | regresi linear lokal numpy langsung pada data sintetik (n=400) | belum |
+| `causal.rdd.sharp` | T2 | regresi linear lokal numpy langsung pada data sintetik (n=400); diverifikasi silang rdrobust (P-105) | belum |
 | `causal.rdd.fuzzy` | T2 | rasio Wald lompatan linear lokal numpy langsung (n=400) | belum |
-| `causal.experiment.difference_in_means` | T2 | selisih rerata numpy langsung pada eksperimen sintetik (n=200) | belum |
+| `causal.experiment.difference_in_means` | T2 | selisih rerata numpy langsung pada eksperimen sintetik (n=200); diverifikasi silang numpy 2.4.6 (P-105) | belum |
 | `sem.pls.pls_sem` | T2 | implementasi numpy langsung algoritma PLS berbobot jalur pada model sintetik (n=300) | belum |
 | `sem.pls.plsc` | T2 | implementasi numpy langsung PLSc melalui rho_A pada model sintetik (n=300) | belum |
 | `sem.pls.bootstrap` | T2 | bootstrap numpy langsung 200 ulangan pada model sintetik (n=300) | belum |

@@ -42,4 +42,4 @@ The `effect` table reports the jump at the cutoff with standard error, z and p-v
 
 T2, compared with published values.
 
-- Direct numpy local-linear implementation on synthetic cross-section (n=400): jump 1.20911687 (SE 0.22311828) at bandwidth 0.5 with triangular kernel; see docs/literature/causal-rdd.md
+- Direct numpy local-linear implementation on synthetic cross-section (n=400): jump 1.20911687 (SE 0.22311828) at bandwidth 0.5 with triangular kernel; point estimate recomputed with rdrobust (P-105); see docs/literature/causal-rdd.md
