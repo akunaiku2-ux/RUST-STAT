@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 137 | 0 | 143 |
+| P1 | `not_ready` | 140 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -152,6 +152,9 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `sem.eval.composite_reliability` | T2 | implementasi numpy langsung rho_c pada model sintetik (n=300) | belum |
 | `sem.eval.ave` | T2 | implementasi numpy langsung AVE pada model sintetik (n=300) | belum |
 | `sem.eval.f_squared` | T2 | implementasi numpy langsung f2 Cohen pada model sintetik (n=300) | belum |
+| `sem.cb.cbsem_ml` | T2 | implementasi numpy/scipy langsung ML faktor reflektif BFGS (n=300, seed 777) | belum |
+| `sem.cb.cbsem_mlm` | T2 | implementasi numpy/scipy langsung skala Satorra-Bentler sandwich (n=300, seed 777) | belum |
+| `sem.cb.fit_indices_report` | T2 | implementasi numpy/scipy langsung indeks fit ML + CI RMSEA noncentral (n=300, seed 777) | belum |
 
 ## Keterbatasan
 
