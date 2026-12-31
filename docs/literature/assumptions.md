@@ -56,6 +56,8 @@ one variable in W itself.
 
 This rule is not symmetric. For `headroom` in the `auto` data p is .331, for its negative .838. It is therefore an option
 that is the default only under `stata`, and the table says so. When heavy ties leave no valid weights, W is not defined.
+Numerical effect (verified in C-035, `tests/suite/profiles.rs`): on a tied sample of 12 the ignored-ties weights give
+W = 0.81431657, p = 0.01369242, while the averaged ranks give W = 0.82100761, p = 0.01640175. See `profiles.md`.
 
 ## Lilliefors
 

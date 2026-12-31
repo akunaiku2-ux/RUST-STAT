@@ -24,6 +24,7 @@ mod missing;
 mod mixed;
 mod nonpar;
 mod posthoc;
+mod profiles;
 mod properties;
 mod proportion;
 mod reg;
