@@ -58,7 +58,7 @@ pub enum FnKind {
 
 /// An aggregate over a whole variable (the EViews `@mean(x)` family),
 /// evaluated over the current sample.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum AggKind {
     /// `@mean(x)`
     Mean,
