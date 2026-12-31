@@ -913,7 +913,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 138 | 0 | 44 | 0 | 0 |
+| AGEN-2 | 135 | 0 | 47 | 0 | 0 |
 
 ## Aktif
 
@@ -941,6 +941,7 @@ Tidak ada.
 | C-106 | Metode `general.posthoc` [P1]: 3 ID | `dev-rust` 51745487566 (properti 256 kasus); uji penuh 51752515169; `docs/literature/posthoc.md`; data referensi menyusul di P-101 (menunggu G3) |
 | C-107 | Metode `general.nonpar` [P1]: 5 ID | `dev-rust` 51761469382 (21 uji nonpar); uji penuh crate 51761689283 (143 lulus); `docs/literature/nonpar.md`; data referensi menyusul di P-101 (menunggu G3) |
 | C-108 | Metode `general.corr` [P1]: 4 ID | `dev-rust` 51772703752 (164 uji crate lulus, termasuk 27 uji corr); `docs/literature/corr.md`; data referensi menyusul di P-101 (menunggu G3) |
+| P-101 | Data referensi independen: C-101 sampai C-108 | 2026-12-31 |
 | C-109 | Metode `general.reliability` [P1]: 2 ID | `dev-rust` 51783096784 (176 uji crate lulus, termasuk 12 uji reliability); `docs/literature/reliability.md`; data referensi menyusul di P-102 (menunggu G3) |
 | C-110 | Metode `general.dimred` [P1]: 2 ID | `dev-rust` 51790030474 (seluruh uji crate lulus, termasuk 14 uji dimred); 51790795240 (uji halaman); `docs/literature/dimred.md`; data referensi menyusul di P-102 (menunggu G3) |
 | C-111 | Metode `general.cluster` [P1]: 2 ID | `dev-rust` 51796596845 (seluruh uji crate lulus, termasuk uji cluster); 51795658604 (uji halaman); `docs/literature/cluster.md`; data referensi menyusul di P-102 (menunggu G3) |
@@ -949,8 +950,10 @@ Tidak ada.
 | C-114 | Metode `general.glm` [P1]: 2 ID | `ci` 51937461636 (seluruh uji lulus, termasuk clippy dan Windows); ci-guard 51937461678; `dev-rust` 51938640047 (uji halaman); `docs/literature/glm.md`; data referensi menyusul di P-102 (menunggu G3) |
 | C-115 | Metode `general.mixed` [P1]: 1 ID | - |
 | C-116 | Metode `general.survival` [P1]: 2 ID | - |
+| P-102 | Data referensi independen: C-109 sampai C-116 | 2026-12-31 |
 | C-117 | Metode `general.diag` [P1]: 2 ID | - |
 | C-118 | Metode `general.missing` [P1]: 1 ID | - |
+| P-103 | Data referensi independen: C-117 sampai C-118 | 2026-12-31 |
 | C-119 | Metode `econ.ts` [P1] (bagian 1/2): 14 ID | - |
 | C-120 | Metode `econ.ts` [P1] (bagian 2/2): 7 ID | - |
 | C-121 | Metode `econ.diag` [P1]: 11 ID | - |

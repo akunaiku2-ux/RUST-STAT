@@ -151,16 +151,15 @@ fn finish_windows(
             Err(error)
         }
         (Ok(_), Err(error)) => Err(error),
-        (Err(error), Err(capture)) => {
-            Err(format!("{error}; screenshot collection also failed: {capture}"))
-        }
+        (Err(error), Err(capture)) => Err(format!(
+            "{error}; screenshot collection also failed: {capture}"
+        )),
     }
 }
 
 fn screenshot_upload_requested() -> Result<bool, String> {
     let value = std::env::var("DEV_UPLOAD_SCREENSHOT").unwrap_or_default();
-    parse_switch(&value)
-        .map_err(|error| format!("invalid DEV_UPLOAD_SCREENSHOT: {error}"))
+    parse_switch(&value).map_err(|error| format!("invalid DEV_UPLOAD_SCREENSHOT: {error}"))
 }
 
 fn parse_switch(value: &str) -> Result<bool, String> {
@@ -195,7 +194,8 @@ fn remove_smoke_pngs(directory: &Path) -> Result<(), String> {
         Err(error) => return Err(format!("cannot read {}: {error}", directory.display())),
     };
     for entry in entries {
-        let entry = entry.map_err(|error| format!("cannot read {}: {error}", directory.display()))?;
+        let entry =
+            entry.map_err(|error| format!("cannot read {}: {error}", directory.display()))?;
         let path = entry.path();
         let file_type = entry
             .file_type()
@@ -227,14 +227,13 @@ fn collect_screenshots(root: &Path, upload: bool) -> Result<Vec<Screenshot>, Str
         if bytes.len() < PNG_SIGNATURE.len() || &bytes[..PNG_SIGNATURE.len()] != PNG_SIGNATURE {
             return Err(format!("screenshot {} is not a PNG", path.display()));
         }
-        let relative = path.strip_prefix(&target).map_err(|error| {
-            format!("screenshot {} escapes target: {error}", path.display())
-        })?;
+        let relative = path
+            .strip_prefix(&target)
+            .map_err(|error| format!("screenshot {} escapes target: {error}", path.display()))?;
         let destination = staging.join(relative);
         if let Some(parent) = destination.parent() {
-            std::fs::create_dir_all(parent).map_err(|error| {
-                format!("cannot create {}: {error}", parent.display())
-            })?;
+            std::fs::create_dir_all(parent)
+                .map_err(|error| format!("cannot create {}: {error}", parent.display()))?;
         }
         let source = slash_path(path.strip_prefix(root).map_err(|error| {
             format!("screenshot {} escapes workspace: {error}", path.display())
@@ -290,7 +289,8 @@ fn collect_smoke_pngs(directory: &Path, paths: &mut Vec<PathBuf>) -> Result<(), 
         Err(error) => return Err(format!("cannot read {}: {error}", directory.display())),
     };
     for entry in entries {
-        let entry = entry.map_err(|error| format!("cannot read {}: {error}", directory.display()))?;
+        let entry =
+            entry.map_err(|error| format!("cannot read {}: {error}", directory.display()))?;
         let path = entry.path();
         let file_type = entry
             .file_type()
@@ -381,10 +381,7 @@ mod tests {
     use super::*;
 
     fn scratch(name: &str) -> PathBuf {
-        let root = std::env::temp_dir().join(format!(
-            "xtask-dev-{name}-{}",
-            std::process::id()
-        ));
+        let root = std::env::temp_dir().join(format!("xtask-dev-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).expect("scratch directory");
         root
@@ -499,7 +496,11 @@ mod tests {
         assert!(shots.is_empty());
         assert!(ensure_screenshot_request(true, &shots).is_err());
         assert!(ensure_screenshot_request(false, &shots).is_ok());
-        assert!(root.join(SCREENSHOT_STAGING).join("manifest.json").is_file());
+        assert!(
+            root.join(SCREENSHOT_STAGING)
+                .join("manifest.json")
+                .is_file()
+        );
         std::fs::remove_dir_all(root).expect("clean scratch");
     }
 
@@ -508,7 +509,10 @@ mod tests {
         let workflow = include_str!("../../../.github/workflows/dev-windows.yml");
         let documents = YamlLoader::load_from_str(workflow).expect("valid YAML");
         let inputs = &documents[0]["on"]["workflow_dispatch"]["inputs"];
-        assert_eq!(inputs["upload_screenshot"]["type"].as_str(), Some("boolean"));
+        assert_eq!(
+            inputs["upload_screenshot"]["type"].as_str(),
+            Some("boolean")
+        );
         assert_eq!(
             inputs["upload_screenshot"]["default"].as_bool(),
             Some(false)
@@ -531,9 +535,7 @@ mod tests {
         assert_eq!(uploads.len(), 2);
         let general = uploads
             .iter()
-            .find(|step| {
-                step["with"]["name"].as_str() == Some("dev-windows-${{ inputs.target }}")
-            })
+            .find(|step| step["with"]["name"].as_str() == Some("dev-windows-${{ inputs.target }}"))
             .expect("general artifact");
         assert!(
             !general["with"]["path"]
@@ -554,7 +556,10 @@ mod tests {
                 .expect("screenshot condition")
                 .contains("inputs.upload_screenshot")
         );
-        assert_eq!(screenshots["with"]["path"].as_str(), Some("target/dev-screenshots/"));
+        assert_eq!(
+            screenshots["with"]["path"].as_str(),
+            Some("target/dev-screenshots/")
+        );
         assert_eq!(
             screenshots["with"]["if-no-files-found"].as_str(),
             Some("error")
