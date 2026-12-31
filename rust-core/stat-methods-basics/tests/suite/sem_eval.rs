@@ -45,8 +45,16 @@ fn htmt_printed() {
 fn fornell_larcker_printed() {
     let res = run(&anchor_data(false), &ev_request(FORNELL));
     // Same pair order as HTMT.
-    assert!(close(cell(&res, "fornell_larcker", "corr", 0), 0.43836570, 1e-6));
-    assert!(close(cell(&res, "fornell_larcker", "corr", 1), 0.69644314, 1e-6));
+    assert!(close(
+        cell(&res, "fornell_larcker", "corr", 0),
+        0.43836570,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "fornell_larcker", "corr", 1),
+        0.69644314,
+        1e-6
+    ));
     assert!(close(
         cell(&res, "fornell_larcker", "sqrt_ave_a", 1),
         0.88500983,
@@ -86,7 +94,11 @@ fn cross_loadings_printed() {
     let res = run(&anchor_data(false), &ev_request(CROSS));
     // Indicator-major order: E.e1..e3 occupy rows 0..18 (six
     // constructs each); A.a1 follows at rows 18..24.
-    assert!(close(cell(&res, "cross_loadings", "loading", 18), 0.38267247, 1e-6));
+    assert!(close(
+        cell(&res, "cross_loadings", "loading", 18),
+        0.38267247,
+        1e-6
+    ));
     assert!(close(
         cell(&res, "cross_loadings", "loading", 19),
         0.89673415,
@@ -135,10 +147,30 @@ fn ave_printed() {
 fn f_squared_printed() {
     let res = run(&anchor_data(false), &ev_request(F2));
     // Path order: E->A, E->B, A->B, A->C, B->C, C->D, A->D, M->C.
-    assert!(close(cell(&res, "f_squared", "f_squared", 0), 0.18649062, 1e-6));
+    assert!(close(
+        cell(&res, "f_squared", "f_squared", 0),
+        0.18649062,
+        1e-6
+    ));
     assert!(close(cell(&res, "f_squared", "r2_excl", 0), 0.0, 1e-9));
-    assert!(close(cell(&res, "f_squared", "f_squared", 3), 0.66497114, 1e-6));
-    assert!(close(cell(&res, "f_squared", "r2_incl", 3), 0.54289946, 1e-6));
-    assert!(close(cell(&res, "f_squared", "r2_excl", 3), 0.23894080, 1e-6));
-    assert!(close(cell(&res, "f_squared", "f_squared", 6), 0.02714643, 1e-6));
+    assert!(close(
+        cell(&res, "f_squared", "f_squared", 3),
+        0.66497114,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "f_squared", "r2_incl", 3),
+        0.54289946,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "f_squared", "r2_excl", 3),
+        0.23894080,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "f_squared", "f_squared", 6),
+        0.02714643,
+        1e-6
+    ));
 }

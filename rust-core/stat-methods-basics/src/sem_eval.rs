@@ -215,10 +215,18 @@ impl Method for FornellLarckerMethod {
         let mut result = result_of(self.descriptor());
         let lead = split_columns(&cx.data);
         let client_groups = groups(cx, &mut result);
-        let mut tbl = table("fornell_larcker", w("Fornell-Larcker", "Fornell-Larcker"), &lead)
+        let mut tbl = table(
+            "fornell_larcker",
+            w("Fornell-Larcker", "Fornell-Larcker"),
+            &lead,
+        )
         .column(Column::text("construct_a", w("Konstruk A", "Construct A")))
         .column(Column::text("construct_b", w("Konstruk B", "Construct B")))
-        .column(Column::num("corr", w("Korelasi skor", "Score correlation"), 10))
+        .column(Column::num(
+            "corr",
+            w("Korelasi skor", "Score correlation"),
+            10,
+        ))
         .column(Column::num("sqrt_ave_a", w("Akar AVE A", "Sqrt AVE A"), 10))
         .column(Column::num("sqrt_ave_b", w("Akar AVE B", "Sqrt AVE B"), 10))
         .column(Column::num("ok", w("Memenuhi", "Criterion met"), 10));
@@ -320,10 +328,7 @@ impl Method for BlindfoldingMethod {
         for group in &client_groups {
             cx.check_cancelled()?;
             let blocks = read_blocks(group, &spec)?;
-            let n = blocks
-                .first()
-                .and_then(|b| b.first())
-                .map_or(0, Vec::len);
+            let n = blocks.first().and_then(|b| b.first()).map_or(0, Vec::len);
             let mut sso: Vec<Vec<f64>> = Vec::with_capacity(blocks.len());
             for blk in &blocks {
                 let mut col_ss = Vec::with_capacity(blk.len());
@@ -430,11 +435,19 @@ impl Method for CrossLoadingsMethod {
         let mut result = result_of(self.descriptor());
         let lead = split_columns(&cx.data);
         let client_groups = groups(cx, &mut result);
-        let mut tbl = table("cross_loadings", w("Cross-loading", "Cross-loadings"), &lead)
+        let mut tbl = table(
+            "cross_loadings",
+            w("Cross-loading", "Cross-loadings"),
+            &lead,
+        )
         .column(Column::text("indicator", w("Indikator", "Indicator")))
         .column(Column::text("construct", w("Konstruk", "Construct")))
         .column(Column::num("loading", w("Loading", "Loading"), 10))
-        .column(Column::num("own", w("Konstruk sendiri", "Own construct"), 10));
+        .column(Column::num(
+            "own",
+            w("Konstruk sendiri", "Own construct"),
+            10,
+        ));
         let reason = reason_absorbed();
         for group in &client_groups {
             cx.check_cancelled()?;
@@ -557,9 +570,9 @@ impl Method for AveMethod {
         let lead = split_columns(&cx.data);
         let client_groups = groups(cx, &mut result);
         let mut tbl = table("ave", w("AVE", "AVE"), &lead)
-        .column(Column::text("construct", w("Konstruk", "Construct")))
-        .column(Column::num("ave", w("AVE", "AVE"), 10))
-        .column(Column::num("sqrt_ave", w("Akar AVE", "Sqrt AVE"), 10));
+            .column(Column::text("construct", w("Konstruk", "Construct")))
+            .column(Column::num("ave", w("AVE", "AVE"), 10))
+            .column(Column::num("sqrt_ave", w("Akar AVE", "Sqrt AVE"), 10));
         let reason = reason_absorbed();
         for group in &client_groups {
             cx.check_cancelled()?;
@@ -641,7 +654,11 @@ impl Method for FSquaredMethod {
         let mut result = result_of(self.descriptor());
         let lead = split_columns(&cx.data);
         let client_groups = groups(cx, &mut result);
-        let mut tbl = table("f_squared", w("Ukuran efek f2", "f-squared effect sizes"), &lead)
+        let mut tbl = table(
+            "f_squared",
+            w("Ukuran efek f2", "f-squared effect sizes"),
+            &lead,
+        )
         .column(Column::text("from", w("Dari", "From")))
         .column(Column::text("to", w("Ke", "To")))
         .column(Column::num("f_squared", w("f2", "f2"), 10))
