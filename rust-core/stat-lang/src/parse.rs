@@ -727,13 +727,10 @@ impl Parser {
 
     fn stata_varlist(&mut self, stop_at_if: bool) -> ParseResult<Vec<String>> {
         let mut vars = Vec::new();
-        loop {
-            let Some(Token {
-                tok: Tok::Word(w), ..
-            }) = self.peek_token().cloned()
-            else {
-                break;
-            };
+        while let Some(Token {
+            tok: Tok::Word(w), ..
+        }) = self.peek_token().cloned()
+        {
             if stop_at_if && w.eq_ignore_ascii_case("if") {
                 break;
             }
@@ -1084,6 +1081,16 @@ impl Parser {
     fn parse_spss_ttest(&mut self, line: usize) -> ParseResult<Stmt> {
         let mut by: Option<String> = None;
         let mut y: Option<String> = None;
+        // In SPSS syntax the `GROUPS` specification comes first, without
+        // a slash: `T-TEST GROUPS=g(0 1) /VARIABLES=y`.
+        if self.eat_word("GROUPS") {
+            self.expect_sym("=")?;
+            by = Some(self.expect_name()?);
+            self.expect_sym("(")?;
+            let _ = self.expect_num()?;
+            let _ = self.expect_num()?;
+            self.expect_sym(")")?;
+        }
         while self.eat_sym("/") {
             let Some(sub) = self.peek_word() else {
                 return self.err_expected("subperintah", "a subcommand");

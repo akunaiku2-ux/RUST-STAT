@@ -343,7 +343,8 @@ fn pearson(pairs: &[(f64, f64)]) -> f64 {
     let ys: Vec<f64> = pairs.iter().map(|p| p.1).collect();
     let (mx, sdx) = mean_sd(&xs);
     let (my, sdy) = mean_sd(&ys);
-    if !(sdx > 0.0) || !(sdy > 0.0) {
+    let positive = |v: f64| matches!(v.partial_cmp(&0.0), Some(std::cmp::Ordering::Greater));
+    if !positive(sdx) || !positive(sdy) {
         return f64::NAN;
     }
     let cov = pairs.iter().map(|p| (p.0 - mx) * (p.1 - my)).sum::<f64>() / (pairs.len() - 1) as f64;
@@ -612,9 +613,9 @@ impl Executor<'_> {
         if let Some(cond) = cond {
             self.check_expr(cond, line)?;
             let mut memo = HashMap::new();
-            for r in 0..mask.len() {
-                if mask[r] && !truthy(self.eval(cond, r, &mut memo)) {
-                    mask[r] = false;
+            for (r, slot) in mask.iter_mut().enumerate() {
+                if *slot && !truthy(self.eval(cond, r, &mut memo)) {
+                    *slot = false;
                 }
             }
         }
