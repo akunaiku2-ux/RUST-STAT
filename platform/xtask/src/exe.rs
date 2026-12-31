@@ -565,7 +565,7 @@ pub(crate) fn launch_smoke_request(request: &SmokeRequest) -> Result<Vec<String>
         .map_err(|error| format!("invalid smoke report: {error}"))?;
     if let Err(error) = validate_smoke_report(&report, &request.target, status.success()) {
         return Err(format!(
-            "{error}; hosted preparation notes={desktop_notes:?}; monitor_active={monitor_active}; monitor notes={monitor_notes:?}"
+            "hosted preparation notes={desktop_notes:?}; monitor_active={monitor_active}; monitor notes={monitor_notes:?}; {error}"
         ));
     }
     let png =
