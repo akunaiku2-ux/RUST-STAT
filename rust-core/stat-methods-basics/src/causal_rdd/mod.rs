@@ -361,7 +361,7 @@ fn ref_imbens_lemieux() -> stat_contract::Reference {
         "imbens_lemieux_2008",
         "Imbens, G. W., & Lemieux, T. (2008). Regression discontinuity designs: A guide to practice. Journal of Econometrics, 142, 615.",
         "10.1016/j.jeconom.2007.05.001",
-        "Regresi linear lokal di sekitar titik potong.",
+        "Regresi linear di sekitar titik potong.",
         "Local linear regression around the cutoff.",
     )
 }
@@ -419,7 +419,7 @@ impl Method for SharpRdd {
             false,
         )
         .with_description(
-            "Taksiran lompatan hasil pada titik potong dari regresi linear lokal dua sisi.",
+            "Taksiran lompatan hasil pada titik potong dari regresi linear terpisah di kedua sisi titik potong.",
             "Local-linear estimate of the outcome jump at the cutoff from two-sided local regressions.",
         )
         .with_verification(
