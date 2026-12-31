@@ -17,6 +17,7 @@ pub struct Beta {
 }
 
 impl Beta {
+    /// Creates the beta distribution with shapes `a` and `b`, both positive.
     pub fn new(a: f64, b: f64) -> Result<Self, ParameterError> {
         Ok(Self {
             a: positive("first shape", a)?,
@@ -94,6 +95,7 @@ pub(super) fn f_to_beta(df1: f64, df2: f64, f: f64) -> (f64, f64, f64) {
 }
 
 impl FisherF {
+    /// Creates Fisher's F distribution with numerator and denominator degrees of freedom, both positive.
     pub fn new(df1: f64, df2: f64) -> Result<Self, ParameterError> {
         Ok(Self {
             df1: positive("numerator degrees of freedom", df1)?,
@@ -147,6 +149,7 @@ pub struct StudentT {
 }
 
 impl StudentT {
+    /// Creates Student's t distribution with `df` degrees of freedom, positive.
     pub fn new(df: f64) -> Result<Self, ParameterError> {
         Ok(Self {
             df: positive("degrees of freedom", df)?,

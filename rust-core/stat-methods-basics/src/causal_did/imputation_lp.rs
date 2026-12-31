@@ -1,7 +1,7 @@
 //! Borusyak–Jaravel–Spiess imputation estimator and the
 //! Dube et al. local-projection DiD.
 
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 
 use stat_contract::{
     EngineError, MethodDescriptor, MethodRequest, MethodResult, OptionSpec, ValidationReport,
@@ -129,7 +129,7 @@ fn bjs_aggregate(frame: &DidFrame, tau: &[(usize, f64)], kind: &str) -> Vec<BjsR
     let est_se = |sel: &[&(usize, f64)]| -> (f64, f64) {
         let cnt = sel.len() as f64;
         let est: f64 = sel.iter().map(|pair| pair.1).sum::<f64>() / cnt;
-        let mut scores: HashMap<usize, f64> = HashMap::new();
+        let mut scores: BTreeMap<usize, f64> = BTreeMap::new();
         for pair in sel {
             *scores.entry(frame.unit_idx[pair.0]).or_insert(0.0) += pair.1 - est;
         }

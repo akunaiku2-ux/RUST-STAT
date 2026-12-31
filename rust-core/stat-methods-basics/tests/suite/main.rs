@@ -23,6 +23,7 @@ mod glm;
 mod missing;
 mod mixed;
 mod nonpar;
+mod perf;
 mod posthoc;
 mod profiles;
 mod properties;

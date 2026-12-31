@@ -12,6 +12,7 @@ pub struct Gamma {
 }
 
 impl Gamma {
+    /// Creates the gamma distribution with positive shape and scale.
     pub fn new(shape: f64, scale: f64) -> Result<Self, ParameterError> {
         Ok(Self {
             shape: positive("shape", shape)?,
@@ -61,6 +62,7 @@ impl Continuous for Gamma {
 pub struct ChiSquared(Gamma);
 
 impl ChiSquared {
+    /// Creates the chi-squared distribution with `df` degrees of freedom, positive.
     pub fn new(df: f64) -> Result<Self, ParameterError> {
         Ok(Self(Gamma {
             shape: 0.5 * positive("degrees of freedom", df)?,
