@@ -214,7 +214,7 @@ impl Method for ShapiroWilkTest {
         .with_verification(
             VerificationLevel::Published,
             &[
-                "Example of Shapiro and Wilk (1965) and values of R, from the tests of SciPy",
+                "Example of Shapiro and Wilk (1965) and values of R, from the tests of SciPy; recomputed with SciPy 1.17.1 (P-101)",
                 "Stata swilk output for the auto data (Cox 2007): W, V, z and p with ties",
             ],
         )

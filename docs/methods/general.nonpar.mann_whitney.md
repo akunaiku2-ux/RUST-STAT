@@ -55,5 +55,5 @@ it only needs the response to be orderable. For more than two groups use the Kru
 
 T2, compared with published values.
 
-- NIST e-Handbook 7.3.5: wafer ranks, U and z (tie-corrected from the printed data)
+- NIST e-Handbook 7.3.5: wafer ranks, U and z (tie-corrected from the printed data); U recomputed with SciPy 1.17.1 (P-101), whose asymptotic p uses continuity correction
 - Exact p-value and interval by enumeration over the C(22,11) rank assignments

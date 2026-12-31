@@ -49,4 +49,4 @@ Do not use it to decide whether the next test assumes equal variances (Zimmerman
 
 T2, compared with published values.
 
-- NIST e-Handbook 1.3.5.7, GEAR data: exact value from the data
+- NIST e-Handbook 1.3.5.7, GEAR data: exact value from the data; recomputed with SciPy 1.17.1 (P-101) from the GEAR data

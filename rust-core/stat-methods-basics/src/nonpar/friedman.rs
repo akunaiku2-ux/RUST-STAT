@@ -329,7 +329,7 @@ impl Method for Friedman {
             VerificationLevel::Published,
             &[
                 "Hollander & Wolfe (1973) rounding times as printed in the R friedman.test \
-                 manual: rank sums, Q, F, W and exact p-value computed from the printed data",
+                 manual: rank sums, Q, F, W and exact p-value computed from the printed data; Q recomputed with SciPy 1.17.1 (P-101) from the printed data",
             ],
         )
         .with_reference(reference(
