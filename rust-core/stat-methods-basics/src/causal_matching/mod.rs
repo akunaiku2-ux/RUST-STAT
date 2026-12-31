@@ -122,9 +122,14 @@ fn nn_match(
             let mut best: Option<(usize, f64)> = None;
             for (j, &c) in dist_controls.iter().enumerate() {
                 let dd = (d - c).abs();
-                match best {
-                    Some((_, bd)) if !(dd < bd) => {}
-                    _ => best = Some((j, dd)),
+                let better = match best {
+                    Some((_, bd)) => {
+                        matches!(dd.partial_cmp(&bd), Some(core::cmp::Ordering::Less))
+                    }
+                    None => true,
+                };
+                if better {
+                    best = Some((j, dd));
                 }
             }
             match (best, caliper) {
@@ -458,7 +463,7 @@ fn aipw_estimate(
 
 fn wmean_var(values: &[f64], weights: &[f64]) -> Option<(f64, f64)> {
     let wsum: f64 = weights.iter().sum();
-    if !(wsum > 0.0) {
+    if !matches!(wsum.partial_cmp(&0.0), Some(core::cmp::Ordering::Greater)) {
         return None;
     }
     let mean: f64 = values.iter().zip(weights).map(|(v, w)| v * w).sum::<f64>() / wsum;
