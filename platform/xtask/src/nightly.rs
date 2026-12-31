@@ -762,7 +762,8 @@ fn publish(root: &Path) -> Result<ExitCode, String> {
     let existing = find_release(&context)?;
     if let Some(release) = &existing {
         validate_release(release)?;
-        let _ = release_assets(&context, json_id(release, "id")?)?;
+        let release_id = json_id(release, "id")?;
+        let _ = release_assets(&context, &release_id)?;
     }
     let _ = tag_reference(&context)?;
 
@@ -830,7 +831,8 @@ fn publish(root: &Path) -> Result<ExitCode, String> {
     };
     validate_release(&release)?;
     upload_assets(&context, &assembled)?;
-    remove_unexpected_assets(&context, json_id(&release, "id")?)?;
+    let release_id = json_id(&release, "id")?;
+    remove_unexpected_assets(&context, &release_id)?;
     let notes = validate_published(&context, &assembled)?;
     for note in notes {
         println!("{note}");
