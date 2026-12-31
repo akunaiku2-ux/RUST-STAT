@@ -2165,3 +2165,25 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   di atas.** PR audit berikutnya berada di luar scope dan tidak mengubah file implementasi P-041;
   tidak ada klaim aplikasi statistik lengkap, installer/signing/stable release, hardware/UIA,
   owner visual approval, atau ambang performa. P-010 tetap DONE dalam scope bounded semula.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), P-006.1 mulai
+
+- P-041 telah ditutup pada commit record terpisah; tugas AGEN-1 berikutnya ialah P-006.1. Status
+  tugas ini IN_PROGRESS dan belum ada klaim acceptance hosted.
+- Kontrak D.4 memerlukan pilihan unggah tangkapan layar atau tidak. Input baru
+  `upload_screenshot` bertipe boolean/default false diteruskan sebagai `DEV_UPLOAD_SCREENSHOT` dan
+  di-parse hanya sebagai `true`/`false` (kosong berarti false untuk kompatibilitas lokal).
+- Pemeriksaan `action.yml` `actions/upload-artifact@v7` membuktikan tidak ada input `exclude`.
+  Karena itu desain tidak memakai eksklusi YAML yang tidak didukung. `xtask` menghapus `smoke.png`
+  cache, menjalankan eksperimen, lalu memindahkan PNG hasil run dari `target/dist` dan
+  `target/portable-acceptance` ke `target/dev-screenshots/` beserta `manifest.json` berisi path
+  sumber/artefak, ukuran, dan SHA-256. Direktori staging tidak termasuk path artefak umum.
+- Step `dev-windows-<target>-screenshots` hanya berjalan bila input true dan memakai
+  `if-no-files-found: error`; permintaan tanpa PNG juga gagal di Rust. Ringkasan job mencatat pilihan,
+  jumlah file, path, ukuran, dan hash. Saat false, PNG tetap dipindahkan keluar dari artefak umum
+  tetapi staging tidak diunggah.
+- Tes unit ditambahkan untuk parsing ketat, pembersihan stale file, PNG nested, perpindahan dan
+  manifes, missing evidence, serta deklarasi workflow/env/kondisi upload. Implementasi dan dokumentasi
+  `docs/ci/README.md`/ADR `PLATFORM-0007` mengikuti desain ini. Format, autofix, hosted exact-head,
+  run x64/ARM64 true/false, inspeksi artefak, kasus negatif, PR/merged-main, closeout, dan
+  sinkronisasi masih menjadi gate sebelum DONE.

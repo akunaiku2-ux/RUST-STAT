@@ -29,10 +29,14 @@ on:
         description: Build with the release profile
         type: boolean
         default: false
+      upload_screenshot:
+        description: Upload fresh smoke.png evidence as a separate artifact
+        type: boolean
+        default: false
 
 concurrency:
   # A newer run with the same inputs replaces an older one.
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.target }}-${{ inputs.command }}-${{ inputs.package }}-${{ inputs.filter }}-${{ inputs.features }}-${{ inputs.release }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.target }}-${{ inputs.command }}-${{ inputs.package }}-${{ inputs.filter }}-${{ inputs.features }}-${{ inputs.release }}-${{ inputs.upload_screenshot }}
   cancel-in-progress: true
 
 permissions:
@@ -58,6 +62,8 @@ jobs:
           DEV_FILTER: ${{ inputs.filter }}
           DEV_FEATURES: ${{ inputs.features }}
           DEV_RELEASE: ${{ inputs.release }}
+          DEV_UPLOAD_SCREENSHOT: ${{ inputs.upload_screenshot }}
+      # xtask moves smoke.png out of these general paths into target/dev-screenshots/.
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -70,5 +76,13 @@ jobs:
             target/portable-evidence/
             target/PURITY-REPORT.md
           if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: always() && inputs.upload_screenshot
+        with:
+          name: dev-windows-${{ inputs.target }}-screenshots
+          path: target/dev-screenshots/
+          if-no-files-found: error
           overwrite: true
           retention-days: 7

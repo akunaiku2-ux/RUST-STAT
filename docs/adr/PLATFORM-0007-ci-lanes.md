@@ -37,6 +37,12 @@ The agent has no local toolchain and cannot read run logs. `main` has no branch 
   `cargo xtask dev`. Inputs only through `env`, Windows commands from a fixed list, results without
   commit statuses. `dev-oracle` is created with the reference harness in P-012; before that there is
   nothing to verify.
+- P-006.1 adds the D.4 `upload_screenshot` boolean (default false). `xtask` removes cached PNGs,
+  moves each fresh `smoke.png` out of the general artifact paths into `target/dev-screenshots/`, and
+  writes source/byte/SHA-256 manifest evidence. The general artifact does not include that staging
+  directory. A separate conditional upload is fail-closed with `if-no-files-found: error`, so true
+  requires fresh evidence and false uploads no screenshot. Keeping selection and validation in Rust
+  avoids unsupported artifact-action exclusion syntax and shell logic in YAML.
 
 ## Alternatives
 
