@@ -47,4 +47,4 @@ Use it to judge how well a score separates the two classes of a binary outcome. 
 
 T2, compared with published values.
 
-- pROC on aSAH (outcome Poor against Good, predictor s100b; 41 cases, 72 controls) as printed: area under the curve 0.7314 with DeLong 95% confidence interval 0.6301 to 0.8326; see docs/literature/diag.md
+- pROC on aSAH (outcome Poor against Good, predictor s100b; 41 cases, 72 controls) as printed: area under the curve 0.7314 with DeLong 95% confidence interval 0.6301 to 0.8326; AUC, DeLong interval and Youden point recomputed with scikit-learn 1.9.1 (P-103); see docs/literature/diag.md

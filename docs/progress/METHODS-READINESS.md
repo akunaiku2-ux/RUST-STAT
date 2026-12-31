@@ -62,9 +62,9 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `general.mixed.lmm` | T2 | lme4 `lmer` pada `sleepstudy` (ringkasan tercetak) | belum |
 | `general.survival.kaplan_meier` | T2 | R `survfit` pada `ovarian` (ringkasan tercetak); diverifikasi silang lifelines 0.30.3 (P-102) | belum |
 | `general.survival.cox` | T2 | R `coxph` pada `lung` NCCTG (ringkasan tercetak); diverifikasi silang lifelines 0.30.3 (P-102) | belum |
-| `general.diag.roc_auc` | T2 | pROC pada `aSAH` (AUC dan interval DeLong tercetak) | belum |
-| `general.diag.confusion_metrics` | T2 | contoh terdokumentasi caret `confusionMatrix` (nilai tercetak) | belum |
-| `general.missing.pattern_analysis` | T2 | naniar `miss_var_summary` pada `airquality` R (nilai tercetak) | belum |
+| `general.diag.roc_auc` | T2 | pROC pada `aSAH` (AUC dan interval DeLong tercetak); diverifikasi silang scikit-learn 1.9.1 (P-103) | belum |
+| `general.diag.confusion_metrics` | T2 | contoh terdokumentasi caret `confusionMatrix` (nilai tercetak); diverifikasi silang scikit-learn 1.9.1 (P-103) | belum |
+| `general.missing.pattern_analysis` | T2 | naniar `miss_var_summary` pada `airquality` R (nilai tercetak); diverifikasi silang numpy 2.4.6 (P-103) | belum |
 | `econ.ts.unitroot_adf` | T2 | statsmodels `adfuller` pada sunspots dan macrodata (nilai tercetak) | belum |
 | `econ.ts.unitroot_pp` | T2 | arch `PhillipsPerron` pada inflasi macrodata (nilai tercetak) | belum |
 | `econ.ts.unitroot_kpss` | T2 | statsmodels `kpss` pada unemp macrodata (nilai tercetak) | belum |

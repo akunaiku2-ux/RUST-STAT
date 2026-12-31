@@ -41,4 +41,4 @@ This method has no options.
 
 T2, compared with published values.
 
-- R naniar miss\_var\_summary on the R airquality data (153 cases) as printed: Ozone 37 missing (24.2%), Solar.R 7 (4.58%), the other variables none; Ozone and Solar.R missing together in 2 cases and 44 missing cells in all; see docs/literature/missing.md
+- R naniar miss\_var\_summary on the R airquality data (153 cases) as printed: Ozone 37 missing (24.2%), Solar.R 7 (4.58%), the other variables none; Ozone and Solar.R missing together in 2 cases and 44 missing cells in all; counts recomputed with numpy 2.4.6 (P-103); see docs/literature/missing.md
