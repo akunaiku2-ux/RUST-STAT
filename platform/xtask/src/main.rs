@@ -14,6 +14,7 @@ mod git;
 mod github;
 mod guard;
 mod ledger;
+mod nightly;
 mod notices;
 mod ownership;
 mod portable;
@@ -48,6 +49,10 @@ commands:
                    verify the five-file ZIP, clean extraction, four launches and data writes
   notices --target <triple> [--output <file>]
                    generate fail-closed dependency and asset notices
+  nightly verify | build --target <triple> | assemble | publish
+                   verify exact CI/guard/SHA, build or assemble Nightly; publish is opt-in
+  nightly verify-download --target <triple> --expected-dir <dir> --output-dir <dir>
+                   download public assets, then verify hash, purity, startup and portable launches
   autofix          format, lock and fix the current branch, then push and run CI
   dev rust         run the tests of a dispatched `dev-rust` experiment
   dev windows      run the command of a dispatched `dev-windows` experiment
@@ -88,6 +93,7 @@ fn run(args: &[&str]) -> Result<ExitCode, String> {
         ["exe", rest @ ..] => exe::run(rest),
         ["portable", rest @ ..] => portable::run(rest),
         ["notices", rest @ ..] => notices::run(rest),
+        ["nightly", rest @ ..] => nightly::run(rest),
         ["autofix"] => autofix::run(&ci::workspace_root()),
         ["dev", "rust"] => dev::rust(),
         ["dev", "windows"] => dev::windows(),

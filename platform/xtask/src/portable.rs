@@ -119,21 +119,40 @@ impl Options {
         })
     }
 
-    fn architecture(&self) -> &'static str {
-        if self.target.starts_with("aarch64") {
-            "arm64"
-        } else {
-            "x64"
-        }
-    }
-
     fn stem(&self) -> String {
-        format!(
-            "Nalar-{}-win-{}",
-            self.channel.as_str(),
-            self.architecture()
-        )
+        package_stem(self.channel, &self.target)
     }
+}
+
+fn target_architecture(target: &str) -> &'static str {
+    if target.starts_with("aarch64") {
+        "arm64"
+    } else {
+        "x64"
+    }
+}
+
+fn package_stem(channel: Channel, target: &str) -> String {
+    format!(
+        "Nalar-{}-win-{}",
+        channel.as_str(),
+        target_architecture(target)
+    )
+}
+
+/// Canonical Nightly asset stem shared with assembly and public-download verification.
+pub(crate) fn nightly_stem(target: &str) -> Result<String, String> {
+    if !TARGETS.contains(&target) {
+        return Err(format!("unsupported Nightly target {target}"));
+    }
+    Ok(package_stem(Channel::Nightly, target))
+}
+
+pub(crate) fn nightly_architecture(target: &str) -> Result<&'static str, String> {
+    if !TARGETS.contains(&target) {
+        return Err(format!("unsupported Nightly target {target}"));
+    }
+    Ok(target_architecture(target))
 }
 
 pub fn run(args: &[&str]) -> Result<ExitCode, String> {
@@ -141,6 +160,27 @@ pub fn run(args: &[&str]) -> Result<ExitCode, String> {
     let options = Options::parse(args, &root)?;
     let step = package_step(&root, &options);
     Ok(report::publish("portable", &[step]))
+}
+
+/// Verifies an already downloaded canonical EXE/ZIP pair without rewriting either artifact.
+pub(crate) fn verify_downloaded(
+    root: &Path,
+    target: &str,
+    directory: &Path,
+) -> Result<Vec<String>, String> {
+    if !TARGETS.contains(&target) {
+        return Err(format!("unsupported downloaded target {target}"));
+    }
+    let stem = package_stem(Channel::Nightly, target);
+    let options = Options {
+        target: target.to_string(),
+        channel: Channel::Nightly,
+        executable: directory.join(format!("{stem}.exe")),
+        notices: directory.join("THIRD_PARTY_LICENSES.txt"),
+        output: directory.to_path_buf(),
+        profile: "release".to_string(),
+    };
+    verify_acceptance(root, &options)
 }
 
 fn package_step(root: &Path, options: &Options) -> Step {

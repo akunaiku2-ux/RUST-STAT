@@ -1,16 +1,16 @@
 # PLATFORM-0011: portable Nightly distribution
 
-- Status: proposed; implementation and hosted evidence are in progress (task P-041)
+- Status: implementation is present on this branch; hosted acceptance and publication evidence are in progress (task P-041)
 - Date: 2026-12-29
 - Related: A.18, D.4 `nightly.yml`, D.7 point 6, P-010 and the later P-014/P-036/P-037 tasks
 
 ## Context
 
-P-009/P-010 produced and checked a Windows halo executable, but there is no portable package,
-portable data-location implementation, release-profile measurement, or Nightly workflow. The
-current program is still the hello window, not the statistical application. P-041 must make that
-existing halo downloadable without pretending that the application shell or statistical checklist
-exists.
+P-009/P-010 produced and checked a Windows halo executable. At the start of P-041 there was no
+portable package, portable data-location implementation, release-profile measurement, or Nightly
+workflow. The current program is still the hello window, not the statistical application. P-041
+makes that existing halo downloadable without pretending that the application shell or statistical
+checklist exists.
 
 Primary sources inspected before implementation:
 
@@ -123,6 +123,17 @@ fresh download of the public URLs, hash and purity checks, and another real port
 Windows architecture. Any mismatch fails the workflow and is reported honestly; the implementation
 does not claim atomic visibility during replacement. Immutable-release settings or permission errors
 stop publication rather than being bypassed.
+
+The implementation exposes `nightly verify`, `build`, `assemble`, `publish`, and `verify-download`. The first verify job exports one build timestamp and guard run ID to both
+architectures. Build metadata binds the exact SHA, CI attempt, guard, Nightly attempt, target,
+startup evidence, smoke identity, and EXE/ZIP hashes; assembly rejects mismatched pairs and writes
+four architecture assets plus `SHA256SUMS`, `BUILD-INFO.txt`, and a local manifest. Publication
+revalidates the checkout and assembled bytes, rechecks CI/guard immediately before mutation, moves
+`refs/tags/nightly` itself, uploads six canonical assets with `--clobber`, and removes unexpected
+old assets. Public verification compares downloaded metadata with the pre-publication manifest,
+uses unauthenticated HTTPS curl downloads, and repeats hash, package/PE purity, startup, and real
+portable launches. These commands and `nightly.yml` still require hosted dry-run evidence; their
+presence is not a publication or DONE claim.
 
 ## Alternatives
 

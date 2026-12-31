@@ -1933,3 +1933,28 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   ditutup oleh produk, threshold 0.90 tetap, dan tidak ada raster privat yang menggantikan screen capture.
   Perbaikan ini belum diverifikasi runner ketika dicatat. CI exact-head `52960075280` masih in_progress;
   belum ada workflow/dry-run/publish Nightly, tag, rilis, atau klaim DONE.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), occluder ARM64 dan orkestrasi Nightly P-041
+
+- Autofix `52961042762` sukses dan menghasilkan `562a0cb247c7e3f0bbb16c0dd7ba73f448fbc0b5`; guard exact
+  `52961266421` hijau. CI `52960075280` memperoleh fast sukses tetapi Windows/digest kemudian cancelled
+  oleh concurrency ketika head berpindah, sehingga run tersebut bukan acceptance Windows. CI pengganti
+  `52961263636` masih berjalan saat catatan ini ditulis.
+- Release portable x64 `52961403848` pada `562a0cb` lulus lengkap; EXE 833.024 byte mempunyai SHA-256
+  `d74ebdf2ba75b18d01136ea37f67b87781391ba1efed1c5e561ca331a7aa0324`, startup dist 45.519 ms, dan
+  capture 640×420/113 colours/agreement 1.000. ARM64 `52961407454` tetap gagal pada marker setelah enam
+  capture dengan agreement terakhir 0.700491 dan hit-test Start yang sama. EXE ARM64 699.392 byte mempunyai
+  SHA-256 `d805e0e06ba0bdcac0ce8c395202c53c6e7536626f6850f1e504aa60df5cb6d0`; build/purity/notices dan
+  launch dist tetap lulus, dengan startup 235.966 ms dan agreement 0.966. Ini membuktikan retry raise di
+  produk tidak cukup; perubahan produk tersebut dicabut, bukan dipertahankan atau dihitung sebagai fix.
+- Working tree berikutnya memindahkan penanganan occluder ke host CI: matcher hanya menerima ARM64 hosted
+  Actions, class/title exact, PID lain, visibilitas/non-iconic dan geometri Start yang menutupi pusat layar.
+  `ShowWindowAsync(SW_MINIMIZE)` diverifikasi dengan timeout sebelum dan selama child melalui monitor yang
+  selalu di-join; shell tidak ditutup, produk tidak memanipulasi foreign window, dan gate 0.90 tidak berubah.
+  Implementasi ini belum mempunyai hasil runner ketika dicatat.
+- Working tree juga menambahkan `nightly.yml` serta perintah Rust `verify`, `build`, `assemble`, `publish`,
+  dan `verify-download`. Dispatch default `publish=false`; build mengikat SHA/CI attempt/guard/run identity,
+  assembly memeriksa kedua arsitektur dan menulis empat aset+SHA256SUMS+BUILD-INFO, publish memeriksa ulang
+  tepat sebelum memindahkan ref tag dan mengganti aset, lalu verifikasi mengunduh URL publik tanpa token dan
+  mengulang hash/purity/startup/empat launch. Kode ini belum di-commit, belum lulus compiler/clippy/runner,
+  dan belum dijalankan sebagai dry-run. Tidak ada tag, rilis, publikasi, atau klaim DONE.

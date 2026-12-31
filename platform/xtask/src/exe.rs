@@ -26,6 +26,7 @@ pub struct Options {
     target: String,
     release: bool,
     smoke: bool,
+    build_environment: Vec<(String, String)>,
 }
 
 impl Options {
@@ -34,6 +35,7 @@ impl Options {
             target: host_target().to_string(),
             release: false,
             smoke: false,
+            build_environment: Vec::new(),
         };
         let mut arguments = args.iter();
         while let Some(argument) = arguments.next() {
@@ -70,6 +72,7 @@ impl Options {
             target: host_target().to_string(),
             release: false,
             smoke: true,
+            build_environment: Vec::new(),
         }
     }
 }
@@ -93,6 +96,24 @@ pub fn run(args: &[&str]) -> Result<ExitCode, String> {
     let options = Options::parse(args)?;
     let steps = execute(&ci::workspace_root(), &options);
     Ok(report::publish("exe", &steps))
+}
+
+/// Builds the release halo with explicit compile-time identity for the Nightly lane.
+pub(crate) fn nightly(
+    target: &str,
+    build_environment: &[(String, String)],
+) -> Result<ExitCode, String> {
+    if !TARGETS.contains(&target) {
+        return Err(format!("unsupported Nightly target {target}"));
+    }
+    let options = Options {
+        target: target.to_string(),
+        release: true,
+        smoke: true,
+        build_environment: build_environment.to_vec(),
+    };
+    let steps = execute(&ci::workspace_root(), &options);
+    Ok(report::publish("nightly-exe", &steps))
 }
 
 /// The native Windows CI lane uses the same implementation as the standalone command.
@@ -199,7 +220,17 @@ fn build_step(options: &Options) -> Step {
     if options.release {
         args.push("--release");
     }
-    ci::cargo_step("build Nalar.exe", &args, &[], ci::Output::CargoJson)
+    let environment = options
+        .build_environment
+        .iter()
+        .map(|(key, value)| (key.as_str(), value.as_str()))
+        .collect::<Vec<_>>();
+    ci::cargo_step(
+        "build Nalar.exe",
+        &args,
+        &environment,
+        ci::Output::CargoJson,
+    )
 }
 
 fn prepare_dist(built: &Path, dist: &Path, executable: &Path) -> Result<Vec<String>, String> {
@@ -474,6 +505,9 @@ pub(crate) fn launch_smoke_request(request: &SmokeRequest) -> Result<Vec<String>
     let mut child = command
         .spawn()
         .map_err(|error| format!("cannot launch {}: {error}", executable.display()))?;
+    // The hosted ARM64 shell can raise Start after the initial preparation. This host-side monitor
+    // runs during warning automation, WaitForInputIdle and capture; Drop joins it on every error.
+    let monitor = crate::desktop::monitor_smoke(&request.target);
     let mut warning_notes = Vec::new();
     if request.verify_warning_dialog {
         match crate::desktop::wait_for_warning(child.id(), STARTUP_TIMEOUT) {
@@ -516,6 +550,10 @@ pub(crate) fn launch_smoke_request(request: &SmokeRequest) -> Result<Vec<String>
         }
         std::thread::sleep(Duration::from_millis(50));
     };
+    let monitor_notes = match monitor {
+        Some(monitor) => monitor.finish()?,
+        None => Vec::new(),
+    };
     let process_wall = started.elapsed();
     let report_bytes = std::fs::read(report_path).map_err(|error| {
         format!("Nalar.exe exited with {status}, but smoke report is unavailable: {error}")
@@ -551,6 +589,7 @@ pub(crate) fn launch_smoke_request(request: &SmokeRequest) -> Result<Vec<String>
     )?;
     let mut notes = desktop_notes;
     notes.extend(warning_notes);
+    notes.extend(monitor_notes);
     notes.extend([
         format!("Nalar.exe exited cleanly with {status}"),
         format!(

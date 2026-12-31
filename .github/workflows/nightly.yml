@@ -1,0 +1,230 @@
+name: nightly
+
+# A completed main CI can publish only after the Rust verify command rechecks its conclusion,
+# push identity and exact SHA. Manual dispatch always defaults to a dry run.
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Exact 40-character head SHA to check out and verify
+        type: string
+        required: true
+      ci_run_id:
+        description: Successful triggering CI run ID for that exact SHA
+        type: string
+        required: true
+      ci_run_attempt:
+        description: Triggering CI run attempt
+        type: string
+        required: true
+        default: "1"
+      guard_run_id:
+        description: Optional successful same-SHA ci-guard run ID; discovered when empty
+        type: string
+        required: false
+        default: ""
+      publish:
+        description: Publish only after all read-only build/assembly gates pass
+        type: boolean
+        required: true
+        default: false
+
+concurrency:
+  group: nightly-release
+  cancel-in-progress: false
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  NALAR_SHA: ${{ inputs.sha || github.event.workflow_run.head_sha || github.sha }}
+  NALAR_CI_RUN_ID: ${{ github.event.workflow_run.id || inputs.ci_run_id }}
+  NALAR_CI_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt || inputs.ci_run_attempt }}
+  NALAR_GUARD_RUN_ID: ${{ inputs.guard_run_id }}
+  NALAR_PUBLISH: ${{ github.event_name == 'workflow_run' || inputs.publish }}
+
+jobs:
+  verify:
+    name: verify-trigger
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      build-date: ${{ steps.verify.outputs.build-date }}
+      guard-run-id: ${{ steps.verify.outputs.guard-run-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.NALAR_SHA }}
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          cache-shared-key: nightly-verify
+      - id: verify
+        run: cargo xtask nightly verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  build-x64:
+    name: build-x64
+    needs: verify
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      NALAR_BUILD_DATE: ${{ needs.verify.outputs.build-date }}
+      NALAR_GUARD_RUN_ID: ${{ needs.verify.outputs.guard-run-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.NALAR_SHA }}
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          cache-shared-key: nightly-windows-x64
+      - run: cargo xtask nightly build --target x86_64-pc-windows-msvc
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: nightly-build-x64
+          path: target/nightly-build/x64/
+          if-no-files-found: error
+          retention-days: 7
+
+  build-arm64:
+    name: build-arm64
+    needs: verify
+    runs-on: windows-11-arm
+    timeout-minutes: 60
+    env:
+      NALAR_BUILD_DATE: ${{ needs.verify.outputs.build-date }}
+      NALAR_GUARD_RUN_ID: ${{ needs.verify.outputs.guard-run-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.NALAR_SHA }}
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          cache-shared-key: nightly-windows-arm64
+      - run: cargo xtask nightly build --target aarch64-pc-windows-msvc
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: nightly-build-arm64
+          path: target/nightly-build/arm64/
+          if-no-files-found: error
+          retention-days: 7
+
+  assemble:
+    name: assemble
+    needs: [verify, build-x64, build-arm64]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NALAR_BUILD_DATE: ${{ needs.verify.outputs.build-date }}
+      NALAR_GUARD_RUN_ID: ${{ needs.verify.outputs.guard-run-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.NALAR_SHA }}
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          cache-shared-key: nightly-verify
+      - uses: actions/download-artifact@v7
+        with:
+          name: nightly-build-x64
+          path: target/nightly-build/x64
+      - uses: actions/download-artifact@v7
+        with:
+          name: nightly-build-arm64
+          path: target/nightly-build/arm64
+      - run: cargo xtask nightly assemble
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: nightly-out
+          path: target/nightly-out/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: publish
+    needs: [verify, assemble]
+    if: ${{ needs.assemble.result == 'success' && env.NALAR_PUBLISH == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+    env:
+      NALAR_BUILD_DATE: ${{ needs.verify.outputs.build-date }}
+      NALAR_GUARD_RUN_ID: ${{ needs.verify.outputs.guard-run-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.NALAR_SHA }}
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          cache-shared-key: nightly-verify
+      - uses: actions/download-artifact@v7
+        with:
+          name: nightly-out
+          path: target/nightly-out
+      - run: cargo xtask nightly publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  verify-download-x64:
+    name: verify-download-x64
+    needs: [verify, publish]
+    if: ${{ needs.publish.result == 'success' && env.NALAR_PUBLISH == 'true' }}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      NALAR_BUILD_DATE: ${{ needs.verify.outputs.build-date }}
+      NALAR_GUARD_RUN_ID: ${{ needs.verify.outputs.guard-run-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.NALAR_SHA }}
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          cache-shared-key: nightly-windows-x64
+      - uses: actions/download-artifact@v7
+        with:
+          name: nightly-out
+          path: target/nightly-expected
+      - run: cargo xtask nightly verify-download --target x86_64-pc-windows-msvc --expected-dir target/nightly-expected/assets --output-dir target/nightly-public/x64
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  verify-download-arm64:
+    name: verify-download-arm64
+    needs: [verify, publish]
+    if: ${{ needs.publish.result == 'success' && env.NALAR_PUBLISH == 'true' }}
+    runs-on: windows-11-arm
+    timeout-minutes: 45
+    env:
+      NALAR_BUILD_DATE: ${{ needs.verify.outputs.build-date }}
+      NALAR_GUARD_RUN_ID: ${{ needs.verify.outputs.guard-run-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.NALAR_SHA }}
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          cache-shared-key: nightly-windows-arm64
+      - uses: actions/download-artifact@v7
+        with:
+          name: nightly-out
+          path: target/nightly-expected
+      - run: cargo xtask nightly verify-download --target aarch64-pc-windows-msvc --expected-dir target/nightly-expected/assets --output-dir target/nightly-public/arm64
+        env:
+          GH_TOKEN: ${{ github.token }}
