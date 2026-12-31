@@ -396,13 +396,14 @@ impl PrototypeApp {
 }
 
 impl eframe::App for PrototypeApp {
-    fn ui(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let ctx = root.ctx().clone();
         let started = Instant::now();
         self.poll_events();
         self.report_adapters();
         let mut intents = Vec::new();
         self.diagnostics.visible_cells =
-            ui::show(ctx, &self.state, &self.diagnostics, &mut intents);
+            ui::show(root, &self.state, &self.diagnostics, &mut intents);
         self.process_intents(intents);
         self.poll_events();
         self.diagnostics.frame_count = self.diagnostics.frame_count.saturating_add(1);

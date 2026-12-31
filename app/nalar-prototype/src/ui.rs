@@ -1,13 +1,13 @@
 //! egui widget layer.  It emits intents; it does not perform host I/O or reduce state itself.
 
 use egui::{
-    Align2, Color32, Context, FontId, Id, Pos2, Rect, Response, RichText, Role, Sense, Stroke,
-    StrokeKind, Ui, UiBuilder, Vec2, ViewportBuilder, ViewportId, WidgetInfo, pos2, vec2,
+    Align2, Color32, Context, FontId, Id, Rect, Response, Role, Sense, Stroke, StrokeKind, Ui,
+    UiBuilder, Vec2, ViewportBuilder, ViewportClass, ViewportId, WidgetInfo, pos2, vec2,
 };
 
 use crate::model::{
     AppState, CHART_POINTS, COLUMN_WIDTH, Cell, DialogKind, DocumentInput, GridViewport, Intent,
-    Locale, MAX_DOCUMENT_BYTES, ROW_HEIGHT, RendererPreference, ThemeChoice, cell_text,
+    Locale, MAX_DOCUMENT_BYTES, ROW_HEIGHT, RendererPreference, cell_text,
     chart_points, notice_text, tr, visible_range,
 };
 
@@ -35,19 +35,20 @@ fn accent_color(state: &AppState) -> Color32 {
 
 /// Builds the complete prototype UI.  The caller applies the returned intents in order.
 pub fn show(
-    ctx: &Context,
+    root: &mut Ui,
     state: &AppState,
     diagnostics: &UiDiagnostics,
     intents: &mut Vec<Intent>,
 ) -> u64 {
+    let ctx = root.ctx().clone();
     // AccessKit is needed for both the native adapter and egui_kittest's synthetic queries.
     ctx.enable_accesskit();
     let mut visible_cells = 0;
-    show_menu(ctx, state, intents);
-    show_controls(ctx, state, intents);
-    egui::CentralPanel::default().show(ctx, |ui| {
+    show_menu(root, state, intents);
+    show_controls(root, state, intents);
+    egui::CentralPanel::default().show(root, |ui| {
         show_status(ui, state, diagnostics);
-        show_document_drop(ui, ctx, state, intents);
+        show_document_drop(ui, &ctx, state, intents);
         ui.add_space(6.0);
         let available = ui.available_size();
         let grid_size = vec2(
@@ -57,7 +58,7 @@ pub fn show(
         let grid_position = ui.next_widget_position();
         let grid_rect = Rect::from_min_size(grid_position, grid_size);
         let grid_response = ui.allocate_rect(grid_rect, Sense::click_and_drag());
-        visible_cells = show_grid(ui, ctx, state, grid_response, intents);
+        visible_cells = show_grid(ui, &ctx, state, grid_response, intents);
         let chart_position = ui.next_widget_position();
         let chart_size = vec2((available.x - grid_size.x - 12.0).max(180.0), grid_size.y);
         let chart_rect = Rect::from_min_size(chart_position, chart_size);
@@ -71,13 +72,13 @@ pub fn show(
             state.viewport
         ));
     });
-    show_dialog(ctx, state, intents);
-    show_second_window(ctx, state, intents);
+    show_dialog(&ctx, state, intents);
+    show_second_window(&ctx, state, intents);
     visible_cells
 }
 
-fn show_menu(ctx: &Context, state: &AppState, intents: &mut Vec<Intent>) {
-    egui::TopBottomPanel::top("nalar-menu").show(ctx, |ui| {
+fn show_menu(root: &mut Ui, state: &AppState, intents: &mut Vec<Intent>) {
+    egui::Panel::top("nalar-menu").show(root, |ui| {
         egui::MenuBar::new().ui(ui, |ui| {
             ui.menu_button(t(state.locale, "Berkas", "File"), |ui| {
                 if ui.button(tr(state.locale, "open")).clicked() {
@@ -117,8 +118,8 @@ fn show_menu(ctx: &Context, state: &AppState, intents: &mut Vec<Intent>) {
     });
 }
 
-fn show_controls(ctx: &Context, state: &AppState, intents: &mut Vec<Intent>) {
-    egui::TopBottomPanel::top("nalar-controls").show(ctx, |ui| {
+fn show_controls(root: &mut Ui, state: &AppState, intents: &mut Vec<Intent>) {
+    egui::Panel::top("nalar-controls").show(root, |ui| {
         ui.horizontal_wrapped(|ui| {
             if ui.button(t(state.locale, "EN / ID", "ID / EN")).clicked() {
                 intents.push(Intent::SetLocale(state.locale.toggle()));
@@ -201,7 +202,7 @@ fn show_status(ui: &mut Ui, state: &AppState, diagnostics: &UiDiagnostics) {
     );
     ui.ctx().accesskit_node_builder(status.response.id, |node| {
         node.set_live(egui::accesskit::Live::Polite);
-        node.set_live_atomic(true);
+        node.set_live_atomic();
     });
     ui.horizontal_wrapped(|ui| {
         ui.monospace(format!(
@@ -359,7 +360,7 @@ fn show_grid(
             FontId::monospace(11.0 * state.font_scale),
             text_color,
         );
-        let response = ui.interact(rect, Id::new(("column-header", col)), Sense::click());
+        let response = ui.interact(rect, Id::unique(("column-header", col)), Sense::click());
         response
             .widget_info(|| WidgetInfo::labeled(Role::ColumnHeader, true, format!("C{}", col + 1)));
         if response.clicked() {
@@ -391,7 +392,7 @@ fn show_grid(
             text_color,
         );
         let row_header_response =
-            ui.interact(row_header, Id::new(("row-header", row)), Sense::click());
+            ui.interact(row_header, Id::unique(("row-header", row)), Sense::click());
         row_header_response
             .widget_info(|| WidgetInfo::labeled(Role::RowHeader, true, format!("R{}", row + 1)));
         if row_header_response.clicked() {
@@ -400,7 +401,7 @@ fn show_grid(
                 col: range.first_col,
             }));
         }
-        let row_response = ui.interact(row_rect, Id::new(("row", row)), Sense::hover());
+        let row_response = ui.interact(row_rect, Id::unique(("row", row)), Sense::hover());
         row_response.widget_info(|| WidgetInfo::labeled(Role::Row, true, format!("R{}", row + 1)));
 
         for col in range.first_col..range.end_col {
@@ -436,7 +437,7 @@ fn show_grid(
                 FontId::monospace(12.0 * state.font_scale),
                 if selected { Color32::WHITE } else { text_color },
             );
-            let response = ui.interact(rect, Id::new(("cell", row, col)), Sense::click());
+            let response = ui.interact(rect, Id::unique(("cell", row, col)), Sense::click());
             let label = format!("R{}C{} {value}", row + 1, col + 1);
             response.widget_info(|| WidgetInfo::labeled(Role::GridCell, true, label.clone()));
             if response.clicked() || response.gained_focus() {
@@ -563,7 +564,7 @@ fn show_dialog(ctx: &Context, state: &AppState, intents: &mut Vec<Intent>) {
                         ));
                         ui.label(t(
                             state.locale,
-                            "Dialog native, HTML clipboard, UIA klien, DPI hidup, dan performa masih terbuka.",
+                            "Dialog native, HTML clipboard, UIA klien, DPI hidup, dan kinerja masih terbuka.",
                             "Native dialogs, HTML clipboard, Rust UIA client, live DPI, and performance remain open.",
                         ));
                     }
@@ -606,7 +607,13 @@ fn show_second_window(ctx: &Context, state: &AppState, intents: &mut Vec<Intent>
             .with_min_inner_size(vec2(280.0, 180.0)),
         |ui, class| {
             ui.heading(&title);
-            ui.label(format!("ViewportClass: {class:?}"));
+            let class_name = match class {
+                ViewportClass::Root => "root",
+                ViewportClass::Deferred => "deferred",
+                ViewportClass::Immediate => "immediate",
+                ViewportClass::EmbeddedWindow => "embedded",
+            };
+            ui.label(format!("ViewportClass: {class_name}"));
             ui.label(t(
                 locale,
                 "Feasibilitas jendela kedua; Snap Layouts dan state native belum diverifikasi.",
@@ -615,7 +622,7 @@ fn show_second_window(ctx: &Context, state: &AppState, intents: &mut Vec<Intent>
             if ui.button(t(locale, "Tutup", "Close")).clicked() {
                 intents.push(Intent::CloseSecondWindow);
             }
-            if ui.ctx().input(|input| input.viewport().close_requested) {
+            if ui.ctx().input(|input| input.viewport().close_requested()) {
                 intents.push(Intent::CloseSecondWindow);
             }
         },

@@ -639,7 +639,7 @@ pub fn tr(locale: Locale, key: &'static str) -> &'static str {
         (Locale::En, "svg") => "Export SVG",
         (Locale::Id, "png") => "Ambil PNG",
         (Locale::En, "png") => "Capture PNG",
-        (Locale::Id, "theme") => "Tema",
+        (Locale::Id, "theme") => "Tampilan",
         (Locale::En, "theme") => "Theme",
         (Locale::Id, "font") => "Skala fon",
         (Locale::En, "font") => "Font scale",
