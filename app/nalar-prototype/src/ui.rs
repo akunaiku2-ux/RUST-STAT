@@ -7,8 +7,8 @@ use egui::{
 
 use crate::model::{
     AppState, CHART_POINTS, COLUMN_WIDTH, Cell, DialogKind, DocumentInput, GridViewport, Intent,
-    Locale, MAX_DOCUMENT_BYTES, ROW_HEIGHT, RendererPreference, ThemeChoice, chart_points,
-    cell_text, notice_text, tr, visible_range,
+    Locale, MAX_DOCUMENT_BYTES, ROW_HEIGHT, RendererPreference, ThemeChoice, cell_text,
+    chart_points, notice_text, tr, visible_range,
 };
 
 #[derive(Clone, Debug, Default)]
@@ -59,10 +59,7 @@ pub fn show(
         let grid_response = ui.allocate_rect(grid_rect, Sense::click_and_drag());
         visible_cells = show_grid(ui, ctx, state, grid_response, intents);
         let chart_position = ui.next_widget_position();
-        let chart_size = vec2(
-            (available.x - grid_size.x - 12.0).max(180.0),
-            grid_size.y,
-        );
+        let chart_size = vec2((available.x - grid_size.x - 12.0).max(180.0), grid_size.y);
         let chart_rect = Rect::from_min_size(chart_position, chart_size);
         let chart_response = ui.allocate_rect(chart_rect, Sense::hover());
         show_chart(ui, state, chart_rect, chart_response);
@@ -123,10 +120,7 @@ fn show_menu(ctx: &Context, state: &AppState, intents: &mut Vec<Intent>) {
 fn show_controls(ctx: &Context, state: &AppState, intents: &mut Vec<Intent>) {
     egui::TopBottomPanel::top("nalar-controls").show(ctx, |ui| {
         ui.horizontal_wrapped(|ui| {
-            if ui
-                .button(t(state.locale, "EN / ID", "ID / EN"))
-                .clicked()
-            {
+            if ui.button(t(state.locale, "EN / ID", "ID / EN")).clicked() {
                 intents.push(Intent::SetLocale(state.locale.toggle()));
             }
             let mut query = state.query.clone();
@@ -153,10 +147,7 @@ fn show_controls(ctx: &Context, state: &AppState, intents: &mut Vec<Intent>) {
             }
             let mut font_scale = state.font_scale;
             if ui
-                .add(
-                    egui::Slider::new(&mut font_scale, 0.75..=2.5)
-                        .text(tr(state.locale, "font")),
-                )
+                .add(egui::Slider::new(&mut font_scale, 0.75..=2.5).text(tr(state.locale, "font")))
                 .changed()
             {
                 intents.push(Intent::SetFontScale(font_scale));
@@ -223,7 +214,11 @@ fn show_status(ui: &mut Ui, state: &AppState, diagnostics: &UiDiagnostics) {
             },
             diagnostics.last_callback_ms,
             diagnostics.frame_count,
-            t(state.locale, "callback UI (bukan FPS GPU)", "UI callbacks (not GPU FPS)")
+            t(
+                state.locale,
+                "callback UI (bukan FPS GPU)",
+                "UI callbacks (not GPU FPS)"
+            )
         ));
         if diagnostics.idle_frame_count != 0 {
             ui.label(format!("idle callbacks: {}", diagnostics.idle_frame_count));
@@ -237,12 +232,7 @@ fn show_status(ui: &mut Ui, state: &AppState, diagnostics: &UiDiagnostics) {
     }
 }
 
-fn show_document_drop(
-    ui: &mut Ui,
-    ctx: &Context,
-    state: &AppState,
-    intents: &mut Vec<Intent>,
-) {
+fn show_document_drop(ui: &mut Ui, ctx: &Context, state: &AppState, intents: &mut Vec<Intent>) {
     let (dropped, hovered) = ctx.input(|input| {
         (
             input.raw.dropped_files.clone(),
@@ -317,13 +307,7 @@ fn show_grid(
     let faint = ui.visuals().faint_bg_color;
     let painter = ui.painter().with_clip_rect(outer);
     painter.rect_filled(outer, 0.0, ui.visuals().extreme_bg_color);
-    outer_response.widget_info(|| {
-        WidgetInfo::labeled(
-            Role::Table,
-            true,
-            tr(state.locale, "grid"),
-        )
-    });
+    outer_response.widget_info(|| WidgetInfo::labeled(Role::Table, true, tr(state.locale, "grid")));
 
     let pointer_over = ctx.input(|input| {
         input
@@ -376,9 +360,8 @@ fn show_grid(
             text_color,
         );
         let response = ui.interact(rect, Id::new(("column-header", col)), Sense::click());
-        response.widget_info(|| {
-            WidgetInfo::labeled(Role::ColumnHeader, true, format!("C{}", col + 1))
-        });
+        response
+            .widget_info(|| WidgetInfo::labeled(Role::ColumnHeader, true, format!("C{}", col + 1)));
         if response.clicked() {
             intents.push(Intent::SelectCell(Cell {
                 row: range.first_row,
@@ -398,10 +381,7 @@ fn show_grid(
         if !row_rect.intersects(content) {
             continue;
         }
-        let row_header = Rect::from_min_size(
-            pos2(outer.min.x, y),
-            vec2(header, row_height as f32),
-        );
+        let row_header = Rect::from_min_size(pos2(outer.min.x, y), vec2(header, row_height as f32));
         painter.rect_filled(row_header, 0.0, faint);
         painter.text(
             row_header.center(),
@@ -410,14 +390,10 @@ fn show_grid(
             FontId::monospace(10.0 * state.font_scale),
             text_color,
         );
-        let row_header_response = ui.interact(
-            row_header,
-            Id::new(("row-header", row)),
-            Sense::click(),
-        );
-        row_header_response.widget_info(|| {
-            WidgetInfo::labeled(Role::RowHeader, true, format!("R{}", row + 1))
-        });
+        let row_header_response =
+            ui.interact(row_header, Id::new(("row-header", row)), Sense::click());
+        row_header_response
+            .widget_info(|| WidgetInfo::labeled(Role::RowHeader, true, format!("R{}", row + 1)));
         if row_header_response.clicked() {
             intents.push(Intent::SelectCell(Cell {
                 row,
@@ -429,10 +405,8 @@ fn show_grid(
 
         for col in range.first_col..range.end_col {
             let x = content.min.x + (col as f64 * column_width - viewport.offset_x) as f32;
-            let rect = Rect::from_min_size(
-                pos2(x, y),
-                vec2(column_width as f32, row_height as f32),
-            );
+            let rect =
+                Rect::from_min_size(pos2(x, y), vec2(column_width as f32, row_height as f32));
             if !rect.intersects(content) {
                 continue;
             }
@@ -442,7 +416,11 @@ fn show_grid(
             cell_painter.rect_filled(
                 rect,
                 0.0,
-                if selected { accent } else { Color32::TRANSPARENT },
+                if selected {
+                    accent
+                } else {
+                    Color32::TRANSPARENT
+                },
             );
             cell_painter.rect_stroke(
                 rect,
@@ -485,9 +463,13 @@ fn show_grid(
                 None
             }
         });
-        if let (Some((row_delta, col_delta)), Some(cell)) = (direction, focused_cell.or(state.selected)) {
-            let row = (cell.row as i64 + row_delta).clamp(0, crate::model::GRID_ROWS as i64 - 1) as u64;
-            let col = (cell.col as i64 + col_delta).clamp(0, crate::model::GRID_COLS as i64 - 1) as u64;
+        if let (Some((row_delta, col_delta)), Some(cell)) =
+            (direction, focused_cell.or(state.selected))
+        {
+            let row =
+                (cell.row as i64 + row_delta).clamp(0, crate::model::GRID_ROWS as i64 - 1) as u64;
+            let col =
+                (cell.col as i64 + col_delta).clamp(0, crate::model::GRID_COLS as i64 - 1) as u64;
             intents.push(Intent::SelectCell(Cell { row, col }));
         }
     }
@@ -495,7 +477,11 @@ fn show_grid(
         painter.text(
             outer.center(),
             Align2::CENTER_CENTER,
-            t(state.locale, "Budget node terlampaui", "Node budget exceeded"),
+            t(
+                state.locale,
+                "Budget node terlampaui",
+                "Node budget exceeded",
+            ),
             FontId::proportional(14.0),
             Color32::RED,
         );
@@ -512,9 +498,7 @@ fn show_chart(ui: &mut Ui, state: &AppState, rect: Rect, response: Response) {
         Stroke::new(1.0, accent_color(state)),
         StrokeKind::Inside,
     );
-    response.widget_info(|| {
-        WidgetInfo::labeled(Role::Image, true, tr(state.locale, "chart"))
-    });
+    response.widget_info(|| WidgetInfo::labeled(Role::Image, true, tr(state.locale, "chart")));
     let title_pos = rect.min + vec2(10.0, 18.0);
     painter.text(
         title_pos,
@@ -606,7 +590,12 @@ fn show_second_window(ctx: &Context, state: &AppState, intents: &mut Vec<Intent>
         return;
     }
     let viewport_id = ViewportId::from_hash_of("nalar-prototype-second-window");
-    let title = t(state.locale, "Nalar — jendela kedua", "Nalar — second window").to_owned();
+    let title = t(
+        state.locale,
+        "Nalar — jendela kedua",
+        "Nalar — second window",
+    )
+    .to_owned();
     let locale = state.locale;
     ctx.show_viewport_immediate(
         viewport_id,
@@ -659,7 +648,10 @@ mod tests {
         harness.get_by_role_and_label(Role::GridCell, "R1C1 1");
         harness.get_by_role(Role::Status);
         let status = harness.get_by_role(Role::Status);
-        assert_eq!(status.accesskit_node().live(), egui::accesskit::Live::Polite);
+        assert_eq!(
+            status.accesskit_node().live(),
+            egui::accesskit::Live::Polite
+        );
     }
 
     #[test]

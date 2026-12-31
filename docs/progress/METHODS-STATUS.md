@@ -12,16 +12,16 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Cakupan | implemented | planned | Total |
 |---|---|---|---|
-| A.8 | 140 | 742 | 882 |
+| A.8 | 143 | 739 | 882 |
 | Additions AGEN-2 | 0 | 0 | 0 |
-| Katalog total | 140 | 742 | 882 |
+| Katalog total | 143 | 739 | 882 |
 
 | Prioritas | A.8 implemented | A.8 planned | Additions implemented | Additions planned | Total |
 |---|---|---|---|---|---|
-| P1 | 140 | 3 | 0 | 0 | 143 |
+| P1 | 143 | 0 | 0 | 0 | 143 |
 | P2 | 0 | 313 | 0 | 0 | 313 |
 | P3 | 0 | 426 | 0 | 0 | 426 |
-| Total | 140 | 742 | 0 | 0 | 882 |
+| Total | 143 | 739 | 0 | 0 | 882 |
 
 | ID | Tier | Famili | Prioritas | Status katalog | Sumber |
 |---|---|---|---|---|---|
@@ -901,9 +901,9 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `sem.cb.riclpm` | sem | cb | P3 | `planned` | A.8 |
 | `sem.cb.growth_mixture` | sem | cb | P3 | `planned` | A.8 |
 | `sem.cb.network_psychometrics` | sem | cb | P3 | `planned` | A.8 |
-| `script.run.stata` | script | run | P1 | `planned` | A.8 |
-| `script.run.spss` | script | run | P1 | `planned` | A.8 |
-| `script.run.eviews` | script | run | P1 | `planned` | A.8 |
+| `script.run.stata` | script | run | P1 | `implemented` | A.8 |
+| `script.run.spss` | script | run | P1 | `implemented` | A.8 |
+| `script.run.eviews` | script | run | P1 | `implemented` | A.8 |
 | `script.run.native` | script | run | P2 | `planned` | A.8 |
 | `script.run.syntax_check` | script | run | P2 | `planned` | A.8 |
 | `script.run.history_replay` | script | run | P2 | `planned` | A.8 |
@@ -913,7 +913,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 133 | 0 | 49 | 0 | 0 |
+| AGEN-2 | 131 | 0 | 51 | 0 | 0 |
 
 ## Aktif
 
@@ -972,3 +972,5 @@ Tidak ada.
 | C-132 | Metode `sem.eval` [P1]: 7 ID | 2026-12-31 |
 | C-133 | Metode `sem.cb` [P1]: 3 ID | 2026-12-31 |
 | P-106 | Data referensi independen: C-130 sampai C-133 | 2026-12-31 |
+| C-034 | `stat-lang` | 2026-12-31 |
+| C-035 | Konsolidasi profil | 2026-12-23 |

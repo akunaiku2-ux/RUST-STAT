@@ -20,8 +20,9 @@ fn lock_log(log: &AdapterLog) -> std::sync::MutexGuard<'_, Vec<AdapterRecord>> {
 
 pub fn preference_from_env() -> Result<RendererPreference, String> {
     match std::env::var("NALAR_RENDERER") {
-        Ok(value) => RendererPreference::parse(&value)
-            .ok_or_else(|| format!("invalid NALAR_RENDERER={value:?}; use auto, dx12, vulkan, or software")),
+        Ok(value) => RendererPreference::parse(&value).ok_or_else(|| {
+            format!("invalid NALAR_RENDERER={value:?}; use auto, dx12, vulkan, or software")
+        }),
         Err(std::env::VarError::NotPresent) => Ok(RendererPreference::Auto),
         Err(std::env::VarError::NotUnicode(_)) => {
             Err("NALAR_RENDERER is not valid Unicode".to_owned())
@@ -96,9 +97,8 @@ fn select_adapter(
     let mut best: Option<(usize, u32)> = None;
     for (index, adapter) in adapters.iter().enumerate() {
         let info = adapter.get_info();
-        let surface_compatible = surface.is_none_or(|surface| {
-            !surface.get_capabilities(adapter).formats.is_empty()
-        });
+        let surface_compatible =
+            surface.is_none_or(|surface| !surface.get_capabilities(adapter).formats.is_empty());
         let rank = adapter_rank(&info, preference, surface_compatible);
         if let Some(rank) = rank
             && best.is_none_or(|(_, best_rank)| rank < best_rank)
@@ -136,7 +136,10 @@ fn select_adapter(
     Ok(selected)
 }
 
-pub fn wgpu_configuration(preference: RendererPreference, log: AdapterLog) -> eframe::WgpuConfiguration {
+pub fn wgpu_configuration(
+    preference: RendererPreference,
+    log: AdapterLog,
+) -> eframe::WgpuConfiguration {
     let mut setup = WgpuSetupCreateNew::without_display_handle();
     // Do not use WgpuSetup's default PRIMARY|GL backend set.
     setup.instance_descriptor.backends = backends_for(preference);
@@ -170,8 +173,8 @@ impl PrototypeApp {
         renderer: RendererPreference,
         adapter_log: AdapterLog,
     ) -> Result<Self, String> {
-        let (mut host, events) = EframeHost::new(ctx.clone(), output_dir)
-            .map_err(|error| error.message)?;
+        let (mut host, events) =
+            EframeHost::new(ctx.clone(), output_dir).map_err(|error| error.message)?;
         let mut state = AppState::default();
         state.renderer = renderer;
         let mut diagnostics = UiDiagnostics::default();
@@ -183,7 +186,11 @@ impl PrototypeApp {
         ] {
             match result {
                 Ok(report) => reports.push(format!("{:?}: {}", report.capability, report.message)),
-                Err(error) => reports.push(format!("{:?}: {}", HostCapability::Unavailable, error.message)),
+                Err(error) => reports.push(format!(
+                    "{:?}: {}",
+                    HostCapability::Unavailable,
+                    error.message
+                )),
             }
         }
         diagnostics.host_reports = reports;
@@ -202,10 +209,9 @@ impl PrototypeApp {
     }
 
     fn record_report(&mut self, report: HostReport) {
-        self.diagnostics.host_reports.push(format!(
-            "{:?}: {}",
-            report.capability, report.message
-        ));
+        self.diagnostics
+            .host_reports
+            .push(format!("{:?}: {}", report.capability, report.message));
         if self.diagnostics.host_reports.len() > 32 {
             let excess = self.diagnostics.host_reports.len() - 32;
             self.diagnostics.host_reports.drain(..excess);
@@ -215,7 +221,8 @@ impl PrototypeApp {
     fn record_error(&mut self, error: crate::host::HostError) {
         self.diagnostics.host_reports.push(format!(
             "{:?}: {}",
-            HostCapability::Unavailable, error.message
+            HostCapability::Unavailable,
+            error.message
         ));
     }
 
@@ -365,7 +372,9 @@ impl PrototypeApp {
             }
             Effect::OpenSecondWindow => self.record_report(HostReport {
                 capability: HostCapability::Requested,
-                message: "second viewport requested through egui; native Snap Layouts is unverified".to_owned(),
+                message:
+                    "second viewport requested through egui; native Snap Layouts is unverified"
+                        .to_owned(),
             }),
             Effect::CloseSecondWindow => {}
         }
@@ -392,7 +401,8 @@ impl eframe::App for PrototypeApp {
         self.poll_events();
         self.report_adapters();
         let mut intents = Vec::new();
-        self.diagnostics.visible_cells = ui::show(ctx, &self.state, &self.diagnostics, &mut intents);
+        self.diagnostics.visible_cells =
+            ui::show(ctx, &self.state, &self.diagnostics, &mut intents);
         self.process_intents(intents);
         self.poll_events();
         self.diagnostics.frame_count = self.diagnostics.frame_count.saturating_add(1);
@@ -428,13 +438,8 @@ pub fn run() -> Result<(), String> {
         "Nalar A-009",
         options,
         Box::new(move |creation| {
-            let app = PrototypeApp::new(
-                creation.egui_ctx.clone(),
-                output_dir,
-                renderer,
-                app_log,
-            )
-            .map_err(std::io::Error::other)?;
+            let app = PrototypeApp::new(creation.egui_ctx.clone(), output_dir, renderer, app_log)
+                .map_err(std::io::Error::other)?;
             Ok(Box::new(app))
         }),
     )
@@ -450,20 +455,30 @@ mod tests {
         let dx12_cpu = wgpu::AdapterInfo::new(wgpu::DeviceType::Cpu, wgpu::Backend::Dx12);
         let vulkan_cpu = wgpu::AdapterInfo::new(wgpu::DeviceType::Cpu, wgpu::Backend::Vulkan);
         let dx12_gpu = wgpu::AdapterInfo::new(wgpu::DeviceType::DiscreteGpu, wgpu::Backend::Dx12);
-        let vulkan_gpu = wgpu::AdapterInfo::new(wgpu::DeviceType::DiscreteGpu, wgpu::Backend::Vulkan);
+        let vulkan_gpu =
+            wgpu::AdapterInfo::new(wgpu::DeviceType::DiscreteGpu, wgpu::Backend::Vulkan);
         let rank = |info: &wgpu::AdapterInfo| adapter_rank(info, RendererPreference::Auto, true);
         assert!(rank(&dx12_gpu) < rank(&vulkan_gpu));
         assert!(rank(&vulkan_gpu) < rank(&dx12_cpu));
         assert!(rank(&dx12_cpu) < rank(&vulkan_cpu));
-        assert_eq!(adapter_rank(&dx12_gpu, RendererPreference::Software, true), None);
+        assert_eq!(
+            adapter_rank(&dx12_gpu, RendererPreference::Software, true),
+            None
+        );
         assert!(adapter_rank(&dx12_cpu, RendererPreference::Software, true).is_some());
-        assert_eq!(adapter_rank(&dx12_gpu, RendererPreference::Vulkan, true), None);
+        assert_eq!(
+            adapter_rank(&dx12_gpu, RendererPreference::Vulkan, true),
+            None
+        );
     }
 
     #[test]
     fn invalid_renderer_environment_is_fail_closed() {
         // Parsing itself is tested without mutating the process environment in parallel tests.
-        assert_eq!(RendererPreference::parse("warp"), Some(RendererPreference::Software));
+        assert_eq!(
+            RendererPreference::parse("warp"),
+            Some(RendererPreference::Software)
+        );
         assert_eq!(RendererPreference::parse("gl"), None);
     }
 }

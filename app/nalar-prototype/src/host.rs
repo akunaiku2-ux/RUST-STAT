@@ -69,8 +69,13 @@ pub trait HostServices {
 
 #[derive(Debug)]
 enum ArtifactJob {
-    Svg { svg: String, revision: u64 },
-    Adapter { records: Vec<AdapterRecord> },
+    Svg {
+        svg: String,
+        revision: u64,
+    },
+    Adapter {
+        records: Vec<AdapterRecord>,
+    },
     Png {
         image: Arc<egui::ColorImage>,
         request: CaptureRequest,
@@ -138,9 +143,7 @@ impl HostServices for EframeHost {
     fn copy_clipboard(&mut self, payload: ClipboardPayload) -> Result<HostReport, HostError> {
         // egui 0.38.1 has CopyText and CopyImage commands, but no HTML clipboard command.
         self.ctx.output_mut(|output| {
-            output
-                .commands
-                .push(OutputCommand::CopyText(payload.text));
+            output.commands.push(OutputCommand::CopyText(payload.text));
         });
         Ok(HostReport::new(
             HostCapability::Partial,
@@ -155,8 +158,9 @@ impl HostServices for EframeHost {
     }
 
     fn read_file(&mut self, path: &Path) -> Result<DocumentInput, HostError> {
-        let metadata = std::fs::metadata(path)
-            .map_err(|error| HostError::new(format!("cannot inspect {}: {error}", path.display())))?;
+        let metadata = std::fs::metadata(path).map_err(|error| {
+            HostError::new(format!("cannot inspect {}: {error}", path.display()))
+        })?;
         if metadata.len() > MAX_DOCUMENT_BYTES as u64 {
             return Err(HostError::new(format!(
                 "document exceeds {MAX_DOCUMENT_BYTES} bytes"
@@ -246,19 +250,11 @@ impl HostServices for EframeHost {
     }
 }
 
-fn artifact_worker(
-    output_dir: PathBuf,
-    jobs: Receiver<ArtifactJob>,
-    events: Sender<HostEvent>,
-) {
+fn artifact_worker(output_dir: PathBuf, jobs: Receiver<ArtifactJob>, events: Sender<HostEvent>) {
     while let Ok(job) = jobs.recv() {
         let (revision, result) = match job {
-            ArtifactJob::Svg { svg, revision } => {
-                (revision, write_svg(&output_dir, svg, revision))
-            }
-            ArtifactJob::Adapter { records } => {
-                (0, write_adapter_log(&output_dir, &records))
-            }
+            ArtifactJob::Svg { svg, revision } => (revision, write_svg(&output_dir, svg, revision)),
+            ArtifactJob::Adapter { records } => (0, write_adapter_log(&output_dir, &records)),
             ArtifactJob::Png { image, request } => {
                 let revision = request.revision;
                 (revision, write_png(&output_dir, image, &request))
@@ -299,13 +295,15 @@ fn write_png(
     std::fs::create_dir_all(output_dir)
         .map_err(|error| format!("cannot create {}: {error}", output_dir.display()))?;
     let width = u32::try_from(image.width()).map_err(|_| "image width exceeds u32".to_owned())?;
-    let height = u32::try_from(image.height()).map_err(|_| "image height exceeds u32".to_owned())?;
+    let height =
+        u32::try_from(image.height()).map_err(|_| "image height exceeds u32".to_owned())?;
     // eframe enables egui/bytemuck, so this is the actual readback RGBA byte slice.
     let raster = RasterImage::new(width, height, image.as_raw().to_vec())
         .ok_or_else(|| "readback dimensions exceed the raster budget".to_owned())?;
     let bytes = encode_png(&raster).map_err(|error| format!("PNG encode failed: {error}"))?;
     // Fail closed if our deterministic encoder produced a profile we cannot read back exactly.
-    let decoded = decode_nalar_png(&bytes).map_err(|error| format!("PNG verify failed: {error}"))?;
+    let decoded =
+        decode_nalar_png(&bytes).map_err(|error| format!("PNG verify failed: {error}"))?;
     if decoded != raster {
         return Err("PNG verify failed: decoded pixels differ".to_owned());
     }
@@ -410,7 +408,8 @@ mod tests {
             viewport: GridViewport::default(),
             adapter: "test-adapter".to_owned(),
         };
-        let directory = std::env::temp_dir().join(format!("nalar-prototype-host-test-{}", std::process::id()));
+        let directory =
+            std::env::temp_dir().join(format!("nalar-prototype-host-test-{}", std::process::id()));
         let result = write_png(&directory, image, &request);
         assert!(result.is_ok());
         let _ = std::fs::remove_dir_all(directory);

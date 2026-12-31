@@ -604,7 +604,11 @@ pub fn export_svg(state: &AppState) -> String {
         if index != 0 {
             points.push(' ');
         }
-        points.push_str(&format!("{:.3},{:.3}", 20.0 + point.x * 760.0, 20.0 + (1.0 - point.y) * 180.0));
+        points.push_str(&format!(
+            "{:.3},{:.3}",
+            20.0 + point.x * 760.0,
+            20.0 + (1.0 - point.y) * 180.0
+        ));
     }
     let selected = state.selected.map_or_else(
         || "-".to_owned(),
@@ -684,7 +688,9 @@ pub fn notice_text(state: &AppState) -> String {
         Notice::DocumentRejected(error) => format!("{} {error}", tr(state.locale, "rejected")),
         Notice::Exported(kind) => format!("{} {kind}", tr(state.locale, "exported")),
         Notice::Artifact(message) => format!("{} {message}", tr(state.locale, "exported")),
-        Notice::HostUnavailable(service) => format!("{} {service}", tr(state.locale, "unavailable")),
+        Notice::HostUnavailable(service) => {
+            format!("{} {service}", tr(state.locale, "unavailable"))
+        }
         Notice::Error(error) => format!("{} {error}", tr(state.locale, "error")),
     }
 }
@@ -713,7 +719,11 @@ mod tests {
             zoom: 1.0,
         };
         let (x, y) = clamp_offset(viewport);
-        let range = visible_range(GridViewport { offset_x: x, offset_y: y, ..viewport });
+        let range = visible_range(GridViewport {
+            offset_x: x,
+            offset_y: y,
+            ..viewport
+        });
         assert!(range.end_row <= GRID_ROWS);
         assert!(range.end_col <= GRID_COLS);
         assert!(Cell::new(GRID_ROWS - 1, GRID_COLS - 1).is_some());
@@ -724,7 +734,16 @@ mod tests {
     fn locale_changes_grouping_and_clipboard_has_both_formats() {
         assert_eq!(format_integer(1_234_567, Locale::Id), "1.234.567");
         assert_eq!(format_integer(1_234_567, Locale::En), "1,234,567");
-        let payload = clipboard_payload(Locale::En, GridRange { first_row: 0, end_row: 2, first_col: 0, end_col: 2, complete: true });
+        let payload = clipboard_payload(
+            Locale::En,
+            GridRange {
+                first_row: 0,
+                end_row: 2,
+                first_col: 0,
+                end_col: 2,
+                complete: true,
+            },
+        );
         assert!(payload.text.contains("row\tC1\tC2\n"));
         assert!(payload.html.starts_with("<table>"));
         assert!(payload.html.contains("<td>1</td>"));
@@ -743,9 +762,21 @@ mod tests {
     #[test]
     fn document_input_is_bounded_and_utf8_checked() {
         let mut state = AppState::default();
-        reduce(&mut state, Intent::DropDocument(DocumentInput { name: "x.txt".into(), bytes: b"hello".to_vec() }));
+        reduce(
+            &mut state,
+            Intent::DropDocument(DocumentInput {
+                name: "x.txt".into(),
+                bytes: b"hello".to_vec(),
+            }),
+        );
         assert_eq!(state.document.unwrap().text, "hello");
-        reduce(&mut state, Intent::DropDocument(DocumentInput { name: "x.bin".into(), bytes: vec![0xff] }));
+        reduce(
+            &mut state,
+            Intent::DropDocument(DocumentInput {
+                name: "x.bin".into(),
+                bytes: vec![0xff],
+            }),
+        );
         assert!(matches!(state.notice, Notice::DocumentRejected(_)));
     }
 
