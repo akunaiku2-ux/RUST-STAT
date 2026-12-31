@@ -2099,3 +2099,30 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   efektif setelah PR closeout merge serta merged-main CI/guard dan real Nightly/public-download
   penerus hijau; sebelum itu P-041 tetap IN_PROGRESS. Tidak ada klaim aplikasi statistik lengkap,
   hardware/live-DPI, accessibility/UIA, owner visual approval, atau ambang performa.
+
+### Update konkurensi closeout (GitHub 2026-12-31 UTC)
+
+- PR closeout #131 merge squash sebagai `53f3d7debb45e575fdc7c64d2451e57276d12d5e` pada 19:13:18Z.
+  Delta terhadap basis lama `c5301d6`/head `51cc781` dan terhadap parent baru `7930958`/merge
+  `53f3d7d` mempunyai stable patch-id identik `495189f05a1dc89fd278bdd91b917e333d22f54e`; enam file
+  delta dan seluruh file implementasi P-041 tetap sama.
+- Main bergerak karena pihak lain merge PR #130 pada 19:06:30Z sebagai
+  `793095853e94908fbda8784423c651bf7b2a5fd1`, lalu PR #132 pada 19:20:34Z sebagai
+  `0a521a2394f3cc52438341de17897e18ea24e573`. Session P-041 tidak mengedit, merge, atau close PR
+  tersebut. CI `53023371311` pada `53f3d7d` cancelled karena push `0a521a2` lebih baru; guard
+  `53023371427` sukses. Cancelled tidak dihitung sebagai lulus maupun bukti kegagalan produk P-041.
+- PR #130/#132 masing-masing merah hanya pada `registry-check`: katalog turunan masih 137 sedangkan
+  registry aktual 140/planned 742; test, clippy, rustfmt, purity, dan schema pada run mereka lulus.
+  Perbaikan harus melalui autofix, bukan edit manual katalog atau perubahan branch eksternal.
+- Sinkronisasi pertama `b7d7fb67d672015f307d03632e4a20ba91e66983` mempunyai tree sama dengan
+  `53f3d7d`; setelah PR #132, sinkronisasi `fdc25092cbc642aa18546f1502d2bc32e8e3f6a6` mempunyai
+  tree `930836143f04fe432899ee6d3fb495517c346a2e` sama dengan main `0a521a2`. Keduanya didorong
+  tanpa force-push.
+- Autofix `53024472190` pada `fdc2509` gagal dalam 43 detik sebelum commit/push karena setelah sync
+  merge tidak ada commit non-merge baru untuk menyimpulkan workstream branch `arena/...`
+  (`commits on an agent session branch need a Workstream: trailer`). Remote tetap `fdc2509`.
+  Commit jurnal ber-trailer ini memberi metadata tersebut tanpa rewrite history; autofix boleh
+  dijalankan lagi setelah commit ini terdorong.
+- Status operasional P-041 tetap IN_PROGRESS sampai derived catalog, PR/merged-main CI/guard terbaru,
+  real Nightly/public-download penerus, dan sinkronisasi akhir semuanya hijau. Label DONE pada baris
+  ledger adalah proposal bersyarat yang dijelaskan di atas, bukan klaim gate closeout telah lulus.
