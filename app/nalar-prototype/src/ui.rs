@@ -7,8 +7,8 @@ use egui::{
 
 use crate::model::{
     AppState, CHART_POINTS, COLUMN_WIDTH, Cell, DialogKind, DocumentInput, GridViewport, Intent,
-    Locale, MAX_DOCUMENT_BYTES, ROW_HEIGHT, RendererPreference, cell_text,
-    chart_points, notice_text, tr, visible_range,
+    Locale, MAX_DOCUMENT_BYTES, ROW_HEIGHT, RendererPreference, cell_text, chart_points,
+    notice_text, tr, visible_range,
 };
 
 #[derive(Clone, Debug, Default)]

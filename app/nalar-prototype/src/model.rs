@@ -215,8 +215,9 @@ pub struct ClipboardPayload {
     pub html: String,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, Default)]
 pub enum Notice {
+    #[default]
     Ready,
     Selected(Cell),
     Copied(u64),
@@ -226,12 +227,6 @@ pub enum Notice {
     Artifact(String),
     HostUnavailable(&'static str),
     Error(String),
-}
-
-impl Default for Notice {
-    fn default() -> Self {
-        Self::Ready
-    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -510,7 +505,7 @@ pub fn format_integer(value: u64, locale: Locale) -> String {
     };
     let mut output = String::with_capacity(digits.len() + digits.len() / 3);
     for (index, character) in digits.chars().enumerate() {
-        if index != 0 && (digits.len() - index) % 3 == 0 {
+        if index != 0 && (digits.len() - index).is_multiple_of(3) {
             output.push(separator);
         }
         output.push(character);
