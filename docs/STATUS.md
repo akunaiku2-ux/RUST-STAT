@@ -43,14 +43,14 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | `purity src` | lulus |
 | `purity deps` | lulus |
 | Verifikasi referensi | belum ada (P-011, P-012) |
-| Ukuran/hash biner x86_64-pc-windows-msvc (debug) | 1732096 bytes; SHA-256 `ed838a96f2ece84e9d83a312f67676a2d1a588e4f6fcd3df4a5257ca7e8f65ed` |
-| Waktu mulai x86_64-pc-windows-msvc (debug) | 91.884 ms; metric `WaitForInputIdle`; P-010 hosted debug 796b241: dev 52379570233/job/162016334878; hash reproduced on 6519d5a dev 52378912480/job/162014051836 |
-| Ukuran/hash biner aarch64-pc-windows-msvc (debug) | 1385984 bytes; SHA-256 `6787d1ba88971bcc187ee80348268db50be207d9de4ac2387a14636f0d4b7c4e` |
-| Waktu mulai aarch64-pc-windows-msvc (debug) | 308.012 ms; metric `WaitForInputIdle`; P-010 hosted debug 796b241: dev 52379574493/job/162016350430; hash reproduced on 6519d5a dev 52378916689/job/162014067895 |
+| Ukuran/hash biner x86_64-pc-windows-msvc (debug) | 1800704 bytes; SHA-256 `278dd4daf75f408480354257deac910c7ed613fb0c55fde5511ed41571897bce` |
+| Waktu mulai x86_64-pc-windows-msvc (debug) | 61.982 ms; metric `WaitForInputIdle`; P-041 hosted debug 93ddfe2: ci 52979378719/job/164039264704; intentional portable product change; supersedes P-010-DEBUG-X64-BASELINE-003 |
+| Ukuran/hash biner aarch64-pc-windows-msvc (debug) | 1446400 bytes; SHA-256 `b79ee0b52ce6bac5f1147ac9e1eefe76375c3424557734b5777f40a674e9679a` |
+| Waktu mulai aarch64-pc-windows-msvc (debug) | 215.573 ms; metric `WaitForInputIdle`; P-041 hosted debug 93ddfe2: ci 52979378719/job/164039264712; intentional portable product change; supersedes P-010-DEBUG-ARM64-BASELINE-003 |
 | Ukuran/hash biner x86_64-pc-windows-msvc (release) | 833536 bytes; SHA-256 `ab78537d0a32e0f573f7fd739acfdd91a87844cf6ea5b0c24bd478058c993014` |
-| Waktu mulai x86_64-pc-windows-msvc (release) | 39.252 ms; metric `WaitForInputIdle`; P-041 hosted release 09e15cf: dev 52959429976/job/163968367521; development identity; reference only |
+| Waktu mulai x86_64-pc-windows-msvc (release) | 52.206 ms; metric `WaitForInputIdle`; P-041 hosted release e4da6cb: dev 52977830620/job/164029363868; development identity; reference only; supersedes P-041-RELEASE-X64-REFERENCE-001 |
 | Ukuran/hash biner aarch64-pc-windows-msvc (release) | 699392 bytes; SHA-256 `8482408c99e31a78ffc50c29e66557dcf406974fca5b59ae07917e7326ed2f02` |
-| Waktu mulai aarch64-pc-windows-msvc (release) | 103.055 ms; metric `WaitForInputIdle`; P-041 hosted release 09e15cf: dev 52959432957/job/163968378513; development identity; reference only |
+| Waktu mulai aarch64-pc-windows-msvc (release) | 302.383 ms; metric `WaitForInputIdle`; P-041 hosted release e4da6cb: dev 52977129023/job/164027048537; development identity; reference only; supersedes P-041-RELEASE-ARM64-REFERENCE-001 |
 
 ## Katalog metode
 
