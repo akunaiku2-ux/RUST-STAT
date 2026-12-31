@@ -30,10 +30,6 @@ use engine::{
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
 
-fn err_invalid(en: &str, id: &str) -> EngineError {
-    EngineError::new(ErrorCode::InvalidRequest, en.to_string(), id.to_string())
-}
-
 fn err_model(id: &str, en: &str) -> EngineError {
     EngineError::new(ErrorCode::InvalidRequest, id.to_string(), en.to_string())
 }
