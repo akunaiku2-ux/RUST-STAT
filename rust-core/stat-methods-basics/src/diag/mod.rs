@@ -536,7 +536,7 @@ impl Method for RocMethod {
             &["pROC on aSAH (outcome Poor against Good, predictor s100b; \
                  41 cases, 72 controls) as printed: area under the curve \
                  0.7314 with DeLong 95% confidence interval 0.6301 to \
-                 0.8326; see docs/literature/diag.md"],
+                 0.8326; AUC, DeLong interval and Youden point recomputed with scikit-learn 1.9.1 (P-103); see docs/literature/diag.md"],
         )
         .with_reference(hanley_mcneil_1982(
             "Kurva ROC, area di bawahnya, dan nilai tercetak pada data aSAH.",
@@ -585,7 +585,7 @@ impl Method for ConfusionMethod {
                  54 true negatives) as printed: sensitivity 0.8953488, \
                  specificity 0.6279070, positive predictive value \
                  0.8783270, accuracy 0.8284883721, kappa 0.5335968379 and \
-                 balanced accuracy 0.7616279; see docs/literature/diag.md"],
+                 balanced accuracy 0.7616279; metrics recomputed with scikit-learn 1.9.1 (P-103); see docs/literature/diag.md"],
         )
         .with_reference(hanley_mcneil_1982(
             "Definisi sensitivitas, spesifisitas, dan nilai duga untuk \

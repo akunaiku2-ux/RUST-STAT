@@ -290,7 +290,7 @@ impl Method for PatternMethod {
             &["R naniar miss_var_summary on the R airquality data (153 \
                  cases) as printed: Ozone 37 missing (24.2%), Solar.R 7 \
                  (4.58%), the other variables none; Ozone and Solar.R \
-                 missing together in 2 cases and 44 missing cells in all; \
+                 missing together in 2 cases and 44 missing cells in all; counts recomputed with numpy 2.4.6 (P-103); \
                  see docs/literature/missing.md"],
         )
         .with_reference(rubin_1976())
