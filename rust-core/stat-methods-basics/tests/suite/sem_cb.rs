@@ -3641,7 +3641,7 @@ const CBY3: [f64; 300] = [
     -0.3563562790,
 ];
 
-fncell(result: &MethodResult, table_id: &str, key: &str, row: usize) -> f64 {
+fn cell(result: &MethodResult, table_id: &str, key: &str, row: usize) -> f64 {
     numbers(table(result, table_id), key)[row]
 }
 
