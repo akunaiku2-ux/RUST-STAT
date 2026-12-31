@@ -44,4 +44,4 @@ Use it to test whether a series has a unit root, the usual first step before cho
 
 T2, compared with published values.
 
-- statsmodels adfuller on the sunspots series as printed in the stationarity notebook: statistic -2.837781, p-value 0.053076, 8 lags, 300 observations, critical values -3.452337/-2.871223/-2.571929; on macrodata unemp: -2.53646, p-value 0.10685, 9 lags, 193 observations; see docs/literature/econ-ts.md
+- statsmodels adfuller on the sunspots series as printed in the stationarity notebook: statistic -2.837781, p-value 0.053076, 8 lags, 300 observations, critical values -3.452337/-2.871223/-2.571929; on macrodata unemp: -2.53646, p-value 0.10685, 9 lags, 193 observations; recomputed with statsmodels 0.15.0 (P-104); see docs/literature/econ-ts.md

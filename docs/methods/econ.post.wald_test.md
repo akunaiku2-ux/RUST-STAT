@@ -42,4 +42,4 @@ The `coefficients` table repeats the underlying fit. The `wald_test` table repor
 
 T2, compared with published values.
 
-- statsmodels wald\_test on anchor (n=400): OLS F(2,396)=37.27400804 for a=b=0, logit chi2(2)=45.61668919; see docs/literature/econ-post.md
+- statsmodels wald\_test on anchor (n=400): OLS F(2,396)=37.27400804 for a=b=0, logit chi2(2)=45.61668919; recomputed with statsmodels 0.15.0 (P-104); see docs/literature/econ-post.md

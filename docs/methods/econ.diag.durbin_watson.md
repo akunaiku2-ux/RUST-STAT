@@ -37,4 +37,4 @@ This method has no options.
 
 T2, compared with published values.
 
-- statsmodels durbin\_watson on diff-log macrodata residuals: 1.9346813624; see docs/literature/econ-diag.md
+- statsmodels durbin\_watson on diff-log macrodata residuals: 1.9346813624; recomputed with statsmodels 0.15.0 (P-104); see docs/literature/econ-diag.md
