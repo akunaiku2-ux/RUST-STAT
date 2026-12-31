@@ -40,4 +40,4 @@ Use it to test jointly whether the first h residual autocorrelations are all zer
 
 T2, compared with published values.
 
-- statsmodels acorr\_ljungbox on diff-log macrodata residuals: h=20 LB 26.851740 p 0.139487, BP 25.368059; h=4 LB 8.331701 p 0.080156; model\_df 2 h=10 p 0.072326; see docs/literature/econ-diag.md
+- statsmodels acorr\_ljungbox on diff-log macrodata residuals: h=20 LB 26.851740 p 0.139487, BP 25.368059; h=4 LB 8.331701 p 0.080156; model\_df 2 h=10 p 0.072326; recomputed with statsmodels 0.15.0 (P-104); see docs/literature/econ-diag.md

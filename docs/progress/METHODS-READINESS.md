@@ -65,7 +65,7 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `general.diag.roc_auc` | T2 | pROC pada `aSAH` (AUC dan interval DeLong tercetak); diverifikasi silang scikit-learn 1.9.1 (P-103) | belum |
 | `general.diag.confusion_metrics` | T2 | contoh terdokumentasi caret `confusionMatrix` (nilai tercetak); diverifikasi silang scikit-learn 1.9.1 (P-103) | belum |
 | `general.missing.pattern_analysis` | T2 | naniar `miss_var_summary` pada `airquality` R (nilai tercetak); diverifikasi silang numpy 2.4.6 (P-103) | belum |
-| `econ.ts.unitroot_adf` | T2 | statsmodels `adfuller` pada sunspots dan macrodata (nilai tercetak) | belum |
+| `econ.ts.unitroot_adf` | T2 | statsmodels `adfuller` pada sunspots dan macrodata (nilai tercetak); diverifikasi silang statsmodels 0.15.0 (P-104) | belum |
 | `econ.ts.unitroot_pp` | T2 | arch `PhillipsPerron` pada inflasi macrodata (nilai tercetak) | belum |
 | `econ.ts.unitroot_kpss` | T2 | statsmodels `kpss` pada unemp macrodata (nilai tercetak) | belum |
 | `econ.ts.unitroot_zivot_andrews` | T2 | arch `ZivotAndrews` dan urca pada data Zivot-Andrews (nilai tercetak) | belum |
@@ -85,13 +85,13 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `econ.ts.egarch` | T2 | arch EGARCH pada 100*diff-log realgdp (nilai tercetak) | belum |
 | `econ.ts.gjr_garch` | T2 | arch GJR-GARCH pada 100*diff-log realgdp (nilai tercetak) | belum |
 | `econ.ts.forecast_eval` | T2 | statsmodels `diebold_mariano_test` pada diff-log realcons (nilai tercetak) | belum |
-| `econ.ts.acf_pacf` | T2 | statsmodels `acf`/`pacf` pada unemp macrodata (nilai tercetak) | belum |
+| `econ.ts.acf_pacf` | T2 | statsmodels `acf`/`pacf` pada unemp macrodata (nilai tercetak); diverifikasi silang statsmodels 0.15.0 (P-104) | belum |
 | `econ.diag.breusch_godfrey` | T2 | statsmodels `acorr_breusch_godfrey` pada residual regresi diff-log macrodata (nilai tercetak) | belum |
 | `econ.diag.arch_lm` | T2 | statsmodels `het_arch` pada residual regresi diff-log macrodata (nilai tercetak) | belum |
 | `econ.diag.breusch_pagan` | T2 | statsmodels `het_breuschpagan` pada regresi diff-log macrodata (nilai tercetak) | belum |
 | `econ.diag.jarque_bera` | T2 | statsmodels `jarque_bera` pada residual regresi diff-log macrodata (nilai tercetak) | belum |
-| `econ.diag.durbin_watson` | T2 | statsmodels `durbin_watson` pada residual regresi diff-log macrodata (nilai tercetak) | belum |
-| `econ.diag.ljung_box` | T2 | statsmodels `acorr_ljungbox` pada residual regresi diff-log macrodata (nilai tercetak) | belum |
+| `econ.diag.durbin_watson` | T2 | statsmodels `durbin_watson` pada residual regresi diff-log macrodata (nilai tercetak); diverifikasi silang statsmodels 0.15.0 (P-104) | belum |
+| `econ.diag.ljung_box` | T2 | statsmodels `acorr_ljungbox` pada residual regresi diff-log macrodata (nilai tercetak); diverifikasi silang statsmodels 0.15.0 (P-104) | belum |
 | `econ.diag.chow` | T2 | hitungan langsung rumus Chow pada regresi diff-log macrodata | belum |
 | `econ.diag.quandt_andrews` | T2 | hitungan langsung supF pada regresi diff-log macrodata; tabel kritis simulasi proses Andrews (1993) | belum |
 | `econ.diag.bai_perron` | T2 | program dinamis Bai-Perron pada regresi diff-log macrodata dan seri sintetik dua patahan | belum |
@@ -109,8 +109,8 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `econ.micro.margins` | T2 | statsmodels `get_margeff` logit dan Poisson pada data sintetik (n=400) | belum |
 | `econ.micro.tobit` | T2 | likelihood Tobit BFGS langsung pada data tersensor sintetik (n=300) | belum |
 | `econ.micro.heckman_two_step` | T2 | statsmodels `Probit` tahap pertama dan OLS manual dengan lambda (n=300) | belum |
-| `econ.micro.quantile_regression` | T2 | statsmodels `QuantReg` pada noise heteroskedastik (n=300) | belum |
-| `econ.post.wald_test` | T2 | statsmodels `wald_test` pada data sintetik (n=400) | belum |
+| `econ.micro.quantile_regression` | T2 | statsmodels `QuantReg` pada noise heteroskedastik (n=300); diverifikasi silang statsmodels 0.15.0 (P-104) | belum |
+| `econ.post.wald_test` | T2 | statsmodels `wald_test` pada data sintetik (n=400); diverifikasi silang statsmodels 0.15.0 (P-104) | belum |
 | `econ.post.lincom` | T2 | kombinasi linear manual dari kovarians statsmodels (n=400) | belum |
 | `econ.post.nlcom` | T2 | metode delta manual pada kovarians statsmodels (n=400) | belum |
 | `econ.post.likelihood_ratio_test` | T2 | 2(llf-llr) dan n log RSS pada data sintetik (n=400) | belum |

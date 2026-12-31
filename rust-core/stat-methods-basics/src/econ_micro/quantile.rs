@@ -254,7 +254,7 @@ impl Method for QuantileMethod {
         )
         .with_verification(
             VerificationLevel::Published,
-            &["statsmodels QuantReg on heteroskedastic anchor (n=300): q 0.5 beta 0.96232783, 1.93416914, 0.63285795 with SE 0.05614463, 0.05478750, 0.06037805, pseudo R2 0.6512601142; q 0.25 beta 0.42028627, 1.95388559, 0.53253842; q 0.75 beta 1.40747985, 1.91574713, 0.62828513; see docs/literature/econ-micro.md"],
+            &["statsmodels QuantReg on heteroskedastic anchor (n=300): q 0.5 beta 0.96232783, 1.93416914, 0.63285795 with SE 0.05614463, 0.05478750, 0.06037805, pseudo R2 0.6512601142; q 0.25 beta 0.42028627, 1.95388559, 0.53253842; q 0.75 beta 1.40747985, 1.91574713, 0.62828513; recomputed with statsmodels 0.15.0 (P-104); see docs/literature/econ-micro.md"],
         )
         .with_reference(koenker_bassett_1978())
     }
