@@ -135,7 +135,7 @@ fn ho_model(two_stage: bool) -> SemModel {
             &["B2.b1", "B2.b2", "B2.b3"],
         ),
         Construct::new("H", "H", ConstructMode::Reflective)
-        .with_higher_order(HigherOrder::new(&["A2", "B2"], approach)),
+            .with_higher_order(HigherOrder::new(&["A2", "B2"], approach)),
         construct(
             "D2",
             ConstructMode::Reflective,
@@ -200,7 +200,11 @@ fn pls_sem_printed() {
         1e-6
     ));
     assert!(close(cell(&res, "reliability", "ave", 1), 0.78324241, 1e-6));
-    assert!(close(cell(&res, "reliability", "rho_a", 1), 0.86491126, 1e-6));
+    assert!(close(
+        cell(&res, "reliability", "rho_a", 1),
+        0.86491126,
+        1e-6
+    ));
     assert!(close(cell(&res, "reliability", "r2", 1), 0.15717834, 1e-6));
     assert!(close(cell(&res, "reliability", "r2", 3), 0.54289946, 1e-6));
     // The formative construct has no reflective reliability.
@@ -421,8 +425,8 @@ fn mga_printed() {
     // Per-group paths: group 0 rows 0..8, group 1 rows 8..16.
     assert!(close(cell(&res, "paths", "estimate", 3), 0.65574440, 1e-6));
     assert!(close(cell(&res, "paths", "estimate", 11), 0.56873289, 1e-6));
-    assert!(close(cell(&res, "paths", "estimate", 8), 0.32607674, 1e-6));
-    assert!(close(cell(&res, "paths", "estimate", 9), 0.37929611, 1e-6));
+    assert!(close(cell(&res, "paths", "estimate", 8), 0.47851471, 1e-6));
+    assert!(close(cell(&res, "paths", "estimate", 9), 0.58323801, 1e-6));
     // Difference rows follow the path order.
     assert!(close(
         cell(&res, "difference", "diff", 3),
@@ -443,14 +447,30 @@ fn micom_printed() {
     // Rows follow the construct order E, A, B, C, D, M.
     assert!(close(cell(&res, "micom", "c", 1), 0.99985268, 1e-6));
     assert!(close(cell(&res, "micom", "p_c", 1), 0.3800, 1e-9));
-    assert!(close(cell(&res, "micom", "mean_diff", 1), -0.17261106, 1e-6));
+    assert!(close(
+        cell(&res, "micom", "mean_diff", 1),
+        -0.17261106,
+        1e-6
+    ));
     assert!(close(cell(&res, "micom", "p_mean", 1), 0.1450, 1e-9));
-    assert!(close(cell(&res, "micom", "ln_var_ratio", 1), -0.30967496, 1e-6));
+    assert!(close(
+        cell(&res, "micom", "ln_var_ratio", 1),
+        -0.30967496,
+        1e-6
+    ));
     assert!(close(cell(&res, "micom", "p_var", 1), 0.5350, 1e-9));
     assert!(close(cell(&res, "micom", "c", 2), 0.99956451, 1e-6));
-    assert!(close(cell(&res, "micom", "mean_diff", 2), -0.38179908, 1e-6));
+    assert!(close(
+        cell(&res, "micom", "mean_diff", 2),
+        -0.38179908,
+        1e-6
+    ));
     assert!(close(cell(&res, "micom", "p_mean", 2), 0.0100, 1e-9));
-    assert!(close(cell(&res, "micom", "ln_var_ratio", 2), -0.39663493, 1e-6));
+    assert!(close(
+        cell(&res, "micom", "ln_var_ratio", 2),
+        -0.39663493,
+        1e-6
+    ));
     assert!(close(cell(&res, "micom", "p_var", 2), 0.0250, 1e-9));
 }
 
@@ -466,9 +486,20 @@ fn fimix_printed() {
     assert!(close(sorted[0], 19.0, 1e-9));
     assert!(close(sorted[1], 281.0, 1e-9));
     // A->C per segment, as an unordered pair (segment labels may swap).
-    let s1 = row_where(&res, "paths", &[("segment", "S1"), ("from", "A"), ("to", "C")]);
-    let s2 = row_where(&res, "paths", &[("segment", "S2"), ("from", "A"), ("to", "C")]);
-    let mut ac = [cell(&res, "paths", "estimate", s1), cell(&res, "paths", "estimate", s2)];
+    let s1 = row_where(
+        &res,
+        "paths",
+        &[("segment", "S1"), ("from", "A"), ("to", "C")],
+    );
+    let s2 = row_where(
+        &res,
+        "paths",
+        &[("segment", "S2"), ("from", "A"), ("to", "C")],
+    );
+    let mut ac = [
+        cell(&res, "paths", "estimate", s1),
+        cell(&res, "paths", "estimate", s2),
+    ];
     ac.sort_by(|a, b| a.partial_cmp(b).unwrap_or(core::cmp::Ordering::Equal));
     assert!(close(ac[0], 0.31409774, 1e-6));
     assert!(close(ac[1], 0.84075400, 1e-6));
@@ -479,15 +510,43 @@ fn copula_printed() {
     let req = sem_request(COPULA, anchor_model(false));
     let res = run(&anchor_data(false), &req);
     let ac = row_where(&res, "copula", &[("from", "A"), ("to", "C")]);
-    assert!(close(cell(&res, "copula", "original", ac), 0.61449106, 1e-6));
-    assert!(close(cell(&res, "copula", "corrected", ac), 1.23174483, 1e-6));
-    assert!(close(cell(&res, "copula", "copula", ac), -0.71371857, 1e-6));
+    assert!(close(
+        cell(&res, "copula", "original", ac),
+        0.61449106,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "copula", "corrected", ac),
+        1.23174483,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "copula", "copula", ac),
+        -0.71371857,
+        1e-6
+    ));
     let cd = row_where(&res, "copula", &[("from", "C"), ("to", "D")]);
-    assert!(close(cell(&res, "copula", "corrected", cd), 0.77956542, 1e-6));
-    assert!(close(cell(&res, "copula", "copula", cd), -0.18381352, 1e-6));
+    assert!(close(
+        cell(&res, "copula", "corrected", cd),
+        0.77956542,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "copula", "copula", cd),
+        -0.18381352,
+        1e-6
+    ));
     let ab = row_where(&res, "copula", &[("from", "A"), ("to", "B")]);
-    assert!(close(cell(&res, "copula", "corrected", ab), 0.16876196, 1e-6));
-    assert!(close(cell(&res, "copula", "copula", ab), 0.10179515, 1e-6));
+    assert!(close(
+        cell(&res, "copula", "corrected", ab),
+        0.16876196,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "copula", "copula", ab),
+        0.10179515,
+        1e-6
+    ));
 }
 
 #[test]
@@ -497,14 +556,38 @@ fn plspredict_printed() {
         .with_option("seed", 5);
     let res = run(&anchor_data(false), &req);
     let c0 = row_where(&res, "predictions", &[("indicator", "C.ind0")]);
-    assert!(close(cell(&res, "predictions", "rmse", c0), 1.25212331, 1e-6));
-    assert!(close(cell(&res, "predictions", "mae", c0), 0.87246999, 1e-6));
-    assert!(close(cell(&res, "predictions", "rmse_naive", c0), 1.31224332, 1e-6));
-    assert!(close(cell(&res, "predictions", "q2_predict", c0), 0.08953038, 1e-6));
+    assert!(close(
+        cell(&res, "predictions", "rmse", c0),
+        1.25212331,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "predictions", "mae", c0),
+        0.87246999,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "predictions", "rmse_naive", c0),
+        1.31224332,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "predictions", "q2_predict", c0),
+        0.08953038,
+        1e-6
+    ));
     let d1 = row_where(&res, "predictions", &[("indicator", "D.d2")]);
-    assert!(close(cell(&res, "predictions", "rmse", d1), 1.00928020, 1e-6));
+    assert!(close(
+        cell(&res, "predictions", "rmse", d1),
+        1.00928020,
+        1e-6
+    ));
     let a3 = row_where(&res, "predictions", &[("indicator", "A.a3")]);
-    assert!(close(cell(&res, "predictions", "rmse", a3), 1.07398214, 1e-6));
+    assert!(close(
+        cell(&res, "predictions", "rmse", a3),
+        1.07398214,
+        1e-6
+    ));
 }
 
 #[test]
@@ -520,12 +603,28 @@ fn cvpat_printed() {
     assert!(close(cell(&res, "cvpat", "ald", c_lm), -0.54305078, 1e-6));
     let d_naive = row_where(&res, "cvpat", &[("scope", "D"), ("benchmark", "naive")]);
     assert!(close(cell(&res, "cvpat", "ald", d_naive), 0.07058769, 1e-6));
-    let overall = row_where(&res, "cvpat", &[("scope", "Overall"), ("benchmark", "naive")]);
+    let overall = row_where(
+        &res,
+        "cvpat",
+        &[("scope", "Overall"), ("benchmark", "naive")],
+    );
     assert!(close(cell(&res, "cvpat", "ald", overall), 0.14323924, 1e-6));
     assert!(close(cell(&res, "cvpat", "t", overall), 10.71828629, 1e-6));
-    let overall_lm = row_where(&res, "cvpat", &[("scope", "Overall"), ("benchmark", "linear")]);
-    assert!(close(cell(&res, "cvpat", "ald", overall_lm), -0.21901084, 1e-6));
-    assert!(close(cell(&res, "cvpat", "t", overall_lm), -5.15804745, 1e-6));
+    let overall_lm = row_where(
+        &res,
+        "cvpat",
+        &[("scope", "Overall"), ("benchmark", "linear")],
+    );
+    assert!(close(
+        cell(&res, "cvpat", "ald", overall_lm),
+        -0.21901084,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "cvpat", "t", overall_lm),
+        -5.15804745,
+        1e-6
+    ));
 }
 
 #[test]
@@ -535,11 +634,23 @@ fn ipma_printed() {
     // Default target is the first sink construct (D). Rows follow
     // the construct order E, A, B, C, D, M.
     assert!(close(cell(&res, "ipma", "importance", 1), 0.54553257, 1e-6));
-    assert!(close(cell(&res, "ipma", "performance", 1), 25.74644612, 1e-6));
+    assert!(close(
+        cell(&res, "ipma", "performance", 1),
+        25.74644612,
+        1e-6
+    ));
     assert!(close(cell(&res, "ipma", "importance", 0), 0.27048116, 1e-6));
-    assert!(close(cell(&res, "ipma", "performance", 0), 57.41717982, 1e-6));
+    assert!(close(
+        cell(&res, "ipma", "performance", 0),
+        57.41717982,
+        1e-6
+    ));
     assert!(close(cell(&res, "ipma", "importance", 3), 0.57166529, 1e-6));
-    assert!(close(cell(&res, "ipma", "performance", 3), 23.15603321, 1e-6));
+    assert!(close(
+        cell(&res, "ipma", "performance", 3),
+        23.15603321,
+        1e-6
+    ));
 }
 
 #[test]

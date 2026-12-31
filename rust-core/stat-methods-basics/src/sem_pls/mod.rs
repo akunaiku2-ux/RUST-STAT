@@ -30,6 +30,9 @@ use engine::{
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
 
+/// Bootstrap replicate path coefficients, stacked.
+type BetaStack = Vec<Vec<Vec<Option<f64>>>>;
+
 fn err_model(id: &str, en: &str) -> EngineError {
     EngineError::new(ErrorCode::InvalidRequest, id.to_string(), en.to_string())
 }
@@ -257,6 +260,7 @@ fn validate_sem(cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationRepor
     report
 }
 
+#[allow(clippy::too_many_arguments)]
 fn descriptor(
     mid: &str,
     title_id: &str,
@@ -721,7 +725,7 @@ impl Method for BootstrapMethod {
             let n = fit.n;
             let mut rng = Rng::new(seed);
             let j_count = spec.ids.len();
-            let mut boot_beta: Vec<Vec<Vec<Option<f64>>>> = Vec::new();
+            let mut boot_beta: BetaStack = Vec::new();
             let mut boot_load: Vec<Vec<Vec<f64>>> = Vec::new();
             for _ in 0..reps {
                 cx.check_cancelled()?;
@@ -1205,10 +1209,10 @@ impl Method for HigherOrderMethod {
                                 if a == b {
                                     continue;
                                 }
-                                if let (Some(na), Some(nb)) = (remap1(a), remap1(b)) {
-                                    if seen1.insert((na, nb)) {
-                                        paths1.push((na, nb));
-                                    }
+                                if let (Some(na), Some(nb)) = (remap1(a), remap1(b))
+                                    && seen1.insert((na, nb))
+                                {
+                                    paths1.push((na, nb));
                                 }
                             }
                         }
@@ -1401,12 +1405,13 @@ impl Method for MgaMethod {
             let glabel = format!("G{}", gi + 1);
             for (pi, &(f, t)) in spec.paths.iter().enumerate() {
                 let p = perm_counts[pi] as f64 / reps as f64;
-                let mut row = Vec::new();
-                row.push(txt_cell(&spec.names[f]));
-                row.push(txt_cell(&spec.names[t]));
-                row.push(txt_cell(&glabel));
-                row.push(num_cell(Some(diff_obs[pi]), &reason));
-                row.push(num_cell(Some(p), &reason));
+                let row = vec![
+                    txt_cell(&spec.names[f]),
+                    txt_cell(&spec.names[t]),
+                    txt_cell(&glabel),
+                    num_cell(Some(diff_obs[pi]), &reason),
+                    num_cell(Some(p), &reason),
+                ];
                 diff_tbl.row(row);
             }
         }
@@ -1519,8 +1524,7 @@ impl Method for MicomMethod {
             }
             let mut mean_diffs = Vec::with_capacity(j_count);
             let mut lnvars: Vec<Option<f64>> = Vec::with_capacity(j_count);
-            for j in 0..j_count {
-                let s = &pooled_fit.scores[j];
+            for s in &pooled_fit.scores {
                 let s0: Vec<f64> = (0..n).filter(|&i| labels[i] == 0).map(|i| s[i]).collect();
                 let s1: Vec<f64> = (0..n).filter(|&i| labels[i] == 1).map(|i| s[i]).collect();
                 let m0 = s0.iter().sum::<f64>() / s0.len() as f64;
@@ -1611,14 +1615,15 @@ impl Method for MicomMethod {
                 }
                 None => None,
             };
-            let mut row = Vec::new();
-            row.push(txt_cell(&spec.names[j]));
-            row.push(num_cell(cs_obs[j], &reason));
-            row.push(num_cell(p_le(cs_obs[j], &perm_cs[j]), &reason));
-            row.push(num_cell(Some(md_obs[j]), &reason));
-            row.push(num_cell(p_two(md_obs[j], &perm_md[j]), &reason));
-            row.push(num_cell(lv_obs[j], &reason));
-            row.push(num_cell(p_lv, &reason));
+            let row = vec![
+                txt_cell(&spec.names[j]),
+                num_cell(cs_obs[j], &reason),
+                num_cell(p_le(cs_obs[j], &perm_cs[j]), &reason),
+                num_cell(Some(md_obs[j]), &reason),
+                num_cell(p_two(md_obs[j], &perm_md[j]), &reason),
+                num_cell(lv_obs[j], &reason),
+                num_cell(p_lv, &reason),
+            ];
             tbl.row(row);
         }
         result.push(tbl.build());
@@ -1703,8 +1708,10 @@ impl Method for FimixMethod {
                 let base_sz = n / segments;
                 let rem = n % segments;
                 let mut start = 0;
-                for k in 0..segments {
-                    let sz = base_sz + usize::from(k < rem);
+                let sizes: Vec<usize> = (0..segments)
+                    .map(|k| base_sz + usize::from(k < rem))
+                    .collect();
+                for (k, &sz) in sizes.iter().enumerate() {
                     for &i in &idx[start..start + sz] {
                         resp[i][k] = 1.0;
                     }
@@ -1755,8 +1762,8 @@ impl Method for FimixMethod {
                             dens_k[i] *= norm_c * libm::exp(-0.5 * e * e / sigma2);
                         }
                     }
-                    for i in 0..n {
-                        dens[i][k] = dens_k[i];
+                    for (row, &src) in dens.iter_mut().zip(dens_k.iter()) {
+                        row[k] = src;
                     }
                 }
                 let mut ll = 0.0;
@@ -1773,8 +1780,8 @@ impl Method for FimixMethod {
                     if rs == 0.0 {
                         rs = 1.0;
                     }
-                    for k in 0..segments {
-                        resp[i][k] /= rs;
+                    for value in &mut resp[i] {
+                        *value /= rs;
                     }
                 }
                 let done = match prev_ll {
@@ -1789,8 +1796,8 @@ impl Method for FimixMethod {
             let mut hard = vec![0usize; n];
             for i in 0..n {
                 let mut best = 0;
-                for k in 1..segments {
-                    if resp[i][k] > resp[i][best] {
+                for (k, &value) in resp[i].iter().enumerate().skip(1) {
+                    if value > resp[i][best] {
                         best = k;
                     }
                 }

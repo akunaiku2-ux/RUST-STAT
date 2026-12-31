@@ -115,8 +115,8 @@ pub fn solve_lin(a_in: &[Vec<f64>], b_in: &[f64]) -> Option<Vec<f64>> {
     for col in 0..n {
         let mut piv = col;
         let mut best = a[col][col].abs();
-        for r in (col + 1)..n {
-            let v = a[r][col].abs();
+        for (r, row) in a.iter().enumerate().skip(col + 1) {
+            let v = row[col].abs();
             if v > best {
                 best = v;
                 piv = r;
@@ -582,10 +582,10 @@ pub fn plsc_betas(
 fn adjacency(beta: &[Vec<Option<f64>>]) -> Vec<Vec<(usize, f64)>> {
     let j_count = beta.len();
     let mut adj: Vec<Vec<(usize, f64)>> = vec![Vec::new(); j_count];
-    for t in 0..j_count {
-        for f in 0..j_count {
-            if let Some(w) = beta[t][f] {
-                adj[f].push((t, w));
+    for (t, row) in beta.iter().enumerate() {
+        for (f, w) in row.iter().enumerate() {
+            if let Some(w) = w {
+                adj[f].push((t, *w));
             }
         }
     }
@@ -674,7 +674,7 @@ pub fn norm_ppf(p: f64) -> f64 {
         -3.969683028665376e+01,
         2.209460984245205e+02,
         -2.759285984469534e+02,
-        1.383577518672690e+02,
+        1.383_577_518_672_69e2,
         -3.066479806614716e+01,
         2.506628277459239e+00,
     ];
@@ -701,7 +701,7 @@ pub fn norm_ppf(p: f64) -> f64 {
     ];
     let p_low = 0.02425;
     let p_high = 1.0 - p_low;
-    if p < p_low {
+    let x = if p < p_low {
         let q = (-2.0 * libm::log(p)).sqrt();
         (((((C[0] * q + C[1]) * q + C[2]) * q + C[3]) * q + C[4]) * q + C[5])
             / ((((D[0] * q + D[1]) * q + D[2]) * q + D[3]) * q + 1.0)
@@ -714,7 +714,13 @@ pub fn norm_ppf(p: f64) -> f64 {
         let q = (-2.0 * libm::log(1.0 - p)).sqrt();
         -(((((C[0] * q + C[1]) * q + C[2]) * q + C[3]) * q + C[4]) * q + C[5])
             / ((((D[0] * q + D[1]) * q + D[2]) * q + D[3]) * q + 1.0)
-    }
+    };
+    // One Halley refinement step drives the Acklam approximation to
+    // near machine precision; the Gaussian copula transform needs it
+    // because the copula term is highly collinear with the score.
+    let e = 0.5 * (1.0 + libm::erf(x / core::f64::consts::SQRT_2)) - p;
+    let u = e * (2.0 * core::f64::consts::PI).sqrt() * libm::exp(x * x / 2.0);
+    x - u / (1.0 + x * u / 2.0)
 }
 
 /// Gaussian copula transform: Phi^-1(rank / (n + 1)) with
@@ -831,9 +837,9 @@ pub fn predict_scores(fit: &Fit, blocks_test: &[Vec<Vec<f64>>]) -> (Vec<Vec<f64>
     }
     // topological order from the estimated beta matrix
     let mut preds: Vec<Vec<usize>> = vec![Vec::new(); j_count];
-    for t in 0..j_count {
-        for f in 0..j_count {
-            if fit.beta[t][f].is_some() {
+    for (t, row) in fit.beta.iter().enumerate() {
+        for (f, w) in row.iter().enumerate() {
+            if w.is_some() {
                 preds[t].push(f);
             }
         }
