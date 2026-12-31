@@ -218,7 +218,7 @@ fn read_blocks(
 /// Read blocks for an explicit per-construct indicator-name layout.
 fn read_blocks_for(
     group: &crate::frame::Group<'_>,
-    spec: &SemSpec,
+    _spec: &SemSpec,
     layout: &[Vec<String>],
 ) -> Result<Vec<Vec<Vec<f64>>>, EngineError> {
     let mut all_names: Vec<String> = Vec::new();
@@ -926,14 +926,6 @@ impl Method for ModerationMethod {
             let j_count = spec.ids.len();
             for &(mo, f, t, approach) in &spec.moderations {
                 let (inter_col, approach_txt): (Vec<Vec<f64>>, &str) = match approach {
-                    ModerationApproach::TwoStage => {
-                        let prod: Vec<f64> = base.scores[f]
-                            .iter()
-                            .zip(base.scores[mo].iter())
-                            .map(|(a, b)| a * b)
-                            .collect();
-                        (vec![prod], "two_stage")
-                    }
                     ModerationApproach::Product => {
                         let (zf, _, _) = engine::standardize_cols(&blocks[f]);
                         let (zm, _, _) = engine::standardize_cols(&blocks[mo]);
@@ -949,6 +941,14 @@ impl Method for ModerationMethod {
                             }
                         }
                         (cols, "product_indicator")
+                    }
+                    _ => {
+                        let prod: Vec<f64> = base.scores[f]
+                            .iter()
+                            .zip(base.scores[mo].iter())
+                            .map(|(a, b)| a * b)
+                            .collect();
+                        (vec![prod], "two_stage")
                     }
                 };
                 let mut new_blocks = blocks.clone();
@@ -1144,7 +1144,7 @@ impl Method for HigherOrderMethod {
                         }
                     }
                 }
-                HigherOrderApproach::TwoStage => {
+                _ => {
                     let j_count = spec.ids.len();
                     let is_ho = |j: usize| spec.higher_order[j].is_some();
                     // stage 1: non-HO constructs, HO paths expanded to lowers
@@ -1292,7 +1292,7 @@ impl Method for MgaMethod {
                 "Multi-group analysis requires at least two split groups.",
             ));
         }
-        let mut group_blocks: Vec<Vec<Vec<f64>>> = Vec::new();
+        let mut group_blocks: Vec<Vec<Vec<Vec<f64>>>> = Vec::new();
         let mut group_splits: Vec<Vec<Words>> = Vec::new();
         for group in &client_groups {
             group_blocks.push(read_blocks(group, &spec)?);
