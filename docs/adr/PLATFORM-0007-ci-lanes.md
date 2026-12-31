@@ -40,9 +40,12 @@ The agent has no local toolchain and cannot read run logs. `main` has no branch 
 - P-006.1 adds the D.4 `upload_screenshot` boolean (default false). `xtask` removes cached PNGs,
   moves each fresh `smoke.png` out of the general artifact paths into `target/dev-screenshots/`, and
   writes source/byte/SHA-256 manifest evidence. The general artifact does not include that staging
-  directory. A separate conditional upload is fail-closed with `if-no-files-found: error`, so true
-  requires fresh evidence and false uploads no screenshot. Keeping selection and validation in Rust
-  avoids unsupported artifact-action exclusion syntax and shell logic in YAML.
+  directory. No empty-manifest artifact is created. A separate conditional upload is gated by the
+  Rust step's `screenshots_ready` output and fail-closed with `if-no-files-found: error`, so true
+  requires fresh evidence and false uploads no screenshot. Separate by-name hosted downloads avoid
+  v8's single-match pattern flattening; a verify step checks the stored bytes, manifest membership,
+  sizes, and hashes rather than trusting only pre-upload staging. Keeping selection and validation in
+  Rust avoids unsupported artifact-action exclusion syntax and shell logic in YAML.
 
 ## Alternatives
 

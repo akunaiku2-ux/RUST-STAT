@@ -2187,3 +2187,29 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   `docs/ci/README.md`/ADR `PLATFORM-0007` mengikuti desain ini. Format, autofix, hosted exact-head,
   run x64/ARM64 true/false, inspeksi artefak, kasus negatif, PR/merged-main, closeout, dan
   sinkronisasi masih menjadi gate sebelum DONE.
+
+### P-006.1: temuan hosted dan penguatan fail-closed
+
+- Autofix `53030834507` sukses dan membuat `ccb79290f649a7d4db0aecc2589ab5a0d03c3444`; guard
+  `53031020730`/job `164207192025` dan fast `53031017470`/job `164207183050` lulus pada head itu.
+  Fast mencakup rustfmt, clippy Linux/Windows, test workspace, purity, registry, schema, dan lint.
+- Run negatif `53032394266` pada head tersebut gagal dengan annotation yang benar `screenshot upload
+  was requested, but the experiment produced no fresh smoke.png`; test workflow yang dipilih lulus.
+  Namun inspection job/artefak menemukan step upload tetap sukses dan membuat artefak 201 byte
+  berisi manifes kosong. Ini adalah celah implementasi, bukan acceptance. Run positif pada head lama
+  juga tidak akan dipakai sebagai bukti head perbaikan.
+- Perbaikan: tidak membuat staging/manifes sama sekali bila tidak ada PNG; menggabungkan kegagalan
+  eksperimen dan missing screenshot; upload hanya bila output `screenshots_ready=true` berasal dari
+  koleksi berhasil dengan bukti yang disyaratkan. Step tetap mempunyai `if-no-files-found: error`.
+- Unduhan artefak lokal melalui API dialihkan ke `productionresultssa8.blob.core.windows.net` dan
+  diblokir egress sebelum byte diterima. Karena itu workflow kini mengunduh artefak run pada runner
+  dengan `actions/download-artifact@v8`, lalu internal command `verify-artifacts` memeriksa byte yang
+  benar-benar tersimpan. Dua download by-name ke `general/` dan `screenshots/` dipakai karena source
+  v8 menunjukkan pattern dengan satu kecocokan diratakan langsung ke `path`; direktori verifikasi juga
+  dibersihkan sebelum eksperimen agar cache tidak menjadi bukti basi. Verifier memeriksa: tidak ada
+  `smoke.png` di artefak umum, artefak screenshot ada hanya saat
+  diminta, tidak ada file tak bermanifes, path relatif aman, serta ukuran/SHA-256 cocok. Notice dan
+  ringkasan job mencatat hasilnya. Tes unit mencakup tamper hash, file ekstra, artefak tak diharapkan,
+  dan PNG bocor.
+- Semua run/head sebelum perbaikan ini bersifat historis. P-006.1 tetap IN_PROGRESS sampai head baru
+  lulus seluruh gate hosted dan closeout.

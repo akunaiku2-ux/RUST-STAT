@@ -52,11 +52,18 @@ cleans only `nalar-windows` before linking, then uploads the real executable, `S
 For screenshot evidence, `cargo xtask dev windows` first removes cached `smoke.png` files, then moves
 fresh PNGs out of the general artifact paths into `target/dev-screenshots/` with a JSON manifest of
 source paths, byte lengths, and SHA-256 hashes. The general artifact never includes that staging
-directory, so the default `upload_screenshot=false` uploads no screenshot. When true, a separate
-`dev-windows-<target>-screenshots` artifact is required (`if-no-files-found: error`); an experiment
-that produces no fresh PNG fails instead of silently reusing stale evidence. The job summary records
-the choice, staged paths, sizes, and hashes. These runs set no commit status and never count as a
-check. Reference verification (`dev-oracle`) comes with the harness (P-012).
+directory, so the default `upload_screenshot=false` uploads no screenshot. No staging directory or
+empty manifest is created when there is no PNG. When true, a separate
+`dev-windows-<target>-screenshots` artifact is required (`if-no-files-found: error`) and is gated by
+the `screenshots_ready=true` step output; an experiment that produces no fresh PNG fails instead of
+silently reusing stale evidence or uploading an empty manifest. The job summary records the choice,
+staged paths, sizes, and hashes. After upload, `actions/download-artifact` retrieves the stored
+artifacts on the runner and `cargo xtask dev windows` with internal command `verify-artifacts`
+checks the general artifact for leaked `smoke.png`, requires the screenshot artifact exactly when
+requested, and compares every uploaded file, size, and SHA-256 with the manifest. Separate by-name
+downloads keep paths deterministic when only the general artifact exists. These runs set no commit
+status and never count as a check. Reference verification (`dev-oracle`) comes with the harness
+(P-012).
 
 ## Repository quality
 
