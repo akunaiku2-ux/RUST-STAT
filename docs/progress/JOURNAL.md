@@ -1958,3 +1958,33 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   tepat sebelum memindahkan ref tag dan mengganti aset, lalu verifikasi mengunduh URL publik tanpa token dan
   mengulang hash/purity/startup/empat launch. Kode ini belum di-commit, belum lulus compiler/clippy/runner,
   dan belum dijalankan sebagai dry-run. Tidak ada tag, rilis, publikasi, atau klaim DONE.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), diagnostik dan perbaikan host Start P-041
+
+- Guard `52963630890` pada `86df826` hijau setelah tiga job `if` memakai konteks yang diizinkan
+  actionlint; default manual tetap `publish=false`. CI fast `52963360202` pada `a1ce39b` lulus
+  rustfmt, clippy Linux/Windows, tes, doc dan lockfile. Job Windows pada run itu tidak dijadikan
+  acceptance: keduanya merah hanya pada drift ukuran/SHA debug terhadap baseline P-010 lama,
+  sedangkan smoke awal lulus. Baseline akan diukur dan dicatat terpisah setelah kode final stabil.
+- Run diagnostik `52975543658` tetap gagal pada marker. Run `52976288848` kemudian membuktikan
+  host menemukan exact Start dan menjalankan `SW_MINIMIZE`, tetapi Start menjadi `iconic=true`
+  sementara tetap `visible=true` pada rect besar/occluding `[0,0,1024,720]`; matcher lama salah
+  menganggap iconic sebagai cleared. Agreement marker akhir tetap `0.7459151785714285`, bukan
+  hasil yang dilonggarkan atau dihapus. Diagnostik disimpan sebelum pesan JSON yang dipotong
+  annotation agar bukti PID/visibility/geometri tetap terlihat.
+- Head `e4da6cb` mengubah hanya host: `SW_HIDE` untuk exact hosted ARM64 Start yang sama, serta
+  syarat cleared berbasis visibility/geometri, bukan flag iconic. Shell tidak ditutup, produk tidak
+  memanipulasi foreign window, dan gate 0.90/screen-client tidak berubah. ARM64 `52977129023`
+  pada head itu **lulus lengkap**: EXE 699.392 byte/SHA-256
+  `8482408c99e31a78ffc50c29e66557dcf406974fca5b59ae07917e7326ed2f02`, ZIP 374.307 byte,
+  notices 82.132 byte, marker 640×420/821 colours/agreement 0.987, dan marker/argument/standard/
+  fallback semuanya exit 0 dengan writes pada root data yang dipilih. Startup dist 302.383 ms;
+  marker 63.818 ms, argument 73.876 ms, standard 47.303 ms, fallback 125.029 ms (fallback bukan
+  baseline). Ini bukti dev hosted, bukan artefak Nightly final. x64 `52977830620` dijalankan
+  terpisah dan belum diklaim saat entri ini ditulis.
+- Jalur publikasi tidak lagi menulis atau mensyaratkan `target_commitish` untuk rolling tag;
+  identitas memakai ref tag langsung ke exact SHA dan manifest. Tidak ada tag, release, publikasi,
+  dry-run Nightly, atau klaim DONE. Saat sandbox di-clone ulang ke base, backup lengkap disimpan
+  sebagai `target/p041-recovery/pre-head-recovery-20261231.tar.gz`; HEAD/index dipulihkan dengan
+  `reset --mixed` ke ref eksplisit `86df826` tanpa menimpa file, lalu hanya delta diagnostik yang
+  dilanjutkan.

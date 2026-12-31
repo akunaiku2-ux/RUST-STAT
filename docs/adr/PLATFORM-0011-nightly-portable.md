@@ -130,10 +130,23 @@ startup evidence, smoke identity, and EXE/ZIP hashes; assembly rejects mismatche
 four architecture assets plus `SHA256SUMS`, `BUILD-INFO.txt`, and a local manifest. Publication
 revalidates the checkout and assembled bytes, rechecks CI/guard immediately before mutation, moves
 `refs/tags/nightly` itself, uploads six canonical assets with `--clobber`, and removes unexpected
-old assets. Public verification compares downloaded metadata with the pre-publication manifest,
+old assets. It does not rewrite or require `target_commitish`: GitHub can ignore that creation-time
+field for an existing tag, so the directly verified tag-to-commit ref and exact-SHA manifest are the
+rolling identity. Public verification compares downloaded metadata with the pre-publication manifest,
 uses unauthenticated HTTPS curl downloads, and repeats hash, package/PE purity, startup, and real
 portable launches. These commands and `nightly.yml` still require hosted dry-run evidence; their
 presence is not a publication or DONE claim.
+
+### Hosted ARM64 occluder correction
+
+The first host monitor used `SW_MINIMIZE`, but diagnostic run `52976288848` proved that this only
+made the exact Start window iconic while it remained visible at `[0,0,1024,720]`; the product
+capture still failed. The host now requires visible occlusion to disappear and uses `SW_HIDE` only
+for the same exact hosted ARM64 class/title/PID/geometry match. It never closes the shell process
+and the product does not manipulate foreign windows. On implementation head `e4da6cb`, ARM64
+`52977129023` passed the EXE checks and all four portable launches; marker capture was 640×420,
+821 colours, agreement 0.987, with clean exit and approved data-root writes. This is hosted dev
+evidence only, not a Nightly dry-run, publication, or final-head acceptance claim.
 
 ## Alternatives
 

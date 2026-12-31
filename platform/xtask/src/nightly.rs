@@ -795,19 +795,18 @@ fn publish(root: &Path) -> Result<ExitCode, String> {
             validate_release(&release)?;
             let id = json_id(&release, "id")?;
             let path = format!("repos/{}/releases/{id}", context.repository);
-            let target = format!("target_commitish={}", context.sha);
             let body = format!(
                 "body={}",
                 std::fs::read_to_string(&notes)
                     .map_err(|error| format!("cannot read release notes: {error}"))?
             );
+            // target_commitish is creation-time input and is ignored for an existing tag. The
+            // explicitly moved tag ref and the exact-SHA build manifest are the rolling identity.
             github::gh(&[
                 "api",
                 "--method",
                 "PATCH",
                 &path,
-                "-f",
-                &target,
                 "-f",
                 "name=Nalar Nightly",
                 "-f",
@@ -945,9 +944,9 @@ fn validate_published(context: &Context, assembled: &Assembled) -> Result<Vec<St
     let release = find_release(context)?
         .ok_or_else(|| "nightly release is missing after publication".to_string())?;
     validate_release(&release)?;
-    if release["target_commitish"].as_str() != Some(context.sha.as_str()) {
-        return Err("release target_commitish differs from the verified commit".into());
-    }
+    expect_string(&release, "tag_name", "nightly")?;
+    // Do not require or rewrite target_commitish here: GitHub ignores it when the tag already
+    // exists. The direct tag-to-commit check above is the authoritative rolling-release identity.
     let release_id = json_id(&release, "id")?;
     let assets = release_assets(context, &release_id)?;
     let mut names = assets

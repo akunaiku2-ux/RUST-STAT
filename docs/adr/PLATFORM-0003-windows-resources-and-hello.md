@@ -69,11 +69,15 @@ layouts, so they can be emitted directly without invoking `rc.exe` or `cvtres.ex
    tests. Only the CI host matches an exact visible full-screen `Windows.UI.Core.CoreWindow` titled
    `Microsoft account` and posts a bounded, verified `WM_CLOSE`. A host-side monitor also matches
    only the exact hosted ARM64 `Start` class/title, another PID, and geometry covering the screen
-   centre, then uses bounded, verified `ShowWindowAsync(SW_MINIMIZE)` before and during launch; it
-   does not close the shell process. Product startup never closes or minimizes foreign windows.
-   Foreground and occlusion diagnostics remain visible. Visibility, non-iconic state, real
-   screen-pixel agreement (>= 0.90), process exit, and destruction are checked without a lower
-   threshold or synthetic-image fallback.
+   centre, then uses bounded, verified `ShowWindowAsync(SW_HIDE)` before and during launch; it
+   does not close the shell process. Product startup never closes, minimizes, or hides foreign
+   windows. Diagnostic run `52976288848` showed why `SW_MINIMIZE` was insufficient: Start became
+   iconic but remained visible at `[0,0,1024,720]`, so iconic state alone is not accepted as
+   cleared. On `e4da6cb`, ARM64 run `52977129023` hid only the exact matched Start window and
+   passed all four real portable launches; marker capture was 640×420 with agreement 0.987.
+   Foreground and occlusion diagnostics remain visible. Visibility and geometry, real screen-pixel
+   agreement (>= 0.90), process exit, and destruction are checked without a lower threshold or
+   synthetic-image fallback.
 
 ## Consequences
 
