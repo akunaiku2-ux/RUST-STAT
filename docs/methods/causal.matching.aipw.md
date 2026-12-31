@@ -40,4 +40,4 @@ The `effect` table reports the ATE with standard error, z and p-value. The `summ
 
 T2, compared with published values.
 
-- statsmodels Logit/OLS pseudo-outcomes on synthetic cross-section (n=300): ATE 1.97062441 (SE 0.12351341); see docs/literature/causal-matching.md
+- statsmodels Logit/OLS pseudo-outcomes on synthetic cross-section (n=300): ATE 1.97062441 (SE 0.12351341); recomputed with statsmodels 0.15.0 (P-105); see docs/literature/causal-matching.md
