@@ -186,7 +186,7 @@ impl Method for AcfPacfMethod {
                0.96088109, -0.454966484, -0.00280073703, -0.000303139600, \
                0.0313136910, -0.0101684817, -0.0312559448, -0.0370196746, \
                0.0864484350, -0.0159151128; pacf ols lags 1..3 = 0.98804418, \
-               -0.67997394, 0.0680482; see docs/literature/econ-ts.md",
+               -0.67997394, 0.0680482; recomputed with statsmodels 0.15.0 (P-104); see docs/literature/econ-ts.md",
             ],
         )
         .with_reference(box_pierce_1970())

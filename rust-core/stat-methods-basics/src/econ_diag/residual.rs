@@ -479,7 +479,7 @@ impl Method for DurbinWatsonMethod {
         .with_slot(variables_slot(0))
         .with_verification(
             VerificationLevel::Published,
-            &["statsmodels durbin_watson on diff-log macrodata residuals: 1.9346813624; see docs/literature/econ-diag.md"],
+            &["statsmodels durbin_watson on diff-log macrodata residuals: 1.9346813624; recomputed with statsmodels 0.15.0 (P-104); see docs/literature/econ-diag.md"],
         )
         .with_reference(durbin_watson_1950())
     }
@@ -552,7 +552,7 @@ impl Method for LjungBoxMethod {
         )
         .with_verification(
             VerificationLevel::Published,
-            &["statsmodels acorr_ljungbox on diff-log macrodata residuals: h=20 LB 26.851740 p 0.139487, BP 25.368059; h=4 LB 8.331701 p 0.080156; model_df 2 h=10 p 0.072326; see docs/literature/econ-diag.md"],
+            &["statsmodels acorr_ljungbox on diff-log macrodata residuals: h=20 LB 26.851740 p 0.139487, BP 25.368059; h=4 LB 8.331701 p 0.080156; model_df 2 h=10 p 0.072326; recomputed with statsmodels 0.15.0 (P-104); see docs/literature/econ-diag.md"],
         )
         .with_reference(ljung_box_1978())
     }

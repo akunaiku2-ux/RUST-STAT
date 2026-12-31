@@ -451,7 +451,7 @@ impl Method for AdfMethod {
                  stationarity notebook: statistic -2.837781, p-value 0.053076, \
                  8 lags, 300 observations, critical values \
                  -3.452337/-2.871223/-2.571929; on macrodata unemp: -2.53646, \
-                 p-value 0.10685, 9 lags, 193 observations; see \
+                 p-value 0.10685, 9 lags, 193 observations; recomputed with statsmodels 0.15.0 (P-104); see \
                  docs/literature/econ-ts.md",
             ],
         )
