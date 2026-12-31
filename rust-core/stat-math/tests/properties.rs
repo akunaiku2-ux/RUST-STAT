@@ -3,7 +3,7 @@
 use proptest::prelude::*;
 use stat_math::distribution::{
     Beta, Binomial, Cauchy, ChiSquared, Continuous, Discrete, FisherF, Gamma, Hypergeometric,
-    Logistic, LogNormal, NegativeBinomial, NoncentralF, NoncentralT, Normal, Poisson, StudentT,
+    LogNormal, Logistic, NegativeBinomial, NoncentralF, NoncentralT, Normal, Poisson, StudentT,
     StudentizedRange, Weibull,
 };
 
