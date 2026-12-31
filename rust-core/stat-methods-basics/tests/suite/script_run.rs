@@ -85,8 +85,16 @@ keep y x w g t
     assert!(close(cell(&res, "ttest", "value", 6), 5.74715437, 1e-6));
     assert!(close(cell(&res, "ttest", "value", 7), 10.0, 1e-9));
     assert!(close(cell(&res, "ttest", "value", 8), 0.00018589, 1e-6));
-    assert!(close(cell(&res, "correlation", "correlation", 1), 0.55682586, 1e-6));
-    assert!(close(cell(&res, "correlation", "correlation", 2), 0.55682586, 1e-6));
+    assert!(close(
+        cell(&res, "correlation", "correlation", 1),
+        0.55682586,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "correlation", "correlation", 2),
+        0.55682586,
+        1e-6
+    ));
     let final_vars = texts(table(&res, "dataset"), "variable");
     assert_eq!(final_vars, ["y", "x", "w", "g", "t"]);
     assert!(close(cell(&res, "dataset", "observations", 0), 12.0, 1e-9));
@@ -184,80 +192,25 @@ fn unknown_command_rejected() {
 
 #[test]
 fn unknown_variable_rejected() {
-    assert!(try_run(&anchor_data(), &script_request(STATA, "regress y nosuchvar\n")).is_err());
+    assert!(
+        try_run(
+            &anchor_data(),
+            &script_request(STATA, "regress y nosuchvar\n")
+        )
+        .is_err()
+    );
 }
 
-const AX: [f64; 12] = [
-    2.5,
-    1.0,
-    4.2,
-    3.1,
-    5.8,
-    2.9,
-    6.4,
-    4.7,
-    3.3,
-    7.1,
-    5.2,
-    6.9,
-];
+const AX: [f64; 12] = [2.5, 1.0, 4.2, 3.1, 5.8, 2.9, 6.4, 4.7, 3.3, 7.1, 5.2, 6.9];
 
-const AG: [f64; 12] = [
-    0.0,
-    0.0,
-    0.0,
-    1.0,
-    1.0,
-    1.0,
-    0.0,
-    1.0,
-    0.0,
-    1.0,
-    1.0,
-    0.0,
-];
+const AG: [f64; 12] = [0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0];
 
 const AY: [f64; 12] = [
-    10.2,
-    9.8,
-    12.5,
-    15.1,
-    16.4,
-    14.9,
-    11.7,
-    17.2,
-    12.9,
-    18.3,
-    16.9,
-    13.6,
+    10.2, 9.8, 12.5, 15.1, 16.4, 14.9, 11.7, 17.2, 12.9, 18.3, 16.9, 13.6,
 ];
 
-const AZ: [f64; 12] = [
-    0.5,
-    2.0,
-    1.2,
-    3.4,
-    2.2,
-    0.8,
-    4.1,
-    2.7,
-    1.9,
-    3.9,
-    2.4,
-    1.1,
-];
+const AZ: [f64; 12] = [0.5, 2.0, 1.2, 3.4, 2.2, 0.8, 4.1, 2.7, 1.9, 3.9, 2.4, 1.1];
 
 const AT: [f64; 12] = [
-    1.0,
-    2.0,
-    3.0,
-    4.0,
-    5.0,
-    6.0,
-    7.0,
-    8.0,
-    9.0,
-    10.0,
-    11.0,
-    12.0,
+    1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0,
 ];

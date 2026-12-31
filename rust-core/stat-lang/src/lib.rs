@@ -20,8 +20,7 @@ pub mod expr;
 pub mod parse;
 
 pub use exec::{
-    CommandOutput, CorrelationOut, ExecOutcome, RegressionOut, SummaryRow, TTestOut, Table,
-    execute,
+    CommandOutput, CorrelationOut, ExecOutcome, RegressionOut, SummaryRow, TTestOut, Table, execute,
 };
 pub use expr::{AggKind, BinOp, Expr, FnKind};
 pub use parse::{AssignMode, Dialect, LangError, LineStmt, Program, Stmt, parse_program};

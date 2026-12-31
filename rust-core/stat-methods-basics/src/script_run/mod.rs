@@ -60,63 +60,59 @@ impl ScriptMethod {
 
 impl Method for ScriptMethod {
     fn descriptor(&self) -> MethodDescriptor {
-        let (id, title_id, title_en, desc_id, desc_en, profiles, reference, source) =
-            match self.dialect {
-                Dialect::Stata => (
-                    "script.run.stata",
-                    "Jalankan skrip Stata",
-                    "Run a Stata script",
-                    "Menjalankan subset perintah Stata atas dataset masukan dan melaporkan tabel ringkasan, regresi, uji-t, dan korelasi yang dihasilkan skrip.",
-                    "Runs a subset of Stata commands over the input dataset and reports the summary, regression, t-test and correlation tables produced by the script.",
-                    &PROFILES_STATA[..],
-                    Reference::new(
-                        "stata_manual",
-                        "StataCorp LP. (2023). Stata 18 programming reference manual. College Station, TX: StataCorp LLC.",
-                        "Sintaks perintah subset Stata (.do) yang didukung.",
-                        "Syntax of the supported Stata (.do) command subset.",
-                    ),
-                    "Direct implementation of the documented Stata subset on a synthetic anchor (n=12): the regression and the pooled t-test were recomputed with statsmodels 0.15.0 and SciPy; see docs/literature/script-run.md",
+        let (id, title_id, title_en, desc_id, desc_en, profiles, reference, source) = match self
+            .dialect
+        {
+            Dialect::Stata => (
+                "script.run.stata",
+                "Jalankan skrip Stata",
+                "Run a Stata script",
+                "Menjalankan subset perintah Stata atas dataset masukan dan melaporkan tabel ringkasan, regresi, uji-t, dan korelasi yang dihasilkan skrip.",
+                "Runs a subset of Stata commands over the input dataset and reports the summary, regression, t-test and correlation tables produced by the script.",
+                &PROFILES_STATA[..],
+                Reference::new(
+                    "stata_manual",
+                    "StataCorp LP. (2023). Stata 18 programming reference manual. College Station, TX: StataCorp LLC.",
+                    "Sintaks perintah subset Stata (.do) yang didukung.",
+                    "Syntax of the supported Stata (.do) command subset.",
                 ),
-                Dialect::Spss => (
-                    "script.run.spss",
-                    "Jalankan skrip SPSS",
-                    "Run an SPSS script",
-                    "Menjalankan subset perintah SPSS atas dataset masukan dan melaporkan tabel ringkasan, regresi, dan uji-t yang dihasilkan skrip.",
-                    "Runs a subset of SPSS commands over the input dataset and reports the summary, regression and t-test tables produced by the script.",
-                    &PROFILES_SPSS[..],
-                    Reference::new(
-                        "spss_manual",
-                        "IBM Corp. IBM SPSS Statistics base programming reference guide. Armonk, NY: IBM Corp.",
-                        "Sintaks perintah subset SPSS (.sps) yang didukung.",
-                        "Syntax of the supported SPSS (.sps) command subset.",
-                    ),
-                    "Direct implementation of the documented SPSS subset on a synthetic anchor (n=12): the regression and the pooled t-test were recomputed with statsmodels 0.15.0 and SciPy; see docs/literature/script-run.md",
+                "Direct implementation of the documented Stata subset on a synthetic anchor (n=12): the regression and the pooled t-test were recomputed with statsmodels 0.15.0 and SciPy; see docs/literature/script-run.md",
+            ),
+            Dialect::Spss => (
+                "script.run.spss",
+                "Jalankan skrip SPSS",
+                "Run an SPSS script",
+                "Menjalankan subset perintah SPSS atas dataset masukan dan melaporkan tabel ringkasan, regresi, dan uji-t yang dihasilkan skrip.",
+                "Runs a subset of SPSS commands over the input dataset and reports the summary, regression and t-test tables produced by the script.",
+                &PROFILES_SPSS[..],
+                Reference::new(
+                    "spss_manual",
+                    "IBM Corp. IBM SPSS Statistics base programming reference guide. Armonk, NY: IBM Corp.",
+                    "Sintaks perintah subset SPSS (.sps) yang didukung.",
+                    "Syntax of the supported SPSS (.sps) command subset.",
                 ),
-                Dialect::Eviews => (
-                    "script.run.eviews",
-                    "Jalankan skrip EViews",
-                    "Run an EViews program",
-                    "Menjalankan subset perintah program EViews atas dataset masukan dan melaporkan regresi dan skalar yang dihasilkan program.",
-                    "Runs a subset of EViews program commands over the input dataset and reports the regression and scalar results produced by the program.",
-                    &PROFILES_EIEWS[..],
-                    Reference::new(
-                        "eviews_manual",
-                        "Markit. EViews 13 user's guide. Irvine, CA: Markit.",
-                        "Sintaks perintah subset EViews (.prg) yang didukung.",
-                        "Syntax of the supported EViews (.prg) command subset.",
-                    ),
-                    "Direct implementation of the documented EViews subset on a synthetic anchor (n=12): the regression on the sample rows was recomputed with statsmodels 0.15.0; see docs/literature/script-run.md",
+                "Direct implementation of the documented SPSS subset on a synthetic anchor (n=12): the regression and the pooled t-test were recomputed with statsmodels 0.15.0 and SciPy; see docs/literature/script-run.md",
+            ),
+            Dialect::Eviews => (
+                "script.run.eviews",
+                "Jalankan skrip EViews",
+                "Run an EViews program",
+                "Menjalankan subset perintah program EViews atas dataset masukan dan melaporkan regresi dan skalar yang dihasilkan program.",
+                "Runs a subset of EViews program commands over the input dataset and reports the regression and scalar results produced by the program.",
+                &PROFILES_EIEWS[..],
+                Reference::new(
+                    "eviews_manual",
+                    "Markit. EViews 13 user's guide. Irvine, CA: Markit.",
+                    "Sintaks perintah subset EViews (.prg) yang didukung.",
+                    "Syntax of the supported EViews (.prg) command subset.",
                 ),
-            };
+                "Direct implementation of the documented EViews subset on a synthetic anchor (n=12): the regression on the sample rows was recomputed with statsmodels 0.15.0; see docs/literature/script-run.md",
+            ),
+        };
         MethodDescriptor::new(id, title_id, title_en)
             .with_profiles(profiles)
             .with_description(desc_id, desc_en)
-            .with_option(OptionSpec::text(
-                "script",
-                "Skrip",
-                "Script",
-                "",
-            ))
+            .with_option(OptionSpec::text("script", "Skrip", "Script", ""))
             .with_verification(VerificationLevel::Published, &[source])
             .with_reference(reference)
     }
@@ -138,7 +134,8 @@ impl Method for ScriptMethod {
                 "Empty script: fill in the script option first.",
             ));
         }
-        let program = stat_lang::parse_program(script, self.dialect).map_err(|e| self.map_error(e))?;
+        let program =
+            stat_lang::parse_program(script, self.dialect).map_err(|e| self.map_error(e))?;
         if program.stmts.is_empty() {
             return Err(invalid(
                 "Skrip kosong: isi opsi skrip terlebih dahulu.",
@@ -173,8 +170,7 @@ impl Method for ScriptMethod {
                 ),
             );
         }
-        let mut table =
-            stat_lang::Table::from_columns(columns).map_err(|e| self.map_error(e))?;
+        let mut table = stat_lang::Table::from_columns(columns).map_err(|e| self.map_error(e))?;
         let outcome = stat_lang::execute(&mut table, &program, self.dialect, &|| {
             cx.check_cancelled().is_err()
         })
@@ -202,13 +198,16 @@ impl Method for ScriptMethod {
             .column(Column::text("variable", w("Variabel", "Variable")))
             .column(Column::text("statistic", w("Statistik", "Statistic")))
             .column(Column::num("value", w("Nilai", "Value"), 10));
-        let mut correlation =
-            TableBuilder::new("correlation", w("Korelasi", "Correlation"))
-                .column(Column::text("row_variable", w("Variabel baris", "Row variable")))
-                .column(Column::text("column_variable", w("Variabel kolom", "Column variable")))
-                .column(
-                    Column::num("correlation", w("Korelasi", "Correlation"), 10).bounded(),
-                );
+        let mut correlation = TableBuilder::new("correlation", w("Korelasi", "Correlation"))
+            .column(Column::text(
+                "row_variable",
+                w("Variabel baris", "Row variable"),
+            ))
+            .column(Column::text(
+                "column_variable",
+                w("Variabel kolom", "Column variable"),
+            ))
+            .column(Column::num("correlation", w("Korelasi", "Correlation"), 10).bounded());
         let (mut has_summary, mut has_regression, mut has_ttest, mut has_correlation) =
             (false, false, false, false);
         for output in &outcome.outputs {
@@ -313,10 +312,15 @@ impl Method for ScriptMethod {
             result.push(correlation.build());
         }
 
-        let mut dataset_table = TableBuilder::new("dataset", w("Dataset hasil", "Resulting dataset"))
-            .column(Column::text("variable", w("Variabel", "Variable")))
-            .column(Column::num("observations", w("Observasi", "Observations"), 0))
-            .column(Column::num("missing", w("Hilang", "Missing"), 0));
+        let mut dataset_table =
+            TableBuilder::new("dataset", w("Dataset hasil", "Resulting dataset"))
+                .column(Column::text("variable", w("Variabel", "Variable")))
+                .column(Column::num(
+                    "observations",
+                    w("Observasi", "Observations"),
+                    0,
+                ))
+                .column(Column::num("missing", w("Hilang", "Missing"), 0));
         for name in table.names() {
             let col = table.column(name).unwrap_or(&[]);
             let missing = col.iter().filter(|v| v.is_nan()).count();

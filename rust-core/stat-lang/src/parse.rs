@@ -237,8 +237,20 @@ fn lex(source: &str, dialect: Dialect) -> Result<Vec<Token>, LangError> {
     let peek = |chars: &[char], j: usize| chars.get(j).copied();
     while i < chars.len() {
         let c = chars[i];
-        let line_start = matches!(toks.last(), None | Some(Token { tok: Tok::Newline, .. }));
-        let stmt_start = matches!(toks.last(), None | Some(Token { tok: Tok::Sym("."), .. }));
+        let line_start = matches!(
+            toks.last(),
+            None | Some(Token {
+                tok: Tok::Newline,
+                ..
+            })
+        );
+        let stmt_start = matches!(
+            toks.last(),
+            None | Some(Token {
+                tok: Tok::Sym("."),
+                ..
+            })
+        );
         match c {
             '\n' => {
                 toks.push(Token {
@@ -296,14 +308,13 @@ fn lex(source: &str, dialect: Dialect) -> Result<Vec<Token>, LangError> {
                 }
             }
             '"' | '\'' if c == '"' || dialect == Dialect::Spss => {
-                let (text, next, newlines) =
-                    scan_string(&chars, i, c).ok_or_else(|| {
-                        lex_error(
-                            line,
-                            "String yang tidak ditutup.".to_string(),
-                            "Unterminated string.".to_string(),
-                        )
-                    })?;
+                let (text, next, newlines) = scan_string(&chars, i, c).ok_or_else(|| {
+                    lex_error(
+                        line,
+                        "String yang tidak ditutup.".to_string(),
+                        "Unterminated string.".to_string(),
+                    )
+                })?;
                 toks.push(Token {
                     tok: Tok::Str(text),
                     line,
@@ -311,7 +322,9 @@ fn lex(source: &str, dialect: Dialect) -> Result<Vec<Token>, LangError> {
                 line += newlines;
                 i = next;
             }
-            '.' if dialect == Dialect::Stata && !peek(&chars, i + 1).is_some_and(|d| d.is_ascii_digit()) => {
+            '.' if dialect == Dialect::Stata
+                && !peek(&chars, i + 1).is_some_and(|d| d.is_ascii_digit()) =>
+            {
                 toks.push(Token {
                     tok: Tok::Num(f64::NAN),
                     line,
@@ -320,8 +333,7 @@ fn lex(source: &str, dialect: Dialect) -> Result<Vec<Token>, LangError> {
             }
             '.' | '0'..='9'
                 if c.is_ascii_digit()
-                    || (c == '.'
-                        && peek(&chars, i + 1).is_some_and(|d| d.is_ascii_digit())) =>
+                    || (c == '.' && peek(&chars, i + 1).is_some_and(|d| d.is_ascii_digit())) =>
             {
                 let start = i;
                 while i < chars.len() && chars[i].is_ascii_digit() {
@@ -383,8 +395,7 @@ fn lex(source: &str, dialect: Dialect) -> Result<Vec<Token>, LangError> {
                 if dialect == Dialect::Eviews {
                     // `eq1.ls` is one word in EViews.
                     while peek(&chars, i) == Some('.')
-                        && peek(&chars, i + 1)
-                            .is_some_and(|d| d.is_ascii_alphabetic() || d == '_')
+                        && peek(&chars, i + 1).is_some_and(|d| d.is_ascii_alphabetic() || d == '_')
                     {
                         word.push('.');
                         i += 1;
@@ -476,10 +487,8 @@ impl Parser {
     }
 
     fn line_here(&self) -> usize {
-        self.peek_token().map_or_else(
-            || self.toks.last().map_or(1, |t| t.line),
-            |t| t.line,
-        )
+        self.peek_token()
+            .map_or_else(|| self.toks.last().map_or(1, |t| t.line), |t| t.line)
     }
 
     fn fail<T>(&self, line: usize, id: String, en: String) -> ParseResult<T> {
@@ -556,8 +565,7 @@ impl Parser {
     fn expect_name(&mut self) -> ParseResult<String> {
         match self.bump() {
             Some(Token {
-                tok: Tok::Word(w),
-                ..
+                tok: Tok::Word(w), ..
             }) => Ok(self.norm(&w)),
             _ => self.err_expected("nama variabel", "a variable name"),
         }
@@ -566,8 +574,7 @@ impl Parser {
     fn expect_num(&mut self) -> ParseResult<f64> {
         match self.bump() {
             Some(Token {
-                tok: Tok::Num(v),
-                ..
+                tok: Tok::Num(v), ..
             }) => Ok(v),
             _ => self.err_expected("bilangan", "a number"),
         }
@@ -576,9 +583,9 @@ impl Parser {
     fn expect_int(&mut self) -> ParseResult<usize> {
         match self.bump() {
             Some(Token {
-                tok: Tok::Num(v),
-                ..
-            }) if v.fract() == 0.0 && v >= 1.0 && v <= 1_000_000_000.0 => {
+                tok: Tok::Num(v), ..
+            }) if v.fract() == 0.0 && (1.0..=1_000_000_000.0).contains(&v) =>
+            {
                 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
                 Ok(v as usize)
             }
@@ -709,7 +716,11 @@ impl Parser {
 
     fn no_comma_options(&mut self, line: usize) -> ParseResult<()> {
         if self.eat_sym(",") && !matches!(self.peek(), None | Some(Tok::Newline)) {
-            return self.unsupported(line, "Opsi perintah setelah koma", "Command options after a comma");
+            return self.unsupported(
+                line,
+                "Opsi perintah setelah koma",
+                "Command options after a comma",
+            );
         }
         Ok(())
     }
@@ -718,8 +729,7 @@ impl Parser {
         let mut vars = Vec::new();
         loop {
             let Some(Token {
-                tok: Tok::Word(w),
-                ..
+                tok: Tok::Word(w), ..
             }) = self.peek_token().cloned()
             else {
                 break;
@@ -739,10 +749,8 @@ impl Parser {
 
     fn parse_stata_statement(&mut self, line: usize) -> ParseResult<Stmt> {
         // `quietly` only suppresses output; the estimates are still reported.
-        if self.eat_word("quietly") || self.eat_word("qui") {
-            if self.peek().is_none() {
-                return self.err_expected("perintah setelah `quietly`", "a command after `quietly`");
-            }
+        if (self.eat_word("quietly") || self.eat_word("qui")) && self.peek().is_none() {
+            return self.err_expected("perintah setelah `quietly`", "a command after `quietly`");
         }
         let Some(cmd) = self.peek_word() else {
             return self.err_expected("nama perintah", "a command name");
@@ -811,7 +819,11 @@ impl Parser {
                 let y = self.expect_name()?;
                 let xs = self.stata_varlist(true)?;
                 if xs.iter().any(|x| x.ends_with('*')) {
-                    return self.unsupported(line, "Pola nama variabel pada `regress`", "Variable name patterns in `regress`");
+                    return self.unsupported(
+                        line,
+                        "Pola nama variabel pada `regress`",
+                        "Variable name patterns in `regress`",
+                    );
                 }
                 let cond = self.opt_if()?;
                 self.no_comma_options(line)?;
@@ -826,7 +838,11 @@ impl Parser {
                 self.pos += 1;
                 let y = self.expect_name()?;
                 if matches!(self.peek(), Some(Tok::Sym("=="))) {
-                    return self.unsupported(line, "Bentuk satu sampel `ttest`", "The one-sample form of `ttest`");
+                    return self.unsupported(
+                        line,
+                        "Bentuk satu sampel `ttest`",
+                        "The one-sample form of `ttest`",
+                    );
                 }
                 let cond = self.opt_if()?;
                 self.expect_sym(",")?;
@@ -860,8 +876,7 @@ impl Parser {
     fn spss_varlist(&mut self) -> Vec<String> {
         let mut vars = Vec::new();
         while let Some(Token {
-            tok: Tok::Word(w),
-            ..
+            tok: Tok::Word(w), ..
         }) = self.peek_token().cloned()
         {
             self.pos += 1;
@@ -892,8 +907,7 @@ impl Parser {
                 self.expect_sym("=")?;
                 match self.bump() {
                     Some(Token {
-                        tok: Tok::Str(_),
-                        ..
+                        tok: Tok::Str(_), ..
                     }) => Ok(Stmt::Noop),
                     _ => self.err_expected("nama berkas", "a file name"),
                 }
@@ -1024,13 +1038,18 @@ impl Parser {
                     } else if self.eat_word("EXCLUDE") {
                         constant = false;
                     } else {
-                        return self.err_expected("`INCLUDE` atau `EXCLUDE`", "`INCLUDE` or `EXCLUDE`");
+                        return self
+                            .err_expected("`INCLUDE` atau `EXCLUDE`", "`INCLUDE` or `EXCLUDE`");
                     }
                 }
                 "METHOD" => {
                     self.expect_sym("=")?;
                     if !self.eat_word("ENTER") {
-                        return self.unsupported(line, "Metode selain `ENTER` pada `REGRESSION`", "Methods other than `ENTER` in `REGRESSION`");
+                        return self.unsupported(
+                            line,
+                            "Metode selain `ENTER` pada `REGRESSION`",
+                            "Methods other than `ENTER` in `REGRESSION`",
+                        );
                     }
                     xs = self.spss_varlist();
                 }
@@ -1162,7 +1181,11 @@ impl Parser {
                     );
                 }
                 if self.eat_sym("(") {
-                    return self.unsupported(line, "Opsi persamaan dalam kurung", "Parenthesised equation options");
+                    return self.unsupported(
+                        line,
+                        "Opsi persamaan dalam kurung",
+                        "Parenthesised equation options",
+                    );
                 }
                 let y = self.expect_name()?;
                 let mut xs = self.stata_varlist(false)?;
@@ -1222,9 +1245,11 @@ impl Parser {
                 Ok(Stmt::Sort { vars })
             }
             "stop" => Ok(Stmt::Stop),
-            "freeze" | "show" | "print" | "save" | "wfcreate" => {
-                self.unsupported(line, &format!("Perintah `{head}`"), &format!("The `{head}` command"))
-            }
+            "freeze" | "show" | "print" | "save" | "wfcreate" => self.unsupported(
+                line,
+                &format!("Perintah `{head}`"),
+                &format!("The `{head}` command"),
+            ),
             other => self.unknown_command(line, other),
         }
     }
@@ -1376,7 +1401,8 @@ impl Parser {
                     ..
                 }) = self.bump()
                 else {
-                    return self.err_expected("nama fungsi setelah `@`", "a function name after `@`");
+                    return self
+                        .err_expected("nama fungsi setelah `@`", "a function name after `@`");
                 };
                 if let Some(kind) = Self::agg_kind(&fname) {
                     self.expect_sym("(")?;

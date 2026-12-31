@@ -315,17 +315,8 @@ fn apply_bin(op: BinOp, a: f64, b: f64, dialect: Dialect) -> f64 {
                 0.0
             }
         }
-        BinOp::Eq
-        | BinOp::Ne
-        | BinOp::Lt
-        | BinOp::Le
-        | BinOp::Gt
-        | BinOp::Ge => {
-            if compare(op, a, b, dialect) {
-                1.0
-            } else {
-                0.0
-            }
+        BinOp::Eq | BinOp::Ne | BinOp::Lt | BinOp::Le | BinOp::Gt | BinOp::Ge => {
+            if compare(op, a, b, dialect) { 1.0 } else { 0.0 }
         }
     }
 }
@@ -355,17 +346,9 @@ fn pearson(pairs: &[(f64, f64)]) -> f64 {
     if !(sdx > 0.0) || !(sdy > 0.0) {
         return f64::NAN;
     }
-    let cov = pairs
-        .iter()
-        .map(|p| (p.0 - mx) * (p.1 - my))
-        .sum::<f64>()
-        / (pairs.len() - 1) as f64;
+    let cov = pairs.iter().map(|p| (p.0 - mx) * (p.1 - my)).sum::<f64>() / (pairs.len() - 1) as f64;
     let r = cov / (sdx * sdy);
-    if r.is_nan() {
-        r
-    } else {
-        r.clamp(-1.0, 1.0)
-    }
+    if r.is_nan() { r } else { r.clamp(-1.0, 1.0) }
 }
 
 /// Inverts a square matrix by Gauss-Jordan elimination with partial pivoting.
@@ -387,11 +370,7 @@ fn invert(matrix: &[Vec<f64>]) -> Option<Vec<Vec<f64>>> {
             .skip(col)
             .map(|(r, row)| (r, row[col].abs()))
             .fold((col, a[col][col].abs()), |(bi, bv), (r, v)| {
-                if v > bv {
-                    (r, v)
-                } else {
-                    (bi, bv)
-                }
+                if v > bv { (r, v) } else { (bi, bv) }
             });
         if best < 1e-12 {
             return None;
@@ -443,7 +422,9 @@ impl Executor<'_> {
     }
 
     fn sample_mask(&self) -> Vec<bool> {
-        (0..self.table.n_rows()).map(|r| self.in_sample(r)).collect()
+        (0..self.table.n_rows())
+            .map(|r| self.in_sample(r))
+            .collect()
     }
 
     fn unknown_var<T>(&self, line: usize, name: &str) -> Result<T, LangError> {
@@ -486,11 +467,7 @@ impl Executor<'_> {
         }
     }
 
-    fn resolve_varlist(
-        &self,
-        patterns: &[String],
-        line: usize,
-    ) -> Result<Vec<usize>, LangError> {
+    fn resolve_varlist(&self, patterns: &[String], line: usize) -> Result<Vec<usize>, LangError> {
         let mut out: Vec<usize> = Vec::new();
         for pattern in patterns {
             for idx in self.resolve_pattern(pattern, line)? {
@@ -561,12 +538,7 @@ impl Executor<'_> {
         }
     }
 
-    fn eval(
-        &mut self,
-        expr: &Expr,
-        row: usize,
-        memo: &mut HashMap<(AggKind, String), f64>,
-    ) -> f64 {
+    fn eval(&mut self, expr: &Expr, row: usize, memo: &mut HashMap<(AggKind, String), f64>) -> f64 {
         match expr {
             Expr::Num(v) => *v,
             Expr::Var(name) => match self.table.col_index(name) {
@@ -635,11 +607,7 @@ impl Executor<'_> {
     }
 
     /// Rows inside the sample whose condition (when given) holds.
-    fn active_mask(
-        &mut self,
-        cond: Option<&Expr>,
-        line: usize,
-    ) -> Result<Vec<bool>, LangError> {
+    fn active_mask(&mut self, cond: Option<&Expr>, line: usize) -> Result<Vec<bool>, LangError> {
         let mut mask = self.sample_mask();
         if let Some(cond) = cond {
             self.check_expr(cond, line)?;
@@ -761,7 +729,9 @@ impl Executor<'_> {
         let cols = &self.table.cols;
         order.sort_by(|a, b| {
             for idx in keys {
-                let ord = top(cols[*idx][*a]).partial_cmp(&top(cols[*idx][*b])).unwrap_or(std::cmp::Ordering::Equal);
+                let ord = top(cols[*idx][*a])
+                    .partial_cmp(&top(cols[*idx][*b]))
+                    .unwrap_or(std::cmp::Ordering::Equal);
                 if ord != std::cmp::Ordering::Equal {
                     return ord;
                 }
@@ -908,7 +878,9 @@ impl Executor<'_> {
             return Err(LangError::new(
                 line,
                 format!("Regresi membutuhkan lebih dari {width} observasi lengkap; ada {n}."),
-                format!("The regression needs more than {width} complete observations; there are {n}."),
+                format!(
+                    "The regression needs more than {width} complete observations; there are {n}."
+                ),
             ));
         }
         let mut xtx = vec![vec![0.0; width]; width];
@@ -1139,7 +1111,13 @@ mod tests {
             Dialect::Stata,
             vec![("x".into(), vec![1.0, 2.0])],
         );
-        assert!(table.column("d").expect("column").iter().all(|v| v.is_nan()));
+        assert!(
+            table
+                .column("d")
+                .expect("column")
+                .iter()
+                .all(|v| v.is_nan())
+        );
     }
 
     #[test]
