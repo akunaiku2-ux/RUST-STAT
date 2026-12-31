@@ -59,7 +59,11 @@ fn anchor_model(product: bool) -> SemModel {
         construct("E", ConstructMode::Formative, &["E.e1", "E.e2", "E.e3"]),
         construct("A", ConstructMode::Reflective, &["A.a1", "A.a2", "A.a3"]),
         construct("B", ConstructMode::Reflective, &["B.b1", "B.b2", "B.b3"]),
-        construct("C", ConstructMode::Reflective, &["C.ind0", "C.ind1", "C.ind2"]),
+        construct(
+            "C",
+            ConstructMode::Reflective,
+            &["C.ind0", "C.ind1", "C.ind2"],
+        ),
         construct("D", ConstructMode::Reflective, &["D.d1", "D.d2", "D.d3"]),
         construct("M", ConstructMode::Reflective, &["M.m1", "M.m2"]),
     ];
@@ -120,11 +124,23 @@ fn ho_model(two_stage: bool) -> SemModel {
     let mut model = SemModel::default();
     model.constructs = vec![
         construct("E2", ConstructMode::Reflective, &["E2.e1", "E2.e2"]),
-        construct("A2", ConstructMode::Reflective, &["A2.a1", "A2.a2", "A2.a3"]),
-        construct("B2", ConstructMode::Reflective, &["B2.b1", "B2.b2", "B2.b3"]),
+        construct(
+            "A2",
+            ConstructMode::Reflective,
+            &["A2.a1", "A2.a2", "A2.a3"],
+        ),
+        construct(
+            "B2",
+            ConstructMode::Reflective,
+            &["B2.b1", "B2.b2", "B2.b3"],
+        ),
         Construct::new("H", "H", ConstructMode::Reflective)
         .with_higher_order(HigherOrder::new(&["A2", "B2"], approach)),
-        construct("D2", ConstructMode::Reflective, &["D2.d1", "D2.d2", "D2.d3"]),
+        construct(
+            "D2",
+            ConstructMode::Reflective,
+            &["D2.d1", "D2.d2", "D2.d3"],
+        ),
     ];
     model.paths = vec![path("E2", "H"), path("H", "D2")];
     model.moderations = Vec::new();
@@ -166,11 +182,23 @@ fn pls_sem_printed() {
     assert!(close(cell(&res, "paths", "estimate", 6), 0.16474702, 1e-6));
     assert!(close(cell(&res, "paths", "estimate", 7), 0.14988836, 1e-6));
     // Loadings and weights: E.e1 is row 0, A.a1 is row 3.
-    assert!(close(cell(&res, "loadings", "loading", 3), 0.89673415, 1e-6));
+    assert!(close(
+        cell(&res, "loadings", "loading", 3),
+        0.89673415,
+        1e-6
+    ));
     assert!(close(cell(&res, "loadings", "weight", 0), 0.43084068, 1e-6));
     // Reliability rows follow the construct order E, A, B, C, D, M.
-    assert!(close(cell(&res, "reliability", "alpha", 1), 0.86138589, 1e-6));
-    assert!(close(cell(&res, "reliability", "rho_c", 1), 0.91548585, 1e-6));
+    assert!(close(
+        cell(&res, "reliability", "alpha", 1),
+        0.86138589,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "reliability", "rho_c", 1),
+        0.91548585,
+        1e-6
+    ));
     assert!(close(cell(&res, "reliability", "ave", 1), 0.78324241, 1e-6));
     assert!(close(cell(&res, "reliability", "rho_a", 1), 0.86491126, 1e-6));
     assert!(close(cell(&res, "reliability", "r2", 1), 0.15717834, 1e-6));
@@ -187,7 +215,11 @@ fn plsc_printed() {
     assert!(close(cell(&res, "paths", "estimate", 3), 0.69519665, 1e-6));
     assert!(close(cell(&res, "paths", "estimate", 5), 0.66751765, 1e-6));
     // Corrected loading of A.a1 (row 3 of the loadings table).
-    assert!(close(cell(&res, "loadings", "loading", 3), 0.96422400, 1e-5));
+    assert!(close(
+        cell(&res, "loadings", "loading", 3),
+        0.96422400,
+        1e-5
+    ));
 }
 
 #[test]
@@ -202,7 +234,11 @@ fn bootstrap_printed() {
     assert!(close(cell(&res, "paths", "se", 5), 0.06281091, 1e-6));
     assert!(close(cell(&res, "paths", "se", 0), 0.05032331, 1e-6));
     let row = row_where(&res, "loadings", &[("indicator", "A.a1")]);
-    assert!(close(cell(&res, "loadings", "estimate", row), 0.89673415, 1e-6));
+    assert!(close(
+        cell(&res, "loadings", "estimate", row),
+        0.89673415,
+        1e-6
+    ));
     assert!(close(cell(&res, "loadings", "se", row), 0.01686122, 1e-6));
 }
 
@@ -213,59 +249,126 @@ fn mediation_printed() {
     let indirect = row_where(
         &res,
         "effects",
-        &[("from", "A"), ("to", "D"), ("kind", "indirect"), ("path", "A -> C -> D")],
+        &[
+            ("from", "A"),
+            ("to", "D"),
+            ("kind", "indirect"),
+            ("path", "A -> C -> D"),
+        ],
     );
-    assert!(close(cell(&res, "effects", "estimate", indirect), 0.35128321, 1e-6));
+    assert!(close(
+        cell(&res, "effects", "estimate", indirect),
+        0.35128321,
+        1e-6
+    ));
     let indirect2 = row_where(
         &res,
         "effects",
-        &[("from", "A"), ("to", "D"), ("kind", "indirect"), ("path", "A -> B -> C -> D")],
+        &[
+            ("from", "A"),
+            ("to", "D"),
+            ("kind", "indirect"),
+            ("path", "A -> B -> C -> D"),
+        ],
     );
-    assert!(close(cell(&res, "effects", "estimate", indirect2), 0.02950234, 1e-6));
+    assert!(close(
+        cell(&res, "effects", "estimate", indirect2),
+        0.02950234,
+        1e-6
+    ));
     let total = row_where(
         &res,
         "effects",
         &[("from", "A"), ("to", "D"), ("kind", "total")],
     );
-    assert!(close(cell(&res, "effects", "estimate", total), 0.54553257, 1e-6));
+    assert!(close(
+        cell(&res, "effects", "estimate", total),
+        0.54553257,
+        1e-6
+    ));
     let total_e = row_where(
         &res,
         "effects",
         &[("from", "E"), ("to", "D"), ("kind", "total")],
     );
-    assert!(close(cell(&res, "effects", "estimate", total_e), 0.27048116, 1e-6));
+    assert!(close(
+        cell(&res, "effects", "estimate", total_e),
+        0.27048116,
+        1e-6
+    ));
     let via_a = row_where(
         &res,
         "effects",
-        &[("from", "E"), ("to", "D"), ("kind", "indirect"), ("path", "E -> A -> C -> D")],
+        &[
+            ("from", "E"),
+            ("to", "D"),
+            ("kind", "indirect"),
+            ("path", "E -> A -> C -> D"),
+        ],
     );
-    assert!(close(cell(&res, "effects", "estimate", via_a), 0.13926877, 1e-6));
+    assert!(close(
+        cell(&res, "effects", "estimate", via_a),
+        0.13926877,
+        1e-6
+    ));
 }
 
 #[test]
 fn moderation_two_stage_printed() {
     let req = sem_request(MODERATION, anchor_model(false));
     let res = run(&anchor_data(false), &req);
-    assert!(close(cell(&res, "moderation", "interaction", 0), 0.04112192, 1e-6));
-    assert!(close(cell(&res, "moderation", "main_from", 0), 0.61861488, 1e-6));
+    assert!(close(
+        cell(&res, "moderation", "interaction", 0),
+        0.04112192,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "moderation", "main_from", 0),
+        0.61861488,
+        1e-6
+    ));
 }
 
 #[test]
 fn moderation_product_printed() {
     let req = sem_request(MODERATION, anchor_model(true));
     let res = run(&anchor_data(false), &req);
-    assert!(close(cell(&res, "moderation", "interaction", 0), -0.10262081, 1e-6));
-    assert!(close(cell(&res, "moderation", "main_from", 0), 0.58356183, 1e-6));
+    assert!(close(
+        cell(&res, "moderation", "interaction", 0),
+        -0.10262081,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "moderation", "main_from", 0),
+        0.58356183,
+        1e-6
+    ));
 }
 
 #[test]
 fn quadratic_printed() {
     let req = sem_request(QUADRATIC, anchor_model(false));
     let res = run(&anchor_data(false), &req);
-    let ac = row_where(&res, "quadratic", &[("predictor", "A"), ("endogenous", "C")]);
-    assert!(close(cell(&res, "quadratic", "estimate", ac), 0.36092448, 1e-6));
-    let cd = row_where(&res, "quadratic", &[("predictor", "C"), ("endogenous", "D")]);
-    assert!(close(cell(&res, "quadratic", "estimate", cd), 0.14819888, 1e-6));
+    let ac = row_where(
+        &res,
+        "quadratic",
+        &[("predictor", "A"), ("endogenous", "C")],
+    );
+    assert!(close(
+        cell(&res, "quadratic", "estimate", ac),
+        0.36092448,
+        1e-6
+    ));
+    let cd = row_where(
+        &res,
+        "quadratic",
+        &[("predictor", "C"), ("endogenous", "D")],
+    );
+    assert!(close(
+        cell(&res, "quadratic", "estimate", cd),
+        0.14819888,
+        1e-6
+    ));
 }
 
 #[test]
@@ -274,8 +377,16 @@ fn higher_order_repeated_printed() {
     let res = run(&ho_data(), &req);
     assert!(close(cell(&res, "paths", "estimate", 0), 0.10671387, 1e-6));
     assert!(close(cell(&res, "paths", "estimate", 1), 0.43460486, 1e-6));
-    assert!(close(cell(&res, "higher_order", "loading", 0), 0.64493979, 1e-6));
-    assert!(close(cell(&res, "higher_order", "weight", 0), 0.29362560, 1e-6));
+    assert!(close(
+        cell(&res, "higher_order", "loading", 0),
+        0.64493979,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "higher_order", "weight", 0),
+        0.29362560,
+        1e-6
+    ));
 }
 
 #[test]
@@ -284,9 +395,21 @@ fn higher_order_two_stage_printed() {
     let res = run(&ho_data(), &req);
     assert!(close(cell(&res, "paths", "estimate", 0), 0.10654579, 1e-6));
     assert!(close(cell(&res, "paths", "estimate", 1), 0.43422241, 1e-6));
-    assert!(close(cell(&res, "higher_order", "weight", 0), 0.31207651, 1e-6));
-    assert!(close(cell(&res, "higher_order", "weight", 1), 0.36441741, 1e-6));
-    assert!(close(cell(&res, "higher_order", "loading", 0), 0.76684046, 1e-6));
+    assert!(close(
+        cell(&res, "higher_order", "weight", 0),
+        0.31207651,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "higher_order", "weight", 1),
+        0.36441741,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "higher_order", "loading", 0),
+        0.76684046,
+        1e-6
+    ));
 }
 
 #[test]
@@ -301,7 +424,11 @@ fn mga_printed() {
     assert!(close(cell(&res, "paths", "estimate", 8), 0.32607674, 1e-6));
     assert!(close(cell(&res, "paths", "estimate", 9), 0.37929611, 1e-6));
     // Difference rows follow the path order.
-    assert!(close(cell(&res, "difference", "diff", 3), -0.08701151, 1e-6));
+    assert!(close(
+        cell(&res, "difference", "diff", 3),
+        -0.08701151,
+        1e-6
+    ));
     assert!(close(cell(&res, "difference", "p", 3), 0.7200, 1e-9));
     assert!(close(cell(&res, "difference", "diff", 1), 0.20394190, 1e-6));
     assert!(close(cell(&res, "difference", "p", 1), 0.0300, 1e-9));

@@ -13,9 +13,7 @@ pub struct Rng {
 
 impl Rng {
     pub fn new(seed: i64) -> Self {
-        Rng {
-            x: seed as u64,
-        }
+        Rng { x: seed as u64 }
     }
 
     pub fn next_u64(&mut self) -> u64 {
@@ -35,11 +33,7 @@ impl Rng {
             return 0;
         }
         let j = (self.rand01() * n as f64) as usize;
-        if j >= n {
-            n - 1
-        } else {
-            j
-        }
+        if j >= n { n - 1 } else { j }
     }
 
     pub fn shuffle(&mut self, idx: &mut [usize]) {
@@ -87,11 +81,7 @@ pub fn corr(a: &[f64], b: &[f64]) -> f64 {
         .sum::<f64>()
         / (n - 1) as f64;
     let r = c / (sa * sb);
-    if r.is_finite() {
-        r
-    } else {
-        0.0
-    }
+    if r.is_finite() { r } else { 0.0 }
 }
 
 /// Standardize columns (mean 0, sample sd 1); constant columns
@@ -176,11 +166,7 @@ pub fn ols_beta(cols: &[Vec<f64>], y: &[f64]) -> Option<Vec<f64>> {
     let mut xty = vec![0.0; k];
     for i in 0..k {
         for j in i..k {
-            let v: f64 = cols[i]
-                .iter()
-                .zip(cols[j].iter())
-                .map(|(x, z)| x * z)
-                .sum();
+            let v: f64 = cols[i].iter().zip(cols[j].iter()).map(|(x, z)| x * z).sum();
             xtx[i][j] = v;
             xtx[j][i] = v;
         }
@@ -270,11 +256,7 @@ fn standardize_vec(s: &[f64]) -> Vec<f64> {
 
 /// Path-weighted PLS fit. `blocks[j]` holds the raw indicator
 /// columns of construct j; every column has length n.
-pub fn pls_fit(
-    blocks: &[Vec<Vec<f64>>],
-    modes: &[OuterMode],
-    paths: &[(usize, usize)],
-) -> Fit {
+pub fn pls_fit(blocks: &[Vec<Vec<f64>>], modes: &[OuterMode], paths: &[(usize, usize)]) -> Fit {
     let j_count = blocks.len();
     let n = blocks.first().and_then(|b| b.first()).map_or(0, Vec::len);
     let mut std_blocks: Vec<Vec<Vec<f64>>> = Vec::with_capacity(j_count);
@@ -310,7 +292,10 @@ pub fn pls_fit(
                     let b = ols_beta(&pcols, &scores[j]);
                     let coefs: Vec<f64> = match b {
                         Some(v) => v,
-                        None => preds[j].iter().map(|&k| corr(&scores[j], &scores[k])).collect(),
+                        None => preds[j]
+                            .iter()
+                            .map(|&k| corr(&scores[j], &scores[k]))
+                            .collect(),
                     };
                     for (ii, &k) in preds[j].iter().enumerate() {
                         let c = coefs[ii];
@@ -554,11 +539,7 @@ pub fn corrected_correlations(fit: &Fit, rho: &[f64]) -> Vec<Vec<f64>> {
         for b in (a + 1)..j_count {
             let r = corr(&fit.scores[a], &fit.scores[b]);
             let d = (rho[a] * rho[b]).sqrt();
-            let v = if d > 0.0 {
-                (r / d).clamp(-1.0, 1.0)
-            } else {
-                r
-            };
+            let v = if d > 0.0 { (r / d).clamp(-1.0, 1.0) } else { r };
             rc[a][b] = v;
             rc[b][a] = v;
         }
@@ -584,7 +565,10 @@ pub fn plsc_betas(
             continue;
         }
         let p = &preds[j];
-        let rpp: Vec<Vec<f64>> = p.iter().map(|&a| p.iter().map(|&b| rc[a][b]).collect()).collect();
+        let rpp: Vec<Vec<f64>> = p
+            .iter()
+            .map(|&a| p.iter().map(|&b| rc[a][b]).collect())
+            .collect();
         let rpy: Vec<f64> = p.iter().map(|&a| rc[a][j]).collect();
         if let Some(b) = solve_lin(&rpp, &rpy) {
             for (ii, &f) in p.iter().enumerate() {
@@ -815,10 +799,7 @@ pub fn subset_blocks(blocks: &[Vec<Vec<f64>>], rows: &[usize]) -> Vec<Vec<Vec<f6
 /// moments, training score moments applied, then structural
 /// prediction in topological order. Returns (predicted scores
 /// for endogenous constructs, proxy scores for all constructs).
-pub fn predict_scores(
-    fit: &Fit,
-    blocks_test: &[Vec<Vec<f64>>],
-) -> (Vec<Vec<f64>>, Vec<Vec<f64>>) {
+pub fn predict_scores(fit: &Fit, blocks_test: &[Vec<Vec<f64>>]) -> (Vec<Vec<f64>>, Vec<Vec<f64>>) {
     let j_count = blocks_test.len();
     let n_test = blocks_test
         .first()
@@ -859,12 +840,7 @@ pub fn predict_scores(
     }
     let mut order: Vec<usize> = Vec::new();
     let mut visited = vec![false; j_count];
-    fn visit(
-        j: usize,
-        preds: &[Vec<usize>],
-        visited: &mut [bool],
-        order: &mut Vec<usize>,
-    ) {
+    fn visit(j: usize, preds: &[Vec<usize>], visited: &mut [bool], order: &mut Vec<usize>) {
         if visited[j] {
             return;
         }
@@ -903,12 +879,7 @@ pub fn predict_indicators(fit: &Fit, pred_scores: &[Vec<f64>]) -> Vec<Vec<Vec<f6
         for (k, lam) in row.iter().enumerate() {
             let mean = fit.means[j][k];
             let sd = fit.sds[j][k];
-            cols.push(
-                pred_scores[j]
-                    .iter()
-                    .map(|s| mean + sd * lam * s)
-                    .collect(),
-            );
+            cols.push(pred_scores[j].iter().map(|s| mean + sd * lam * s).collect());
         }
         out.push(cols);
     }

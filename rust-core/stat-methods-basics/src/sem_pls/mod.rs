@@ -24,8 +24,8 @@ use crate::econ_panel::reason_absorbed;
 use crate::frame::{check_numeric, groups, result_of, split_cells, split_columns, w};
 use engine::{
     OuterMode, Rng, copula_term, corr, corrected_correlations, make_folds, mean_sd, ols_beta,
-    plsc_betas, predict_indicators, predict_scores, quantile, reliability, rho_used,
-    subset_blocks, total_effects, wls_beta,
+    plsc_betas, predict_indicators, predict_scores, quantile, reliability, rho_used, subset_blocks,
+    total_effects, wls_beta,
 };
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
@@ -109,7 +109,10 @@ fn parse_spec(request: &MethodRequest) -> Result<SemSpec, EngineError> {
     for p in &model.paths {
         let (Some(f), Some(t)) = (index_of(&p.from), index_of(&p.to)) else {
             return Err(err_model(
-                &format!("Jalur \"{} -> {}\" merujuk konstruk tak dikenal.", p.from, p.to),
+                    "Jalur \"{} -> {}\" merujuk konstruk tak dikenal.",
+                    p.from, p.to
+                ),
+                &format!(
                 &format!(
                     "Path \"{} -> {}\" references an unknown construct.",
                     p.from, p.to
@@ -232,10 +235,7 @@ fn read_blocks_for(
     for cols in layout {
         blocks.push(cols.iter().map(|c| data[pos(c)].clone()).collect());
     }
-    let n = blocks
-        .first()
-        .and_then(|b| b.first())
-        .map_or(0, Vec::len);
+    let n = blocks.first().and_then(|b| b.first()).map_or(0, Vec::len);
     if n < 2 {
         return Err(err_model(
             "Metode PLS memerlukan sekurang-kurangnya dua kasus lengkap.",
@@ -433,11 +433,7 @@ fn sample_sd(values: &[f64]) -> Option<f64> {
     }
     let (m, sd) = mean_sd(values);
     let _ = m;
-    if sd.is_finite() {
-        Some(sd)
-    } else {
-        None
-    }
+    if sd.is_finite() { Some(sd) } else { None }
 }
 
 fn preds_of(paths: &[(usize, usize)], j_count: usize) -> Vec<Vec<usize>> {
@@ -482,18 +478,30 @@ impl Method for PlsSemMethod {
         let lead = split_columns(&cx.data);
         let client_groups = groups(cx, &mut result);
         let mut paths_tbl = paths_table(&lead, false);
-        let mut load_tbl = table("loadings", w("Loading dan bobot luar", "Outer loadings and weights"), &lead)
-            .column(Column::text("construct", w("Konstruk", "Construct")))
-            .column(Column::text("indicator", w("Indikator", "Indicator")))
-            .column(Column::num("loading", w("Loading", "Loading"), 10))
-            .column(Column::num("weight", w("Bobot", "Weight"), 10));
-        let mut rel_tbl = table("reliability", w("Kualitas pengukuran dan R2", "Measurement quality and R2"), &lead)
-            .column(Column::text("construct", w("Konstruk", "Construct")))
-            .column(Column::num("alpha", w("Alpha Cronbach", "Cronbach alpha"), 10))
-            .column(Column::num("rho_c", w("rho_c", "rho_c"), 10))
-            .column(Column::num("ave", w("AVE", "AVE"), 10))
-            .column(Column::num("rho_a", w("rho_A", "rho_A"), 10))
-            .column(Column::num("r2", w("R2", "R2"), 10));
+        let mut load_tbl = table(
+            "loadings",
+            w("Loading dan bobot luar", "Outer loadings and weights"),
+            &lead,
+        )
+        .column(Column::text("construct", w("Konstruk", "Construct")))
+        .column(Column::text("indicator", w("Indikator", "Indicator")))
+        .column(Column::num("loading", w("Loading", "Loading"), 10))
+        .column(Column::num("weight", w("Bobot", "Weight"), 10));
+        let mut rel_tbl = table(
+            "reliability",
+            w("Kualitas pengukuran dan R2", "Measurement quality and R2"),
+            &lead,
+        )
+        .column(Column::text("construct", w("Konstruk", "Construct")))
+        .column(Column::num(
+            "alpha",
+            w("Alpha Cronbach", "Cronbach alpha"),
+            10,
+        ))
+        .column(Column::num("rho_c", w("rho_c", "rho_c"), 10))
+        .column(Column::num("ave", w("AVE", "AVE"), 10))
+        .column(Column::num("rho_a", w("rho_A", "rho_A"), 10))
+        .column(Column::num("r2", w("R2", "R2"), 10));
         for group in &client_groups {
             cx.check_cancelled()?;
             let blocks = read_blocks(group, &spec)?;
@@ -567,13 +575,21 @@ impl Method for PlscMethod {
         let lead = split_columns(&cx.data);
         let client_groups = groups(cx, &mut result);
         let mut paths_tbl = paths_table(&lead, false);
-        let mut load_tbl = table("loadings", w("Loading terkoreksi", "Corrected loadings"), &lead)
-            .column(Column::text("construct", w("Konstruk", "Construct")))
-            .column(Column::text("indicator", w("Indikator", "Indicator")))
-            .column(Column::num("loading", w("Loading", "Loading"), 10));
+        let mut load_tbl = table(
+            "loadings",
+            w("Loading terkoreksi", "Corrected loadings"),
+            &lead,
+        )
+        .column(Column::text("construct", w("Konstruk", "Construct")))
+        .column(Column::text("indicator", w("Indikator", "Indicator")))
+        .column(Column::num("loading", w("Loading", "Loading"), 10));
         let mut rel_tbl = table("reliability", w("Keandalan", "Reliability"), &lead)
             .column(Column::text("construct", w("Konstruk", "Construct")))
-            .column(Column::num("alpha", w("Alpha Cronbach", "Cronbach alpha"), 10))
+            .column(Column::num(
+                "alpha",
+                w("Alpha Cronbach", "Cronbach alpha"),
+                10,
+            ))
             .column(Column::num("rho_c", w("rho_c", "rho_c"), 10))
             .column(Column::num("ave", w("AVE", "AVE"), 10))
             .column(Column::num("rho_a", w("rho_A", "rho_A"), 10));
@@ -685,15 +701,19 @@ impl Method for BootstrapMethod {
         let lead = split_columns(&cx.data);
         let client_groups = groups(cx, &mut result);
         let mut paths_tbl = paths_table(&lead, true);
-        let mut load_tbl = table("loadings", w("Bootstrap loading", "Bootstrap loadings"), &lead)
-            .column(Column::text("construct", w("Konstruk", "Construct")))
-            .column(Column::text("indicator", w("Indikator", "Indicator")))
-            .column(Column::num("estimate", w("Taksiran", "Estimate"), 10))
-            .column(Column::num("se", w("Galat baku", "Std. error"), 10))
-            .column(Column::num("z", w("z", "z"), 10))
-            .column(Column::p("p", w("nilai-p", "p-value")))
-            .column(Column::num("ci_lo", w("IK bawah", "CI lower"), 10))
-            .column(Column::num("ci_hi", w("IK atas", "CI upper"), 10));
+        let mut load_tbl = table(
+            "loadings",
+            w("Bootstrap loading", "Bootstrap loadings"),
+            &lead,
+        )
+        .column(Column::text("construct", w("Konstruk", "Construct")))
+        .column(Column::text("indicator", w("Indikator", "Indicator")))
+        .column(Column::num("estimate", w("Taksiran", "Estimate"), 10))
+        .column(Column::num("se", w("Galat baku", "Std. error"), 10))
+        .column(Column::num("z", w("z", "z"), 10))
+        .column(Column::p("p", w("nilai-p", "p-value")))
+        .column(Column::num("ci_lo", w("IK bawah", "CI lower"), 10))
+        .column(Column::num("ci_hi", w("IK atas", "CI upper"), 10));
         for group in &client_groups {
             cx.check_cancelled()?;
             let blocks = read_blocks(group, &spec)?;
@@ -715,7 +735,15 @@ impl Method for BootstrapMethod {
                 boot_load.push(bf.loadings);
             }
             let reason = reason_absorbed();
-            let stat_of = |est: Option<f64>, boots: Vec<f64>| -> (Option<f64>, Option<f64>, Option<f64>, Option<f64>, Option<f64>) {
+            let stat_of = |est: Option<f64>,
+                           boots: Vec<f64>|
+             -> (
+                Option<f64>,
+                Option<f64>,
+                Option<f64>,
+                Option<f64>,
+                Option<f64>,
+            ) {
                 let vals: Vec<f64> = boots.into_iter().filter(|v| v.is_finite()).collect();
                 let se = sample_sd(&vals);
                 let (z, p) = z_p(est, se);
@@ -732,10 +760,7 @@ impl Method for BootstrapMethod {
                 (se, z, p, lo, hi)
             };
             for &(f, t) in &spec.paths {
-                let boots: Vec<f64> = boot_beta
-                    .iter()
-                    .filter_map(|b| b[t][f])
-                    .collect();
+                let boots: Vec<f64> = boot_beta.iter().filter_map(|b| b[t][f]).collect();
                 let (se, z, p, lo, hi) = stat_of(fit.beta[t][f], boots);
                 let mut row = split_cells(&group.split);
                 row.push(txt_cell(&spec.names[f]));
@@ -811,7 +836,11 @@ impl Method for MediationMethod {
             .column(Column::text("kind", w("Jenis", "Kind")))
             .column(Column::text("path", w("Jalur", "Path")))
             .column(Column::num("estimate", w("Taksiran", "Estimate"), 10))
-            .column(Column::num("share", w("Bagian dari total", "Share of total"), 10));
+            .column(Column::num(
+                "share",
+                w("Bagian dari total", "Share of total"),
+                10,
+            ));
         for group in &client_groups {
             cx.check_cancelled()?;
             let blocks = read_blocks(group, &spec)?;
@@ -836,7 +865,11 @@ impl Method for MediationMethod {
                             .join(" -> ")
                     };
                     for (nodes, prod) in &paths {
-                        let kind = if nodes.len() == 2 { "direct" } else { "indirect" };
+                        let kind = if nodes.len() == 2 {
+                            "direct"
+                        } else {
+                            "indirect"
+                        };
                         let share = if total != 0.0 {
                             Some(prod / total)
                         } else {
@@ -911,9 +944,17 @@ impl Method for ModerationMethod {
             .column(Column::text("from", w("Dari", "From")))
             .column(Column::text("to", w("Ke", "To")))
             .column(Column::text("approach", w("Pendekatan", "Approach")))
-            .column(Column::num("interaction", w("Interaksi", "Interaction"), 10))
+            .column(Column::num(
+                "interaction",
+                w("Interaksi", "Interaction"),
+                10,
+            ))
             .column(Column::num("main_from", w("Utama dari", "Main from"), 10))
-            .column(Column::num("main_moderator", w("Utama moderator", "Main moderator"), 10));
+            .column(Column::num(
+                "main_moderator",
+                w("Utama moderator", "Main moderator"),
+                10,
+            ));
         for group in &client_groups {
             cx.check_cancelled()?;
             let blocks = read_blocks(group, &spec)?;
@@ -1101,11 +1142,15 @@ impl Method for HigherOrderMethod {
         let lead = split_columns(&cx.data);
         let client_groups = groups(cx, &mut result);
         let mut paths_tbl = paths_table(&lead, false);
-        let mut ho_tbl = table("higher_order", w("Konstruk tingkat tinggi", "Higher-order constructs"), &lead)
-            .column(Column::text("construct", w("Konstruk", "Construct")))
-            .column(Column::text("component", w("Komponen", "Component")))
-            .column(Column::num("loading", w("Loading", "Loading"), 10))
-            .column(Column::num("weight", w("Bobot", "Weight"), 10));
+        let mut ho_tbl = table(
+            "higher_order",
+            w("Konstruk tingkat tinggi", "Higher-order constructs"),
+            &lead,
+        )
+        .column(Column::text("construct", w("Konstruk", "Construct")))
+        .column(Column::text("component", w("Komponen", "Component")))
+        .column(Column::num("loading", w("Loading", "Loading"), 10))
+        .column(Column::num("weight", w("Bobot", "Weight"), 10));
         for group in &client_groups {
             cx.check_cancelled()?;
             let reason = reason_absorbed();
@@ -1180,7 +1225,8 @@ impl Method for HigherOrderMethod {
                             loc_set.extend(lower.iter().cloned());
                         }
                     }
-                    let keep2: Vec<usize> = (0..j_count).filter(|&j| !loc_set.contains(&j)).collect();
+                    let keep2: Vec<usize> =
+                        (0..j_count).filter(|&j| !loc_set.contains(&j)).collect();
                     let remap2 = |old: usize| keep2.iter().position(|&x| x == old);
                     let mut paths2: Vec<(usize, usize)> = Vec::new();
                     for &(f, t) in &spec.paths {
@@ -1343,16 +1389,8 @@ impl Method for MgaMethod {
                 rng.shuffle(&mut idx);
                 let rows0 = &idx[..n0];
                 let rows1 = &idx[n0..];
-                let pf0 = engine::pls_fit(
-                    &subset_blocks(&pooled, rows0),
-                    &spec.modes,
-                    &spec.paths,
-                );
-                let pf1 = engine::pls_fit(
-                    &subset_blocks(&pooled, rows1),
-                    &spec.modes,
-                    &spec.paths,
-                );
+                let pf0 = engine::pls_fit(&subset_blocks(&pooled, rows0), &spec.modes, &spec.paths);
+                let pf1 = engine::pls_fit(&subset_blocks(&pooled, rows1), &spec.modes, &spec.paths);
                 for (pi, &(f, t)) in spec.paths.iter().enumerate() {
                     let d = pf1.beta[t][f].unwrap_or(0.0) - pf0.beta[t][f].unwrap_or(0.0);
                     if d.abs() >= diff_obs[pi].abs() {
@@ -1378,10 +1416,7 @@ impl Method for MgaMethod {
     }
 }
 
-fn concat_blocks(
-    a: &[Vec<Vec<f64>>],
-    b: &[Vec<Vec<f64>>],
-) -> Vec<Vec<Vec<f64>>> {
+fn concat_blocks(a: &[Vec<Vec<f64>>], b: &[Vec<Vec<f64>>]) -> Vec<Vec<Vec<f64>>> {
     a.iter()
         .enumerate()
         .map(|(j, blk)| {
@@ -1526,12 +1561,32 @@ impl Method for MicomMethod {
         let reason = reason_absorbed();
         let mut tbl = table("micom", w("MICOM", "MICOM"), &[])
             .column(Column::text("construct", w("Konstruk", "Construct")))
-            .column(Column::num("c", w("Korelasi komposisional c", "Compositional correlation c"), 10))
+            .column(Column::num(
+                "c",
+                w("Korelasi komposisional c", "Compositional correlation c"),
+                10,
+            ))
             .column(Column::num("p_c", w("nilai-p c", "p-value c"), 10))
-            .column(Column::num("mean_diff", w("Selisih rerata", "Mean difference"), 10))
-            .column(Column::num("p_mean", w("nilai-p rerata", "p-value mean"), 10))
-            .column(Column::num("ln_var_ratio", w("Ln rasio varians", "Ln variance ratio"), 10))
-            .column(Column::num("p_var", w("nilai-p varians", "p-value variance"), 10));
+            .column(Column::num(
+                "mean_diff",
+                w("Selisih rerata", "Mean difference"),
+                10,
+            ))
+            .column(Column::num(
+                "p_mean",
+                w("nilai-p rerata", "p-value mean"),
+                10,
+            ))
+            .column(Column::num(
+                "ln_var_ratio",
+                w("Ln rasio varians", "Ln variance ratio"),
+                10,
+            ))
+            .column(Column::num(
+                "p_var",
+                w("nilai-p varians", "p-value variance"),
+                10,
+            ));
         for j in 0..j_count {
             let p_le = |obs: Option<f64>, perm: &[Option<f64>]| -> Option<f64> {
                 let obs = obs?;
@@ -1804,7 +1859,11 @@ impl Method for CopulaMethod {
             .column(Column::text("to", w("Ke", "To")))
             .column(Column::num("original", w("Asli", "Original"), 10))
             .column(Column::num("corrected", w("Terkoreksi", "Corrected"), 10))
-            .column(Column::num("copula", w("Koefisien kopula", "Copula coefficient"), 10));
+            .column(Column::num(
+                "copula",
+                w("Koefisien kopula", "Copula coefficient"),
+                10,
+            ));
         for group in &client_groups {
             cx.check_cancelled()?;
             let blocks = read_blocks(group, &spec)?;
@@ -1902,13 +1961,17 @@ impl Method for PlsPredictMethod {
         let mut result = result_of(self.descriptor());
         let lead = split_columns(&cx.data);
         let client_groups = groups(cx, &mut result);
-        let mut tbl = table("predictions", w("Prediksi PLSpredict", "PLSpredict predictions"), &lead)
-            .column(Column::text("construct", w("Konstruk", "Construct")))
-            .column(Column::text("indicator", w("Indikator", "Indicator")))
-            .column(Column::num("rmse", w("RMSE", "RMSE"), 10))
-            .column(Column::num("mae", w("MAE", "MAE"), 10))
-            .column(Column::num("rmse_naive", w("RMSE naif", "Naive RMSE"), 10))
-            .column(Column::num("q2_predict", w("Q2predict", "Q2predict"), 10));
+        let mut tbl = table(
+            "predictions",
+            w("Prediksi PLSpredict", "PLSpredict predictions"),
+            &lead,
+        )
+        .column(Column::text("construct", w("Konstruk", "Construct")))
+        .column(Column::text("indicator", w("Indikator", "Indicator")))
+        .column(Column::num("rmse", w("RMSE", "RMSE"), 10))
+        .column(Column::num("mae", w("MAE", "MAE"), 10))
+        .column(Column::num("rmse_naive", w("RMSE naif", "Naive RMSE"), 10))
+        .column(Column::num("q2_predict", w("Q2predict", "Q2predict"), 10));
         for group in &client_groups {
             cx.check_cancelled()?;
             let blocks = read_blocks(group, &spec)?;
@@ -1921,21 +1984,25 @@ impl Method for PlsPredictMethod {
                 ));
             }
             let preds = preds_of(&spec.paths, j_count);
-            let endogenous: Vec<usize> =
-                (0..j_count).filter(|&j| !preds[j].is_empty()).collect();
+            let endogenous: Vec<usize> = (0..j_count).filter(|&j| !preds[j].is_empty()).collect();
             let folds = make_folds(n, k_folds, seed);
             // acc[(j,k)] = (preds, actuals, naives)
-            let mut acc_pred: Vec<Vec<Vec<f64>>> =
-                endogenous.iter().map(|&j| vec![Vec::new(); spec.ind_names[j].len()]).collect();
-            let mut acc_act: Vec<Vec<Vec<f64>>> =
-                endogenous.iter().map(|&j| vec![Vec::new(); spec.ind_names[j].len()]).collect();
-            let mut acc_nai: Vec<Vec<Vec<f64>>> =
-                endogenous.iter().map(|&j| vec![Vec::new(); spec.ind_names[j].len()]).collect();
+            let mut acc_pred: Vec<Vec<Vec<f64>>> = endogenous
+                .iter()
+                .map(|&j| vec![Vec::new(); spec.ind_names[j].len()])
+                .collect();
+            let mut acc_act: Vec<Vec<Vec<f64>>> = endogenous
+                .iter()
+                .map(|&j| vec![Vec::new(); spec.ind_names[j].len()])
+                .collect();
+            let mut acc_nai: Vec<Vec<Vec<f64>>> = endogenous
+                .iter()
+                .map(|&j| vec![Vec::new(); spec.ind_names[j].len()])
+                .collect();
             for fold in &folds {
                 cx.check_cancelled()?;
                 let test_set: HashSet<usize> = fold.iter().cloned().collect();
-                let train_idx: Vec<usize> =
-                    (0..n).filter(|i| !test_set.contains(i)).collect();
+                let train_idx: Vec<usize> = (0..n).filter(|i| !test_set.contains(i)).collect();
                 let train_blocks = subset_blocks(&blocks, &train_idx);
                 let test_blocks = subset_blocks(&blocks, fold);
                 let fit = engine::pls_fit(&train_blocks, &spec.modes, &spec.paths);
@@ -1943,8 +2010,8 @@ impl Method for PlsPredictMethod {
                 let pred_ind = predict_indicators(&fit, &pred_scores);
                 for (ei, &j) in endogenous.iter().enumerate() {
                     for k in 0..spec.ind_names[j].len() {
-                        let naive_mean =
-                            train_blocks[j][k].iter().sum::<f64>() / train_blocks[j][k].len() as f64;
+                        let naive_mean = train_blocks[j][k].iter().sum::<f64>()
+                            / train_blocks[j][k].len() as f64;
                         acc_pred[ei][k].extend(pred_ind[j][k].iter().cloned());
                         acc_act[ei][k].extend(test_blocks[j][k].iter().cloned());
                         acc_nai[ei][k].extend(vec![naive_mean; fold.len()]);
@@ -2047,8 +2114,7 @@ impl Method for CvpatMethod {
                 ));
             }
             let preds = preds_of(&spec.paths, j_count);
-            let endogenous: Vec<usize> =
-                (0..j_count).filter(|&j| !preds[j].is_empty()).collect();
+            let endogenous: Vec<usize> = (0..j_count).filter(|&j| !preds[j].is_empty()).collect();
             // strict ancestors per construct
             let mut ancestors: Vec<Vec<usize>> = vec![Vec::new(); j_count];
             for j in 0..j_count {
@@ -2069,8 +2135,7 @@ impl Method for CvpatMethod {
             for fold in &folds {
                 cx.check_cancelled()?;
                 let test_set: HashSet<usize> = fold.iter().cloned().collect();
-                let train_idx: Vec<usize> =
-                    (0..n).filter(|i| !test_set.contains(i)).collect();
+                let train_idx: Vec<usize> = (0..n).filter(|i| !test_set.contains(i)).collect();
                 let train_blocks = subset_blocks(&blocks, &train_idx);
                 let test_blocks = subset_blocks(&blocks, fold);
                 let fit = engine::pls_fit(&train_blocks, &spec.modes, &spec.paths);
@@ -2088,14 +2153,12 @@ impl Method for CvpatMethod {
                     for k in 0..spec.ind_names[j].len() {
                         let y_train = &train_blocks[j][k];
                         let y_test = &test_blocks[j][k];
-                        let naive_mean =
-                            y_train.iter().sum::<f64>() / y_train.len() as f64;
+                        let naive_mean = y_train.iter().sum::<f64>() / y_train.len() as f64;
                         // linear benchmark with intercept
                         let lm_pred: Vec<f64> = if x_train.is_empty() {
                             vec![naive_mean; fold.len()]
                         } else {
-                            let mut cols_tr: Vec<Vec<f64>> =
-                                vec![vec![1.0; train_idx.len()]];
+                            let mut cols_tr: Vec<Vec<f64>> = vec![vec![1.0; train_idx.len()]];
                             cols_tr.extend(x_train.iter().cloned());
                             match ols_beta(&cols_tr, y_train) {
                                 Some(beta) => {
@@ -2149,8 +2212,20 @@ impl Method for CvpatMethod {
             let mut all_naive: Vec<f64> = Vec::new();
             let mut all_lm: Vec<f64> = Vec::new();
             for &j in &endogenous {
-                push_row(&mut tbl, &group.split, &spec.names[j], "naive", &diffs_naive[j]);
-                push_row(&mut tbl, &group.split, &spec.names[j], "linear", &diffs_lm[j]);
+                push_row(
+                    &mut tbl,
+                    &group.split,
+                    &spec.names[j],
+                    "naive",
+                    &diffs_naive[j],
+                );
+                push_row(
+                    &mut tbl,
+                    &group.split,
+                    &spec.names[j],
+                    "linear",
+                    &diffs_lm[j],
+                );
                 all_naive.extend(diffs_naive[j].iter().cloned());
                 all_lm.extend(diffs_lm[j].iter().cloned());
             }
