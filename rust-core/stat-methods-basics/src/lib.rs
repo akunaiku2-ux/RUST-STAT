@@ -69,4 +69,5 @@ pub fn register(registry: &mut MethodRegistry) {
     causal_did::register(registry);
     causal_sdid::register(registry);
     causal_matching::register(registry);
+    causal_rdd::register(registry);
 }
