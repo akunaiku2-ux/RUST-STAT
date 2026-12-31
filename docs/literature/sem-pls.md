@@ -277,3 +277,19 @@ under reflective `H`, `E2->H`, `H->D2`. Repeated indicators:
   only, and uses the upper-left corner (presence of X
   necessary for presence of Y); other corners and alternative
   ceiling techniques are not offered.
+
+## P-106 audit
+
+The 15 `sem.pls` IDs (C-130/C-131) and 7 `sem.eval` IDs (C-132)
+were audited on 2026-12-31: every catalog `verification` entry
+states plainly that the evidence is a direct numpy implementation
+on synthetic data with the anchor values printed in the spec —
+no catalog entry claims published values that were not reproduced.
+No established open-source PLS-SEM implementation is available in
+the sandbox (seminr/plspm are R-only; SmartPLS is proprietary;
+semopy covers covariance-based ML only), so no external
+cross-check of the PLS family could be run; the independent
+numpy twins remain the evidence, at the T2 level claimed
+consistently across the catalog. Harness-run reference data
+(qa/reference-data) still awaits G3 (P-011/P-012). No
+`reference-failure` issue arose.

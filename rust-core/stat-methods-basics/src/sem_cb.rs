@@ -1179,7 +1179,7 @@ impl Method for MlMethod {
             "Covariance-based SEM (ML)",
             "Estimasi ML model faktor reflektif dan jalur struktural dari matriks kovarians sampel, dengan galat baku Hessian.",
             "Maximum-likelihood estimation of reflective factor models and structural paths from the sample covariance matrix, with Hessian standard errors.",
-            "Direct numpy/scipy ML fit (BFGS) on a synthetic reflective model (n=300): X1->M 0.46786059, M->Y 0.55554085, chi2 38.20641564 (df 49); see docs/literature/sem-cb.md",
+            "Direct numpy/scipy ML fit (BFGS) on a synthetic reflective model (n=300): X1->M 0.46786059, M->Y 0.55554085, chi2 38.20641564 (df 49); cross-checked with semopy 2.3.11 (MLW/SLSQP): paths and loadings agree within 5e-4; see docs/literature/sem-cb.md",
             vec![ref_joreskog(), ref_hu_bentler()],
             vec![],
         )
@@ -1237,7 +1237,7 @@ impl Method for FitIndicesMethod {
             "SEM fit indices report",
             "Indeks fit lengkap model ML termasuk interval kepercayaan RMSEA 90%.",
             "Complete fit indexes of the ML model including the 90% RMSEA confidence interval.",
-            "Direct numpy/scipy ML fit on a synthetic reflective model (n=300): CFI 1.00000000, TLI 1.00497245, RMSEA 0.00000000 (90% CI 0.00000000-0.02033584), SRMR 0.02636392; see docs/literature/sem-cb.md",
+            "Direct numpy/scipy ML fit on a synthetic reflective model (n=300): CFI 1.00000000, TLI 1.00497245, RMSEA 0.00000000 (90% CI 0.00000000-0.02033584), SRMR 0.02636392; cross-checked with semopy 2.3.11: df 49, TLI and RMSEA agree; see docs/literature/sem-cb.md",
             vec![ref_joreskog(), ref_hu_bentler()],
             vec![],
         )
