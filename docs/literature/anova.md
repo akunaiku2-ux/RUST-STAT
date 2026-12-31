@@ -63,7 +63,11 @@ distribution: `lambda_L` and `lambda_U` place the observed F at its upper and lo
 are 0, and the limits are `lambda / (lambda + N)`. All three measures estimate this proportion of the
 population. SPSS instead corrects the limits of eta squared like the estimates, so that they can be
 negative; this is the default of the profile `spss` only. Steiger states the interval for balanced
-designs. For unbalanced and factorial designs it is an extension, and the output says so.
+designs. For unbalanced and factorial designs it is an extension, and the output says so. The same
+splitting applies to the headline test: `neutral` headlines the Welch F (5.181 on the
+PlantGrowth data) and also prints the classic table, while `spss` and `stata` suppress the Welch
+block and headline the classic F = 4.846 (p = 0.0159); the adjusted effect limits above are the
+`spss` default only (verified in C-035; see `profiles.md`).
 
 Differences between values are formed from one origin before they are squared. Variation of at most
 `N (16 eps max|x|)^2` counts as none, and F is then not defined.

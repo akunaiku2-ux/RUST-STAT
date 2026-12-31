@@ -37,7 +37,11 @@ Degrees of freedom are not rounded. Stata `unequal` uses Satterthwaite's formula
 "Welch"; Stata `welch` uses the second one. The option `df` chooses.
 
 **Defaults.** `neutral` shows the test of Welch only, `spss` both tests, `stata` the pooled test. Missing values are left
-out variable by variable (or pair by pair), as SPSS and Stata do.
+out variable by variable (or pair by pair), as SPSS and Stata do. The effect-size standardizer follows the same split:
+the average-variance root under `neutral`, the pooled standard deviation under `spss` and `stata`. Numerical effect
+(verified in C-035, `tests/suite/profiles.rs`): for groups with means 5.0 (n = 4) and 4.2 (n = 5) the Welch degrees of
+freedom are 6.367560 in all profiles and Cohen's d is 0.27965647 with the average standardizer against 0.28084380 with
+the pooled one. See `profiles.md`.
 
 ## Effect sizes
 

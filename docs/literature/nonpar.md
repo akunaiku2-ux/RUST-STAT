@@ -57,6 +57,12 @@ For reference: SAS `NPAR1WAY` applies the continuity correction by default and R
 `correct = FALSE`; neither is a profile here, so the option defaults to off for every profile and
 can be switched on by the user.
 
+Numerical effect (verified in C-035, `tests/suite/profiles.rs`): with 12 paired differences, 3 of them zero, the
+Pratt rule (`neutral`, `stata`) keeps the zeros in the ranking (variance 158.75, asymptotic p = 0.20412693, exact
+p = 0.22656250), while the `spss` rule drops them (variance 71, asymptotic p = 0.17231626, no exact p). For
+Mann-Whitney on untied samples of 4 and 5 with U = 4 the exact p is 24/126 = 0.19047619 under `neutral` and
+`stata`; `spss` reports only the asymptotic p = 0.14164469. See `profiles.md`.
+
 ## Mann-Whitney U test
 
 Two independent groups (first group X, second group Y), sizes `n1`, `n2`, `N = n1 + n2`.

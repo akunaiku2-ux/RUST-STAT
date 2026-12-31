@@ -60,6 +60,12 @@ Behavioural differences are option defaults (the engine has no R profile):
 | `approximation` default (Spearman) | `t` | `t` | `beta` (Stata's four-parameter beta fit) |
 | `continuity_correction` default (Kendall) | no | no | yes (Stata `ktau` formula) |
 
+Numerical effect (verified in C-035, `tests/suite/profiles.rs`): for Spearman rho = 0.54545455 the headline p is
+0.07080647 (exact permutation, `neutral`), 0.06661188 (t approximation, `spss`) and 0.06772490 (Stata moment-beta,
+`stata`). For Kendall tau-b on tied data (S = 21, tau-b = 0.33096526, Var(S) = 207) z is 1.45960090 without the
+correction and 1.39009609 with it (p = 0.14439979 against 0.16449970); the exact distribution is unavailable with ties
+under every profile. See `profiles.md`.
+
 ## Pearson correlation
 
 For complete pairs `x_i, y_i`, with sums formed from centred data:

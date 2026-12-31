@@ -127,6 +127,12 @@ and Baptista-Pike mid-p for the odds ratio, and advise against Wald and Katz in 
 | Odds ratio | Baptista-Pike mid-p | Woolf | exact |
 | Event and compared group | last category | first category | last category |
 
+Numerical effect (verified in C-035, `tests/suite/profiles.rs`): on the 2 x 2 table (2, 12 / 9, 7) the risk ratio is
+0.51041667 under `neutral` and `stata`, but (2/14)/(9/16) = 0.25396825 under `spss`, which compares the first
+categories; the printed intervals are Newcombe/Koopman/Baptista-Pike mid-p, Newcombe/Katz/Woolf and
+Wald/Katz/conditional exact respectively. In `general.crosstabs.association` only the percentages table follows the
+profile (row under `neutral`, none under `spss` and `stata`); the test statistics are identical. See `profiles.md`.
+
 SPSS prints the Yates correction and Fisher's test for every 2 x 2 table; all profiles do so here. Stata gives V a sign in
 2 x 2 tables; here phi carries it.
 
