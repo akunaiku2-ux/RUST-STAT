@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 130 | 0 | 143 |
+| P1 | `not_ready` | 137 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -145,6 +145,13 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `sem.pls.cvpat` | T2 | CVPAT numpy langsung 5 lipatan pada model sintetik (n=300) | belum |
 | `sem.pls.ipma` | T2 | IPMA numpy langsung pada model sintetik (n=300) | belum |
 | `sem.pls.nca` | T2 | implementasi numpy langsung efek CE-FDH/CR-FDH, uji permutasi 200 ulangan, dan bottleneck pada model sintetik (n=300) | belum |
+| `sem.eval.htmt` | T2 | implementasi numpy langsung HTMT pada model sintetik (n=300) | belum |
+| `sem.eval.fornell_larcker` | T2 | implementasi numpy langsung kriteria Fornell-Larcker pada model sintetik (n=300) | belum |
+| `sem.eval.blindfolding_q2` | T2 | implementasi numpy langsung blindfolding redundansi D=7 pada model sintetik (n=300) | belum |
+| `sem.eval.cross_loadings` | T2 | implementasi numpy langsung cross-loading indikator pada model sintetik (n=300) | belum |
+| `sem.eval.composite_reliability` | T2 | implementasi numpy langsung rho_c pada model sintetik (n=300) | belum |
+| `sem.eval.ave` | T2 | implementasi numpy langsung AVE pada model sintetik (n=300) | belum |
+| `sem.eval.f_squared` | T2 | implementasi numpy langsung f2 Cohen pada model sintetik (n=300) | belum |
 
 ## Keterbatasan
 

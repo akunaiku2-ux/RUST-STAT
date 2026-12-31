@@ -54,7 +54,7 @@ fn path(from: &str, to: &str) -> StructuralPath {
     StructuralPath::new(from, to)
 }
 
-fn anchor_model(product: bool) -> SemModel {
+pub(crate) fn anchor_model(product: bool) -> SemModel {
     let mut model = SemModel::default();
     model.constructs = vec![
         construct("E", ConstructMode::Formative, &["E.e1", "E.e2", "E.e3"]),
@@ -91,7 +91,7 @@ fn anchor_model(product: bool) -> SemModel {
     model
 }
 
-fn anchor_data(with_split: bool) -> Dataset {
+pub(crate) fn anchor_data(with_split: bool) -> Dataset {
     let mut builder = DatasetBuilder::new()
         .numeric("E.e1", &PE1)
         .numeric("E.e2", &PE2)
