@@ -46,4 +46,4 @@ Use it to summarise event times with censoring. Put the follow-up time through `
 
 T2, compared with published values.
 
-- Therneau survival vignette survfit(Surv(futime, fustat) ~ resid.ds, ovarian) as printed: group 1 (n=11, 3 events) survival 0.909 with SE 0.0867 at 1 year and 0.682 (SE 0.1536) at 2 years, median not reached; group 2 (n=15, 9 events) survival 0.800, 0.600 and 0.375 with SE 0.103, 0.126 and 0.130 at 0.5, 1 and 1.5 years, median 464 days; see docs/literature/survival.md
+- Therneau survival vignette survfit(Surv(futime, fustat) ~ resid.ds, ovarian) as printed: group 1 (n=11, 3 events) survival 0.909 with SE 0.0867 at 1 year and 0.682 (SE 0.1536) at 2 years, median not reached; group 2 (n=15, 9 events) survival 0.800, 0.600 and 0.375 with SE 0.103, 0.126 and 0.130 at 0.5, 1 and 1.5 years, median 464 days; first-event survival recomputed with lifelines 0.30.3 (P-102); see docs/literature/survival.md

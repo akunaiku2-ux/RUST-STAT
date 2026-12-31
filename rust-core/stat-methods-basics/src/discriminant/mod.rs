@@ -625,7 +625,7 @@ impl Method for LdaMethod {
             VerificationLevel::Published,
             &[
                 "MASS lda(Species ~ ., iris) as printed: group means, scaling \
-                 coefficients, and proportions of trace 0.9912 and 0.0088; see \
+                 coefficients, and proportions of trace 0.9912 and 0.0088; group means recomputed with numpy 2.4.6 (P-102); see \
                  docs/literature/discriminant.md",
             ],
         )
