@@ -1,7 +1,7 @@
 //! Prepares the hosted Windows ARM64 desktop for real screen-capture smoke tests.
 //!
 //! The hosted image can start full-screen first-run privacy and Start windows that cover other
-//! windows. Only the CI host performs the narrowly matched close/minimize; the product never does.
+//! windows. Only the CI host performs the narrowly matched close/hide; the product never does.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -132,7 +132,7 @@ mod imp {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         GetClassNameW, GetForegroundWindow, GetSystemMetrics, GetWindowRect, GetWindowTextW,
         GetWindowThreadProcessId, IsIconic, IsWindow, IsWindowVisible, PostMessageW, SM_CXSCREEN,
-        SM_CYSCREEN, SW_MINIMIZE, ShowWindowAsync, WM_CLOSE, WindowFromPoint,
+        SM_CYSCREEN, SW_HIDE, ShowWindowAsync, WM_CLOSE, WindowFromPoint,
     };
 
     use super::{
@@ -257,15 +257,15 @@ mod imp {
             }
             for candidate in candidates {
                 notes.push(format!(
-                    "attempt {attempt}: minimizing hosted Start hwnd={} pid={} rect={:?}; the shell process is not closed",
+                    "attempt {attempt}: hiding hosted Start hwnd={} pid={} rect={:?}; the shell process is not closed",
                     candidate.hwnd as usize,
                     candidate.process_id,
                     rectangle(candidate.rectangle)
                 ));
-                minimize_start(candidate.hwnd);
+                hide_start(candidate.hwnd);
                 wait_until_cleared(candidate.hwnd, target, in_actions, Kind::Start)?;
                 notes.push(format!(
-                    "attempt {attempt}: hosted Start hwnd={} no longer matches the occlusion geometry",
+                    "attempt {attempt}: hosted Start hwnd={} no longer matches the visible occlusion geometry",
                     candidate.hwnd as usize
                 ));
             }
@@ -273,7 +273,7 @@ mod imp {
         if matching_windows(target, in_actions, Kind::Start).is_empty() {
             Ok(notes)
         } else {
-            Err("hosted Start window returned after two minimize attempts".to_string())
+            Err("hosted Start window returned after two hide attempts".to_string())
         }
     }
 
@@ -349,10 +349,10 @@ mod imp {
                     && candidate.start_geometry
             }
         };
-        identity_and_geometry
-            && candidate.visible
-            && !candidate.iconic
-            && candidate.process_id != own_process
+        // An iconic flag alone is not evidence that the pixels disappeared: the hosted Start
+        // window can remain visible at the same occluding rectangle after SW_MINIMIZE. Visibility
+        // and geometry therefore decide whether the occlusion is actually cleared.
+        identity_and_geometry && candidate.visible && candidate.process_id != own_process
     }
 
     fn candidate(hwnd: HWND) -> Option<Candidate> {
@@ -443,13 +443,13 @@ mod imp {
         Ok(())
     }
 
-    fn minimize_start(hwnd: HWND) {
+    fn hide_start(hwnd: HWND) {
         // SAFETY: hwnd was fully matched as the hosted Start window. ShowWindowAsync is intended
         // for another thread's window. Its return describes previous visibility, not success, so
-        // wait_until_cleared below verifies the actual geometry instead of trusting that return.
+        // wait_until_cleared below verifies visibility and geometry instead of trusting that return.
         #[allow(unsafe_code)]
         unsafe {
-            ShowWindowAsync(hwnd, SW_MINIMIZE);
+            ShowWindowAsync(hwnd, SW_HIDE);
         }
     }
 
