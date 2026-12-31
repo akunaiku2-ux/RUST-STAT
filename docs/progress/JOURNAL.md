@@ -2213,3 +2213,54 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   dan PNG bocor.
 - Semua run/head sebelum perbaikan ini bersifat historis. P-006.1 tetap IN_PROGRESS sampai head baru
   lulus seluruh gate hosted dan closeout.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), closeout P-006.1
+
+- **DONE efektif hanya untuk kontrak input/artefak screenshot `dev-windows` pada merged-main
+  `c34f72cd76bd9e908d9664a94cb5229419cb4039`.** Implementation head
+  `263700985e137e075a8e6545d49746b2bfe60f19`; PR #139 squash-merged pada 20:59:26Z. Delta PR terhadap
+  merge-base `455971727103bed059e37daa1dfd630a54a2d77c` dan delta merge terhadap parent aktual
+  `02bc82ca348a17a00a368b91441591e5c69b408f` mempunyai stable patch-id identik
+  `1a1a69291376fd4f7aa9d847b4406ad84ad8fa37` serta daftar 11 file yang sama.
+- Dispatch exact-head CI `53033204524` attempt 1 sukses: fast `164214534802`, Windows x64
+  `164219271645`, ARM64 `164219271718`, digest `164224065915`; guard `53033207306` job
+  `164214481848` sukses. Fast Linux menjalankan 108 test `xtask`; kedua lane Windows menjalankan 109,
+  semuanya lulus. PR integration CI `53034095644` attempt 1 sukses: fast `164217386897`, x64
+  `164222278630`, ARM64 `164222278612`, digest `164227133529`. Guard awal `53034095785` job
+  `164217387643` dan guard akhir setelah edit badan `53037221918` job `164227739810` sukses.
+- Bukti fungsi pada head yang sama: ARM64 upload true run `53033277435` job `164214714053` sukses.
+  Seluruh upload/download/verify sukses; notice `verified 1 uploaded screenshots against manifest
+  sizes and SHA-256; general artifact has no smoke.png`. Artefak umum `18356714057` (603230 byte,
+  digest ZIP `sha256:104834a63b0442144ebced978ef70c23d3b37a5d92d3f2b5fc559e978a998d91`) dan screenshot
+  `18356374628` (4327 byte, `sha256:708918ba4a59c74b52cd79d96f90ad1ed67da3d93c9aca80178cc836e8478814`).
+  x64 upload false run `53033277514` job `164214712830` sukses; upload/download screenshot skipped,
+  sedangkan notice verifier menyatakan `verified 8 general files; no smoke.png and no screenshot
+  artifact`. Artefak umum `18357634067` (662338 byte, digest ZIP
+  `sha256:43bedcdf2ed13c8347217d6be2128b28fb702a35ccb3258f3ec6cec279cb87b0`).
+- Negatif yang diharapkan run `53033277594` job `164214712798` gagal justru karena kontrak fail-closed:
+  `screenshot upload was requested, but the experiment produced no fresh smoke.png`. Test yang
+  dipilih lulus; upload screenshot, dua download, dan verify di-skip. Hanya artefak umum
+  `18357479797` 498 byte (`sha256:d28d99c3b03f46c127314b5757c98fb00804c822a40eb767e911b198e1594812`)
+  yang ada. Ini membuktikan perbaikan terhadap head `ccb7929`, yang sebelumnya membuat artefak
+  manifes kosong 201 byte; head lama tidak dihitung sebagai acceptance.
+- Merged-main CI `53037396292` attempt 1 pada `c34f72c` sukses: fast `164228395201`, Windows x64
+  `164232508796`, ARM64 `164232508832`; digest `164237413687` skipped sesuai aturan event push.
+  Guard `53037396256` job `164228324959` sukses. Sinkronisasi pra-closeout
+  `77aa9e090160de7abc8ae8be66536a5495dd3fe8` mempunyai tree
+  `122b98d0b19102bf49aa2e803d26fcdbbca4edab` identik dengan `c34f72c` dan sudah didorong.
+- Raw-log ARM64 tetap EOF dari `results-receiver.actions.githubusercontent.com`; unduhan artefak
+  lokal dialihkan ke Azure blob dan diblokir egress sebelum byte diterima. Tidak ada retry buta atau
+  klaim unduhan lokal. Bukti isi artefak berasal dari download by-name dan verifier Rust pada runner,
+  step conclusions, annotations, serta metadata/digest API yang disimpan di
+  `target/local-reset-recovery/p006-head-2637009-dev-evidence.json`.
+- Main bergerak melalui merge eksternal P-104/P-105 selama validasi; PR tersebut tidak diedit.
+  Pada pemeriksaan 2026-12-31T21:21:30Z, tag Nightly masih
+  `e4cf99a9b75737bfab3a127a5b193fb19d7a5910` dari run otomatis eksternal `53034513107` yang sukses.
+  Nightly otomatis `53037421642` untuk `c34f72c` gagal pada verify-trigger `164228410568` dengan
+  annotation `triggering CI is not eligible: status/conclusion is Some("completed")/Some("cancelled")`;
+  job downstream skipped. Penerus otomatis `53040172950` masih in_progress saat dicatat. Keduanya
+  bukan acceptance P-006.1; tidak ada retry/dispatch publisher manual dan tidak ada klaim rilis baru.
+- Batas DONE: pilihan ya/tidak, pencegahan artefak basi/kosong, manifes, dan verifikasi byte
+  artefak `dev-windows`. Bukan pemilihan kerangka/A-009, galeri atau persetujuan visual pemilik,
+  hardware/live-DPI/UIA, ambang cold-start/performansi, installer/signing/stable release, atau
+  perluasan P-010/P-041.

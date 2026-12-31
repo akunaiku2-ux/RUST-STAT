@@ -46,6 +46,10 @@ The agent has no local toolchain and cannot read run logs. `main` has no branch 
   v8's single-match pattern flattening; a verify step checks the stored bytes, manifest membership,
   sizes, and hashes rather than trusting only pre-upload staging. Keeping selection and validation in
   Rust avoids unsupported artifact-action exclusion syntax and shell logic in YAML.
+- P-006.1 closeout: PR #139 merged as `c34f72cd76bd9e908d9664a94cb5229419cb4039` after exact-head,
+  PR, hosted true/false/negative artifact runs, and merged-main CI/guard passed. DONE is limited to
+  this upload/artifact contract; framework selection, visual approval, UIA, and performance remain
+  outside it. Exact job and artifact identities are in `docs/progress/JOURNAL.md` and `LEDGER.md`.
 
 ## Alternatives
 
