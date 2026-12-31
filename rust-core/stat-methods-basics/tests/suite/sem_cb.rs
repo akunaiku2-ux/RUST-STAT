@@ -3706,7 +3706,11 @@ fn cbsem_ml_printed() {
         0.04122206,
     ];
     for (i, &row) in load_rows.iter().enumerate() {
-        assert!(close(cell(&res, "loadings", "estimate", row), loads[i], 1e-3));
+        assert!(close(
+            cell(&res, "loadings", "estimate", row),
+            loads[i],
+            1e-3
+        ));
         assert!(close(cell(&res, "loadings", "se", row), load_ses[i], 1e-3));
     }
     assert!(close(cell(&res, "loadings", "estimate", 0), 1.0, 1e-9));
@@ -3714,7 +3718,11 @@ fn cbsem_ml_printed() {
     let paths = [0.46786059, 0.32887041, 0.33531181, 0.55554085];
     let path_ses = [0.05586153, 0.05328371, 0.06278712, 0.06502880];
     for row in 0..4 {
-        assert!(close(cell(&res, "paths", "estimate", row), paths[row], 1e-3));
+        assert!(close(
+            cell(&res, "paths", "estimate", row),
+            paths[row],
+            1e-3
+        ));
         assert!(close(cell(&res, "paths", "se", row), path_ses[row], 1e-3));
     }
     // Error variances, factor variances/covariance, disturbances.
@@ -3801,11 +3809,23 @@ fn fit_indices_report_printed() {
     ));
     assert!(close(cell(&res, "fit_indices", "value", 1), 49.0, 1e-9));
     assert!(close(cell(&res, "fit_indices", "value", 4), 1.0, 1e-6));
-    assert!(close(cell(&res, "fit_indices", "value", 5), 1.00497245, 2e-3));
+    assert!(close(
+        cell(&res, "fit_indices", "value", 5),
+        1.00497245,
+        2e-3
+    ));
     assert!(close(cell(&res, "fit_indices", "value", 6), 0.0, 1e-9));
     assert!(close(cell(&res, "fit_indices", "value", 7), 0.0, 1e-9));
-    assert!(close(cell(&res, "fit_indices", "value", 8), 0.02033584, 5e-4));
-    assert!(close(cell(&res, "fit_indices", "value", 9), 0.02636392, 1e-3));
+    assert!(close(
+        cell(&res, "fit_indices", "value", 8),
+        0.02033584,
+        5e-4
+    ));
+    assert!(close(
+        cell(&res, "fit_indices", "value", 9),
+        0.02636392,
+        1e-3
+    ));
     assert!(close(
         cell(&res, "fit_indices", "value", 14),
         1.00367033,
