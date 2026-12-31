@@ -32,6 +32,7 @@ pub mod posthoc;
 pub mod reg;
 pub mod reliability;
 pub mod sample;
+pub mod sem_cb;
 pub mod sem_eval;
 pub mod sem_pls;
 pub mod survival;
@@ -76,5 +77,6 @@ pub fn register(registry: &mut MethodRegistry) {
     causal_rdd::register(registry);
     causal_experiment::register(registry);
     sem_pls::register(registry);
+    sem_cb::register(registry);
     sem_eval::register(registry);
 }
