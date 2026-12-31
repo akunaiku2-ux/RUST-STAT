@@ -12,7 +12,7 @@
 //! statistics are specified in `docs/literature/script-run.md`. Only the
 //! documented manuals were used as sources for the syntax (clean room):
 //! StataCorp, *Stata 18 Programming Reference Manual*; IBM, *IBM SPSS
-//! Statistics Base Programming Reference Guide*; IHS Markit, *EViews 13
+//! Statistics Base Programming Reference Guide*; Markit, *EViews 13
 //! User's Guide*.
 
 pub mod exec;

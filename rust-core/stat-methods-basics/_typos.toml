@@ -29,7 +29,6 @@ segmen = "segmen"
 tak = "tak"
 MIS = "MIS"
 # Indonesian words and names in script.run strings (C-034).
-IHS = "IHS"
 sav = "sav"
 sintaks = "sintaks"
 skalar = "skalar"

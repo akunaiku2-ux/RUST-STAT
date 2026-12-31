@@ -361,7 +361,21 @@ fn lex(source: &str, dialect: Dialect) -> Result<Vec<Token>, LangError> {
                 });
             }
             _ if c.is_ascii_alphabetic() || c == '_' => {
+                // `T-TEST` is a single SPSS command name.
+                let is_ttest = dialect == Dialect::Spss
+                    && chars[i..]
+                        .iter()
+                        .take(6)
+                        .collect::<String>()
+                        .eq_ignore_ascii_case("T-TEST")
+                    && !chars
+                        .get(i + 6)
+                        .is_some_and(|d| d.is_ascii_alphanumeric() || *d == '_' || *d == '-');
                 let mut word = String::new();
+                if is_ttest {
+                    word.push_str("T-TEST");
+                    i += 6;
+                }
                 while i < chars.len() && (chars[i].is_ascii_alphanumeric() || chars[i] == '_') {
                     word.push(chars[i]);
                     i += 1;
@@ -852,10 +866,10 @@ impl Parser {
         {
             self.pos += 1;
             vars.push(self.norm(&w));
-            if self.eat_sym("*") {
-                if let Some(last) = vars.last_mut() {
-                    last.push('*');
-                }
+            if self.eat_sym("*")
+                && let Some(last) = vars.last_mut()
+            {
+                last.push('*');
             }
         }
         vars
@@ -1000,11 +1014,11 @@ impl Parser {
             self.pos += 1;
             match sub.as_str() {
                 "DEPENDENT" => {
-                    self.expect_sym("=")?;
+                    let _ = self.eat_sym("=");
                     y = Some(self.expect_name()?);
                 }
                 "INTERCEPT" => {
-                    self.expect_sym("=")?;
+                    let _ = self.eat_sym("=");
                     if self.eat_word("INCLUDE") {
                         constant = true;
                     } else if self.eat_word("EXCLUDE") {
@@ -1223,10 +1237,7 @@ impl Parser {
 
     fn parse_bp(&mut self, min_bp: u8) -> ParseResult<Expr> {
         let mut lhs = self.parse_unary()?;
-        loop {
-            let Some((op, l_bp, r_bp)) = self.infix_op() else {
-                break;
-            };
+        while let Some((op, l_bp, r_bp)) = self.infix_op() {
             if l_bp < min_bp {
                 break;
             }

@@ -32,7 +32,7 @@ Equation commands append rows to the regression table, with the constant row lab
 
 ## References
 
-- IHS Markit. EViews 13 user's guide. Irvine, CA: IHS Markit. Used for: Syntax of the supported EViews (.prg) command subset. (citation not checked)
+- Markit. EViews 13 user's guide. Irvine, CA: Markit. Used for: Syntax of the supported EViews (.prg) command subset. (citation not checked)
 
 ## Verification
 

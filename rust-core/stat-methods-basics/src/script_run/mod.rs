@@ -101,7 +101,7 @@ impl Method for ScriptMethod {
                     &PROFILES_EIEWS[..],
                     Reference::new(
                         "eviews_manual",
-                        "IHS Markit. EViews 13 user's guide. Irvine, CA: IHS Markit.",
+                        "Markit. EViews 13 user's guide. Irvine, CA: Markit.",
                         "Sintaks perintah subset EViews (.prg) yang didukung.",
                         "Syntax of the supported EViews (.prg) command subset.",
                     ),
