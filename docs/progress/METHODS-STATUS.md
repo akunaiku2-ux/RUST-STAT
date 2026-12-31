@@ -913,7 +913,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 135 | 0 | 47 | 0 | 0 |
+| AGEN-2 | 133 | 0 | 49 | 0 | 0 |
 
 ## Aktif
 
@@ -960,11 +960,13 @@ Tidak ada.
 | C-122 | Metode `econ.panel` [P1]: 9 ID | - |
 | C-123 | Metode `econ.micro` [P1]: 4 ID | - |
 | C-124 | Metode `econ.post` [P1]: 5 ID | 2026-12-28 |
+| P-104 | Data referensi independen: C-119 sampai C-124 | 2026-12-31 |
 | C-125 | Metode `causal.did` [P1]: 8 ID | 2026-12-30 |
 | C-126 | Metode `causal.sdid` [P1]: 1 ID | 2026-12-30 |
 | C-127 | Metode `causal.matching` [P1]: 3 ID | 2026-12-30 |
 | C-128 | Metode `causal.rdd` [P1]: 2 ID | 2026-12-30 |
 | C-129 | Metode `causal.experiment` [P1]: 1 ID | 2026-12-30 |
+| P-105 | Data referensi independen: C-125 sampai C-129 | 2026-12-31 |
 | C-130 | Metode `sem.pls` [P1] (bagian 1/2): 14 ID | 2026-12-30 |
 | C-131 | Metode `sem.pls` [P1] (bagian 2/2): 1 ID | 2026-12-31 |
 | C-132 | Metode `sem.eval` [P1]: 7 ID | 2026-12-31 |

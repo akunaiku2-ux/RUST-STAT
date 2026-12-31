@@ -6,14 +6,14 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-1 | 76 | 1 | 35 | 0 | 182 |
-| AGEN-2 | 135 | 0 | 47 | 0 | 0 |
+| AGEN-1 | 76 | 0 | 36 | 0 | 182 |
+| AGEN-2 | 133 | 0 | 49 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
 | Topi | DONE | Belum |
 |---|---|---|
-| PLATFORM | 17 | 24 |
+| PLATFORM | 18 | 23 |
 | MIGRASI | 1 | 0 |
 | RISET | 1 | 0 |
 | CORE | 6 | 5 |
@@ -24,8 +24,8 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Agen | Aktif | Berikutnya |
 |---|---|---|
-| AGEN-1 | P-006.1 `dev-windows`: input unggah tangkapan layar | A-009 Gerbang kelayakan kerangka UI; A-010 `app-engine-api` dan `app-platform-api`; A-011 `app-designsystem` |
-| AGEN-2 | - | P-104 Data referensi independen: C-119 sampai C-124; P-105 Data referensi independen: C-125 sampai C-129; C-034 `stat-lang` |
+| AGEN-1 | - | A-009 Gerbang kelayakan kerangka UI; A-010 `app-engine-api` dan `app-platform-api`; A-011 `app-designsystem` |
+| AGEN-2 | - | C-034 `stat-lang`; C-035 Konsolidasi profil; C-036 Gerbang P1 |
 
 ## Jurnal terakhir
 
