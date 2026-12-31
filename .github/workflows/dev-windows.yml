@@ -29,10 +29,14 @@ on:
         description: Build with the release profile
         type: boolean
         default: false
+      upload_screenshot:
+        description: Upload fresh smoke.png evidence as a separate artifact
+        type: boolean
+        default: false
 
 concurrency:
   # A newer run with the same inputs replaces an older one.
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.target }}-${{ inputs.command }}-${{ inputs.package }}-${{ inputs.filter }}-${{ inputs.features }}-${{ inputs.release }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.target }}-${{ inputs.command }}-${{ inputs.package }}-${{ inputs.filter }}-${{ inputs.features }}-${{ inputs.release }}-${{ inputs.upload_screenshot }}
   cancel-in-progress: true
 
 permissions:
@@ -51,13 +55,16 @@ jobs:
           cache-shared-key: windows-${{ runner.arch }}
           cache-save-if: false
           build-warnings: warn
-      - run: cargo xtask dev windows
+      - id: dev
+        run: cargo xtask dev windows
         env:
           DEV_COMMAND: ${{ inputs.command }}
           DEV_PACKAGE: ${{ inputs.package }}
           DEV_FILTER: ${{ inputs.filter }}
           DEV_FEATURES: ${{ inputs.features }}
           DEV_RELEASE: ${{ inputs.release }}
+          DEV_UPLOAD_SCREENSHOT: ${{ inputs.upload_screenshot }}
+      # xtask moves smoke.png out of these general paths into target/dev-screenshots/.
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -72,3 +79,28 @@ jobs:
           if-no-files-found: ignore
           overwrite: true
           retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: always() && inputs.upload_screenshot && steps.dev.outputs.screenshots_ready == 'true'
+        with:
+          name: dev-windows-${{ inputs.target }}-screenshots
+          path: target/dev-screenshots/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+      # Verify the stored bytes on the runner; sandbox egress cannot download Actions artifacts.
+      # By-name downloads avoid v8 flattening a pattern that matches only one artifact.
+      - uses: actions/download-artifact@v8
+        if: always() && steps.dev.outputs.screenshots_ready == 'true'
+        with:
+          name: dev-windows-${{ inputs.target }}
+          path: target/dev-artifact-verification/general
+      - uses: actions/download-artifact@v8
+        if: always() && inputs.upload_screenshot && steps.dev.outputs.screenshots_ready == 'true'
+        with:
+          name: dev-windows-${{ inputs.target }}-screenshots
+          path: target/dev-artifact-verification/screenshots
+      - run: cargo xtask dev windows
+        if: always() && steps.dev.outputs.screenshots_ready == 'true'
+        env:
+          DEV_COMMAND: verify-artifacts
+          DEV_UPLOAD_SCREENSHOT: ${{ inputs.upload_screenshot }}

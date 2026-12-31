@@ -6,8 +6,8 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-1 | 77 | 0 | 35 | 0 | 182 |
-| AGEN-2 | 138 | 0 | 44 | 0 | 0 |
+| AGEN-1 | 76 | 1 | 35 | 0 | 182 |
+| AGEN-2 | 135 | 0 | 47 | 0 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -24,14 +24,14 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Agen | Aktif | Berikutnya |
 |---|---|---|
-| AGEN-1 | - | P-006.1 `dev-windows`: input unggah tangkapan layar; A-009 Gerbang kelayakan kerangka UI; A-010 `app-engine-api` dan `app-platform-api` |
-| AGEN-2 | - | P-101 Data referensi independen: C-101 sampai C-108; P-102 Data referensi independen: C-109 sampai C-116; P-103 Data referensi independen: C-117 sampai C-118 |
+| AGEN-1 | P-006.1 `dev-windows`: input unggah tangkapan layar | A-009 Gerbang kelayakan kerangka UI; A-010 `app-engine-api` dan `app-platform-api`; A-011 `app-designsystem` |
+| AGEN-2 | - | P-104 Data referensi independen: C-119 sampai C-124; P-105 Data referensi independen: C-125 sampai C-129; C-034 `stat-lang` |
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), P-006.1 mulai
 - AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), merged-main dan publikasi Nightly P-041
 - AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), acceptance CI dan dry-run Nightly P-041
-- AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), diagnostik dan perbaikan host Start P-041
 - AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai
 - AGEN-2: 2026-12-25 08:14 UTC, C-106: `general.posthoc` [P1] selesai
 - AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai

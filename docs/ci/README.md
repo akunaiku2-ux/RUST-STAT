@@ -15,7 +15,7 @@ Decisions: `docs/adr/PLATFORM-0007-ci-lanes.md`.
 | `ci-guard` | `ubuntu-latest` | push to `main`, pull requests into `main` (also label and title edits), manual | workstream boundaries, purity, task ledgers, repository quality |
 | `autofix` | `ubuntu-latest` | manual, on a branch | format, lock, apply compiler suggestions, push and run `ci` and `ci-guard` again |
 | `dev-rust` | `ubuntu-latest` | manual | tests of one package or a filter, without a pull request |
-| `dev-windows` | `windows-latest` or `windows-11-arm` | manual | the same natively on Windows, `ci windows`, or `purity all` |
+| `dev-windows` | `windows-latest` or `windows-11-arm` | manual | the same natively on Windows, `ci windows`, `purity all`, or optional fresh screenshot evidence |
 
 ## Agent commands
 
@@ -25,6 +25,7 @@ gh workflow run ci.yml --ref <branch>          # run CI again without a new comm
 gh workflow run dev-rust.yml --ref <branch> -f package=xtask -f filter=digest
 gh workflow run dev-windows.yml --ref <branch> -f target=arm64 -f command="ci windows"
 gh workflow run dev-windows.yml --ref <branch> -f target=x64 -f command="exe --smoke"
+gh workflow run dev-windows.yml --ref <branch> -f target=arm64 -f command="exe --smoke" -f upload_screenshot=true
 ```
 
 `autofix` commits as `github-actions[bot]` with the branch's `Workstream:` and `Agent:` trailers,
@@ -41,12 +42,28 @@ and the pull request page show these statuses.
 
 `dev-rust` and `dev-windows` run one experiment on the chosen ref without a pull request, for
 example whether a Windows API compiles or what a test measures. Inputs: `package` (empty: the whole
-workspace), `filter`, `features`, `release`; `dev-windows` also takes `target` (`x64`, `arm64`) and
-`command` (`test`, `ci windows`, `purity all`, `exe --smoke`). Tests run with `--nocapture`; the job
-summary and the `dev-rust digest N/M` annotations show the findings and the last 100 output lines.
-The exe experiment cleans only `nalar-windows` before linking, then uploads the real executable,
-`SHA256SUMS`, `startup.json`, and `PURITY-REPORT.md`. These runs set no commit status and never count
-as a check. Reference verification (`dev-oracle`) comes with the harness (P-012).
+workspace), `filter`, `features`, `release`; `dev-windows` also takes `target` (`x64`, `arm64`),
+`command` (`test`, `ci windows`, `purity all`, `exe --smoke`, `notices`, `portable`), and
+`upload_screenshot` (boolean, default `false`). Tests run with `--nocapture`; the job summary and the
+`dev-rust digest N/M` annotations show the findings and the last 100 output lines. The exe experiment
+cleans only `nalar-windows` before linking, then uploads the real executable, `SHA256SUMS`,
+`startup.json`, and `PURITY-REPORT.md`.
+
+For screenshot evidence, `cargo xtask dev windows` first removes cached `smoke.png` files, then moves
+fresh PNGs out of the general artifact paths into `target/dev-screenshots/` with a JSON manifest of
+source paths, byte lengths, and SHA-256 hashes. The general artifact never includes that staging
+directory, so the default `upload_screenshot=false` uploads no screenshot. No staging directory or
+empty manifest is created when there is no PNG. When true, a separate
+`dev-windows-<target>-screenshots` artifact is required (`if-no-files-found: error`) and is gated by
+the `screenshots_ready=true` step output; an experiment that produces no fresh PNG fails instead of
+silently reusing stale evidence or uploading an empty manifest. The job summary records the choice,
+staged paths, sizes, and hashes. After upload, `actions/download-artifact` retrieves the stored
+artifacts on the runner and `cargo xtask dev windows` with internal command `verify-artifacts`
+checks the general artifact for leaked `smoke.png`, requires the screenshot artifact exactly when
+requested, and compares every uploaded file, size, and SHA-256 with the manifest. Separate by-name
+downloads keep paths deterministic when only the general artifact exists. These runs set no commit
+status and never count as a check. Reference verification (`dev-oracle`) comes with the harness
+(P-012).
 
 ## Repository quality
 
