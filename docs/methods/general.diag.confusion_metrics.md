@@ -41,4 +41,4 @@ This method has no options.
 
 T2, compared with published values.
 
-- R caret confusionMatrix on the documented example (231 true positives, 27 false negatives, 32 false positives, 54 true negatives) as printed: sensitivity 0.8953488, specificity 0.6279070, positive predictive value 0.8783270, accuracy 0.8284883721, kappa 0.5335968379 and balanced accuracy 0.7616279; see docs/literature/diag.md
+- R caret confusionMatrix on the documented example (231 true positives, 27 false negatives, 32 false positives, 54 true negatives) as printed: sensitivity 0.8953488, specificity 0.6279070, positive predictive value 0.8783270, accuracy 0.8284883721, kappa 0.5335968379 and balanced accuracy 0.7616279; metrics recomputed with scikit-learn 1.9.1 (P-103); see docs/literature/diag.md
