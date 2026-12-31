@@ -164,6 +164,32 @@ effect of every construct on the target; performance is the
 mean of the construct's raw composite min–max rescaled to
 0–100.
 
+## `nca`
+
+Necessary condition analysis (Dul 2016) over the PLS scores of
+every direct structural path `X->Y` (bivariate necessity logic;
+other causes cannot compensate a missing necessary condition).
+Ceiling points are the upper-left records of the scatter:
+sorting by `X` ascending (largest `Y` per distinct `X`), the
+points whose `Y` exceeds every `Y` at a smaller `X`. The
+CE-FDH ceiling is the step function through those points
+(extending horizontally to the next point, and flat to the
+right edge); it envelops every case. The CR-FDH ceiling is
+the least-squares line through the ceiling points; its
+accuracy is the percentage of cases on or below the line. The
+necessity effect size is the ceiling zone (area above the
+ceiling, within the scope rectangle spanned by the score
+ranges) divided by the scope, for both ceilings (CR-FDH area
+clipped at the scope edges). Benchmarks: 0.1 small, 0.3
+medium, 0.5 large. Significance follows Dul et al. (2020):
+outcome scores are reshuffled against the predictor scores
+(`reps` permutations, `seed` stream) and the p-value is the
+share of permuted effects at least the observed one. The
+bottleneck table inverts the CE-FDH steps: for outcome levels
+0, 10, ..., 100 percent of the outcome score range, the
+minimum predictor level (percent of its range) whose ceiling
+step first reaches that outcome.
+
 ## Anchors
 
 Synthetic model (n=300, seed 20240607): `E` formative;
@@ -210,6 +236,11 @@ draws). Direct numpy implementation of the formulas above:
   `0.08953038`; D.2 RMSE `1.00928020`.
 - CVPAT (5 folds, seed 5): overall ALD vs naive `0.14323924`
   (t `10.71828629`), vs linear `-0.21901084`.
+- NCA (200 permutations, seed 7): `A->C` d CE-FDH `0.53893350`,
+  d CR-FDH `0.43808056`, both p `0.0000`, CR accuracy `95.0`;
+  `E->A` d CE-FDH `0.35589278` (p `0.2000`); `M->C` d CR-FDH
+  `0.22443480` (p `0.5400`); bottleneck for C at 50% requires
+  A at `70.17737876` percent of its range.
 
 Higher-order model (n=250, seed 777): lower-order `A2`, `B2`
 under reflective `H`, `E2->H`, `H->D2`. Repeated indicators:
@@ -241,3 +272,8 @@ under reflective `H`, `E2->H`, `H->D2`. Repeated indicators:
 - Weighted samples, missing-data imputation and standardized
   (rescaled) latent-variable scores for reporting are not
   supported.
+- NCA runs only on direct structural paths (no total-effect
+  pairs), reports the bottleneck under the CE-FDH ceiling
+  only, and uses the upper-left corner (presence of X
+  necessary for presence of Y); other corners and alternative
+  ceiling techniques are not offered.

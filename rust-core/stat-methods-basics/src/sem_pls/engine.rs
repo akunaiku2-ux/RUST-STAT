@@ -2,7 +2,7 @@
 //! PLS algorithm (Mode A/B outer estimation), reliability
 //! coefficients, PLSc attenuation correction, total effects,
 //! causal-path enumeration, k-fold prediction helpers and the
-//! Gaussian copula rank transform. These mirror the numpy
+//! Gaussian copula rank transform and NCA ceiling helpers. These mirror the numpy
 //! implementation documented in `docs/literature/sem-pls.md`.
 
 /// Splitmix64 generator; identical stream to the reference
@@ -890,4 +890,162 @@ pub fn predict_indicators(fit: &Fit, pred_scores: &[Vec<f64>]) -> Vec<Vec<Vec<f6
         out.push(cols);
     }
     out
+}
+
+/// Upper-left ceiling points of the scatter `(xs, ys)`: sorting by
+/// x ascending (keeping the largest y per distinct x), the points
+/// whose y exceeds every y at a smaller x. These points carry the
+/// CE-FDH step ceiling of necessary condition analysis.
+pub fn ceiling_points(xs: &[f64], ys: &[f64]) -> Vec<(f64, f64)> {
+    let mut pairs: Vec<(f64, f64)> = xs.iter().copied().zip(ys.iter().copied()).collect();
+    pairs.sort_by(|a, b| {
+        a.0.partial_cmp(&b.0)
+            .unwrap_or(core::cmp::Ordering::Equal)
+            .then_with(|| {
+                a.1.partial_cmp(&b.1)
+                    .unwrap_or(core::cmp::Ordering::Equal)
+            })
+    });
+    let mut distinct: Vec<(f64, f64)> = Vec::new();
+    for (x, y) in pairs {
+        match distinct.last_mut() {
+            Some(last) if last.0 == x => {
+                if y > last.1 {
+                    last.1 = y;
+                }
+            }
+            _ => distinct.push((x, y)),
+        }
+    }
+    let mut points: Vec<(f64, f64)> = Vec::new();
+    let mut best = f64::NEG_INFINITY;
+    for (x, y) in distinct {
+        if y > best {
+            points.push((x, y));
+            best = y;
+        }
+    }
+    points
+}
+
+fn scope_bounds(xs: &[f64], ys: &[f64]) -> (f64, f64, f64, f64) {
+    let xmin = xs.iter().copied().fold(f64::INFINITY, f64::min);
+    let xmax = xs.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    let ymin = ys.iter().copied().fold(f64::INFINITY, f64::min);
+    let ymax = ys.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    (xmin, xmax, ymin, ymax)
+}
+
+/// CE-FDH necessity effect size `d`: the step-ceiling zone above
+/// the ceiling points divided by the scope rectangle. Returns the
+/// effect and the ceiling points.
+pub fn ce_fdh_effect(xs: &[f64], ys: &[f64]) -> (f64, Vec<(f64, f64)>) {
+    let points = ceiling_points(xs, ys);
+    let (xmin, xmax, ymin, ymax) = scope_bounds(xs, ys);
+    let scope = (xmax - xmin) * (ymax - ymin);
+    if !matches!(scope.partial_cmp(&0.0), Some(core::cmp::Ordering::Greater)) {
+        return (0.0, points);
+    }
+    let mut zone = 0.0;
+    for step in points.windows(2) {
+        zone += (step[1].0 - step[0].0) * (ymax - step[0].1);
+    }
+    if let Some(last) = points.last() {
+        zone += (xmax - last.0) * (ymax - last.1);
+    }
+    ((zone / scope).clamp(0.0, 1.0), points)
+}
+
+/// CR-FDH ceiling line: ordinary least squares of y on x through
+/// the ceiling points, as `(slope, intercept)`.
+pub fn cr_fdh_line(points: &[(f64, f64)]) -> Option<(f64, f64)> {
+    let k = points.len();
+    if k < 2 {
+        return None;
+    }
+    let mx = points.iter().map(|p| p.0).sum::<f64>() / k as f64;
+    let my = points.iter().map(|p| p.1).sum::<f64>() / k as f64;
+    let mut sxx = 0.0;
+    let mut sxy = 0.0;
+    for &(x, y) in points {
+        sxx += (x - mx) * (x - mx);
+        sxy += (x - mx) * (y - my);
+    }
+    if !matches!(sxx.partial_cmp(&0.0), Some(core::cmp::Ordering::Greater)) {
+        return None;
+    }
+    let slope = sxy / sxx;
+    Some((slope, my - slope * mx))
+}
+
+/// CR-FDH necessity effect size for a ceiling line: the area above
+/// the line (clipped to the scope rectangle) divided by the scope.
+pub fn cr_fdh_effect(xs: &[f64], ys: &[f64], line: (f64, f64)) -> f64 {
+    let (slope, intercept) = line;
+    let (xmin, xmax, ymin, ymax) = scope_bounds(xs, ys);
+    let scope = (xmax - xmin) * (ymax - ymin);
+    if !matches!(scope.partial_cmp(&0.0), Some(core::cmp::Ordering::Greater)) {
+        return 0.0;
+    }
+    let clipped = |x: f64| {
+        let v = slope * x + intercept;
+        if v < ymin {
+            ymin
+        } else if v > ymax {
+            ymax
+        } else {
+            v
+        }
+    };
+    let mut breaks = vec![xmin, xmax];
+    if slope != 0.0 {
+        for level in [ymin, ymax] {
+            let xb = (level - intercept) / slope;
+            if xb > xmin && xb < xmax {
+                breaks.push(xb);
+            }
+        }
+    }
+    breaks.sort_by(|a, b| a.partial_cmp(b).unwrap_or(core::cmp::Ordering::Equal));
+    breaks.dedup();
+    let mut zone = 0.0;
+    for seg in breaks.windows(2) {
+        let (a, b) = (seg[0], seg[1]);
+        zone += (b - a) * ((ymax - clipped(a)) + (ymax - clipped(b))) / 2.0;
+    }
+    (zone / scope).clamp(0.0, 1.0)
+}
+
+/// CR-FDH ceiling accuracy: percentage of points on or below the
+/// ceiling line.
+pub fn cr_fdh_accuracy(xs: &[f64], ys: &[f64], line: (f64, f64)) -> f64 {
+    if xs.is_empty() {
+        return 0.0;
+    }
+    let ok = xs
+        .iter()
+        .zip(ys.iter())
+        .filter(|&(x, y)| *y <= line.0 * x + line.1)
+        .count();
+    100.0 * ok as f64 / xs.len() as f64
+}
+
+/// Bottleneck level of x (percent of the x scope) needed for the
+/// outcome level `y_level` under the CE-FDH step ceiling through
+/// `points`: the first ceiling step reaching `y_level`.
+pub fn bottleneck_pct(xs: &[f64], points: &[(f64, f64)], y_level: f64) -> f64 {
+    let xmin = xs.iter().copied().fold(f64::INFINITY, f64::min);
+    let xmax = xs.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    if !matches!(
+        xmax.partial_cmp(&xmin),
+        Some(core::cmp::Ordering::Greater)
+    ) {
+        return 0.0;
+    }
+    for &(px, py) in points {
+        if py >= y_level {
+            return (px - xmin) / (xmax - xmin) * 100.0;
+        }
+    }
+    100.0
 }
