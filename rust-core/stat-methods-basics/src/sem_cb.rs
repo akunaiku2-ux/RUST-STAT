@@ -340,7 +340,7 @@ fn f_ml(model: &CbModel, layout: &Layout, theta: &[f64], s: &Mat, logdet_s: f64)
 
 fn start_theta(layout: &Layout) -> Vec<f64> {
     let mut theta = vec![0.3; layout.t];
-    for &idx in layout.load.iter().flatten() {
+    for &idx in layout.load.iter().flat_map(|row| row.iter()).filter_map(|o| *o) {
         theta[idx] = 0.8;
     }
     for row in &layout.logpsi {
@@ -354,7 +354,7 @@ fn start_theta(layout: &Layout) -> Vec<f64> {
     for &(_, idx) in &layout.exog_cov {
         theta[idx] = 0.0;
     }
-    for &idx in layout.dist.iter().flatten() {
+    for &idx in layout.dist.iter().filter_map(|o| *o) {
         theta[idx] = libm::log(0.5);
     }
     theta
