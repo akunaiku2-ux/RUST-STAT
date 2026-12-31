@@ -764,7 +764,10 @@ mod tests {
                 bytes: b"hello".to_vec(),
             }),
         );
-        assert_eq!(state.document.unwrap().text, "hello");
+        assert_eq!(
+            state.document.as_ref().map(|document| document.text.as_str()),
+            Some("hello")
+        );
         reduce(
             &mut state,
             Intent::DropDocument(DocumentInput {

@@ -648,7 +648,8 @@ mod tests {
             show_status(ui, &state, &diagnostics);
             let rect = Rect::from_min_size(pos2(0.0, 40.0), vec2(700.0, 400.0));
             let response = ui.allocate_rect(rect, Sense::click_and_drag());
-            show_grid(ui, ui.ctx(), &state, response, &mut intents);
+            let ctx = ui.ctx().clone();
+            show_grid(ui, &ctx, &state, response, &mut intents);
         });
         harness.run();
         harness.get_by_role(Role::Table);
