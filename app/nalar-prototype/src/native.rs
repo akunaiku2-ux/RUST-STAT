@@ -18,6 +18,20 @@ fn lock_log(log: &AdapterLog) -> std::sync::MutexGuard<'_, Vec<AdapterRecord>> {
     log.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
+pub fn smoke_from_env() -> Result<bool, String> {
+    match std::env::var("NALAR_PROTOTYPE_SMOKE") {
+        Ok(value) if value == "1" => Ok(true),
+        Ok(value) if value == "0" => Ok(false),
+        Ok(value) => Err(format!(
+            "invalid NALAR_PROTOTYPE_SMOKE={value:?}; use 0 or 1"
+        )),
+        Err(std::env::VarError::NotPresent) => Ok(false),
+        Err(std::env::VarError::NotUnicode(_)) => {
+            Err("NALAR_PROTOTYPE_SMOKE is not valid Unicode".to_owned())
+        }
+    }
+}
+
 pub fn preference_from_env() -> Result<RendererPreference, String> {
     match std::env::var("NALAR_RENDERER") {
         Ok(value) => RendererPreference::parse(&value).ok_or_else(|| {
@@ -164,6 +178,9 @@ pub struct PrototypeApp {
     last_accent: [u8; 3],
     last_font_scale: f32,
     last_renderer: RendererPreference,
+    smoke: bool,
+    smoke_capture_requested: bool,
+    smoke_close: bool,
 }
 
 impl PrototypeApp {
@@ -172,6 +189,7 @@ impl PrototypeApp {
         output_dir: PathBuf,
         renderer: RendererPreference,
         adapter_log: AdapterLog,
+        smoke: bool,
     ) -> Result<Self, String> {
         let (mut host, events) =
             EframeHost::new(ctx.clone(), output_dir).map_err(|error| error.message)?;
@@ -205,6 +223,9 @@ impl PrototypeApp {
             last_accent: [35, 118, 171],
             last_font_scale: 1.0,
             last_renderer: renderer,
+            smoke,
+            smoke_capture_requested: false,
+            smoke_close: false,
         })
     }
 
@@ -272,11 +293,17 @@ impl PrototypeApp {
                     );
                     self.state.notice = Notice::Artifact(message.clone());
                     self.diagnostics.host_reports.push(message);
+                    if self.smoke && kind == "PNG" {
+                        self.smoke_close = true;
+                    }
                 }
                 HostEvent::ArtifactFailed { revision, error } => {
                     let message = format!("artifact rev={revision} failed: {error}");
                     self.state.notice = Notice::Error(message.clone());
                     self.diagnostics.host_reports.push(message);
+                    if self.smoke {
+                        self.smoke_close = true;
+                    }
                 }
             }
         }
@@ -404,8 +431,15 @@ impl eframe::App for PrototypeApp {
         let mut intents = Vec::new();
         self.diagnostics.visible_cells =
             ui::show(root, &self.state, &self.diagnostics, &mut intents);
+        if self.smoke && !self.smoke_capture_requested {
+            self.smoke_capture_requested = true;
+            intents.push(Intent::ExportPng);
+        }
         self.process_intents(intents);
         self.poll_events();
+        if self.smoke_close {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
         self.diagnostics.frame_count = self.diagnostics.frame_count.saturating_add(1);
         self.diagnostics.last_callback_ms = started.elapsed().as_secs_f64() * 1000.0;
         self.diagnostics.repaint_causes = format!("{:?}", ctx.repaint_causes());
@@ -420,6 +454,7 @@ impl eframe::App for PrototypeApp {
 
 pub fn run() -> Result<(), String> {
     let renderer = preference_from_env()?;
+    let smoke = smoke_from_env()?;
     let output_dir = std::env::var_os("NALAR_EVIDENCE_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("target/a009-prototype"));
@@ -439,8 +474,14 @@ pub fn run() -> Result<(), String> {
         "Nalar A-009",
         options,
         Box::new(move |creation| {
-            let app = PrototypeApp::new(creation.egui_ctx.clone(), output_dir, renderer, app_log)
-                .map_err(std::io::Error::other)?;
+            let app = PrototypeApp::new(
+                creation.egui_ctx.clone(),
+                output_dir,
+                renderer,
+                app_log,
+                smoke,
+            )
+            .map_err(std::io::Error::other)?;
             Ok(Box::new(app))
         }),
     )

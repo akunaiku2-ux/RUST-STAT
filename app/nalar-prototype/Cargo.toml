@@ -17,6 +17,7 @@ wgpu = { version = "=30.0.2", default-features = false, features = ["std", "wgsl
 
 [dev-dependencies]
 egui_kittest = { version = "=0.38.1", default-features = false }
+serde_json.workspace = true
 
 [lints]
 workspace = true

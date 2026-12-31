@@ -274,6 +274,20 @@ impl Default for AppState {
     }
 }
 
+impl AppState {
+    pub fn capture_request(&self) -> CaptureRequest {
+        CaptureRequest {
+            revision: self.revision,
+            locale: self.locale,
+            selected: self.selected,
+            renderer: self.renderer,
+            font_scale: self.font_scale,
+            viewport: self.viewport,
+            adapter: String::new(),
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Intent {
     None,
@@ -456,15 +470,7 @@ pub fn reduce(state: &mut AppState, intent: Intent) -> Vec<Effect> {
         }
         Intent::ExportPng => {
             state.notice = Notice::Exported("PNG");
-            return vec![Effect::Capture(CaptureRequest {
-                revision: state.revision,
-                locale: state.locale,
-                selected: state.selected,
-                renderer: state.renderer,
-                font_scale: state.font_scale,
-                viewport: state.viewport,
-                adapter: String::new(),
-            })];
+            return vec![Effect::Capture(state.capture_request())];
         }
         Intent::OpenSecondWindow => {
             state.second_window = true;
