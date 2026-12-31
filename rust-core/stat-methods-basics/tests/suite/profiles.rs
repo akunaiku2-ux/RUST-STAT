@@ -113,9 +113,15 @@ fn shapiro_wilk_ties_follow_the_profile() {
 /// them (Wilcoxon) and reports only the asymptotic p. Stata matches Neutral here.
 #[test]
 fn wilcoxon_zero_handling_follows_the_profile() {
-    let diffs = [1.5, -0.5, 0.0, 2.5, 0.0, -1.0, 3.0, 0.5, -2.0, 1.0, 0.0, 4.0];
+    let diffs = [
+        1.5, -0.5, 0.0, 2.5, 0.0, -1.0, 3.0, 0.5, -2.0, 1.0, 0.0, 4.0,
+    ];
     let without = [10.0; 12];
-    let with: Vec<f64> = without.iter().zip(diffs).map(|(base, d)| base + d).collect();
+    let with: Vec<f64> = without
+        .iter()
+        .zip(diffs)
+        .map(|(base, d)| base + d)
+        .collect();
     let data = dataset(
         DatasetBuilder::new()
             .numeric("without", &without)
@@ -283,8 +289,8 @@ fn ttest_variances_and_standardizer_follow_the_profile() {
 fn summary_quantiles_and_shape_follow_the_profile() {
     let values: Vec<f64> = (1..=74).map(f64::from).collect();
     let data = dataset(DatasetBuilder::new().numeric("x", &values));
-    let request = MethodRequest::new("general.descriptives.summary", "ds-1")
-        .with_role("variables", &["x"]);
+    let request =
+        MethodRequest::new("general.descriptives.summary", "ds-1").with_role("variables", &["x"]);
 
     for (profile, p25, p75) in [
         (Profile::Neutral, 18.9166667, 56.0833333),
@@ -317,11 +323,7 @@ fn summary_quantiles_and_shape_follow_the_profile() {
 fn explore_missing_handling_follows_the_profile() {
     let a = [1.0, 2.0, 3.0, f64::NAN, 5.0, 6.0, 7.0, 8.0];
     let b = [2.0, 4.0, f64::NAN, 8.0, 10.0, 12.0, 14.0, 16.0];
-    let data = dataset(
-        DatasetBuilder::new()
-            .numeric("a", &a)
-            .numeric("b", &b),
-    );
+    let data = dataset(DatasetBuilder::new().numeric("a", &a).numeric("b", &b));
     let request = MethodRequest::new("general.descriptives.explore", "ds-1")
         .with_role("variables", &["a", "b"]);
 
@@ -392,7 +394,11 @@ fn risk_intervals_follow_the_profile() {
         texts(effects, "interval"),
         ["Newcombe", "Katz (log)", "Woolf (logit)"]
     );
-    assert_close(numbers(effects, "estimate")[1], (2.0 / 14.0) / (9.0 / 16.0), 1e-12);
+    assert_close(
+        numbers(effects, "estimate")[1],
+        (2.0 / 14.0) / (9.0 / 16.0),
+        1e-12,
+    );
 
     let stata = run(&data, &request.with_profile(Profile::Stata));
     assert_eq!(
@@ -407,8 +413,11 @@ fn risk_intervals_follow_the_profile() {
 fn proportion_intervals_follow_the_profile() {
     let foreign: Vec<Option<bool>> = (0..74).map(|car| Some(car < 22)).collect();
     let data = dataset(DatasetBuilder::new().boolean("foreign", &foreign));
-    let request = MethodRequest::new("general.descriptives.proportion_confidence_intervals", "ds-1")
-        .with_role("variables", &["foreign"]);
+    let request = MethodRequest::new(
+        "general.descriptives.proportion_confidence_intervals",
+        "ds-1",
+    )
+    .with_role("variables", &["foreign"]);
 
     let stata = run(&data, &request.clone().with_profile(Profile::Stata));
     assert_eq!(
