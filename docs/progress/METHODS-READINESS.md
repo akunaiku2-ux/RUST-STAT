@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 140 | 0 | 143 |
+| P1 | `not_ready` | 143 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -155,6 +155,9 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `sem.cb.cbsem_ml` | T2 | implementasi numpy/scipy langsung ML faktor reflektif BFGS (n=300, seed 777); diverifikasi silang semopy 2.3.11 | belum |
 | `sem.cb.cbsem_mlm` | T2 | implementasi numpy/scipy langsung skala Satorra-Bentler sandwich (n=300, seed 777) | belum |
 | `sem.cb.fit_indices_report` | T2 | implementasi numpy/scipy langsung indeks fit ML + CI RMSEA noncentral (n=300, seed 777); diverifikasi silang semopy 2.3.11 | belum |
+| `script.run.stata` | T2 | parser subset Stata dan interpreter `stat-lang` pada anchor sintetis (n=12); regresi dan uji-t pooled diverifikasi silang statsmodels 0.15.0 dan SciPy (C-034) | belum |
+| `script.run.spss` | T2 | parser subset SPSS dan interpreter `stat-lang` pada anchor sintetis (n=12); regresi dan uji-t pooled diverifikasi silang statsmodels 0.15.0 dan SciPy (C-034) | belum |
+| `script.run.eviews` | T2 | parser subset EViews dan interpreter `stat-lang` pada anchor sintetis (n=12); regresi pada baris sampel diverifikasi silang statsmodels 0.15.0 (C-034) | belum |
 
 ## Keterbatasan
 

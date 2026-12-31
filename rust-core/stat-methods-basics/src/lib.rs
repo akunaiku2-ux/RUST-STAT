@@ -32,6 +32,7 @@ pub mod posthoc;
 pub mod reg;
 pub mod reliability;
 pub mod sample;
+pub mod script_run;
 pub mod sem_cb;
 pub mod sem_eval;
 pub mod sem_pls;
@@ -79,4 +80,5 @@ pub fn register(registry: &mut MethodRegistry) {
     sem_pls::register(registry);
     sem_cb::register(registry);
     sem_eval::register(registry);
+    script_run::register(registry);
 }
