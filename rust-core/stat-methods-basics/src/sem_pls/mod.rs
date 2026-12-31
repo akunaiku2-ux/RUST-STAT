@@ -383,6 +383,26 @@ fn ref_copula() -> Reference {
     )
 }
 
+fn ref_dul_2016() -> Reference {
+    crate::reg::reference(
+        "dul_2016",
+        "Dul, J. (2016). Necessary condition analysis (NCA): Logic and methodology of 'necessary but not sufficient' causality. Organizational Research Methods, 19(1), 10-52.",
+        "10.1177/1094428115584005",
+        "Ukuran efek kondisi perlu dan garis plafon CE-FDH/CR-FDH.",
+        "Necessity effect size and the CE-FDH/CR-FDH ceiling lines.",
+    )
+}
+
+fn ref_dul_2020() -> Reference {
+    crate::reg::reference(
+        "dul_van_der_laan_kuik_2020",
+        "Dul, J., van der Laan, E., & Kuik, R. (2020). A statistical significance test for necessary condition analysis. Organizational Research Methods, 23(2), 385-395.",
+        "10.1177/1094428118795272",
+        "Uji signifikansi permutasi untuk efek NCA.",
+        "Permutation significance test for NCA effects.",
+    )
+}
+
 fn ref_plspredict() -> Reference {
     crate::reg::reference(
         "shmueli_et_al_2019",
@@ -2348,6 +2368,140 @@ impl Method for IpmaMethod {
     }
 }
 
+// ---------------------------------------------------------------------
+// necessary condition analysis
+// ---------------------------------------------------------------------
+
+struct NcaMethod;
+
+impl Method for NcaMethod {
+    fn descriptor(&self) -> MethodDescriptor {
+        descriptor(
+            "sem.pls.nca",
+            "Analisis kondisi perlu",
+            "Necessary condition analysis",
+            "Ukuran efek kondisi perlu berdasarkan garis plafon CE-FDH dan CR-FDH atas skor PLS, dengan uji permutasi dan tabel bottleneck.",
+            "Necessity effect sizes from CE-FDH and CR-FDH ceiling lines over PLS scores, with permutation tests and bottleneck tables.",
+            "Direct numpy implementation of CE-FDH/CR-FDH necessity effects with 200 permutations (seed 7) on a synthetic model (n=300): A->C d 0.53893350 (p 0.0000); see docs/literature/sem-pls.md",
+            vec![ref_dul_2016(), ref_dul_2020()],
+            reps_seed_options(),
+        )
+    }
+
+    fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
+        validate_sem(cx, request)
+    }
+
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
+        let spec = parse_spec(request)?;
+        let (reps, seed) = read_reps_seed(request)?;
+        let mut result = result_of(self.descriptor());
+        let lead = split_columns(&cx.data);
+        let client_groups = groups(cx, &mut result);
+        let mut nca_tbl = table("nca", w("Efek kondisi perlu", "Necessity effects"), &lead)
+            .column(Column::text("from", w("Dari", "From")))
+            .column(Column::text("to", w("Ke", "To")))
+            .column(Column::num("d_ce", w("d CE-FDH", "CE-FDH d"), 10))
+            .column(Column::num("d_cr", w("d CR-FDH", "CR-FDH d"), 10))
+            .column(Column::p("p_ce", w("nilai-p CE", "p-value CE")))
+            .column(Column::p("p_cr", w("nilai-p CR", "p-value CR")))
+            .column(Column::num(
+                "acc_cr",
+                w("Akurasi plafon CR (%)", "CR ceiling accuracy (%)"),
+                10,
+            ));
+        let mut bn_tbl = table("bottleneck", w("Bottleneck", "Bottleneck"), &lead)
+            .column(Column::text("outcome", w("Hasil", "Outcome")))
+            .column(Column::num("y_pct", w("Level Y (%)", "Y level (%)"), 10))
+            .column(Column::text("predictor", w("Prediktor", "Predictor")))
+            .column(Column::num(
+                "needed_pct",
+                w("Kebutuhan X (%)", "Required X (%)"),
+                10,
+            ));
+        let reason = reason_absorbed();
+        let mut rng = Rng::new(seed);
+        for group in &client_groups {
+            cx.check_cancelled()?;
+            let blocks = read_blocks(group, &spec)?;
+            let fit = engine::pls_fit(&blocks, &spec.modes, &spec.paths);
+            let n = fit.n;
+            for &(f, t) in &spec.paths {
+                let xs = &fit.scores[f];
+                let ys = &fit.scores[t];
+                let (d_ce, points) = engine::ce_fdh_effect(xs, ys);
+                let line = engine::cr_fdh_line(&points);
+                let d_cr = line.map(|ln| engine::cr_fdh_effect(xs, ys, ln));
+                let acc_cr = line.map(|ln| engine::cr_fdh_accuracy(xs, ys, ln));
+                let mut count_ce = 0usize;
+                let mut count_cr = 0usize;
+                for _ in 0..reps {
+                    cx.check_cancelled()?;
+                    let mut idx: Vec<usize> = (0..n).collect();
+                    rng.shuffle(&mut idx);
+                    let yp: Vec<f64> = idx.iter().map(|&i| ys[i]).collect();
+                    let (dce_p, points_p) = engine::ce_fdh_effect(xs, &yp);
+                    if dce_p >= d_ce {
+                        count_ce += 1;
+                    }
+                    if let (Some(obs), Some(ln)) = (d_cr, engine::cr_fdh_line(&points_p))
+                        && engine::cr_fdh_effect(xs, &yp, ln) >= obs
+                    {
+                        count_cr += 1;
+                    }
+                }
+                let p_cr = if d_cr.is_some() {
+                    Some(count_cr as f64 / reps as f64)
+                } else {
+                    None
+                };
+                let mut row = split_cells(&group.split);
+                row.push(txt_cell(&spec.names[f]));
+                row.push(txt_cell(&spec.names[t]));
+                row.push(num_cell(Some(d_ce), &reason));
+                row.push(num_cell(d_cr, &reason));
+                row.push(num_cell(Some(count_ce as f64 / reps as f64), &reason));
+                row.push(num_cell(p_cr, &reason));
+                row.push(num_cell(acc_cr, &reason));
+                nca_tbl.row(row);
+            }
+            let preds = preds_of(&spec.paths, spec.ids.len());
+            for t in 0..spec.ids.len() {
+                if preds[t].is_empty() {
+                    continue;
+                }
+                let ys = &fit.scores[t];
+                let ymin = ys.iter().copied().fold(f64::INFINITY, f64::min);
+                let ymax = ys.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+                let mut pred_points: Vec<Vec<(f64, f64)>> = Vec::with_capacity(preds[t].len());
+                for &f in &preds[t] {
+                    pred_points.push(engine::ceiling_points(&fit.scores[f], ys));
+                }
+                for level in (0..=100usize).step_by(10) {
+                    let y_level = ymin + level as f64 / 100.0 * (ymax - ymin);
+                    for (pi, &f) in preds[t].iter().enumerate() {
+                        let needed =
+                            engine::bottleneck_pct(&fit.scores[f], &pred_points[pi], y_level);
+                        let mut row = split_cells(&group.split);
+                        row.push(txt_cell(&spec.names[t]));
+                        row.push(num_cell(Some(level as f64), &reason));
+                        row.push(txt_cell(&spec.names[f]));
+                        row.push(num_cell(Some(needed), &reason));
+                        bn_tbl.row(row);
+                    }
+                }
+            }
+        }
+        result.push(nca_tbl.build());
+        result.push(bn_tbl.build());
+        Ok(result)
+    }
+}
+
 pub(crate) fn register(registry: &mut MethodRegistry) {
     registry.register(PlsSemMethod);
     registry.register(PlscMethod);
@@ -2363,4 +2517,5 @@ pub(crate) fn register(registry: &mut MethodRegistry) {
     registry.register(PlsPredictMethod);
     registry.register(CvpatMethod);
     registry.register(IpmaMethod);
+    registry.register(NcaMethod);
 }

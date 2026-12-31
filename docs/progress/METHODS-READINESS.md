@@ -4,7 +4,7 @@ Ringkasan manusiawi menurut P.10 protokol. Pemeriksaan otomatis tetap milik `xta
 
 | Batch | Status | ID terdaftar | ID dengan data referensi | ID dalam batch |
 |---|---|---|---|---|
-| P1 | `not_ready` | 129 | 0 | 143 |
+| P1 | `not_ready` | 130 | 0 | 143 |
 | P2 | `not_ready` | 0 | 0 | 313 |
 | P3 | `not_ready` | 0 | 0 | 426 |
 
@@ -144,6 +144,7 @@ referensi independen yang dijalankan harness) belum dipenuhi satu ID pun, karena
 | `sem.pls.plspredict` | T2 | PLSpredict numpy langsung 5 lipatan pada model sintetik (n=300) | belum |
 | `sem.pls.cvpat` | T2 | CVPAT numpy langsung 5 lipatan pada model sintetik (n=300) | belum |
 | `sem.pls.ipma` | T2 | IPMA numpy langsung pada model sintetik (n=300) | belum |
+| `sem.pls.nca` | T2 | implementasi numpy langsung efek CE-FDH/CR-FDH, uji permutasi 200 ulangan, dan bottleneck pada model sintetik (n=300) | belum |
 
 ## Keterbatasan
 

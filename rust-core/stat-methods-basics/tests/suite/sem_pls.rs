@@ -1,7 +1,7 @@
-//! Tests for `sem.pls` (C-130 part 1/2): PLS-SEM estimation,
+//! Tests for `sem.pls` (C-130/C-131): PLS-SEM estimation,
 //! PLSc, bootstrap, mediation, moderation, quadratic effects,
 //! higher-order constructs, MGA, MICOM, FIMIX-PLS, the Gaussian
-//! copula correction, PLSpredict, CVPAT and IPMA against direct
+//! copula correction, PLSpredict, CVPAT, IPMA and NCA against direct
 //! numpy implementations on a synthetic model (n=300, seed
 //! 20240607; higher-order model n=250, seed 777).
 //! Specification: `docs/literature/sem-pls.md`.
@@ -29,6 +29,7 @@ const COPULA: &str = "sem.pls.copula_endogeneity";
 const PLSPREDICT: &str = "sem.pls.plspredict";
 const CVPAT: &str = "sem.pls.cvpat";
 const IPMA: &str = "sem.pls.ipma";
+const NCA: &str = "sem.pls.nca";
 
 fn cell(result: &MethodResult, table_id: &str, key: &str, row: usize) -> f64 {
     numbers(table(result, table_id), key)[row]
@@ -639,6 +640,45 @@ fn ipma_printed() {
         23.15603321,
         1e-6
     ));
+}
+
+#[test]
+fn nca_printed() {
+    let req = sem_request(NCA, anchor_model(false))
+        .with_option("reps", 200)
+        .with_option("seed", 7);
+    let res = run(&anchor_data(false), &req);
+    // NCA rows follow the model path order:
+    // E->A, E->B, A->B, A->C, B->C, C->D, A->D, M->C.
+    assert!(close(cell(&res, "nca", "d_ce", 0), 0.35589278, 1e-6));
+    assert!(close(cell(&res, "nca", "d_cr", 0), 0.29364962, 1e-6));
+    assert!(close(cell(&res, "nca", "p_ce", 0), 0.2000, 1e-9));
+    assert!(close(cell(&res, "nca", "d_ce", 3), 0.53893350, 1e-6));
+    assert!(close(cell(&res, "nca", "d_cr", 3), 0.43808056, 1e-6));
+    assert!(close(cell(&res, "nca", "p_ce", 3), 0.0000, 1e-9));
+    assert!(close(cell(&res, "nca", "p_cr", 3), 0.0000, 1e-9));
+    assert!(close(cell(&res, "nca", "acc_cr", 3), 95.00000000, 1e-6));
+    assert!(close(cell(&res, "nca", "d_ce", 7), 0.25836067, 1e-6));
+    assert!(close(cell(&res, "nca", "p_cr", 7), 0.5400, 1e-9));
+    // Bottleneck rows: per outcome (construct order A, B, C, D),
+    // per Y level 0..100 step 10, per predecessor in path order.
+    // A block is rows 0..11 (pred E); C block starts at row 33.
+    assert!(close(
+        cell(&res, "bottleneck", "needed_pct", 5),
+        37.50949371,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "bottleneck", "needed_pct", 48),
+        70.17737876,
+        1e-6
+    ));
+    assert!(close(
+        cell(&res, "bottleneck", "needed_pct", 59),
+        39.81642393,
+        1e-6
+    ));
+    assert!(close(cell(&res, "bottleneck", "y_pct", 48), 50.0, 1e-9));
 }
 
 #[test]
