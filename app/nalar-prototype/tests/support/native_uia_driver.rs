@@ -268,6 +268,130 @@ struct Inspection {
     after_elements: usize,
 }
 
+#[derive(Debug, Eq, PartialEq)]
+struct GithubIdentity {
+    head_sha: String,
+    run_id: u64,
+    run_attempt: u32,
+    workflow: String,
+    event_name: String,
+    run_url: String,
+}
+
+impl GithubIdentity {
+    fn to_json(&self) -> Value {
+        json!({
+            "status": "github-actions",
+            "head_sha": self.head_sha,
+            "run_id": self.run_id.to_string(),
+            "run_attempt": self.run_attempt,
+            "workflow": self.workflow,
+            "event_name": self.event_name,
+            "run_url": self.run_url,
+        })
+    }
+}
+
+fn identity_env(
+    get: &mut impl FnMut(&str) -> Result<String, String>,
+    name: &str,
+) -> Result<String, String> {
+    get(name).map_err(|error| format!("cannot read {name}: {error}"))
+}
+
+fn identity_text(value: String, name: &str) -> Result<String, String> {
+    if value.trim().is_empty() || value.chars().any(char::is_control) {
+        return Err(format!("{name} is empty or contains control characters"));
+    }
+    Ok(value)
+}
+
+fn positive_decimal(value: String, name: &str) -> Result<u64, String> {
+    if value.is_empty() || !value.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Err(format!("{name} is not a canonical positive decimal integer"));
+    }
+    let parsed = value
+        .parse::<u64>()
+        .map_err(|_| format!("{name} is outside the u64 range"))?;
+    if parsed == 0 || parsed.to_string() != value {
+        return Err(format!("{name} is not a canonical positive decimal integer"));
+    }
+    Ok(parsed)
+}
+
+fn github_identity_from(
+    mut get: impl FnMut(&str) -> Result<String, String>,
+) -> Result<GithubIdentity, String> {
+    let head_sha = identity_env(&mut get, "GITHUB_SHA")?;
+    if head_sha.len() != 40
+        || !head_sha.chars().all(|character| character.is_ascii_hexdigit())
+    {
+        return Err(format!("GITHUB_SHA is not a 40-digit hex ID: {head_sha:?}"));
+    }
+    let run_id = positive_decimal(identity_env(&mut get, "GITHUB_RUN_ID")?, "GITHUB_RUN_ID")?;
+    let run_attempt = u32::try_from(positive_decimal(
+        identity_env(&mut get, "GITHUB_RUN_ATTEMPT")?,
+        "GITHUB_RUN_ATTEMPT",
+    )?)
+    .map_err(|_| "GITHUB_RUN_ATTEMPT exceeds u32".to_owned())?;
+    let workflow = identity_text(identity_env(&mut get, "GITHUB_WORKFLOW")?, "GITHUB_WORKFLOW")?;
+    let event_name =
+        identity_text(identity_env(&mut get, "GITHUB_EVENT_NAME")?, "GITHUB_EVENT_NAME")?;
+    let server = identity_env(&mut get, "GITHUB_SERVER_URL")?;
+    if server != "https://github.com" {
+        return Err(format!(
+            "GITHUB_SERVER_URL must be https://github.com for this evidence: {server:?}"
+        ));
+    }
+    let repository = identity_env(&mut get, "GITHUB_REPOSITORY")?;
+    let mut repository_parts = repository.split('/');
+    let owner = repository_parts.next().unwrap_or_default();
+    let name = repository_parts.next().unwrap_or_default();
+    let valid_part = |part: &str| {
+        !part.is_empty()
+            && part.chars().all(|character| {
+                character.is_ascii_alphanumeric() || matches!(character, '-' | '_' | '.')
+            })
+    };
+    if !valid_part(owner) || !valid_part(name) || repository_parts.next().is_some() {
+        return Err(format!("GITHUB_REPOSITORY is invalid: {repository:?}"));
+    }
+    let run_url = format!("{server}/{repository}/actions/runs/{run_id}");
+    Ok(GithubIdentity {
+        head_sha: head_sha.to_ascii_lowercase(),
+        run_id,
+        run_attempt,
+        workflow,
+        event_name,
+        run_url,
+    })
+}
+
+fn evidence_identity() -> Result<Value, String> {
+    match std::env::var("GITHUB_ACTIONS") {
+        Ok(value) if value == "true" => github_identity_from(|name| {
+            std::env::var(name).map_err(|error| error.to_string())
+        })
+        .map(|identity| identity.to_json()),
+        Ok(value) if value.is_empty() || value == "false" => Ok(json!({
+            "status": "local-unbound",
+            "head_sha": null,
+            "run_id": null,
+            "run_attempt": null,
+        })),
+        Ok(value) => Err(format!("GITHUB_ACTIONS has invalid value {value:?}")),
+        Err(std::env::VarError::NotPresent) => Ok(json!({
+            "status": "local-unbound",
+            "head_sha": null,
+            "run_id": null,
+            "run_attempt": null,
+        })),
+        Err(std::env::VarError::NotUnicode(_)) => {
+            Err("GITHUB_ACTIONS is not valid Unicode".to_owned())
+        }
+    }
+}
+
 struct ComApartment {
     initialization_result: i32,
 }
@@ -760,6 +884,7 @@ fn inspect_child(
     child: &mut Child,
     triple: &str,
     binary_sha256: &str,
+    identity: Value,
 ) -> Result<Inspection, String> {
     let process_id = child.id();
     let hwnd = wait_for_window(child, process_id)?;
@@ -800,7 +925,9 @@ fn inspect_child(
     let (after_live_setting, after_live_properties) = verify_status_live(&after)?;
     println!("A009_UIA_STAGE target={triple} pid={process_id} stage=after_ready");
     let report = json!({
+        "schema": "rust-stat.native-uia.v2",
         "kind": "native-uia-client-snapshot",
+        "execution": identity,
         "target": triple,
         "process_id": process_id,
         "hwnd": hwnd.0 as usize,
@@ -915,6 +1042,46 @@ fn process_logs(output: &std::process::Output) -> String {
     )
 }
 
+#[allow(unsafe_code)]
+fn clipboard_sequence() -> u32 {
+    // SAFETY: GetClipboardSequenceNumber takes no pointers and only reads process-wide state.
+    unsafe { windows_sys::Win32::System::DataExchange::GetClipboardSequenceNumber() }
+}
+
+fn disabled_smoke_files(evidence_dir: &Path) -> Result<Vec<String>, String> {
+    let mut files = Vec::new();
+    for entry in std::fs::read_dir(evidence_dir)
+        .map_err(|error| format!("read disabled-smoke evidence directory: {error}"))?
+    {
+        let entry = entry.map_err(|error| format!("read disabled-smoke evidence entry: {error}"))?;
+        if !entry
+            .file_type()
+            .map_err(|error| format!("read disabled-smoke file type: {error}"))?
+            .is_file()
+        {
+            return Err(format!(
+                "smoke=0 produced a non-file evidence entry: {}",
+                entry.path().display()
+            ));
+        }
+        let name = entry
+            .file_name()
+            .into_string()
+            .map_err(|_| format!("disabled-smoke filename is not Unicode: {}", entry.path().display()))?;
+        // Adapter diagnostics are emitted independently of smoke. Every capture/copy/export file,
+        // including an unknown new kind, fails closed rather than being silently ignored.
+        if name != "adapters.json" {
+            return Err(format!(
+                "smoke=0 produced unexpected evidence file {}; automatic copy/export/capture is forbidden",
+                entry.path().display()
+            ));
+        }
+        files.push(name);
+    }
+    files.sort();
+    Ok(files)
+}
+
 pub fn verify_real_binary() -> Result<PathBuf, String> {
     let triple = target_triple()?;
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -936,6 +1103,9 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
     let binary_sha256 = sha256_hex(
         &std::fs::read(binary).map_err(|error| format!("read prototype binary: {error}"))?,
     );
+    // Validate all hosted identity inputs before spawning so fail-closed errors cannot leak a child.
+    let identity = evidence_identity()?;
+    let clipboard_before = clipboard_sequence();
     let mut child = Command::new(binary)
         .current_dir(&root)
         .env("NALAR_PROTOTYPE_SMOKE", "0")
@@ -946,7 +1116,7 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
         .spawn()
         .map_err(|error| format!("launch prototype for UIA: {error}"))?;
     let process_id = child.id();
-    let inspection = inspect_child(&mut child, triple, &binary_sha256);
+    let inspection = inspect_child(&mut child, triple, &binary_sha256, identity);
     let cleanup = stop_child(&mut child, process_id);
     let output = child
         .wait_with_output()
@@ -964,14 +1134,35 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
             output.status
         ));
     }
+    let clipboard_after = clipboard_sequence();
+    if clipboard_after != clipboard_before {
+        return Err(format!(
+            "smoke=0 changed the OS clipboard sequence from {clipboard_before} to {clipboard_after}; {logs}"
+        ));
+    }
+    let observed_files = disabled_smoke_files(&evidence_dir)?;
     inspection.report["clean_close"] = Value::Bool(clean_close);
     inspection.report["exit_success"] = Value::Bool(output.status.success());
+    inspection.report["lifecycle"] = json!({
+        "smoke_env": "0",
+        "smoke_mode": "Disabled",
+        "child_alive_before_test_close": clean_close,
+        "close_initiator": "native_uia_driver PostMessageW(WM_CLOSE)",
+        "clipboard_sequence_before": clipboard_before,
+        "clipboard_sequence_after": clipboard_after,
+        "clipboard_unchanged": true,
+        "evidence_files_before_uia_json": observed_files,
+        "automatic_copy_export_capture_artifacts": [],
+    });
     let bytes = serde_json::to_vec_pretty(&inspection.report)
         .map_err(|error| format!("encode UIA evidence: {error}"))?;
     let path = evidence_dir.join("uia.json");
     std::fs::write(&path, &bytes).map_err(|error| format!("write UIA evidence: {error}"))?;
+    let compact = serde_json::to_string(&inspection.report)
+        .map_err(|error| format!("encode compact UIA evidence: {error}"))?;
+    println!("A009_UIA_JSON {compact}");
     println!(
-        "A009_UIA target={triple} pid={process_id} initial_elements={} after_elements={} required_initial={} required_after={} live=Polite focus_verified=true invoke_verified=true clean_close={clean_close} binary_sha256={binary_sha256} bytes={} sha256={} evidence={}",
+        "A009_UIA target={triple} pid={process_id} initial_elements={} after_elements={} required_initial={} required_after={} live=Polite focus_verified=true invoke_verified=true clean_close={clean_close} smoke=0 clipboard_unchanged=true binary_sha256={binary_sha256} bytes={} sha256={} evidence={}",
         inspection.initial_elements,
         inspection.after_elements,
         INITIAL_REQUIREMENTS.len(),
@@ -988,7 +1179,119 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeMap;
+
     use super::*;
+
+    fn valid_identity_env() -> BTreeMap<&'static str, &'static str> {
+        BTreeMap::from([
+            ("GITHUB_SHA", "0123456789abcdef0123456789abcdef01234567"),
+            ("GITHUB_RUN_ID", "53145124365"),
+            ("GITHUB_RUN_ATTEMPT", "2"),
+            ("GITHUB_WORKFLOW", "dev-windows"),
+            ("GITHUB_EVENT_NAME", "workflow_dispatch"),
+            ("GITHUB_SERVER_URL", "https://github.com"),
+            ("GITHUB_REPOSITORY", "akunaiku2-ux/RUST-STAT"),
+        ])
+    }
+
+    fn parse_identity(
+        env: &BTreeMap<&'static str, &'static str>,
+    ) -> Result<GithubIdentity, String> {
+        github_identity_from(|name| {
+            env.get(name)
+                .map(|value| (*value).to_owned())
+                .ok_or_else(|| format!("missing {name}"))
+        })
+    }
+
+    #[test]
+    fn github_identity_binds_the_exact_head_run_and_attempt() {
+        let identity = parse_identity(&valid_identity_env()).expect("valid GitHub identity");
+        assert_eq!(
+            identity.head_sha,
+            "0123456789abcdef0123456789abcdef01234567"
+        );
+        assert_eq!(identity.run_id, 53_145_124_365);
+        assert_eq!(identity.run_attempt, 2);
+        assert_eq!(
+            identity.run_url,
+            "https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53145124365"
+        );
+        assert_eq!(identity.to_json()["status"], "github-actions");
+        assert_eq!(identity.to_json()["run_id"], "53145124365");
+        assert_eq!(identity.to_json()["run_attempt"], 2);
+    }
+
+    #[test]
+    fn github_identity_rejects_every_missing_required_variable() {
+        for name in [
+            "GITHUB_SHA",
+            "GITHUB_RUN_ID",
+            "GITHUB_RUN_ATTEMPT",
+            "GITHUB_WORKFLOW",
+            "GITHUB_EVENT_NAME",
+            "GITHUB_SERVER_URL",
+            "GITHUB_REPOSITORY",
+        ] {
+            let mut env = valid_identity_env();
+            env.remove(name);
+            let error = parse_identity(&env).expect_err("missing identity must fail closed");
+            assert!(error.contains(name), "unexpected error for {name}: {error}");
+        }
+    }
+
+    #[test]
+    fn github_identity_rejects_malformed_or_ambiguous_values() {
+        for (name, value) in [
+            ("GITHUB_SHA", "abc123"),
+            ("GITHUB_SHA", "uvwxyz6789abcdef0123456789abcdef01234567"),
+            ("GITHUB_RUN_ID", "0"),
+            ("GITHUB_RUN_ID", "+1"),
+            ("GITHUB_RUN_ID", "01"),
+            ("GITHUB_RUN_ID", "1.0"),
+            ("GITHUB_RUN_ATTEMPT", "0"),
+            ("GITHUB_RUN_ATTEMPT", "4294967296"),
+            ("GITHUB_WORKFLOW", ""),
+            ("GITHUB_WORKFLOW", "dev\nwindows"),
+            ("GITHUB_EVENT_NAME", ""),
+            ("GITHUB_SERVER_URL", "http://github.com"),
+            ("GITHUB_SERVER_URL", "https://github.com/"),
+            ("GITHUB_REPOSITORY", "akunaiku2-ux"),
+            ("GITHUB_REPOSITORY", "akunaiku2-ux/RUST-STAT/extra"),
+            ("GITHUB_REPOSITORY", "akunaiku2-ux/RUST-STAT?tab=readme"),
+        ] {
+            let mut env = valid_identity_env();
+            env.insert(name, value);
+            assert!(
+                parse_identity(&env).is_err(),
+                "{name}={value:?} must fail closed"
+            );
+        }
+    }
+
+    #[test]
+    fn disabled_smoke_rejects_capture_and_unknown_evidence_files() {
+        let directory = std::env::temp_dir().join(format!(
+            "nalar-uia-disabled-smoke-test-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&directory);
+        std::fs::create_dir_all(&directory).expect("create disabled-smoke test directory");
+        std::fs::write(directory.join("adapters.json"), b"[]").expect("write adapter diagnostic");
+        assert_eq!(
+            disabled_smoke_files(&directory).expect("adapter diagnostic is not a smoke artifact"),
+            vec!["adapters.json".to_owned()]
+        );
+        let capture = directory.join("prototype-0.png");
+        std::fs::write(&capture, b"not a real png").expect("write forbidden capture fixture");
+        let error = disabled_smoke_files(&directory).expect_err("capture must fail closed");
+        assert!(error.contains("prototype-0.png"), "{error}");
+        std::fs::remove_file(capture).expect("remove capture fixture");
+        std::fs::create_dir(directory.join("nested")).expect("create forbidden directory fixture");
+        assert!(disabled_smoke_files(&directory).is_err());
+        std::fs::remove_dir_all(directory).expect("remove disabled-smoke test directory");
+    }
 
     #[test]
     fn aria_properties_require_an_exact_unique_name_and_value() {
