@@ -9,7 +9,7 @@ recomputation, `property_only` where no trusted implementation exists.
 
 from __future__ import annotations
 
-from . import assumptions, crosstabs, descriptives
+from . import assumptions, crosstabs, descriptives, ttest
 
 METHODS = {
     "general.assumptions.anderson_darling": {
@@ -105,6 +105,51 @@ METHODS = {
     "general.descriptives.weighted_statistics": {
         "function": descriptives.weighted_statistics,
         "references": [],  # Kish (1965) effective sample size — book, no DOI checked
+        "verification": "reference_impl",
+    },
+    "general.ttest.equivalence_tost": {
+        "function": ttest.tost,
+        "references": [
+            "10.1007/BF01068419",  # Schuirmann (1987)
+            "10.1177/1948550617697177",  # Lakens (2017)
+        ],
+        "verification": "reference_impl",
+    },
+    "general.ttest.one_proportion_z": {
+        "function": ttest.one_proportion_z,
+        "references": [
+            "10.1080/01621459.1927.10502953",  # Wilson (1927)
+            "10.1214/ss/1009213286",  # Brown, Cai & DasGupta (2001)
+        ],
+        "verification": "published",
+    },
+    "general.ttest.two_proportions_z": {
+        "function": ttest.two_proportions_z,
+        "references": [
+            "10.1214/ss/1009213286",  # Brown, Cai & DasGupta (2001)
+        ],
+        "verification": "published",
+    },
+    "general.ttest.exact_binomial_test": {
+        "function": ttest.exact_binomial,
+        "references": [
+            "10.1093/biomet/26.4.404",  # Clopper & Pearson (1934)
+        ],
+        "verification": "published",
+    },
+    "general.ttest.variance_ratio_f": {
+        "function": ttest.variance_ratio_f,
+        "references": [
+            "10.1093/biomet/40.3-4.318",  # Box (1953)
+        ],
+        "verification": "reference_impl",
+    },
+    "general.ttest.hotelling_t2": {
+        "function": ttest.hotelling_t2,
+        "references": [
+            "10.1214/aoms/1177732979",  # Hotelling (1931)
+            "10.1002/9781118391686",  # Rencher & Christensen (2012)
+        ],
         "verification": "reference_impl",
     },
 }

@@ -1,9 +1,13 @@
 //! `general.ttest`. Specification: `docs/literature/ttest.md`.
 
+mod exact_binomial;
+mod hotelling_t2;
 mod independent;
 pub mod means;
+mod one_proportion_z;
 mod one_sample;
 mod paired;
+mod proportions;
 pub mod standardized;
 
 use stat_contract::{MethodDescriptor, MethodRequest, OptionSpec, Profile, Reference};
@@ -20,6 +24,12 @@ pub(crate) fn register(registry: &mut MethodRegistry) {
     registry.register(one_sample::OneSample);
     registry.register(independent::Independent);
     registry.register(paired::Paired);
+    registry.register(independent::EquivalenceTost);
+    registry.register(independent::TwoProportionsZ);
+    registry.register(independent::VarianceRatio);
+    registry.register(one_proportion_z::OneProportionZ);
+    registry.register(exact_binomial::ExactBinomialTest);
+    registry.register(hotelling_t2::HotellingT2);
 }
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
