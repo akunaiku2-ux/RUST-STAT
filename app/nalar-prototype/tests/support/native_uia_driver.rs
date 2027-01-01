@@ -1,8 +1,8 @@
 //! Direct Microsoft UI Automation client evidence for the real prototype child process.
 //!
 //! This is a Rust COM client, not a child-reported AccessKit snapshot. It proves a bounded set of
-//! native names/roles and one UIA Invoke action request. It is not NVDA speech, physical input,
-//! exhaustive tree coverage, or application-level accessibility conformance evidence.
+//! native names/roles plus UIA SetFocus and Invoke action requests. It is not NVDA speech, physical
+//! input, exhaustive tree coverage, or application-level accessibility conformance evidence.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -99,14 +99,14 @@ const INITIAL_REQUIREMENTS: &[Requirement] = &[
         name: "Status aplikasi",
         control_type: UIA_StatusBarControlTypeId,
         aria_role: "status",
-        keyboard_focusable: None,
+        keyboard_focusable: Some(false),
     },
     Requirement {
         key: "chart",
         name: "Grafik 5.000 titik",
         control_type: UIA_ImageControlTypeId,
         aria_role: "img",
-        keyboard_focusable: None,
+        keyboard_focusable: Some(false),
     },
 ];
 
@@ -126,6 +126,13 @@ const AFTER_INVOKE_REQUIREMENTS: &[Requirement] = &[
         keyboard_focusable: Some(true),
     },
     Requirement {
+        key: "copy",
+        name: "Copy TSV + HTML",
+        control_type: UIA_ButtonControlTypeId,
+        aria_role: "button",
+        keyboard_focusable: Some(true),
+    },
+    Requirement {
         key: "grid",
         name: "Virtual grid 1,000,000 × 50",
         control_type: UIA_TableControlTypeId,
@@ -133,11 +140,39 @@ const AFTER_INVOKE_REQUIREMENTS: &[Requirement] = &[
         keyboard_focusable: Some(true),
     },
     Requirement {
+        key: "cell",
+        name: "R1C1 1",
+        control_type: UIA_DataItemControlTypeId,
+        aria_role: "gridcell",
+        keyboard_focusable: Some(true),
+    },
+    Requirement {
+        key: "column",
+        name: "C1",
+        control_type: UIA_DataItemControlTypeId,
+        aria_role: "columnheader",
+        keyboard_focusable: Some(true),
+    },
+    Requirement {
+        key: "row",
+        name: "R1",
+        control_type: UIA_DataItemControlTypeId,
+        aria_role: "rowheader",
+        keyboard_focusable: Some(true),
+    },
+    Requirement {
         key: "status",
         name: "Application status",
         control_type: UIA_StatusBarControlTypeId,
         aria_role: "status",
-        keyboard_focusable: None,
+        keyboard_focusable: Some(false),
+    },
+    Requirement {
+        key: "chart",
+        name: "5,000-point chart",
+        control_type: UIA_ImageControlTypeId,
+        aria_role: "img",
+        keyboard_focusable: Some(false),
     },
 ];
 
@@ -149,6 +184,45 @@ struct ElementIdentity {
 }
 
 #[derive(Clone, Debug)]
+struct BoundingRect {
+    left: i32,
+    top: i32,
+    right: i32,
+    bottom: i32,
+}
+
+impl BoundingRect {
+    fn width(&self) -> i64 {
+        i64::from(self.right) - i64::from(self.left)
+    }
+
+    fn height(&self) -> i64 {
+        i64::from(self.bottom) - i64::from(self.top)
+    }
+
+    fn validate(&self, key: &str) -> Result<(), String> {
+        if self.width() <= 0 || self.height() <= 0 {
+            return Err(format!(
+                "UIA element {key} has empty bounds: left={} top={} right={} bottom={}",
+                self.left, self.top, self.right, self.bottom
+            ));
+        }
+        Ok(())
+    }
+
+    fn to_json(&self) -> Value {
+        json!({
+            "left": self.left,
+            "top": self.top,
+            "right": self.right,
+            "bottom": self.bottom,
+            "width": self.width(),
+            "height": self.height(),
+        })
+    }
+}
+
+#[derive(Clone, Debug)]
 struct ElementRecord {
     name: String,
     control_type: i32,
@@ -157,8 +231,10 @@ struct ElementRecord {
     automation_id: String,
     framework_id: String,
     keyboard_focusable: bool,
+    focused: bool,
     enabled: bool,
     offscreen: bool,
+    bounds: BoundingRect,
 }
 
 impl ElementRecord {
@@ -171,8 +247,10 @@ impl ElementRecord {
             "automation_id": self.automation_id,
             "framework_id": self.framework_id,
             "keyboard_focusable": self.keyboard_focusable,
+            "focused": self.focused,
             "enabled": self.enabled,
             "offscreen": self.offscreen,
+            "bounds": self.bounds.to_json(),
         })
     }
 }
@@ -270,16 +348,28 @@ fn element_record(element: &IUIAutomationElement) -> Result<ElementRecord, Strin
     let identity = element_identity(element)?;
     // SAFETY: the same live COM interface is borrowed for these property reads. Every returned
     // BSTR is converted to an owned Rust String before the next cross-process call.
-    let (process_id, automation_id, framework_id, keyboard_focusable, enabled, offscreen) = unsafe {
+    let (
+        process_id,
+        automation_id,
+        framework_id,
+        keyboard_focusable,
+        focused,
+        enabled,
+        offscreen,
+        bounds,
+    ) = unsafe {
         (
             element.CurrentProcessId(),
             element.CurrentAutomationId(),
             element.CurrentFrameworkId(),
             element.CurrentIsKeyboardFocusable(),
+            element.CurrentHasKeyboardFocus(),
             element.CurrentIsEnabled(),
             element.CurrentIsOffscreen(),
+            element.CurrentBoundingRectangle(),
         )
     };
+    let bounds = bounds.map_err(|error| format!("UIA CurrentBoundingRectangle failed: {error}"))?;
     Ok(ElementRecord {
         name: identity.name,
         control_type: identity.control_type,
@@ -296,12 +386,21 @@ fn element_record(element: &IUIAutomationElement) -> Result<ElementRecord, Strin
         keyboard_focusable: keyboard_focusable
             .map_err(|error| format!("UIA CurrentIsKeyboardFocusable failed: {error}"))?
             .as_bool(),
+        focused: focused
+            .map_err(|error| format!("UIA CurrentHasKeyboardFocus failed: {error}"))?
+            .as_bool(),
         enabled: enabled
             .map_err(|error| format!("UIA CurrentIsEnabled failed: {error}"))?
             .as_bool(),
         offscreen: offscreen
             .map_err(|error| format!("UIA CurrentIsOffscreen failed: {error}"))?
             .as_bool(),
+        bounds: BoundingRect {
+            left: bounds.left,
+            top: bounds.top,
+            right: bounds.right,
+            bottom: bounds.bottom,
+        },
     })
 }
 
@@ -446,6 +545,13 @@ fn read_snapshot(
                 requirement.key
             ));
         }
+        if record.offscreen {
+            return Err(format!(
+                "UIA element {} is offscreen",
+                requirement.key
+            ));
+        }
+        record.bounds.validate(requirement.key)?;
         matches.insert(requirement.key, index);
         records.insert(requirement.key, record);
     }
@@ -456,6 +562,10 @@ fn read_snapshot(
             root.process_id
         ));
     }
+    if root.offscreen {
+        return Err("UIA root is offscreen".to_owned());
+    }
+    root.bounds.validate("root")?;
     Ok(Snapshot {
         root,
         elements,
@@ -464,13 +574,14 @@ fn read_snapshot(
     })
 }
 
-fn wait_for_snapshot(
+fn wait_for_snapshot_matching(
     child: &mut Child,
     automation: &IUIAutomation,
     hwnd: HWND,
     process_id: u32,
     requirements: &[Requirement],
     timeout: Duration,
+    mut accept: impl FnMut(&Snapshot) -> Result<(), String>,
 ) -> Result<Snapshot, String> {
     let started = Instant::now();
     loop {
@@ -481,7 +592,10 @@ fn wait_for_snapshot(
             return Err(format!("prototype exited during UIA inspection: {status}"));
         }
         let error = match read_snapshot(automation, hwnd, process_id, requirements) {
-            Ok(snapshot) => return Ok(snapshot),
+            Ok(snapshot) => match accept(&snapshot) {
+                Ok(()) => return Ok(snapshot),
+                Err(error) => error,
+            },
             Err(error) => error,
         };
         if started.elapsed() >= timeout {
@@ -491,6 +605,63 @@ fn wait_for_snapshot(
         }
         thread::sleep(POLL_INTERVAL);
     }
+}
+
+fn wait_for_snapshot(
+    child: &mut Child,
+    automation: &IUIAutomation,
+    hwnd: HWND,
+    process_id: u32,
+    requirements: &[Requirement],
+    timeout: Duration,
+) -> Result<Snapshot, String> {
+    wait_for_snapshot_matching(
+        child,
+        automation,
+        hwnd,
+        process_id,
+        requirements,
+        timeout,
+        |_| Ok(()),
+    )
+}
+
+fn wait_for_focus(
+    child: &mut Child,
+    automation: &IUIAutomation,
+    hwnd: HWND,
+    process_id: u32,
+    key: &str,
+) -> Result<Snapshot, String> {
+    wait_for_snapshot_matching(
+        child,
+        automation,
+        hwnd,
+        process_id,
+        INITIAL_REQUIREMENTS,
+        ACTION_TIMEOUT,
+        |snapshot| {
+            let record = snapshot
+                .records
+                .get(key)
+                .ok_or_else(|| format!("focus target {key} has no matched record"))?;
+            if !record.focused {
+                return Err(format!("UIA element {key} does not yet have keyboard focus"));
+            }
+            let focused_count = snapshot
+                .records
+                .values()
+                .filter(|record| record.focused)
+                .count();
+            if focused_count == 1 {
+                Ok(())
+            } else {
+                Err(format!(
+                    "UIA focus is ambiguous: {focused_count} required elements have keyboard focus"
+                ))
+            }
+        },
+    )
 }
 
 fn aria_property<'a>(properties: &'a str, expected_name: &str) -> Result<Option<&'a str>, String> {
@@ -515,16 +686,23 @@ fn aria_property<'a>(properties: &'a str, expected_name: &str) -> Result<Option<
     Ok(found)
 }
 
-#[allow(unsafe_code)]
-fn verify_status_live(snapshot: &Snapshot) -> Result<(i32, String), String> {
+fn matched_element<'a>(
+    snapshot: &'a Snapshot,
+    key: &str,
+) -> Result<&'a IUIAutomationElement, String> {
     let index = snapshot
         .matches
-        .get("status")
-        .ok_or_else(|| "status requirement has no matched element".to_owned())?;
-    let element = snapshot
+        .get(key)
+        .ok_or_else(|| format!("UIA requirement {key} has no matched element"))?;
+    snapshot
         .elements
         .get(*index)
-        .ok_or_else(|| "status element index is stale".to_owned())?;
+        .ok_or_else(|| format!("UIA element {key} index is stale"))
+}
+
+#[allow(unsafe_code)]
+fn verify_status_live(snapshot: &Snapshot) -> Result<(i32, String), String> {
+    let element = matched_element(snapshot, "status")?;
     let element2: IUIAutomationElement2 = element
         .cast()
         .map_err(|error| format!("status does not expose IUIAutomationElement2: {error}"))?;
@@ -550,15 +728,15 @@ fn verify_status_live(snapshot: &Snapshot) -> Result<(i32, String), String> {
 }
 
 #[allow(unsafe_code)]
+fn focus_element(snapshot: &Snapshot, key: &str) -> Result<(), String> {
+    let element = matched_element(snapshot, key)?;
+    // SAFETY: the matched element is live on this COM thread. SetFocus retains no Rust pointer.
+    unsafe { element.SetFocus() }.map_err(|error| format!("UIA SetFocus({key}) failed: {error}"))
+}
+
+#[allow(unsafe_code)]
 fn invoke_language(snapshot: &Snapshot) -> Result<(), String> {
-    let index = snapshot
-        .matches
-        .get("language")
-        .ok_or_else(|| "language requirement has no matched element".to_owned())?;
-    let element = snapshot
-        .elements
-        .get(*index)
-        .ok_or_else(|| "language element index is stale".to_owned())?;
+    let element = matched_element(snapshot, "language")?;
     // SAFETY: the matched element is live and the requested pattern ID is the standard Invoke
     // pattern. The returned interface is owned and dropped before the COM apartment is released.
     let invoke: IUIAutomationInvokePattern = unsafe {
@@ -585,7 +763,7 @@ fn inspect_child(
 ) -> Result<Inspection, String> {
     let process_id = child.id();
     let hwnd = wait_for_window(child, process_id)?;
-    let _com = ComApartment::new()?;
+    let com = ComApartment::new()?;
     // SAFETY: COM is initialized on this thread and CUIAutomation8 is created in-proc with no outer.
     let automation: IUIAutomation =
         unsafe { CoCreateInstance(&CUIAutomation8, None, CLSCTX_INPROC_SERVER) }
@@ -599,7 +777,14 @@ fn inspect_child(
         TREE_TIMEOUT,
     )?;
     let (live_setting, live_properties) = verify_status_live(&initial)?;
-    invoke_language(&initial)?;
+    focus_element(&initial, "search")?;
+    let focused = wait_for_focus(child, &automation, hwnd, process_id, "search")?;
+    let focus_record = focused
+        .records
+        .get("search")
+        .ok_or_else(|| "focused search element has no record".to_owned())?
+        .to_json();
+    invoke_language(&focused)?;
     let after = wait_for_snapshot(
         child,
         &automation,
@@ -608,12 +793,14 @@ fn inspect_child(
         AFTER_INVOKE_REQUIREMENTS,
         ACTION_TIMEOUT,
     )?;
+    let (after_live_setting, after_live_properties) = verify_status_live(&after)?;
     let report = json!({
         "kind": "native-uia-client-snapshot",
         "target": triple,
         "process_id": process_id,
         "hwnd": hwnd.0 as usize,
         "binary_sha256": binary_sha256,
+        "com_initialization_result": com.initialization_result,
         "root": initial.root.to_json(),
         "initial": records_json(&initial.records),
         "initial_control_elements": initial.elements.len(),
@@ -621,6 +808,12 @@ fn inspect_child(
             "setting": live_setting,
             "expected": Polite.0,
             "aria_properties": live_properties,
+        },
+        "focus": {
+            "method": "IUIAutomationElement.SetFocus",
+            "target": "search",
+            "verified_by_new_uia_snapshot": true,
+            "record": focus_record,
         },
         "invoke": {
             "pattern": "IUIAutomationInvokePattern",
@@ -631,7 +824,12 @@ fn inspect_child(
         },
         "after": records_json(&after.records),
         "after_control_elements": after.elements.len(),
-        "note": "Direct Rust IUIAutomation COM readback and one Invoke action request; not NVDA speech, physical pointer/keyboard input, exhaustive tree coverage, or accessibility conformance"
+        "status_live_after": {
+            "setting": after_live_setting,
+            "expected": Polite.0,
+            "aria_properties": after_live_properties,
+        },
+        "note": "Direct Rust IUIAutomation COM readback plus SetFocus and Invoke action requests; not NVDA speech, physical pointer/keyboard input, exhaustive tree coverage, or accessibility conformance"
     });
     Ok(Inspection {
         report,
@@ -768,7 +966,7 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
     let path = evidence_dir.join("uia.json");
     std::fs::write(&path, &bytes).map_err(|error| format!("write UIA evidence: {error}"))?;
     println!(
-        "A009_UIA target={triple} pid={process_id} initial_elements={} after_elements={} required_initial={} required_after={} live=Polite invoke_verified=true clean_close={clean_close} binary_sha256={binary_sha256} bytes={} sha256={} evidence={}",
+        "A009_UIA target={triple} pid={process_id} initial_elements={} after_elements={} required_initial={} required_after={} live=Polite focus_verified=true invoke_verified=true clean_close={clean_close} binary_sha256={binary_sha256} bytes={} sha256={} evidence={}",
         inspection.initial_elements,
         inspection.after_elements,
         INITIAL_REQUIREMENTS.len(),
@@ -778,7 +976,7 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
         path.display(),
     );
     println!(
-        "A009_UIA direct COM client evidence is bounded; it is not NVDA, physical input, exhaustive UIA coverage, or conformance proof"
+        "A009_UIA direct COM SetFocus/Invoke evidence is bounded; it is not NVDA, physical input, exhaustive UIA coverage, or conformance proof"
     );
     Ok(path)
 }
@@ -809,6 +1007,41 @@ mod tests {
                 Ok(Some("true")),
                 "accepted invalid atomic properties: {properties:?}"
             );
+        }
+    }
+
+    #[test]
+    fn bounding_rectangles_must_have_positive_area() {
+        let valid = BoundingRect {
+            left: -10,
+            top: -20,
+            right: 10,
+            bottom: 20,
+        };
+        assert_eq!(valid.width(), 20);
+        assert_eq!(valid.height(), 40);
+        assert_eq!(valid.validate("valid"), Ok(()));
+        for bounds in [
+            BoundingRect {
+                left: 1,
+                top: 1,
+                right: 1,
+                bottom: 2,
+            },
+            BoundingRect {
+                left: 1,
+                top: 1,
+                right: 2,
+                bottom: 1,
+            },
+            BoundingRect {
+                left: 2,
+                top: 2,
+                right: 1,
+                bottom: 1,
+            },
+        ] {
+            assert!(bounds.validate("invalid").is_err());
         }
     }
 
