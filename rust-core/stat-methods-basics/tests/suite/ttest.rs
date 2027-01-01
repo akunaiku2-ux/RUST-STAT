@@ -569,3 +569,177 @@ proptest! {
         prop_assert!((law(upper).lower / (alpha / 2.0) - 1.0).abs() < 1e-9);
     }
 }
+
+// --------------------------------------------------------------- C-204 (P2)
+
+const TOST: &str = "general.ttest.equivalence_tost";
+const ONE_PROPORTION_Z: &str = "general.ttest.one_proportion_z";
+const TWO_PROPORTIONS_Z: &str = "general.ttest.two_proportions_z";
+const EXACT_BINOMIAL: &str = "general.ttest.exact_binomial_test";
+const VARIANCE_RATIO: &str = "general.ttest.variance_ratio_f";
+const HOTELLING: &str = "general.ttest.hotelling_t2";
+
+fn tost_request() -> MethodRequest {
+    MethodRequest::new(TOST, "ds-1")
+        .with_role("variables", &["x"])
+        .with_role("group", &["g"])
+        .with_option("lower_bound", -0.5)
+        .with_option("upper_bound", 0.5)
+}
+
+/// statsmodels `ttost_ind` on the `sleep` data (Python twin, docs/literature/ttest.md).
+#[test]
+fn equivalence_tost_sleep() {
+    let data = dataset(grouped(&SLEEP[0], &SLEEP[1]));
+    let result = run(&data, &tost_request());
+    let tests = table(&result, "tests");
+    assert_close(numbers(tests, "difference")[0], -1.58, 1e-12);
+    assert_close(numbers(tests, "p_tost")[0], 0.8901099612514477, 1e-12);
+    assert_close(numbers(tests, "df")[0], 17.776473516178495, 1e-12);
+    assert_close(
+        numbers(tests, "t_lower")[0],
+        -1.271_948_446_130_253_5,
+        1e-12,
+    );
+    assert_close(numbers(tests, "t_upper")[0], -2.4496784888434515, 1e-12);
+    let pooled = run(
+        &data,
+        &tost_request()
+            .with_option("variances", "equal")
+            .with_option("lower_bound", -3.0)
+            .with_option("upper_bound", 3.0),
+    );
+    let tests = table(&pooled, "tests");
+    assert_close(numbers(tests, "p_tost")[0], 0.05587089329269379, 1e-12);
+    assert_close(numbers(tests, "df")[0], 18.0, 1e-12);
+    assert_close(numbers(tests, "t_lower")[0], 1.6723766606527417, 1e-12);
+    assert_close(numbers(tests, "t_upper")[0], -5.394003595626447, 1e-12);
+}
+
+/// SciPy F values for the `fuel` variances (Python twin).
+#[test]
+fn variance_ratio_fuel() {
+    let data = dataset(grouped(&PLAIN, &TREATED));
+    let request = MethodRequest::new(VARIANCE_RATIO, "ds-1")
+        .with_role("variables", &["x"])
+        .with_role("group", &["g"]);
+    let result = run(&data, &request);
+    let tests = table(&result, "tests");
+    assert_close(numbers(tests, "p")[0], 0.5724753821114466, 1e-12);
+    assert_close(numbers(tests, "df1")[0], 11.0, 1e-12);
+    assert_close(numbers(tests, "df2")[0], 11.0, 1e-12);
+    let ratio = numbers(tests, "ratio")[0];
+    assert_close(ratio, 7.454545454545454 / 10.568181818181818, 1e-12);
+    // With equal degrees of freedom the F quantiles are reciprocal, so the
+    // product of the limits is the squared ratio.
+    let lo = numbers(tests, "ci_lower")[0];
+    let hi = numbers(tests, "ci_upper")[0];
+    assert_close(lo * hi, ratio * ratio, 1e-12);
+    let shifted = run(&data, &request.clone().with_option("null_ratio", 0.5));
+    let f = numbers(table(&shifted, "tests"), "f")[0];
+    assert_close(f, 2.0 * ratio, 1e-12);
+}
+
+fn outcome(successes: usize, failures: usize) -> Vec<Option<&'static str>> {
+    let mut values = vec![Some("S"); successes];
+    values.extend(vec![Some("F"); failures]);
+    values
+}
+
+fn proportion_request(id: &str) -> MethodRequest {
+    MethodRequest::new(id, "ds-1")
+        .with_role("variables", &["y"])
+        .with_option("success", "value")
+        .with_option("success_value", "S")
+}
+
+/// R `prop.test(73, 86, p = 0.9, correct = FALSE)` (Python twin).
+#[test]
+fn one_proportion_z_against_r() {
+    let data = dataset(DatasetBuilder::new().text("y", &outcome(73, 13)));
+    let request = proportion_request(ONE_PROPORTION_Z).with_option("null_proportion", 0.9);
+    let result = run(&data, &request);
+    let tests = table(&result, "tests");
+    let z = numbers(tests, "z")[0];
+    assert_close(z * z, 2.501291989664086, 1e-12);
+    assert_close(numbers(tests, "p")[0], 0.113752943640092, 1e-12);
+    assert_close(numbers(tests, "ci_lower")[0], 0.758364348004061, 1e-12);
+    assert_close(numbers(tests, "ci_upper")[0], 0.9094787701686766, 1e-12);
+}
+
+/// statsmodels `proportions_ztest` and `confint_proportions_2indep` (Python twin).
+#[test]
+fn two_proportions_z_against_statsmodels() {
+    let mut y = outcome(5, 78);
+    y.extend(outcome(12, 87));
+    let mut g = vec![Some("A"); 83];
+    g.extend(vec![Some("B"); 99]);
+    let data = dataset(DatasetBuilder::new().text("y", &y).text("g", &g));
+    let request = proportion_request(TWO_PROPORTIONS_Z).with_role("group", &["g"]);
+    let result = run(&data, &request);
+    let tests = table(&result, "tests");
+    assert_close(numbers(tests, "z")[0], -1.4078304151258787, 1e-12);
+    assert_close(numbers(tests, "p")[0], 0.15918129181156992, 1e-12);
+    assert_close(
+        numbers(tests, "difference")[0],
+        5.0 / 83.0 - 12.0 / 99.0,
+        1e-12,
+    );
+    assert_close(numbers(tests, "ci_lower")[0], -0.14315020978794332, 1e-12);
+    assert_close(numbers(tests, "ci_upper")[0], 0.021207895074544264, 1e-12);
+}
+
+/// R `binom.test(51, 235, 1/6)` for the three alternatives (Python twin).
+#[test]
+fn exact_binomial_against_r() {
+    let data = dataset(DatasetBuilder::new().text("y", &outcome(51, 184)));
+    let base = proportion_request(EXACT_BINOMIAL).with_option("null_proportion", 1.0 / 6.0);
+    for (alternative, p, lo, hi) in [
+        ("less", 0.982022657605858, 0.0, 0.2659460862574313),
+        ("greater", 0.02654424571169085, 0.17352527780651994, 1.0),
+        (
+            "two-sided",
+            0.0437479701823997,
+            0.1660633298083073,
+            0.2752683640289254,
+        ),
+    ] {
+        let result = run(&data, &base.clone().with_option("alternative", alternative));
+        let tests = table(&result, "tests");
+        assert_close(numbers(tests, "p")[0], p, 1e-12);
+        assert_close(numbers(tests, "ci_lower")[0], lo, 1e-12);
+        assert_close(numbers(tests, "ci_upper")[0], hi, 1e-12);
+    }
+}
+
+/// Hand data, 10 by 3 (Python twin, NumPy).
+#[test]
+fn hotelling_t2_hand_data() {
+    let data = dataset(
+        DatasetBuilder::new()
+            .numeric("x", &[3.0, 4.0, 5.0, 4.0, 6.0, 5.0, 7.0, 6.0, 5.0, 4.0])
+            .numeric("y", &[5.0, 6.0, 6.0, 7.0, 8.0, 7.0, 9.0, 8.0, 6.0, 5.0])
+            .numeric("z", &[2.0, 3.0, 2.0, 4.0, 3.0, 5.0, 4.0, 6.0, 3.0, 2.0]),
+    );
+    let request = MethodRequest::new(HOTELLING, "ds-1").with_role("variables", &["x", "y", "z"]);
+    let result = run(&data, &request);
+    let tests = table(&result, "tests");
+    assert_close(numbers(tests, "t2")[0], 279.6240786240788, 1e-12);
+    assert_close(numbers(tests, "f")[0], 72.49513149513153, 1e-12);
+    assert_close(numbers(tests, "p")[0], 1.2313279780010127e-05, 1e-12);
+    assert_close(numbers(tests, "df1")[0], 3.0, 1e-12);
+    assert_close(numbers(tests, "df2")[0], 7.0, 1e-12);
+}
+
+#[test]
+fn hotelling_t2_singular_covariance_has_no_p() {
+    let data = dataset(
+        DatasetBuilder::new()
+            .numeric("x", &[1.0, 2.0, 3.0, 4.0, 5.0])
+            .numeric("y", &[2.0, 4.0, 6.0, 8.0, 10.0])
+            .numeric("z", &[3.0, 6.0, 9.0, 12.0, 15.0]),
+    );
+    let request = MethodRequest::new(HOTELLING, "ds-1").with_role("variables", &["x", "y", "z"]);
+    let result = run(&data, &request);
+    assert!(numbers(table(&result, "tests"), "p")[0].is_nan());
+}

@@ -1,6 +1,8 @@
-# t tests (C-104)
+# t tests (C-104, C-204)
 
-- Methods: `general.ttest.one_sample`, `independent`, `paired` (P1).
+- Methods: `general.ttest.one_sample`, `independent`, `paired` (P1); `equivalence_tost`,
+  `one_proportion_z`, `two_proportions_z`, `exact_binomial_test`, `variance_ratio_f`,
+  `hotelling_t2` (P2, C-204).
 - Code: `rust-core/stat-methods-basics/src/ttest/`.
 
 ## Search log
@@ -14,6 +16,10 @@
 | 2026-12-24 | Effect size conventions of Stata | manual `esize`; Stata blog (2013); Shaw, output of `esize ..., unequal` | formulas, printed values, degrees of freedom |
 | 2026-12-24 | Recent corrections, paired data | Goulet-Pelletier and Cousineau (2018) and their erratum (2020); abstract of Fitts (2020); blog of G. Cumming | intervals for the average standard deviation are wrong for paired data |
 | 2026-12-24 | Published values | output of R for `sleep` on two teaching sites | t, df, p, intervals |
+| 2026-12-23 | Equivalence (TOST) | Schuirmann (1987) and Lakens (2017), records checked in Crossref; statsmodels `ttost_ind` | two one-sided tests, pooled and Welch variants, interval duality |
+| 2026-12-23 | Proportions, z forms | R `prop.test` values reproduced in the tests of statsmodels (main branch); statsmodels `proportions_ztest`, `confint_proportions_2indep` | score z with Wilson interval; pooled z with unpooled Wald interval |
+| 2026-12-23 | Exact binomial | R `binom.test(51, 235, 1/6)` values reproduced in the tests of statsmodels; SciPy `binomtest` | p-values by probability ordering; Clopper-Pearson limits |
+| 2026-12-23 | Variance ratio, Hotelling | Box (1953) and Hotelling (1931), records checked in Crossref; ICSNP `HotellingsT2` documentation | F statistic and interval; T2 to F transform |
 
 Queries of 2026-12-24: non-pooled Hedges' g*s with Welch's test and its degrees of freedom; effect sizes in the
 independent-samples and paired-samples output of SPSS; Stata `esize` and `esizei` with `unequal` and the noncentral t
@@ -121,3 +127,53 @@ noncentrality `delta k`. The interval of `g` is that of `d` times `J`, as SPSS a
 
 The average standardizer has no published interval to compare with. The tests check it against the test of Welch (the
 interval leaves out zero exactly if the test rejects), and every noncentrality limit against the tails of the distribution.
+
+## The P2 methods of C-204
+
+```text
+TOST (independent)   diff = m1 - m2 with the SE and df of the pooled or Welch test
+                     t_low = (diff - low)/SE, p_low = P(T > t_low)
+                     t_upp = (diff - upp)/SE, p_upp = P(T <= t_upp)
+                     p_tost = max(p_low, p_upp); equivalence at level alpha iff p_tost < alpha,
+                     iff the 100(1-2alpha)% interval diff +/- t_{1-alpha,df} SE lies in (low, upp)
+One proportion       z = (phat - pi0) / sqrt(pi0 (1-pi0) / n)     (score z, as R prop.test correct=FALSE)
+                     interval: Wilson score interval (inverts the score test, as R prop.test reports)
+Two proportions      z = (p1 - p2) / sqrt(pbar (1-pbar) (1/n1 + 1/n2)), pbar pooled under the null
+                     interval: diff +/- z SE with the unpooled SE (as statsmodels confint_proportions_2indep wald)
+Exact binomial       p_less = P(X <= x), p_greater = P(X >= x)
+                     p_two = sum of P(k) over the k with P(k) <= P(x) (1 + 1e-7)   (R binom.test)
+                     interval: Clopper-Pearson; one-sided limits for the one-sided alternatives
+Variance ratio       F = (s1^2/s2^2)/rho0 with df (n1-1, n2-1);
+                     interval [(s1^2/s2^2)/F_{1-alpha/2}, (s1^2/s2^2)/F_{alpha/2}]
+Hotelling T2         T2 = n (xbar-mu0)' S^{-1} (xbar-mu0);  F = (n-p)/(p (n-1)) T2 ~ F(p, n-p)
+```
+
+Conventions and guards:
+
+- The proportion methods count a category of a categorical variable, chosen with the option
+  `success` (`last`, `first`, or `value` with `success_value`), as in
+  `general.descriptives.proportion_confidence_intervals`. Case weights are frequencies; the exact
+  binomial test requires unweighted integer counts and leaves other cases undefined with a reason.
+- TOST needs `lower_bound < upper_bound` and a confidence level above 50 percent: the level gives
+  alpha, and the equivalence interval has level 100(1-2alpha) percent.
+- One proportion needs `0 < pi0 < 1`. Two proportions needs a pooled proportion strictly between
+  0 and 1 so that the pooled standard error exists.
+- The variance ratio needs `ratio0 > 0` and variation in both groups.
+- Hotelling's test takes one scalar `test_value` for every variable (the option cannot hold a
+  vector), complete cases only, more cases than variables, and an unweighted, non-singular
+  covariance. Weighted data are refused, as in Mauchly's test and Box's M.
+
+| Data | Values | Source |
+|---|---|---|
+| `sleep`, TOST Welch, bounds -0.5 to 0.5 | p_tost .890110, t_low 2.449678, t_upp 1.271948, df 17.776474 | statsmodels `ttost_ind` |
+| `sleep`, TOST pooled, bounds -3 to 3 | p_tost .055871, df 18; Welch bounds -3 to 3: p_tost .055979 | statsmodels `ttost_ind` |
+| 73 of 86 against 0.9 | z^2 2.501292, p .113753, Wilson CI .758364 to .909479 | R `prop.test` via statsmodels tests |
+| 5 of 83 and 12 of 99 | z -1.407830, p .159181, CI -.143150 to .021208 | statsmodels (R `prop.test` values) |
+| binomial 51 of 235, p = 1/6 | less .982023 [0, .265946]; greater .026544 [.173525, 1]; two-sided .043748 [.166063, .275268] | R `binom.test` via statsmodels tests |
+| `fuel` variances 10.568182 and 7.454545 | ratio 1.417683, p .572475, CI .408119 to 4.924604 | SciPy `f` (independent) |
+| hand data 10 by 3, mu0 = 0 | T2 279.624079, F 72.495131, p .0000123 | NumPy (independent) |
+
+Simulation checks during development: at the boundary of the equivalence interval the TOST
+declaration rate is .049-.050 at a nominal .05 (800-2000 replicates); the Hotelling F test rejects
+.046 of 2000 true nulls (n = 20, p = 3). The Python twins in `stats/methods_basics/ttest.py` are
+tested against these values in `tests/stats/test_implementations_ttest.py`.

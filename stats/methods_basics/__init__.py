@@ -1,10 +1,10 @@
 """Python twin of the Rust crate ``stat-methods-basics``.
 
-Modules mirror the Rust crate layout: `assumptions`, `crosstabs`, `descriptives`,
+Modules mirror the Rust crate layout: `assumptions`, `crosstabs`, `descriptives`, `ttest`,
 plus the `registry` mapping contracted method IDs to implementations.
 """
 
-from . import assumptions, crosstabs, descriptives, registry
+from . import assumptions, crosstabs, descriptives, registry, ttest
 from .assumptions import (
     anderson_darling,
     box_m,
@@ -19,6 +19,14 @@ from .descriptives import (
     outlier_screening,
     robust_location,
     weighted_statistics,
+)
+from .ttest import (
+    exact_binomial,
+    hotelling_t2,
+    one_proportion_z,
+    tost,
+    two_proportions_z,
+    variance_ratio_f,
 )
 
 __all__ = [
@@ -40,4 +48,11 @@ __all__ = [
     "outlier_screening",
     "robust_location",
     "weighted_statistics",
+    "ttest",
+    "exact_binomial",
+    "hotelling_t2",
+    "one_proportion_z",
+    "tost",
+    "two_proportions_z",
+    "variance_ratio_f",
 ]
