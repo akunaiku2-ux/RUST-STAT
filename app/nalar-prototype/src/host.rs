@@ -389,7 +389,7 @@ impl HostServices for EframeHost {
     fn system_theme(&mut self) -> Result<SystemTheme, HostError> {
         #[cfg(target_os = "windows")]
         {
-            return crate::native_system::query_system_theme().map_err(HostError::new);
+            crate::native_system::query_system_theme().map_err(HostError::new)
         }
         #[cfg(not(target_os = "windows"))]
         {
@@ -402,7 +402,7 @@ impl HostServices for EframeHost {
     fn accent_color(&mut self) -> Result<Rgba, HostError> {
         #[cfg(target_os = "windows")]
         {
-            return crate::native_system::query_accent_color().map_err(HostError::new);
+            crate::native_system::query_accent_color().map_err(HostError::new)
         }
         #[cfg(not(target_os = "windows"))]
         {
@@ -415,7 +415,7 @@ impl HostServices for EframeHost {
     fn dpi_scale_for(&mut self, window: WindowId) -> Result<f32, HostError> {
         #[cfg(target_os = "windows")]
         {
-            return crate::native_system::query_dpi_scale(window).map_err(HostError::new);
+            crate::native_system::query_dpi_scale(window).map_err(HostError::new)
         }
         #[cfg(not(target_os = "windows"))]
         {
