@@ -274,13 +274,19 @@ fn two_groups_reduce_to_t_tests() {
         sidak(&groups, mse, a.n + b.n - 2.0, alpha),
         holm(&groups, mse, a.n + b.n - 2.0, alpha),
         benjamini_hochberg(&groups, mse, a.n + b.n - 2.0, alpha),
-        dunnett(&groups, mse, a.n + b.n - 2.0, alpha),
     ] {
         assert_eq!(pairs.len(), 1);
         assert_close(pairs[0].p, expected_p, 1e-12);
         assert_close(pairs[0].lower, lower, 1e-12);
         assert_close(pairs[0].upper, upper, 1e-12);
     }
+    // Dunnett with two groups is the pooled t test with the sign flipped: the single
+    // comparison is (second group) - (control), the first group.
+    let pairs = dunnett(&groups, mse, a.n + b.n - 2.0, alpha);
+    assert_eq!(pairs.len(), 1);
+    assert_close(pairs[0].p, expected_p, 1e-12);
+    assert_close(pairs[0].lower, -upper, 1e-12);
+    assert_close(pairs[0].upper, -lower, 1e-12);
 
     let welch = unequal(a, b, Approximation::Satterthwaite);
     let (lower, upper) = welch.limits(Alternative::TwoSided, alpha);
