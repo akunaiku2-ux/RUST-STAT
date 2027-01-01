@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" width="720" height="240" role="img" aria-labelledby="t d">
+  <title id="t">Tempo gerak Nalar</title>
+  <desc id="d">Kartu tempo gerak antarmuka Nalar. Sebuah garis playhead menyapu dari kiri ke kanan dan setiap bar token durasi terisi tepat saat playhead melewatinya, dari kilatan instant nol milidetik sampai tirai maximum empat ratus milidetik, lalu semuanya beristirahat sejenak dan mengulang dengan tenang.</desc>
+  <style>
+    text { font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; }
+    .ink { fill: #F3F7FA; }
+    .dim { fill: #F3F7FA; fill-opacity: 0.72; }
+    .sky { fill: #A6D8FF; }
+    .lav { fill: #CBB9F4; }
+    .plate { fill: #182129; stroke: #42515C; stroke-width: 1; }
+    .rule { fill: none; stroke: #42515C; stroke-width: 1; opacity: 0.5; }
+    .track { fill: none; stroke: #42515C; stroke-width: 1; opacity: 0.35; stroke-dasharray: 2 6; }
+    .bar { transform-box: fill-box; transform-origin: left center; rx: 3; }
+    .b1 { animation: m-fill 4.4s linear infinite; }
+    .b2 { animation: m-fill2 4.4s linear infinite; }
+    .b3 { animation: m-fill3 4.4s linear infinite; }
+    .b4 { animation: m-fill4 4.4s linear infinite; }
+    .b5 { animation: m-fill5 4.4s linear infinite; }
+    .ph { fill: #A6D8FF; transform-box: fill-box; transform-origin: center;
+          animation: m-ph 4.4s linear infinite; }
+    .phline { fill: none; stroke: #F3F7FA; stroke-width: 1; opacity: 0.3;
+              animation: m-phl 4.4s linear infinite; }
+    .dot0 { fill: #A6D8FF; transform-box: fill-box; transform-origin: center;
+            animation: m-pulse 4.4s ease-in-out infinite; }
+    .title { animation: m-fade 0.7s ease-out 0.1s backwards; }
+    .hl { transform-box: fill-box; transform-origin: center;
+          animation: m-bar 0.7s cubic-bezier(0.33, 0, 0.25, 1) 0.4s backwards; }
+    .lbl, .val { animation: m-fade 0.8s ease-out 0.55s backwards; }
+    .val2 { animation: m-fade 0.8s ease-out 0.75s backwards; }
+    @keyframes m-fade { from { opacity: 0; } }
+    @keyframes m-bar { from { transform: scaleX(0); } }
+    @keyframes m-pulse {
+      0% { transform: scale(1); opacity: 0.9; }
+      12% { transform: scale(1.5); opacity: 1; }
+      30% { transform: scale(1); opacity: 0.9; }
+      100% { transform: scale(1); opacity: 0.9; }
+    }
+    @keyframes m-phl {
+      0% { transform: translateX(0); opacity: 0.3; }
+      81.8% { transform: translateX(200px); opacity: 0.3; }
+      88% { transform: translateX(200px); opacity: 0; }
+      100% { transform: translateX(0); opacity: 0; }
+    }
+    @keyframes m-ph {
+      0% { transform: translateX(0); opacity: 1; }
+      81.8% { transform: translateX(200px); opacity: 1; }
+      88%, 100% { transform: translateX(200px); opacity: 0; }
+    }
+    @keyframes m-fill {
+      0% { transform: scaleX(0); opacity: 1; }
+      20.5% { transform: scaleX(1); opacity: 1; }
+      92% { transform: scaleX(1); opacity: 1; }
+      97%, 100% { transform: scaleX(1); opacity: 0; }
+    }
+    @keyframes m-fill2 {
+      0% { transform: scaleX(0); opacity: 1; }
+      40.9% { transform: scaleX(1); opacity: 1; }
+      92% { transform: scaleX(1); opacity: 1; }
+      97%, 100% { transform: scaleX(1); opacity: 0; }
+    }
+    @keyframes m-fill3 {
+      0% { transform: scaleX(0); opacity: 1; }
+      51.1% { transform: scaleX(1); opacity: 1; }
+      92% { transform: scaleX(1); opacity: 1; }
+      97%, 100% { transform: scaleX(1); opacity: 0; }
+    }
+    @keyframes m-fill4 {
+      0% { transform: scaleX(0); opacity: 1; }
+      61.4% { transform: scaleX(1); opacity: 1; }
+      92% { transform: scaleX(1); opacity: 1; }
+      97%, 100% { transform: scaleX(1); opacity: 0; }
+    }
+    @keyframes m-fill5 {
+      0% { transform: scaleX(0); opacity: 1; }
+      81.8% { transform: scaleX(1); opacity: 1; }
+      92% { transform: scaleX(1); opacity: 1; }
+      97%, 100% { transform: scaleX(1); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .b1, .b2, .b3, .b4, .b5, .ph, .phline, .dot0, .title, .hl, .lbl, .val, .val2 { animation: none; }
+      .ph, .phline { opacity: 0; }
+    }
+  </style>
+  <g>
+    <rect class="plate" x="1" y="1" width="718" height="238" rx="12"/>
+    <text class="dim title" x="16" y="34" font-size="11" letter-spacing="2.5">TEMPO GERAK NALAR</text>
+    <rect class="sky hl" x="16" y="41" width="44" height="2"/>
+    <text class="dim title" x="704" y="34" font-size="10" text-anchor="end">enam token durasi</text>
+  </g>
+  <g>
+    <path class="rule" d="M 150 56 V 214"/>
+    <path class="track" d="M 150 66 H 350 M 150 94 H 350 M 150 122 H 350 M 150 150 H 350 M 150 178 H 350 M 150 206 H 350"/>
+    <path class="rule" d="M 150 56 v 4 M 200 56 v 4 M 250 56 v 4 M 300 56 v 4 M 350 56 v 4"/>
+  </g>
+  <g>
+    <circle class="dot0" cx="152" cy="71" r="3"/>
+    <text class="ink lbl" x="24" y="75" font-size="11">instant</text>
+    <text class="dim val" x="158" y="75" font-size="10">0 ms</text>
+    <rect class="sky b1" x="150" y="89" width="50" height="10"/>
+    <text class="ink lbl" x="24" y="103" font-size="11">micro</text>
+    <text class="dim val" x="208" y="103" font-size="10">100 ms</text>
+    <rect class="lav b2" x="150" y="117" width="100" height="10"/>
+    <text class="ink lbl" x="24" y="131" font-size="11">standard</text>
+    <text class="dim val" x="258" y="131" font-size="10">200 ms</text>
+    <rect class="sky b3" x="150" y="145" width="125" height="10"/>
+    <text class="ink lbl" x="24" y="159" font-size="11">panel</text>
+    <text class="dim val" x="283" y="159" font-size="10">250 ms</text>
+    <rect class="lav b4" x="150" y="173" width="150" height="10"/>
+    <text class="ink lbl" x="24" y="187" font-size="11">large</text>
+    <text class="dim val" x="308" y="187" font-size="10">300 ms</text>
+    <rect class="sky b5" x="150" y="201" width="200" height="10"/>
+    <text class="ink lbl" x="24" y="215" font-size="11">maximum</text>
+    <text class="dim val2" x="358" y="215" font-size="10">400 ms</text>
+  </g>
+  <g>
+    <path class="phline" d="M 150 56 V 214"/>
+    <circle class="ph" cx="150" cy="56" r="3"/>
+  </g>
+</svg>

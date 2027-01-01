@@ -10,7 +10,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64%20%C2%B7%20ARM64-0B5C8C?style=flat-square&labelColor=182129)](docs/TESTING.md)
 [![Nightly](https://img.shields.io/badge/nightly-portable-0B5C8C?style=flat-square&labelColor=182129)](https://github.com/akunaiku2-ux/RUST-STAT/releases/tag/nightly)
 
-[Surat](#sepucuk-surat-pendek) · [Alur kerja](#alur-kerja) · [Kapabilitas](#bidang-kerja) · [Spesifikasi](#spesifikasi) · [Menjalankan](#menjalankan) · [Etika angka](#etika-angka) · [Dokumen](#dokumen-dan-atribusi)
+[Surat](#sepucuk-surat-pendek) · [Alur kerja](#alur-kerja) · [Kapabilitas](#bidang-kerja) · [Irama](#irama-halus) · [Spesifikasi](#spesifikasi) · [Menjalankan](#menjalankan) · [Etika angka](#etika-angka) · [Dokumen](#dokumen-dan-atribusi)
 
 ## Sepucuk surat pendek
 
@@ -54,7 +54,27 @@ Empat pekerjaan berjalan serentak di dapur ini, dan tiap pekerjaan punya pintu s
 | Inti dan kontrak | `stat-contract`, `stat-data`, `stat-api` stabil; 10 skema JSON Draft 2020-12 | verifikasi referensi numerik (P-011, P-012) |
 | Distribusi | Nightly portabel x64 dan ARM64, rolling saat `main` hijau | instalator, penandatanganan, winget |
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shelf-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/shelf-light.svg">
+  <img src=".github/assets/shelf-light.svg" alt="Rak amplop metode, 175 dari 882 sudah terbuka, kira-kira satu dari lima">
+</picture>
+
+Raknya nyata. Amplop berwarna langit senja sudah terbuka dan menjawab dengan angka, kira-kira satu dari lima; sisanya menunggu giliran dengan tenang di warna pasir, rapi seperti surat yang tahu urutannya.
+
 Status penuhnya ada di [docs/STATUS.md](docs/STATUS.md), ditulis mesin, bukan tangan.
+
+## Irama halus
+
+Nalar punya tempo. Enam token durasi di [docs/design/motion.md](docs/design/motion.md) memberi setiap goyangan ukuran waktu yang sama, sekecil apa pun, supaya antarmuka tak pernah tersentak.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/motion-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/motion-light.svg">
+  <img src=".github/assets/motion-light.svg" alt="Tempo gerak, enam token durasi dari instant sampai maximum">
+</picture>
+
+Playhead menyusuri garis waktu dan bar terisi tepat saat tempo melewatinya, dari kilatan instant sampai tirai maximum. Angka pendek dan panjang tinggal satu rumpun bahasa, begitu geraknya, begitu pula rasa menunggunya.
 
 ## Spesifikasi
 
@@ -120,6 +140,14 @@ cargo xtask status           # dokumen status turunan
 ```
 
 Buku besar metodenya terbuka di [docs/progress/LEDGER-METHODS.md](docs/progress/LEDGER-METHODS.md), sumber bacaannya di [docs/literature/](docs/literature/). Pelanggaran rujukan dilaporkan dengan label `reference-failure`, dan sesumbar tanpa bukti bukan bagian dari budaya sini.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/stack-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/stack-light.svg">
+  <img src=".github/assets/stack-light.svg" alt="Tumpukan sepuluh skema kontrak v1 dari dataset-info sampai engine-error">
+</picture>
+
+Di gudang kesepakatan, sepuluh lembar kontrak dikaskade dari `dataset-info` sampai `engine-error`; sorotan mint turun per lembar dan segel merah muda menandai yang sedang aktif. Semuanya diturunkan dari tipe `stat-contract`, bukan ditulis tangan, sehingga tidak ada janji yang bocor dari lembar lain.
 
 ## Dokumen dan atribusi
 
