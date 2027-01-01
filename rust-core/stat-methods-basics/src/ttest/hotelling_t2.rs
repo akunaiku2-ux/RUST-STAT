@@ -76,7 +76,7 @@ impl Method for HotellingT2 {
             "One-sample Hotelling's T\u{00b2} test",
         )
         .with_description(
-            "Menguji apakah vektor rata-rata beberapa variabel sama dengan sebuah nilai yang \
+            "Menguji apakah rata-rata tiap variabel sama dengan satu nilai yang \
              sama untuk semua variabel, dengan statistik T\u{00b2} Hotelling.",
             "Tests whether the mean vector of several variables equals one value, the same for \
              every variable, with Hotelling's T\u{00b2} statistic.",
