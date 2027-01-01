@@ -1,8 +1,8 @@
 //! `general.ttest.exact_binomial_test`: exact binomial test with the Clopper-Pearson interval.
 
 use stat_contract::{
-    EngineError, ErrorCode, Issue, MethodDescriptor, MethodRequest, MethodResult, OptionSpec,
-    Slot, ValidationReport, VerificationLevel,
+    EngineError, ErrorCode, Issue, MethodDescriptor, MethodRequest, MethodResult, OptionSpec, Slot,
+    ValidationReport, VerificationLevel,
 };
 use stat_data::method::{Method, RunCx, ValidateCx};
 use stat_report::{Cell, Column, Words, decimals_for};
@@ -144,13 +144,7 @@ impl Method for ExactBinomialTest {
                 let found = if counted.weighted {
                     None
                 } else {
-                    exact_binomial(
-                        counted.success,
-                        counted.n,
-                        pi0,
-                        alternative,
-                        alpha_value,
-                    )
+                    exact_binomial(counted.success, counted.n, pi0, alternative, alpha_value)
                 };
                 let mut lead = split_cells(&group.split);
                 lead.push(Cell::from(variable(&cx.data, name)));
@@ -181,9 +175,7 @@ impl Method for ExactBinomialTest {
         .column(Column::int("count", w("Frekuensi", "Count")))
         .column(Column::int("n", w("N", "N")))
         .column(Column::int("missing", w("Hilang", "Missing")))
-        .column(
-            Column::num("proportion", w("Proporsi", "Proportion"), decimals).bounded(),
-        )
+        .column(Column::num("proportion", w("Proporsi", "Proportion"), decimals).bounded())
         .column(Column::num("null", w("Nol", "Null"), decimals))
         .column(Column::p("p", w("p", "p")))
         .column(lower.bounded())

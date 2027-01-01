@@ -596,7 +596,11 @@ fn equivalence_tost_sleep() {
     assert_close(numbers(tests, "difference")[0], -1.58, 1e-12);
     assert_close(numbers(tests, "p_tost")[0], 0.8901099612514477, 1e-12);
     assert_close(numbers(tests, "df")[0], 17.776473516178495, 1e-12);
-    assert_close(numbers(tests, "t_lower")[0], -1.27194844613025351, 1e-12);
+    assert_close(
+        numbers(tests, "t_lower")[0],
+        -1.271_948_446_130_253_5,
+        1e-12,
+    );
     assert_close(numbers(tests, "t_upper")[0], -2.4496784888434515, 1e-12);
     let pooled = run(
         &data,
@@ -670,11 +674,7 @@ fn two_proportions_z_against_statsmodels() {
     y.extend(outcome(12, 87));
     let mut g = vec![Some("A"); 83];
     g.extend(vec![Some("B"); 99]);
-    let data = dataset(
-        DatasetBuilder::new()
-            .text("y", &y)
-            .text("g", &g),
-    );
+    let data = dataset(DatasetBuilder::new().text("y", &y).text("g", &g));
     let request = proportion_request(TWO_PROPORTIONS_Z).with_role("group", &["g"]);
     let result = run(&data, &request);
     let tests = table(&result, "tests");
@@ -697,7 +697,12 @@ fn exact_binomial_against_r() {
     for (alternative, p, lo, hi) in [
         ("less", 0.982022657605858, 0.0, 0.2659460862574313),
         ("greater", 0.02654424571169085, 0.17352527780651994, 1.0),
-        ("two-sided", 0.0437479701823997, 0.1660633298083073, 0.2752683640289254),
+        (
+            "two-sided",
+            0.0437479701823997,
+            0.1660633298083073,
+            0.2752683640289254,
+        ),
     ] {
         let result = run(&data, &base.clone().with_option("alternative", alternative));
         let tests = table(&result, "tests");

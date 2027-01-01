@@ -1,17 +1,21 @@
 //! `general.ttest.one_proportion_z`: score z test of one proportion, with the Wilson interval.
 
 use stat_contract::{
-    EngineError, ErrorCode, Issue, MethodDescriptor, MethodRequest, MethodResult, OptionSpec,
-    Slot, ValidationReport, VerificationLevel,
+    EngineError, ErrorCode, Issue, MethodDescriptor, MethodRequest, MethodResult, OptionSpec, Slot,
+    ValidationReport, VerificationLevel,
 };
 use stat_data::method::{Method, RunCx, ValidateCx};
 use stat_report::{Cell, Column, decimals_for};
 
 use super::means::Alternative;
-use super::proportions::{one_proportion_z, success_level, success_option, success_value_option, tally};
+use super::proportions::{
+    one_proportion_z, success_level, success_option, success_value_option, tally,
+};
 use super::{PROFILES, first_options};
 use crate::descriptives::{limit_columns, no_values};
-use crate::frame::{alpha, groups, level, result_of, split_cells, split_columns, unknown, variable, w};
+use crate::frame::{
+    alpha, groups, level, result_of, split_cells, split_columns, unknown, variable, w,
+};
 
 const SLOT: &str = "variables";
 
@@ -135,13 +139,7 @@ impl Method for OneProportionZ {
                 };
                 let success = &categories.levels[level_index].value;
                 let counted = tally(group, name, success)?;
-                let found = one_proportion_z(
-                    counted.success,
-                    counted.n,
-                    pi0,
-                    alternative,
-                    alpha,
-                );
+                let found = one_proportion_z(counted.success, counted.n, pi0, alternative, alpha);
                 let mut lead = split_cells(&group.split);
                 lead.push(Cell::Words(variable(&cx.data, name)));
                 rows.push(Row {
@@ -170,9 +168,7 @@ impl Method for OneProportionZ {
         .column(Column::int("count", w("Frekuensi", "Count")))
         .column(Column::int("n", w("N", "N")))
         .column(Column::int("missing", w("Hilang", "Missing")))
-        .column(
-            Column::num("proportion", w("Proporsi", "Proportion"), decimals).bounded(),
-        )
+        .column(Column::num("proportion", w("Proporsi", "Proportion"), decimals).bounded())
         .column(Column::num("null", w("Nol", "Null"), decimals))
         .column(Column::num("z", w("z", "z"), 3))
         .column(Column::p("p", w("p", "p")))

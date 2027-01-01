@@ -144,7 +144,7 @@ impl Method for HotellingT2 {
         for (index, group) in client_groups.iter().enumerate() {
             cx.progress((90 * index / client_groups.len().max(1)) as u8, "groups");
             cx.check_cancelled()?;
-            let keep = group.complete(&names)?;
+            let keep = group.complete(names)?;
             let mut data_rows: Vec<Vec<f64>> = Vec::new();
             let mut incomplete = 0.0;
             let mut columns: Vec<Vec<f64>> = Vec::with_capacity(names.len());

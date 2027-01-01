@@ -82,10 +82,7 @@ pub(crate) fn tally_filtered(
 ) -> Result<Tally, EngineError> {
     let column = group.data.column(name).ok_or_else(|| unknown(name))?;
     let part = column.categorical();
-    let at = part
-        .levels
-        .iter()
-        .position(|level| &level.value == success);
+    let at = part.levels.iter().position(|level| &level.value == success);
     let (mut found, mut coded, mut missing, mut weighted) = (0.0, 0.0, 0.0, false);
     for (row, code) in part.codes.iter().enumerate() {
         if keep.is_some_and(|keep| !keep[row]) {
@@ -114,17 +111,10 @@ pub(crate) fn tally_filtered(
 }
 
 /// Counts the success level `success` (a value of the whole variable) in a group.
-pub(crate) fn tally(
-    group: &Group,
-    name: &str,
-    success: &Scalar,
-) -> Result<Tally, EngineError> {
+pub(crate) fn tally(group: &Group, name: &str, success: &Scalar) -> Result<Tally, EngineError> {
     let column = group.data.column(name).ok_or_else(|| unknown(name))?;
     let part = column.categorical();
-    let at = part
-        .levels
-        .iter()
-        .position(|level| &level.value == success);
+    let at = part.levels.iter().position(|level| &level.value == success);
     let (mut found, mut coded, mut missing, mut weighted) = (0.0, 0.0, 0.0, false);
     for (row, code) in part.codes.iter().enumerate() {
         let weight = group.weight(row);
@@ -284,10 +274,14 @@ pub(crate) fn exact_binomial(
     };
     let (lo, hi) = match alternative {
         Alternative::TwoSided => Interval::ClopperPearson.limits(count, n, alpha),
-        Alternative::Less => (0.0, Interval::ClopperPearson.limits(count, n, 2.0 * alpha).1),
-        Alternative::Greater => {
-            (Interval::ClopperPearson.limits(count, n, 2.0 * alpha).0, 1.0)
-        }
+        Alternative::Less => (
+            0.0,
+            Interval::ClopperPearson.limits(count, n, 2.0 * alpha).1,
+        ),
+        Alternative::Greater => (
+            Interval::ClopperPearson.limits(count, n, 2.0 * alpha).0,
+            1.0,
+        ),
     };
     Some((p, lo, hi))
 }

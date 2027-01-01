@@ -10,19 +10,19 @@ use stat_math::distribution::{Continuous, FisherF};
 use stat_report::{Cell, Column, Words, decimals_for};
 
 use super::means::{Alternative, Approximation, Contrast, Group, pooled, unequal};
+use super::proportions::{
+    success_level, success_option, success_value_option, tally_filtered, two_proportions_z,
+};
 use super::standardized::{self, Effect, average, glass};
 use super::{
     PROFILES, Plan, cumming_finch, effect_line, first_options, hedges, largest, last_options,
     summary,
 };
-use super::proportions::{
-    success_level, success_option, success_value_option, tally_filtered, two_proportions_z,
-};
 use crate::comparison::{Comparison, Set, slots, validate};
 use crate::crosstabs::check_categories;
 use crate::descriptives::limit_columns;
-use crate::frame::{alpha, groups, result_of, split_cells, split_columns, unknown, variable};
 use crate::descriptives::{Unit, scale_decimals};
+use crate::frame::{alpha, groups, result_of, split_cells, split_columns, unknown, variable};
 use crate::frame::{level, w};
 
 pub(crate) struct Independent;
@@ -412,22 +412,18 @@ impl Method for EquivalenceTost {
         )
         .with_profiles(&PROFILES);
         let descriptor = slots(descriptor)
-            .with_option(
-                OptionSpec::float(
-                    "lower_bound",
-                    "Batas bawah equivalensi",
-                    "Lower equivalence bound",
-                    -0.5,
-                ),
-            )
-            .with_option(
-                OptionSpec::float(
-                    "upper_bound",
-                    "Batas atas equivalensi",
-                    "Upper equivalence bound",
-                    0.5,
-                ),
-            )
+            .with_option(OptionSpec::float(
+                "lower_bound",
+                "Batas bawah equivalensi",
+                "Lower equivalence bound",
+                -0.5,
+            ))
+            .with_option(OptionSpec::float(
+                "upper_bound",
+                "Batas atas equivalensi",
+                "Upper equivalence bound",
+                0.5,
+            ))
             .with_option(
                 OptionSpec::choice(
                     "variances",
@@ -515,12 +511,28 @@ impl Method for EquivalenceTost {
             .unwrap_or(2);
         let contrast = || Column::text("contrast", w("Selisih", "Difference"));
         let mut tests = comparison
-            .table(cx, "tests", w("Uji equivalensi (TOST)", "Equivalence test (TOST)"))
+            .table(
+                cx,
+                "tests",
+                w("Uji equivalensi (TOST)", "Equivalence test (TOST)"),
+            )
             .column(contrast())
             .column(Column::text("variances", w("Varians", "Variances")))
-            .column(Column::num("difference", w("Perbedaan", "Difference"), fine))
-            .column(Column::num("lower_bound", w("Batas bawah", "Lower bound"), fine))
-            .column(Column::num("upper_bound", w("Batas atas", "Upper bound"), fine))
+            .column(Column::num(
+                "difference",
+                w("Perbedaan", "Difference"),
+                fine,
+            ))
+            .column(Column::num(
+                "lower_bound",
+                w("Batas bawah", "Lower bound"),
+                fine,
+            ))
+            .column(Column::num(
+                "upper_bound",
+                w("Batas atas", "Upper bound"),
+                fine,
+            ))
             .column(Column::num("se", w("Galat baku", "Std. error"), fine))
             .column(Column::num("t_lower", w("t bawah", "t lower"), 3))
             .column(Column::num("t_upper", w("t atas", "t upper"), 3))
@@ -611,14 +623,8 @@ impl Method for EquivalenceTost {
             let effects_of = [
                 (w("d Cohen", "Cohen's d"), d),
                 (w("g Hedges", "Hedges' g"), d.corrected(df)),
-                (
-                    glass_name(&names[0]),
-                    glass(a, b, a, b, false, alpha2),
-                ),
-                (
-                    glass_name(&names[1]),
-                    glass(a, b, b, a, false, alpha2),
-                ),
+                (glass_name(&names[0]), glass(a, b, a, b, false, alpha2)),
+                (glass_name(&names[1]), glass(a, b, b, a, false, alpha2)),
             ];
             for (measure, effect) in effects_of {
                 let mut line = set.lead.clone();
@@ -804,11 +810,7 @@ pub(crate) struct TwoProportionsZ;
 
 const GROUP: &str = "group";
 
-fn check_outcome(
-    cx: &ValidateCx<'_>,
-    request: &MethodRequest,
-    report: &mut ValidationReport,
-) {
+fn check_outcome(cx: &ValidateCx<'_>, request: &MethodRequest, report: &mut ValidationReport) {
     for name in request.role(SLOT) {
         let Some(column) = cx.data.column(name) else {
             continue;
@@ -895,8 +897,16 @@ impl Method for TwoProportionsZ {
         let mut result = result_of(self.descriptor());
         let client_groups = groups(cx, &mut result);
         let group_name = request.role(GROUP).first().cloned();
-        let mut rows: Vec<(Vec<Cell>, String, f64, f64, f64, f64, f64, Option<(f64, f64, f64, f64, f64)>)> =
-            Vec::new();
+        let mut rows: Vec<(
+            Vec<Cell>,
+            String,
+            f64,
+            f64,
+            f64,
+            f64,
+            f64,
+            Option<(f64, f64, f64, f64, f64)>,
+        )> = Vec::new();
         for (index, group) in client_groups.iter().enumerate() {
             cx.progress((90 * index / client_groups.len().max(1)) as u8, "groups");
             cx.check_cancelled()?;
@@ -930,15 +940,18 @@ impl Method for TwoProportionsZ {
                 let t1 = tally_filtered(group, name, &success, Some(&masks[0]))?;
                 let t2 = tally_filtered(group, name, &success, Some(&masks[1]))?;
                 let missing = t1.missing + t2.missing;
-                let found = two_proportions_z(
+                let found =
+                    two_proportions_z(t1.success, t1.n, t2.success, t2.n, alternative, alpha_value);
+                rows.push((
+                    lead,
+                    name.clone(),
                     t1.success,
                     t1.n,
                     t2.success,
                     t2.n,
-                    alternative,
-                    alpha_value,
-                );
-                rows.push((lead, name.clone(), t1.success, t1.n, t2.success, t2.n, missing, found));
+                    missing,
+                    found,
+                ));
             }
         }
         let decimals = decimals_for(
@@ -962,7 +975,11 @@ impl Method for TwoProportionsZ {
         .column(Column::int("missing", w("Hilang", "Missing")))
         .column(Column::num("proportion1", w("Proporsi 1", "Proportion 1"), decimals).bounded())
         .column(Column::num("proportion2", w("Proporsi 2", "Proportion 2"), decimals).bounded())
-        .column(Column::num("difference", w("Perbedaan", "Difference"), decimals))
+        .column(Column::num(
+            "difference",
+            w("Perbedaan", "Difference"),
+            decimals,
+        ))
         .column(Column::num("se", w("Galat baku", "Std. error"), decimals))
         .column(Column::num("z", w("z", "z"), 3))
         .column(Column::p("p", w("p", "p")))
