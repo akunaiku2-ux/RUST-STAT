@@ -7,7 +7,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
 | AGEN-1 | 76 | 0 | 36 | 0 | 182 |
-| AGEN-2 | 123 | 0 | 58 | 1 | 0 |
+| AGEN-2 | 122 | 0 | 59 | 1 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -25,7 +25,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Agen | Aktif | Berikutnya |
 |---|---|---|
 | AGEN-1 | - | A-009 Gerbang kelayakan kerangka UI; A-010 `app-engine-api` dan `app-platform-api`; A-011 `app-designsystem` |
-| AGEN-2 | - | C-207 Metode `general.effect_size` [P2]: 5 ID; C-208 Metode `general.power` [P2]: 8 ID; P-201 Data referensi independen: C-201 sampai C-208 |
+| AGEN-2 | - | C-208 Metode `general.power` [P2]: 8 ID; P-201 Data referensi independen: C-201 sampai C-208; C-209 Metode `general.nonpar` [P2]: 6 ID |
 
 ## Jurnal terakhir
 
@@ -60,16 +60,16 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Cakupan | implemented | planned | Total |
 |---|---|---|---|
-| A.8 | 175 | 707 | 882 |
+| A.8 | 180 | 702 | 882 |
 | Additions AGEN-2 | 0 | 0 | 0 |
-| Katalog total | 175 | 707 | 882 |
+| Katalog total | 180 | 702 | 882 |
 
 | Prioritas | A.8 implemented | A.8 planned | Additions implemented | Additions planned | Total |
 |---|---|---|---|---|---|
 | P1 | 143 | 0 | 0 | 0 | 143 |
-| P2 | 32 | 281 | 0 | 0 | 313 |
+| P2 | 37 | 276 | 0 | 0 | 313 |
 | P3 | 0 | 426 | 0 | 0 | 426 |
-| Total | 175 | 707 | 0 | 0 | 882 |
+| Total | 180 | 702 | 0 | 0 | 882 |
 
 | ID | Tier | Famili | Prioritas | Status katalog | Sumber |
 |---|---|---|---|---|---|
@@ -163,11 +163,11 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `general.posthoc.conover_iman` | general | posthoc | P3 | `planned` | A.8 |
 | `general.posthoc.nemenyi` | general | posthoc | P3 | `planned` | A.8 |
 | `general.posthoc.steel_dwass` | general | posthoc | P3 | `planned` | A.8 |
-| `general.effect_size.cohens_d` | general | effect_size | P2 | `planned` | A.8 |
-| `general.effect_size.hedges_g` | general | effect_size | P2 | `planned` | A.8 |
-| `general.effect_size.eta_squared` | general | effect_size | P2 | `planned` | A.8 |
-| `general.effect_size.partial_eta_squared` | general | effect_size | P2 | `planned` | A.8 |
-| `general.effect_size.omega_squared` | general | effect_size | P2 | `planned` | A.8 |
+| `general.effect_size.cohens_d` | general | effect_size | P2 | `implemented` | A.8 |
+| `general.effect_size.hedges_g` | general | effect_size | P2 | `implemented` | A.8 |
+| `general.effect_size.eta_squared` | general | effect_size | P2 | `implemented` | A.8 |
+| `general.effect_size.partial_eta_squared` | general | effect_size | P2 | `implemented` | A.8 |
+| `general.effect_size.omega_squared` | general | effect_size | P2 | `implemented` | A.8 |
 | `general.effect_size.glass_delta` | general | effect_size | P3 | `planned` | A.8 |
 | `general.effect_size.cohens_f` | general | effect_size | P3 | `planned` | A.8 |
 | `general.effect_size.cliffs_delta` | general | effect_size | P3 | `planned` | A.8 |

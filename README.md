@@ -16,7 +16,7 @@
 
 Ini sepucuk surat pendek untuk siapa pun yang gemar mengukur dunia. Nalar dibangun dari kebiasaan lama peneliti yang sering membuka tiga aplikasi sekaligus hanya demi satu uji-t dan satu tabel regresi. Rencananya, cara kerja SPSS, EViews, Stata, dan SmartPLS 4 tinggal satu jendela, ditulis penuh di Rust, berdiri di Windows tanpa izin jaringan dan tanpa server data.
 
-Bayangkan daftar 882 metode sebagai tumpukan amplop. Yang sudah dibuka, 175 di antaranya, menjawab dengan angka dan tabel; sisanya menunggu giliran di rak, rapi seperti jurnal yang belum sempat dibaca. Tidak ada yang dikarang. Setiap klaim di repo ini wajib punya berkas bukti, dan penjaganya berjalan otomatis di CI.
+Bayangkan daftar 882 metode sebagai tumpukan amplop. Yang sudah dibuka, 180 di antaranya, menjawab dengan angka dan tabel; sisanya menunggu giliran di rak, rapi seperti jurnal yang belum sempat dibaca. Tidak ada yang dikarang. Setiap klaim di repo ini wajib punya berkas bukti, dan penjaganya berjalan otomatis di CI.
 
 > [!IMPORTANT]
 > Nalar masih masa pertumbuhan. Belum ada instalator resmi, belum ada tanda tangan digital, dan paket Nightly hari ini baru membawa jendela awalnya, bukan seluruh mesinnya. Cicipi dengan rasa penasaran; simpan skripsi untuk alat yang sudah teruji.
@@ -49,7 +49,7 @@ Empat pekerjaan berjalan serentak di dapur ini, dan tiap pekerjaan punya pintu s
 
 | Bidang | Isi sekarang | Yang masih menunggu |
 | --- | --- | --- |
-| Statistik | 175 metode terdaftar di katalog, 143 P1 dan 32 P2; deskriptif, tabulasi silang, ANOVA, nonparametrik, dan post-hoc sudah bicara | 707 ID menyusul, termasuk PLS-SEM, CB-SEM, ekonometrika deret waktu, dan inferensi kausal |
+| Statistik | 180 metode terdaftar di katalog, 143 P1 dan 37 P2; deskriptif, tabulasi silang, ANOVA, nonparametrik, dan post-hoc sudah bicara | 702 ID menyusul, termasuk PLS-SEM, CB-SEM, ekonometrika deret waktu, dan inferensi kausal |
 | Antarmuka | identitas merek, palet terang dan gelap, 41 gerak terjadwal, 180 ikon Fluent | gerbang kelayakan kerangka UI (A-009) |
 | Inti dan kontrak | `stat-contract`, `stat-data`, `stat-api` stabil; 10 skema JSON Draft 2020-12 | verifikasi referensi numerik (P-011, P-012) |
 | Distribusi | Nightly portabel x64 dan ARM64, rolling saat `main` hijau | instalator, penandatanganan, winget |
@@ -57,7 +57,7 @@ Empat pekerjaan berjalan serentak di dapur ini, dan tiap pekerjaan punya pintu s
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shelf-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset=".github/assets/shelf-light.svg">
-  <img src=".github/assets/shelf-light.svg" alt="Rak amplop metode, 175 dari 882 sudah terbuka, kira-kira satu dari lima">
+  <img src=".github/assets/shelf-light.svg" alt="Rak amplop metode, 180 dari 882 sudah terbuka, kira-kira satu dari lima">
 </picture>
 
 Raknya nyata. Amplop berwarna langit senja sudah terbuka dan menjawab dengan angka, kira-kira satu dari lima; sisanya menunggu giliran dengan tenang di warna pasir, rapi seperti surat yang tahu urutannya.
@@ -142,12 +142,12 @@ cargo xtask status           # dokumen status turunan
 Buku besar metodenya terbuka di [docs/progress/LEDGER-METHODS.md](docs/progress/LEDGER-METHODS.md), sumber bacaannya di [docs/literature/](docs/literature/). Pelanggaran rujukan dilaporkan dengan label `reference-failure`, dan sesumbar tanpa bukti bukan bagian dari budaya sini.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/stack-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset=".github/assets/stack-light.svg">
-  <img src=".github/assets/stack-light.svg" alt="Piramida prioritas katalog, P1 143 dari 143, P2 32 dari 313, P3 0 dari 426">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/pyramid-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/pyramid-light.svg">
+  <img src=".github/assets/pyramid-light.svg" alt="Piramida prioritas katalog, P1 143 dari 143, P2 37 dari 313, P3 0 dari 426">
 </picture>
 
-Piramida prioritasnya jujur. P1 sudah penuh bicara dalam warna mint, P2 baru menyiapkan 32 dari 313, dan P3 masih membisu dengan sabar; bayangan merah muda menandai yang menunggu giliran. Angkanya mengikuti [docs/STATUS.md](docs/STATUS.md) yang ditulis mesin, bukan selera.
+Piramida prioritasnya jujur. P1 sudah penuh bicara dalam warna mint, P2 baru menyiapkan 37 dari 313, dan P3 masih membisu dengan sabar; bayangan merah muda menandai yang menunggu giliran. Angkanya mengikuti [docs/STATUS.md](docs/STATUS.md) yang ditulis mesin, bukan selera.
 
 ## Dokumen dan atribusi
 
@@ -185,7 +185,7 @@ Kode hanya Rust. YAML hanya di `.github/` dan hanya memanggil `cargo xtask`. Com
 
 - Belum ada rilis stabil; tag `nightly` berganti isi tanpa pengumuman.
 - Paket Nightly berisi jendela awal, bukan antarmuka statistik yang lengkap.
-- 175 dari 882 metode siap bicara; PLS-SEM, CB-SEM, ekonometrika deret waktu, dan inferensi kausal masih di rak.
+- 180 dari 882 metode siap bicara; PLS-SEM, CB-SEM, ekonometrika deret waktu, dan inferensi kausal masih di rak.
 - Verifikasi referensi numerik belum berjalan; hasil mesin belum dibandingkan dengan referensi pihak ketiga.
 
 ## Menyumbang

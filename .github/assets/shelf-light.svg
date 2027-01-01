@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 500" width="620" height="500" role="img" aria-labelledby="t d">
   <title id="t">Rak amplop metode Nalar</title>
-  <desc id="d">Rak amplop metode dalam keadaan hari ini. Dari 882 amplop di registri, 175 sudah terbuka dan menjawab dengan angka, kira-kira satu dari lima, ditandai warna langit senja dan berkilau pelan bergelombang. Amplop lain menunggu giliran dengan warna pasir yang tenang. Papan rak dan penyangganya menggambar diri lebih dulu, lalu tiap baris amplop berjenggot pelan.</desc>
+  <desc id="d">Proporsi metode Nalar dalam keadaan hari ini. Dari 882 amplop di registri, 180 sudah terbuka dan menjawab dengan angka, kira-kira satu dari lima, ditandai warna langit senja dan berkilau pelan bergelombang. Amplop lain menunggu giliran dengan warna pasir yang tenang, dan strip proporsi di bawah menunjukkan 20,4 persen dengan angka yang mengikuti dokumen status.</desc>
   <style>
     text { font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; }
     .ink { fill: #17242E; }
@@ -8,9 +8,9 @@
     .sky { fill: #5D9CDA; }
     .sand { fill: #C4A468; }
     .plate { fill: #F8FAFC; stroke: #CBD5DC; stroke-width: 1; }
-    .board { fill: none; stroke: #CBD5DC; stroke-width: 2; stroke-dasharray: 1992;
+    .board { fill: none; stroke: #CBD5DC; stroke-width: 2; stroke-dasharray: 2880;
               animation: s-draw 1.1s cubic-bezier(0.33, 0, 0.25, 1) 0.35s backwards; }
-    .brack { fill: none; stroke: #CBD5DC; stroke-width: 2; stroke-dasharray: 368;
+    .brack { fill: none; stroke: #CBD5DC; stroke-width: 2; stroke-dasharray: 610;
               animation: s-draw2 0.9s cubic-bezier(0.33, 0, 0.25, 1) 0.25s backwards; }
     .envf { fill: #5D9CDA; }
     .flapf { fill: none; stroke: #F8FAFC; stroke-width: 1.25; }
@@ -22,101 +22,164 @@
     .r1 { animation-delay: 0.7s; }
     .r2 { animation-delay: 0.95s; }
     .r3 { animation-delay: 1.2s; }
+    .r4 { animation-delay: 1.45s; }
+    .r5 { animation-delay: 1.7s; }
     .title { animation: s-fade 0.7s ease-out 0.1s backwards; }
     .hl { transform-box: fill-box; transform-origin: center;
            animation: s-bar 0.7s cubic-bezier(0.33, 0, 0.25, 1) 0.4s backwards; }
     .count, .legend { animation: s-fade 0.8s ease-out 0.6s backwards; }
-    .foot { animation: s-fade 0.8s ease-out 1.6s backwards; }
+    .striptrack { fill: none; stroke: #CBD5DC; stroke-width: 1; }
+    .strip { fill: #5D9CDA; transform-box: fill-box; transform-origin: left center;
+              animation: s-grow 1.1s cubic-bezier(0.33, 0, 0.25, 1) 1.9s backwards; }
+    .striplbl { animation: s-fade 0.8s ease-out 2.9s backwards; }
     @keyframes s-fade { from { opacity: 0; } }
     @keyframes s-bar { from { transform: scaleX(0); } }
     @keyframes s-rise { from { opacity: 0; transform: translateY(6px); } }
-    @keyframes s-draw { from { stroke-dashoffset: 1992; } }
-    @keyframes s-draw2 { from { stroke-dashoffset: 368; } }
+    @keyframes s-draw { from { stroke-dashoffset: 2880; } }
+    @keyframes s-draw2 { from { stroke-dashoffset: 610; } }
+    @keyframes s-grow { from { transform: scaleX(0); } }
     @keyframes s-shim {
       0%, 100% { opacity: 0.85; }
       50% { opacity: 1; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .title, .hl, .count, .legend, .foot, .rows, .w1 .envf, .w2 .envf,
-      .board, .brack { animation: none; }
+      .title, .hl, .count, .legend, .rows, .w1 .envf, .w2 .envf, .board, .brack,
+      .strip, .striplbl { animation: none; }
     }
   </style>
   <g>
-    <rect class="plate" x="1" y="1" width="718" height="298" rx="12"/>
-    <text class="dim title" x="16" y="34" font-size="11" letter-spacing="2.5">RAK AMPOP METODE</text>
-    <rect class="sky hl" x="16" y="41" width="44" height="2"/>
-    <text class="ink count" x="696" y="40" font-size="20" font-weight="600" text-anchor="end">175 <tspan class="dim" font-size="13" font-weight="400">dari 882</tspan></text>
+    <rect class="plate" x="1" y="1" width="618" height="498" rx="12"/>
+    <text class="dim title" x="24" y="38" font-size="11" letter-spacing="2.5">RAK AMPLOP METODE</text>
+    <rect class="sky hl" x="24" y="46" width="44" height="2"/>
+    <text class="ink count" x="596" y="42" font-size="13" font-weight="600" text-anchor="end">180 <tspan class="dim" font-size="11" font-weight="400">dari 882</tspan></text>
     <g class="legend">
-      <rect class="sky" x="544" y="56" width="10" height="10" rx="2"/>
-      <text class="dim" x="560" y="65" font-size="10">terbuka</text>
-      <rect class="sand" x="620" y="56" width="10" height="10" rx="2" opacity="0.55"/>
-      <text class="dim" x="636" y="65" font-size="10">menunggu</text>
+      <rect class="sky" x="440" y="56" width="10" height="10" rx="2"/>
+      <text class="dim" x="505" y="65" font-size="10" text-anchor="end">terbuka</text>
+      <rect class="sand" x="520" y="56" width="10" height="10" rx="2" opacity="0.55"/>
+      <text class="dim" x="596" y="65" font-size="10" text-anchor="end">menunggu</text>
     </g>
-    <path class="brack" d="M 22 78 V 262 M 686 78 V 262"/>
-    <path class="board" d="M 22 112 H 686 M 22 184 H 686 M 22 256 H 686"/>
+    <path class="brack" d="M 22 104 V 396 M 598 104 V 396"/>
+    <path class="board" d="M 22 150 H 598 M 22 210 H 598 M 22 270 H 598 M 22 330 H 598 M 22 390 H 598"/>
     <g class="rows r1">
-    <g class="wait" transform="translate(28 96)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(61 96)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="open w1" transform="translate(94 96)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(127 96)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(160 96)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(193 96)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(226 96)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="open w1" transform="translate(259 96)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(292 96)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(325 96)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(358 96)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(391 96)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="open w1" transform="translate(424 96)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(457 96)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(490 96)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(523 96)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(556 96)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="open w1" transform="translate(589 96)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(622 96)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w1" transform="translate(30 132)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w1" transform="translate(56 132)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(82 132)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(108 132)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(134 132)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(160 132)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(186 132)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w1" transform="translate(212 132)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(238 132)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(264 132)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(290 132)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(316 132)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(342 132)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w1" transform="translate(368 132)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(394 132)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(420 132)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(446 132)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(472 132)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(498 132)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w1" transform="translate(524 132)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(550 132)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
   </g>
   <g class="rows r2">
-    <g class="wait" transform="translate(28 168)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(61 168)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(94 168)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="open w2" transform="translate(127 168)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(160 168)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(193 168)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(226 168)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(259 168)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="open w2" transform="translate(292 168)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(325 168)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(358 168)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(391 168)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(424 168)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="open w2" transform="translate(457 168)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(490 168)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(523 168)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(556 168)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(589 168)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="open w2" transform="translate(622 168)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(30 192)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(56 192)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(82 192)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(108 192)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w2" transform="translate(134 192)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(160 192)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(186 192)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(212 192)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(238 192)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(264 192)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w2" transform="translate(290 192)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w2" transform="translate(316 192)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(342 192)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(368 192)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(394 192)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(420 192)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(446 192)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w2" transform="translate(472 192)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(498 192)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(524 192)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(550 192)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
   </g>
-  <g class="rows r2">
-    <g class="wait" transform="translate(28 240)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(61 240)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(94 240)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(127 240)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="open w1" transform="translate(160 240)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(193 240)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(226 240)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(259 240)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(292 240)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="open w1" transform="translate(325 240)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(358 240)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(391 240)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(424 240)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(457 240)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="open w1" transform="translate(490 240)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(523 240)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(556 240)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(589 240)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    <g class="wait" transform="translate(622 240)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
-    </g>
-    <text class="dim foot" x="16" y="288" font-size="10">satu dari lima amplop sudah terbuka</text>
+  <g class="rows r3">
+    <g class="wait" transform="translate(30 252)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(56 252)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w1" transform="translate(82 252)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(108 252)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(134 252)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(160 252)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(186 252)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(212 252)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w1" transform="translate(238 252)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(264 252)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(290 252)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(316 252)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(342 252)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(368 252)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w1" transform="translate(394 252)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(420 252)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(446 252)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(472 252)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(498 252)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(524 252)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w1" transform="translate(550 252)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+  </g>
+  <g class="rows r4">
+    <g class="wait" transform="translate(30 312)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(56 312)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(82 312)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(108 312)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(134 312)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w2" transform="translate(160 312)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w2" transform="translate(186 312)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(212 312)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(238 312)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(264 312)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(290 312)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(316 312)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w2" transform="translate(342 312)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(368 312)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(394 312)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(420 312)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(446 312)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(472 312)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w2" transform="translate(498 312)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(524 312)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(550 312)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+  </g>
+  <g class="rows r5">
+    <g class="wait" transform="translate(30 372)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(56 372)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(82 372)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w1" transform="translate(108 372)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(134 372)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(160 372)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(186 372)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(212 372)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(238 372)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w1" transform="translate(264 372)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(290 372)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(316 372)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(342 372)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(368 372)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(394 372)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w1" transform="translate(420 372)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="open w1" transform="translate(446 372)"><path class="envf" d="M 0 0 h 18 v 13 h -18 Z"/><path class="flapf" d="M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(472 372)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(498 372)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(524 372)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+    <g class="wait" transform="translate(550 372)"><path class="envp" d="M 0 0 h 18 v 13 h -18 Z M 0 0.5 L 9 7.5 L 18 0.5"/></g>
+  </g>
+  </g>
+  <g>
+    <rect class="striptrack" x="24" y="424" width="572" height="16" rx="8"/>
+    <rect class="strip" x="24" y="424" width="117" height="16" rx="8"/>
+    <text class="ink striplbl" x="24" y="478" font-size="10">satu dari lima amplop sudah terbuka</text>
+    <text class="dim striplbl" x="596" y="478" font-size="10" text-anchor="end">20,4% terbuka</text>
   </g>
 </svg>
