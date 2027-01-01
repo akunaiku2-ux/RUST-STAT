@@ -913,7 +913,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 131 | 0 | 51 | 0 | 0 |
+| AGEN-2 | 130 | 0 | 51 | 1 | 0 |
 
 ## Aktif
 

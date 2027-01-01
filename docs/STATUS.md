@@ -7,7 +7,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
 | AGEN-1 | 75 | 1 | 36 | 0 | 182 |
-| AGEN-2 | 131 | 0 | 51 | 0 | 0 |
+| AGEN-2 | 130 | 0 | 51 | 1 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -25,7 +25,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Agen | Aktif | Berikutnya |
 |---|---|---|
 | AGEN-1 | A-009 Gerbang kelayakan kerangka UI | A-010 `app-engine-api` dan `app-platform-api`; A-011 `app-designsystem`; A-012 `app-common` |
-| AGEN-2 | - | C-036 Gerbang P1; C-013 Pustaka fondasi: EM dan MCMC; C-201 Metode `general.descriptives` [P2]: 4 ID |
+| AGEN-2 | - | C-013 Pustaka fondasi: EM dan MCMC; C-201 Metode `general.descriptives` [P2]: 4 ID; C-202 Metode `general.crosstabs` [P2]: 4 ID |
 
 ## Jurnal terakhir
 
