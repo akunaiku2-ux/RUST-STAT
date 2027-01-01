@@ -14,7 +14,7 @@ perubahan berikutnya tetap satu suara, tetap jujur, dan tetap lulus `cargo xtask
 | --- | --- |
 | Arketipe tata letak | Epistolary, README sebagai sepucuk surat dengan baris penutup yang menggemakan pembuka |
 | Motif SVG | Lembar gambar tinta di atas kertas milimeter, garis kerapatan dan peta alur, satu aksen, ≤ 5 warna |
-| Spesifikasi gerak | CSS `@keyframes` murni, hindari JS dan SMIL; hero menggambar kurva 2.2 s `cubic-bezier(0.33, 0, 0.25, 1)`, arsip mengirim paket 1.8 s `linear`, jeda 12 s per lingkaran, `transform-box: fill-box` pada semua elemen beranimasi, `prefers-reduced-motion` wajib |
+| Spesifikasi gerak | CSS `@keyframes` murni, hindari JS dan SMIL; hero menyusun kertas milimeter, menggambar sumbu dan kurva 2.2 s `cubic-bezier(0.33, 0, 0.25, 1)`, memunculkan titik ukur dengan cincin, lalu butir aksen menyusuri kurva dengan jeda di puncak (12 s lingkaran); arsip menyusun kotak, menggambar kabel, lalu paket melompat dengan easing per segmen `cubic-bezier(0.33, 0, 0.25, 1)`, kilat pengakuan di kotak tujuan, dan dua penjaga berpatroli bergantian per 12 s lingkaran; `transform-box: fill-box` pada semua elemen beranimasi, `prefers-reduced-motion` wajib |
 | Palet gelap | panel `#182129`, teks `#F3F7FA` / `#C3D0D8`, aksen `#7CC4FF`, garis `#42515C` |
 | Palet terang | panel `#F8FAFC`, teks `#17242E` / `#44545F`, aksen `#075E9C`, garis `#CBD5DC` |
 | Persona suara | tanpa "aku" dan tanpa "saya"/"kami", liris tanpa subjek, ia dan -nya untuk Nalar, kamu lembut untuk pembaca |
