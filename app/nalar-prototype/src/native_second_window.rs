@@ -54,11 +54,28 @@ struct SharedState {
     close_requested: bool,
 }
 
+impl SharedState {
+    fn publish_hwnd(&mut self, hwnd: usize) -> bool {
+        if self.close_requested {
+            return false;
+        }
+        self.hwnd = Some(hwnd);
+        self.identity = hwnd;
+        true
+    }
+
+    fn request_close(&mut self) -> Option<usize> {
+        self.close_requested = true;
+        self.hwnd
+    }
+}
+
 #[derive(Clone)]
 struct WindowContext {
     events: Sender<HostEvent>,
     shared: Arc<Mutex<SharedState>>,
     repaint: egui::Context,
+    generation: u64,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -171,6 +188,7 @@ fn report_error(hwnd: HWND, error: String) {
     eprintln!("NALAR_SECOND_WINDOW_ERROR {error}");
     if let Some(context) = context(hwnd) {
         let _ = context.events.send(HostEvent::SecondWindowFailed {
+            generation: context.generation,
             hwnd: hwnd as usize,
             error,
         });
@@ -363,6 +381,7 @@ unsafe extern "system" fn window_proc(
             if let Some(context) = remove_context(hwnd) {
                 lock(&context.shared).hwnd = None;
                 let _ = context.events.send(HostEvent::SecondWindowClosed {
+                    generation: context.generation,
                     hwnd: hwnd as usize,
                 });
                 context.repaint.request_repaint();
@@ -443,6 +462,7 @@ fn run_window(
     shared: Arc<Mutex<SharedState>>,
     locale: Locale,
     repaint: egui::Context,
+    generation: u64,
 ) -> Result<(), String> {
     // SAFETY: this sets only the new worker thread's DPI context. A null return reports failure.
     if unsafe { SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) }.is_null()
@@ -513,13 +533,9 @@ fn run_window(
     create_control(hwnd, instance, "STATIC", notice, NOTICE_ID, dpi, false)?;
     create_control(hwnd, instance, "BUTTON", close, CLOSE_ID, dpi, true)?;
     layout_controls(hwnd)?;
-    {
-        let mut state = lock(&shared);
-        if state.close_requested {
-            return Ok(());
-        }
-        state.hwnd = Some(hwnd as usize);
-        state.identity = hwnd as usize;
+    if !lock(&shared).publish_hwnd(hwnd as usize) {
+        // Close won the race before publication; OwnedWindow destroys the still-hidden HWND.
+        return Ok(());
     }
     {
         let mut registry = lock(registry());
@@ -535,6 +551,7 @@ fn run_window(
                 events: events.clone(),
                 shared: Arc::clone(&shared),
                 repaint: repaint.clone(),
+                generation,
             },
         );
     }
@@ -552,6 +569,7 @@ fn run_window(
     }
     events
         .send(HostEvent::SecondWindowOpened {
+            generation,
             hwnd: hwnd as usize,
             // SAFETY: GetCurrentProcessId takes no arguments and has no failure return.
             process_id: unsafe { GetCurrentProcessId() },
@@ -567,6 +585,7 @@ fn run_window(
 /// Owns the worker command handle. The worker thread exclusively owns and destroys the HWND.
 pub struct NativeSecondWindow {
     shared: Arc<Mutex<SharedState>>,
+    generation: u64,
     _worker: JoinHandle<()>,
 }
 
@@ -575,7 +594,11 @@ impl NativeSecondWindow {
         events: Sender<HostEvent>,
         locale: Locale,
         repaint: egui::Context,
+        generation: u64,
     ) -> Result<Self, String> {
+        if generation == 0 {
+            return Err("native second-window generation zero is invalid".to_owned());
+        }
         let shared = Arc::new(Mutex::new(SharedState::default()));
         let worker_shared = Arc::clone(&shared);
         let run_shared = Arc::clone(&shared);
@@ -586,7 +609,7 @@ impl NativeSecondWindow {
             .name("nalar-second-window".to_owned())
             .spawn(move || {
                 let result = catch_unwind(AssertUnwindSafe(|| {
-                    run_window(run_events, run_shared, locale, run_repaint)
+                    run_window(run_events, run_shared, locale, run_repaint, generation)
                 }));
                 let error = match result {
                     Ok(Ok(())) => None,
@@ -595,15 +618,24 @@ impl NativeSecondWindow {
                 };
                 if let Some(error) = error {
                     let hwnd = lock(&worker_shared).identity;
-                    let _ = events.send(HostEvent::SecondWindowFailed { hwnd, error });
+                    let _ = events.send(HostEvent::SecondWindowFailed {
+                        generation,
+                        hwnd,
+                        error,
+                    });
                     worker_repaint.request_repaint();
                 }
             })
             .map_err(|error| format!("spawn native second-window worker: {error}"))?;
         Ok(Self {
             shared,
+            generation,
             _worker: worker,
         })
+    }
+
+    pub fn generation(&self) -> u64 {
+        self.generation
     }
 
     pub fn identity(&self) -> Option<usize> {
@@ -612,11 +644,7 @@ impl NativeSecondWindow {
     }
 
     pub fn close(&self) -> Result<(), String> {
-        let hwnd = {
-            let mut shared = lock(&self.shared);
-            shared.close_requested = true;
-            shared.hwnd
-        };
+        let hwnd = lock(&self.shared).request_close();
         let Some(hwnd) = hwnd else {
             // The worker checks close_requested before publishing/showing its HWND.
             return Ok(());
@@ -658,5 +686,41 @@ mod tests {
     fn native_strings_reject_nul() {
         assert!(wide("Nalar").is_ok());
         assert!(wide("bad\0title").is_err());
+    }
+
+    #[test]
+    fn close_before_hwnd_publication_is_latched() {
+        let mut state = SharedState::default();
+        assert_eq!(state.request_close(), None);
+        assert!(!state.publish_hwnd(41));
+        assert_eq!(state.hwnd, None);
+        assert_eq!(state.identity, 0);
+        assert!(state.close_requested);
+    }
+
+    #[test]
+    fn published_hwnd_is_returned_to_close_and_then_cleared() {
+        let mut state = SharedState::default();
+        assert!(state.publish_hwnd(41));
+        assert_eq!(state.identity, 41);
+        assert_eq!(state.request_close(), Some(41));
+        state.hwnd = None;
+        assert_eq!(state.request_close(), None);
+        assert!(state.close_requested);
+    }
+
+    #[test]
+    fn zero_generation_is_rejected_before_spawning() {
+        let (events, _receiver) = std::sync::mpsc::channel();
+        let result = NativeSecondWindow::spawn(
+            events,
+            Locale::En,
+            egui::Context::default(),
+            0,
+        );
+        assert_eq!(
+            result.err().as_deref(),
+            Some("native second-window generation zero is invalid")
+        );
     }
 }

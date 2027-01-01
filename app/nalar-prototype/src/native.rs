@@ -637,40 +637,68 @@ impl PrototypeApp {
                         intents.push(Intent::DocumentError(error));
                     }
                 },
-                HostEvent::SecondWindowOpened { hwnd, process_id } => {
-                    if hwnd == 0 || process_id != std::process::id() {
+                HostEvent::SecondWindowOpened {
+                    generation,
+                    hwnd,
+                    process_id,
+                } => {
+                    if generation == 0 || hwnd == 0 || process_id != std::process::id() {
                         let error = format!(
-                            "invalid native second-window Opened identity: hwnd={hwnd} process={process_id} current={}",
+                            "invalid native second-window Opened identity: generation={generation} hwnd={hwnd} process={process_id} current={}",
                             std::process::id()
                         );
                         self.record_error(crate::host::HostError::new(error.clone()));
-                        intents.push(Intent::SecondWindowFailed { hwnd, error });
+                        intents.push(Intent::SecondWindowFailed {
+                            generation,
+                            hwnd,
+                            error,
+                        });
                     } else {
-                        intents.push(Intent::SecondWindowOpened(hwnd));
+                        intents.push(Intent::SecondWindowOpened { generation, hwnd });
                         self.record_report(HostReport {
                             capability: HostCapability::Native,
                             message: format!(
-                                "native second-window Opened acknowledged for HWND {hwnd} in this process; UIA and lifecycle readback remain separate"
+                                "native second-window generation {generation} Opened acknowledged for HWND {hwnd} in this process; UIA and lifecycle readback remain separate"
                             ),
                         });
                     }
                 }
-                HostEvent::SecondWindowClosed { hwnd } => {
-                    #[cfg(target_os = "windows")]
-                    self.host.note_second_window_closed(hwnd);
-                    intents.push(Intent::SecondWindowClosed(hwnd));
-                    self.record_report(HostReport {
-                        capability: HostCapability::Native,
-                        message: format!(
-                            "native second-window WM_DESTROY observed for HWND {hwnd}; main-window survival is verified separately"
-                        ),
-                    });
+                HostEvent::SecondWindowClosed { generation, hwnd } => {
+                    if generation == 0 || hwnd == 0 {
+                        let error = format!(
+                            "invalid native second-window Closed identity: generation={generation} hwnd={hwnd}"
+                        );
+                        self.record_error(crate::host::HostError::new(error.clone()));
+                        intents.push(Intent::SecondWindowFailed {
+                            generation,
+                            hwnd,
+                            error,
+                        });
+                    } else {
+                        #[cfg(target_os = "windows")]
+                        self.host.note_second_window_closed(generation);
+                        intents.push(Intent::SecondWindowClosed { generation, hwnd });
+                        self.record_report(HostReport {
+                            capability: HostCapability::Native,
+                            message: format!(
+                                "native second-window generation {generation} WM_DESTROY observed for HWND {hwnd}; main-window survival is verified separately"
+                            ),
+                        });
+                    }
                 }
-                HostEvent::SecondWindowFailed { hwnd, error } => {
+                HostEvent::SecondWindowFailed {
+                    generation,
+                    hwnd,
+                    error,
+                } => {
                     #[cfg(target_os = "windows")]
-                    self.host.note_second_window_failed(hwnd);
+                    self.host.note_second_window_failed(generation);
                     self.record_error(crate::host::HostError::new(error.clone()));
-                    intents.push(Intent::SecondWindowFailed { hwnd, error });
+                    intents.push(Intent::SecondWindowFailed {
+                        generation,
+                        hwnd,
+                        error,
+                    });
                 }
             }
         }
@@ -829,14 +857,18 @@ impl PrototypeApp {
                     }
                 }
             }
-            Effect::OpenSecondWindow => {
+            Effect::OpenSecondWindow(generation) => {
                 #[cfg(target_os = "windows")]
-                match self.host.open_second_window(self.state.locale) {
+                match self
+                    .host
+                    .open_second_window(self.state.locale, generation)
+                {
                     Ok(report) => self.record_report(report),
                     Err(error) => {
                         let message = error.message.clone();
                         self.record_error(error);
                         pending.push(Intent::SecondWindowFailed {
+                            generation,
                             hwnd: 0,
                             error: message,
                         });
@@ -845,14 +877,14 @@ impl PrototypeApp {
                 #[cfg(not(target_os = "windows"))]
                 self.record_report(HostReport {
                     capability: HostCapability::Requested,
-                    message:
-                        "second viewport requested through egui; native Snap Layouts is unverified"
-                            .to_owned(),
+                    message: format!(
+                        "second viewport generation {generation} requested through egui; native Snap Layouts is unverified"
+                    ),
                 });
             }
-            Effect::CloseSecondWindow => {
+            Effect::CloseSecondWindow(generation) => {
                 #[cfg(target_os = "windows")]
-                match self.host.close_second_window() {
+                match self.host.close_second_window(generation) {
                     Ok(report) => self.record_report(report),
                     Err(error) => {
                         self.record_error(error.clone());
@@ -860,7 +892,7 @@ impl PrototypeApp {
                     }
                 }
                 #[cfg(not(target_os = "windows"))]
-                {}
+                let _ = generation;
             }
         }
     }

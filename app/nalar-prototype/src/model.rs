@@ -258,6 +258,8 @@ pub struct AppState {
     pub notice: Notice,
     pub dialog: Option<DialogKind>,
     pub second_window: bool,
+    /// Monotonic request identity used to reject events from an earlier open/close lifecycle.
+    pub second_window_generation: u64,
     /// Identity of the acknowledged native child HWND; a request alone never fills this field.
     pub second_window_hwnd: Option<usize>,
     pub revision: u64,
@@ -285,6 +287,7 @@ impl Default for AppState {
             notice: Notice::Ready,
             dialog: None,
             second_window: false,
+            second_window_generation: 0,
             second_window_hwnd: None,
             revision: 0,
         }
@@ -342,9 +345,13 @@ pub enum Intent {
     ExportPng,
     OpenSecondWindow,
     CloseSecondWindow,
-    SecondWindowOpened(usize),
-    SecondWindowClosed(usize),
-    SecondWindowFailed { hwnd: usize, error: String },
+    SecondWindowOpened { generation: u64, hwnd: usize },
+    SecondWindowClosed { generation: u64, hwnd: usize },
+    SecondWindowFailed {
+        generation: u64,
+        hwnd: usize,
+        error: String,
+    },
     OpenDialog(DialogKind),
     CloseDialog,
 }
@@ -360,8 +367,8 @@ pub enum Effect {
     ApplySystemAccent(Rgba),
     ExportSvg(String),
     Capture(CaptureRequest),
-    OpenSecondWindow,
-    CloseSecondWindow,
+    OpenSecondWindow(u64),
+    CloseSecondWindow(u64),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -593,33 +600,66 @@ pub fn reduce(state: &mut AppState, intent: Intent) -> Vec<Effect> {
         }
         Intent::OpenSecondWindow => {
             if !state.second_window {
+                let Some(generation) = state.second_window_generation.checked_add(1) else {
+                    state.notice =
+                        Notice::Error("native second-window generation exhausted".to_owned());
+                    return vec![Effect::None];
+                };
+                state.second_window_generation = generation;
                 state.second_window = true;
                 state.second_window_hwnd = None;
-                return vec![Effect::OpenSecondWindow];
+                return vec![Effect::OpenSecondWindow(generation)];
             }
         }
         Intent::CloseSecondWindow => {
+            let generation = state.second_window_generation;
             state.second_window = false;
             state.second_window_hwnd = None;
-            return vec![Effect::CloseSecondWindow];
+            return vec![Effect::CloseSecondWindow(generation)];
         }
-        Intent::SecondWindowOpened(hwnd) if hwnd != 0 && state.second_window => {
-            state.second_window_hwnd = Some(hwnd);
-        }
-        Intent::SecondWindowOpened(_) => {
-            // A late open acknowledgement must not resurrect a window the user already closed.
-        }
-        Intent::SecondWindowClosed(hwnd) if state.second_window_hwnd == Some(hwnd) => {
-            state.second_window = false;
-            state.second_window_hwnd = None;
-        }
-        Intent::SecondWindowClosed(_) => {
-            // Ignore duplicate, stale, or different-HWND close notifications.
-        }
-        Intent::SecondWindowFailed { hwnd, error }
-            if state.second_window_hwnd == Some(hwnd)
-                || (hwnd == 0 && state.second_window && state.second_window_hwnd.is_none()) =>
+        Intent::SecondWindowOpened { generation, hwnd }
+            if hwnd != 0
+                && state.second_window
+                && generation == state.second_window_generation =>
         {
+            match state.second_window_hwnd {
+                None => state.second_window_hwnd = Some(hwnd),
+                Some(current) if current == hwnd => {
+                    // A duplicate acknowledgement for the same HWND is idempotent.
+                }
+                Some(current) => {
+                    state.second_window = false;
+                    state.second_window_hwnd = None;
+                    state.notice = Notice::Error(format!(
+                        "conflicting native second-window Opened HWND {hwnd} for generation {generation}; already acknowledged {current}"
+                    ));
+                    return vec![Effect::CloseSecondWindow(generation)];
+                }
+            }
+        }
+        Intent::SecondWindowOpened { .. } => {
+            // A late or conflicting open acknowledgement must not resurrect or retarget a request.
+        }
+        Intent::SecondWindowClosed { generation, hwnd }
+            if hwnd != 0
+                && state.second_window
+                && generation == state.second_window_generation
+                && (state.second_window_hwnd.is_none()
+                    || state.second_window_hwnd == Some(hwnd)) =>
+        {
+            state.second_window = false;
+            state.second_window_hwnd = None;
+        }
+        Intent::SecondWindowClosed { .. } => {
+            // Ignore duplicate, stale, invalid, or different-HWND close notifications.
+        }
+        Intent::SecondWindowFailed {
+            generation,
+            hwnd: _,
+            error,
+        } if state.second_window && generation == state.second_window_generation =>
+        {
+            // Generation identifies the worker even when failure precedes HWND acknowledgement.
             state.second_window = false;
             state.second_window_hwnd = None;
             state.notice = Notice::Error(error);
@@ -1044,34 +1084,236 @@ mod tests {
         let mut state = AppState::default();
         assert_eq!(
             reduce(&mut state, Intent::OpenSecondWindow),
-            vec![Effect::OpenSecondWindow]
+            vec![Effect::OpenSecondWindow(1)]
         );
         assert!(state.second_window);
+        assert_eq!(state.second_window_generation, 1);
         assert_eq!(state.second_window_hwnd, None);
-        reduce(&mut state, Intent::SecondWindowOpened(41));
+        reduce(
+            &mut state,
+            Intent::SecondWindowOpened {
+                generation: 1,
+                hwnd: 41,
+            },
+        );
         assert_eq!(state.second_window_hwnd, Some(41));
-        reduce(&mut state, Intent::SecondWindowClosed(99));
+        reduce(
+            &mut state,
+            Intent::SecondWindowClosed {
+                generation: 1,
+                hwnd: 99,
+            },
+        );
         assert!(state.second_window);
         assert_eq!(state.second_window_hwnd, Some(41));
-        reduce(&mut state, Intent::SecondWindowClosed(41));
+        reduce(
+            &mut state,
+            Intent::SecondWindowClosed {
+                generation: 1,
+                hwnd: 41,
+            },
+        );
         assert!(!state.second_window);
         assert_eq!(state.second_window_hwnd, None);
 
-        reduce(&mut state, Intent::OpenSecondWindow);
-        reduce(&mut state, Intent::SecondWindowOpened(42));
-        reduce(&mut state, Intent::CloseSecondWindow);
-        reduce(&mut state, Intent::SecondWindowOpened(43));
+        assert_eq!(
+            reduce(&mut state, Intent::OpenSecondWindow),
+            vec![Effect::OpenSecondWindow(2)]
+        );
+        reduce(
+            &mut state,
+            Intent::SecondWindowOpened {
+                generation: 2,
+                hwnd: 42,
+            },
+        );
+        assert_eq!(
+            reduce(&mut state, Intent::CloseSecondWindow),
+            vec![Effect::CloseSecondWindow(2)]
+        );
+        reduce(
+            &mut state,
+            Intent::SecondWindowOpened {
+                generation: 1,
+                hwnd: 43,
+            },
+        );
         assert!(!state.second_window);
         assert_eq!(state.second_window_hwnd, None);
         reduce(
             &mut state,
             Intent::SecondWindowFailed {
+                generation: 2,
                 hwnd: 42,
-                error: "stale failure".to_owned(),
+                error: "late failure after close".to_owned(),
             },
         );
         assert!(!state.second_window);
         assert_eq!(state.second_window_hwnd, None);
+    }
+
+    #[test]
+    fn second_window_stale_worker_events_cannot_retarget_a_reopen() {
+        let mut state = AppState::default();
+        reduce(&mut state, Intent::OpenSecondWindow);
+        reduce(&mut state, Intent::CloseSecondWindow);
+        reduce(&mut state, Intent::OpenSecondWindow);
+        assert_eq!(state.second_window_generation, 2);
+        assert!(state.second_window);
+        assert_eq!(state.second_window_hwnd, None);
+
+        for intent in [
+            Intent::SecondWindowOpened {
+                generation: 1,
+                hwnd: 41,
+            },
+            Intent::SecondWindowFailed {
+                generation: 1,
+                hwnd: 0,
+                error: "stale pre-HWND failure".to_owned(),
+            },
+            Intent::SecondWindowFailed {
+                generation: 1,
+                hwnd: 41,
+                error: "stale post-HWND failure".to_owned(),
+            },
+            Intent::SecondWindowClosed {
+                generation: 1,
+                hwnd: 41,
+            },
+        ] {
+            reduce(&mut state, intent);
+            assert!(state.second_window);
+            assert_eq!(state.second_window_hwnd, None);
+        }
+
+        reduce(
+            &mut state,
+            Intent::SecondWindowOpened {
+                generation: 2,
+                hwnd: 42,
+            },
+        );
+        for intent in [
+            Intent::SecondWindowOpened {
+                generation: 1,
+                hwnd: 43,
+            },
+            Intent::SecondWindowClosed {
+                generation: 1,
+                hwnd: 41,
+            },
+            Intent::SecondWindowFailed {
+                generation: 1,
+                hwnd: 41,
+                error: "stale acknowledged failure".to_owned(),
+            },
+        ] {
+            reduce(&mut state, intent);
+            assert!(state.second_window);
+            assert_eq!(state.second_window_hwnd, Some(42));
+        }
+    }
+
+    #[test]
+    fn second_window_current_failure_is_accepted_before_or_after_hwnd_ack() {
+        for hwnd in [0, 41] {
+            let mut state = AppState::default();
+            reduce(&mut state, Intent::OpenSecondWindow);
+            reduce(
+                &mut state,
+                Intent::SecondWindowFailed {
+                    generation: 1,
+                    hwnd,
+                    error: format!("current failure with HWND {hwnd}"),
+                },
+            );
+            assert!(!state.second_window);
+            assert_eq!(state.second_window_hwnd, None);
+            assert!(matches!(state.notice, Notice::Error(_)));
+        }
+
+        let mut state = AppState::default();
+        reduce(&mut state, Intent::OpenSecondWindow);
+        reduce(
+            &mut state,
+            Intent::SecondWindowOpened {
+                generation: 1,
+                hwnd: 41,
+            },
+        );
+        reduce(
+            &mut state,
+            Intent::SecondWindowFailed {
+                generation: 1,
+                hwnd: 0,
+                error: "current worker failed after acknowledgement".to_owned(),
+            },
+        );
+        assert!(!state.second_window);
+        assert_eq!(state.second_window_hwnd, None);
+    }
+
+    #[test]
+    fn second_window_close_and_conflicting_ack_fail_closed() {
+        let mut state = AppState::default();
+        reduce(&mut state, Intent::OpenSecondWindow);
+        reduce(
+            &mut state,
+            Intent::SecondWindowClosed {
+                generation: 1,
+                hwnd: 41,
+            },
+        );
+        assert!(!state.second_window);
+        reduce(
+            &mut state,
+            Intent::SecondWindowOpened {
+                generation: 1,
+                hwnd: 41,
+            },
+        );
+        assert!(!state.second_window);
+        assert_eq!(state.second_window_hwnd, None);
+
+        let mut state = AppState::default();
+        reduce(&mut state, Intent::OpenSecondWindow);
+        reduce(
+            &mut state,
+            Intent::SecondWindowOpened {
+                generation: 1,
+                hwnd: 41,
+            },
+        );
+        assert_eq!(
+            reduce(
+                &mut state,
+                Intent::SecondWindowOpened {
+                    generation: 1,
+                    hwnd: 42,
+                },
+            ),
+            vec![Effect::CloseSecondWindow(1)]
+        );
+        assert!(!state.second_window);
+        assert_eq!(state.second_window_hwnd, None);
+        assert!(matches!(state.notice, Notice::Error(_)));
+    }
+
+    #[test]
+    fn second_window_generation_exhaustion_does_not_reuse_identity() {
+        let mut state = AppState {
+            second_window_generation: u64::MAX,
+            ..AppState::default()
+        };
+        assert_eq!(
+            reduce(&mut state, Intent::OpenSecondWindow),
+            vec![Effect::None]
+        );
+        assert!(!state.second_window);
+        assert_eq!(state.second_window_generation, u64::MAX);
+        assert_eq!(state.second_window_hwnd, None);
+        assert!(matches!(state.notice, Notice::Error(_)));
     }
 
     #[test]
