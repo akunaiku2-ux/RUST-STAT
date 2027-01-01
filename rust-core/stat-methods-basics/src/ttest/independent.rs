@@ -527,8 +527,8 @@ impl Method for EquivalenceTost {
             .column(Column::p("p_upper", w("p atas", "p upper")))
             .column(Column::p("p_tost", w("p (TOST)", "p (TOST)")));
         tests.note(w(
-            "Uji equivalensi berada pada batas yang dinyatakan di dalam selang kepercayaan 100(1-2\u03b1)%.",
-            "The equivalence test is at the bounds stated in the 100(1-2\u03b1)% confidence interval.",
+            "Uji equivalensi berada pada batas yang dinyatakan di dalam selang kepercayaan 100(1-2\u{03b1})%.",
+            "The equivalence test is at the bounds stated in the 100(1-2\u{03b1})% confidence interval.",
         ));
         let mut effects = comparison
             .table(cx, "effects", w("Ukuran efek", "Effect sizes"))

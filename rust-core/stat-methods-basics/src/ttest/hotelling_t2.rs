@@ -72,14 +72,14 @@ impl Method for HotellingT2 {
     fn descriptor(&self) -> MethodDescriptor {
         MethodDescriptor::new(
             "general.ttest.hotelling_t2",
-            "Uji T\u00b2 Hotelling satu sampel",
-            "One-sample Hotelling's T\u00b2 test",
+            "Uji T\u{00b2} Hotelling satu sampel",
+            "One-sample Hotelling's T\u{00b2} test",
         )
         .with_description(
             "Menguji apakah vektor rata-rata beberapa variabel sama dengan sebuah nilai yang \
-             sama untuk semua variabel, dengan statistik T\u00b2 Hotelling.",
+             sama untuk semua variabel, dengan statistik T\u{00b2} Hotelling.",
             "Tests whether the mean vector of several variables equals one value, the same for \
-             every variable, with Hotelling's T\u00b2 statistic.",
+             every variable, with Hotelling's T\u{00b2} statistic.",
         )
         .with_profiles(&PROFILES)
         .with_slot(numeric_slot(SLOT, "Variabel", "Variables"))
@@ -94,8 +94,8 @@ impl Method for HotellingT2 {
                 "hotelling_1931",
                 "Hotelling, H. (1931). The generalization of Student's ratio. The Annals of \
                  Mathematical Statistics, 2(3), 360-378.",
-                "Statistik T\u00b2 dan distribusi F-nya.",
-                "The T\u00b2 statistic and its F distribution.",
+                "Statistik T\u{00b2} dan distribusi F-nya.",
+                "The T\u{00b2} statistic and its F distribution.",
             )
             .with_doi("10.1214/aoms/1177732979")
             .verified(),
@@ -114,7 +114,7 @@ impl Method for HotellingT2 {
         .with_verification(
             VerificationLevel::ReferenceImpl,
             &[
-                "Python twin in stats/ of this repository (NumPy/Cholesky recomputation; the ICSNP documentation of HotellingsT2 prints no values): hand data 10 by 3, T\u00b2 279.624079, F 72.495131; boundary calibration 0.046 at level 0.05 (P-101)",
+                "Python twin in stats/ of this repository (NumPy/Cholesky recomputation; the ICSNP documentation of HotellingsT2 prints no values): hand data 10 by 3, T\u{00b2} 279.624079, F 72.495131; boundary calibration 0.046 at level 0.05 (P-101)",
             ],
         )
     }
@@ -176,12 +176,12 @@ impl Method for HotellingT2 {
         }
         let mut tests = crate::descriptives::table(
             "tests",
-            w("Uji T\u00b2 Hotelling", "Hotelling's T\u00b2 test"),
+            w("Uji T\u{00b2} Hotelling", "Hotelling's T\u{00b2} test"),
             &split_columns(&cx.data),
         )
         .column(Column::int("n", w("N lengkap", "Complete N")))
         .column(Column::int("incomplete", w("Tidak lengkap", "Incomplete")))
-        .column(Column::num("t2", w("T\u00b2", "T\u00b2"), 3))
+        .column(Column::num("t2", w("T\u{00b2}", "T\u{00b2}"), 3))
         .column(Column::num("f", w("F", "F"), 3))
         .column(Column::num("df1", w("dk1", "df1"), 1))
         .column(Column::num("df2", w("dk2", "df2"), 1))
