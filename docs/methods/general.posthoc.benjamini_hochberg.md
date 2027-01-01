@@ -46,4 +46,4 @@ Use it to compare pairs of group means when many comparisons are made and a cont
 
 T3, compared with a second implementation that uses another algorithm.
 
-- Python twin in stats/ applying Benjamini and Hochberg (1995) to the NIST example: adjusted p-values 0.009789, 0.002061, 0.829188, 0.319812, 0.011632, 0.002061 in pair order
+- Independent recomputation with SciPy 1.17 t tails applying Benjamini and Hochberg (1995) to the NIST example: adjusted p-values 0.009789, 0.002061, 0.829188, 0.319812, 0.011632, 0.002061 in pair order

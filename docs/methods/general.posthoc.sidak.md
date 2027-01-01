@@ -46,4 +46,4 @@ Use it to compare pairs of group means with a simple adjustment that is slightly
 
 T3, compared with a second implementation that uses another algorithm.
 
-- Python twin in stats/ applying Sidak (1967) to the NIST example: critical value 2.998141 and adjusted p-values 0.029011, 0.002607, 0.999975, 0.844273, 0.045634, 0.004114 at the 5% level
+- Independent recomputation with SciPy 1.17 t tails applying Sidak (1967) to the NIST example: critical value 2.998141 and adjusted p-values 0.029011, 0.002607, 0.999975, 0.844273, 0.045634, 0.004114 at the 5% level

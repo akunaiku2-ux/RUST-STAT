@@ -46,4 +46,4 @@ Use it to compare pairs of group means when you want familywise control that is 
 
 T3, compared with a second implementation that uses another algorithm.
 
-- Python twin in stats/ applying Holm (1979) to the NIST example: adjusted p-values 0.019579, 0.002610, 0.829188, 0.533021, 0.023263, 0.003434 in pair order
+- Independent recomputation with SciPy 1.17 t tails applying Holm (1979) to the NIST example: adjusted p-values 0.019579, 0.002610, 0.829188, 0.533021, 0.023263, 0.003434 in pair order

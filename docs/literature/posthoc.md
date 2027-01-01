@@ -118,8 +118,8 @@ Search log (2026-12-23): Crossref records verified for Scheffe (1953,
 `10.1080/00401706.1964.10490181`), Benjamini and Hochberg (1995,
 `10.1111/j.2517-6161.1995.tb02031.x`), and Sidak (1967, `10.2307/2283989`). Holm (1979, *Scandinavian Journal of
 Statistics* 6(2), 65-70) has no Crossref DOI and is cited without one. The full texts were not read; every formula
-below is the textbook form, recomputed independently in the Python twin and, for Dunnett, compared with SciPy
-`stats.dunnett`.
+below is the textbook form, recomputed independently with SciPy 1.17 (t and F tails; `stats.dunnett` for
+Dunnett).
 
 Notation as above: `k` groups, sizes `n_i`, means `m_i`, pooled `MSE` on `v = N - k` degrees of freedom,
 `C = k(k-1)/2` pairs, pairs reported in group order with difference `m_i - m_j` and standard error
@@ -170,8 +170,8 @@ P(max |T_i| <= t) = E[ prod_i ( Phi((tS + b_i U_0)/a_i) - Phi((-tS + b_i U_0)/a_
 
 evaluated by fixed Gauss-Legendre panels: 16 panels of 12 points on `[-8, 8]` for `U_0` (weighted by the normal
 density) and 12 graded panels (`smax * (j/12)^1.5` edges, `smax = 1 + 10/sqrt(2v) + 2/sqrt(v)`) of 24 points for
-`S` (weighted by the density of `sqrt(chi^2_v/v)`). The Python twin uses the identical panels; against nested
-adaptive quadrature (`scipy.integrate.quad`) the panels agree to below 1e-12 on the anchors of C-206. The
+`S` (weighted by the density of `sqrt(chi^2_v/v)`). Against nested adaptive quadrature
+(`scipy.integrate.quad`) the panels agree to below 1e-12 on the anchors of C-206. The
 critical value is the root of `P(max|T| <= d) = 1-alpha` in the bracket between the univariate t quantile and the
 Bonferroni quantile; adjusted `p = 1 - P(max|T| <= |t_i|)`. The procedure is limited to 20 comparisons: larger
 families are left undefined with a reason. With `k = 2` it is the pooled t test. The anchor is the NIST data
@@ -201,5 +201,4 @@ Four groups of five (section above), `MSE = 1.33075`, `v = 16`, `C = 6`. Scheffe
 0.038503, 0.004418, 0.997115, 0.726275, 0.057067, 0.006712 in pair order; Sidak critical value 2.998141, adjusted
 p-values 0.029011, 0.002607, 0.999975, 0.844273, 0.045634, 0.004114; Holm adjusted p-values by pair 0.019579
 (0,1), 0.002610 (0,2), 0.829188 (0,3), 0.533021 (1,2), 0.023263 (1,3), 0.003434 (2,3); Benjamini-Hochberg
-0.009789, 0.002061, 0.829188, 0.319812, 0.011632, 0.002061. These literals are asserted in both the Python twin
-tests and the Rust suite.
+0.009789, 0.002061, 0.829188, 0.319812, 0.011632, 0.002061. These literals are asserted in the Rust suite.

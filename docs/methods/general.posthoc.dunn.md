@@ -46,4 +46,4 @@ Use it to compare pairs of groups when the variable is not about normal within t
 
 T3, compared with a second implementation that uses another algorithm.
 
-- Python twin in stats/ recomputing Dunn (1964) average ranks on the NIST example (mean ranks 5.6, 14.0, 16.5, 5.9); the two-group case against the asymptotic Mann-Whitney p-value
+- Independent recomputation of Dunn (1964) average ranks on the NIST example (mean ranks 5.6, 14.0, 16.5, 5.9); the two-group case against the asymptotic Mann-Whitney p-value

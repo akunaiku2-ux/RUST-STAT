@@ -46,4 +46,4 @@ Use it to compare pairs of group means when you want protection for every possib
 
 T3, compared with a second implementation that uses another algorithm.
 
-- Python twin in stats/ recomputing Scheffe (1953) on the NIST four-group example: S 3.117148 at the 5% level; with two groups it reduces to the pooled t test
+- Independent recomputation with SciPy 1.17 F and t tails of Scheffe (1953) on the NIST four-group example: S 3.117148 at the 5% level; with two groups it reduces to the pooled t test

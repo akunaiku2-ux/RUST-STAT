@@ -857,9 +857,9 @@ impl Method for Posthoc {
                  using the pooled error of the one-way model and the F critical value.",
                 VerificationLevel::ReferenceImpl,
                 vec![
-                    "Python twin in stats/ recomputing Scheffe (1953) on the NIST four-group \
-                     example: S 3.117148 at the 5% level; with two groups it reduces to the \
-                     pooled t test",
+                    "Independent recomputation with SciPy 1.17 F and t tails of Scheffe (1953) on the \
+                     NIST four-group example: S 3.117148 at the 5% level; with two groups it \
+                     reduces to the pooled t test",
                 ],
             ),
             Kind::Dunnett => (
@@ -889,7 +889,7 @@ impl Method for Posthoc {
                  Bonferroni's adjustment, without assuming equal variances.",
                 VerificationLevel::ReferenceImpl,
                 vec![
-                    "Python twin in stats/ recomputing Dunn (1964) average ranks on the NIST \
+                    "Independent recomputation of Dunn (1964) average ranks on the NIST \
                      example (mean ranks 5.6, 14.0, 16.5, 5.9); the two-group case against \
                      the asymptotic Mann-Whitney p-value",
                 ],
@@ -904,9 +904,9 @@ impl Method for Posthoc {
                  model and Holm's step-down adjustment ordered by the raw p-values.",
                 VerificationLevel::ReferenceImpl,
                 vec![
-                    "Python twin in stats/ applying Holm (1979) to the NIST example: adjusted \
-                     p-values 0.019579, 0.002610, 0.829188, 0.533021, 0.023263, 0.003434 in \
-                     pair order",
+                    "Independent recomputation with SciPy 1.17 t tails applying Holm (1979) to the \
+                     NIST example: adjusted p-values 0.019579, 0.002610, 0.829188, 0.533021, \
+                     0.023263, 0.003434 in pair order",
                 ],
             ),
             Kind::BenjaminiHochberg => (
@@ -920,9 +920,9 @@ impl Method for Posthoc {
                  proportion.",
                 VerificationLevel::ReferenceImpl,
                 vec![
-                    "Python twin in stats/ applying Benjamini and Hochberg (1995) to the NIST \
-                     example: adjusted p-values 0.009789, 0.002061, 0.829188, 0.319812, \
-                     0.011632, 0.002061 in pair order",
+                    "Independent recomputation with SciPy 1.17 t tails applying Benjamini and \
+                     Hochberg (1995) to the NIST example: adjusted p-values 0.009789, 0.002061, \
+                     0.829188, 0.319812, 0.011632, 0.002061 in pair order",
                 ],
             ),
             Kind::Sidak => (
@@ -935,9 +935,9 @@ impl Method for Posthoc {
                  model and Sidak's adjustment of each pair's p-value.",
                 VerificationLevel::ReferenceImpl,
                 vec![
-                    "Python twin in stats/ applying Sidak (1967) to the NIST example: \
-                     critical value 2.998141 and adjusted p-values 0.029011, 0.002607, \
-                     0.999975, 0.844273, 0.045634, 0.004114 at the 5% level",
+                    "Independent recomputation with SciPy 1.17 t tails applying Sidak (1967) to the \
+                     NIST example: critical value 2.998141 and adjusted p-values 0.029011, \
+                     0.002607, 0.999975, 0.844273, 0.045634, 0.004114 at the 5% level",
                 ],
             ),
         };
