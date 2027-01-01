@@ -625,7 +625,7 @@ fn host_worker(
             }
             HostJob::ReadDocument { path } => HostEvent::DocumentRead {
                 result: read_document(&path).map_err(|error| error.message),
-            }
+            },
             #[cfg(target_os = "windows")]
             HostJob::ClipboardEvidence {
                 evidence,
