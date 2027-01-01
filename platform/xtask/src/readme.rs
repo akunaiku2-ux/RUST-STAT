@@ -298,7 +298,7 @@ fn check_readme(root: &Path, outcome: &mut Outcome) {
     check_links(root, &content, outcome);
     check_pictures(&content, outcome);
     check_voice(&content, outcome);
-    outcome.note("checked README.md (media embeds, links, picture pairs, voice)");
+    outcome.note("checked README.md (media embeds, links, picture pairs, voice)".to_string());
 }
 
 /// Media file types must never appear as a Markdown image or an `src`/`srcset` embed.
@@ -529,7 +529,7 @@ fn is_word_byte(byte: u8) -> bool {
 /// The advisory sync reminder of the auto-trigger matrix.
 fn check_sync(root: &Path, outcome: &mut Outcome) {
     let Ok(delta) = guard::delta(root) else {
-        outcome.note("sync check skipped (no pull request or push context)");
+        outcome.note("sync check skipped (no pull request or push context)".to_string());
         return;
     };
     let readme_touched = delta.changes.iter().any(|change| change.path == README);
