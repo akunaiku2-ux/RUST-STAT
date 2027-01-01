@@ -213,7 +213,10 @@ fn sample_variance(values: &[f64]) -> f64 {
         return f64::NAN;
     }
     let mean = sum(values) / n as f64;
-    let squares: f64 = values.iter().map(|value| (value - mean) * (value - mean)).sum();
+    let squares: f64 = values
+        .iter()
+        .map(|value| (value - mean) * (value - mean))
+        .sum();
     squares / (n - 1) as f64
 }
 
@@ -269,8 +272,15 @@ pub fn effective_sample_size(chains: &[Vec<f64>]) -> f64 {
     if m == 0 || n < 2 {
         return f64::NAN;
     }
-    let means: Vec<f64> = chains.iter().map(|chain| sum(&chain[..n]) / n as f64).collect();
-    let within: f64 = chains.iter().map(|chain| sample_variance(&chain[..n])).sum::<f64>() / m as f64;
+    let means: Vec<f64> = chains
+        .iter()
+        .map(|chain| sum(&chain[..n]) / n as f64)
+        .collect();
+    let within: f64 = chains
+        .iter()
+        .map(|chain| sample_variance(&chain[..n]))
+        .sum::<f64>()
+        / m as f64;
     if within.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) || !within.is_finite() {
         return f64::NAN;
     }
@@ -304,9 +314,5 @@ pub fn effective_sample_size(chains: &[Vec<f64>]) -> f64 {
     }
     let tau = 2.0 * pair_sum - 1.0;
     let total = (m * n) as f64;
-    if tau > 0.0 {
-        total / tau
-    } else {
-        total
-    }
+    if tau > 0.0 { total / tau } else { total }
 }
