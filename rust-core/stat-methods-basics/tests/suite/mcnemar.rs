@@ -44,7 +44,7 @@ fn odds_row(result: &MethodResult) -> (f64, f64, f64) {
 #[test]
 fn published_table() {
     // R manual, `mcnemar.test`: [[101, 33], [19, 47]].
-    let cells = [&[101.0, 33.0], &[19.0, 47.0]];
+    let cells: &[&[f64]] = &[&[101.0, 33.0], &[19.0, 47.0]];
     let result = analyse(&cells);
     assert_eq!(
         numbers(table(&result, "pairs"), "cases"),
@@ -80,7 +80,7 @@ fn published_table() {
 
 #[test]
 fn small_table() {
-    let cells = [&[20.0, 8.0], &[3.0, 12.0]];
+    let cells: &[&[f64]] = &[&[20.0, 8.0], &[3.0, 12.0]];
     let (statistic, _, p) = test_row(&analyse_with(&cells, "corrected"));
     assert_printed(statistic, "1.454545");
     assert_printed(p, "0.227800");
@@ -95,7 +95,7 @@ fn small_table() {
 
 #[test]
 fn profiles() {
-    let cells = [&[101.0, 33.0], &[19.0, 47.0]];
+    let cells: &[&[f64]] = &[&[101.0, 33.0], &[19.0, 47.0]];
     // SPSS and Stata report the exact test by default.
     for profile in [Profile::Spss, Profile::Stata] {
         let result = run(&dataset(crosstab(&cells)), &request().with_profile(profile));
@@ -111,18 +111,18 @@ fn profiles() {
 #[test]
 fn undefined_and_fractional() {
     // No discordant pairs: the chi-squared forms are undefined, the exact p-value is 1.
-    let cells = [&[10.0, 0.0], &[0.0, 10.0]];
+    let cells: &[&[f64]] = &[&[10.0, 0.0], &[0.0, 10.0]];
     let (statistic, _, p) = test_row(&analyse(&cells));
     assert!(statistic.is_nan() && p.is_nan());
     assert_eq!(test_row(&analyse_with(&cells, "exact")).2, 1.0);
     let (odds, low, _) = odds_row(&analyse(&cells));
     assert!(odds.is_nan() && low.is_nan());
     // One empty discordant cell: the exact test and the exact interval stay informative.
-    let cells = [&[10.0, 0.0], &[3.0, 12.0]];
+    let cells: &[&[f64]] = &[&[10.0, 0.0], &[3.0, 12.0]];
     assert_close(test_row(&analyse_with(&cells, "exact")).2, 0.25, 1e-12);
     assert_eq!(odds_row(&analyse_with(&cells, "exact")).0, 0.0);
     // Fractional weights: the exact test refuses, the chi-squared forms still compute.
-    let cells = [&[10.5, 3.5], &[1.5, 9.5]];
+    let cells: &[&[f64]] = &[&[10.5, 3.5], &[1.5, 9.5]];
     assert!(test_row(&analyse_with(&cells, "exact")).2.is_nan());
     assert_close(test_row(&analyse(&cells)).0, 0.2, 1e-12);
 }

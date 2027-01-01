@@ -68,7 +68,8 @@ fn published_tables() {
     assert_printed(statistic, "4.2");
     assert_eq!(df, 3.0);
     assert_printed(p, "0.2407");
-    let conditions = table(&analyse(TABLE_1), "conditions");
+    let result = analyse(TABLE_1);
+    let conditions = table(&result, "conditions");
     assert_eq!(numbers(conditions, "successes"), [4.0, 7.0, 5.0, 3.0]);
     assert_eq!(numbers(conditions, "cases"), [9.0; 4]);
 

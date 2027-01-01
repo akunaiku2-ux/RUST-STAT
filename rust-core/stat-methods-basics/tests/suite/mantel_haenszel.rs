@@ -20,7 +20,8 @@ fn analyse(strata: &[&[f64; 4]]) -> MethodResult {
 fn analyse_with(strata: &[&[f64; 4]], request: &MethodRequest) -> MethodResult {
     let (mut group, mut outcome, mut stratum, mut counts) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
-    for (s, &[a, b, c, d]) in strata.iter().enumerate() {
+    for (s, cells) in strata.iter().enumerate() {
+        let [a, b, c, d] = **cells;
         for (g, o, n) in [(1.0, 1.0, a), (1.0, 0.0, b), (0.0, 1.0, c), (0.0, 0.0, d)] {
             if n > 0.0 {
                 group.push(g);
@@ -94,7 +95,8 @@ fn published_tables() {
     assert_printed(statistic, "13.0466");
     assert_printed(p, "0.000304");
     // The strata table lists the cells and each stratum's odds ratio.
-    let strata_table = table(&analyse(STRATA_2), "strata");
+    let result = analyse(STRATA_2);
+    let strata_table = table(&result, "strata");
     assert_eq!(
         numbers(strata_table, "exposed_events"),
         [20.0, 15.0, 3.0, 12.0, 1.0]
@@ -153,7 +155,8 @@ fn validation() {
         .with_role("stratum", &["row"]);
     let (mut group, mut outcome, mut stratum, mut counts) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
-    for (s, &[a, b, c, d]) in strata.iter().enumerate() {
+    for (s, cells) in strata.iter().enumerate() {
+        let [a, b, c, d] = **cells;
         for (g, o, n) in [(1.0, 1.0, a), (1.0, 0.0, b), (0.0, 1.0, c), (0.0, 0.0, d)] {
             group.push(g);
             outcome.push(o);
