@@ -300,11 +300,28 @@ fn wait_until_closed(child: &mut Child, dialog: HWND, timeout: Duration) -> Resu
     }
 }
 
+fn dialog_path(path: &Path) -> Result<PathBuf, String> {
+    let text = path
+        .to_str()
+        .ok_or_else(|| "dialog fixture path is not valid Unicode".to_owned())?;
+    if let Some(rest) = text.strip_prefix(r"\\?\")
+        && rest.as_bytes().len() >= 2
+        && rest.as_bytes()[0].is_ascii_alphabetic()
+        && rest.as_bytes()[1] == b':'
+    {
+        // canonicalize returns a verbatim drive path on the runner. Exercise the equivalent
+        // ordinary drive form; leave UNC and every other path form untouched.
+        return Ok(PathBuf::from(rest));
+    }
+    Ok(path.to_path_buf())
+}
+
 pub fn open_file(
     child: &mut Child,
     path: &Path,
     timeout: Duration,
 ) -> Result<DialogEvidence, String> {
+    let path = dialog_path(path)?;
     let process_id = child.id();
     let title = DIALOG_TITLE.encode_utf16().collect::<Vec<_>>();
     let dialog = wait_for_dialog(child, process_id, &title, timeout)?;
@@ -313,7 +330,7 @@ pub fn open_file(
         dialog as usize,
         class_name(dialog),
     );
-    set_and_verify_path(dialog, path)?;
+    set_and_verify_path(dialog, &path)?;
     println!(
         "A009_DIALOG_PATH_VERIFIED pid={process_id} path={}",
         path.display()
@@ -322,7 +339,7 @@ pub fn open_file(
     // Queueing is not success evidence; document metadata and artifacts must still prove the Open result.
     post_click(ok)?;
     println!(
-        "A009_DIALOG_OK_CLICKED pid={process_id} hwnd={}",
+        "A009_DIALOG_OK_POSTED pid={process_id} hwnd={}",
         dialog as usize
     );
     wait_until_closed(child, dialog, Duration::from_secs(10))?;
@@ -333,6 +350,28 @@ pub fn open_file(
     Ok(DialogEvidence {
         process_id,
         hwnd: dialog as usize,
-        path: path.to_path_buf(),
+        path,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dialog_path_simplifies_only_verbatim_drive_paths() {
+        assert_eq!(
+            dialog_path(Path::new(r"\\?\D:\a\dialog-Ā.txt")).expect("verbatim drive path"),
+            PathBuf::from(r"D:\a\dialog-Ā.txt")
+        );
+        assert_eq!(
+            dialog_path(Path::new(r"D:\a\dialog-Ā.txt")).expect("ordinary drive path"),
+            PathBuf::from(r"D:\a\dialog-Ā.txt")
+        );
+        let unc = r"\\?\UNC\server\share\dialog.txt";
+        assert_eq!(
+            dialog_path(Path::new(unc)).expect("verbatim UNC remains unchanged"),
+            PathBuf::from(unc)
+        );
+    }
 }
