@@ -26,20 +26,19 @@ fn summary(values: &[f64]) -> Group {
 }
 
 fn grouped(groups: &[&[f64]]) -> DatasetBuilder {
-    let mut builder = DatasetBuilder::new();
     let values: Vec<f64> = groups.iter().flat_map(|g| g.iter().copied()).collect();
     let codes: Vec<f64> = groups
         .iter()
         .enumerate()
         .flat_map(|(i, g)| std::iter::repeat(f64::from(i as u32)).take(g.len()))
         .collect();
-    builder.numeric("x", &values).numeric("g", &codes)
+    DatasetBuilder::new().numeric("x", &values).numeric("g", &codes)
 }
 
 fn request(id: &str) -> MethodRequest {
-    MethodRequest::new(id)
-        .with_variable("variables", &[0])
-        .with_variable("group", &[1])
+    MethodRequest::new(id, "ds-1")
+        .with_role("variables", &["x"])
+        .with_role("group", &["g"])
 }
 
 /// Absolute-or-relative closeness for the printed literals below.
@@ -106,16 +105,16 @@ fn d_on_nist_groups() {
 #[test]
 fn two_groups_eta_identity() {
     let parts: [(&[f64], Option<&[f64]>); 2] = [(&A, None), (&B, None)];
-    let table = one_way(&parts);
-    let eta = eta_squared(&table, 0.05);
+    let layout = one_way(&parts);
+    let eta = eta_squared(&layout, 0.05);
     let (a, b) = (summary(&A), summary(&B));
     let contrast = pooled(a, b);
     let t = contrast.difference / contrast.se;
     near(eta.value, t * t / (t * t + contrast.df));
-    assert_close(eta.value, partial_eta_squared(&table, 0.05).value, 1e-15);
-    let mse = table.within / table.df2;
-    let classic = (table.between - table.df1 * mse) / (table.between + table.within + mse);
-    near(omega_squared(&table, 0.05).value, classic);
+    assert_close(eta.value, partial_eta_squared(&layout, 0.05).value, 1e-15);
+    let mse = layout.within / layout.df2;
+    let classic = (layout.between - layout.df1 * mse) / (layout.between + layout.within + mse);
+    near(omega_squared(&layout, 0.05).value, classic);
     assert!(eta.lower >= 0.0 && eta.lower <= eta.value && eta.value <= eta.upper);
 }
 
@@ -130,14 +129,14 @@ fn nist_and_toothgrowth_proportions() {
         &[5.8, 3.8, 6.1, 5.6, 6.2],
     ];
     let parts: Vec<(&[f64], Option<&[f64]>)> = nist.iter().map(|g| (*g, None)).collect();
-    let table = one_way(&parts);
-    let eta = eta_squared(&table, 0.05);
+    let layout = one_way(&parts);
+    let eta = eta_squared(&layout, 0.05);
     near(eta.value, 0.6457945169017832);
     near(eta.lower, 0.2136139341511512);
     near(eta.upper, 0.7580951076217496);
-    near(omega_squared(&table, 0.05).value, 0.5668325392336767);
-    near(omega_squared(&table, 0.05).lower, eta.lower);
-    near(omega_squared(&table, 0.05).upper, eta.upper);
+    near(omega_squared(&layout, 0.05).value, 0.5668325392336767);
+    near(omega_squared(&layout, 0.05).lower, eta.lower);
+    near(omega_squared(&layout, 0.05).upper, eta.upper);
 
     let result = run(&dataset(grouped(&nist)), &request(ETA_SQUARED));
     let rows = table(&result, "effect");
