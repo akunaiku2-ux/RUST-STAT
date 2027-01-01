@@ -1,14 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="720" height="320" role="img" aria-labelledby="t d">
   <title id="t">Alur kerja Nalar</title>
-  <desc id="d">Peta alur kerja Nalar. Kotak-kotak menyusun diri, garis penghubung menggambar dirinya, lalu paket kerja berjalan dari jendela ke stat-api, stat-data, dan stat-methods, pulang membawa hasil, dengan kilat pengakuan di kotak tujuan. Di baris bawah, dua penjaga xtask berpatroli bergantian di sepanjang jalur menuju paket nightly sementara kontrak JSON menyalin skema ke contracts/v1.</desc>
+  <desc id="d">Peta alur kerja Nalar dengan kru warna pastel. Kotak-kotak menyusun diri, garis penghubung menggambar dirinya, lalu paket kerja langit senja berjalan dari jendela ke stat-api, stat-data, dan stat-methods, pulang membawa hasil, dengan kilat mint di kotak tujuan. Di baris bawah, dua penjaga xtask berpatroli bergantian di sepanjang jalur menuju paket nightly sementara kontrak JSON menyalin skema ke contracts/v1.</desc>
   <style>
     text { font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; }
     .ink { fill: #17242E; }
-    .dim { fill: #44545F; }
-    .accent { fill: #075E9C; }
+    .dim { fill: #17242E; fill-opacity: 0.72; }
+    .accent { fill: #5D9CDA; }
+    .mint { fill: #6FBF98; }
     .plate { fill: #F8FAFC; stroke: #CBD5DC; stroke-width: 1; }
     .box { fill: none; stroke: #CBD5DC; stroke-width: 1.25; }
-    .ack { fill: none; stroke: #075E9C; stroke-width: 1.5; opacity: 0;
+    .ack { fill: none; stroke: #6FBF98; stroke-width: 1.5; opacity: 0;
            animation: a-ack 12s linear infinite; }
     .wire { fill: none; stroke: #CBD5DC; stroke-width: 1.25; stroke-dasharray: 30; }
     .w1 { animation: a-d30 0.5s cubic-bezier(0.33, 0, 0.25, 1) 0.6s backwards; }
@@ -38,15 +39,15 @@
     .ldot { transform-box: fill-box; transform-origin: center;
             animation: a-pulse 3.2s ease-in-out 2s infinite; }
     .pkt, .rsp, .ring, .patrol { transform-box: fill-box; transform-origin: center; }
-    .pkt { fill: #075E9C; opacity: 0; animation: a-hop1 12s linear infinite; }
+    .pkt { fill: #5D9CDA; opacity: 0; animation: a-hop1 12s linear infinite; }
     .pkt.two { animation-name: a-hop2; }
     .pkt.three { animation-name: a-hop3; }
     .rsp { fill: #17242E; opacity: 0; animation: a-ret1 12s linear infinite; }
     .rsp.two { animation-name: a-ret2; }
     .rsp.three { animation-name: a-ret3; }
-    .ring { fill: none; stroke: #075E9C; stroke-width: 1.5; opacity: 0;
+    .ring { fill: none; stroke: #5D9CDA; stroke-width: 1.5; opacity: 0;
             animation: a-ring 12s linear infinite; }
-    .patrol { fill: #075E9C; opacity: 0; animation: a-patrol 12s linear infinite; }
+    .patrol { fill: #6FBF98; opacity: 0; animation: a-patrol 12s linear infinite; }
     .patrol.two { animation: a-patrol 12s linear -6s infinite; }
     @keyframes a-fade { from { opacity: 0; } }
     @keyframes a-bar { from { transform: scaleX(0); } }
@@ -120,7 +121,7 @@
     <rect class="plate" x="1" y="1" width="718" height="318" rx="12"/>
     <text class="dim title" x="16" y="36" font-size="11" letter-spacing="2.5">ALUR KERJA NALAR</text>
     <rect class="accent hl" x="16" y="43" width="44" height="2"/>
-    <circle class="accent ldot" cx="482" cy="32" r="3"/>
+    <circle class="mint ldot" cx="482" cy="32" r="3"/>
     <g class="legend">
       <text class="dim" x="490" y="36" font-size="10">paket kerja</text>
       <path class="raildemo" d="M 565 32 H 589"/>
