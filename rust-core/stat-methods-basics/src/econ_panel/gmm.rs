@@ -419,8 +419,8 @@ fn weight_from_residuals(z_rows: &[Vec<f64>], resid: &[f64]) -> Result<Matrix, E
 /// Arellano–Bond AR(j) test on differenced-equation residuals:
 /// regress `r_t` on `r_{t-j}` (no constant) over same-entity pairs.
 fn ar_test(meta: &[(usize, usize, bool)], resid: &[f64], j: usize) -> (f64, f64, f64, f64) {
-    use std::collections::HashMap;
-    let mut map: HashMap<(usize, usize), f64> = HashMap::new();
+    use std::collections::BTreeMap;
+    let mut map: BTreeMap<(usize, usize), f64> = BTreeMap::new();
     for (r, &(e, t, is_diff)) in meta.iter().enumerate() {
         if is_diff {
             map.insert((e, t), resid[r]);

@@ -32,6 +32,7 @@ pub struct Normal {
 }
 
 impl Normal {
+    /// Creates the normal distribution with the given mean and positive standard deviation.
     pub fn new(mean: f64, sd: f64) -> Result<Self, ParameterError> {
         Ok(Self {
             mean: finite("mean", mean)?,
@@ -39,6 +40,7 @@ impl Normal {
         })
     }
 
+    /// The standard normal distribution: mean 0 and standard deviation 1.
     pub fn standard() -> Self {
         Self { mean: 0.0, sd: 1.0 }
     }
@@ -75,6 +77,7 @@ impl Continuous for Normal {
 pub struct LogNormal(Normal);
 
 impl LogNormal {
+    /// Creates the log-normal distribution from the mean and positive standard deviation of its logarithm.
     pub fn new(log_mean: f64, log_sd: f64) -> Result<Self, ParameterError> {
         Normal::new(log_mean, log_sd).map(Self)
     }
@@ -118,6 +121,7 @@ pub struct Logistic {
 }
 
 impl Logistic {
+    /// Creates the logistic distribution with the given location and positive scale.
     pub fn new(location: f64, scale: f64) -> Result<Self, ParameterError> {
         Ok(Self {
             location: finite("location", location)?,
@@ -166,6 +170,7 @@ pub struct Cauchy {
 }
 
 impl Cauchy {
+    /// Creates the Cauchy distribution with the given location and positive scale.
     pub fn new(location: f64, scale: f64) -> Result<Self, ParameterError> {
         Ok(Self {
             location: finite("location", location)?,
@@ -215,6 +220,7 @@ pub struct Weibull {
 }
 
 impl Weibull {
+    /// Creates the Weibull distribution with positive shape and scale.
     pub fn new(shape: f64, scale: f64) -> Result<Self, ParameterError> {
         Ok(Self {
             shape: positive("shape", shape)?,

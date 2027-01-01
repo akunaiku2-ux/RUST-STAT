@@ -1,7 +1,11 @@
 //! Identities that hold for every sample.
 
 use proptest::prelude::*;
+use stat_contract::MethodRequest;
+use stat_data::testing::DatasetBuilder;
 use stat_methods_basics::sample::{QuantileRule, Sample};
+
+use crate::{dataset, numbers, run, table};
 
 const RULES: [QuantileRule; 4] = [
     QuantileRule::Averaged,
@@ -128,5 +132,82 @@ proptest! {
         }
         let (lower, upper) = sample.hinges();
         prop_assert!(lower <= upper, "{} {}", lower, upper);
+    }
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(24))]
+
+    /// Row order and predictor order do not change an OLS fit.
+    #[test]
+    fn ols_invariant_to_row_and_predictor_order(
+        rows in prop::collection::vec(
+            (-20..20_i32, -20..20_i32, -20..20_i32)
+                .prop_map(|(y, a, b)| (f64::from(y) / 4.0, f64::from(a) / 4.0, f64::from(b) / 4.0)),
+            8..16,
+        ),
+    ) {
+        let build = |ordered: &[(f64, f64, f64)]| {
+            dataset(
+                DatasetBuilder::new()
+                    .numeric("y", &ordered.iter().map(|row| row.0).collect::<Vec<f64>>())
+                    .numeric("x1", &ordered.iter().map(|row| row.1).collect::<Vec<f64>>())
+                    .numeric("x2", &ordered.iter().map(|row| row.2).collect::<Vec<f64>>()),
+            )
+        };
+        let request = MethodRequest::new("general.reg.ols", "ds-1")
+            .with_role("response", &["y"])
+            .with_role("predictors", &["x1", "x2"]);
+        let estimates = |result: &crate::MethodResult| numbers(table(result, "coefficients"), "estimate");
+
+        let base = estimates(&run(&build(&rows), &request));
+        let mut reversed = rows.clone();
+        reversed.reverse();
+        let permuted = estimates(&run(&build(&reversed), &request));
+        prop_assert_eq!(base.len(), permuted.len());
+        for (a, b) in base.iter().zip(&permuted) {
+            prop_assert!(close(*a, *b), "{a} against {b} under row reversal");
+        }
+
+        let swapped_request = MethodRequest::new("general.reg.ols", "ds-1")
+            .with_role("response", &["y"])
+            .with_role("predictors", &["x2", "x1"]);
+        let swapped = estimates(&run(&build(&rows), &swapped_request));
+        prop_assert!(close(base[0], swapped[0]));
+        prop_assert!(close(base[1], swapped[2]) && close(base[2], swapped[1]));
+    }
+
+    /// Positive rescalings and shifts of either variable leave Pearson's r and p unchanged.
+    #[test]
+    fn pearson_invariant_to_location_and_scale(
+        pairs in prop::collection::vec(
+            (-20..20_i32, -20..20_i32)
+                .prop_map(|(x, y)| (f64::from(x) / 4.0, f64::from(y) / 4.0)),
+            6..14,
+        ),
+    ) {
+        let build = |transform: &dyn Fn(f64, f64) -> (f64, f64)| {
+            let transformed: Vec<(f64, f64)> = pairs.iter().map(|&(x, y)| transform(x, y)).collect();
+            let xs: Vec<f64> = transformed.iter().map(|pair| pair.0).collect();
+            let ys: Vec<f64> = transformed.iter().map(|pair| pair.1).collect();
+            dataset(
+                DatasetBuilder::new()
+                    .numeric("x", &xs)
+                    .numeric("y", &ys),
+            )
+        };
+        let request = MethodRequest::new("general.corr.pearson", "ds-1")
+            .with_role("first", &["x"])
+            .with_role("second", &["y"]);
+        let outcome = |data: &stat_data::Dataset| {
+            let result = run(data, &request);
+            let tests = table(&result, "tests");
+            (numbers(tests, "r")[0], numbers(tests, "p")[0])
+        };
+
+        let (r, p) = outcome(&build(&|x, y| (x, y)));
+        let (r2, p2) = outcome(&build(&|x, y| (5.0 + 2.0 * x, -1.0 + 0.5 * y)));
+        prop_assert!(close(r, r2), "{r} against {r2}");
+        prop_assert!(close(p, p2), "{p} against {p2}");
     }
 }

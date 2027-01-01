@@ -90,6 +90,7 @@ pub struct NoncentralChiSquared {
 }
 
 impl NoncentralChiSquared {
+    /// Creates the noncentral chi-squared distribution with positive `df` and nonnegative `noncentrality`.
     pub fn new(df: f64, noncentrality: f64) -> Result<Self, ParameterError> {
         Ok(Self {
             df: positive("degrees of freedom", df)?,
@@ -159,6 +160,7 @@ pub struct NoncentralF {
 }
 
 impl NoncentralF {
+    /// Creates the noncentral F distribution with positive degrees of freedom and nonnegative `noncentrality`.
     pub fn new(df1: f64, df2: f64, noncentrality: f64) -> Result<Self, ParameterError> {
         Ok(Self {
             df1: positive("numerator degrees of freedom", df1)?,
@@ -261,6 +263,7 @@ pub struct NoncentralT {
 }
 
 impl NoncentralT {
+    /// Creates the noncentral t distribution with positive `df` and finite noncentrality `delta`.
     pub fn new(df: f64, delta: f64) -> Result<Self, ParameterError> {
         Ok(Self {
             delta: finite("noncentrality", delta)?,

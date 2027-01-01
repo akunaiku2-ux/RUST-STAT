@@ -2,8 +2,9 @@
 
 use proptest::prelude::*;
 use stat_math::distribution::{
-    Beta, Binomial, ChiSquared, Continuous, Discrete, FisherF, Gamma, Hypergeometric,
-    NegativeBinomial, NoncentralF, NoncentralT, Poisson, StudentT, StudentizedRange,
+    Beta, Binomial, Cauchy, ChiSquared, Continuous, Discrete, FisherF, Gamma, Hypergeometric,
+    LogNormal, Logistic, NegativeBinomial, NoncentralF, NoncentralT, Normal, Poisson, StudentT,
+    StudentizedRange, Weibull,
 };
 
 /// Values spread evenly over the orders of magnitude between `10^low` and `10^high`.
@@ -132,5 +133,40 @@ proptest! {
     #[test]
     fn studentized_range_quantiles(groups in 2_u32..40, df in magnitude(0.0, 4.0), p in magnitude(-8.0, -0.01)) {
         check_inverse(&StudentizedRange::new(groups, df).unwrap(), p, 0.0, 1e-11)?;
+    }
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(64))]
+
+    #[test]
+    fn elementary_quantiles(
+        mean in -5.0..5.0_f64,
+        spread in magnitude(-2.0, 2.0),
+        shape in magnitude(-1.0, 2.0),
+        p in magnitude(-10.0, -0.3),
+    ) {
+        check_inverse(&Normal::standard(), p, 1.0, 1e-12)?;
+        check_inverse(&Normal::new(mean, spread).unwrap(), p, mean.abs() + spread, 1e-12)?;
+        check_inverse(
+            &LogNormal::new(mean * 0.1, spread.min(10.0)).unwrap(),
+            p,
+            1.0,
+            1e-11,
+        )?;
+        check_inverse(
+            &Logistic::new(mean, spread).unwrap(),
+            p,
+            mean.abs() + spread,
+            1e-12,
+        )?;
+        // The arctan form loses absolute precision far in the tails.
+        check_inverse(
+            &Cauchy::new(mean, spread).unwrap(),
+            p.max(1e-4),
+            mean.abs() + spread,
+            1e-11,
+        )?;
+        check_inverse(&Weibull::new(shape, spread).unwrap(), p, spread, 1e-12)?;
     }
 }

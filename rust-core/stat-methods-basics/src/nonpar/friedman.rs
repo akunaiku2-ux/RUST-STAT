@@ -1,6 +1,6 @@
 //! `general.nonpar.friedman`: specification in `docs/literature/nonpar.md`.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 
 use stat_contract::{
     Chart, EngineError, ErrorCode, Issue, MethodDescriptor, MethodRequest, MethodResult,
@@ -156,7 +156,7 @@ fn exact_p(blocks: &[Vec<i64>], observed: &[i64]) -> Option<f64> {
         return None;
     }
     let perms = permutations(k);
-    let mut dp: HashMap<Vec<i64>, f64> = HashMap::new();
+    let mut dp: BTreeMap<Vec<i64>, f64> = BTreeMap::new();
     dp.insert(vec![0; k - 1], 1.0);
     let mut work: u64 = 0;
     for block in blocks {
@@ -168,7 +168,7 @@ fn exact_p(blocks: &[Vec<i64>], observed: &[i64]) -> Option<f64> {
             .iter()
             .map(|perm| perm[..k - 1].iter().map(|&i| block[i]).collect())
             .collect();
-        let mut next: HashMap<Vec<i64>, f64> = HashMap::with_capacity(dp.len() * 2);
+        let mut next: BTreeMap<Vec<i64>, f64> = BTreeMap::new();
         for (state, &count) in &dp {
             for assign in &assigns {
                 let key: Vec<i64> = state.iter().zip(assign).map(|(s, x)| s + x).collect();
