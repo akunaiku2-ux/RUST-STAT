@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" width="720" height="240" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 520" width="660" height="520" role="img" aria-labelledby="t d">
   <title id="t">Tempo gerak Nalar</title>
-  <desc id="d">Kartu tempo gerak antarmuka Nalar sebagai diagram batang durasi. Garis playhead menyapu dari kiri ke kanan sejauh empat ratus milidetik dan setiap bar token terisi tepat saat playhead melewatinya, dari kilatan instant nol milidetik sampai tirai maximum empat ratus milidetik, lalu semuanya beristirahat sejenak dan mengulang dengan tenang.</desc>
+  <desc id="d">Diagram batang durasi gerak antarmuka Nalar pada skala nol sampai empat ratus milidetik. Garis playhead menyapu dari kiri ke kanan dan setiap bar token terisi tepat saat playhead melewatinya, dari kilatan instant nol milidetik sampai tirai maximum empat ratus milidetik, lalu semuanya beristirahat sejenak dan mengulang dengan tenang.</desc>
   <style>
     text { font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; }
     .ink { fill: #F3F7FA; }
@@ -9,24 +9,23 @@
     .lav { fill: #CBB9F4; }
     .plate { fill: #182129; stroke: #42515C; stroke-width: 1; }
     .rule { fill: none; stroke: #42515C; stroke-width: 1; opacity: 0.5; }
-    .track { fill: none; stroke: #42515C; stroke-width: 1; opacity: 0.35; stroke-dasharray: 2 6; }
-    .bar { transform-box: fill-box; transform-origin: left center; rx: 3; }
+    .track { fill: none; stroke: #42515C; stroke-width: 1; opacity: 0.3; stroke-dasharray: 2 6; }
+    .bar { transform-box: fill-box; transform-origin: left center; rx: 4; }
     .b1 { animation: m-fill 4.4s linear infinite; }
     .b2 { animation: m-fill2 4.4s linear infinite; }
     .b3 { animation: m-fill3 4.4s linear infinite; }
     .b4 { animation: m-fill4 4.4s linear infinite; }
     .b5 { animation: m-fill5 4.4s linear infinite; }
     .ph { fill: #A6D8FF; transform-box: fill-box; transform-origin: center;
-          animation: m-ph 4.4s linear infinite; }
+           animation: m-ph 4.4s linear infinite; }
     .phline { fill: none; stroke: #F3F7FA; stroke-width: 1; opacity: 0.3;
-              animation: m-phl 4.4s linear infinite; }
+               animation: m-phl 4.4s linear infinite; }
     .dot0 { fill: #A6D8FF; transform-box: fill-box; transform-origin: center;
-            animation: m-pulse 4.4s ease-in-out infinite; }
+             animation: m-pulse 4.4s ease-in-out infinite; }
     .title { animation: m-fade 0.7s ease-out 0.1s backwards; }
     .hl { transform-box: fill-box; transform-origin: center;
-          animation: m-bar 0.7s cubic-bezier(0.33, 0, 0.25, 1) 0.4s backwards; }
+           animation: m-bar 0.7s cubic-bezier(0.33, 0, 0.25, 1) 0.4s backwards; }
     .lbl, .val, .axis { animation: m-fade 0.8s ease-out 0.55s backwards; }
-    .axis2 { animation: m-fade 0.8s ease-out 0.75s backwards; }
     @keyframes m-fade { from { opacity: 0; } }
     @keyframes m-bar { from { transform: scaleX(0); } }
     @keyframes m-pulse {
@@ -37,14 +36,14 @@
     }
     @keyframes m-phl {
       0% { transform: translateX(0); opacity: 0.3; }
-      81.8% { transform: translateX(460px); opacity: 0.3; }
-      88% { transform: translateX(460px); opacity: 0; }
+      81.8% { transform: translateX(470px); opacity: 0.3; }
+      88% { transform: translateX(470px); opacity: 0; }
       100% { transform: translateX(0); opacity: 0; }
     }
     @keyframes m-ph {
       0% { transform: translateX(0); opacity: 1; }
-      81.8% { transform: translateX(460px); opacity: 1; }
-      88%, 100% { transform: translateX(460px); opacity: 0; }
+      81.8% { transform: translateX(470px); opacity: 1; }
+      88%, 100% { transform: translateX(470px); opacity: 0; }
     }
     @keyframes m-fill {
       0% { transform: scaleX(0); opacity: 1; }
@@ -77,43 +76,49 @@
       97%, 100% { transform: scaleX(1); opacity: 0; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .b1, .b2, .b3, .b4, .b5, .ph, .phline, .dot0, .title, .hl, .lbl, .val, .axis, .axis2 { animation: none; }
+      .b1, .b2, .b3, .b4, .b5, .ph, .phline, .dot0, .title, .hl, .lbl, .val, .axis { animation: none; }
       .ph, .phline { opacity: 0; }
     }
   </style>
   <g>
-    <rect class="plate" x="1" y="1" width="718" height="238" rx="12"/>
-    <text class="dim title" x="16" y="30" font-size="11" letter-spacing="2.5">TEMPO GERAK NALAR</text>
-    <rect class="sky hl" x="16" y="37" width="44" height="2"/>
-    <text class="dim title" x="704" y="30" font-size="10" text-anchor="end">enam token durasi</text>
+    <rect class="plate" x="1" y="1" width="658" height="518" rx="12"/>
+    <text class="dim title" x="24" y="38" font-size="11" letter-spacing="2.5">TEMPO GERAK NALAR</text>
+    <rect class="sky hl" x="24" y="46" width="44" height="2"/>
+    <text class="dim title" x="636" y="38" font-size="10" text-anchor="end">enam token durasi</text>
   </g>
   <g>
-    <path class="rule" d="M 150 46 V 214"/>
-    <path class="track" d="M 150 64 H 610 M 150 92 H 610 M 150 120 H 610 M 150 148 H 610 M 150 176 H 610 M 150 204 H 610"/>
-    <path class="rule" d="M 150 46 v 4 M 265 46 v 4 M 380 46 v 4 M 495 46 v 4 M 610 46 v 4"/>
+    <path class="rule" d="M 150 70 V 500"/>
+    <path class="rule" d="M 150 70 v 5 M 268 70 v 5 M 385 70 v 5 M 502 70 v 5 M 620 70 v 5"/>
+    <path class="track" d="M 150 108 H 620 M 150 184 H 620 M 150 260 H 620 M 150 336 H 620 M 150 412 H 620 M 150 488 H 620"/>
   </g>
   <g>
-    <circle class="dot0" cx="152" cy="68" r="3"/>
-    <text class="ink lbl" x="24" y="72" font-size="11">instant</text>
-    <text class="dim val" x="158" y="72" font-size="10">0 ms</text>
-    <rect class="sky b1" x="150" y="88" width="115" height="10"/>
-    <text class="ink lbl" x="24" y="100" font-size="11">micro</text>
-    <text class="dim val" x="273" y="100" font-size="10">100 ms</text>
-    <rect class="lav b2" x="150" y="116" width="230" height="10"/>
-    <text class="ink lbl" x="24" y="128" font-size="11">standard</text>
-    <text class="dim val" x="388" y="128" font-size="10">200 ms</text>
-    <rect class="sky b3" x="150" y="144" width="288" height="10"/>
-    <text class="ink lbl" x="24" y="156" font-size="11">panel</text>
-    <text class="dim val" x="446" y="156" font-size="10">250 ms</text>
-    <rect class="lav b4" x="150" y="172" width="345" height="10"/>
-    <text class="ink lbl" x="24" y="184" font-size="11">large</text>
-    <text class="dim val" x="503" y="184" font-size="10">300 ms</text>
-    <rect class="sky b5" x="150" y="200" width="460" height="10"/>
-    <text class="ink lbl" x="24" y="212" font-size="11">maximum</text>
-    <text class="dim val2 axis2" x="618" y="212" font-size="10">400 ms</text>
+    <text class="dim axis" x="150" y="64" font-size="10" text-anchor="middle">0</text>
+    <text class="dim axis" x="268" y="64" font-size="10" text-anchor="middle">100</text>
+    <text class="dim axis" x="385" y="64" font-size="10" text-anchor="middle">200</text>
+    <text class="dim axis" x="502" y="64" font-size="10" text-anchor="middle">300</text>
+    <text class="dim axis" x="620" y="64" font-size="10" text-anchor="middle">400 ms</text>
   </g>
   <g>
-    <path class="phline" d="M 150 46 V 214"/>
-    <circle class="ph" cx="150" cy="46" r="3"/>
+    <circle class="dot0" cx="152" cy="108" r="3.5"/>
+    <text class="ink lbl" x="24" y="113" font-size="11.5">instant</text>
+    <text class="dim val" x="162" y="113" font-size="10">0 ms</text>
+    <rect class="sky b1" x="150" y="176" width="117.5" height="16"/>
+    <text class="ink lbl" x="24" y="189" font-size="11.5">micro</text>
+    <text class="dim val" x="279.5" y="189" font-size="10">100 ms</text>
+    <rect class="lav b2" x="150" y="252" width="235" height="16"/>
+    <text class="ink lbl" x="24" y="265" font-size="11.5">standard</text>
+    <text class="dim val" x="397" y="265" font-size="10">200 ms</text>
+    <rect class="sky b3" x="150" y="328" width="293.75" height="16"/>
+    <text class="ink lbl" x="24" y="341" font-size="11.5">panel</text>
+    <text class="dim val" x="455.75" y="341" font-size="10">250 ms</text>
+    <rect class="lav b4" x="150" y="404" width="352.5" height="16"/>
+    <text class="ink lbl" x="24" y="417" font-size="11.5">large</text>
+    <text class="dim val" x="514.5" y="417" font-size="10">300 ms</text>
+    <rect class="sky b5" x="150" y="480" width="470" height="16"/>
+    <text class="ink lbl" x="24" y="493" font-size="11.5">maximum</text>
+  </g>
+  <g>
+    <path class="phline" d="M 150 74 V 500"/>
+    <circle class="ph" cx="150" cy="74" r="3"/>
   </g>
 </svg>

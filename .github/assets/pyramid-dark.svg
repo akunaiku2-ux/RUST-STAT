@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 560" width="620" height="560" role="img" aria-labelledby="t d">
+  <title id="t">Piramida prioritas katalog Nalar</title>
+  <desc id="d">Piramida bertingkat prioritas registri 882 metode Nalar. Tingkat dasar P1 penuh bicara dalam warna mint, 143 dari 143. Tingkat tengah P2 baru menyiapkan 32 dari 313, dan tingkat puncak P3 masih menunggu dengan sabar, ditandai bayangan merah muda untuk bagian yang belum diimplementasikan. Angka mengikuti dokumen status yang ditulis mesin.</desc>
+  <style>
+    text { font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; }
+    .ink { fill: #F3F7FA; }
+    .dim { fill: #F3F7FA; fill-opacity: 0.72; }
+    .mint { fill: #ABE3C9; }
+    .blush { fill: #F6BCCB; }
+    .plate { fill: #182129; stroke: #42515C; stroke-width: 1; }
+    .tier { fill: none; stroke: #42515C; stroke-width: 1.25;
+             transform-box: fill-box; transform-origin: center bottom;
+             animation: p-grow 0.9s cubic-bezier(0.33, 0, 0, 1) backwards; }
+    .t1 { animation-delay: 0.5s; } .t2 { animation-delay: 0.7s; } .t3 { animation-delay: 0.9s; }
+    .ghost { fill: #F6BCCB; opacity: 0; animation: p-fade 0.8s ease-out 1.2s backwards; }
+    .g2 { animation-delay: 1.4s; } .g3 { animation-delay: 1.6s; }
+    .solid { fill: #ABE3C9; transform-box: fill-box; transform-origin: center bottom;
+              animation: p-grow 0.8s cubic-bezier(0.33, 0, 0, 1) 1.9s backwards,
+                         p-bre 7s ease-in-out 3.5s infinite alternate; }
+    .s2 { animation-delay: 2.1s, 4s; }
+    .lead { fill: none; stroke: #42515C; stroke-width: 1; opacity: 0.5;
+             animation: p-fade 0.6s ease-out 2.4s backwards; }
+    .title { animation: p-fade 0.7s ease-out 0.1s backwards; }
+    .hl { transform-box: fill-box; transform-origin: center;
+           animation: p-bar 0.7s cubic-bezier(0.33, 0, 0.25, 1) 0.4s backwards; }
+    .num, .fam, .legend { animation: p-fade 0.8s ease-out 2.6s backwards; }
+    .foot { animation: p-fade 0.8s ease-out 3s backwards; }
+    @keyframes p-fade { from { opacity: 0; } }
+    @keyframes p-bar { from { transform: scaleX(0); } }
+    @keyframes p-grow { from { transform: scaleY(0); } }
+    @keyframes p-bre { from { opacity: 1; } to { opacity: 0.82; } }
+    @media (prefers-reduced-motion: reduce) {
+      .tier, .ghost, .solid, .title, .hl, .num, .fam, .legend, .foot, .lead { animation: none; }
+      .ghost { opacity: 0.22; }
+    }
+  </style>
+  <g>
+    <rect class="plate" x="1" y="1" width="618" height="558" rx="12"/>
+    <text class="dim title" x="24" y="38" font-size="11" letter-spacing="2.5">PRIORITAS KATALOG</text>
+    <rect class="mint hl" x="24" y="46" width="44" height="2"/>
+    <g class="legend">
+      <rect class="mint" x="402" y="56" width="10" height="10" rx="2"/>
+      <text class="dim" x="505" y="65" font-size="10" text-anchor="end">sudah bicara</text>
+      <rect class="blush" x="520" y="56" width="10" height="10" rx="2" opacity="0.35"/>
+      <text class="dim" x="596" y="65" font-size="10" text-anchor="end">menunggu</text>
+    </g>
+  </g>
+  <g>
+    <rect class="ghost g3" x="210" y="110" width="200" height="120" opacity="0.22"/>
+    <rect class="tier t3" x="210" y="110" width="200" height="120" rx="8"/>
+    <text class="dim fam" x="310" y="175" font-size="11" text-anchor="middle">426 menunggu</text>
+    <rect class="ghost g2" x="160" y="240" width="300" height="109" opacity="0.22"/>
+    <rect class="solid s2" x="160" y="349" width="300" height="11" rx="4"/>
+    <rect class="tier t2" x="160" y="240" width="300" height="120" rx="8"/>
+    <text class="dim fam" x="310" y="305" font-size="11" text-anchor="middle">281 menunggu</text>
+    <rect class="solid" x="110" y="370" width="375" height="120" rx="8"/>
+    <rect class="tier t1" x="110" y="370" width="375" height="120" rx="8"/>
+  </g>
+  <text class="ink num" x="596" y="175" font-size="14" font-weight="600" text-anchor="end">0 / 426</text>
+  <text class="ink num" x="596" y="305" font-size="14" font-weight="600" text-anchor="end">32 / 313</text>
+  <text class="ink num" x="596" y="435" font-size="14" font-weight="600" text-anchor="end">143 / 143</text>
+  <text class="dim fam" x="24" y="175" font-size="13" font-weight="600">P3</text>
+  <text class="dim fam" x="24" y="305" font-size="13" font-weight="600">P2</text>
+  <text class="dim fam" x="24" y="435" font-size="13" font-weight="600">P1</text>
+  <path class="lead" d="M 310 230 V 240 M 310 360 V 370 M 310 490 V 502 M 60 502 H 560"/>
+  <text class="dim foot" x="24" y="530" font-size="10">882 ID registri A.8 · angka mengikuti docs/STATUS.md</text>
+</svg>

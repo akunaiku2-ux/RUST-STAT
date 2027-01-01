@@ -58,6 +58,12 @@ perubahan berikutnya tetap satu suara, tetap jujur, dan tetap lulus `cargo xtask
    menunjukkan; jangan mengulang paragraf README di dalam gambar.
 7. README menyematkan lewat `<picture>` + `prefers-color-scheme` gelap dan terang plus
    fallback `<img>`; dilarang menyematkan gambar, video, GIF, screenshot, atau mockup.
+8. Portofolio membagi lima rasio agar layar HP tidak melihat deret banner yang seragam;
+   hero 720×230 pita banner, arch 640×640 persegi, motion 660×520 tegak, shelf 620×500
+   seimbang, pyramid 620×560 nyaris persegi. Konten mengisi bingkai sampai pinggir tanpa
+   zona mati kanan atau bawah, glyph dan label berdiri di margin yang bebas teks, dan
+   koordinat lulus audit tabrakan geometris (teks-teks, teks-kotak, teks-titik) sebelum
+   berkas ditulis; kartu prioritas kini bernama `pyramid-*.svg`, bukan `stack-*.svg`.
 
 ## 4. Matriks pemicu otomatis (MUST UPDATE vs SKIP)
 

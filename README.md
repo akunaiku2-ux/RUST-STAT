@@ -142,9 +142,9 @@ cargo xtask status           # dokumen status turunan
 Buku besar metodenya terbuka di [docs/progress/LEDGER-METHODS.md](docs/progress/LEDGER-METHODS.md), sumber bacaannya di [docs/literature/](docs/literature/). Pelanggaran rujukan dilaporkan dengan label `reference-failure`, dan sesumbar tanpa bukti bukan bagian dari budaya sini.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/stack-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset=".github/assets/stack-light.svg">
-  <img src=".github/assets/stack-light.svg" alt="Piramida prioritas katalog, P1 143 dari 143, P2 32 dari 313, P3 0 dari 426">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/pyramid-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/pyramid-light.svg">
+  <img src=".github/assets/pyramid-light.svg" alt="Piramida prioritas katalog, P1 143 dari 143, P2 32 dari 313, P3 0 dari 426">
 </picture>
 
 Piramida prioritasnya jujur. P1 sudah penuh bicara dalam warna mint, P2 baru menyiapkan 32 dari 313, dan P3 masih membisu dengan sabar; bayangan merah muda menandai yang menunggu giliran. Angkanya mengikuti [docs/STATUS.md](docs/STATUS.md) yang ditulis mesin, bukan selera.
