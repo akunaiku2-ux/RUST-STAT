@@ -20,6 +20,7 @@ mod ownership;
 mod portable;
 mod purity;
 mod quality;
+mod readme;
 mod registry;
 mod report;
 mod schema;
@@ -60,6 +61,7 @@ commands:
   lint-workflows   check the YAML under .github/
   purity           check that only Rust is built: src, deps, exe <file>, pkg <path>, all
   quality          check spelling, Markdown, workflows, secrets and repository hygiene
+  readme guard     check README.md and the SVG assets it embeds (structure, media, voice)
   registry         write contracts/v1/method-registry.json from master prompt A.8
   registry-check   check registry counts, additions, the engine catalog and status documents
   schemas          write contracts/v1 schemas and fixtures from stat-contract
@@ -107,6 +109,10 @@ fn run(args: &[&str]) -> Result<ExitCode, String> {
             Ok(report::publish("lint-workflows", &[step]))
         }
         ["purity", rest @ ..] => purity::run(&ci::workspace_root(), rest),
+        ["readme", "guard"] => {
+            let step = readme::step(&ci::workspace_root());
+            Ok(report::publish("readme", &[step]))
+        }
         ["quality"] => {
             let steps = quality::steps(&ci::workspace_root());
             Ok(report::publish("quality", &steps))
