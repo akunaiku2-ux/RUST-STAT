@@ -502,7 +502,7 @@ pub(crate) fn color32_to_rgba(color: Color32) -> Rgba {
 }
 
 fn set_contrast_widget(
-    widget: &mut egui::WidgetVisuals,
+    widget: &mut egui::style::WidgetVisuals,
     background: Rgba,
     foreground: Rgba,
     border: Rgba,
