@@ -2,9 +2,15 @@
 
 mod friedman;
 mod gof;
+mod ks;
+mod runs;
 mod signed;
+mod trend;
 
-pub use signed::{Signed, ZeroRule, wilcoxon};
+pub use ks::{KsOne, KsTwo, kolmogorov_sf, ks_one_sample, ks_two_sample};
+pub use runs::{Runs, runs_test};
+pub use signed::{Sign, Signed, ZeroRule, sign_interval, sign_p, sign_test, wilcoxon};
+pub use trend::{Jonckheere, Mood, jonckheere, jonckheere_p, mood_median};
 
 use stat_contract::{
     EngineError, MethodDescriptor, MethodRequest, MethodResult, OptionSpec, Profile, Reference,
@@ -33,9 +39,12 @@ const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata]
 pub(crate) fn register(registry: &mut MethodRegistry) {
     registry.register(MannWhitney);
     registry.register(KruskalWallis);
-    signed::register(registry);
     friedman::register(registry);
     gof::register(registry);
+    signed::register(registry);
+    trend::register(registry);
+    runs::register(registry);
+    ks::register(registry);
 }
 
 /// Average ranks of the values, in input order; ties share the mean of their positions.

@@ -2,9 +2,10 @@
 
 use stat_contract::{
     EngineError, ErrorCode, Issue, MethodDescriptor, MethodRequest, MethodResult, OptionSpec,
-    Profile, ValidationReport, VerificationLevel,
+    Profile, Reference, ValidationReport, VerificationLevel,
 };
 use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
+use stat_math::distribution::{Binomial, Discrete};
 use stat_math::summation::sum;
 use stat_report::{Cell, Column, Words};
 
@@ -14,6 +15,8 @@ use crate::frame::{
     Group, alpha, check_numeric, groups, level, level_option, listwise, missing_option,
     numeric_slot, result_of, split_cells, split_columns, variable, w,
 };
+
+use crate::ttest::means::Alternative;
 
 use super::{
     WORK, average_ranks, critical_bounds, critical_high, critical_low, distance_p, doubled,
@@ -103,6 +106,7 @@ pub fn wilcoxon(diffs: &[f64], rule: ZeroRule, continuity: bool) -> Signed {
 
 pub(crate) fn register(registry: &mut MethodRegistry) {
     registry.register(Wilcoxon);
+    registry.register(SignTest);
 }
 
 struct Wilcoxon;
@@ -642,4 +646,342 @@ fn wilcoxon_pair(
         estimate_reason,
         zero_reason,
     }))
+}
+
+/// The counts of a sign test and its exact p-value.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Sign {
+    /// Differences above the hypothesised value.
+    pub positive: usize,
+    /// Differences below it.
+    pub negative: usize,
+    /// Differences exactly equal to it.
+    pub zero: usize,
+    /// The exact p-value; `NaN` when there are no nonzero differences.
+    pub p: f64,
+}
+
+/// The exact binomial p-value of `positive` successes in `trials` nonzero differences.
+pub fn sign_p(positive: u64, trials: u64, alternative: Alternative) -> f64 {
+    if trials == 0 {
+        return f64::NAN;
+    }
+    let law = Binomial::new(trials, 0.5);
+    let law = match law {
+        Ok(law) => law,
+        Err(_) => return f64::NAN,
+    };
+    let below = law.cdf(positive);
+    let above = if positive == 0 {
+        1.0
+    } else {
+        law.sf(positive - 1)
+    };
+    match alternative {
+        Alternative::Greater => above,
+        Alternative::Less => below,
+        Alternative::TwoSided => (2.0 * below.min(above)).min(1.0),
+    }
+}
+
+/// The sign test of the differences: counts and the exact p-value.
+pub fn sign_test(diffs: &[f64], alternative: Alternative) -> Sign {
+    let positive = diffs.iter().filter(|&&d| d > 0.0).count();
+    let negative = diffs.iter().filter(|&&d| d < 0.0).count();
+    let zero = diffs.iter().filter(|&&d| d == 0.0).count();
+    Sign {
+        positive,
+        negative,
+        zero,
+        p: sign_p(positive as u64, (positive + negative) as u64, alternative),
+    }
+}
+
+/// The order-statistic interval for the median of the differences at level `alpha`.
+pub fn sign_interval(diffs: &[f64], alpha: f64) -> (f64, f64) {
+    if diffs.is_empty() {
+        return (f64::NAN, f64::NAN);
+    }
+    let mut sorted: Vec<f64> = diffs.to_vec();
+    sorted.sort_unstable_by(|a, b| a.total_cmp(b));
+    let n = sorted.len();
+    let mut c = 0_usize;
+    if let Ok(law) = Binomial::new(n as u64, 0.5) {
+        for k in 0..=n {
+            if law.cdf(k as u64) <= alpha / 2.0 {
+                c = k;
+            } else {
+                break;
+            }
+        }
+    }
+    (sorted[c], sorted[n - 1 - c])
+}
+
+fn reason_no_differences() -> Words {
+    w(
+        "tidak ada selisih yang dapat dihitung",
+        "there are no differences to count",
+    )
+}
+
+pub(crate) fn alternative_option() -> OptionSpec {
+    OptionSpec::choice(
+        "alternative",
+        "Hipotesis alternatif",
+        "Alternative hypothesis",
+        &["two_sided", "less", "greater"],
+        "two_sided",
+    )
+}
+
+pub(crate) fn parse_alternative(request: &MethodRequest) -> Alternative {
+    match request.option_str("alternative") {
+        Some("less") => Alternative::Less,
+        Some("greater") => Alternative::Greater,
+        _ => Alternative::TwoSided,
+    }
+}
+
+/// One sign-test row's inputs: a name, a lead, and its differences.
+struct SignRow {
+    lead: Vec<Cell>,
+    diffs: Vec<f64>,
+    decimals: u32,
+    n: f64,
+    missing: f64,
+    weighted_reason: Option<Words>,
+}
+
+struct SignTest;
+
+impl Method for SignTest {
+    fn descriptor(&self) -> MethodDescriptor {
+        MethodDescriptor::new(
+            "general.nonpar.sign_test",
+            "Uji sign",
+            "Sign test",
+        )
+        .with_description(
+            "Menguji median selisih berpasangan, atau median satu variabel terhadap nilai \
+             hipotesis, dari tanda-tanda selisihnya dengan peluang binomial eksak.",
+            "Tests the median of paired differences, or of one variable against a \
+             hypothesised value, from the signs of the differences with exact binomial \
+             probabilities.",
+        )
+        .with_profiles(&super::PROFILES)
+        .with_slot(numeric_slot(
+            FIRST,
+            "Pengukuran pertama",
+            "First measurement",
+        ))
+        .with_slot(
+            numeric_slot(SECOND, "Pengukuran kedua", "Second measurement").optional(),
+        )
+        .with_option(level_option())
+        .with_option(alternative_option())
+        .with_option(
+            OptionSpec::float("test_value", "Nilai hipotesis", "Hypothesised value", 0.0),
+        )
+        .with_option(missing_option("pairwise"))
+        .with_verification(
+            VerificationLevel::ReferenceImpl,
+            &["Independent recomputation with SciPy 1.17 binomtest and binomial sums: 7 positive, \
+              2 negative, 1 zero differences give two-sided p = 0.1796875 and median interval \
+              [-1, 6] at 95%"],
+        )
+        .with_reference(
+            Reference::new(
+                "siegel_1956",
+                "Siegel, S. (1956). Nonparametric statistics for the behavioral sciences. \
+                 McGraw-Hill.",
+                "Definisi uji sign dan peluang binomial eksaknya.",
+                "The definition of the sign test and its exact binomial probabilities.",
+            )
+            .verified(),
+        )
+    }
+
+    fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
+        let mut report = check_numeric(cx, request.role(FIRST), FIRST);
+        let second = check_numeric(cx, request.role(SECOND), SECOND);
+        for issue in second.issues {
+            report.push(issue);
+        }
+        let (first, second) = (request.role(FIRST), request.role(SECOND));
+        if !second.is_empty() && first.len() != second.len() {
+            report.push(
+                Issue::error(
+                    ErrorCode::InvalidRequest,
+                    format!(
+                        "Ada {} pengukuran pertama dan {} pengukuran kedua; jumlahnya harus sama.",
+                        first.len(),
+                        second.len()
+                    ),
+                    format!(
+                        "There are {} first and {} second measurements; the numbers must be equal.",
+                        first.len(),
+                        second.len()
+                    ),
+                )
+                .with_slot(SECOND),
+            );
+        }
+        for (_, second) in pairs(request).filter(|(first, second)| first == second) {
+            report.push(
+                Issue::error(
+                    ErrorCode::InvalidRequest,
+                    format!("Variabel \"{second}\" dipasangkan dengan dirinya sendiri."),
+                    format!("Variable \"{second}\" is paired with itself."),
+                )
+                .with_slot(SECOND)
+                .with_column(second),
+            );
+        }
+        report
+    }
+
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
+        let alpha = alpha(level(request));
+        let alternative = parse_alternative(request);
+        let test_value = request.option_f64("test_value").unwrap_or(0.0);
+        let paired = !request.role(SECOND).is_empty();
+        let mut result = result_of(self.descriptor());
+        let split_groups = groups(cx, &mut result);
+        let every = [request.role(FIRST), request.role(SECOND)].concat();
+        let mut rows: Vec<SignRow> = Vec::new();
+        for group in &split_groups {
+            if paired {
+                for (first, second) in pairs(request) {
+                    cx.check_cancelled()?;
+                    let complete = if listwise(request) {
+                        group.complete(&every)?
+                    } else {
+                        group.complete(&[first.clone(), second.clone()])?
+                    };
+                    let pair = Pair::new(cx, group, (first, second), &complete)?;
+                    let weighted_reason = if weighted(&pair.first) || weighted(&pair.second) {
+                        Some(reason_weighted())
+                    } else {
+                        None
+                    };
+                    let decimals = [
+                        scale_decimals(std::slice::from_ref(&pair.first)),
+                        scale_decimals(std::slice::from_ref(&pair.second)),
+                    ]
+                    .into_iter()
+                    .max()
+                    .unwrap_or(2);
+                    rows.push(SignRow {
+                        lead: pair.lead.clone(),
+                        diffs: pair.differences(),
+                        decimals,
+                        n: pair.first.values.values.len() as f64,
+                        missing: pair.first.values.missing,
+                        weighted_reason,
+                    });
+                }
+            } else {
+                for name in request.role(FIRST) {
+                    cx.check_cancelled()?;
+                    let complete = group.complete(&[name.clone()])?;
+                    let label = variable(&cx.data, name);
+                    let values = group.values(name, |_| true, |row| complete[row])?;
+                    let n = values.values.len() as f64;
+                    let missing = values.missing;
+                    let weighted_reason = values
+                        .weights
+                        .as_ref()
+                        .is_some_and(|weights| weights.iter().any(|&weight| weight != 1.0))
+                        .then(|| reason_weighted());
+                    let unit = Unit::new(vec![label.clone().into()], label.clone(), values);
+                    let decimals = scale_decimals(std::slice::from_ref(&unit));
+                    let mut lead = split_cells(&group.split);
+                    lead.push(label.into());
+                    rows.push(SignRow {
+                        lead,
+                        diffs: unit
+                            .values
+                            .values
+                            .iter()
+                            .map(|&x| x - test_value)
+                            .collect(),
+                        decimals,
+                        n,
+                        missing,
+                        weighted_reason,
+                    });
+                }
+            }
+        }
+
+        let decimals = rows.iter().map(|row| row.decimals).max().unwrap_or(2);
+        let mut lead = split_columns(&cx.data);
+        lead.push(Column::text("comparison", w("Perbandingan", "Comparison")));
+        let mut cases = table("cases", w("Kasus", "Cases"), &lead)
+            .column(Column::int("n", w("N", "N")))
+            .column(Column::int("missing", w("Hilang", "Missing")));
+        let mut tests = table(
+            "tests",
+            w("Uji sign", "Sign test"),
+            &lead,
+        )
+        .column(Column::int("positive", w("Positif", "Positive")))
+        .column(Column::int("negative", w("Negatif", "Negative")))
+        .column(Column::int("zero", w("Nol", "Zero")))
+        .column(Column::num("median", w("Median", "Median"), decimals))
+        .column(Column::num("ci_lower", w("IK bawah", "CI lower"), decimals))
+        .column(Column::num("ci_upper", w("IK atas", "CI upper"), decimals))
+        .column(Column::p("p", w("p", "p")));
+        tests.note(w(
+            "Selisih nol dihitung tetapi tidak masuk ke binomial; mediannya adalah median \
+             semua selisih dan selangnya dari urutan statistik tanda.",
+            "Zero differences are counted but excluded from the binomial; the median is the \
+             median of all differences and its interval comes from the sign order statistics.",
+        ));
+
+        for row in &rows {
+            cx.check_cancelled()?;
+            let with = |cells: &[Cell]| [row.lead.as_slice(), cells].concat();
+            cases.row(with(&[
+                Cell::Number(row.n),
+                Cell::Number(row.missing),
+            ]));
+            if let Some(reason) = &row.weighted_reason {
+                tests.row(with(&vec![Cell::Undefined(reason.clone()); 7]));
+                continue;
+            }
+            if row.diffs.is_empty() {
+                let reason = reason_no_differences();
+                tests.row(with(&vec![Cell::Undefined(reason); 7]));
+                continue;
+            }
+            let core = sign_test(&row.diffs, alternative);
+            let mut sorted = row.diffs.clone();
+            sorted.sort_unstable_by(|a, b| a.total_cmp(b));
+            let median = median_sorted(&sorted);
+            let (lower, upper) = sign_interval(&row.diffs, alpha);
+            let p_cell = if core.p.is_nan() {
+                Cell::Undefined(reason_zero_variance())
+            } else {
+                Cell::Number(core.p)
+            };
+            tests.row(with(&[
+                Cell::Number(core.positive as f64),
+                Cell::Number(core.negative as f64),
+                Cell::Number(core.zero as f64),
+                Cell::Number(median),
+                Cell::Number(lower),
+                Cell::Number(upper),
+                p_cell,
+            ]));
+        }
+        result.push(cases.build());
+        result.push(tests.build());
+        Ok(result)
+    }
 }

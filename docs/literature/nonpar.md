@@ -261,9 +261,112 @@ SciPy manual: counts `16 18 16 14 12 12`, `X2 = 2.0`, `p = 0.849145036` (printed
   count of 0 with a positive observed count (statistic undefined, reason shown); probabilities
   of the wrong length, negative, or not summing to 1 without rescaling (validation errors).
 
+
+## P2 additions (C-209)
+
+Six further methods, in A.8 order: `general.nonpar.sign_test`, `mood_median`,
+`jonckheere_terpstra`, `runs_test`, `ks_two_sample`, `ks_one_sample`. The shared conventions
+above continue to apply (average ranks, exact equality for ties, weighted rank sets refused,
+missing values by the shared option). New verified DOIs: Mood (1954)
+`10.1214/aoms/1177728719`; Jonckheere (1954) `10.1093/biomet/41.1-2.133`; Terpstra (1952)
+`10.1016/s1385-7258(52)50043-x`; Wald & Wolfowitz (1940) `10.1214/aoms/1177731909`; Massey
+(1951) `10.1080/01621459.1951.10500769`. Siegel (1956) is cited for the sign test without a
+DOI, following the Cohen (1988) precedent.
+
+### Sign test
+
+Paired mode mirrors the Wilcoxon slots (`first`, `second`): with a second variable the
+differences are first minus second; without one, each first variable is compared with the
+`test_value` option (default 0). Zero differences are counted and reported but excluded from
+the binomial count `n`; with `k` positive differences the exact p-value under the
+`alternative` option is `P(X >= k)` (greater), `P(X <= k)` (less), or twice the smaller tail
+capped at 1 (two-sided), for `X ~ Binomial(n, 1/2)` — the distance-based and doubled-tail
+conventions coincide by symmetry. The estimate is the sample median of all differences
+(including zeros) with the sign interval from the binomial tails: with
+`c = max{k : P(X <= k) <= alpha/2}` over `Binomial(n_all, 1/2)`, the interval is the pair of
+order statistics at positions `c+1` and `n_all - c` (the extremes when no `c` qualifies).
+Anchor (SciPy 1.17 `binomtest` agrees): differences `[3,-1,2,5,-2,7,1,4,0,6]` give 7 positive,
+2 negative, 1 zero; two-sided p = 0.1796875, greater p = 0.08984375; median 2.5, 95% interval
+[-1, 6].
+
+### Mood's median test
+
+For `k >= 2` independent groups the grand median of the pooled values splits each group into
+values above it and values at or below it ("below" ties, as in SciPy's `median_test`). The
+statistic is Pearson's chi-squared of the 2-by-k table on `k-1` degrees of freedom, without
+Yates' correction (SciPy's `correction=False`; stated here because the 2-group value differs).
+Anchors (SciPy 1.17 `median_test`, `correction=False`): groups `[1,3,4,6,9,12]` and
+`[2,5,7,8,10,15,20]` give table `[[2,4],[4,3]]`, grand median 7, chi2 = 0.736961, p =
+0.390636; the three groups `[1,2,9,20]`, `[3,4,5,6,25]`, `[7,8,10,11,12,30]` give
+`[[2,1,4],[2,4,2]]`, median 8, chi2 = 2.410714, p = 0.299585.
+
+### Jonckheere-Terpstra test
+
+The groups are ordered as they occur. With `U_ij = #{a in i, b in j : a < b} + (1/2) #{a = b}`
+for `i < j`, the statistic is `J = sum_ij U_ij`, with `E[J] = (N^2 - sum n_i^2)/4`. The
+variance is the exact permutation variance conditional on the pooled values (ties included).
+It is computed by decomposing `J` over ordered item pairs and collecting the seven covariance
+classes (identical, reversed, share-first, share-second, two chain orders, disjoint); the
+coefficients are the group-size probabilities
+`Theta = sum_{i<j} n_i n_j / (N(N-1))`, `Theta2a`, `Theta2b`, `Theta3`, `Theta4` (for disjoint
+pairs, the conditional factor `((N-2)^2 - sum n_i^2 + 2 n_i + 2 n_j - 2) / (2 (N-2)(N-3))`
+summed over group pairs), and the item sums reduce to one pass over the distinct pooled
+values with their below/equal/above counts. This derived variance was verified against brute
+force permutation enumeration on 15 small cases (with and without ties, 2 to 4 groups), where
+textbook tie-correction formulas in secondary sources disagreed with the enumeration. The
+standardised statistic is judged by the normal distribution; the `alternative` option
+(two-sided default, `greater` = increasing trend, `less` = decreasing) selects the tail.
+Anchors: groups `[1,3,4]`, `[2,5,6]`, `[7,8,9]` give J = 25, E = 13.5, Var = 20.25, z =
+2.555556, two-sided p = 0.010602; the tied groups `[1,2,2]`, `[2,3]`, `[3,4,4,5]` give J =
+24.5, E = 13, Var = 18.607143, z = 2.665987, two-sided p = 0.007676.
+
+### Runs test
+
+The sequence of a variable (in case order, within each split group) is dichotomised by the
+`split` option: at the median (default), the mean, or the `test_value` option. Values equal
+to the cut are dropped and reported in the count. With `R` runs and `n1`, `n2` values on the
+two sides, `E[R] = 2 n1 n2/(n1+n2) + 1` and
+`Var[R] = 2 n1 n2 (2 n1 n2 - n1 - n2) / ((n1+n2)^2 (n1+n2-1))`. When the state count of the
+forward probability recursion over `(a, b, last, R)` fits the shared work budget, the exact
+p-value is reported: the doubled smaller tail of the exact runs distribution (the
+arrangement count, conditional on `n1` and `n2`). Otherwise the asymptotic p-value uses `z`
+with the continuity correction toward the mean. The table states which basis each p-value
+has. Anchors: the sequence `1,1,0,1,0,0,1,1,1,0` dichotomised at its median has R = 6,
+n1 = 6, n2 = 4, E = 5.8, Var = 2.026667, exact p = 1 (doubled smaller tail 1.19 capped),
+asymptotic z = -0.210732 (p = 0.833097); the alternating sequence of twelve has R = 12,
+n1 = n2 = 6, exact p = 0.004329 (`4/924`), asymptotic z = 2.724885 (p = 0.006432). Both exact
+values were recomputed by integer enumeration (`math.comb` over the arrangement counts).
+
+### Kolmogorov-Smirnov tests
+
+The Kolmogorov survival function `Q(lambda)` is evaluated by its two classical series
+(`2 sum (-1)^(k-1) exp(-2 k^2 lambda^2)` for `lambda >= 1`, and
+`1 - sqrt(2 pi)/lambda sum_j exp(-(2j+1)^2 pi^2 / (8 lambda^2))` below), matching SciPy's
+`special.kolmogorov` to machine precision on a grid.
+
+One sample: `D+`, `D-` and `D` against the hypothesised distribution chosen by the
+`distribution` option — normal (`mean`, `sd`), uniform (`location`, `scale`), or exponential
+(`location`, `scale`) — with the asymptotic p-value `Q(sqrt(n) D)`, matching SciPy's
+`kstest(..., method='asymp')` exactly. Anchor: `[-1.5,-0.4,0.2,0.9,1.4,2.2,-0.9,0.5]` against
+the standard normal gives D+ = 0.065940, D- = 0.204260, p = 0.892322.
+
+Two samples: exactly two groups are required. The asymptotic p-value is `Q(sqrt(ne) D)` with
+`ne = n1 n2/(n1+n2)`. The exact p-value is conditional on the pooled values: distinct pooled
+values are processed in increasing order, the split of each tie group between the samples is
+hypergeometric, and a dynamic program over the cumulative counts `(i, j)` keeps only states
+with `|i n2 - j n1| < Dnum`, where `Dnum = D n1 n2` is an integer; the exact p-value is one
+minus the surviving probability. It is skipped (with a reason) over the work budget. Without
+ties this reproduces SciPy's `ks_2samp(..., method='exact')`; with ties it is the correct
+conditional permutation value, where SciPy's exact method (which assumes no ties) differs.
+Anchors: `[1.2,2.5,3.1,4.0,5.5,7.9]` against `[0.5,1.8,4.4,6.2,8.8,9.9,11.0]` gives D =
+0.428571, exact p = 0.433566 (SciPy exact and brute-force enumeration agree), asymptotic p =
+0.593080; the tied samples `[1,2,2,5]` and `[2,2,3,4,6]` give D = 0.35, exact conditional p =
+86/126 = 0.682540 (brute-force enumeration of the 126 assignments), asymptotic p = 0.948308.
+
 ## References
 
 Bibliography entries (all DOI-verified 2026-12-25, see `docs/research/methods-bibliography.md`,
 section C-107/C-108): Mann & Whitney (1947), Wilcoxon (1945), Kruskal & Wallis (1952),
 Friedman (1937), Iman & Davenport (1980), Kendall & Babington Smith (1939), Pratt (1959),
-Hodges & Lehmann (1963), Bauer (1972), Divine et al. (2018), Pearson (1900).
+Hodges & Lehmann (1963), Bauer (1972), Divine et al. (2018), Pearson (1900), Siegel (1956),
+Mood (1954), Jonckheere (1954), Terpstra (1952), Wald & Wolfowitz (1940), Massey (1951) (C-209).
