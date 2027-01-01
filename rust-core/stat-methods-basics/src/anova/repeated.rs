@@ -149,6 +149,9 @@ fn f_test(ss: f64, df: f64, error_ss: f64, error_df: f64) -> Test {
     Test::new(f, df, error_df)
 }
 
+/// Subject blocks by between-group code: between code (if any) and subjects-by-times rows.
+type Blocks = Vec<(Option<usize>, Vec<Vec<f64>>)>;
+
 /// The rows of the subjects-by-times matrix of one outcome in one section: subjects in
 /// order of appearance, times likewise. `Err` carries the reason as words when the
 /// layout is not complete and balanced.
@@ -158,7 +161,7 @@ fn matrix(
     within: &str,
     subject: &str,
     between: Option<&str>,
-) -> Result<Vec<(Option<usize>, Vec<Vec<f64>>)>, Words> {
+) -> Result<Blocks, Words> {
     let outcome_column = group.data.column(outcome).ok_or_else(reason_unbalanced)?;
     let values = outcome_column.numeric().ok_or_else(reason_unbalanced)?;
     let within_codes = group
@@ -239,7 +242,7 @@ fn matrix(
     if subjects.len() < 2 || times.len() < 2 {
         return Err(reason_unbalanced());
     }
-    let mut blocks: Vec<(Option<usize>, Vec<Vec<f64>>)> = Vec::new();
+    let mut blocks: Blocks = Vec::new();
     for (row, cell) in cells.into_iter().enumerate() {
         if cell.len() != times.len() || cell.iter().any(Option::is_none) {
             return Err(reason_unbalanced());
