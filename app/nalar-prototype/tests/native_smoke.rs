@@ -79,12 +79,7 @@ fn finite_number(value: &Value, field: &str) -> f64 {
     number
 }
 
-fn verify_system_evidence(
-    evidence_dir: &Path,
-    triple: &str,
-    lane: &str,
-    capture_revision: u64,
-) {
+fn verify_system_evidence(evidence_dir: &Path, triple: &str, lane: &str, capture_revision: u64) {
     let path = evidence_dir.join("system.json");
     let bytes = std::fs::read(&path).expect("read fresh native system evidence");
     let system: Value = serde_json::from_slice(&bytes).expect("parse native system evidence");
