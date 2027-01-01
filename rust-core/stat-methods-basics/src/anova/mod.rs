@@ -1,9 +1,13 @@
 //! `general.anova`. Specification: `docs/literature/anova.md`.
 
+mod contrasts;
 pub mod crossed;
 mod factorial;
+mod nway;
 mod oneway;
+mod repeated;
 pub mod variation;
+mod welch_oneway;
 
 use stat_contract::{Profile, Reference};
 use stat_data::method::MethodRegistry;
@@ -18,6 +22,12 @@ pub(crate) fn register(registry: &mut MethodRegistry) {
     registry.register(Factorial(Kind::TwoWay));
     registry.register(Factorial(Kind::Ancova));
     registry.register(Factorial(Kind::Manova));
+    registry.register(welch_oneway::WelchOneWay);
+    registry.register(repeated::RepeatedMeasures);
+    registry.register(repeated::MixedDesign);
+    registry.register(nway::NwayFactorial);
+    registry.register(contrasts::PlannedContrasts);
+    registry.register(contrasts::PolynomialTrend);
 }
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];

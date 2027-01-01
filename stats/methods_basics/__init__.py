@@ -4,7 +4,16 @@ Modules mirror the Rust crate layout: `assumptions`, `crosstabs`, `descriptives`
 plus the `registry` mapping contracted method IDs to implementations.
 """
 
-from . import assumptions, crosstabs, descriptives, registry, ttest
+from . import anova, assumptions, crosstabs, descriptives, registry, ttest
+from .anova import (
+    contrast_coefficients,
+    mixed_design,
+    nway_factorial,
+    planned_contrast,
+    polynomial_trend,
+    repeated_measures,
+    welch_oneway,
+)
 from .assumptions import (
     anderson_darling,
     box_m,
@@ -49,6 +58,14 @@ __all__ = [
     "robust_location",
     "weighted_statistics",
     "ttest",
+    "anova",
+    "contrast_coefficients",
+    "mixed_design",
+    "nway_factorial",
+    "planned_contrast",
+    "polynomial_trend",
+    "repeated_measures",
+    "welch_oneway",
     "exact_binomial",
     "hotelling_t2",
     "one_proportion_z",

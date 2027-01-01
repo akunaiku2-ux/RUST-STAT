@@ -9,7 +9,7 @@ recomputation, `property_only` where no trusted implementation exists.
 
 from __future__ import annotations
 
-from . import assumptions, crosstabs, descriptives, ttest
+from . import anova, assumptions, crosstabs, descriptives, ttest
 
 METHODS = {
     "general.assumptions.anderson_darling": {
@@ -149,6 +149,52 @@ METHODS = {
         "references": [
             "10.1214/aoms/1177732979",  # Hotelling (1931)
             "10.1002/9781118391686",  # Rencher & Christensen (2012)
+        ],
+        "verification": "reference_impl",
+    },
+    "general.anova.welch_oneway": {
+        "function": anova.welch_oneway,
+        "references": [
+            "10.1093/biomet/38.3-4.330",  # Welch (1951)
+            "10.5334/irsp.198",  # Delacre et al. (2019)
+        ],
+        "verification": "reference_impl",
+    },
+    "general.anova.repeated_measures": {
+        "function": anova.repeated_measures,
+        "references": [
+            "10.1007/BF02289823",  # Greenhouse & Geisser (1959)
+            "10.3102/10769986001001069",  # Huynh & Feldt (1970)
+        ],
+        "verification": "published",
+    },
+    "general.anova.mixed_design": {
+        "function": anova.mixed_design,
+        "references": [
+            "10.1007/BF02289823",  # Greenhouse & Geisser (1959)
+            "10.3102/10769986001001069",  # Huynh & Feldt (1970)
+        ],
+        "verification": "reference_impl",
+    },
+    "general.anova.nway_factorial": {
+        "function": anova.nway_factorial,
+        "references": [
+            "10.1023/A:1023260610025",  # Langsrud (2003)
+        ],
+        "verification": "published",
+    },
+    "general.anova.planned_contrasts": {
+        "function": anova.planned_contrast,
+        "references": [
+            "10.1214/aoms/1177703869",  # Abelson & Tukey (1963)
+            "10.2307/2289419",  # Rosenthal & Rosnow (1987)
+        ],
+        "verification": "published",
+    },
+    "general.anova.polynomial_trend_contrasts": {
+        "function": anova.polynomial_trend,
+        "references": [
+            "10.2307/2289419",  # Rosenthal & Rosnow (1987)
         ],
         "verification": "reference_impl",
     },
