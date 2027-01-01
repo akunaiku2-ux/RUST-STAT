@@ -219,14 +219,20 @@ fn show_controls(root: &mut Ui, state: &AppState, intents: &mut Vec<Intent>) {
 }
 
 fn show_status(ui: &mut Ui, state: &AppState, diagnostics: &UiDiagnostics) {
+    let label = t(state.locale, "Status aplikasi", "Application status");
     let status = ui.scope_builder(
         UiBuilder::new()
             .accessibility_role(Role::Status)
-            .accessibility_label(t(state.locale, "Status aplikasi", "Application status")),
+            .accessibility_label(label),
         |ui| {
             ui.label(notice_text(state));
         },
     );
+    // A hover-only scope does not fill AccessKit bounds automatically. Publish its real rect so
+    // UIA clients can locate the live region instead of receiving an empty 0×0 bounding box.
+    status
+        .response
+        .widget_info(|| WidgetInfo::labeled(Role::Status, true, label));
     ui.ctx().accesskit_node_builder(status.response.id, |node| {
         node.set_live(egui::accesskit::Live::Polite);
         node.set_live_atomic();
@@ -702,6 +708,12 @@ mod tests {
             status.accesskit_node().live(),
             egui::accesskit::Live::Polite
         );
+        assert!(status.accesskit_node().is_live_atomic());
+        let bounds = status
+            .accesskit_node()
+            .raw_bounds()
+            .expect("status live region must expose its real bounds");
+        assert!(bounds.x1 > bounds.x0 && bounds.y1 > bounds.y0);
     }
 
     #[test]
