@@ -192,6 +192,70 @@ pub fn wgpu_configuration(
     }
 }
 
+type SmokeFailure = Arc<Mutex<Option<String>>>;
+
+/// Tracks only acknowledgements from the worker. Requesting an artifact never marks it complete.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+struct SmokeProgress {
+    capture_revision: Option<u64>,
+    clipboard_revision: Option<u64>,
+    capture_written: bool,
+    clipboard_written: bool,
+    failure: Option<String>,
+}
+
+impl SmokeProgress {
+    fn capture_requested(&mut self, revision: u64) {
+        self.capture_revision = Some(revision);
+        self.capture_written = false;
+    }
+
+    fn clipboard_requested(&mut self, revision: u64) {
+        self.clipboard_revision = Some(revision);
+        self.clipboard_written = false;
+    }
+
+    fn ready(&self) -> bool {
+        self.failure.is_none()
+            && self.capture_written
+            && self
+                .clipboard_revision
+                .is_none_or(|_| self.clipboard_written)
+    }
+
+    fn close_requested(&self) -> bool {
+        self.failure.is_some() || self.ready()
+    }
+
+    fn capture_written(&mut self, revision: u64) -> Result<bool, String> {
+        if self.capture_revision != Some(revision) {
+            return Err(format!(
+                "stale/unexpected capture acknowledgement: expected {:?}, got {revision}",
+                self.capture_revision
+            ));
+        }
+        self.capture_written = true;
+        Ok(self.ready())
+    }
+
+    fn clipboard_written(&mut self, revision: u64) -> Result<bool, String> {
+        if self.clipboard_revision != Some(revision) {
+            return Err(format!(
+                "stale/unexpected clipboard acknowledgement: expected {:?}, got {revision}",
+                self.clipboard_revision
+            ));
+        }
+        self.clipboard_written = true;
+        Ok(self.ready())
+    }
+
+    fn fail(&mut self, error: String) {
+        if self.failure.is_none() {
+            self.failure = Some(error);
+        }
+    }
+}
+
 pub struct PrototypeApp {
     state: AppState,
     host: EframeHost,
@@ -207,9 +271,8 @@ pub struct PrototypeApp {
     system_query_requested: bool,
     smoke_dialog_requested: bool,
     smoke_capture_requested: bool,
-    #[cfg(target_os = "windows")]
-    smoke_system_recorded: bool,
-    smoke_close: bool,
+    smoke_progress: SmokeProgress,
+    smoke_failure: SmokeFailure,
 }
 
 impl PrototypeApp {
@@ -219,6 +282,7 @@ impl PrototypeApp {
         renderer: RendererPreference,
         adapter_log: AdapterLog,
         smoke: SmokeMode,
+        smoke_failure: SmokeFailure,
     ) -> Result<Self, String> {
         let (mut host, events) =
             EframeHost::new(ctx.clone(), output_dir).map_err(|error| error.message)?;
@@ -260,9 +324,8 @@ impl PrototypeApp {
             system_query_requested: false,
             smoke_dialog_requested: false,
             smoke_capture_requested: false,
-            #[cfg(target_os = "windows")]
-            smoke_system_recorded: false,
-            smoke_close: false,
+            smoke_progress: SmokeProgress::default(),
+            smoke_failure,
         })
     }
 
@@ -287,6 +350,19 @@ impl PrototypeApp {
             HostCapability::Unavailable,
             error.message
         ));
+    }
+
+    fn fail_smoke(&mut self, error: impl Into<String>) {
+        if !self.smoke.enabled() {
+            return;
+        }
+        let error = error.into();
+        eprintln!("NALAR_SMOKE_ERROR {error}");
+        self.smoke_progress.fail(error.clone());
+        *self
+            .smoke_failure
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(error);
     }
 
     #[cfg(target_os = "windows")]
@@ -322,14 +398,22 @@ impl PrototypeApp {
     }
 
     #[cfg(target_os = "windows")]
-    fn record_system_evidence(&mut self, capture_revision: u64) {
-        if !self.smoke.enabled()
-            || self.smoke_system_recorded
-            || self.state.theme != ThemeChoice::System
+    fn capture_system_evidence(
+        &self,
+        capture_revision: u64,
+    ) -> Result<Option<SystemEvidence>, crate::host::HostError> {
+        let required = self.smoke.enabled();
+        if self.state.theme != ThemeChoice::System
             || self.state.accent_override
             || !self.state.system_theme_applied
         {
-            return;
+            return if required {
+                Err(crate::host::HostError::new(
+                    "smoke capture requires an applied, unoverridden system theme/accent",
+                ))
+            } else {
+                Ok(None)
+            };
         }
         let (Some(theme), Some(accent), Some(application), Some(dpi_scale)) = (
             self.state.system_theme.clone(),
@@ -337,36 +421,71 @@ impl PrototypeApp {
             self.state.system_accent_application.clone(),
             self.state.system_dpi_scale,
         ) else {
-            return;
+            return if required {
+                Err(crate::host::HostError::new(
+                    "smoke capture is missing theme, accent, application, or DPI query results",
+                ))
+            } else {
+                Ok(None)
+            };
         };
-        // Record at most once. Missing/invalid evidence fails the independent integration test.
-        self.smoke_system_recorded = true;
         let context = self.host.context();
-        let Some(native_pixels_per_point) = context.native_pixels_per_point() else {
-            self.record_error(crate::host::HostError::new(
+        let native_pixels_per_point = context.native_pixels_per_point().ok_or_else(|| {
+            crate::host::HostError::new(
                 "eframe did not provide native_pixels_per_point for the real owner window",
-            ));
-            return;
-        };
+            )
+        })?;
         let pixels_per_point = context.pixels_per_point();
         let zoom_factor = context.zoom_factor();
-        if !native_pixels_per_point.is_finite()
+        if !dpi_scale.is_finite()
+            || dpi_scale <= 0.0
+            || !native_pixels_per_point.is_finite()
             || native_pixels_per_point <= 0.0
             || !pixels_per_point.is_finite()
             || pixels_per_point <= 0.0
             || !zoom_factor.is_finite()
             || zoom_factor <= 0.0
+            || !self.state.font_scale.is_finite()
+            || self.state.font_scale <= 0.0
         {
-            self.record_error(crate::host::HostError::new(
+            return Err(crate::host::HostError::new(
                 "eframe returned invalid native/zoom pixels-per-point diagnostics",
             ));
-            return;
         }
         let visuals = context.global_style().visuals.clone();
-        let evidence = SystemEvidence {
-            // Bind the system readback to the exact asynchronous PNG capture request. The model
-            // revision can advance while the screenshot callback and worker are in flight.
+        let observed_selection_background = color32_to_rgba(visuals.selection.bg_fill);
+        let observed_selection_foreground = color32_to_rgba(visuals.selection.stroke.color);
+        let observed_hyperlink = color32_to_rgba(visuals.hyperlink_color);
+        let observed_panel_fill = color32_to_rgba(visuals.panel_fill);
+        let observed_text = color32_to_rgba(visuals.widgets.noninteractive.fg_stroke.color);
+        let model_accent = Rgba::rgb(
+            self.state.accent[0],
+            self.state.accent[1],
+            self.state.accent[2],
+        );
+        let theme_applied = match &theme {
+            crate::system::SystemTheme::Light => !visuals.dark_mode,
+            crate::system::SystemTheme::Dark => visuals.dark_mode,
+            crate::system::SystemTheme::HighContrast(colors) => {
+                observed_panel_fill == colors.window
+                    && color32_to_rgba(visuals.window_fill) == colors.window
+                    && observed_text == colors.window_text
+            }
+        };
+        let accent_applied = observed_selection_background == application.selection_background
+            && observed_selection_foreground == application.selection_foreground
+            && observed_hyperlink == application.hyperlink
+            && model_accent == application.model_accent;
+        if required && (!theme_applied || !accent_applied) {
+            return Err(crate::host::HostError::new(format!(
+                "system readback does not match the host decision (theme={theme_applied}, accent={accent_applied})"
+            )));
+        }
+        Ok(Some(SystemEvidence {
+            // This exact value travels in CaptureRequest and is checked again by the worker.
             revision: capture_revision,
+            theme_applied,
+            accent_applied,
             theme,
             accent,
             dpi_scale,
@@ -375,21 +494,13 @@ impl PrototypeApp {
             zoom_factor,
             font_scale: self.state.font_scale,
             application,
-            model_accent: Rgba::rgb(
-                self.state.accent[0],
-                self.state.accent[1],
-                self.state.accent[2],
-            ),
-            observed_selection_background: color32_to_rgba(visuals.selection.bg_fill),
-            observed_selection_foreground: color32_to_rgba(visuals.selection.stroke.color),
-            observed_hyperlink: color32_to_rgba(visuals.hyperlink_color),
-            observed_panel_fill: color32_to_rgba(visuals.panel_fill),
-            observed_text: color32_to_rgba(visuals.widgets.noninteractive.fg_stroke.color),
-        };
-        match self.host.record_system_evidence(evidence) {
-            Ok(report) => self.record_report(report),
-            Err(error) => self.record_error(error),
-        }
+            model_accent,
+            observed_selection_background,
+            observed_selection_foreground,
+            observed_hyperlink,
+            observed_panel_fill,
+            observed_text,
+        }))
     }
 
     fn adapter_summary(&self) -> String {
@@ -439,22 +550,54 @@ impl PrototypeApp {
                     );
                     self.state.notice = Notice::Artifact(message.clone());
                     self.diagnostics.host_reports.push(message);
-                    if self.smoke.enabled() && kind == "PNG" {
-                        self.smoke_close = true;
+                    if self.smoke.enabled() && kind == "Clipboard" {
+                        match self.smoke_progress.clipboard_written(revision) {
+                            Ok(_) => {}
+                            Err(error) => self.fail_smoke(error),
+                        }
+                    }
+                }
+                HostEvent::CaptureWritten {
+                    revision,
+                    png_path,
+                    png_sha256,
+                    metadata_path,
+                    system_path,
+                    system_sha256,
+                } => {
+                    let message = format!(
+                        "Capture rev={revision} png={} sha256={png_sha256} metadata={} system={:?} system_sha256={:?}",
+                        png_path.display(),
+                        metadata_path.display(),
+                        system_path,
+                        system_sha256,
+                    );
+                    self.state.notice = Notice::Artifact(message.clone());
+                    self.diagnostics.host_reports.push(message);
+                    if self.smoke.enabled() {
+                        #[cfg(target_os = "windows")]
+                        if system_path.is_none() || system_sha256.is_none() {
+                            self.fail_smoke(format!(
+                                "capture rev={revision} acknowledged without system evidence"
+                            ));
+                        }
+                        match self.smoke_progress.capture_written(revision) {
+                            Ok(_) => {}
+                            Err(error) => self.fail_smoke(error),
+                        }
                     }
                 }
                 HostEvent::ArtifactFailed { revision, error } => {
                     let message = format!("artifact rev={revision} failed: {error}");
                     self.state.notice = Notice::Error(message.clone());
                     self.diagnostics.host_reports.push(message);
-                    if self.smoke.enabled() {
-                        self.smoke_close = true;
-                    }
+                    self.fail_smoke(message);
                 }
                 HostEvent::DocumentRead { result } => match result {
                     Ok(document) => intents.push(Intent::DropDocument(document)),
                     Err(error) => {
                         eprintln!("NALAR_DOCUMENT_ERROR {error}");
+                        self.fail_smoke(format!("document read failed: {error}"));
                         intents.push(Intent::DocumentError(error));
                     }
                 },
@@ -521,6 +664,10 @@ impl PrototypeApp {
         match effect {
             Effect::None => {}
             Effect::Copy(payload, cell_count) => {
+                #[cfg(target_os = "windows")]
+                if self.smoke.enabled() {
+                    self.smoke_progress.clipboard_requested(self.state.revision);
+                }
                 match self.host.copy_clipboard(payload, self.state.revision) {
                     Ok(report) => {
                         if report.capability == HostCapability::Native {
@@ -587,11 +734,23 @@ impl PrototypeApp {
             Effect::Capture(mut request) => {
                 request.adapter = self.adapter_summary();
                 #[cfg(target_os = "windows")]
-                self.record_system_evidence(request.revision);
+                match self.capture_system_evidence(request.revision) {
+                    Ok(system) => request.system = system,
+                    Err(error) => {
+                        self.record_error(error.clone());
+                        self.fail_smoke(error.message.clone());
+                        pending.push(Intent::HostError(error.message));
+                        return;
+                    }
+                }
+                if self.smoke.enabled() {
+                    self.smoke_progress.capture_requested(request.revision);
+                }
                 match self.host.capture(request) {
                     Ok(report) => self.record_report(report),
                     Err(error) => {
                         self.record_error(error.clone());
+                        self.fail_smoke(error.message.clone());
                         pending.push(Intent::HostError(error.message));
                     }
                 }
@@ -665,7 +824,7 @@ impl eframe::App for PrototypeApp {
         self.process_intents(intents);
         let pending = self.poll_events();
         self.process_intents(pending);
-        if self.smoke_close {
+        if self.smoke.enabled() && self.smoke_progress.close_requested() {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
         self.diagnostics.frame_count = self.diagnostics.frame_count.saturating_add(1);
@@ -700,6 +859,8 @@ pub fn run() -> Result<(), String> {
         ..eframe::NativeOptions::default()
     };
     let app_log = Arc::clone(&adapter_log);
+    let smoke_failure = SmokeFailure::default();
+    let app_smoke_failure = Arc::clone(&smoke_failure);
     eframe::run_native(
         "Nalar A-009",
         options,
@@ -710,12 +871,21 @@ pub fn run() -> Result<(), String> {
                 renderer,
                 app_log,
                 smoke,
+                app_smoke_failure,
             )
             .map_err(std::io::Error::other)?;
             Ok(Box::new(app))
         }),
     )
-    .map_err(|error| error.to_string())
+    .map_err(|error| error.to_string())?;
+    if let Some(error) = smoke_failure
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .clone()
+    {
+        return Err(format!("smoke evidence failed: {error}"));
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -765,5 +935,30 @@ mod tests {
             Some(RendererPreference::Software)
         );
         assert_eq!(RendererPreference::parse("gl"), None);
+    }
+
+    #[test]
+    fn smoke_waits_for_both_worker_acknowledgements() {
+        let mut progress = SmokeProgress::default();
+        progress.clipboard_requested(4);
+        progress.capture_requested(5);
+        assert!(!progress.close_requested());
+        assert!(!progress.capture_written(5).expect("matching capture revision"));
+        assert!(!progress.close_requested());
+        assert!(progress.clipboard_written(4).expect("matching clipboard revision"));
+        assert!(progress.close_requested());
+    }
+
+    #[test]
+    fn smoke_rejects_stale_and_mismatched_acknowledgements() {
+        let mut progress = SmokeProgress::default();
+        progress.capture_requested(9);
+        assert!(progress.capture_written(8).is_err());
+        assert!(!progress.close_requested());
+        progress.clipboard_requested(10);
+        assert!(progress.clipboard_written(11).is_err());
+        progress.fail("write failed".to_owned());
+        assert!(progress.close_requested());
+        assert!(!progress.ready());
     }
 }

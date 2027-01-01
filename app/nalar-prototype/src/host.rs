@@ -100,9 +100,6 @@ enum HostJob {
     ReadDocument {
         path: PathBuf,
     },
-    SystemEvidence {
-        evidence: SystemEvidence,
-    },
     #[cfg(target_os = "windows")]
     ClipboardEvidence {
         evidence: crate::native_clipboard::ClipboardEvidence,
@@ -118,6 +115,15 @@ pub enum HostEvent {
         path: PathBuf,
         sha256: String,
         revision: u64,
+    },
+    /// Emitted only after the PNG, its metadata, and the optional system snapshot are all written.
+    CaptureWritten {
+        revision: u64,
+        png_path: PathBuf,
+        png_sha256: String,
+        metadata_path: PathBuf,
+        system_path: Option<PathBuf>,
+        system_sha256: Option<String>,
     },
     ArtifactFailed {
         revision: u64,
@@ -198,20 +204,6 @@ impl EframeHost {
     #[cfg(target_os = "windows")]
     pub fn set_clipboard_evidence(&mut self, enabled: bool) {
         self.record_clipboard_evidence = enabled;
-    }
-
-    pub fn record_system_evidence(
-        &mut self,
-        evidence: SystemEvidence,
-    ) -> Result<HostReport, HostError> {
-        let revision = evidence.revision;
-        self.job_tx
-            .send(HostJob::SystemEvidence { evidence })
-            .map_err(|_| HostError::new("host worker is not running"))?;
-        Ok(HostReport::new(
-            HostCapability::Requested,
-            format!("system evidence rev={revision} queued; the worker write is not yet proof"),
-        ))
     }
 
     fn accent_application(&self, candidate: Rgba) -> AccentApplication {
@@ -619,14 +611,20 @@ fn host_worker(
             }
             HostJob::Png { image, request } => {
                 let revision = request.revision;
-                artifact_event(revision, write_png(&output_dir, image, &request))
+                match write_png(&output_dir, image, &request) {
+                    Ok(artifact) => HostEvent::CaptureWritten {
+                        revision,
+                        png_path: artifact.png_path,
+                        png_sha256: artifact.png_sha256,
+                        metadata_path: artifact.metadata_path,
+                        system_path: artifact.system_path,
+                        system_sha256: artifact.system_sha256,
+                    },
+                    Err(error) => HostEvent::ArtifactFailed { revision, error },
+                }
             }
             HostJob::ReadDocument { path } => HostEvent::DocumentRead {
                 result: read_document(&path).map_err(|error| error.message),
-            },
-            HostJob::SystemEvidence { evidence } => {
-                let revision = evidence.revision;
-                artifact_event(revision, write_system_evidence(&output_dir, &evidence))
             }
             #[cfg(target_os = "windows")]
             HostJob::ClipboardEvidence {
@@ -706,16 +704,24 @@ fn system_theme_json(theme: &SystemTheme) -> String {
     }
 }
 
-fn write_system_evidence(
-    output_dir: &Path,
-    evidence: &SystemEvidence,
-) -> Result<(String, PathBuf, String), String> {
-    std::fs::create_dir_all(output_dir)
-        .map_err(|error| format!("cannot create {}: {error}", output_dir.display()))?;
+fn system_evidence_json(evidence: &SystemEvidence) -> Result<String, String> {
+    for (name, value) in [
+        ("dpi_scale", evidence.dpi_scale),
+        ("native_pixels_per_point", evidence.native_pixels_per_point),
+        ("pixels_per_point", evidence.pixels_per_point),
+        ("zoom_factor", evidence.zoom_factor),
+        ("font_scale", evidence.font_scale),
+    ] {
+        if !value.is_finite() || value <= 0.0 {
+            return Err(format!("invalid system evidence {name}: {value}"));
+        }
+    }
     let application = &evidence.application;
-    let metadata = format!(
-        "{{\"kind\":\"native-system-snapshot\",\"revision\":{},\"theme_applied\":true,\"accent_applied\":true,\"theme\":{},\"accent\":{},\"dpi_scale\":{},\"native_pixels_per_point\":{},\"pixels_per_point\":{},\"zoom_factor\":{},\"font_scale\":{},\"model_accent\":{},\"application\":{{\"candidate_used\":{},\"contrast_theme\":{},\"selection_background\":{},\"selection_foreground\":{},\"hyperlink\":{},\"model_accent\":{}}},\"observed\":{{\"selection_background\":{},\"selection_foreground\":{},\"hyperlink\":{},\"panel_fill\":{},\"text\":{}}},\"note\":\"one-shot native query/application and egui readback; not live theme delivery, PerMonitorV2, mixed-DPI, scale-matrix, or contrast-conformance evidence\"}}\n",
+    Ok(format!(
+        "{{\"kind\":\"native-system-snapshot\",\"revision\":{},\"theme_applied\":{},\"accent_applied\":{},\"theme\":{},\"accent\":{},\"dpi_scale\":{},\"native_pixels_per_point\":{},\"pixels_per_point\":{},\"zoom_factor\":{},\"font_scale\":{},\"model_accent\":{},\"application\":{{\"candidate_used\":{},\"contrast_theme\":{},\"selection_background\":{},\"selection_foreground\":{},\"hyperlink\":{},\"model_accent\":{},\"message\":{}}},\"observed\":{{\"selection_background\":{},\"selection_foreground\":{},\"hyperlink\":{},\"panel_fill\":{},\"text\":{}}},\"note\":\"one-shot native query/application and egui readback; not live theme delivery, PerMonitorV2, mixed-DPI, scale-matrix, or contrast-conformance evidence\"}}\n",
         evidence.revision,
+        evidence.theme_applied,
+        evidence.accent_applied,
         system_theme_json(&evidence.theme),
         rgba_json(evidence.accent),
         evidence.dpi_scale,
@@ -730,23 +736,60 @@ fn write_system_evidence(
         rgba_json(application.selection_foreground),
         rgba_json(application.hyperlink),
         rgba_json(application.model_accent),
+        json_string(&application.message),
         rgba_json(evidence.observed_selection_background),
         rgba_json(evidence.observed_selection_foreground),
         rgba_json(evidence.observed_hyperlink),
         rgba_json(evidence.observed_panel_fill),
         rgba_json(evidence.observed_text),
-    );
+    ))
+}
+
+#[cfg(test)]
+fn write_system_evidence(
+    output_dir: &Path,
+    evidence: &SystemEvidence,
+) -> Result<(String, PathBuf, String), String> {
+    std::fs::create_dir_all(output_dir)
+        .map_err(|error| format!("cannot create {}: {error}", output_dir.display()))?;
+    let metadata = system_evidence_json(evidence)?;
     let path = output_dir.join("system.json");
     write_and_describe("System", &path, metadata.as_bytes(), evidence.revision)
+}
+
+struct CaptureArtifact {
+    png_path: PathBuf,
+    png_sha256: String,
+    metadata_path: PathBuf,
+    system_path: Option<PathBuf>,
+    system_sha256: Option<String>,
 }
 
 fn write_png(
     output_dir: &Path,
     image: Arc<egui::ColorImage>,
     request: &CaptureRequest,
-) -> Result<(String, PathBuf, String), String> {
+) -> Result<CaptureArtifact, String> {
     std::fs::create_dir_all(output_dir)
         .map_err(|error| format!("cannot create {}: {error}", output_dir.display()))?;
+    let system = request
+        .system
+        .as_ref()
+        .map(|evidence| {
+            if evidence.revision != request.revision {
+                return Err(format!(
+                    "system/PNG revision mismatch: system={} png={}",
+                    evidence.revision, request.revision
+                ));
+            }
+            let json = system_evidence_json(evidence)?;
+            let hash = Sha256::digest(json.as_bytes())
+                .iter()
+                .map(|byte| format!("{byte:02x}"))
+                .collect::<String>();
+            Ok((json, hash))
+        })
+        .transpose()?;
     let width = u32::try_from(image.width()).map_err(|_| "image width exceeds u32".to_owned())?;
     let height =
         u32::try_from(image.height()).map_err(|_| "image height exceeds u32".to_owned())?;
@@ -761,7 +804,8 @@ fn write_png(
         return Err("PNG verify failed: decoded pixels differ".to_owned());
     }
     let path = output_dir.join(format!("prototype-{}.png", request.revision));
-    let (kind, path, hash) = write_and_describe("PNG", &path, &bytes, request.revision)?;
+    let (_, png_path, png_sha256) =
+        write_and_describe("PNG", &path, &bytes, request.revision)?;
     let document = request.document.as_ref().map_or_else(
         || "null".to_owned(),
         |document| {
@@ -777,8 +821,15 @@ fn write_png(
             )
         },
     );
+    let system_json = system
+        .as_ref()
+        .map_or_else(|| "null".to_owned(), |(json, _)| json.trim_end().to_owned());
+    let system_hash_json = system.as_ref().map_or_else(
+        || "null".to_owned(),
+        |(_, hash)| format!("\"{hash}\""),
+    );
     let metadata = format!(
-        "{{\"kind\":\"rendered-png\",\"revision\":{},\"renderer\":\"{}\",\"adapter\":{},\"locale\":\"{}\",\"font_scale\":{},\"width\":{},\"height\":{},\"sha256\":\"{}\",\"document\":{},\"note\":\"real eframe readback; not a hardware performance claim\"}}\n",
+        "{{\"kind\":\"rendered-png\",\"revision\":{},\"renderer\":\"{}\",\"adapter\":{},\"locale\":\"{}\",\"font_scale\":{},\"width\":{},\"height\":{},\"sha256\":\"{}\",\"document\":{},\"system\":{},\"system_sha256\":{},\"note\":\"real eframe readback; not a hardware performance claim\"}}\n",
         request.revision,
         request.renderer.as_str(),
         json_string(&request.adapter),
@@ -789,13 +840,29 @@ fn write_png(
         request.font_scale,
         width,
         height,
-        hash,
+        png_sha256,
         document,
+        system_json,
+        system_hash_json,
     );
     let metadata_path = output_dir.join(format!("prototype-{}.json", request.revision));
-    std::fs::write(&metadata_path, metadata)
+    std::fs::write(&metadata_path, metadata.as_bytes())
         .map_err(|error| format!("cannot write {}: {error}", metadata_path.display()))?;
-    Ok((kind, path, hash))
+    let (system_path, system_sha256) = if let Some((json, hash)) = system {
+        let path = output_dir.join("system.json");
+        std::fs::write(&path, json.as_bytes())
+            .map_err(|error| format!("cannot write {}: {error}", path.display()))?;
+        (Some(path), Some(hash))
+    } else {
+        (None, None)
+    };
+    Ok(CaptureArtifact {
+        png_path,
+        png_sha256,
+        metadata_path,
+        system_path,
+        system_sha256,
+    })
 }
 
 fn json_string(value: &str) -> String {
@@ -865,6 +932,51 @@ mod tests {
     use super::*;
     use crate::model::{GridViewport, Locale, RendererPreference};
     use std::time::Duration;
+
+    fn fixture_system_evidence(revision: u64) -> SystemEvidence {
+        let color = Rgba::rgb(1, 2, 3);
+        SystemEvidence {
+            revision,
+            theme_applied: true,
+            accent_applied: true,
+            theme: SystemTheme::Dark,
+            accent: color,
+            dpi_scale: 1.0,
+            native_pixels_per_point: 1.0,
+            pixels_per_point: 1.0,
+            zoom_factor: 1.0,
+            font_scale: 1.0,
+            application: AccentApplication {
+                selection_background: color,
+                selection_foreground: color,
+                hyperlink: color,
+                model_accent: color,
+                candidate_used: false,
+                contrast_theme: false,
+                message: "fixture fallback reason".to_owned(),
+            },
+            model_accent: color,
+            observed_selection_background: color,
+            observed_selection_foreground: color,
+            observed_hyperlink: color,
+            observed_panel_fill: color,
+            observed_text: color,
+        }
+    }
+
+    fn fixture_capture_request(revision: u64) -> CaptureRequest {
+        CaptureRequest {
+            revision,
+            locale: Locale::Id,
+            selected: None,
+            renderer: RendererPreference::Software,
+            font_scale: 1.0,
+            viewport: GridViewport::default(),
+            adapter: "test-adapter".to_owned(),
+            document: None,
+            system: None,
+        }
+    }
 
     #[test]
     fn host_events_wake_the_ui_context() {
@@ -1051,6 +1163,8 @@ mod tests {
         };
         let evidence = SystemEvidence {
             revision: 7,
+            theme_applied: true,
+            accent_applied: true,
             theme: SystemTheme::HighContrast(colors),
             accent: color,
             dpi_scale: 1.25,
@@ -1113,6 +1227,7 @@ mod tests {
                 name: "dialog-Ā.txt".to_owned(),
                 text: "hello".to_owned(),
             }),
+            system: None,
         };
         let directory =
             std::env::temp_dir().join(format!("nalar-prototype-host-test-{}", std::process::id()));
@@ -1132,6 +1247,54 @@ mod tests {
             metadata["document"]["sha256"].as_str(),
             Some(expected_hash.as_str())
         );
+        let _ = std::fs::remove_dir_all(directory);
+    }
+
+    #[test]
+    fn png_metadata_binds_the_exact_system_snapshot() {
+        let directory = std::env::temp_dir().join(format!(
+            "nalar-prototype-capture-binding-test-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&directory);
+        let mut request = fixture_capture_request(12);
+        request.system = Some(fixture_system_evidence(12));
+        let image = Arc::new(egui::ColorImage::new([1, 1], vec![Color32::WHITE]));
+        let artifact = write_png(&directory, image, &request).expect("write bound capture");
+        let metadata: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(&artifact.metadata_path).expect("read capture metadata"),
+        )
+        .expect("parse capture metadata");
+        let system_bytes = std::fs::read(directory.join("system.json")).expect("read system JSON");
+        let system: serde_json::Value =
+            serde_json::from_slice(&system_bytes).expect("parse system JSON");
+        let hash = Sha256::digest(&system_bytes)
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect::<String>();
+        assert_eq!(metadata["system"], system);
+        assert_eq!(metadata["system_sha256"].as_str(), Some(hash.as_str()));
+        assert_eq!(artifact.system_sha256.as_deref(), Some(hash.as_str()));
+        let _ = std::fs::remove_dir_all(directory);
+    }
+
+    #[test]
+    fn png_rejects_a_stale_system_snapshot_before_writing() {
+        let directory = std::env::temp_dir().join(format!(
+            "nalar-prototype-capture-stale-test-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&directory);
+        let mut request = fixture_capture_request(12);
+        request.system = Some(fixture_system_evidence(11));
+        let image = Arc::new(egui::ColorImage::new([1, 1], vec![Color32::WHITE]));
+        let error = match write_png(&directory, image, &request) {
+            Ok(_) => panic!("stale system snapshot must not be acknowledged"),
+            Err(error) => error,
+        };
+        assert!(error.contains("revision mismatch"));
+        assert!(!directory.join("prototype-12.png").exists());
+        assert!(!directory.join("system.json").exists());
         let _ = std::fs::remove_dir_all(directory);
     }
 }

@@ -85,6 +85,9 @@ pub struct AccentApplication {
 #[derive(Clone, Debug, PartialEq)]
 pub struct SystemEvidence {
     pub revision: u64,
+    /// These flags describe verified host/readback agreement, not merely a queued request.
+    pub theme_applied: bool,
+    pub accent_applied: bool,
     pub theme: SystemTheme,
     pub accent: Rgba,
     pub dpi_scale: f32,

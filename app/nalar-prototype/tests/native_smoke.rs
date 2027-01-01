@@ -79,10 +79,31 @@ fn finite_number(value: &Value, field: &str) -> f64 {
     number
 }
 
-fn verify_system_evidence(evidence_dir: &Path, triple: &str, lane: &str, capture_revision: u64) {
+fn verify_system_evidence(
+    evidence_dir: &Path,
+    triple: &str,
+    lane: &str,
+    capture_revision: u64,
+    metadata: &Value,
+) {
     let path = evidence_dir.join("system.json");
     let bytes = std::fs::read(&path).expect("read fresh native system evidence");
     let system: Value = serde_json::from_slice(&bytes).expect("parse native system evidence");
+    let system_hash = sha256_hex(&bytes);
+    assert_eq!(
+        metadata["revision"].as_u64(),
+        Some(capture_revision),
+        "PNG metadata revision must identify the capture"
+    );
+    assert_eq!(
+        metadata["system"], system,
+        "PNG metadata and system.json must contain the same explicit snapshot"
+    );
+    assert_eq!(
+        metadata["system_sha256"].as_str(),
+        Some(system_hash.as_str()),
+        "PNG metadata must bind the exact system.json bytes"
+    );
     assert_eq!(system["kind"].as_str(), Some("native-system-snapshot"));
     assert_eq!(system["theme_applied"].as_bool(), Some(true));
     assert_eq!(system["accent_applied"].as_bool(), Some(true));
@@ -502,5 +523,5 @@ fn verify_real_binary(lane: &str, smoke: &str) {
     let capture_revision = metadata["revision"]
         .as_u64()
         .expect("PNG metadata revision");
-    verify_system_evidence(&evidence_dir, triple, lane, capture_revision);
+    verify_system_evidence(&evidence_dir, triple, lane, capture_revision, &metadata);
 }

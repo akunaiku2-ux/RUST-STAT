@@ -5,7 +5,7 @@
 
 use std::path::PathBuf;
 
-use crate::system::{AccentApplication, Rgba, SystemTheme};
+use crate::system::{AccentApplication, Rgba, SystemEvidence, SystemTheme};
 
 pub const GRID_ROWS: u64 = 1_000_000;
 pub const GRID_COLS: u64 = 50;
@@ -298,6 +298,9 @@ impl AppState {
             viewport: self.viewport,
             adapter: String::new(),
             document: self.document.clone(),
+            // The native adapter fills this with the exact host/readback snapshot for the capture.
+            // Keeping it optional lets the pure reducer remain independent of OS and egui state.
+            system: None,
         }
     }
 }
@@ -363,6 +366,9 @@ pub struct CaptureRequest {
     pub adapter: String,
     /// Bounded document state used to bind rendered evidence to the file accepted by the reducer.
     pub document: Option<Document>,
+    /// The exact system/theme/DPI/style readback to write alongside this PNG. The native host
+    /// populates it before requesting the screenshot; the worker rejects a revision mismatch.
+    pub system: Option<SystemEvidence>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
