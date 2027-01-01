@@ -3,8 +3,8 @@ use stat_contract::{MethodRequest, Profile};
 use stat_data::testing::DatasetBuilder;
 use stat_math::distribution::{Continuous, Normal};
 use stat_methods_basics::nonpar::{
-    ZeroRule, jonckheere, jonckheere_p, kolmogorov_sf, ks_one_sample, ks_two_sample,
-    mann_whitney, mood_median, runs_test, sign_interval, sign_test, wilcoxon,
+    ZeroRule, jonckheere, jonckheere_p, kolmogorov_sf, ks_one_sample, ks_two_sample, mann_whitney,
+    mood_median, runs_test, sign_interval, sign_test, wilcoxon,
 };
 use stat_methods_basics::ttest::means::Alternative;
 
@@ -478,7 +478,11 @@ fn sign_test_anchor() {
     let core = sign_test(&SIGN_DIFFS, Alternative::TwoSided);
     assert_eq!((core.positive, core.negative, core.zero), (7, 2, 1));
     assert_close(core.p, 0.1796875, 1e-9);
-    assert_close(sign_test(&SIGN_DIFFS, Alternative::Greater).p, 0.08984375, 1e-9);
+    assert_close(
+        sign_test(&SIGN_DIFFS, Alternative::Greater).p,
+        0.08984375,
+        1e-9,
+    );
     assert_eq!(sign_interval(&SIGN_DIFFS, 0.05), (-1.0, 6.0));
 
     // One-sample mode: the variable against the default hypothesised value 0.
@@ -522,7 +526,10 @@ fn sign_test_all_zero() {
 
 #[test]
 fn mood_median_anchors() {
-    let two: [&[f64]; 2] = [&[1.0, 3.0, 4.0, 6.0, 9.0, 12.0], &[2.0, 5.0, 7.0, 8.0, 10.0, 15.0, 20.0]];
+    let two: [&[f64]; 2] = [
+        &[1.0, 3.0, 4.0, 6.0, 9.0, 12.0],
+        &[2.0, 5.0, 7.0, 8.0, 10.0, 15.0, 20.0],
+    ];
     let core = mood_median(&two);
     assert_eq!(core.above, [2, 4]);
     assert_eq!(core.below, [4, 3]);
@@ -566,8 +573,16 @@ fn jonckheere_anchors() {
     assert_close(core.expected, 13.5, 1e-12);
     assert_close(core.variance, 20.25, 1e-12);
     assert_close(core.z, 2.5555555555555554, 1e-12);
-    assert_close(jonckheere_p(core.z, Alternative::TwoSided), 0.010601843568486579, 1e-9);
-    assert_close(jonckheere_p(core.z, Alternative::Greater), 0.005300921784243289, 1e-9);
+    assert_close(
+        jonckheere_p(core.z, Alternative::TwoSided),
+        0.010601843568486579,
+        1e-9,
+    );
+    assert_close(
+        jonckheere_p(core.z, Alternative::Greater),
+        0.005300921784243289,
+        1e-9,
+    );
 
     let tied: [&[f64]; 3] = [&[1.0, 2.0, 2.0], &[2.0, 3.0], &[3.0, 4.0, 4.0, 5.0]];
     let core = jonckheere(&tied);
@@ -575,7 +590,11 @@ fn jonckheere_anchors() {
     assert_close(core.expected, 13.0, 1e-12);
     assert_close(core.variance, 18.607142857142858, 1e-9);
     assert_close(core.z, 2.665986797530424, 1e-9);
-    assert_close(jonckheere_p(core.z, Alternative::TwoSided), 0.007676270747428475, 1e-9);
+    assert_close(
+        jonckheere_p(core.z, Alternative::TwoSided),
+        0.007676270747428475,
+        1e-9,
+    );
 
     let result = run(&dataset(grouped(&untied)), &grouped_request(JONCKHEERE));
     let tests = table(&result, "tests");

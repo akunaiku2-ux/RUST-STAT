@@ -888,7 +888,7 @@ impl Method for SignTest {
             } else {
                 for name in request.role(FIRST) {
                     cx.check_cancelled()?;
-                    let complete = group.complete(&[name.clone()])?;
+                    let complete = group.complete(std::slice::from_ref(name))?;
                     let label = variable(&cx.data, name);
                     let values = group.values(name, |_| true, |row| complete[row])?;
                     let n = values.values.len() as f64;
@@ -897,19 +897,14 @@ impl Method for SignTest {
                         .weights
                         .as_ref()
                         .is_some_and(|weights| weights.iter().any(|&weight| weight != 1.0))
-                        .then(|| reason_weighted());
+                        .then(reason_weighted);
                     let unit = Unit::new(vec![label.clone().into()], label.clone(), values);
                     let decimals = scale_decimals(std::slice::from_ref(&unit));
                     let mut lead = split_cells(&group.split);
                     lead.push(label.into());
                     rows.push(SignRow {
                         lead,
-                        diffs: unit
-                            .values
-                            .values
-                            .iter()
-                            .map(|&x| x - test_value)
-                            .collect(),
+                        diffs: unit.values.values.iter().map(|&x| x - test_value).collect(),
                         decimals,
                         n,
                         missing,
@@ -925,18 +920,14 @@ impl Method for SignTest {
         let mut cases = table("cases", w("Kasus", "Cases"), &lead)
             .column(Column::int("n", w("N", "N")))
             .column(Column::int("missing", w("Hilang", "Missing")));
-        let mut tests = table(
-            "tests",
-            w("Uji sign", "Sign test"),
-            &lead,
-        )
-        .column(Column::int("positive", w("Positif", "Positive")))
-        .column(Column::int("negative", w("Negatif", "Negative")))
-        .column(Column::int("zero", w("Nol", "Zero")))
-        .column(Column::num("median", w("Median", "Median"), decimals))
-        .column(Column::num("ci_lower", w("IK bawah", "CI lower"), decimals))
-        .column(Column::num("ci_upper", w("IK atas", "CI upper"), decimals))
-        .column(Column::p("p", w("p", "p")));
+        let mut tests = table("tests", w("Uji sign", "Sign test"), &lead)
+            .column(Column::int("positive", w("Positif", "Positive")))
+            .column(Column::int("negative", w("Negatif", "Negative")))
+            .column(Column::int("zero", w("Nol", "Zero")))
+            .column(Column::num("median", w("Median", "Median"), decimals))
+            .column(Column::num("ci_lower", w("IK bawah", "CI lower"), decimals))
+            .column(Column::num("ci_upper", w("IK atas", "CI upper"), decimals))
+            .column(Column::p("p", w("p", "p")));
         tests.note(w(
             "Selisih nol dihitung tetapi tidak masuk ke binomial; mediannya adalah median \
              semua selisih dan selangnya dari urutan statistik tanda.",
@@ -947,10 +938,7 @@ impl Method for SignTest {
         for row in &rows {
             cx.check_cancelled()?;
             let with = |cells: &[Cell]| [row.lead.as_slice(), cells].concat();
-            cases.row(with(&[
-                Cell::Number(row.n),
-                Cell::Number(row.missing),
-            ]));
+            cases.row(with(&[Cell::Number(row.n), Cell::Number(row.missing)]));
             if let Some(reason) = &row.weighted_reason {
                 tests.row(with(&vec![Cell::Undefined(reason.clone()); 7]));
                 continue;

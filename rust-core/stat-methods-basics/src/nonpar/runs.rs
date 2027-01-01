@@ -1,7 +1,7 @@
 //! `general.nonpar.runs_test`: specification in `docs/literature/nonpar.md` (P2 section).
 
 use stat_contract::{
-    EngineError, Issue, ErrorCode, MethodDescriptor, MethodRequest, MethodResult, OptionSpec,
+    EngineError, ErrorCode, Issue, MethodDescriptor, MethodRequest, MethodResult, OptionSpec,
     ValidationReport, VerificationLevel,
 };
 use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
@@ -10,8 +10,8 @@ use stat_report::{Cell, Column, Words};
 
 use crate::descriptives::table;
 use crate::frame::{
-    check_numeric, groups, missing_option, numeric_slot, result_of, split_cells,
-    split_columns, variable, w,
+    check_numeric, groups, missing_option, numeric_slot, result_of, split_cells, split_columns,
+    variable, w,
 };
 
 use super::{WORK, median_sorted, reason_weighted, reference};
@@ -120,11 +120,11 @@ pub fn runs_test(values: &[f64], cut: f64) -> Runs {
         } else {
             None
         };
-        if let Some(side) = side {
-            if previous != Some(side) {
-                runs += 1;
-                previous = Some(side);
-            }
+        if let Some(side) = side
+            && previous != Some(side)
+        {
+            runs += 1;
+            previous = Some(side);
         }
     }
     let n1 = above as f64;
@@ -132,8 +132,7 @@ pub fn runs_test(values: &[f64], cut: f64) -> Runs {
     let total = n1 + n2;
     let (expected, variance) = if total > 1.0 && n1 > 0.0 && n2 > 0.0 {
         let expected = 2.0 * n1 * n2 / total + 1.0;
-        let variance =
-            2.0 * n1 * n2 * (2.0 * n1 * n2 - total) / (total * total * (total - 1.0));
+        let variance = 2.0 * n1 * n2 * (2.0 * n1 * n2 - total) / (total * total * (total - 1.0));
         (expected, variance)
     } else {
         (f64::NAN, f64::NAN)
@@ -180,46 +179,45 @@ fn reason_one_side() -> Words {
 
 impl Method for RunsTest {
     fn descriptor(&self) -> MethodDescriptor {
-        MethodDescriptor::new(
-            "general.nonpar.runs_test",
-            "Uji runs",
-            "Runs test",
-        )
-        .with_description(
-            "Menguji keteracakan urutan satu variabel lewat jumlah run setelah \
+        MethodDescriptor::new("general.nonpar.runs_test", "Uji runs", "Runs test")
+            .with_description(
+                "Menguji keteracakan urutan satu variabel lewat jumlah run setelah \
              dikotomi pada median, rerata, atau nilai yang ditentukan.",
-            "Tests the randomness of the order of one variable through the number of runs \
+                "Tests the randomness of the order of one variable through the number of runs \
              after dichotomisation at the median, the mean, or a chosen value.",
-        )
-        .with_profiles(&super::PROFILES)
-        .with_slot(numeric_slot(VARIABLE, "Variabel", "Variable").with_count(1, Some(1)))
-        .with_option(
-            OptionSpec::choice(
+            )
+            .with_profiles(&super::PROFILES)
+            .with_slot(numeric_slot(VARIABLE, "Variabel", "Variable").with_count(1, Some(1)))
+            .with_option(OptionSpec::choice(
                 "split",
                 "Pemotongan",
                 "Dichotomisation",
                 &["median", "mean", "value"],
                 "median",
-            ),
-        )
-        .with_option(
-            OptionSpec::float("test_value", "Nilai potong", "Cut value", 0.0),
-        )
-        .with_option(missing_option("pairwise"))
-        .with_verification(
-            VerificationLevel::ReferenceImpl,
-            &["Independent recomputation by integer enumeration of the arrangement counts \
+            ))
+            .with_option(OptionSpec::float(
+                "test_value",
+                "Nilai potong",
+                "Cut value",
+                0.0,
+            ))
+            .with_option(missing_option("pairwise"))
+            .with_verification(
+                VerificationLevel::ReferenceImpl,
+                &[
+                    "Independent recomputation by integer enumeration of the arrangement counts \
               (math.comb): sequence 1,1,0,1,0,0,1,1,1,0 has R = 6 and exact p = 1; alternating \
-              twelve has R = 12 and exact p = 4/924 = 0.004329"],
-        )
-        .with_reference(reference(
-            "wald_wolfowitz_1940",
-            "Wald, A., & Wolfowitz, J. (1940). On a test whether two samples are from the \
+              twelve has R = 12 and exact p = 4/924 = 0.004329",
+                ],
+            )
+            .with_reference(reference(
+                "wald_wolfowitz_1940",
+                "Wald, A., & Wolfowitz, J. (1940). On a test whether two samples are from the \
              same population. Annals of Mathematical Statistics, 11(2), 147-162.",
-            "10.1214/aoms/1177731909",
-            "Definisi uji runs.",
-            "The definition of the runs test.",
-        ))
+                "10.1214/aoms/1177731909",
+                "Definisi uji runs.",
+                "The definition of the runs test.",
+            ))
     }
 
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
@@ -256,8 +254,15 @@ impl Method for RunsTest {
         .column(Column::int("runs", w("Run", "Runs")))
         .column(Column::int("above", w("Di atas potongan", "Above cut")))
         .column(Column::int("below", w("Di bawah potongan", "Below cut")))
-        .column(Column::int("equal", w("Sama dengan potongan", "Equal to cut")))
-        .column(Column::num("expected", w("Run harapan", "Expected runs"), 2))
+        .column(Column::int(
+            "equal",
+            w("Sama dengan potongan", "Equal to cut"),
+        ))
+        .column(Column::num(
+            "expected",
+            w("Run harapan", "Expected runs"),
+            2,
+        ))
         .column(Column::num("z", w("z", "z"), 3))
         .column(Column::p("p", w("p", "p")))
         .column(Column::text("basis", w("Dasar p", "p basis")));
@@ -281,7 +286,7 @@ impl Method for RunsTest {
                 .weights
                 .as_ref()
                 .is_some_and(|weights| weights.iter().any(|&weight| weight != 1.0))
-                .then(|| reason_weighted());
+                .then(reason_weighted);
             if let Some(reason) = &weighted_reason {
                 tests.row([lead.as_slice(), &vec![Cell::Undefined(reason.clone()); 8]].concat());
                 continue;
@@ -338,16 +343,22 @@ impl Method for RunsTest {
             } else {
                 basis.into()
             };
-            tests.row([lead.as_slice(), &[
-                Cell::Number(found.runs as f64),
-                Cell::Number(found.above as f64),
-                Cell::Number(found.below as f64),
-                Cell::Number(found.equal as f64),
-                cell(found.expected),
-                cell(found.z),
-                p_cell,
-                basis_cell,
-            ]].concat());
+            tests.row(
+                [
+                    lead.as_slice(),
+                    &[
+                        Cell::Number(found.runs as f64),
+                        Cell::Number(found.above as f64),
+                        Cell::Number(found.below as f64),
+                        Cell::Number(found.equal as f64),
+                        cell(found.expected),
+                        cell(found.z),
+                        p_cell,
+                        basis_cell,
+                    ],
+                ]
+                .concat(),
+            );
         }
         result.push(tests.build());
         Ok(result)

@@ -12,11 +12,11 @@ use stat_report::{Cell, Column, Words};
 use crate::comparison::{Comparison, charts_option, slots, validate};
 use crate::descriptives::table;
 use crate::frame::{
-    check_numeric, groups, missing_option, numeric_slot, result_of, split_cells,
-    split_columns, variable, w,
+    check_numeric, groups, missing_option, numeric_slot, result_of, split_cells, split_columns,
+    variable, w,
 };
 
-use super::{LEVELS, PROFILES, reason_two_groups, reason_weighted, reference, weighted};
+use super::{LEVELS, PROFILES, reason_weighted, reference, weighted};
 
 const VARIABLE: &str = "variables";
 
@@ -292,15 +292,13 @@ impl Method for KsOneSample {
         )
         .with_profiles(&PROFILES)
         .with_slot(numeric_slot(VARIABLE, "Variabel", "Variable"))
-        .with_option(
-            OptionSpec::choice(
-                "distribution",
-                "Distribusi hipotesis",
-                "Hypothesised distribution",
-                &["normal", "uniform", "exponential"],
-                "normal",
-            ),
-        )
+        .with_option(OptionSpec::choice(
+            "distribution",
+            "Distribusi hipotesis",
+            "Hypothesised distribution",
+            &["normal", "uniform", "exponential"],
+            "normal",
+        ))
         .with_option(OptionSpec::float("mean", "Rerata", "Mean", 0.0))
         .with_option(
             OptionSpec::float("sd", "Simpangan baku", "Std. deviation", 1.0)
@@ -314,8 +312,10 @@ impl Method for KsOneSample {
         .with_option(missing_option("pairwise"))
         .with_verification(
             VerificationLevel::ReferenceImpl,
-            &["Independent recomputation with SciPy 1.17 kstest (asymptotic) and \
-              special.kolmogorov: standard-normal anchor D- 0.204260, p 0.892322"],
+            &[
+                "Independent recomputation with SciPy 1.17 kstest (asymptotic) and \
+              special.kolmogorov: standard-normal anchor D- 0.204260, p 0.892322",
+            ],
         )
         .with_reference(reference(
             "massey_1951",
@@ -394,9 +394,15 @@ impl Method for KsOneSample {
                     .weights
                     .as_ref()
                     .is_some_and(|weights| weights.iter().any(|&weight| weight != 1.0))
-                    .then(|| reason_weighted());
+                    .then(reason_weighted);
                 if let Some(reason) = &weighted_reason {
-                    tests.row([row_lead.as_slice(), &vec![Cell::Undefined(reason.clone()); 4]].concat());
+                    tests.row(
+                        [
+                            row_lead.as_slice(),
+                            &vec![Cell::Undefined(reason.clone()); 4],
+                        ]
+                        .concat(),
+                    );
                     continue;
                 }
                 if values.values.is_empty() {
@@ -405,16 +411,28 @@ impl Method for KsOneSample {
                     continue;
                 }
                 if !params_ok {
-                    tests.row([row_lead.as_slice(), &vec![Cell::Undefined(bad_params.clone()); 4]].concat());
+                    tests.row(
+                        [
+                            row_lead.as_slice(),
+                            &vec![Cell::Undefined(bad_params.clone()); 4],
+                        ]
+                        .concat(),
+                    );
                     continue;
                 }
                 let found = ks_one_sample(&values.values, &*cdf);
-                tests.row([row_lead.as_slice(), &[
-                    Cell::Number(found.d_plus),
-                    Cell::Number(found.d_minus),
-                    Cell::Number(found.d),
-                    Cell::Number(found.p),
-                ]].concat());
+                tests.row(
+                    [
+                        row_lead.as_slice(),
+                        &[
+                            Cell::Number(found.d_plus),
+                            Cell::Number(found.d_minus),
+                            Cell::Number(found.d),
+                            Cell::Number(found.p),
+                        ],
+                    ]
+                    .concat(),
+                );
             }
         }
         result.push(tests.build());
@@ -459,9 +477,11 @@ impl Method for KsTwoSample {
         .with_option(charts_option())
         .with_verification(
             VerificationLevel::ReferenceImpl,
-            &["Independent recomputation with SciPy 1.17 ks_2samp (exact, untied case: \
+            &[
+                "Independent recomputation with SciPy 1.17 ks_2samp (exact, untied case: \
               p 0.433566) and brute-force enumeration of all assignments (tied case: \
-              86/126 = 0.682540)"],
+              86/126 = 0.682540)",
+            ],
         )
         .with_reference(reference(
             "massey_1951",
@@ -484,7 +504,11 @@ impl Method for KsTwoSample {
     ) -> Result<MethodResult, EngineError> {
         let mut comparison = Comparison::new(cx, request, self.descriptor())?;
         let mut tests = comparison
-            .table(cx, "tests", w("Uji Kolmogorov-Smirnov", "Kolmogorov-Smirnov test"))
+            .table(
+                cx,
+                "tests",
+                w("Uji Kolmogorov-Smirnov", "Kolmogorov-Smirnov test"),
+            )
             .column(Column::num("d", w("D", "D"), 4).bounded())
             .column(Column::p("p", w("p asimtotik", "Asymptotic p")))
             .column(Column::p("p_exact", w("p eksak", "Exact p")));

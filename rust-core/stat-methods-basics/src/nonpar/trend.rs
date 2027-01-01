@@ -2,8 +2,7 @@
 //! specification in `docs/literature/nonpar.md` (P2 section).
 
 use stat_contract::{
-    EngineError, MethodDescriptor, MethodRequest, MethodResult, ValidationReport,
-    VerificationLevel,
+    EngineError, MethodDescriptor, MethodRequest, MethodResult, ValidationReport, VerificationLevel,
 };
 use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
 use stat_math::distribution::{ChiSquared, Continuous, Normal};
@@ -15,8 +14,8 @@ use crate::frame::{missing_option, w};
 use crate::ttest::means::Alternative;
 
 use super::{
-    LEVELS, PROFILES, average_ranks, group_name, median_sorted, reason_two_groups,
-    reason_weighted, reference, weighted,
+    LEVELS, PROFILES, average_ranks, group_name, median_sorted, reason_two_groups, reason_weighted,
+    reference, weighted,
 };
 
 pub(crate) fn register(registry: &mut MethodRegistry) {
@@ -44,7 +43,10 @@ pub struct Mood {
 /// Mood's median test on independent groups: values equal to the grand median
 /// count as below, and Pearson's chi-squared (no Yates correction) is used.
 pub fn mood_median(groups: &[&[f64]]) -> Mood {
-    let pooled: Vec<f64> = groups.iter().flat_map(|group| group.iter().copied()).collect();
+    let pooled: Vec<f64> = groups
+        .iter()
+        .flat_map(|group| group.iter().copied())
+        .collect();
     let mut sorted: Vec<f64> = pooled.clone();
     sorted.sort_unstable_by(|a, b| a.total_cmp(b));
     let grand = median_sorted(&sorted);
@@ -118,9 +120,11 @@ impl Method for MoodMedian {
         .with_option(charts_option())
         .with_verification(
             VerificationLevel::ReferenceImpl,
-            &["Independent recomputation with SciPy 1.17 median_test (correction=False): \
+            &[
+                "Independent recomputation with SciPy 1.17 median_test (correction=False): \
               two groups [[2,4],[4,3]] chi2 0.736961 p 0.390636; three groups [[2,1,4],[2,4,2]] \
-              chi2 2.410714 p 0.299585"],
+              chi2 2.410714 p 0.299585",
+            ],
         )
         .with_reference(reference(
             "mood_1954",
@@ -154,7 +158,10 @@ impl Method for MoodMedian {
             .column(Column::text("group", w("Kelompok", "Group")))
             .column(Column::int("n", w("N", "N")))
             .column(Column::int("above", w("Di atas median", "Above median")))
-            .column(Column::int("below", w("Pada atau di bawah median", "At or below median")));
+            .column(Column::int(
+                "below",
+                w("Pada atau di bawah median", "At or below median"),
+            ));
         let mut tests = comparison
             .table(cx, "tests", w("Uji median Mood", "Mood's median test"))
             .column(Column::num(
@@ -162,7 +169,11 @@ impl Method for MoodMedian {
                 w("Median gabungan", "Pooled median"),
                 decimals,
             ))
-            .column(Column::num("chi2", w("Chi kuadrat", "Chi-square"), decimals))
+            .column(Column::num(
+                "chi2",
+                w("Chi kuadrat", "Chi-square"),
+                decimals,
+            ))
             .column(Column::int("df", w("db", "df")))
             .column(Column::p("p", w("p", "p")));
         tests.note(w(
@@ -193,7 +204,10 @@ impl Method for MoodMedian {
                         Cell::Number(found.above[index] as f64),
                         Cell::Number(found.below[index] as f64),
                     ),
-                    Err(reason) => (Cell::Undefined(reason.clone()), Cell::Undefined(reason.clone())),
+                    Err(reason) => (
+                        Cell::Undefined(reason.clone()),
+                        Cell::Undefined(reason.clone()),
+                    ),
                 };
                 line.push(names[index].clone().into());
                 line.extend([
@@ -289,7 +303,10 @@ fn jt_variance(sizes: &[usize], pooled_sorted: &[f64]) -> f64 {
         }
         let t3 = t3 / (nn * (nn - 1.0) * (nn - 2.0));
         let t4 = if nn >= 4.0 {
-            let sum_sq: f64 = sizes.iter().map(|&size| (size as f64) * (size as f64)).sum();
+            let sum_sq: f64 = sizes
+                .iter()
+                .map(|&size| (size as f64) * (size as f64))
+                .sum();
             let mut acc = 0.0;
             for i in 0..k {
                 for j in (i + 1)..k {
@@ -318,9 +335,7 @@ fn jt_variance(sizes: &[usize], pooled_sorted: &[f64]) -> f64 {
     let mut start = 0_usize;
     while start < pooled_sorted.len() {
         let mut end = start + 1;
-        while end < pooled_sorted.len()
-            && pooled_sorted[end] == pooled_sorted[start]
-        {
+        while end < pooled_sorted.len() && pooled_sorted[end] == pooled_sorted[start] {
             end += 1;
         }
         let t = (end - start) as f64;
@@ -338,20 +353,14 @@ fn jt_variance(sizes: &[usize], pooled_sorted: &[f64]) -> f64 {
         start = end;
     }
     let total = nn * (nn - 1.0) / 2.0;
-    let disjoint = total * total
-        - s_id
-        - s_rev
-        - share1
-        - share2
-        - 2.0 * cross;
+    let disjoint = total * total - s_id - s_rev - share1 - share2 - 2.0 * cross;
     let t2 = theta * theta;
-    let variance = (theta - t2) * s_id
-        - t2 * s_rev
+
+    (theta - t2) * s_id - t2 * s_rev
         + (theta2a - t2) * share1
         + (theta2b - t2) * share2
         + 2.0 * (theta3 - t2) * cross
-        + (theta4 - t2) * disjoint;
-    variance
+        + (theta4 - t2) * disjoint
 }
 
 /// The Jonckheere-Terpstra statistic of ordered groups (increasing direction).
@@ -364,9 +373,15 @@ pub fn jonckheere(groups: &[&[f64]]) -> Jonckheere {
             statistic += pair_kernel(groups[i], groups[j]);
         }
     }
-    let sum_sq: f64 = sizes.iter().map(|&size| (size as f64) * (size as f64)).sum();
+    let sum_sq: f64 = sizes
+        .iter()
+        .map(|&size| (size as f64) * (size as f64))
+        .sum();
     let expected = (nn * nn - sum_sq) / 4.0;
-    let mut pooled: Vec<f64> = groups.iter().flat_map(|group| group.iter().copied()).collect();
+    let mut pooled: Vec<f64> = groups
+        .iter()
+        .flat_map(|group| group.iter().copied())
+        .collect();
     pooled.sort_unstable_by(|a, b| a.total_cmp(b));
     let variance = if nn >= 2.0 {
         jt_variance(&sizes, &pooled).max(0.0)
@@ -426,9 +441,11 @@ impl Method for JonckheereTerpstra {
         .with_option(charts_option())
         .with_verification(
             VerificationLevel::ReferenceImpl,
-            &["Independent recomputation with SciPy 1.17 normal tails and brute-force \
+            &[
+                "Independent recomputation with SciPy 1.17 normal tails and brute-force \
               permutation enumeration of the variance (15 small cases, ties included): \
-              J 25, var 20.25, z 2.555556; tied case J 24.5, var 18.607143, z 2.665987"],
+              J 25, var 20.25, z 2.555556; tied case J 24.5, var 18.607143, z 2.665987",
+            ],
         )
         .with_reference(reference(
             "jonckheere_1954",
@@ -461,7 +478,11 @@ impl Method for JonckheereTerpstra {
         let alternative = super::signed::parse_alternative(request);
         let mut comparison = Comparison::new(cx, request, self.descriptor())?;
         let mut tests = comparison
-            .table(cx, "tests", w("Uji Jonckheere-Terpstra", "Jonckheere-Terpstra test"))
+            .table(
+                cx,
+                "tests",
+                w("Uji Jonckheere-Terpstra", "Jonckheere-Terpstra test"),
+            )
             .column(Column::num("j", w("J", "J"), 2))
             .column(Column::num("expected", w("Harapan J", "Expected J"), 2))
             .column(Column::num("variance", w("Varians", "Variance"), 3))
