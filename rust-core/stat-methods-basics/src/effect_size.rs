@@ -71,7 +71,7 @@ fn eta_effect(table: &OneWay, alpha: f64, value: f64) -> EtaEffect {
 /// Eta squared of a one-way layout: `SSB/SST`, with its population interval from the
 /// noncentral F distribution.
 pub fn eta_squared(table: &OneWay, alpha: f64) -> EtaEffect {
-    let value = if table.df2 > 0.0 && table.between + table.within > 0.0 {
+    let value = if table.df2 > 0.0 && table.within > 0.0 && table.between + table.within > 0.0 {
         table.between / (table.between + table.within)
     } else {
         f64::NAN
@@ -90,7 +90,7 @@ pub fn partial_eta_squared(table: &OneWay, alpha: f64) -> EtaEffect {
 /// `(SSB - df1*MSE)/(SST + MSE)`, with the population interval of the proportion above.
 pub fn omega_squared(table: &OneWay, alpha: f64) -> EtaEffect {
     let size = Proportion::new(table.test(), table.n);
-    let value = if table.df2 > 0.0 && table.between + table.within > 0.0 {
+    let value = if table.df2 > 0.0 && table.within > 0.0 && table.between + table.within > 0.0 {
         size.omega()
     } else {
         f64::NAN
