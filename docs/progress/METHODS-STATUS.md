@@ -913,7 +913,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 130 | 0 | 51 | 1 | 0 |
+| AGEN-2 | 129 | 0 | 52 | 1 | 0 |
 
 ## Aktif
 
@@ -974,3 +974,4 @@ Tidak ada.
 | P-106 | Data referensi independen: C-130 sampai C-133 | 2026-12-31 |
 | C-034 | `stat-lang` | 2026-12-31 |
 | C-035 | Konsolidasi profil | 2026-12-23 |
+| C-013 | Pustaka fondasi: EM dan MCMC | 2026-12-23 |
