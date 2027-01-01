@@ -6,7 +6,9 @@ use stat_contract::{
     ValidationReport, VerificationLevel,
 };
 use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
-use stat_math::distribution::{ChiSquared, Continuous, FisherF, Normal, StudentT, StudentizedRange};
+use stat_math::distribution::{
+    ChiSquared, Continuous, FisherF, Normal, StudentT, StudentizedRange,
+};
 use stat_math::root::find_root;
 use stat_report::{Cell, ChartBuilder, Column, Positions, Trace, Words, decimals_for};
 
@@ -249,10 +251,10 @@ fn adjusted_t_pairs(
                 pair.se = (mse * (1.0 / a.n + 1.0 / b.n)).sqrt();
             }
             let mut raw_p = f64::NAN;
-            if pair.se > 0.0 {
-                if let Some(law) = t_law {
-                    raw_p = 2.0 * law.sf((pair.difference / pair.se).abs());
-                }
+            if pair.se > 0.0
+                && let Some(law) = t_law
+            {
+                raw_p = 2.0 * law.sf((pair.difference / pair.se).abs());
             }
             raw.push(raw_p);
             pairs.push(pair);
@@ -304,9 +306,9 @@ fn adjusted_t_pairs(
         pair.df = df;
         let (p_value, crit) = match kind {
             Adjustment::Scheffe => {
-                let p_value = f_law.as_ref().map_or(f64::NAN, |law| {
-                    law.sf(t * t / (k as f64 - 1.0))
-                });
+                let p_value = f_law
+                    .as_ref()
+                    .map_or(f64::NAN, |law| law.sf(t * t / (k as f64 - 1.0)));
                 (p_value, fixed_crit.unwrap_or(f64::NAN))
             }
             Adjustment::Sidak => (
@@ -382,7 +384,12 @@ fn dunnett_coeffs(sizes: &[f64]) -> Vec<(f64, f64)> {
 /// `P(max |T_i| <= t)` for Dunnett's statistics on `df` degrees of freedom, from the one-factor
 /// representation in `docs/literature/posthoc.md`. Fixed panels: 16 panels of 12 points on
 /// `[-8, 8]` for the control deviate and 12 graded panels of 24 points for `sqrt(chi2/df)`.
-fn dunnett_cdf(t: f64, coeffs: &[(f64, f64)], u_nodes: &[(f64, f64)], s_nodes: &[(f64, f64)]) -> f64 {
+fn dunnett_cdf(
+    t: f64,
+    coeffs: &[(f64, f64)],
+    u_nodes: &[(f64, f64)],
+    s_nodes: &[(f64, f64)],
+) -> f64 {
     let normal = Normal::standard();
     let mut total = 0.0;
     for &(u, wu) in u_nodes {
@@ -408,7 +415,9 @@ fn dunnett_panels(df: f64) -> Option<(Vec<(f64, f64)>, Vec<(f64, f64)>)> {
         .map(|(x, weight)| (x, weight * normal.pdf(x)))
         .collect();
     let smax = 1.0 + 10.0 / (2.0 * df).sqrt() + 2.0 / df.sqrt();
-    let s_edges: Vec<f64> = (0..=12).map(|j| smax * (f64::from(j) / 12.0).powf(1.5)).collect();
+    let s_edges: Vec<f64> = (0..=12)
+        .map(|j| smax * (f64::from(j) / 12.0).powf(1.5))
+        .collect();
     let chi = ChiSquared::new(df).ok()?;
     let s_nodes: Vec<(f64, f64)> = panel_nodes(&s_edges, 24)
         .into_iter()
@@ -1036,9 +1045,7 @@ impl Method for Posthoc {
                             games_reason(&groups[pair.first], &groups[pair.second])
                         }
                         Kind::Dunn => dunn_reason(),
-                        Kind::Dunnett if groups.len() > DUNNETT_MAX + 1 => {
-                            dunnett_limit_reason()
-                        }
+                        Kind::Dunnett if groups.len() > DUNNETT_MAX + 1 => dunnett_limit_reason(),
                         _ => pooled.clone(),
                     }
                 };
