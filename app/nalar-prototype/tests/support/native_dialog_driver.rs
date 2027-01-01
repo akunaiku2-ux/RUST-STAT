@@ -217,11 +217,9 @@ fn control(dialog: HWND, id: i32, class: &str, name: &str) -> Result<HWND, Strin
         let error = unsafe { GetLastError() };
         return Err(format!("EnumChildWindows failed with Win32 error {error}"));
     }
-    context
-        .hwnd
-        .ok_or_else(|| {
-            format!("native dialog descendant {name} (ID {id}, class {class}) was not found")
-        })
+    context.hwnd.ok_or_else(|| {
+        format!("native dialog descendant {name} (ID {id}, class {class}) was not found")
+    })
 }
 
 fn set_and_verify_path(dialog: HWND, path: &Path) -> Result<(), String> {
