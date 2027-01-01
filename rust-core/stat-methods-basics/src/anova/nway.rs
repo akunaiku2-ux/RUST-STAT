@@ -4,8 +4,8 @@
 use std::collections::BTreeMap;
 
 use stat_contract::{
-    EngineError, MethodDescriptor, MethodRequest, MethodResult, Reference, Slot,
-    ValidationReport, VerificationLevel,
+    EngineError, MethodDescriptor, MethodRequest, MethodResult, Reference, Slot, ValidationReport,
+    VerificationLevel,
 };
 use stat_data::method::{Method, RunCx, ValidateCx};
 use stat_report::{Cell, Column, Words, decimals_for};
@@ -37,11 +37,17 @@ fn langsrud_reference() -> Reference {
 }
 
 fn reason_weighted() -> Words {
-    w("uji ini memerlukan kasus tak tertimbang", "this test needs unweighted cases")
+    w(
+        "uji ini memerlukan kasus tak tertimbang",
+        "this test needs unweighted cases",
+    )
 }
 
 fn reason_unbalanced() -> Words {
-    w("setiap kombinasi faktor harus memiliki jumlah kasus yang sama", "every factor combination must have the same number of cases")
+    w(
+        "setiap kombinasi faktor harus memiliki jumlah kasus yang sama",
+        "every factor combination must have the same number of cases",
+    )
 }
 
 /// One term of the balanced factorial decomposition.
@@ -56,10 +62,7 @@ struct Term {
 /// The balanced decomposition of `cells` (level-index tuples to observations).
 /// `levels[j]` is the number of levels of factor `j`. `None` when the design is not
 /// balanced and complete.
-fn nway(
-    cells: &BTreeMap<Vec<usize>, Vec<f64>>,
-    levels: &[usize],
-) -> Option<(Vec<Term>, f64, f64)> {
+fn nway(cells: &BTreeMap<Vec<usize>, Vec<f64>>, levels: &[usize]) -> Option<(Vec<Term>, f64, f64)> {
     let k = levels.len();
     let combinations: usize = levels.iter().product();
     if k < 2 || cells.len() != combinations {
@@ -78,7 +81,10 @@ fn nway(
         .iter()
         .map(|(key, values)| {
             let mean = cell_mean[key];
-            values.iter().map(|value| (value - mean).powi(2)).sum::<f64>()
+            values
+                .iter()
+                .map(|value| (value - mean).powi(2))
+                .sum::<f64>()
         })
         .sum();
     let df_error = combinations as f64 * (n_rep - 1.0);
@@ -87,7 +93,12 @@ fn nway(
     let marginal = |subset: &[usize], combo: &[usize]| -> f64 {
         let selected: Vec<f64> = cell_mean
             .iter()
-            .filter(|(key, _)| subset.iter().zip(combo).all(|(pos, level)| key[*pos] == *level))
+            .filter(|(key, _)| {
+                subset
+                    .iter()
+                    .zip(combo)
+                    .all(|(pos, level)| key[*pos] == *level)
+            })
             .map(|(_, mean)| *mean)
             .collect();
         selected.iter().sum::<f64>() / selected.len() as f64
@@ -96,10 +107,7 @@ fn nway(
     let mut terms = Vec::new();
     for mask in 1..(1usize << k) {
         let term: Vec<usize> = (0..k).filter(|j| mask & (1 << j) != 0).collect();
-        let domain: Vec<Vec<usize>> = term
-            .iter()
-            .map(|pos| (0..levels[*pos]).collect())
-            .collect();
+        let domain: Vec<Vec<usize>> = term.iter().map(|pos| (0..levels[*pos]).collect()).collect();
         let mut combos: Vec<Vec<usize>> = vec![Vec::new()];
         for options in &domain {
             let mut next = Vec::new();
@@ -126,7 +134,11 @@ fn nway(
                     .iter()
                     .map(|pos| combo[term.iter().position(|p| p == pos).unwrap()])
                     .collect();
-                let sign = if (term.len() - subset.len()) % 2 == 0 { 1.0 } else { -1.0 };
+                let sign = if (term.len() - subset.len()).is_multiple_of(2) {
+                    1.0
+                } else {
+                    -1.0
+                };
                 effect += sign * marginal(&subset, &projection);
             }
             sum_sq += effect * effect;
@@ -141,7 +153,13 @@ fn nway(
         } else {
             (f64::NAN, f64::NAN)
         };
-        terms.push(Term { subset: term, ss, df, f, p });
+        terms.push(Term {
+            subset: term,
+            ss,
+            df,
+            f,
+            p,
+        });
     }
     Some((terms, ss_error, df_error))
 }
@@ -181,7 +199,12 @@ impl Method for NwayFactorial {
             check_categories(&cx.data, FACTORS, name, 10_000, &mut report);
         }
         for name in request.role(VARIABLES) {
-            check_different(FACTORS, std::slice::from_ref(name), request.role(FACTORS), &mut report);
+            check_different(
+                FACTORS,
+                std::slice::from_ref(name),
+                request.role(FACTORS),
+                &mut report,
+            );
         }
         report
     }
@@ -205,16 +228,32 @@ impl Method for NwayFactorial {
         for (index, group) in client_groups.iter().enumerate() {
             cx.progress((90 * index / client_groups.len().max(1)) as u8, "groups");
             cx.check_cancelled()?;
-            let labels: Vec<Words> = factor_names.iter().map(|name| variable(&cx.data, name)).collect();
+            let labels: Vec<Words> = factor_names
+                .iter()
+                .map(|name| variable(&cx.data, name))
+                .collect();
             let subsets: Vec<Vec<usize>> = (1..(1usize << factor_names.len().min(MAX_FACTORS)))
-                .map(|mask| (0..factor_names.len()).filter(|j| mask & (1 << j) != 0).collect())
+                .map(|mask| {
+                    (0..factor_names.len())
+                        .filter(|j| mask & (1 << j) != 0)
+                        .collect()
+                })
                 .collect();
             for outcome in request.role(VARIABLES) {
                 let mut lead = split_cells(&group.split);
                 lead.push(Cell::from(variable(&cx.data, outcome)));
                 if group.weighted() {
-                    let terms = subsets.iter().map(|s| (term_name(&labels, s), None)).collect();
-                    rows.push(Row { lead, terms, error: None, reason: reason_weighted(), scale: 0.0 });
+                    let terms = subsets
+                        .iter()
+                        .map(|s| (term_name(&labels, s), None))
+                        .collect();
+                    rows.push(Row {
+                        lead,
+                        terms,
+                        error: None,
+                        reason: reason_weighted(),
+                        scale: 0.0,
+                    });
                     continue;
                 }
                 let outcome_column = group.data.column(outcome).ok_or_else(|| unknown(outcome))?;
@@ -278,16 +317,40 @@ impl Method for NwayFactorial {
                 }
                 match nway(&cells, &levels) {
                     Some((found, ss_error, df_error)) => {
-                        let scale = found.iter().map(|term| term.ss).chain([ss_error]).fold(0.0_f64, f64::max);
+                        let scale = found
+                            .iter()
+                            .map(|term| term.ss)
+                            .chain([ss_error])
+                            .fold(0.0_f64, f64::max);
                         let terms = found
                             .into_iter()
-                            .map(|term| (term_name(&labels, &term.subset), Some((term.ss, term.df, term.f, term.p))))
+                            .map(|term| {
+                                (
+                                    term_name(&labels, &term.subset),
+                                    Some((term.ss, term.df, term.f, term.p)),
+                                )
+                            })
                             .collect();
-                        rows.push(Row { lead, terms, error: Some((ss_error, df_error)), reason: no_error(), scale });
+                        rows.push(Row {
+                            lead,
+                            terms,
+                            error: Some((ss_error, df_error)),
+                            reason: no_error(),
+                            scale,
+                        });
                     }
                     None => {
-                        let terms = subsets.iter().map(|s| (term_name(&labels, s), None)).collect();
-                        rows.push(Row { lead, terms, error: None, reason: reason_unbalanced(), scale: 0.0 });
+                        let terms = subsets
+                            .iter()
+                            .map(|s| (term_name(&labels, s), None))
+                            .collect();
+                        rows.push(Row {
+                            lead,
+                            terms,
+                            error: None,
+                            reason: reason_unbalanced(),
+                            scale: 0.0,
+                        });
                     }
                 }
             }
@@ -308,7 +371,12 @@ impl Method for NwayFactorial {
                 line.push(Cell::from(source));
                 match part {
                     Some((ss, df, f, p)) => {
-                        let test = Test { f, df1: df, df2: row.error.map_or(0.0, |(_, d)| d), p };
+                        let test = Test {
+                            f,
+                            df1: df,
+                            df2: row.error.map_or(0.0, |(_, d)| d),
+                            p,
+                        };
                         line.extend(variance_cells(ss, df, Some((&test, &row.reason))));
                     }
                     None => line.extend(vec![Cell::Undefined(row.reason.clone()); 5]),

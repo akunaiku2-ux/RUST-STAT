@@ -7,8 +7,8 @@ use stat_contract::{
 use stat_data::method::{Method, RunCx, ValidateCx};
 use stat_report::{Cell, Column, Words};
 
-use super::variation::welch;
 use super::PROFILES;
+use super::variation::welch;
 use crate::comparison::{Comparison, charts_option, slots, validate};
 use crate::frame::{missing_option, w};
 
@@ -98,9 +98,15 @@ impl Method for WelchOneWay {
                 Some(test) => line.extend([test.f, test.df1, test.df2, test.p].map(Cell::from)),
                 None => {
                     let reason: Words = if set.units.len() < 2 {
-                        w("diperlukan sedikitnya dua kelompok yang berisi kasus", "at least two groups with cases are needed")
+                        w(
+                            "diperlukan sedikitnya dua kelompok yang berisi kasus",
+                            "at least two groups with cases are needed",
+                        )
                     } else {
-                        w("setiap kelompok harus memiliki sedikitnya dua kasus dan nilai yang bervariasi", "each group needs at least two cases and values that vary")
+                        w(
+                            "setiap kelompok harus memiliki sedikitnya dua kasus dan nilai yang bervariasi",
+                            "each group needs at least two cases and values that vary",
+                        )
                     };
                     line.extend(vec![Cell::Undefined(reason); 4]);
                 }

@@ -315,11 +315,7 @@ pub fn gram_polynomials(k: usize) -> Vec<Vec<f64>> {
 
 /// Coefficient vectors of a planned-contrast kind for `k` groups: `custom` returns the
 /// given vector as the only contrast, the named kinds return `k - 1` contrasts.
-pub fn contrast_coefficients(
-    kind: &str,
-    k: usize,
-    custom: Option<&[f64]>,
-) -> Vec<Vec<f64>> {
+pub fn contrast_coefficients(kind: &str, k: usize, custom: Option<&[f64]>) -> Vec<Vec<f64>> {
     if k < 2 {
         return Vec::new();
     }

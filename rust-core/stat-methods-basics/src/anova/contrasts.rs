@@ -9,8 +9,10 @@ use stat_data::method::{Method, RunCx, ValidateCx};
 use stat_math::distribution::{Continuous, StudentT};
 use stat_report::{Cell, Column, Words, decimals_for};
 
-use super::variation::{Contrast, OneWay, contrast, contrast_coefficients, gram_polynomials, one_way};
 use super::PROFILES;
+use super::variation::{
+    Contrast, OneWay, contrast, contrast_coefficients, gram_polynomials, one_way,
+};
 use crate::comparison::{Comparison, Set, charts_option, slots, validate};
 use crate::descriptives::{limit_columns, scale_decimals};
 use crate::frame::{alpha, level, level_option, missing_option, w};
@@ -46,7 +48,12 @@ fn analyse(set: &Set) -> (OneWay, Vec<(f64, f64)>) {
     let values: Vec<_> = set
         .units
         .iter()
-        .map(|unit| (unit.values.values.as_slice(), unit.values.weights.as_deref()))
+        .map(|unit| {
+            (
+                unit.values.values.as_slice(),
+                unit.values.weights.as_deref(),
+            )
+        })
         .collect();
     let table = one_way(&values);
     let groups = set
@@ -59,19 +66,40 @@ fn analyse(set: &Set) -> (OneWay, Vec<(f64, f64)>) {
 
 fn no_contrast_reason(set: &Set) -> Words {
     if set.units.len() < 2 {
-        w("diperlukan sedikitnya dua kelompok yang berisi kasus", "at least two groups with cases are needed")
+        w(
+            "diperlukan sedikitnya dua kelompok yang berisi kasus",
+            "at least two groups with cases are needed",
+        )
     } else {
-        w("koefisien harus cocok dengan kelompok dan berjumlah nol", "the coefficients must match the groups and sum to zero")
+        w(
+            "koefisien harus cocok dengan kelompok dan berjumlah nol",
+            "the coefficients must match the groups and sum to zero",
+        )
     }
 }
 
 fn kind_label(kind: &str, index: usize) -> Words {
     match kind {
-        "helmert" => Words::new(format!("Helmert {}", index + 1), format!("Helmert {}", index + 1)),
-        "deviation" => Words::new(format!("Deviasi {}", index + 1), format!("Deviation {}", index + 1)),
-        "simple" => Words::new(format!("Sederhana {}", index + 2), format!("Simple {}", index + 2)),
-        "difference" => Words::new(format!("Selisih {}", index + 2), format!("Difference {}", index + 2)),
-        "repeated" => Words::new(format!("Berurutan {}", index + 2), format!("Repeated {}", index + 2)),
+        "helmert" => Words::new(
+            format!("Helmert {}", index + 1),
+            format!("Helmert {}", index + 1),
+        ),
+        "deviation" => Words::new(
+            format!("Deviasi {}", index + 1),
+            format!("Deviation {}", index + 1),
+        ),
+        "simple" => Words::new(
+            format!("Sederhana {}", index + 2),
+            format!("Simple {}", index + 2),
+        ),
+        "difference" => Words::new(
+            format!("Selisih {}", index + 2),
+            format!("Difference {}", index + 2),
+        ),
+        "repeated" => Words::new(
+            format!("Berurutan {}", index + 2),
+            format!("Repeated {}", index + 2),
+        ),
         _ => w("Kontras kustom", "Custom contrast"),
     }
 }
@@ -142,7 +170,11 @@ impl Method for PlannedContrasts {
         let custom: Option<Vec<f64>> = if kind == "custom" {
             let text = request.option_str("coefficients").unwrap_or_default();
             let mut parsed = Vec::new();
-            for part in text.split(',').map(str::trim).filter(|part| !part.is_empty()) {
+            for part in text
+                .split(',')
+                .map(str::trim)
+                .filter(|part| !part.is_empty())
+            {
                 match part.parse::<f64>() {
                     Ok(value) if value.is_finite() => parsed.push(value),
                     _ => {
@@ -180,7 +212,11 @@ impl Method for PlannedContrasts {
             .column(Column::num("t", w("t", "t"), 3))
             .column(Column::num("df", w("db", "df"), 1))
             .column(Column::p("p", w("p", "p")))
-            .column(Column::num("ss", w("Jumlah kuadrat", "Sum of squares"), decimals));
+            .column(Column::num(
+                "ss",
+                w("Jumlah kuadrat", "Sum of squares"),
+                decimals,
+            ));
         tests.note(w(
             "Kontras diuji terhadap galat gabungan ANOVA satu arah.",
             "The contrasts are tested against the pooled one-way error.",
@@ -189,14 +225,23 @@ impl Method for PlannedContrasts {
             cx.check_cancelled()?;
             let (table, groups) = analyse(set);
             let vectors = contrast_coefficients(kind, groups.len(), custom.as_deref());
-            let mse = if table.df2 > 0.0 { table.within / table.df2 } else { f64::NAN };
+            let mse = if table.df2 > 0.0 {
+                table.within / table.df2
+            } else {
+                f64::NAN
+            };
             let rows_to_report: Vec<(Words, Option<Contrast>)> = if vectors.is_empty() {
                 vec![(kind_label(kind, 0), None)]
             } else {
                 vectors
                     .iter()
                     .enumerate()
-                    .map(|(index, vector)| (kind_label(kind, index), contrast(mse, table.df2, &groups, vector)))
+                    .map(|(index, vector)| {
+                        (
+                            kind_label(kind, index),
+                            contrast(mse, table.df2, &groups, vector),
+                        )
+                    })
                     .collect()
             };
             for (label, found) in rows_to_report {
@@ -206,7 +251,9 @@ impl Method for PlannedContrasts {
                     Some(found) => {
                         let cell = |value: f64| Cell::or(value, &no_contrast_reason(set));
                         let reach = if found.se.is_finite() && found.df > 0.0 {
-                            StudentT::new(found.df).map_or(f64::NAN, |law| law.upper_quantile(alpha_value / 2.0)) * found.se
+                            StudentT::new(found.df)
+                                .map_or(f64::NAN, |law| law.upper_quantile(alpha_value / 2.0))
+                                * found.se
                         } else {
                             f64::NAN
                         };
@@ -280,7 +327,11 @@ impl Method for PolynomialTrend {
         let mut tests = comparison
             .table(cx, "trend", w("Tren polinomial", "Polynomial trend"))
             .column(Column::text("trend", w("Tren", "Trend")))
-            .column(Column::num("ss", w("Jumlah kuadrat", "Sum of squares"), fine))
+            .column(Column::num(
+                "ss",
+                w("Jumlah kuadrat", "Sum of squares"),
+                fine,
+            ))
             .column(Column::num("f", w("F", "F"), 3))
             .column(Column::num("df", w("db", "df"), 1))
             .column(Column::p("p", w("p", "p")));
@@ -306,7 +357,11 @@ impl Method for PolynomialTrend {
             for degree in degrees {
                 let mut line = set.lead.clone();
                 line.push(Cell::from(degree_label(degree)));
-                let mse = if table.df2 > 0.0 { table.within / table.df2 } else { f64::NAN };
+                let mse = if table.df2 > 0.0 {
+                    table.within / table.df2
+                } else {
+                    f64::NAN
+                };
                 let found = if degree >= 1 && degree < polys.len() && k >= 2 {
                     contrast(mse, table.df2, &groups, &polys[degree])
                 } else {

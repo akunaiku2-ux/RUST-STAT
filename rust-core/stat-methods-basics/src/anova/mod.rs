@@ -6,8 +6,8 @@ mod factorial;
 mod nway;
 mod oneway;
 mod repeated;
-mod welch_oneway;
 pub mod variation;
+mod welch_oneway;
 
 use stat_contract::{Profile, Reference};
 use stat_data::method::MethodRegistry;

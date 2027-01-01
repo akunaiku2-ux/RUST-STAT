@@ -47,11 +47,17 @@ fn hf_reference() -> Reference {
 }
 
 fn reason_weighted() -> Words {
-    w("uji ini memerlukan kasus tak tertimbang", "this test needs unweighted cases")
+    w(
+        "uji ini memerlukan kasus tak tertimbang",
+        "this test needs unweighted cases",
+    )
 }
 
 fn reason_unbalanced() -> Words {
-    w("setiap subjek harus memiliki nilai pada setiap waktu", "every subject must have a value at every time")
+    w(
+        "setiap subjek harus memiliki nilai pada setiap waktu",
+        "every subject must have a value at every time",
+    )
 }
 
 /// Sums of squares of one complete subjects-by-times matrix.
@@ -59,10 +65,10 @@ fn rm_parts(y: &[Vec<f64>]) -> (f64, f64, f64) {
     let n = y.len() as f64;
     let t = y[0].len() as f64;
     let grand = y.iter().flatten().sum::<f64>() / (n * t);
-    let ss_subject = t
-        * y.iter()
-            .map(|row| (row.iter().sum::<f64>() / t - grand).powi(2))
-            .sum::<f64>();
+    let ss_subject = t * y
+        .iter()
+        .map(|row| (row.iter().sum::<f64>() / t - grand).powi(2))
+        .sum::<f64>();
     let ss_time = n
         * (0..y[0].len())
             .map(|j| (y.iter().map(|row| row[j]).sum::<f64>() / n - grand).powi(2))
@@ -89,7 +95,12 @@ fn mixed_parts(blocks: &[Vec<Vec<f64>>]) -> (f64, f64, f64, f64, f64) {
         .iter()
         .map(|block| block.iter().flatten().sum::<f64>() / (nf * tf))
         .collect();
-    let ss_between = nf * tf * group_mean.iter().map(|mean| (mean - grand).powi(2)).sum::<f64>();
+    let ss_between = nf
+        * tf
+        * group_mean
+            .iter()
+            .map(|mean| (mean - grand).powi(2))
+            .sum::<f64>();
     let ss_subjects: f64 = blocks
         .iter()
         .zip(&group_mean)
@@ -109,7 +120,12 @@ fn mixed_parts(blocks: &[Vec<Vec<f64>>]) -> (f64, f64, f64, f64, f64) {
                 / (gf * nf)
         })
         .collect();
-    let ss_within = gf * nf * time_mean.iter().map(|mean| (mean - grand).powi(2)).sum::<f64>();
+    let ss_within = gf
+        * nf
+        * time_mean
+            .iter()
+            .map(|mean| (mean - grand).powi(2))
+            .sum::<f64>();
     let mut ss_interaction = 0.0;
     for (gi, block) in blocks.iter().enumerate() {
         for j in 0..t {
@@ -142,10 +158,27 @@ fn matrix(
 ) -> Result<Vec<(Option<usize>, Vec<Vec<f64>>)>, Words> {
     let outcome_column = group.data.column(outcome).ok_or_else(reason_unbalanced)?;
     let values = outcome_column.numeric().ok_or_else(reason_unbalanced)?;
-    let within_codes = group.data.column(within).ok_or_else(reason_unbalanced)?.categorical().codes;
-    let subject_codes = group.data.column(subject).ok_or_else(reason_unbalanced)?.categorical().codes;
+    let within_codes = group
+        .data
+        .column(within)
+        .ok_or_else(reason_unbalanced)?
+        .categorical()
+        .codes;
+    let subject_codes = group
+        .data
+        .column(subject)
+        .ok_or_else(reason_unbalanced)?
+        .categorical()
+        .codes;
     let between_codes = match between {
-        Some(name) => Some(group.data.column(name).ok_or_else(reason_unbalanced)?.categorical().codes),
+        Some(name) => Some(
+            group
+                .data
+                .column(name)
+                .ok_or_else(reason_unbalanced)?
+                .categorical()
+                .codes,
+        ),
         None => None,
     };
     let mut subjects: Vec<usize> = Vec::new();
@@ -224,11 +257,7 @@ fn matrix(
     Ok(blocks)
 }
 
-fn validate_common(
-    cx: &ValidateCx<'_>,
-    request: &MethodRequest,
-    mixed: bool,
-) -> ValidationReport {
+fn validate_common(cx: &ValidateCx<'_>, request: &MethodRequest, mixed: bool) -> ValidationReport {
     let mut report = check_numeric(cx, request.role(VARIABLES), VARIABLES);
     for (name, most) in request.role(WITHIN).iter().map(|n| (n, 10_000)) {
         check_categories(&cx.data, WITHIN, name, most, &mut report);
@@ -242,8 +271,18 @@ fn validate_common(
         }
     }
     for name in request.role(VARIABLES) {
-        check_different(WITHIN, std::slice::from_ref(name), request.role(WITHIN), &mut report);
-        check_different(SUBJECT, std::slice::from_ref(name), request.role(SUBJECT), &mut report);
+        check_different(
+            WITHIN,
+            std::slice::from_ref(name),
+            request.role(WITHIN),
+            &mut report,
+        );
+        check_different(
+            SUBJECT,
+            std::slice::from_ref(name),
+            request.role(SUBJECT),
+            &mut report,
+        );
     }
     report
 }
@@ -261,11 +300,19 @@ fn descriptor_common(
     let descriptor = MethodDescriptor::new(id, title_id, title_en)
         .with_description(description_id, description_en)
         .with_profiles(&PROFILES)
-        .with_slot(crate::frame::numeric_slot(VARIABLES, "Variabel hasil", "Outcome"))
+        .with_slot(crate::frame::numeric_slot(
+            VARIABLES,
+            "Variabel hasil",
+            "Outcome",
+        ))
         .with_slot(slot(WITHIN, "Faktor dalam subjek", "Within-subject factor"))
         .with_slot(slot(SUBJECT, "Subjek", "Subject"));
     let descriptor = if mixed {
-        descriptor.with_slot(slot(BETWEEN, "Faktor antar subjek", "Between-subject factor"))
+        descriptor.with_slot(slot(
+            BETWEEN,
+            "Faktor antar subjek",
+            "Between-subject factor",
+        ))
     } else {
         descriptor
     };
@@ -285,7 +332,9 @@ impl Method for RepeatedMeasures {
             "Tests whether the mean of a variable is the same at several times for the same subjects, with the within-subject sums of squares table.",
             false,
             VerificationLevel::Published,
-            &["statsmodels AnovaRM, Python twin in stats/ of this repository: 8 subjects by 3 times, F 14.007853, df (2, 14), p 0.000456 (P-101)"],
+            &[
+                "statsmodels AnovaRM, Python twin in stats/ of this repository: 8 subjects by 3 times, F 14.007853, df (2, 14), p 0.000456 (P-101)",
+            ],
         )
     }
 
@@ -312,7 +361,9 @@ impl Method for MixedDesign {
             "Tests one between-subject factor and one within-subject factor with their interaction, with separate errors for the between and within effects.",
             true,
             VerificationLevel::ReferenceImpl,
-            &["Independent NumPy recomputation of the split-plot decomposition, Python twin in stats/ of this repository: 2 groups by 6 subjects by 3 times, sums of squares partition the total; calibration 300 replicates at level 0.05 (P-101). statsmodels AnovaRM does not support between-subject effects."],
+            &[
+                "Independent NumPy recomputation of the split-plot decomposition, Python twin in stats/ of this repository: 2 groups by 6 subjects by 3 times, sums of squares partition the total; calibration 300 replicates at level 0.05 (P-101). statsmodels AnovaRM does not support between-subject effects.",
+            ],
         )
     }
 
@@ -371,7 +422,8 @@ fn run_rm(
                     match matrix(group, outcome, within, subject, between_name.as_deref()) {
                         Ok(blocks) => {
                             if mixed {
-                                let mats: Vec<Vec<Vec<f64>>> = blocks.into_iter().map(|(_, b)| b).collect();
+                                let mats: Vec<Vec<Vec<f64>>> =
+                                    blocks.into_iter().map(|(_, b)| b).collect();
                                 let (ss_b, ss_sb, ss_a, ss_ab, ss_resid) = mixed_parts(&mats);
                                 let g = mats.len() as f64;
                                 let n = mats[0].len() as f64;
@@ -383,18 +435,46 @@ fn run_rm(
                                 let cells = vec![
                                     (
                                         between_label,
-                                        Some((ss_b, g - 1.0, Some(f_test(ss_b, g - 1.0, ss_sb, g * (n - 1.0))))),
+                                        Some((
+                                            ss_b,
+                                            g - 1.0,
+                                            Some(f_test(ss_b, g - 1.0, ss_sb, g * (n - 1.0))),
+                                        )),
                                     ),
-                                    (w("Subjek dalam kelompok", "Subjects within groups"), Some((ss_sb, g * (n - 1.0), None))),
+                                    (
+                                        w("Subjek dalam kelompok", "Subjects within groups"),
+                                        Some((ss_sb, g * (n - 1.0), None)),
+                                    ),
                                     (
                                         source_within.clone(),
-                                        Some((ss_a, t - 1.0, Some(f_test(ss_a, t - 1.0, ss_resid, g * (n - 1.0) * (t - 1.0))))),
+                                        Some((
+                                            ss_a,
+                                            t - 1.0,
+                                            Some(f_test(
+                                                ss_a,
+                                                t - 1.0,
+                                                ss_resid,
+                                                g * (n - 1.0) * (t - 1.0),
+                                            )),
+                                        )),
                                     ),
                                     (
                                         w("Waktu × Kelompok", "Time × Group"),
-                                        Some((ss_ab, (g - 1.0) * (t - 1.0), Some(f_test(ss_ab, (g - 1.0) * (t - 1.0), ss_resid, g * (n - 1.0) * (t - 1.0))))),
+                                        Some((
+                                            ss_ab,
+                                            (g - 1.0) * (t - 1.0),
+                                            Some(f_test(
+                                                ss_ab,
+                                                (g - 1.0) * (t - 1.0),
+                                                ss_resid,
+                                                g * (n - 1.0) * (t - 1.0),
+                                            )),
+                                        )),
                                     ),
-                                    (source_resid.clone(), Some((ss_resid, g * (n - 1.0) * (t - 1.0), None))),
+                                    (
+                                        source_resid.clone(),
+                                        Some((ss_resid, g * (n - 1.0) * (t - 1.0), None)),
+                                    ),
                                 ];
                                 (cells, no_error())
                             } else {
@@ -406,9 +486,21 @@ fn run_rm(
                                     (source_subject.clone(), Some((ss_subject, n - 1.0, None))),
                                     (
                                         source_within.clone(),
-                                        Some((ss_time, t - 1.0, Some(f_test(ss_time, t - 1.0, ss_resid, (n - 1.0) * (t - 1.0))))),
+                                        Some((
+                                            ss_time,
+                                            t - 1.0,
+                                            Some(f_test(
+                                                ss_time,
+                                                t - 1.0,
+                                                ss_resid,
+                                                (n - 1.0) * (t - 1.0),
+                                            )),
+                                        )),
                                     ),
-                                    (source_resid.clone(), Some((ss_resid, (n - 1.0) * (t - 1.0), None))),
+                                    (
+                                        source_resid.clone(),
+                                        Some((ss_resid, (n - 1.0) * (t - 1.0), None)),
+                                    ),
                                 ];
                                 (cells, no_error())
                             }
@@ -418,8 +510,16 @@ fn run_rm(
                 } else {
                     (vec![], reason_unbalanced())
                 };
-            let decimals = cells.iter().map(|(_, part)| part.map_or(0.0, |(ss, _, _)| ss)).fold(0.0_f64, f64::max);
-            rows.push(Row { lead, decimals, cells, reason });
+            let decimals = cells
+                .iter()
+                .map(|(_, part)| part.map_or(0.0, |(ss, _, _)| ss))
+                .fold(0.0_f64, f64::max);
+            rows.push(Row {
+                lead,
+                decimals,
+                cells,
+                reason,
+            });
         }
     }
     let decimals = decimals_for(rows.iter().map(|row| row.decimals)).max(2);
@@ -443,7 +543,11 @@ fn run_rm(
                     w("Residu", "Residual"),
                 ]
             } else {
-                &[w("Subjek", "Subjects"), w("Waktu", "Time"), w("Residu", "Residual")]
+                &[
+                    w("Subjek", "Subjects"),
+                    w("Waktu", "Time"),
+                    w("Residu", "Residual"),
+                ]
             };
             for source in sources {
                 let mut line = row.lead.clone();
