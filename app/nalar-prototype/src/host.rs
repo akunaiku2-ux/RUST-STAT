@@ -1,4 +1,4 @@
-//! Host boundary and fail-closed artifact worker for the prototype.
+//! Host boundary and fail-closed worker for prototype I/O and artifacts.
 //!
 //! `EframeHost` intentionally reports emulated and unavailable capabilities separately.  In
 //! particular, egui's text clipboard is not an HTML clipboard, and `set_zoom_factor` is not a
@@ -59,7 +59,8 @@ impl HostReport {
 pub trait HostServices {
     fn copy_clipboard(&mut self, payload: ClipboardPayload) -> Result<HostReport, HostError>;
     fn open_file_dialog(&mut self) -> Result<Option<PathBuf>, HostError>;
-    fn read_file(&mut self, path: &Path) -> Result<DocumentInput, HostError>;
+    /// Queues file I/O and returns its result later through `HostEvent::DocumentRead`.
+    fn read_file(&mut self, path: &Path) -> Result<HostReport, HostError>;
     fn apply_theme(&mut self, theme: ThemeChoice) -> Result<HostReport, HostError>;
     fn apply_accent(&mut self, accent: [u8; 3]) -> Result<HostReport, HostError>;
     fn apply_font_scale(&mut self, scale: f32) -> Result<HostReport, HostError>;
@@ -68,7 +69,7 @@ pub trait HostServices {
 }
 
 #[derive(Debug)]
-enum ArtifactJob {
+enum HostJob {
     Svg {
         svg: String,
         revision: u64,
@@ -79,6 +80,9 @@ enum ArtifactJob {
     Png {
         image: Arc<egui::ColorImage>,
         request: CaptureRequest,
+    },
+    ReadDocument {
+        path: PathBuf,
     },
 }
 
@@ -94,13 +98,16 @@ pub enum HostEvent {
         revision: u64,
         error: String,
     },
+    DocumentRead {
+        result: Result<DocumentInput, String>,
+    },
 }
 
 /// The native host currently delegates windowing and rendering to eframe.  File dialogs and HTML
 /// clipboard are explicit gaps until a Rust host implementation supplies them.
 pub struct EframeHost {
     ctx: egui::Context,
-    artifact_tx: Sender<ArtifactJob>,
+    job_tx: Sender<HostJob>,
     event_tx: Sender<HostEvent>,
     pub second_viewport_id: ViewportId,
 }
@@ -110,17 +117,17 @@ impl EframeHost {
         ctx: egui::Context,
         output_dir: PathBuf,
     ) -> Result<(Self, Receiver<HostEvent>), HostError> {
-        let (artifact_tx, artifact_rx) = channel::<ArtifactJob>();
+        let (job_tx, job_rx) = channel::<HostJob>();
         let (event_tx, event_rx) = channel::<HostEvent>();
         let worker_events = event_tx.clone();
         thread::Builder::new()
-            .name("nalar-artifact-writer".to_owned())
-            .spawn(move || artifact_worker(output_dir, artifact_rx, worker_events))
-            .map_err(|error| HostError::new(format!("cannot start artifact worker: {error}")))?;
+            .name("nalar-host-worker".to_owned())
+            .spawn(move || host_worker(output_dir, job_rx, worker_events))
+            .map_err(|error| HostError::new(format!("cannot start host worker: {error}")))?;
         Ok((
             Self {
                 ctx,
-                artifact_tx,
+                job_tx,
                 event_tx,
                 second_viewport_id: ViewportId::from_hash_of("nalar-prototype-second-window"),
             },
@@ -133,9 +140,9 @@ impl EframeHost {
     }
 
     pub fn report_adapters(&self, records: Vec<AdapterRecord>) -> Result<(), HostError> {
-        self.artifact_tx
-            .send(ArtifactJob::Adapter { records })
-            .map_err(|_| HostError::new("artifact worker is not running"))
+        self.job_tx
+            .send(HostJob::Adapter { records })
+            .map_err(|_| HostError::new("host worker is not running"))
     }
 }
 
@@ -157,28 +164,15 @@ impl HostServices for EframeHost {
         ))
     }
 
-    fn read_file(&mut self, path: &Path) -> Result<DocumentInput, HostError> {
-        let metadata = std::fs::metadata(path).map_err(|error| {
-            HostError::new(format!("cannot inspect {}: {error}", path.display()))
-        })?;
-        if metadata.len() > MAX_DOCUMENT_BYTES as u64 {
-            return Err(HostError::new(format!(
-                "document exceeds {MAX_DOCUMENT_BYTES} bytes"
-            )));
-        }
-        let bytes = std::fs::read(path)
-            .map_err(|error| HostError::new(format!("cannot read {}: {error}", path.display())))?;
-        if bytes.len() > MAX_DOCUMENT_BYTES {
-            return Err(HostError::new(format!(
-                "document exceeds {MAX_DOCUMENT_BYTES} bytes"
-            )));
-        }
-        let name = path
-            .file_name()
-            .and_then(|name| name.to_str())
-            .unwrap_or("dropped-file")
-            .to_owned();
-        Ok(DocumentInput { name, bytes })
+    fn read_file(&mut self, path: &Path) -> Result<HostReport, HostError> {
+        let path = path.to_path_buf();
+        self.job_tx
+            .send(HostJob::ReadDocument { path: path.clone() })
+            .map_err(|_| HostError::new("host worker is not running"))?;
+        Ok(HostReport::new(
+            HostCapability::Requested,
+            format!("document read queued to the host worker: {}", path.display()),
+        ))
     }
 
     fn apply_theme(&mut self, theme: ThemeChoice) -> Result<HostReport, HostError> {
@@ -219,9 +213,9 @@ impl HostServices for EframeHost {
     }
 
     fn export_svg(&mut self, svg: String, revision: u64) -> Result<HostReport, HostError> {
-        self.artifact_tx
-            .send(ArtifactJob::Svg { svg, revision })
-            .map_err(|_| HostError::new("artifact worker is not running"))?;
+        self.job_tx
+            .send(HostJob::Svg { svg, revision })
+            .map_err(|_| HostError::new("host worker is not running"))?;
         Ok(HostReport::new(
             HostCapability::Requested,
             "SVG write queued to the artifact worker",
@@ -229,15 +223,15 @@ impl HostServices for EframeHost {
     }
 
     fn capture(&mut self, request: CaptureRequest) -> Result<HostReport, HostError> {
-        let artifact_tx = self.artifact_tx.clone();
+        let job_tx = self.job_tx.clone();
         let event_tx = self.event_tx.clone();
         let ctx = self.ctx.clone();
         let revision = request.revision;
         self.ctx.request_screenshot(move |image| {
-            if let Err(error) = artifact_tx.send(ArtifactJob::Png { image, request }) {
+            if let Err(error) = job_tx.send(HostJob::Png { image, request }) {
                 let _ = event_tx.send(HostEvent::ArtifactFailed {
                     revision,
-                    error: format!("artifact worker is not running: {error}"),
+                    error: format!("host worker is not running: {error}"),
                 });
             }
             // The screenshot callback is one-shot and does not itself schedule another frame.
@@ -250,24 +244,60 @@ impl HostServices for EframeHost {
     }
 }
 
-fn artifact_worker(output_dir: PathBuf, jobs: Receiver<ArtifactJob>, events: Sender<HostEvent>) {
+fn read_document(path: &Path) -> Result<DocumentInput, HostError> {
+    let metadata = std::fs::metadata(path)
+        .map_err(|error| HostError::new(format!("cannot inspect {}: {error}", path.display())))?;
+    if metadata.len() > MAX_DOCUMENT_BYTES as u64 {
+        return Err(HostError::new(format!(
+            "document exceeds {MAX_DOCUMENT_BYTES} bytes"
+        )));
+    }
+    let bytes = std::fs::read(path)
+        .map_err(|error| HostError::new(format!("cannot read {}: {error}", path.display())))?;
+    if bytes.len() > MAX_DOCUMENT_BYTES {
+        return Err(HostError::new(format!(
+            "document exceeds {MAX_DOCUMENT_BYTES} bytes"
+        )));
+    }
+    let name = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("dropped-file")
+        .to_owned();
+    Ok(DocumentInput { name, bytes })
+}
+
+fn artifact_event(
+    revision: u64,
+    result: Result<(String, PathBuf, String), String>,
+) -> HostEvent {
+    match result {
+        Ok((kind, path, sha256)) => HostEvent::ArtifactWritten {
+            kind,
+            path,
+            sha256,
+            revision,
+        },
+        Err(error) => HostEvent::ArtifactFailed { revision, error },
+    }
+}
+
+fn host_worker(output_dir: PathBuf, jobs: Receiver<HostJob>, events: Sender<HostEvent>) {
     while let Ok(job) = jobs.recv() {
-        let (revision, result) = match job {
-            ArtifactJob::Svg { svg, revision } => (revision, write_svg(&output_dir, svg, revision)),
-            ArtifactJob::Adapter { records } => (0, write_adapter_log(&output_dir, &records)),
-            ArtifactJob::Png { image, request } => {
-                let revision = request.revision;
-                (revision, write_png(&output_dir, image, &request))
+        let event = match job {
+            HostJob::Svg { svg, revision } => {
+                artifact_event(revision, write_svg(&output_dir, svg, revision))
             }
-        };
-        let event = match result {
-            Ok((kind, path, sha256)) => HostEvent::ArtifactWritten {
-                kind,
-                path,
-                sha256,
-                revision,
+            HostJob::Adapter { records } => {
+                artifact_event(0, write_adapter_log(&output_dir, &records))
+            }
+            HostJob::Png { image, request } => {
+                let revision = request.revision;
+                artifact_event(revision, write_png(&output_dir, image, &request))
+            }
+            HostJob::ReadDocument { path } => HostEvent::DocumentRead {
+                result: read_document(&path).map_err(|error| error.message),
             },
-            Err(error) => HostEvent::ArtifactFailed { revision, error },
         };
         if events.send(event).is_err() {
             break;
@@ -395,6 +425,47 @@ fn write_and_describe(
 mod tests {
     use super::*;
     use crate::model::{GridViewport, Locale, RendererPreference};
+    use std::time::Duration;
+
+    #[test]
+    fn document_reads_are_deferred_to_the_host_worker() {
+        let directory =
+            std::env::temp_dir().join(format!("nalar-prototype-worker-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&directory);
+        std::fs::create_dir_all(&directory).expect("create worker test directory");
+        let path = directory.join("input.txt");
+        std::fs::write(&path, b"hello").expect("write worker test document");
+        let (mut host, events) =
+            EframeHost::new(egui::Context::default(), directory.clone()).expect("start host worker");
+
+        let report = host.read_file(&path).expect("queue valid document");
+        assert_eq!(report.capability, HostCapability::Requested);
+        let event = events
+            .recv_timeout(Duration::from_secs(5))
+            .expect("receive valid document event");
+        assert_eq!(
+            event,
+            HostEvent::DocumentRead {
+                result: Ok(DocumentInput {
+                    name: "input.txt".to_owned(),
+                    bytes: b"hello".to_vec(),
+                }),
+            }
+        );
+
+        let missing = directory.join("missing.txt");
+        let report = host.read_file(&missing).expect("queue missing document");
+        assert_eq!(report.capability, HostCapability::Requested);
+        let event = events
+            .recv_timeout(Duration::from_secs(5))
+            .expect("receive missing document event");
+        let HostEvent::DocumentRead { result } = event else {
+            panic!("expected document event");
+        };
+        assert!(result.expect_err("missing document must fail").contains("cannot inspect"));
+        drop(host);
+        let _ = std::fs::remove_dir_all(directory);
+    }
 
     #[test]
     fn png_adapter_rejects_invalid_dimensions_without_panicking() {

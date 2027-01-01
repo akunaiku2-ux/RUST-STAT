@@ -281,7 +281,8 @@ impl PrototypeApp {
         }
     }
 
-    fn poll_events(&mut self) {
+    fn poll_events(&mut self) -> Vec<Intent> {
+        let mut intents = Vec::new();
         while let Ok(event) = self.events.try_recv() {
             match event {
                 HostEvent::ArtifactWritten {
@@ -308,8 +309,13 @@ impl PrototypeApp {
                         self.smoke_close = true;
                     }
                 }
+                HostEvent::DocumentRead { result } => match result {
+                    Ok(document) => intents.push(Intent::DropDocument(document)),
+                    Err(error) => intents.push(Intent::DocumentError(error)),
+                },
             }
         }
+        intents
     }
 
     fn sync_host(&mut self, pending: &mut Vec<Intent>) {
@@ -374,7 +380,7 @@ impl PrototypeApp {
                 }
             },
             Effect::ReadFile(path) => match self.host.read_file(&path) {
-                Ok(document) => pending.push(Intent::DropDocument(document)),
+                Ok(report) => self.record_report(report),
                 Err(error) => {
                     self.record_error(error.clone());
                     pending.push(Intent::DocumentError(error.message));
@@ -429,9 +435,8 @@ impl eframe::App for PrototypeApp {
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = root.ctx().clone();
         let started = Instant::now();
-        self.poll_events();
+        let mut intents = self.poll_events();
         self.report_adapters();
-        let mut intents = Vec::new();
         self.diagnostics.visible_cells =
             ui::show(root, &self.state, &self.diagnostics, &mut intents);
         if self.smoke && !self.smoke_capture_requested {
@@ -439,7 +444,8 @@ impl eframe::App for PrototypeApp {
             intents.push(Intent::ExportPng);
         }
         self.process_intents(intents);
-        self.poll_events();
+        let pending = self.poll_events();
+        self.process_intents(pending);
         if self.smoke_close {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
