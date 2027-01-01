@@ -171,7 +171,10 @@ impl HostServices for EframeHost {
             .map_err(|_| HostError::new("host worker is not running"))?;
         Ok(HostReport::new(
             HostCapability::Requested,
-            format!("document read queued to the host worker: {}", path.display()),
+            format!(
+                "document read queued to the host worker: {}",
+                path.display()
+            ),
         ))
     }
 
@@ -267,10 +270,7 @@ fn read_document(path: &Path) -> Result<DocumentInput, HostError> {
     Ok(DocumentInput { name, bytes })
 }
 
-fn artifact_event(
-    revision: u64,
-    result: Result<(String, PathBuf, String), String>,
-) -> HostEvent {
+fn artifact_event(revision: u64, result: Result<(String, PathBuf, String), String>) -> HostEvent {
     match result {
         Ok((kind, path, sha256)) => HostEvent::ArtifactWritten {
             kind,
@@ -429,14 +429,16 @@ mod tests {
 
     #[test]
     fn document_reads_are_deferred_to_the_host_worker() {
-        let directory =
-            std::env::temp_dir().join(format!("nalar-prototype-worker-test-{}", std::process::id()));
+        let directory = std::env::temp_dir().join(format!(
+            "nalar-prototype-worker-test-{}",
+            std::process::id()
+        ));
         let _ = std::fs::remove_dir_all(&directory);
         std::fs::create_dir_all(&directory).expect("create worker test directory");
         let path = directory.join("input.txt");
         std::fs::write(&path, b"hello").expect("write worker test document");
-        let (mut host, events) =
-            EframeHost::new(egui::Context::default(), directory.clone()).expect("start host worker");
+        let (mut host, events) = EframeHost::new(egui::Context::default(), directory.clone())
+            .expect("start host worker");
 
         let report = host.read_file(&path).expect("queue valid document");
         assert_eq!(report.capability, HostCapability::Requested);
@@ -462,7 +464,11 @@ mod tests {
         let HostEvent::DocumentRead { result } = event else {
             panic!("expected document event");
         };
-        assert!(result.expect_err("missing document must fail").contains("cannot inspect"));
+        assert!(
+            result
+                .expect_err("missing document must fail")
+                .contains("cannot inspect")
+        );
         drop(host);
         let _ = std::fs::remove_dir_all(directory);
     }

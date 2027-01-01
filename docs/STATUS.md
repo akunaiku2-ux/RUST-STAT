@@ -989,8 +989,9 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 |---|---|
 | `agent:2` | 1 |
 | `blocked-by-agent2` | 1 |
-| `blocker` | 1 |
+| `blocker` | 3 |
 | `bug` | 2 |
 | `for:agent2` | 3 |
-| `for:platform` | 1 |
+| `for:platform` | 3 |
 | `protocol-gap` | 1 |
+| `purity` | 2 |

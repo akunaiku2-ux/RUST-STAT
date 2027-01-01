@@ -98,11 +98,10 @@ fn real_binary_captures_software_rendered_pixels_and_exits() {
             for entry in entries.flatten() {
                 let path = entry.path();
                 let bytes = entry.metadata().map_or(0, |metadata| metadata.len());
-                println!(
-                    "A009_SMOKE_EVIDENCE file={} bytes={bytes}",
-                    path.display()
-                );
-                if path.extension().is_some_and(|extension| extension == "json")
+                println!("A009_SMOKE_EVIDENCE file={} bytes={bytes}", path.display());
+                if path
+                    .extension()
+                    .is_some_and(|extension| extension == "json")
                     && let Ok(text) = std::fs::read_to_string(&path)
                 {
                     println!("A009_SMOKE_JSON {text}");
