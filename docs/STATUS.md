@@ -7,7 +7,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
 | AGEN-1 | 76 | 0 | 36 | 0 | 182 |
-| AGEN-2 | 124 | 0 | 57 | 1 | 0 |
+| AGEN-2 | 123 | 0 | 58 | 1 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -25,7 +25,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Agen | Aktif | Berikutnya |
 |---|---|---|
 | AGEN-1 | - | A-009 Gerbang kelayakan kerangka UI; A-010 `app-engine-api` dan `app-platform-api`; A-011 `app-designsystem` |
-| AGEN-2 | - | C-206 Metode `general.posthoc` [P2]: 6 ID; C-207 Metode `general.effect_size` [P2]: 5 ID; C-208 Metode `general.power` [P2]: 8 ID |
+| AGEN-2 | - | C-207 Metode `general.effect_size` [P2]: 5 ID; C-208 Metode `general.power` [P2]: 8 ID; P-201 Data referensi independen: C-201 sampai C-208 |
 
 ## Jurnal terakhir
 
@@ -60,16 +60,16 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Cakupan | implemented | planned | Total |
 |---|---|---|---|
-| A.8 | 169 | 713 | 882 |
+| A.8 | 175 | 707 | 882 |
 | Additions AGEN-2 | 0 | 0 | 0 |
-| Katalog total | 169 | 713 | 882 |
+| Katalog total | 175 | 707 | 882 |
 
 | Prioritas | A.8 implemented | A.8 planned | Additions implemented | Additions planned | Total |
 |---|---|---|---|---|---|
 | P1 | 143 | 0 | 0 | 0 | 143 |
-| P2 | 26 | 287 | 0 | 0 | 313 |
+| P2 | 32 | 281 | 0 | 0 | 313 |
 | P3 | 0 | 426 | 0 | 0 | 426 |
-| Total | 169 | 713 | 0 | 0 | 882 |
+| Total | 175 | 707 | 0 | 0 | 882 |
 
 | ID | Tier | Famili | Prioritas | Status katalog | Sumber |
 |---|---|---|---|---|---|
@@ -147,12 +147,12 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `general.posthoc.tukey` | general | posthoc | P1 | `implemented` | A.8 |
 | `general.posthoc.bonferroni` | general | posthoc | P1 | `implemented` | A.8 |
 | `general.posthoc.games_howell` | general | posthoc | P1 | `implemented` | A.8 |
-| `general.posthoc.scheffe` | general | posthoc | P2 | `planned` | A.8 |
-| `general.posthoc.dunnett` | general | posthoc | P2 | `planned` | A.8 |
-| `general.posthoc.dunn` | general | posthoc | P2 | `planned` | A.8 |
-| `general.posthoc.holm` | general | posthoc | P2 | `planned` | A.8 |
-| `general.posthoc.benjamini_hochberg` | general | posthoc | P2 | `planned` | A.8 |
-| `general.posthoc.sidak` | general | posthoc | P2 | `planned` | A.8 |
+| `general.posthoc.scheffe` | general | posthoc | P2 | `implemented` | A.8 |
+| `general.posthoc.dunnett` | general | posthoc | P2 | `implemented` | A.8 |
+| `general.posthoc.dunn` | general | posthoc | P2 | `implemented` | A.8 |
+| `general.posthoc.holm` | general | posthoc | P2 | `implemented` | A.8 |
+| `general.posthoc.benjamini_hochberg` | general | posthoc | P2 | `implemented` | A.8 |
+| `general.posthoc.sidak` | general | posthoc | P2 | `implemented` | A.8 |
 | `general.posthoc.regwq` | general | posthoc | P3 | `planned` | A.8 |
 | `general.posthoc.duncan` | general | posthoc | P3 | `planned` | A.8 |
 | `general.posthoc.student_newman_keuls` | general | posthoc | P3 | `planned` | A.8 |
