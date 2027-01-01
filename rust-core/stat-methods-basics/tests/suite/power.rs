@@ -24,7 +24,7 @@ fn request(id: &str) -> MethodRequest {
 }
 
 /// One row of the `power` table at the given options.
-fn row(id: &str, request: &MethodRequest) -> stat_contract::Table {
+fn row(_id: &str, request: &MethodRequest) -> stat_contract::Table {
     let result = run(&data(), request);
     let found = table(&result, "power");
     assert_eq!(found.rows.len(), 1);
@@ -55,10 +55,7 @@ fn ttest_anchors() {
     assert_close(numbers(&one, "power_n")[0], 0.753965, 1e-5);
     assert_printed(numbers(&one, "critical")[0], "2.0452");
 
-    let two = row(
-        TTEST,
-        &request(TTEST).with_option("design", "two_samples"),
-    );
+    let two = row(TTEST, &request(TTEST).with_option("design", "two_samples"));
     assert_close(numbers(&two, "n_required")[0], 64.0, 1e-12);
     assert_close(numbers(&two, "power_n")[0], 0.477897, 1e-5);
     assert_printed(numbers(&two, "critical")[0], "2.0017");

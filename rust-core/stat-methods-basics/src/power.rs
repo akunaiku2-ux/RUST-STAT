@@ -223,8 +223,13 @@ fn options(kind: Kind) -> Vec<OptionSpec> {
             level_option(),
             target_option(),
             size_option(50),
-            OptionSpec::float("effect_f2", "Ukuran efek f kuadrat", "Effect size f squared", 0.15)
-                .with_range(Some(0.0), Some(1000.0)),
+            OptionSpec::float(
+                "effect_f2",
+                "Ukuran efek f kuadrat",
+                "Effect size f squared",
+                0.15,
+            )
+            .with_range(Some(0.0), Some(1000.0)),
             OptionSpec::integer("predictors", "Prediktor", "Predictors", 3)
                 .with_range(Some(1.0), Some(10000.0)),
         ],
@@ -434,9 +439,16 @@ fn z_mean(request: &MethodRequest) -> TableBuilder {
             Column::int("n", w("N terpasok", "Supplied N")),
         ],
     )
-    .column(Column::p("power_n", w("Kuasa pada N terpasok", "Power at supplied N")))
+    .column(Column::p(
+        "power_n",
+        w("Kuasa pada N terpasok", "Power at supplied N"),
+    ))
     .column(Column::int("n_required", w("N diperlukan", "Required N")))
-    .column(Column::num("critical", w("Nilai kritis", "Critical value"), 4))
+    .column(Column::num(
+        "critical",
+        w("Nilai kritis", "Critical value"),
+        4,
+    ))
     .column(Column::num(
         "noncentrality",
         w("Noncentralitas", "Noncentrality"),
@@ -524,9 +536,16 @@ fn t_test(request: &MethodRequest) -> TableBuilder {
             ),
         ],
     )
-    .column(Column::p("power_n", w("Kuasa pada N terpasok", "Power at supplied N")))
+    .column(Column::p(
+        "power_n",
+        w("Kuasa pada N terpasok", "Power at supplied N"),
+    ))
     .column(Column::int("n_required", w("N diperlukan", "Required N")))
-    .column(Column::num("critical", w("Nilai kritis", "Critical value"), 4))
+    .column(Column::num(
+        "critical",
+        w("Nilai kritis", "Critical value"),
+        4,
+    ))
     .column(Column::num(
         "noncentrality",
         w("Noncentralitas", "Noncentrality"),
@@ -596,9 +615,16 @@ fn anova(request: &MethodRequest) -> TableBuilder {
             Column::int("n", w("N total terpasok", "Supplied total N")),
         ],
     )
-    .column(Column::p("power_n", w("Kuasa pada N terpasok", "Power at supplied N")))
+    .column(Column::p(
+        "power_n",
+        w("Kuasa pada N terpasok", "Power at supplied N"),
+    ))
     .column(Column::int("n_required", w("N diperlukan", "Required N")))
-    .column(Column::num("critical", w("Nilai kritis", "Critical value"), 4))
+    .column(Column::num(
+        "critical",
+        w("Nilai kritis", "Critical value"),
+        4,
+    ))
     .column(Column::num(
         "noncentrality",
         w("Noncentralitas", "Noncentrality"),
@@ -661,9 +687,16 @@ fn proportions(request: &MethodRequest) -> TableBuilder {
             Column::int("n", w("N per kelompok", "N per group")),
         ],
     )
-    .column(Column::p("power_n", w("Kuasa pada N terpasok", "Power at supplied N")))
+    .column(Column::p(
+        "power_n",
+        w("Kuasa pada N terpasok", "Power at supplied N"),
+    ))
     .column(Column::int("n_required", w("N diperlukan", "Required N")))
-    .column(Column::num("critical", w("Nilai kritis", "Critical value"), 4))
+    .column(Column::num(
+        "critical",
+        w("Nilai kritis", "Critical value"),
+        4,
+    ))
     .column(Column::num(
         "noncentrality",
         w("Noncentralitas", "Noncentrality"),
@@ -718,9 +751,16 @@ fn correlation(request: &MethodRequest) -> TableBuilder {
             Column::int("n", w("N terpasok", "Supplied N")),
         ],
     )
-    .column(Column::p("power_n", w("Kuasa pada N terpasok", "Power at supplied N")))
+    .column(Column::p(
+        "power_n",
+        w("Kuasa pada N terpasok", "Power at supplied N"),
+    ))
     .column(Column::int("n_required", w("N diperlukan", "Required N")))
-    .column(Column::num("critical", w("Nilai kritis", "Critical value"), 4))
+    .column(Column::num(
+        "critical",
+        w("Nilai kritis", "Critical value"),
+        4,
+    ))
     .column(Column::num(
         "noncentrality",
         w("Noncentralitas", "Noncentrality"),
@@ -784,9 +824,16 @@ fn regression(request: &MethodRequest) -> TableBuilder {
             Column::int("n", w("N total terpasok", "Supplied total N")),
         ],
     )
-    .column(Column::p("power_n", w("Kuasa pada N terpasok", "Power at supplied N")))
+    .column(Column::p(
+        "power_n",
+        w("Kuasa pada N terpasok", "Power at supplied N"),
+    ))
     .column(Column::int("n_required", w("N diperlukan", "Required N")))
-    .column(Column::num("critical", w("Nilai kritis", "Critical value"), 4))
+    .column(Column::num(
+        "critical",
+        w("Nilai kritis", "Critical value"),
+        4,
+    ))
     .column(Column::num(
         "noncentrality",
         w("Noncentralitas", "Noncentrality"),
