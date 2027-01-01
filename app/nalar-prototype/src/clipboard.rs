@@ -101,7 +101,7 @@ mod tests {
 
     #[test]
     fn cf_html_offsets_are_utf8_byte_offsets_and_include_the_fragment_markers() {
-        let bytes = html_bytes("<table><tr><td>Aceh 🚀</td></tr></table>").expect("encode CF_HTML");
+        let bytes = html_bytes("<table><tr><td>Aceh Ā</td></tr></table>").expect("encode CF_HTML");
         assert_eq!(bytes.last(), Some(&0));
         let text = std::str::from_utf8(&bytes[..bytes.len() - 1]).expect("UTF-8 CF_HTML");
         let header_end = text.find("<html>").expect("document start");
@@ -115,7 +115,7 @@ mod tests {
         assert_eq!(&text[start_html..start_fragment], DOCUMENT_PREFIX);
         assert_eq!(
             &text[start_fragment..end_fragment],
-            "<table><tr><td>Aceh 🚀</td></tr></table>"
+            "<table><tr><td>Aceh Ā</td></tr></table>"
         );
         assert_eq!(&text[end_fragment..end_html], DOCUMENT_SUFFIX);
     }
@@ -125,8 +125,8 @@ mod tests {
         assert!(unicode_text_bytes("before\0after").is_err());
         assert!(html_bytes("<p>before\0after</p>").is_err());
         assert_eq!(
-            unicode_text_bytes("A🚀").expect("UTF-16LE"),
-            [65, 0, 61, 216, 128, 222, 0, 0]
+            unicode_text_bytes("A\u{10400}").expect("UTF-16LE"),
+            [65, 0, 1, 216, 0, 220, 0, 0]
         );
     }
 }
