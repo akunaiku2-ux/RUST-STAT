@@ -257,6 +257,7 @@ impl PrototypeApp {
     }
 
     fn record_report(&mut self, report: HostReport) {
+        eprintln!("NALAR_HOST_REPORT {:?} {}", report.capability, report.message);
         self.diagnostics
             .host_reports
             .push(format!("{:?}: {}", report.capability, report.message));
@@ -267,6 +268,7 @@ impl PrototypeApp {
     }
 
     fn record_error(&mut self, error: crate::host::HostError) {
+        eprintln!("NALAR_HOST_ERROR {}", error.message);
         self.diagnostics.host_reports.push(format!(
             "{:?}: {}",
             HostCapability::Unavailable,
@@ -335,7 +337,10 @@ impl PrototypeApp {
                 }
                 HostEvent::DocumentRead { result } => match result {
                     Ok(document) => intents.push(Intent::DropDocument(document)),
-                    Err(error) => intents.push(Intent::DocumentError(error)),
+                    Err(error) => {
+                        eprintln!("NALAR_DOCUMENT_ERROR {error}");
+                        intents.push(Intent::DocumentError(error));
+                    }
                 },
             }
         }
@@ -404,7 +409,10 @@ impl PrototypeApp {
                 }
             }
             Effect::OpenFileDialog => match self.host.open_file_dialog() {
-                Ok(path) => pending.push(Intent::FileDialogResult(Ok(path))),
+                Ok(path) => {
+                    eprintln!("NALAR_DIALOG_RESULT {path:?}");
+                    pending.push(Intent::FileDialogResult(Ok(path)));
+                }
                 Err(error) => {
                     self.record_error(error.clone());
                     pending.push(Intent::HostError(error.message));

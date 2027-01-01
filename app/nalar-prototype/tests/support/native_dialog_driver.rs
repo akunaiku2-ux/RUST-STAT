@@ -218,11 +218,15 @@ pub fn open_file(
     let process_id = child.id();
     let title = DIALOG_TITLE.encode_utf16().collect::<Vec<_>>();
     let dialog = wait_for_dialog(child, process_id, &title, timeout)?;
+    println!("A009_DIALOG_FOUND pid={process_id} hwnd={}", dialog as usize);
     set_and_verify_path(dialog, path)?;
+    println!("A009_DIALOG_PATH_VERIFIED pid={process_id} path={}", path.display());
     let ok = control(dialog, IDOK, "IDOK")?;
     // BM_CLICK has a zero message result on success; send_message checks Win32 errors separately.
     send_message(ok, BM_CLICK, 0, 0)?;
+    println!("A009_DIALOG_OK_CLICKED pid={process_id} hwnd={}", dialog as usize);
     wait_until_closed(child, dialog, Duration::from_secs(10))?;
+    println!("A009_DIALOG_CLOSED pid={process_id} hwnd={}", dialog as usize);
     Ok(DialogEvidence {
         process_id,
         hwnd: dialog as usize,
