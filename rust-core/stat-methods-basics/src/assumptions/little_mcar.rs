@@ -246,7 +246,6 @@ pub fn little_mcar(rows: &[Vec<f64>]) -> Option<LittleMcar> {
         sigma = new_sigma;
         if (new_ll - ll).abs() <= 1e-12 * (1.0 + new_ll.abs()) {
             converged = true;
-            ll = new_ll;
             break;
         }
         ll = new_ll;
