@@ -1,8 +1,12 @@
 //! `general.crosstabs`. Specification: `docs/literature/crosstabs.md`.
 
 mod association;
+mod cochran_q;
+mod cohens_kappa;
 pub mod effects;
 pub mod exact;
+mod mantel_haenszel;
+mod mcnemar;
 mod risk;
 
 use stat_contract::{EngineError, ErrorCode, Issue, Profile, Scalar, Slot, ValidationReport};
@@ -15,6 +19,10 @@ use crate::frame::{Group, level_name, split_columns, unknown, w};
 
 pub(crate) fn register(registry: &mut MethodRegistry) {
     registry.register(association::Association);
+    registry.register(cochran_q::CochranQ);
+    registry.register(cohens_kappa::CohensKappa);
+    registry.register(mantel_haenszel::MantelHaenszel);
+    registry.register(mcnemar::McNemar);
     registry.register(risk::RiskOddsRatio);
 }
 
