@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="720" height="320" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 296" width="720" height="296" role="img" aria-labelledby="t d">
   <title id="t">Alur kerja Nalar</title>
-  <desc id="d">Peta alur kerja Nalar dengan kru warna pastel. Kotak-kotak menyusun diri, garis penghubung menggambar dirinya, lalu paket kerja langit senja berjalan dari jendela ke stat-api, stat-data, dan stat-methods, pulang membawa hasil, dengan kilat mint di kotak tujuan. Di baris bawah, dua penjaga xtask berpatroli bergantian di sepanjang jalur menuju paket nightly sementara kontrak JSON menyalin skema ke contracts/v1.</desc>
+  <desc id="d">Peta alur kerja Nalar dengan sentuhan statistik. Kotak-kotak menyusun diri, garis penghubung menggambar dirinya, dan glyph kecil menandai isi tiap kotak, dari jendela mini, garis kilau data, tumpukan berkas, kurung kontrak, tanda centang penjaga, sampai paket portabel. Paket kerja langit senja berjalan dari jendela ke stat-api, stat-data, dan stat-methods, pulang membawa hasil dengan kilat mint, sementara dua penjaga xtask berpatroli bergantian menuju paket nightly.</desc>
   <style>
     text { font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; }
     .ink { fill: #17242E; }
@@ -9,15 +9,16 @@
     .mint { fill: #6FBF98; }
     .plate { fill: #F8FAFC; stroke: #CBD5DC; stroke-width: 1; }
     .box { fill: none; stroke: #CBD5DC; stroke-width: 1.25; }
+    .glyph { fill: none; stroke: #17242E; stroke-opacity: 0.35; stroke-width: 1.2; stroke-linecap: round; }
     .ack { fill: none; stroke: #6FBF98; stroke-width: 1.5; opacity: 0;
            animation: a-ack 12s linear infinite; }
     .wire { fill: none; stroke: #CBD5DC; stroke-width: 1.25; stroke-dasharray: 30; }
     .w1 { animation: a-d30 0.5s cubic-bezier(0.33, 0, 0.25, 1) 0.6s backwards; }
     .w2 { animation: a-d30 0.5s cubic-bezier(0.33, 0, 0.25, 1) 0.7s backwards; }
     .w3 { animation: a-d30 0.5s cubic-bezier(0.33, 0, 0.25, 1) 0.8s backwards; }
+    .rail { fill: none; stroke: #CBD5DC; stroke-width: 1.25; stroke-dasharray: 584;
+            animation: a-d584 1.1s cubic-bezier(0.33, 0, 0.25, 1) 0.95s backwards; }
     .raildemo { fill: none; stroke: #CBD5DC; stroke-width: 1.25; stroke-dasharray: 3 5; opacity: 0.7; }
-    .rail { fill: none; stroke: #CBD5DC; stroke-width: 1.25; stroke-dasharray: 572;
-            animation: a-d572 1.1s cubic-bezier(0.33, 0, 0.25, 1) 0.95s backwards; }
     .stream { fill: none; stroke: #CBD5DC; stroke-width: 1.25; stroke-dasharray: 5 5;
               animation: a-fade 0.8s ease-out 0.85s backwards, a-drift 16s linear 0.85s infinite; }
     .head { fill: #CBD5DC; }
@@ -52,7 +53,7 @@
     @keyframes a-fade { from { opacity: 0; } }
     @keyframes a-bar { from { transform: scaleX(0); } }
     @keyframes a-d30 { from { stroke-dashoffset: 30; } }
-    @keyframes a-d572 { from { stroke-dashoffset: 572; } }
+    @keyframes a-d584 { from { stroke-dashoffset: 584; } }
     @keyframes a-drift { to { stroke-dashoffset: -90; } }
     @keyframes a-pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
@@ -118,88 +119,97 @@
     }
   </style>
   <g>
-    <rect class="plate" x="1" y="1" width="718" height="318" rx="12"/>
-    <text class="dim title" x="16" y="36" font-size="11" letter-spacing="2.5">ALUR KERJA NALAR</text>
-    <rect class="accent hl" x="16" y="43" width="44" height="2"/>
-    <circle class="mint ldot" cx="482" cy="32" r="3"/>
+    <rect class="plate" x="1" y="1" width="718" height="294" rx="12"/>
+    <text class="dim title" x="16" y="30" font-size="11" letter-spacing="2.5">ALUR KERJA NALAR</text>
+    <rect class="accent hl" x="16" y="37" width="44" height="2"/>
+    <circle class="accent ldot" cx="482" cy="30" r="3"/>
     <g class="legend">
-      <text class="dim" x="490" y="36" font-size="10">paket kerja</text>
-      <path class="raildemo" d="M 565 32 H 589"/>
-      <text class="dim" x="597" y="36" font-size="10">patroli</text>
+      <text class="dim" x="490" y="34" font-size="10">paket kerja</text>
+      <path class="raildemo" d="M 565 30 H 589"/>
+      <circle class="mint" cx="565" cy="30" r="2.5"/>
+      <text class="dim" x="597" y="34" font-size="10">patroli</text>
     </g>
   </g>
   <g>
-    <path class="wire w1" d="M 165 116 H 195"/>
-    <path class="wire w2" d="M 345 116 H 375"/>
-    <path class="wire w3" d="M 525 116 H 555"/>
-    <path class="stream" d="M 450 144 V 228"/>
-    <path class="stream" d="M 375 256 H 345"/>
-    <path class="rail" d="M 90 284 V 300 H 630 V 284"/>
+    <path class="wire w1" d="M 165 102 H 195"/>
+    <path class="wire w2" d="M 345 102 H 375"/>
+    <path class="wire w3" d="M 525 102 H 555"/>
+    <path class="stream" d="M 450 130 V 190"/>
+    <path class="stream" d="M 375 218 H 345"/>
+    <path class="rail" d="M 90 246 V 268 H 630 V 253"/>
   </g>
   <g>
-    <path class="head h1" d="M 174 112 L 181 116 L 174 120 Z"/>
-    <path class="head h2" d="M 354 112 L 361 116 L 354 120 Z"/>
-    <path class="head h3" d="M 534 112 L 541 116 L 534 120 Z"/>
-    <path class="head h4" d="M 446 219 L 450 227 L 454 219 Z"/>
-    <path class="head h5" d="M 352 252 L 345 256 L 352 260 Z"/>
-    <path class="head h6" d="M 626 291 L 630 284 L 634 291 Z"/>
+    <path class="head h1" d="M 174 98 L 181 102 L 174 106 Z"/>
+    <path class="head h2" d="M 354 98 L 361 102 L 354 106 Z"/>
+    <path class="head h3" d="M 534 98 L 541 102 L 534 106 Z"/>
+    <path class="head h4" d="M 446 181 L 450 189 L 454 181 Z"/>
+    <path class="head h5" d="M 352 214 L 345 218 L 352 222 Z"/>
+    <path class="head h6" d="M 626 253 L 630 246 L 634 253 Z"/>
   </g>
   <g>
     <g class="node n1">
-      <rect class="box" x="15" y="88" width="150" height="56" rx="8"/>
-      <text class="ink" x="90" y="112" font-size="14" font-weight="600" text-anchor="middle">nalar.exe</text>
-      <text class="dim" x="90" y="130" font-size="10.5" text-anchor="middle">jendela Windows</text>
+      <rect class="box" x="15" y="74" width="150" height="56" rx="8"/>
+      <text class="ink" x="90" y="96" font-size="14" font-weight="600" text-anchor="middle">nalar.exe</text>
+      <text class="dim" x="90" y="112" font-size="10.5" text-anchor="middle">jendela Windows</text>
+      <rect class="glyph" x="139" y="91" width="14" height="9" rx="1.5"/>
     </g>
     <g class="node n2">
-      <rect class="box" x="195" y="88" width="150" height="56" rx="8"/>
-      <text class="ink" x="270" y="112" font-size="14" font-weight="600" text-anchor="middle">stat-api</text>
-      <text class="dim" x="270" y="130" font-size="10.5" text-anchor="middle">antarmuka kerja</text>
+      <rect class="box" x="195" y="74" width="150" height="56" rx="8"/>
+      <text class="ink" x="270" y="96" font-size="14" font-weight="600" text-anchor="middle">stat-api</text>
+      <text class="dim" x="270" y="112" font-size="10.5" text-anchor="middle">antarmuka kerja</text>
+      <path class="glyph" d="M 319 96 H 333 M 328 92 L 333 96 L 328 100"/>
     </g>
     <g class="node n3">
-      <rect class="box" x="375" y="88" width="150" height="56" rx="8"/>
-      <text class="ink" x="450" y="112" font-size="14" font-weight="600" text-anchor="middle">stat-data</text>
-      <text class="dim" x="450" y="130" font-size="10.5" text-anchor="middle">data &amp; metode</text>
+      <rect class="box" x="375" y="74" width="150" height="56" rx="8"/>
+      <text class="ink" x="450" y="96" font-size="14" font-weight="600" text-anchor="middle">stat-data</text>
+      <text class="dim" x="450" y="112" font-size="10.5" text-anchor="middle">data &amp; metode</text>
+      <path class="glyph" d="M 499 96 L 503 92 L 507 97 L 511 93"/>
     </g>
     <g class="node n4">
-      <rect class="box" x="555" y="88" width="150" height="56" rx="8"/>
-      <text class="ink" x="630" y="112" font-size="14" font-weight="600" text-anchor="middle">stat-methods</text>
-      <text class="dim" x="630" y="130" font-size="10.5" text-anchor="middle">katalog 882 metode</text>
+      <rect class="box" x="555" y="74" width="150" height="56" rx="8"/>
+      <text class="ink" x="630" y="96" font-size="14" font-weight="600" text-anchor="middle">stat-methods</text>
+      <text class="dim" x="630" y="112" font-size="10.5" text-anchor="middle">katalog 882 metode</text>
     </g>
   </g>
   <g>
     <g class="node n5">
-      <rect class="box" x="15" y="228" width="150" height="56" rx="8"/>
-      <text class="ink" x="90" y="252" font-size="14" font-weight="600" text-anchor="middle">xtask</text>
-      <text class="dim" x="90" y="270" font-size="10.5" text-anchor="middle">ci · purity · guard</text>
+      <rect class="box" x="15" y="190" width="150" height="56" rx="8"/>
+      <text class="ink" x="90" y="212" font-size="14" font-weight="600" text-anchor="middle">xtask</text>
+      <text class="dim" x="90" y="228" font-size="10.5" text-anchor="middle">ci · purity · guard</text>
+      <path class="glyph" d="M 139 96 L 144 101 L 151 92"/>
     </g>
     <g class="node n6">
-      <rect class="box" x="195" y="228" width="150" height="56" rx="8"/>
-      <text class="ink" x="270" y="252" font-size="14" font-weight="600" text-anchor="middle">contracts/v1</text>
-      <text class="dim" x="270" y="270" font-size="10.5" text-anchor="middle">skema turunan</text>
+      <rect class="box" x="195" y="190" width="150" height="56" rx="8"/>
+      <text class="ink" x="270" y="212" font-size="14" font-weight="600" text-anchor="middle">contracts/v1</text>
+      <text class="dim" x="270" y="228" font-size="10.5" text-anchor="middle">skema turunan</text>
+      <path class="glyph" d="M 319 93 H 333 M 319 96 H 333 M 319 99 H 329"/>
     </g>
     <g class="node n7">
-      <rect class="box" x="375" y="228" width="150" height="56" rx="8"/>
-      <text class="ink" x="450" y="252" font-size="14" font-weight="600" text-anchor="middle">stat-contract</text>
-      <text class="dim" x="450" y="270" font-size="10.5" text-anchor="middle">kontrak JSON</text>
+      <rect class="box" x="375" y="190" width="150" height="56" rx="8"/>
+      <text class="ink" x="450" y="212" font-size="14" font-weight="600" text-anchor="middle">stat-contract</text>
+      <text class="dim" x="450" y="228" font-size="10.5" text-anchor="middle">kontrak JSON</text>
+      <text class="glyph" x="513" y="100" font-size="11" text-anchor="end">{ }</text>
     </g>
     <g class="node n8">
-      <rect class="box" x="555" y="228" width="150" height="56" rx="8"/>
-      <text class="ink" x="630" y="252" font-size="14" font-weight="600" text-anchor="middle">nightly</text>
-      <text class="dim" x="630" y="270" font-size="10.5" text-anchor="middle">paket portabel</text>
+      <rect class="box" x="555" y="190" width="150" height="56" rx="8"/>
+      <text class="ink" x="630" y="212" font-size="14" font-weight="600" text-anchor="middle">nightly</text>
+      <text class="dim" x="630" y="228" font-size="10.5" text-anchor="middle">paket portabel</text>
+      <rect class="glyph" x="679" y="93" width="14" height="8" rx="1.5"/>
+      <path class="glyph" d="M 686 88 V 92"/>
     </g>
   </g>
   <g>
-    <circle class="pkt" cx="165" cy="116" r="3"/>
-    <circle class="pkt two" cx="345" cy="116" r="3"/>
-    <circle class="pkt three" cx="525" cy="116" r="3"/>
-    <circle class="rsp" cx="555" cy="116" r="2.5"/>
-    <circle class="rsp two" cx="375" cy="116" r="2.5"/>
-    <circle class="rsp three" cx="195" cy="116" r="2.5"/>
-    <circle class="ring" cx="555" cy="116" r="6"/>
-    <circle class="patrol" cx="90" cy="300" r="3"/>
-    <circle class="patrol two" cx="90" cy="300" r="3"/>
+    <circle class="pkt" cx="165" cy="102" r="3"/>
+    <circle class="pkt two" cx="345" cy="102" r="3"/>
+    <circle class="pkt three" cx="525" cy="102" r="3"/>
+    <circle class="rsp" cx="555" cy="102" r="2.5"/>
+    <circle class="rsp two" cx="375" cy="102" r="2.5"/>
+    <circle class="rsp three" cx="195" cy="102" r="2.5"/>
+    <circle class="ring" cx="555" cy="102" r="6"/>
+    <circle class="patrol" cx="90" cy="268" r="3"/>
+    <circle class="patrol two" cx="90" cy="268" r="3"/>
   </g>
   <g>
-    <rect class="ack" x="555" y="88" width="150" height="56" rx="8"/>
+    <rect class="ack" x="555" y="74" width="150" height="56" rx="8"/>
   </g>
 </svg>
