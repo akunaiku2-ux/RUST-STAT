@@ -16,7 +16,7 @@
 
 Coba bayang, kau cuma butuh satu uji-t, tapi harus buka tiga aplikasi dulu. Palak kali, kan? Nalar lahir dari capeknya urusan kayak gitu. Cita-citanya jelas, cara kerja SPSS, EViews, Stata, dan SmartPLS 4 tinggal satu jendela, ditulis penuh di Rust, berdiri di Windows tanpa izin jaringan dan tanpa server data. Semua angka tinggal di komputer kelen, paten kali.
 
-Daftar metodenya panjang, 882 buah, dibayangin aja kayak tumpukan amplop di rak. Yang uda kebuka, 180, uda bales pake angka dan tabel; sisanya masih nunggu giliran, selow aja. Nol karangan. Tiap klaim di repo ini wajib bawa berkas bukti, penjaganya jalan otomatis di CI, gak kaleng-kaleng.
+Daftar metodenya panjang, 882 buah, dibayangin aja kayak tumpukan amplop di rak. Yang uda kebuka, 188, uda bales pake angka dan tabel; sisanya masih nunggu giliran, selow aja. Nol karangan. Tiap klaim di repo ini wajib bawa berkas bukti, penjaganya jalan otomatis di CI, gak kaleng-kaleng.
 
 > [!IMPORTANT]
 > Nalar masih bocah. Belum ada instalator resmi, belum ada tanda tangan digital, dan paket Nightly sekarang baru bawa jendela awalnya, bukan seluruh mesinnya. Mau nyoba, gas, cicip pelan-pelan; skripsi kelen tunggu alat yang uda teruji dulu.
@@ -49,7 +49,7 @@ Empat pekerjaan jalan serentak di dapur ini, tiap pekerjaan pegang pintu sendiri
 
 | Bidang | Isi sekarang | Yang masih nunggu |
 | --- | --- | --- |
-| Statistik | 180 metode terdaftar di katalog, 143 P1 dan 37 P2; deskriptif, tabulasi silang, ANOVA, nonparametrik, sama post-hoc uda jalan | 702 ID nyusul, termasuk PLS-SEM, CB-SEM, ekonometrika deret waktu, sama inferensi kausal |
+| Statistik | 188 metode terdaftar di katalog, 143 P1 dan 45 P2; deskriptif, tabulasi silang, ANOVA, nonparametrik, sama post-hoc uda jalan | 694 ID nyusul, termasuk PLS-SEM, CB-SEM, ekonometrika deret waktu, sama inferensi kausal |
 | Antarmuka | identitas merek, palet terang dan gelap, 41 gerak terjadwal, 180 ikon Fluent | gerbang kelayakan kerangka UI (A-009) |
 | Inti dan kontrak | `stat-contract`, `stat-data`, `stat-api` stabil; 10 skema JSON Draft 2020-12 | verifikasi referensi numerik (P-011, P-012) |
 | Distribusi | Nightly portabel x64 dan ARM64, rolling saat `main` hijau | instalator, penandatanganan, winget |
@@ -57,7 +57,7 @@ Empat pekerjaan jalan serentak di dapur ini, tiap pekerjaan pegang pintu sendiri
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shelf-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset=".github/assets/shelf-light.svg">
-  <img src=".github/assets/shelf-light.svg" alt="Rak amplop metode, 180 dari 882 uda kebuka, kira-kira satu dari lima">
+  <img src=".github/assets/shelf-light.svg" alt="Rak amplop metode, 188 dari 882 uda kebuka, kira-kira satu dari lima">
 </picture>
 
 Raknya bukan pajangan, cak kau tengok sendiri. Amplop warna langit uda kebuka dan bales pake angka, kira-kira satu dari lima; sisanya nunggu giliran dengan tenang di warna pasir.
@@ -144,10 +144,10 @@ Buku besar metodenya kebuka di [docs/progress/LEDGER-METHODS.md](docs/progress/L
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/pyramid-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset=".github/assets/pyramid-light.svg">
-  <img src=".github/assets/pyramid-light.svg" alt="Piramida prioritas katalog, P1 143 dari 143, P2 37 dari 313, P3 0 dari 426">
+  <img src=".github/assets/pyramid-light.svg" alt="Piramida prioritas katalog, P1 143 dari 143, P2 45 dari 313, P3 0 dari 426">
 </picture>
 
-Piramidanya jujur, gak pake polesan. P1 uda penuh jalan warna mint, P2 baru siapin 37 dari 313, dan P3 masih diem aja; bayangan merah muda tandanya yang masih nunggu. Angkanya ngikutin [docs/STATUS.md](docs/STATUS.md) tulisan mesin, bukan selera.
+Piramidanya jujur, gak pake polesan. P1 uda penuh jalan warna mint, P2 baru siapin 45 dari 313, dan P3 masih diem aja; bayangan merah muda tandanya yang masih nunggu. Angkanya ngikutin [docs/STATUS.md](docs/STATUS.md) tulisan mesin, bukan selera.
 
 ## Dokumen dan atribusi
 
@@ -185,7 +185,7 @@ Kode harusnya Rust doang. YAML cuma boleh di `.github/` dan cuma manggil `cargo 
 
 - Belum ada rilis stabil; tag `nightly` bisa ganti isi tanpa ba-bi-bu.
 - Isi paket Nightly baru jendela awal, bukan antarmuka statistik komplit.
-- 180 dari 882 metode uda jalan; PLS-SEM, CB-SEM, ekonometrika deret waktu, sama inferensi kausal masih nunggu di rak.
+- 188 dari 882 metode uda jalan; PLS-SEM, CB-SEM, ekonometrika deret waktu, sama inferensi kausal masih nunggu di rak.
 - Verifikasi referensi numerik belum jalan; hasil mesin belum dibandingin sama referensi pihak ketiga.
 
 ## Menyumbang
