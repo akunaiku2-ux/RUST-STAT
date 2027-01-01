@@ -308,13 +308,17 @@ fn identity_text(value: String, name: &str) -> Result<String, String> {
 
 fn positive_decimal(value: String, name: &str) -> Result<u64, String> {
     if value.is_empty() || !value.bytes().all(|byte| byte.is_ascii_digit()) {
-        return Err(format!("{name} is not a canonical positive decimal integer"));
+        return Err(format!(
+            "{name} is not a canonical positive decimal integer"
+        ));
     }
     let parsed = value
         .parse::<u64>()
         .map_err(|_| format!("{name} is outside the u64 range"))?;
     if parsed == 0 || parsed.to_string() != value {
-        return Err(format!("{name} is not a canonical positive decimal integer"));
+        return Err(format!(
+            "{name} is not a canonical positive decimal integer"
+        ));
     }
     Ok(parsed)
 }
@@ -324,7 +328,9 @@ fn github_identity_from(
 ) -> Result<GithubIdentity, String> {
     let head_sha = identity_env(&mut get, "GITHUB_SHA")?;
     if head_sha.len() != 40
-        || !head_sha.chars().all(|character| character.is_ascii_hexdigit())
+        || !head_sha
+            .chars()
+            .all(|character| character.is_ascii_hexdigit())
     {
         return Err(format!("GITHUB_SHA is not a 40-digit hex ID: {head_sha:?}"));
     }
@@ -334,9 +340,14 @@ fn github_identity_from(
         "GITHUB_RUN_ATTEMPT",
     )?)
     .map_err(|_| "GITHUB_RUN_ATTEMPT exceeds u32".to_owned())?;
-    let workflow = identity_text(identity_env(&mut get, "GITHUB_WORKFLOW")?, "GITHUB_WORKFLOW")?;
-    let event_name =
-        identity_text(identity_env(&mut get, "GITHUB_EVENT_NAME")?, "GITHUB_EVENT_NAME")?;
+    let workflow = identity_text(
+        identity_env(&mut get, "GITHUB_WORKFLOW")?,
+        "GITHUB_WORKFLOW",
+    )?;
+    let event_name = identity_text(
+        identity_env(&mut get, "GITHUB_EVENT_NAME")?,
+        "GITHUB_EVENT_NAME",
+    )?;
     let server = identity_env(&mut get, "GITHUB_SERVER_URL")?;
     if server != "https://github.com" {
         return Err(format!(
@@ -369,10 +380,10 @@ fn github_identity_from(
 
 fn evidence_identity() -> Result<Value, String> {
     match std::env::var("GITHUB_ACTIONS") {
-        Ok(value) if value == "true" => github_identity_from(|name| {
-            std::env::var(name).map_err(|error| error.to_string())
-        })
-        .map(|identity| identity.to_json()),
+        Ok(value) if value == "true" => {
+            github_identity_from(|name| std::env::var(name).map_err(|error| error.to_string()))
+                .map(|identity| identity.to_json())
+        }
         Ok(value) if value.is_empty() || value == "false" => Ok(json!({
             "status": "local-unbound",
             "head_sha": null,
@@ -670,10 +681,7 @@ fn read_snapshot(
             ));
         }
         if record.offscreen {
-            return Err(format!(
-                "UIA element {} is offscreen",
-                requirement.key
-            ));
+            return Err(format!("UIA element {} is offscreen", requirement.key));
         }
         record.bounds.validate(requirement.key)?;
         matches.insert(requirement.key, index);
@@ -770,7 +778,9 @@ fn wait_for_focus(
                 .get(key)
                 .ok_or_else(|| format!("focus target {key} has no matched record"))?;
             if !record.focused {
-                return Err(format!("UIA element {key} does not yet have keyboard focus"));
+                return Err(format!(
+                    "UIA element {key} does not yet have keyboard focus"
+                ));
             }
             let focused_count = snapshot
                 .records
@@ -791,20 +801,18 @@ fn wait_for_focus(
 fn aria_property<'a>(properties: &'a str, expected_name: &str) -> Result<Option<&'a str>, String> {
     let mut found = None;
     for pair in properties.split(';') {
-        let (name, value) = pair.split_once('=').ok_or_else(|| {
-            format!("malformed ARIA property pair {pair:?} in {properties:?}")
-        })?;
+        let (name, value) = pair
+            .split_once('=')
+            .ok_or_else(|| format!("malformed ARIA property pair {pair:?} in {properties:?}"))?;
         if name.is_empty() || name.trim() != name {
             return Err(format!(
                 "malformed ARIA property pair {pair:?} in {properties:?}"
             ));
         }
-        if name == expected_name {
-            if found.replace(value).is_some() {
-                return Err(format!(
-                    "duplicate ARIA property {expected_name:?} in {properties:?}"
-                ));
-            }
+        if name == expected_name && found.replace(value).is_some() {
+            return Err(format!(
+                "duplicate ARIA property {expected_name:?} in {properties:?}"
+            ));
         }
     }
     Ok(found)
@@ -1069,7 +1077,8 @@ fn disabled_smoke_files(evidence_dir: &Path) -> Result<Vec<String>, String> {
     for entry in std::fs::read_dir(evidence_dir)
         .map_err(|error| format!("read disabled-smoke evidence directory: {error}"))?
     {
-        let entry = entry.map_err(|error| format!("read disabled-smoke evidence entry: {error}"))?;
+        let entry =
+            entry.map_err(|error| format!("read disabled-smoke evidence entry: {error}"))?;
         if !entry
             .file_type()
             .map_err(|error| format!("read disabled-smoke file type: {error}"))?
@@ -1080,10 +1089,12 @@ fn disabled_smoke_files(evidence_dir: &Path) -> Result<Vec<String>, String> {
                 entry.path().display()
             ));
         }
-        let name = entry
-            .file_name()
-            .into_string()
-            .map_err(|_| format!("disabled-smoke filename is not Unicode: {}", entry.path().display()))?;
+        let name = entry.file_name().into_string().map_err(|_| {
+            format!(
+                "disabled-smoke filename is not Unicode: {}",
+                entry.path().display()
+            )
+        })?;
         // Adapter diagnostics are emitted independently of smoke. Every capture/copy/export file,
         // including an unknown new kind, fails closed rather than being silently ignored.
         if name != "adapters.json" {
@@ -1184,11 +1195,7 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
         chunks.len()
     );
     for (index, chunk) in chunks.iter().enumerate() {
-        println!(
-            "A009_UIA_JSON_CHUNK {}/{} {chunk}",
-            index + 1,
-            chunks.len()
-        );
+        println!("A009_UIA_JSON_CHUNK {}/{} {chunk}", index + 1, chunks.len());
     }
     println!(
         "A009_UIA target={triple} pid={process_id} initial_elements={} after_elements={} required_initial={} required_after={} live=Polite focus_verified=true invoke_verified=true clean_close={clean_close} smoke=0 clipboard_unchanged=true binary_sha256={binary_sha256} bytes={} sha256={} evidence={}",
