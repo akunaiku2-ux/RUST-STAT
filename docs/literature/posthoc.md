@@ -1,9 +1,10 @@
-# Pairwise comparisons after a one-way analysis (C-106)
+# Pairwise comparisons after a one-way analysis (C-106, C-206)
 
-- Methods: `general.posthoc.tukey`, `bonferroni`, `games_howell` (P1).
+- Methods: `general.posthoc.tukey`, `bonferroni`, `games_howell` (P1); `scheffe`, `dunnett`, `dunn`, `holm`,
+  `benjamini_hochberg`, `sidak` (P2, C-206).
 - Scope: one-way independent groups, like the post hoc choices of SPSS `ONEWAY`. Pairwise comparisons of marginal
-  means from factorial or covariate models (Stata `pwcompare`) are not part of these methods; Scheffe, Dunnett, Dunn,
-  Holm, and the other procedures are P2 (`general.posthoc.scheffe` and following).
+  means from factorial or covariate models (Stata `pwcompare`) are not part of these methods; the remaining
+  procedures (`regwq`, `duncan`, and following) are P3.
 
 ## Search log (2026-12-23, preparation draft)
 
@@ -109,3 +110,97 @@ supplement (10 per group): OJ 0.5-1: 9.47 [4.68, 14.3] p 2.47e-4; OJ 0.5-2: 12.8
 [-0.501, 7.22] p .0935; VC 0.5-1: 8.79 [5.78, 11.8] p 1.96e-6; VC 0.5-2: 18.2 [13.6, 22.7] p 1.34e-7; VC 1-2: 9.37
 [4.87, 13.9] p 2.53e-4. P-values are compared at the printed precision (three significant figures). The data file
 itself is a mirror of a base R dataset; only the values were used.
+
+
+## The P2 procedures of C-206
+
+Search log (2026-12-23): Crossref records verified for Scheffe (1953,
+`10.2307/2333100`), Dunnett (1955, `10.1080/01621459.1955.10501294`), Dunn (1964,
+`10.1080/00401706.1964.10490181`), Benjamini and Hochberg (1995,
+`10.1111/j.2517-6161.1995.tb02031.x`), and Sidak (1967, `10.2307/2283989`). Holm (1979, *Scandinavian Journal of
+Statistics* 6(2), 65-70) has no Crossref DOI and is cited without one. The full texts were not read; every formula
+below is the textbook form, recomputed independently in the Python twin and, for Dunnett, compared with SciPy
+`stats.dunnett`.
+
+Notation as above: `k` groups, sizes `n_i`, means `m_i`, pooled `MSE` on `v = N - k` degrees of freedom,
+`C = k(k-1)/2` pairs, pairs reported in group order with difference `m_i - m_j` and standard error
+`se = sqrt(MSE (1/n_i + 1/n_j))`, raw `t = (m_i - m_j)/se` and raw two-sided `p_t = 2 P(T_v > |t|)`.
+
+### Scheffe (`general.posthoc.scheffe`)
+
+For all contrasts, specialised to the pairs. With `S = sqrt((k-1) F_{1-alpha; k-1, v})` the simultaneous interval is
+`(m_i - m_j) +/- S se` and the adjusted p-value is `P(F_{k-1,v} > t^2/(k-1))`, so `p < alpha` exactly when the
+interval excludes zero. The reported statistic is `t`. Scheffe is the most conservative of the pooled procedures
+for pairs alone (it protects every contrast), which is the price of its universality.
+
+### Sidak (`general.posthoc.sidak`)
+
+Adjusted `p = 1 - (1 - p_t)^C`; the intervals use the per-pair level `1 - (1-alpha)^(1/C)`, so they agree with the
+adjusted p-values exactly. Sidak's inequality (1967) makes the adjustment valid for the jointly normal pairwise
+statistics; it is slightly sharper than Bonferroni and needs no independence assumption between the pairs.
+
+### Holm (`general.posthoc.holm`)
+
+Step-down (Holm 1979). Ordering the raw p-values `p_(1) <= ... <= p_(C)`, the adjusted values are
+`max_{j<=i} (C-j+1) p_(j)`, capped at 1. Holm controls the familywise rate under arbitrary dependence and is
+uniformly at least as powerful as Bonferroni. Intervals use the per-pair step level `alpha/(C-r+1)` for the pair
+of ascending rank `r`. That makes an adjusted `p <= alpha` always exclude zero, but the converse can fail: the
+adjusted p-value also involves the smaller raw p-values ahead of it in the step-down order. The note of the method
+says so. Test with `k = 2` reduces to the pooled t test.
+
+### Benjamini-Hochberg (`general.posthoc.benjamini_hochberg`)
+
+Step-up FDR adjustment (Benjamini and Hochberg 1995): adjusted values are `min_{j>=i} (C/j) p_(j)`, capped at 1,
+where `i` is the ascending rank. This controls the expected false discovery proportion, not the familywise rate;
+the reported intervals use the per-pair level `alpha r / C` for ascending rank `r`. An interval that excludes zero
+implies an adjusted `p <= alpha`, but not conversely. The note of the method states the FDR meaning plainly; these
+are not familywise intervals.
+
+### Dunnett (`general.posthoc.dunnett`)
+
+Many-to-one against the **first group of the set, which is the control**; there are `m = k-1` comparisons
+`(group i) - (control)`, reported as `(i, 0)` in group order. The statistics are the pooled t values
+`T_i = (m_i - m_0)/se_i`; they are jointly multivariate t on `v` degrees of freedom with correlations
+`sqrt(n_i n_j / ((n_i+n_0)(n_j+n_0)))`. Writing `a_i = sqrt(n_0/(n_0+n_i))` and `b_i = sqrt(1-a_i^2)` gives the
+one-factor representation `T_i = (a_i U_i - b_i U_0)/S` with independent standard normals `U` and
+`S = sqrt(V/v)`, `V ~ chi^2_v`, hence
+
+```text
+P(max |T_i| <= t) = E[ prod_i ( Phi((tS + b_i U_0)/a_i) - Phi((-tS + b_i U_0)/a_i) ) ]
+```
+
+evaluated by fixed Gauss-Legendre panels: 16 panels of 12 points on `[-8, 8]` for `U_0` (weighted by the normal
+density) and 12 graded panels (`smax * (j/12)^1.5` edges, `smax = 1 + 10/sqrt(2v) + 2/sqrt(v)`) of 24 points for
+`S` (weighted by the density of `sqrt(chi^2_v/v)`). The Python twin uses the identical panels; against nested
+adaptive quadrature (`scipy.integrate.quad`) the panels agree to below 1e-12 on the anchors of C-206. The
+critical value is the root of `P(max|T| <= d) = 1-alpha` in the bracket between the univariate t quantile and the
+Bonferroni quantile; adjusted `p = 1 - P(max|T| <= |t_i|)`. The procedure is limited to 20 comparisons: larger
+families are left undefined with a reason. With `k = 2` it is the pooled t test. The anchor is the NIST data
+against the control group (first group): critical value 2.592321 at `alpha = 0.05`, `v = 16`, adjusted p-values
+0.013020, 0.001204, 0.992403, matching SciPy `stats.dunnett` within its randomised integration error (about 1e-4).
+
+### Dunn (`general.posthoc.dunn`)
+
+Rank-based (Dunn 1964), the nonparametric member of the family: all values of the set are ranked together
+(average ranks at ties; frequency weights count as repeated cases), and with mean ranks `Rbar_i`, total `N`, and
+tie correction `tau = sum_g (W_g^3 - W_g)` over tie groups of total weight `W_g`,
+
+```text
+se = sqrt( (N(N+1)/12 - tau/(12(N-1))) (1/n_i + 1/n_j) ),   z = (Rbar_i - Rbar_j)/se
+```
+
+The adjusted p-value is Bonferroni's (`min(1, C * 2 P(Z > |z|))`, Dunn's original choice) and the intervals use
+the normal quantile at `alpha/(2C)`, so p-value and interval agree exactly. The reported statistic is `z`; the
+degrees-of-freedom column carries `N - k`. A set whose values are all tied has zero standard error and is left
+undefined, as is a set of at most one case. The anchors are the NIST data (mean ranks 5.6, 14.0, 16.5, 5.9;
+`sigma^2 = 34.947368`) and a tied example, plus the two-group identity with the asymptotic Mann-Whitney p-value
+(Mann-Whitney normal approximation, no continuity correction).
+
+## Anchors of C-206 (NIST data, alpha = 0.05)
+
+Four groups of five (section above), `MSE = 1.33075`, `v = 16`, `C = 6`. Scheffe `S = 3.117148`, adjusted p-values
+0.038503, 0.004418, 0.997115, 0.726275, 0.057067, 0.006712 in pair order; Sidak critical value 2.998141, adjusted
+p-values 0.029011, 0.002607, 0.999975, 0.844273, 0.045634, 0.004114; Holm adjusted p-values by pair 0.019579
+(0,1), 0.002610 (0,2), 0.829188 (0,3), 0.533021 (1,2), 0.023263 (1,3), 0.003434 (2,3); Benjamini-Hochberg
+0.009789, 0.002061, 0.829188, 0.319812, 0.011632, 0.002061. These literals are asserted in both the Python twin
+tests and the Rust suite.
