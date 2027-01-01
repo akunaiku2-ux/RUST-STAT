@@ -4,15 +4,11 @@
 //! algorithm. High-contrast colours come from `UIElementType`, not a hard-coded contrast palette.
 //! These are point-in-time queries; event delivery and the G10 DPI matrix are separate evidence.
 
-use windows::UI::ViewManagement::{
-    AccessibilitySettings, UISettings, UIElementType, UIColorType,
-};
+use windows::UI::ViewManagement::{AccessibilitySettings, UIColorType, UIElementType, UISettings};
 use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
 
 use crate::native_window::owner_hwnd;
-use crate::system::{
-    HighContrastColors, Rgba, SystemTheme, WindowId, scale_from_dpi,
-};
+use crate::system::{HighContrastColors, Rgba, SystemTheme, WindowId, scale_from_dpi};
 
 fn rgba(color: windows::UI::Color) -> Rgba {
     Rgba::new(color.R, color.G, color.B, color.A)

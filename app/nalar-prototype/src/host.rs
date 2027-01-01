@@ -200,7 +200,10 @@ impl EframeHost {
         self.record_clipboard_evidence = enabled;
     }
 
-    pub fn record_system_evidence(&mut self, evidence: SystemEvidence) -> Result<HostReport, HostError> {
+    pub fn record_system_evidence(
+        &mut self,
+        evidence: SystemEvidence,
+    ) -> Result<HostReport, HostError> {
         let revision = evidence.revision;
         self.job_tx
             .send(HostJob::SystemEvidence { evidence })
@@ -238,9 +241,7 @@ impl EframeHost {
         let surface_contrast = contrast_ratio(candidate, panel);
         // The surface check is deliberately 4.5:1 because the same candidate is also used for
         // hyperlink text. This conservative probe does not claim the complete design-system ramp.
-        let candidate_used = candidate.a == 255
-            && text_contrast >= 4.5
-            && surface_contrast >= 4.5;
+        let candidate_used = candidate.a == 255 && text_contrast >= 4.5 && surface_contrast >= 4.5;
         if candidate_used {
             AccentApplication {
                 selection_background: candidate,
@@ -967,10 +968,7 @@ mod tests {
             color32_to_rgba(visuals.selection.stroke.color),
             accepted.selection_foreground
         );
-        assert_eq!(
-            color32_to_rgba(visuals.hyperlink_color),
-            accepted.hyperlink
-        );
+        assert_eq!(color32_to_rgba(visuals.hyperlink_color), accepted.hyperlink);
 
         let rejected = host
             .apply_system_accent(Rgba::rgb(255, 255, 255))

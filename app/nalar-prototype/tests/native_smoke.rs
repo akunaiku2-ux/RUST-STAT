@@ -11,9 +11,7 @@ use std::time::{Duration, Instant};
 use nalar_graphics::encode::decode_nalar_png;
 use nalar_prototype::clipboard::encode_payload;
 use nalar_prototype::model::ClipboardPayload;
-use nalar_prototype::system::{
-    FALLBACK_ACCENT, Rgba, SystemTheme, contrast_ratio,
-};
+use nalar_prototype::system::{FALLBACK_ACCENT, Rgba, SystemTheme, contrast_ratio};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
@@ -47,16 +45,15 @@ fn rgba_value(value: &Value) -> Rgba {
         )
         .expect("system colour channel fits u8")
     };
-    Rgba::new(
-        channel("r"),
-        channel("g"),
-        channel("b"),
-        channel("a"),
-    )
+    Rgba::new(channel("r"), channel("g"), channel("b"), channel("a"))
 }
 
 fn assert_rgba(value: &Value, expected: Rgba) {
-    assert_eq!(rgba_value(value), expected, "system colour mismatch: {value}");
+    assert_eq!(
+        rgba_value(value),
+        expected,
+        "system colour mismatch: {value}"
+    );
 }
 
 fn assert_theme(value: &Value, expected: &SystemTheme) {
@@ -180,7 +177,9 @@ fn verify_system_evidence(evidence_dir: &Path, triple: &str, lane: &str) {
         sha256_hex(&bytes),
         path.display(),
     );
-    println!("A009_SYSTEM one-shot evidence is not live theme delivery, PerMonitorV2, mixed-DPI, scale-matrix, or contrast-conformance proof");
+    println!(
+        "A009_SYSTEM one-shot evidence is not live theme delivery, PerMonitorV2, mixed-DPI, scale-matrix, or contrast-conformance proof"
+    );
 }
 
 fn only_png(directory: &Path) -> PathBuf {

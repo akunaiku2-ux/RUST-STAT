@@ -864,10 +864,7 @@ mod tests {
         assert!(state.system_theme_applied);
 
         let candidate = Rgba::rgb(1, 2, 3);
-        let effects = reduce(
-            &mut state,
-            Intent::SystemAccentQueried(Ok(candidate)),
-        );
+        let effects = reduce(&mut state, Intent::SystemAccentQueried(Ok(candidate)));
         assert_eq!(effects, vec![Effect::ApplySystemAccent(candidate)]);
         assert!(state.system_accent_application.is_none());
         let application = AccentApplication {

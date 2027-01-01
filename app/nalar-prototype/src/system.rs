@@ -136,9 +136,7 @@ pub fn contrast_ratio(first: Rgba, second: Rgba) -> f64 {
 }
 
 pub fn best_foreground(background: Rgba) -> Rgba {
-    if contrast_ratio(background, DARK_FOREGROUND)
-        >= contrast_ratio(background, LIGHT_FOREGROUND)
-    {
+    if contrast_ratio(background, DARK_FOREGROUND) >= contrast_ratio(background, LIGHT_FOREGROUND) {
         DARK_FOREGROUND
     } else {
         LIGHT_FOREGROUND
