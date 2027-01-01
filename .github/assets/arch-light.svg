@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="640" height="640" role="img" aria-labelledby="t d">
   <title id="t">Alur kerja Nalar</title>
-  <desc id="d">Peta alur kerja Nalar dalam susunan tegak. Permintaan berjalan turun dari jendela ke stat-api, stat-data, dan stat-methods, lalu hasil pulang naik membawa jawaban dengan kilat mint di kotak tujuan. stat-data bertukar skema dengan stat-contract di kolom sebelah, dan dua penjaga xtask berpatroli turun menuju paket nightly.</desc>
+  <desc id="d">Peta alur kerja Nalar susunan tegak. Permintaan jalan turun dari jendela ke stat-api, stat-data, terus stat-methods, hasil pulang naik bawa jawaban dengan kilat mint di kotak tujuan. stat-data tukar skema sama stat-contract di kolom sebelah, dan dua penjaga xtask ronda turun menuju paket nightly.</desc>
   <style>
     text { font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; }
     .ink { fill: #17242E; }

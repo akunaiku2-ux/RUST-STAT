@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 520" width="660" height="520" role="img" aria-labelledby="t d">
   <title id="t">Tempo gerak Nalar</title>
-  <desc id="d">Diagram batang durasi gerak antarmuka Nalar pada skala nol sampai empat ratus milidetik. Garis playhead menyapu dari kiri ke kanan dan setiap bar token terisi tepat saat playhead melewatinya, dari kilatan instant nol milidetik sampai tirai maximum empat ratus milidetik, lalu semuanya beristirahat sejenak dan mengulang dengan tenang.</desc>
+  <desc id="d">Diagram batang durasi gerak Nalar pada skala nol sampai empat ratus milidetik. Playhead lari dari kiri ke kanan, tiap bar token keisi pas lewat, mulai kedipan instant nol milidetik sampai tirai maximum empat ratus milidetik, terus semuanya santai lagi dari awal.</desc>
   <style>
     text { font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; }
     .ink { fill: #17242E; }
