@@ -7,13 +7,15 @@ use std::time::Instant;
 use eframe::egui_wgpu::{WgpuSetup, WgpuSetupCreateNew};
 
 #[cfg(target_os = "windows")]
-use crate::host::color32_to_rgba;
+use crate::host::{
+    accent_colors_match, color32_to_rgba, expected_system_visuals, style_role_snapshot,
+};
 use crate::host::{EframeHost, HostCapability, HostEvent, HostReport, HostServices};
 use crate::model::{
     AdapterRecord, AppState, Effect, Intent, Notice, RendererPreference, ThemeChoice, reduce,
 };
 #[cfg(target_os = "windows")]
-use crate::system::{Rgba, SystemEvidence, WindowId};
+use crate::system::{AccentSource, Rgba, SystemEvidence, WindowId};
 use crate::ui::{self, UiDiagnostics};
 
 pub type AdapterLog = Arc<Mutex<Vec<AdapterRecord>>>;
@@ -265,7 +267,6 @@ pub struct PrototypeApp {
     adapter_log: AdapterLog,
     adapter_reported: bool,
     last_theme: ThemeChoice,
-    last_accent: [u8; 3],
     last_font_scale: f32,
     last_renderer: RendererPreference,
     smoke: SmokeMode,
@@ -289,15 +290,24 @@ impl PrototypeApp {
             EframeHost::new(ctx.clone(), output_dir).map_err(|error| error.message)?;
         #[cfg(target_os = "windows")]
         host.set_clipboard_evidence(smoke.enabled());
-        let state = AppState {
+        let mut state = AppState {
             renderer,
             ..AppState::default()
         };
         let mut diagnostics = UiDiagnostics::default();
         let mut reports = Vec::new();
+        let theme_result = host.apply_theme(state.theme);
+        let accent_result = host.apply_accent(state.accent).map(|application| {
+            state.accent = application.model_accent.channels();
+            state.accent_application = Some(application.clone());
+            HostReport {
+                capability: HostCapability::Emulated,
+                message: application.message,
+            }
+        });
         for result in [
-            host.apply_theme(state.theme),
-            host.apply_accent(state.accent),
+            theme_result,
+            accent_result,
             host.apply_font_scale(state.font_scale),
         ] {
             match result {
@@ -318,7 +328,6 @@ impl PrototypeApp {
             adapter_log,
             adapter_reported: false,
             last_theme: ThemeChoice::System,
-            last_accent: [35, 118, 171],
             last_font_scale: 1.0,
             last_renderer: renderer,
             smoke,
@@ -419,7 +428,7 @@ impl PrototypeApp {
         let (Some(theme), Some(accent), Some(application), Some(dpi_scale)) = (
             self.state.system_theme.clone(),
             self.state.system_accent,
-            self.state.system_accent_application.clone(),
+            self.state.accent_application.clone(),
             self.state.system_dpi_scale,
         ) else {
             return if required {
@@ -430,6 +439,15 @@ impl PrototypeApp {
                 Ok(None)
             };
         };
+        if application.source != AccentSource::System {
+            return if required {
+                Err(crate::host::HostError::new(
+                    "smoke capture requires a system-sourced accent application",
+                ))
+            } else {
+                Ok(None)
+            };
+        }
         let context = self.host.context();
         let native_pixels_per_point = context.native_pixels_per_point().ok_or_else(|| {
             crate::host::HostError::new(
@@ -454,6 +472,21 @@ impl PrototypeApp {
             ));
         }
         let visuals = context.global_style().visuals.clone();
+        let expected_visuals = expected_system_visuals(&theme, &application);
+        let expected_style_theme = if expected_visuals.dark_mode {
+            egui::Theme::Dark
+        } else {
+            egui::Theme::Light
+        };
+        let active_style_theme = context.theme();
+        let active_slot_matches = context.style_of(active_style_theme).visuals == visuals;
+        let mut observed_theme_only = visuals.clone();
+        observed_theme_only.selection = expected_visuals.selection;
+        observed_theme_only.hyperlink_color = expected_visuals.hyperlink_color;
+        let theme_applied = active_style_theme == expected_style_theme
+            && active_slot_matches
+            && observed_theme_only == expected_visuals;
+        let observed_roles = style_role_snapshot(&visuals);
         let observed_selection_background = color32_to_rgba(visuals.selection.bg_fill);
         let observed_selection_foreground = color32_to_rgba(visuals.selection.stroke.color);
         let observed_hyperlink = color32_to_rgba(visuals.hyperlink_color);
@@ -464,18 +497,18 @@ impl PrototypeApp {
             self.state.accent[1],
             self.state.accent[2],
         );
-        let theme_applied = match &theme {
-            crate::system::SystemTheme::Light => !visuals.dark_mode,
-            crate::system::SystemTheme::Dark => visuals.dark_mode,
-            crate::system::SystemTheme::HighContrast(colors) => {
-                observed_panel_fill == colors.window
-                    && color32_to_rgba(visuals.window_fill) == colors.window
-                    && observed_text == colors.window_text
-            }
+        let dark_style = context.style_of(egui::Theme::Dark);
+        let light_style = context.style_of(egui::Theme::Light);
+        let dark_accent_applied = accent_colors_match(&dark_style.visuals, &application);
+        let light_accent_applied = accent_colors_match(&light_style.visuals, &application);
+        let alternate_style_accent_applied = match expected_style_theme {
+            egui::Theme::Dark => light_accent_applied,
+            egui::Theme::Light => dark_accent_applied,
         };
-        let accent_applied = observed_selection_background == application.selection_background
-            && observed_selection_foreground == application.selection_foreground
-            && observed_hyperlink == application.hyperlink
+        let accent_applied = accent_colors_match(&visuals, &application)
+            && visuals.selection.stroke.width == expected_visuals.selection.stroke.width
+            && dark_accent_applied
+            && light_accent_applied
             && model_accent == application.model_accent;
         if required && (!theme_applied || !accent_applied) {
             return Err(crate::host::HostError::new(format!(
@@ -501,6 +534,8 @@ impl PrototypeApp {
             observed_hyperlink,
             observed_panel_fill,
             observed_text,
+            observed_roles,
+            alternate_style_accent_applied,
         }))
     }
 
@@ -628,16 +663,6 @@ impl PrototypeApp {
             }
             self.last_theme = self.state.theme;
         }
-        if self.last_accent != self.state.accent {
-            match self.host.apply_accent(self.state.accent) {
-                Ok(report) => self.record_report(report),
-                Err(error) => {
-                    self.record_error(error.clone());
-                    pending.push(Intent::HostError(error.message));
-                }
-            }
-            self.last_accent = self.state.accent;
-        }
         if self.last_font_scale != self.state.font_scale {
             match self.host.apply_font_scale(self.state.font_scale) {
                 Ok(report) => self.record_report(report),
@@ -697,6 +722,19 @@ impl PrototypeApp {
                 Err(error) => {
                     self.record_error(error.clone());
                     pending.push(Intent::DocumentError(error.message));
+                }
+            },
+            Effect::ApplyAccent(accent) => match self.host.apply_accent(accent) {
+                Ok(application) => {
+                    self.record_report(HostReport {
+                        capability: HostCapability::Emulated,
+                        message: application.message.clone(),
+                    });
+                    pending.push(Intent::AccentApplied(Ok(application)));
+                }
+                Err(error) => {
+                    self.record_error(error.clone());
+                    pending.push(Intent::AccentApplied(Err(error.message)));
                 }
             },
             Effect::ApplySystemTheme(theme) => match self.host.apply_system_theme(theme) {
@@ -772,13 +810,7 @@ impl PrototypeApp {
         while index < pending.len() {
             let intent = pending[index].clone();
             index += 1;
-            let system_accent_applied = matches!(&intent, Intent::SystemAccentApplied(Ok(_)));
             let effects = reduce(&mut self.state, intent);
-            if system_accent_applied {
-                // The host decision has now been reduced into model state; do not overwrite it with
-                // the legacy manual-accent synchronization in the same pass.
-                self.last_accent = self.state.accent;
-            }
             for effect in effects {
                 self.execute_effect(effect, &mut pending);
             }

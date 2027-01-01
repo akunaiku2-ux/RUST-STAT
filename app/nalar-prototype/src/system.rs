@@ -69,6 +69,21 @@ impl SystemTheme {
 pub struct WindowId(pub usize);
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum AccentSource {
+    System,
+    Manual,
+}
+
+impl AccentSource {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::System => "system",
+            Self::Manual => "manual",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum AccentFallbackReason {
     ContrastTheme,
     InvalidAlpha,
@@ -98,6 +113,7 @@ pub struct AccentFallback {
 /// accepted. Full design-system role/state validation remains outside this prototype probe.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct AccentApplication {
+    pub source: AccentSource,
     pub selection_background: Rgba,
     pub selection_foreground: Rgba,
     pub hyperlink: Rgba,
@@ -108,6 +124,33 @@ pub struct AccentApplication {
     /// a stable reason and human-readable measurements; it is not an unexplained boolean.
     pub fallback: Option<AccentFallback>,
     pub message: String,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct WidgetRoleSnapshot {
+    pub background: Rgba,
+    pub weak_background: Rgba,
+    pub foreground: Rgba,
+    pub border: Rgba,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct StyleRoleSnapshot {
+    pub noninteractive: WidgetRoleSnapshot,
+    pub inactive: WidgetRoleSnapshot,
+    pub hovered: WidgetRoleSnapshot,
+    pub active: WidgetRoleSnapshot,
+    pub open: WidgetRoleSnapshot,
+    pub code_background: Rgba,
+    pub code_foreground: Rgba,
+    pub grid_stripe: Rgba,
+    pub table_stripe: Rgba,
+    pub table_header: Rgba,
+    pub table_hovered: Rgba,
+    pub table_selected: Rgba,
+    pub text_cursor: Rgba,
+    pub window_shadow_none: bool,
+    pub popup_shadow_none: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -130,6 +173,9 @@ pub struct SystemEvidence {
     pub observed_hyperlink: Rgba,
     pub observed_panel_fill: Rgba,
     pub observed_text: Rgba,
+    pub observed_roles: StyleRoleSnapshot,
+    /// The inactive dark/light style must receive the same accent decision as the active style.
+    pub alternate_style_accent_applied: bool,
 }
 
 pub fn scale_from_dpi(dpi: u32) -> Result<f32, String> {

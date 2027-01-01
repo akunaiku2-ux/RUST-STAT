@@ -5,7 +5,7 @@
 
 use std::path::PathBuf;
 
-use crate::system::{AccentApplication, Rgba, SystemEvidence, SystemTheme};
+use crate::system::{AccentApplication, AccentSource, Rgba, SystemEvidence, SystemTheme};
 
 pub const GRID_ROWS: u64 = 1_000_000;
 pub const GRID_COLS: u64 = 50;
@@ -252,7 +252,8 @@ pub struct AppState {
     pub system_theme: Option<SystemTheme>,
     pub system_theme_applied: bool,
     pub system_accent: Option<Rgba>,
-    pub system_accent_application: Option<AccentApplication>,
+    /// Last verified host decision, for either system or manual ownership; never a queued candidate.
+    pub accent_application: Option<AccentApplication>,
     pub system_dpi_scale: Option<f32>,
     pub notice: Notice,
     pub dialog: Option<DialogKind>,
@@ -277,7 +278,7 @@ impl Default for AppState {
             system_theme: None,
             system_theme_applied: false,
             system_accent: None,
-            system_accent_application: None,
+            accent_application: None,
             system_dpi_scale: None,
             notice: Notice::Ready,
             dialog: None,
@@ -319,6 +320,7 @@ pub enum Intent {
     SetFontScale(f32),
     ToggleTheme,
     SetAccent([u8; 3]),
+    AccentApplied(Result<AccentApplication, String>),
     SystemThemeQueried(Result<SystemTheme, String>),
     SystemThemeApplied(Result<(), String>),
     SystemAccentQueried(Result<Rgba, String>),
@@ -347,6 +349,7 @@ pub enum Effect {
     Copy(ClipboardPayload, u64),
     OpenFileDialog,
     ReadFile(PathBuf),
+    ApplyAccent([u8; 3]),
     ApplySystemTheme(SystemTheme),
     ApplySystemAccent(Rgba),
     ExportSvg(String),
@@ -465,9 +468,25 @@ pub fn reduce(state: &mut AppState, intent: Intent) -> Vec<Effect> {
             state.system_theme_applied = false;
         }
         Intent::SetAccent(accent) => {
-            state.accent = accent;
             state.accent_override = true;
-            state.system_accent_application = None;
+            state.accent_application = None;
+            return vec![Effect::ApplyAccent(accent)];
+        }
+        Intent::AccentApplied(Ok(application))
+            if state.accent_override && application.source == AccentSource::Manual =>
+        {
+            state.accent = application.model_accent.channels();
+            state.accent_application = Some(application);
+        }
+        Intent::AccentApplied(Ok(_)) => {
+            // A stale/manual result must not overwrite a newer system-owned decision.
+        }
+        Intent::AccentApplied(Err(error)) if state.accent_override => {
+            state.accent_application = None;
+            state.notice = Notice::Error(error);
+        }
+        Intent::AccentApplied(Err(_)) => {
+            // Ignore a stale manual failure after ownership returned to the system.
         }
         Intent::SystemThemeQueried(Ok(theme)) => {
             state.system_theme = Some(theme.clone());
@@ -491,25 +510,31 @@ pub fn reduce(state: &mut AppState, intent: Intent) -> Vec<Effect> {
         }
         Intent::SystemAccentQueried(Ok(accent)) => {
             state.system_accent = Some(accent);
-            state.system_accent_application = None;
+            state.accent_application = None;
             if !state.accent_override {
                 return vec![Effect::ApplySystemAccent(accent)];
             }
         }
         Intent::SystemAccentQueried(Err(error)) => {
             state.system_accent = None;
-            state.system_accent_application = None;
+            state.accent_application = None;
             state.notice = Notice::Error(error);
         }
-        Intent::SystemAccentApplied(Ok(application)) => {
-            if !state.accent_override {
-                state.accent = application.model_accent.channels();
-                state.system_accent_application = Some(application);
-            }
+        Intent::SystemAccentApplied(Ok(application))
+            if !state.accent_override && application.source == AccentSource::System =>
+        {
+            state.accent = application.model_accent.channels();
+            state.accent_application = Some(application);
         }
-        Intent::SystemAccentApplied(Err(error)) => {
-            state.system_accent_application = None;
+        Intent::SystemAccentApplied(Ok(_)) => {
+            // Ignore a stale system result after a manual override or source mismatch.
+        }
+        Intent::SystemAccentApplied(Err(error)) if !state.accent_override => {
+            state.accent_application = None;
             state.notice = Notice::Error(error);
+        }
+        Intent::SystemAccentApplied(Err(_)) => {
+            // A late system failure must not erase a newer manual decision.
         }
         Intent::SystemDpiQueried(Ok(scale)) if scale.is_finite() && scale > 0.0 => {
             state.system_dpi_scale = Some(scale);
@@ -872,8 +897,9 @@ mod tests {
         let candidate = Rgba::rgb(1, 2, 3);
         let effects = reduce(&mut state, Intent::SystemAccentQueried(Ok(candidate)));
         assert_eq!(effects, vec![Effect::ApplySystemAccent(candidate)]);
-        assert!(state.system_accent_application.is_none());
+        assert!(state.accent_application.is_none());
         let application = AccentApplication {
+            source: AccentSource::System,
             selection_background: candidate,
             selection_foreground: Rgba::rgb(255, 255, 255),
             hyperlink: candidate,
@@ -888,9 +914,56 @@ mod tests {
             Intent::SystemAccentApplied(Ok(application.clone())),
         );
         assert_eq!(state.accent, candidate.channels());
-        assert_eq!(state.system_accent_application, Some(application));
+        assert_eq!(state.accent_application, Some(application));
         reduce(&mut state, Intent::SystemDpiQueried(Ok(1.25)));
         assert_eq!(state.system_dpi_scale, Some(1.25));
+    }
+
+    #[test]
+    fn manual_accent_waits_for_the_verified_host_decision() {
+        let mut state = AppState::default();
+        let previous = state.accent;
+        let candidate = [255, 255, 255];
+        let effects = reduce(&mut state, Intent::SetAccent(candidate));
+        assert_eq!(effects, vec![Effect::ApplyAccent(candidate)]);
+        assert_eq!(state.accent, previous, "candidate is not applied early");
+        assert!(state.accent_override);
+        assert!(state.accent_application.is_none());
+
+        let application = AccentApplication {
+            source: AccentSource::Manual,
+            selection_background: crate::system::FALLBACK_ACCENT,
+            selection_foreground: Rgba::rgb(255, 255, 255),
+            hyperlink: crate::system::FALLBACK_ACCENT,
+            model_accent: crate::system::FALLBACK_ACCENT,
+            candidate_used: false,
+            contrast_theme: false,
+            fallback: Some(crate::system::AccentFallback {
+                reason: crate::system::AccentFallbackReason::InsufficientContrast,
+                details: "manual candidate rejected".to_owned(),
+            }),
+            message: "manual fallback".to_owned(),
+        };
+        let mut wrong_source = application.clone();
+        wrong_source.source = AccentSource::System;
+        reduce(&mut state, Intent::AccentApplied(Ok(wrong_source)));
+        assert_eq!(state.accent, previous);
+        assert!(state.accent_application.is_none());
+
+        reduce(
+            &mut state,
+            Intent::AccentApplied(Ok(application.clone())),
+        );
+        assert_eq!(state.accent, crate::system::FALLBACK_ACCENT.channels());
+        assert_eq!(state.accent_application, Some(application));
+
+        let stale_system = AccentApplication {
+            source: AccentSource::System,
+            model_accent: Rgba::rgb(1, 2, 3),
+            ..state.accent_application.clone().expect("manual decision")
+        };
+        reduce(&mut state, Intent::SystemAccentApplied(Ok(stale_system)));
+        assert_eq!(state.accent, crate::system::FALLBACK_ACCENT.channels());
     }
 
     #[test]

@@ -40,7 +40,7 @@ fn rgba_color(color: Rgba) -> Color32 {
 /// Custom painters must use the same complete pair as the host decision. In particular, never
 /// paint a literal white/custom foreground over a system highlight background.
 fn selection_colors(state: &AppState) -> (Color32, Color32) {
-    if let Some(application) = &state.system_accent_application {
+    if let Some(application) = &state.accent_application {
         return (
             rgba_color(application.selection_background),
             rgba_color(application.selection_foreground),
@@ -55,7 +55,7 @@ fn selection_colors(state: &AppState) -> (Color32, Color32) {
 
 fn contrast_theme(state: &AppState) -> bool {
     state
-        .system_accent_application
+        .accent_application
         .as_ref()
         .is_some_and(|application| application.contrast_theme)
 }
@@ -439,12 +439,12 @@ fn show_grid(
                     Color32::TRANSPARENT
                 },
             );
-            cell_painter.rect_stroke(
-                rect,
-                0.0,
-                Stroke::new(0.5, ui.visuals().widgets.noninteractive.bg_stroke.color),
-                StrokeKind::Inside,
-            );
+            let cell_stroke = if selected {
+                ui.visuals().selection.stroke
+            } else {
+                ui.visuals().widgets.noninteractive.bg_stroke
+            };
+            cell_painter.rect_stroke(rect, 0.0, cell_stroke, StrokeKind::Inside);
             let value = cell_text(cell, state.locale);
             cell_painter.text(
                 rect.center(),
@@ -514,18 +514,20 @@ fn show_chart(ui: &mut Ui, state: &AppState, rect: Rect, response: Response) {
     let painter = ui.painter().with_clip_rect(rect);
     // Contrast themes use system foreground roles for custom chart strokes. The fixed red curve is
     // only an ordinary-theme probe; it must not be mixed into a system contrast surface.
-    let chart_color = if contrast_theme(state) {
+    let contrast = contrast_theme(state);
+    let chart_color = if contrast {
         ui.visuals().widgets.noninteractive.fg_stroke.color
     } else {
         accent_color(state)
     };
-    let curve_color = if contrast_theme(state) {
+    let curve_color = if contrast {
         chart_color
     } else {
         Color32::from_rgb(196, 61, 75)
     };
+    let chart_stroke = Stroke::new(if contrast { 2.0 } else { 1.0 }, chart_color);
     painter.rect_filled(rect, 4.0, ui.visuals().faint_bg_color);
-    painter.rect_stroke(rect, 4.0, Stroke::new(1.0, chart_color), StrokeKind::Inside);
+    painter.rect_stroke(rect, 4.0, chart_stroke, StrokeKind::Inside);
     response.widget_info(|| WidgetInfo::labeled(Role::Image, true, tr(state.locale, "chart")));
     let title_pos = rect.min + vec2(10.0, 18.0);
     painter.text(
@@ -548,7 +550,7 @@ fn show_chart(ui: &mut Ui, state: &AppState, rect: Rect, response: Response) {
             )
         })
         .collect::<Vec<_>>();
-    painter.line(points, Stroke::new(1.0, chart_color));
+    painter.line(points, chart_stroke);
     // A real cubic Bezier shape exercises vector path tessellation in the same rendered frame.
     let curve = egui::epaint::CubicBezierShape::from_points_stroke(
         [
@@ -559,7 +561,7 @@ fn show_chart(ui: &mut Ui, state: &AppState, rect: Rect, response: Response) {
         ],
         false,
         Color32::TRANSPARENT,
-        Stroke::new(1.5, curve_color),
+        Stroke::new(if contrast { 2.0 } else { 1.5 }, curve_color),
     );
     painter.add(curve);
 }

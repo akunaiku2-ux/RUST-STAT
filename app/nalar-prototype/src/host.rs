@@ -11,7 +11,7 @@ use std::thread;
 
 #[cfg(not(target_os = "windows"))]
 use egui::OutputCommand;
-use egui::{Color32, Stroke, ThemePreference, ViewportId};
+use egui::{Color32, Stroke, Theme, ThemePreference, ViewportId};
 use nalar_graphics::RasterImage;
 use nalar_graphics::encode::{decode_nalar_png, encode_png};
 use sha2::{Digest, Sha256};
@@ -20,8 +20,9 @@ use crate::model::{
     AdapterRecord, CaptureRequest, ClipboardPayload, DocumentInput, MAX_DOCUMENT_BYTES, ThemeChoice,
 };
 use crate::system::{
-    AccentApplication, AccentFallback, AccentFallbackReason, FALLBACK_ACCENT, Rgba, SystemEvidence,
-    SystemTheme, WindowId, best_foreground, contrast_ratio,
+    AccentApplication, AccentFallback, AccentFallbackReason, AccentSource, FALLBACK_ACCENT, Rgba,
+    StyleRoleSnapshot, SystemEvidence, SystemTheme, WidgetRoleSnapshot, WindowId, best_foreground,
+    contrast_ratio,
 };
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -76,8 +77,8 @@ pub trait HostServices {
     fn dpi_scale_for(&mut self, window: WindowId) -> Result<f32, HostError>;
     fn apply_theme(&mut self, theme: ThemeChoice) -> Result<HostReport, HostError>;
     fn apply_system_theme(&mut self, theme: SystemTheme) -> Result<HostReport, HostError>;
-    fn apply_accent(&mut self, accent: [u8; 3]) -> Result<HostReport, HostError>;
     /// Returns the actual application decision so the reducer never assumes a candidate was used.
+    fn apply_accent(&mut self, accent: [u8; 3]) -> Result<AccentApplication, HostError>;
     fn apply_system_accent(&mut self, accent: Rgba) -> Result<AccentApplication, HostError>;
     fn apply_font_scale(&mut self, scale: f32) -> Result<HostReport, HostError>;
     fn export_svg(&mut self, svg: String, revision: u64) -> Result<HostReport, HostError>;
@@ -206,10 +207,12 @@ impl EframeHost {
         self.record_clipboard_evidence = enabled;
     }
 
-    fn accent_application(&self, candidate: Rgba) -> AccentApplication {
+    fn accent_application(&self, candidate: Rgba, source: AccentSource) -> AccentApplication {
+        let source_name = source.as_str();
         let visuals = self.ctx.global_style().visuals.clone();
         if let Some(SystemTheme::HighContrast(colors)) = &self.active_system_theme {
             return AccentApplication {
+                source,
                 selection_background: colors.highlight,
                 selection_foreground: colors.highlight_text,
                 hyperlink: colors.hotlight,
@@ -222,9 +225,9 @@ impl EframeHost {
                         "Windows highlight/highlight-text and hotlight roles were retained as complete pairs; the candidate was not mixed into a contrast theme. Realized state-matrix validation has not run."
                             .to_owned(),
                 }),
-                message:
-                    "system accent queried, but Windows contrast-theme pairs were retained instead of mixing in the candidate; full contrast-state validation and live delivery remain unverified"
-                        .to_owned(),
+                message: format!(
+                    "{source_name} accent candidate was not mixed into Windows contrast-theme pairs; full contrast-state validation and live delivery remain unverified"
+                ),
             };
         }
 
@@ -267,6 +270,7 @@ impl EframeHost {
         };
         if candidate_used {
             AccentApplication {
+                source,
                 selection_background: candidate,
                 selection_foreground: foreground,
                 hyperlink: candidate,
@@ -275,11 +279,12 @@ impl EframeHost {
                 contrast_theme: false,
                 fallback: None,
                 message: format!(
-                    "system accent candidate applied to prototype selection/hyperlink/model roles after conservative checks (text {text_contrast:.2}:1, surface {surface_contrast:.2}:1); full role/state matrix and live delivery remain unverified"
+                    "{source_name} accent candidate applied to prototype selection/hyperlink/model roles after conservative checks (text {text_contrast:.2}:1, surface {surface_contrast:.2}:1); full role/state matrix and live delivery remain unverified"
                 ),
             }
         } else {
             AccentApplication {
+                source,
                 selection_background: color32_to_rgba(fallback_visuals.selection.bg_fill),
                 selection_foreground: color32_to_rgba(fallback_visuals.selection.stroke.color),
                 hyperlink: color32_to_rgba(fallback_visuals.hyperlink_color),
@@ -288,7 +293,7 @@ impl EframeHost {
                 contrast_theme: false,
                 fallback,
                 message: format!(
-                    "system accent candidate rejected by conservative prototype checks (alpha {}, text {text_contrast:.2}:1, surface {surface_contrast:.2}:1); egui fallback selection/hyperlink and fixed model accent used; complete fallback ramp remains unverified",
+                    "{source_name} accent candidate rejected by conservative prototype checks (alpha {}, text {text_contrast:.2}:1, surface {surface_contrast:.2}:1); egui fallback selection/hyperlink and fixed model accent used; complete fallback ramp remains unverified",
                     candidate.a
                 ),
             }
@@ -296,30 +301,18 @@ impl EframeHost {
     }
 
     fn apply_accent_application(&self, application: &AccentApplication) -> Result<(), HostError> {
-        self.ctx.global_style_mut(|style| {
-            style.visuals.selection.bg_fill = color32(application.selection_background);
-            style.visuals.selection.stroke =
-                Stroke::new(1.0, color32(application.selection_foreground));
-            style.visuals.hyperlink_color = color32(application.hyperlink);
-        });
-        let visuals = self.ctx.global_style().visuals.clone();
-        let readback_matches = color32_to_rgba(visuals.selection.bg_fill)
-            == application.selection_background
-            && color32_to_rgba(visuals.selection.stroke.color) == application.selection_foreground
-            && color32_to_rgba(visuals.hyperlink_color) == application.hyperlink;
-        if readback_matches {
-            Ok(())
-        } else {
-            Err(HostError::new(format!(
-                "accent readback mismatch: expected selection {:?}/{:?}, hyperlink {:?}; observed {:?}/{:?}, hyperlink {:?}",
-                application.selection_background,
-                application.selection_foreground,
-                application.hyperlink,
-                color32_to_rgba(visuals.selection.bg_fill),
-                color32_to_rgba(visuals.selection.stroke.color),
-                color32_to_rgba(visuals.hyperlink_color),
-            )))
+        for theme in [Theme::Dark, Theme::Light] {
+            let mut expected = self.ctx.style_of(theme).visuals.clone();
+            apply_accent_to_visuals(&mut expected, application);
+            self.ctx.set_visuals_of(theme, expected.clone());
+            let observed = self.ctx.style_of(theme).visuals.clone();
+            if observed != expected {
+                return Err(HostError::new(format!(
+                    "accent readback mismatch for {theme:?}: expected {expected:?}, observed {observed:?}"
+                )));
+            }
         }
+        Ok(())
     }
 }
 
@@ -437,30 +430,43 @@ impl HostServices for EframeHost {
         self.active_system_theme = None;
         match theme {
             ThemeChoice::System => self.ctx.set_theme(ThemePreference::System),
-            ThemeChoice::Light => {
-                self.ctx.set_theme(ThemePreference::Light);
-                self.ctx.set_visuals(egui::Visuals::light());
-            }
-            ThemeChoice::Dark => {
-                self.ctx.set_theme(ThemePreference::Dark);
-                self.ctx.set_visuals(egui::Visuals::dark());
+            ThemeChoice::Light | ThemeChoice::Dark => {
+                let (theme, visuals) = if theme == ThemeChoice::Light {
+                    (Theme::Light, egui::Visuals::light())
+                } else {
+                    (Theme::Dark, egui::Visuals::dark())
+                };
+                self.ctx.set_theme(theme);
+                self.ctx.set_visuals_of(theme, visuals.clone());
+                let observed = self.ctx.style_of(theme).visuals.clone();
+                if observed != visuals {
+                    return Err(HostError::new(format!(
+                        "manual theme readback mismatch for {theme:?}"
+                    )));
+                }
             }
         }
         Ok(HostReport::new(
             HostCapability::Emulated,
-            "egui theme preference changed as a fallback/manual choice; native system query and live propagation are separate",
+            "egui theme preference changed as a fallback/manual choice with explicit style readback; native system query and live propagation are separate",
         ))
     }
 
     fn apply_system_theme(&mut self, theme: SystemTheme) -> Result<HostReport, HostError> {
         let visuals = system_visuals(&theme);
-        let preference = if visuals.dark_mode {
-            ThemePreference::Dark
+        let style_theme = if visuals.dark_mode {
+            Theme::Dark
         } else {
-            ThemePreference::Light
+            Theme::Light
         };
-        self.ctx.set_theme(preference);
-        self.ctx.set_visuals(visuals);
+        self.ctx.set_theme(style_theme);
+        self.ctx.set_visuals_of(style_theme, visuals.clone());
+        let observed = self.ctx.style_of(style_theme).visuals.clone();
+        if observed != visuals {
+            return Err(HostError::new(format!(
+                "system theme readback mismatch for {style_theme:?}: expected {visuals:?}, observed {observed:?}"
+            )));
+        }
         self.active_system_theme = Some(theme.clone());
         let message = match &theme {
             SystemTheme::Light => "Windows UISettings Light theme queried and applied to egui; live change delivery remains unverified".to_owned(),
@@ -473,23 +479,15 @@ impl HostServices for EframeHost {
         Ok(HostReport::new(HostCapability::Partial, message))
     }
 
-    fn apply_accent(&mut self, accent: [u8; 3]) -> Result<HostReport, HostError> {
+    fn apply_accent(&mut self, accent: [u8; 3]) -> Result<AccentApplication, HostError> {
         let candidate = Rgba::rgb(accent[0], accent[1], accent[2]);
-        let color = color32(candidate);
-        let foreground = color32(best_foreground(candidate));
-        self.ctx.all_styles_mut(|style| {
-            style.visuals.selection.bg_fill = color;
-            style.visuals.selection.stroke = Stroke::new(1.0, foreground);
-            style.visuals.hyperlink_color = color;
-        });
-        Ok(HostReport::new(
-            HostCapability::Emulated,
-            "egui selection/hyperlink colors changed; Windows accent API is not called",
-        ))
+        let application = self.accent_application(candidate, AccentSource::Manual);
+        self.apply_accent_application(&application)?;
+        Ok(application)
     }
 
     fn apply_system_accent(&mut self, accent: Rgba) -> Result<AccentApplication, HostError> {
-        let application = self.accent_application(accent);
+        let application = self.accent_application(accent, AccentSource::System);
         self.apply_accent_application(&application)?;
         Ok(application)
     }
@@ -544,6 +542,69 @@ fn color32(color: Rgba) -> Color32 {
 pub(crate) fn color32_to_rgba(color: Color32) -> Rgba {
     let [r, g, b, a] = color.to_array();
     Rgba::new(r, g, b, a)
+}
+
+fn apply_accent_to_visuals(visuals: &mut egui::Visuals, application: &AccentApplication) {
+    visuals.selection.bg_fill = color32(application.selection_background);
+    let stroke_width = if application.contrast_theme {
+        visuals.selection.stroke.width.max(2.0)
+    } else {
+        1.0
+    };
+    visuals.selection.stroke = Stroke::new(
+        stroke_width,
+        color32(application.selection_foreground),
+    );
+    visuals.hyperlink_color = color32(application.hyperlink);
+}
+
+pub(crate) fn accent_colors_match(
+    visuals: &egui::Visuals,
+    application: &AccentApplication,
+) -> bool {
+    color32_to_rgba(visuals.selection.bg_fill) == application.selection_background
+        && color32_to_rgba(visuals.selection.stroke.color) == application.selection_foreground
+        && color32_to_rgba(visuals.hyperlink_color) == application.hyperlink
+}
+
+pub(crate) fn expected_system_visuals(
+    theme: &SystemTheme,
+    application: &AccentApplication,
+) -> egui::Visuals {
+    let mut visuals = system_visuals(theme);
+    apply_accent_to_visuals(&mut visuals, application);
+    visuals
+}
+
+fn widget_role_snapshot(widget: &egui::style::WidgetVisuals) -> WidgetRoleSnapshot {
+    WidgetRoleSnapshot {
+        background: color32_to_rgba(widget.bg_fill),
+        weak_background: color32_to_rgba(widget.weak_bg_fill),
+        foreground: color32_to_rgba(widget.fg_stroke.color),
+        border: color32_to_rgba(widget.bg_stroke.color),
+    }
+}
+
+pub(crate) fn style_role_snapshot(visuals: &egui::Visuals) -> StyleRoleSnapshot {
+    StyleRoleSnapshot {
+        noninteractive: widget_role_snapshot(&visuals.widgets.noninteractive),
+        inactive: widget_role_snapshot(&visuals.widgets.inactive),
+        hovered: widget_role_snapshot(&visuals.widgets.hovered),
+        active: widget_role_snapshot(&visuals.widgets.active),
+        open: widget_role_snapshot(&visuals.widgets.open),
+        code_background: color32_to_rgba(visuals.code.bg_color),
+        code_foreground: color32_to_rgba(
+            visuals.code.text_color.unwrap_or_else(|| visuals.text_color()),
+        ),
+        grid_stripe: color32_to_rgba(visuals.grid_stripe_fill()),
+        table_stripe: color32_to_rgba(visuals.table_stripe_fill()),
+        table_header: color32_to_rgba(visuals.table.header_fill),
+        table_hovered: color32_to_rgba(visuals.table_hovered_row_fill()),
+        table_selected: color32_to_rgba(visuals.table_selected_row_fill()),
+        text_cursor: color32_to_rgba(visuals.text_cursor.stroke.color),
+        window_shadow_none: visuals.window_shadow == egui::Shadow::NONE,
+        popup_shadow_none: visuals.popup_shadow == egui::Shadow::NONE,
+    }
 }
 
 fn set_contrast_widget(
@@ -799,6 +860,37 @@ fn accent_fallback_json(fallback: &Option<AccentFallback>) -> String {
     )
 }
 
+fn widget_role_json(role: &WidgetRoleSnapshot) -> String {
+    format!(
+        "{{\"background\":{},\"weak_background\":{},\"foreground\":{},\"border\":{}}}",
+        rgba_json(role.background),
+        rgba_json(role.weak_background),
+        rgba_json(role.foreground),
+        rgba_json(role.border),
+    )
+}
+
+fn style_role_json(roles: &StyleRoleSnapshot) -> String {
+    format!(
+        "{{\"noninteractive\":{},\"inactive\":{},\"hovered\":{},\"active\":{},\"open\":{},\"code_background\":{},\"code_foreground\":{},\"grid_stripe\":{},\"table_stripe\":{},\"table_header\":{},\"table_hovered\":{},\"table_selected\":{},\"text_cursor\":{},\"window_shadow_none\":{},\"popup_shadow_none\":{}}}",
+        widget_role_json(&roles.noninteractive),
+        widget_role_json(&roles.inactive),
+        widget_role_json(&roles.hovered),
+        widget_role_json(&roles.active),
+        widget_role_json(&roles.open),
+        rgba_json(roles.code_background),
+        rgba_json(roles.code_foreground),
+        rgba_json(roles.grid_stripe),
+        rgba_json(roles.table_stripe),
+        rgba_json(roles.table_header),
+        rgba_json(roles.table_hovered),
+        rgba_json(roles.table_selected),
+        rgba_json(roles.text_cursor),
+        roles.window_shadow_none,
+        roles.popup_shadow_none,
+    )
+}
+
 fn system_evidence_json(evidence: &SystemEvidence) -> Result<String, String> {
     for (name, value) in [
         ("dpi_scale", evidence.dpi_scale),
@@ -827,8 +919,56 @@ fn system_evidence_json(evidence: &SystemEvidence) -> Result<String, String> {
     {
         return Err("contrast-theme decision lacks its system-pair fallback reason".to_owned());
     }
+    if application.source != AccentSource::System {
+        return Err("system evidence contains a non-system accent decision".to_owned());
+    }
+    let contrast_query = matches!(&evidence.theme, SystemTheme::HighContrast(_));
+    if application.contrast_theme != contrast_query {
+        return Err("contrast query and accent decision disagree".to_owned());
+    }
+    if evidence.model_accent != application.model_accent {
+        return Err("model accent differs from the host decision".to_owned());
+    }
+    if !evidence.alternate_style_accent_applied {
+        return Err("alternate dark/light style did not retain the accent decision".to_owned());
+    }
+    let expected = expected_system_visuals(&evidence.theme, application);
+    if evidence.observed_roles != style_role_snapshot(&expected) {
+        return Err("observed nested style roles differ from the host decision".to_owned());
+    }
+    for (name, observed, expected) in [
+        (
+            "selection background",
+            evidence.observed_selection_background,
+            color32_to_rgba(expected.selection.bg_fill),
+        ),
+        (
+            "selection foreground",
+            evidence.observed_selection_foreground,
+            color32_to_rgba(expected.selection.stroke.color),
+        ),
+        (
+            "hyperlink",
+            evidence.observed_hyperlink,
+            color32_to_rgba(expected.hyperlink_color),
+        ),
+        (
+            "panel fill",
+            evidence.observed_panel_fill,
+            color32_to_rgba(expected.panel_fill),
+        ),
+        (
+            "text",
+            evidence.observed_text,
+            color32_to_rgba(expected.widgets.noninteractive.fg_stroke.color),
+        ),
+    ] {
+        if observed != expected {
+            return Err(format!("observed {name} differs from the host decision"));
+        }
+    }
     Ok(format!(
-        "{{\"kind\":\"native-system-snapshot\",\"revision\":{},\"theme_applied\":{},\"accent_applied\":{},\"theme\":{},\"accent\":{},\"dpi_scale\":{},\"native_pixels_per_point\":{},\"pixels_per_point\":{},\"zoom_factor\":{},\"font_scale\":{},\"model_accent\":{},\"application\":{{\"candidate_used\":{},\"contrast_theme\":{},\"selection_background\":{},\"selection_foreground\":{},\"hyperlink\":{},\"model_accent\":{},\"fallback\":{},\"message\":{}}},\"observed\":{{\"selection_background\":{},\"selection_foreground\":{},\"hyperlink\":{},\"panel_fill\":{},\"text\":{}}},\"note\":\"one-shot native query/application and egui readback; not live theme delivery, PerMonitorV2, mixed-DPI, scale-matrix, or contrast-conformance evidence\"}}\n",
+        "{{\"kind\":\"native-system-snapshot\",\"revision\":{},\"theme_applied\":{},\"accent_applied\":{},\"theme\":{},\"accent\":{},\"dpi_scale\":{},\"native_pixels_per_point\":{},\"pixels_per_point\":{},\"zoom_factor\":{},\"font_scale\":{},\"model_accent\":{},\"application\":{{\"source\":{},\"candidate_used\":{},\"contrast_theme\":{},\"selection_background\":{},\"selection_foreground\":{},\"hyperlink\":{},\"model_accent\":{},\"fallback\":{},\"message\":{}}},\"observed\":{{\"selection_background\":{},\"selection_foreground\":{},\"hyperlink\":{},\"panel_fill\":{},\"text\":{},\"roles\":{},\"alternate_style_accent_applied\":{}}},\"note\":\"one-shot native query with full active-Visuals and dark/light accent readback plus nested role snapshot; not live theme delivery, PerMonitorV2, mixed-DPI, realized-state matrix, or contrast-conformance evidence\"}}\n",
         evidence.revision,
         evidence.theme_applied,
         evidence.accent_applied,
@@ -840,6 +980,7 @@ fn system_evidence_json(evidence: &SystemEvidence) -> Result<String, String> {
         evidence.zoom_factor,
         evidence.font_scale,
         rgba_json(evidence.model_accent),
+        json_string(application.source.as_str()),
         application.candidate_used,
         application.contrast_theme,
         rgba_json(application.selection_background),
@@ -853,6 +994,8 @@ fn system_evidence_json(evidence: &SystemEvidence) -> Result<String, String> {
         rgba_json(evidence.observed_hyperlink),
         rgba_json(evidence.observed_panel_fill),
         rgba_json(evidence.observed_text),
+        style_role_json(&evidence.observed_roles),
+        evidence.alternate_style_accent_applied,
     ))
 }
 
@@ -1044,36 +1187,42 @@ mod tests {
 
     fn fixture_system_evidence(revision: u64) -> SystemEvidence {
         let color = Rgba::rgb(1, 2, 3);
+        let theme = SystemTheme::Dark;
+        let application = AccentApplication {
+            source: AccentSource::System,
+            selection_background: color,
+            selection_foreground: color,
+            hyperlink: color,
+            model_accent: color,
+            candidate_used: false,
+            contrast_theme: false,
+            fallback: Some(AccentFallback {
+                reason: AccentFallbackReason::InsufficientContrast,
+                details: "fixture fallback reason".to_owned(),
+            }),
+            message: "fixture fallback reason".to_owned(),
+        };
+        let expected = expected_system_visuals(&theme, &application);
         SystemEvidence {
             revision,
             theme_applied: true,
             accent_applied: true,
-            theme: SystemTheme::Dark,
+            theme,
             accent: color,
             dpi_scale: 1.0,
             native_pixels_per_point: 1.0,
             pixels_per_point: 1.0,
             zoom_factor: 1.0,
             font_scale: 1.0,
-            application: AccentApplication {
-                selection_background: color,
-                selection_foreground: color,
-                hyperlink: color,
-                model_accent: color,
-                candidate_used: false,
-                contrast_theme: false,
-                fallback: Some(AccentFallback {
-                    reason: AccentFallbackReason::InsufficientContrast,
-                    details: "fixture fallback reason".to_owned(),
-                }),
-                message: "fixture fallback reason".to_owned(),
-            },
+            application,
             model_accent: color,
-            observed_selection_background: color,
-            observed_selection_foreground: color,
-            observed_hyperlink: color,
-            observed_panel_fill: color,
-            observed_text: color,
+            observed_selection_background: color32_to_rgba(expected.selection.bg_fill),
+            observed_selection_foreground: color32_to_rgba(expected.selection.stroke.color),
+            observed_hyperlink: color32_to_rgba(expected.hyperlink_color),
+            observed_panel_fill: color32_to_rgba(expected.panel_fill),
+            observed_text: color32_to_rgba(expected.widgets.noninteractive.fg_stroke.color),
+            observed_roles: style_role_snapshot(&expected),
+            alternate_style_accent_applied: true,
         }
     }
 
@@ -1185,6 +1334,13 @@ mod tests {
             .expect("apply acceptable contrast candidate");
         assert!(accepted.candidate_used);
         assert!(accepted.fallback.is_none());
+        assert_eq!(accepted.source, AccentSource::System);
+        for theme in [Theme::Dark, Theme::Light] {
+            assert!(accent_colors_match(
+                &host.context().style_of(theme).visuals,
+                &accepted
+            ));
+        }
         let visuals = host.context().global_style().visuals.clone();
         assert_eq!(
             color32_to_rgba(visuals.selection.bg_fill),
@@ -1200,7 +1356,14 @@ mod tests {
             .apply_system_accent(Rgba::rgb(255, 255, 255))
             .expect("apply rejected contrast candidate");
         assert!(!rejected.candidate_used);
+        assert_eq!(rejected.source, AccentSource::System);
         assert_eq!(rejected.model_accent, FALLBACK_ACCENT);
+        for theme in [Theme::Dark, Theme::Light] {
+            assert!(accent_colors_match(
+                &host.context().style_of(theme).visuals,
+                &rejected
+            ));
+        }
         let fallback = rejected
             .fallback
             .as_ref()
@@ -1297,6 +1460,20 @@ mod tests {
             color32_to_rgba(visuals.code.text_color.expect("system code foreground")),
             colors.window_text
         );
+        assert_eq!(visuals.selection.stroke.width, 2.0);
+        let theme = SystemTheme::HighContrast(colors);
+        let expected = expected_system_visuals(&theme, &application);
+        assert_eq!(visuals, expected);
+        assert_eq!(style_role_snapshot(&visuals), style_role_snapshot(&expected));
+        let alternate = if expected.dark_mode {
+            Theme::Light
+        } else {
+            Theme::Dark
+        };
+        assert!(accent_colors_match(
+            &host.context().style_of(alternate).visuals,
+            &application
+        ));
     }
 
     #[test]
@@ -1314,6 +1491,7 @@ mod tests {
             hotlight: color,
         };
         let application = AccentApplication {
+            source: AccentSource::System,
             selection_background: color,
             selection_foreground: color,
             hyperlink: color,
@@ -1326,11 +1504,13 @@ mod tests {
             }),
             message: "unit fixture".to_owned(),
         };
+        let theme = SystemTheme::HighContrast(colors);
+        let expected = expected_system_visuals(&theme, &application);
         let evidence = SystemEvidence {
             revision: 7,
             theme_applied: true,
             accent_applied: true,
-            theme: SystemTheme::HighContrast(colors),
+            theme,
             accent: color,
             dpi_scale: 1.25,
             native_pixels_per_point: 1.25,
@@ -1344,6 +1524,8 @@ mod tests {
             observed_hyperlink: color,
             observed_panel_fill: color,
             observed_text: color,
+            observed_roles: style_role_snapshot(&expected),
+            alternate_style_accent_applied: true,
         };
         let directory = std::env::temp_dir().join(format!(
             "nalar-prototype-system-json-test-{}",
@@ -1358,7 +1540,17 @@ mod tests {
         assert_eq!(value["kind"].as_str(), Some("native-system-snapshot"));
         assert_eq!(value["revision"].as_u64(), Some(7));
         assert_eq!(value["theme"]["scheme"].as_str(), Some("Test \"Contrast\""));
+        assert_eq!(value["application"]["source"].as_str(), Some("system"));
         assert_eq!(value["application"]["contrast_theme"].as_bool(), Some(true));
+        assert_eq!(
+            value["observed"]["alternate_style_accent_applied"].as_bool(),
+            Some(true)
+        );
+        assert!(value["observed"]["roles"]["hovered"]["background"].is_object());
+        assert_eq!(
+            value["observed"]["roles"]["window_shadow_none"].as_bool(),
+            Some(true)
+        );
         assert_eq!(
             value["application"]["fallback"]["reason"].as_str(),
             Some("contrast-theme")
@@ -1369,6 +1561,25 @@ mod tests {
         );
         assert_eq!(value["observed"]["panel_fill"]["r"].as_u64(), Some(1));
         let _ = std::fs::remove_dir_all(directory);
+    }
+
+    #[test]
+    fn system_evidence_rejects_stale_or_contradictory_readback() {
+        let mut wrong_role = fixture_system_evidence(20);
+        wrong_role.observed_roles.hovered.foreground = Rgba::rgb(255, 0, 255);
+        assert!(system_evidence_json(&wrong_role).is_err());
+
+        let mut missing_alternate = fixture_system_evidence(21);
+        missing_alternate.alternate_style_accent_applied = false;
+        assert!(system_evidence_json(&missing_alternate).is_err());
+
+        let mut wrong_source = fixture_system_evidence(22);
+        wrong_source.application.source = AccentSource::Manual;
+        assert!(system_evidence_json(&wrong_source).is_err());
+
+        let mut unverified = fixture_system_evidence(23);
+        unverified.accent_applied = false;
+        assert!(system_evidence_json(&unverified).is_err());
     }
 
     #[cfg(not(target_os = "windows"))]

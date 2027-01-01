@@ -56,6 +56,19 @@ fn assert_rgba(value: &Value, expected: Rgba) {
     );
 }
 
+fn assert_widget_role(
+    value: &Value,
+    background: Rgba,
+    weak_background: Rgba,
+    foreground: Rgba,
+    border: Rgba,
+) {
+    assert_rgba(&value["background"], background);
+    assert_rgba(&value["weak_background"], weak_background);
+    assert_rgba(&value["foreground"], foreground);
+    assert_rgba(&value["border"], border);
+}
+
 fn assert_theme(value: &Value, expected: &SystemTheme) {
     assert_eq!(value["kind"].as_str(), Some(expected.kind()));
     if let SystemTheme::HighContrast(colors) = expected {
@@ -151,6 +164,13 @@ fn verify_system_evidence(
 
     let application = &system["application"];
     let observed = &system["observed"];
+    assert_eq!(application["source"].as_str(), Some("system"));
+    assert_eq!(
+        observed["alternate_style_accent_applied"].as_bool(),
+        Some(true),
+        "the inactive dark/light style did not retain the accent decision"
+    );
+    assert!(observed["roles"].is_object());
     let candidate_used = application["candidate_used"]
         .as_bool()
         .expect("accent candidate decision");
@@ -212,6 +232,40 @@ fn verify_system_evidence(
         assert_rgba(&application["model_accent"], colors.highlight);
         assert_rgba(&observed["panel_fill"], colors.window);
         assert_rgba(&observed["text"], colors.window_text);
+        let roles = &observed["roles"];
+        assert_widget_role(
+            &roles["noninteractive"],
+            colors.window,
+            colors.window,
+            colors.window_text,
+            colors.window_text,
+        );
+        assert_widget_role(
+            &roles["inactive"],
+            colors.button_face,
+            colors.button_face,
+            colors.button_text,
+            colors.window_text,
+        );
+        for state in ["hovered", "active", "open"] {
+            assert_widget_role(
+                &roles[state],
+                colors.highlight,
+                colors.highlight,
+                colors.highlight_text,
+                colors.highlight_text,
+            );
+        }
+        assert_rgba(&roles["code_background"], colors.window);
+        assert_rgba(&roles["code_foreground"], colors.window_text);
+        assert_rgba(&roles["grid_stripe"], colors.button_face);
+        assert_rgba(&roles["table_stripe"], colors.button_face);
+        assert_rgba(&roles["table_header"], colors.button_face);
+        assert_rgba(&roles["table_hovered"], colors.highlight);
+        assert_rgba(&roles["table_selected"], colors.highlight);
+        assert_rgba(&roles["text_cursor"], colors.window_text);
+        assert_eq!(roles["window_shadow_none"].as_bool(), Some(true));
+        assert_eq!(roles["popup_shadow_none"].as_bool(), Some(true));
     } else if candidate_used {
         assert_rgba(&application["selection_background"], expected_accent);
         assert_rgba(&application["hyperlink"], expected_accent);
