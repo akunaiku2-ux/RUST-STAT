@@ -940,7 +940,7 @@ impl Method for Posthoc {
         .with_verification(verification, &sources);
         for reference in match self.0 {
             Kind::Tukey => vec![kramer(), hayter()],
-            Kind::Bonferroni => vec![dunn()],
+            Kind::Bonferroni => vec![dunn_1961()],
             Kind::GamesHowell => vec![games_howell_ref(), sauder()],
             Kind::Scheffe => vec![scheffe_ref()],
             Kind::Dunnett => vec![dunnett_ref()],
@@ -1128,7 +1128,7 @@ fn hayter() -> Reference {
     .verified()
 }
 
-fn dunn() -> Reference {
+fn dunn_1961() -> Reference {
     Reference::new(
         "dunn_1961",
         "Dunn, O. J. (1961). Multiple comparisons among means. Journal of the American Statistical \
