@@ -1253,7 +1253,7 @@ fn box_m_on_grouped_data() {
                 .numeric("g", &g),
         )
     };
-    let request = comparison(BOXM);
+    let request = comparison(BOXM).with_role("variables", &["x", "y"]);
     let result = run(&build(&groups), &request);
     let tests = table(&result, "tests");
     assert_eq!(numbers(table(&result, "groups"), "n"), [8.0, 8.0, 8.0]);
@@ -1452,6 +1452,10 @@ fn little_mcar_values() {
             .iter()
             .any(|note| note.ends_with("the observed patterns leave no degrees of freedom.")),
         "{:?}",
+        tests.notes
+    );
+}
+?}",
         tests.notes
     );
 }
