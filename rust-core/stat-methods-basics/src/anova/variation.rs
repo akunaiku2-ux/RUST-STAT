@@ -221,3 +221,156 @@ impl Proportion {
         (lower / (lower + self.size), upper / (upper + self.size))
     }
 }
+
+/// A planned contrast of group means against the pooled error of a one-way analysis.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Contrast {
+    pub estimate: f64,
+    pub se: f64,
+    pub t: f64,
+    pub ss: f64,
+    pub f: f64,
+    pub df: f64,
+    pub p: f64,
+}
+
+/// The contrast `coefficients` of the group means of `groups` (size, mean), tested against
+/// the pooled error with mean square `mse` on `df2` degrees of freedom. `None` when the
+/// coefficients do not match the groups, do not sum to zero, or leave no error.
+pub fn contrast(
+    mse: f64,
+    df2: f64,
+    groups: &[(f64, f64)],
+    coefficients: &[f64],
+) -> Option<Contrast> {
+    if groups.len() < 2 || coefficients.len() != groups.len() || !(df2 > 0.0) {
+        return None;
+    }
+    let total: f64 = coefficients.iter().sum();
+    let scale: f64 = coefficients.iter().map(|c| c.abs()).sum();
+    if total.abs() > 1e-9 * scale.max(1.0) {
+        return None;
+    }
+    let estimate: f64 = coefficients
+        .iter()
+        .zip(groups)
+        .map(|(c, (_, mean))| c * mean)
+        .sum();
+    let denom: f64 = coefficients
+        .iter()
+        .zip(groups)
+        .map(|(c, (n, _))| c * c / n)
+        .sum();
+    if !(denom > 0.0) {
+        return None;
+    }
+    let ss = estimate * estimate / denom;
+    let (se, t, f, p) = if mse > 0.0 {
+        let se = (mse * denom).sqrt();
+        let f = ss / mse;
+        (se, estimate / se, f, Test::new(f, 1.0, df2).p)
+    } else {
+        (f64::NAN, f64::NAN, f64::NAN, f64::NAN)
+    };
+    Some(Contrast {
+        estimate,
+        se,
+        t,
+        ss,
+        f,
+        df: df2,
+        p,
+    })
+}
+
+/// Orthonormal polynomial vectors for equally spaced levels at 0, 1, ..., k-1, degrees
+/// 0..k-1, by Gram-Schmidt on the monomials. The sign makes the last entry positive
+/// for degrees above zero.
+pub fn gram_polynomials(k: usize) -> Vec<Vec<f64>> {
+    let mut basis: Vec<Vec<f64>> = Vec::with_capacity(k);
+    for degree in 0..k {
+        let mut v: Vec<f64> = (0..k).map(|i| (i as f64).powi(degree as i32)).collect();
+        for u in &basis {
+            let coefficient: f64 = v.iter().zip(u).map(|(a, b)| a * b).sum();
+            for (value, basis_value) in v.iter_mut().zip(u) {
+                *value -= coefficient * basis_value;
+            }
+        }
+        let norm: f64 = v.iter().map(|x| x * x).sum::<f64>().sqrt();
+        if !(norm > 0.0) {
+            continue;
+        }
+        for value in &mut v {
+            *value /= norm;
+        }
+        if degree > 0 && v[k - 1] < 0.0 {
+            for value in &mut v {
+                *value = -*value;
+            }
+        }
+        basis.push(v);
+    }
+    basis
+}
+
+/// Coefficient vectors of a planned-contrast kind for `k` groups: `custom` returns the
+/// given vector as the only contrast, the named kinds return `k - 1` contrasts.
+pub fn contrast_coefficients(
+    kind: &str,
+    k: usize,
+    custom: Option<&[f64]>,
+) -> Vec<Vec<f64>> {
+    if k < 2 {
+        return Vec::new();
+    }
+    match kind {
+        "custom" => match custom {
+            Some(coefficients) if coefficients.len() == k => vec![coefficients.to_vec()],
+            _ => Vec::new(),
+        },
+        "helmert" => (1..k)
+            .map(|j| {
+                let mut c = vec![0.0; k];
+                for entry in c.iter_mut().take(j) {
+                    *entry = 1.0;
+                }
+                c[j] = -(j as f64);
+                c
+            })
+            .collect(),
+        "deviation" => (0..k - 1)
+            .map(|j| {
+                let mut c = vec![-1.0; k];
+                c[j] = (k - 1) as f64;
+                c
+            })
+            .collect(),
+        "simple" => (1..k)
+            .map(|j| {
+                let mut c = vec![0.0; k];
+                c[0] = -1.0;
+                c[j] = 1.0;
+                c
+            })
+            .collect(),
+        "difference" => (1..k)
+            .map(|j| {
+                let mut c = vec![0.0; k];
+                c[j] = 1.0;
+                for entry in c.iter_mut().take(j) {
+                    *entry = -1.0 / j as f64;
+                }
+                c
+            })
+            .collect(),
+        "repeated" => (1..k)
+            .map(|j| {
+                let mut c = vec![0.0; k];
+                c[j - 1] = -1.0;
+                c[j] = 1.0;
+                c
+            })
+            .collect(),
+        _ => Vec::new(),
+    }
+}

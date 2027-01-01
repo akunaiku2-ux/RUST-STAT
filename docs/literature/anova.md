@@ -1,6 +1,8 @@
-# Analysis of variance (C-105)
+# Analysis of variance (C-105, C-205)
 
-- Methods: `general.anova.oneway`, `twoway`, `ancova`, `manova` (P1).
+- Methods: `general.anova.oneway`, `twoway`, `ancova`, `manova` (P1); `welch_oneway`,
+  `repeated_measures`, `mixed_design`, `nway_factorial`, `planned_contrasts`,
+  `polynomial_trend_contrasts` (P2, C-205).
 
 ## Search log (2026-12-23)
 
@@ -211,3 +213,72 @@ MANOVA, wear of coated fabrics (Box 1950; Stata manual), 12 cells of two cases:
 |---|---|---|---|---|
 | all | .0007 | 2.3030 | 74.4794 | 59.1959 |
 | proportion | .1375 | .9766 | 5.4405 | 5.2834 |
+
+## The P2 methods of C-205
+
+```text
+Welch one-way        F_W as in the One-way section above, per outcome variable; no pooled error,
+                     no effect sizes (the pooled proportion of variance does not apply)
+Repeated measures    subjects x times (long format: outcome, within factor, subject id),
+                     complete and balanced, unweighted. With grand mean G, subject means S_i,
+                     time means T_j:
+                       SS_subject = t * sum (S_i - G)^2              (df n-1, not tested)
+                       SS_time    = n * sum (T_j - G)^2              (df t-1)
+                       SS_resid   = SS_total - SS_subject - SS_time  (df (n-1)(t-1))
+                       F = (SS_time/(t-1)) / (SS_resid/((n-1)(t-1)))
+                     Sphericity corrections (Greenhouse-Geisser, Huynh-Feldt) are not applied;
+                     the table is the univariate table of statsmodels AnovaRM.
+Mixed design         additionally one between factor with g groups of n subjects (balanced):
+                       SS_between  = n*t * sum_g (G_g - G)^2          (df g-1, vs subjects)
+                       SS_subjects = t * sum within-group subject SS (df g(n-1), error for between)
+                       SS_within   = g*n * sum_j (T_j - G)^2          (df t-1)
+                       SS_interact = n * sum (GT_gj - G_g - T_j + G)^2 (df (g-1)(t-1))
+                       SS_resid    = remainder                        (df g(n-1)(t-1))
+                     statsmodels AnovaRM refuses between-subject effects, so this decomposition
+                     is anchored by an independent NumPy recomputation and calibration.
+N-way factorial      two or more factors, every combination of levels present with the same
+                     number of cases (balanced, complete, unweighted). For a term T the effect
+                     at a level combination is the Moebius inversion of the marginal means over
+                     subsets of T; SS_T = (N / prod levels in T) * sum effect^2. All main effects
+                     and interactions (2^k - 1 terms) are tested against the within-cell error.
+                     Unbalanced data are refused with a reason. This is the orthogonal
+                     decomposition that Type III sums of squares give on balanced data.
+Planned contrasts    one-way layout. kind: custom (coefficients from the text option), helmert
+                     ((1,-1,0,..), (1,1,-2,0,..), ..), deviation (each level against the others),
+                     simple (each level against the first), difference (each level against the
+                     mean of the previous levels), repeated (each level against the previous).
+                     estimate = sum c_i m_i,  SS = estimate^2 / sum(c_i^2/n_i),  F = SS/MSE,
+                     t = estimate / sqrt(MSE * sum(c_i^2/n_i)) with the pooled error of the one-way.
+Polynomial trend     equally spaced levels. Orthogonal polynomial coefficients of degree
+                     1..k-1 from Gram-Schmidt on 1, x, x^2, ... at x = 0..k-1 (sign: leading
+                     coefficient positive), each tested as a planned contrast. The trend sums of
+                     squares add up to the between-groups sum of squares. Option degree 0 tests
+                     all degrees; a positive degree tests only that one.
+```
+
+Conventions and guards:
+
+- The within-subject methods take the long format: one outcome variable, a within factor and a
+  subject identifier (and, for the mixed design, a between factor). Every subject must occur at
+  every within level, and (mixed) every between group must have the same number of subjects.
+  Weighted data are refused: the subject sums of squares are unweighted definitions.
+- Missing values in the involved columns leave the affected subject (repeated/mixed) or case
+  (n-way) out; an incomplete subject makes the whole table undefined with a reason, because the
+  decomposition needs balance.
+- Planned contrasts need at least as many coefficients as groups and coefficients that sum to
+  zero (within rounding of their size); a zero vector has no contrast.
+- Case weights are frequencies in the one-way-based methods (Welch, contrasts, trend).
+
+| Data | Values | Source |
+|---|---|---|
+| 8 subjects x 3 times, repeated | F 14.007853, df (2, 14), p .000456; SS_time 5.507046, SS_resid 2.751979 | statsmodels `AnovaRM` |
+| 2 groups x 6 subjects x 3 times, mixed | SS_between 4.938326, SS_subjects 15.492848, SS_within 12.741584, SS_interaction 1.372664, SS_resid 5.187278 | NumPy (independent) |
+| 3 groups (Welch hand data) | F 38.350875, df2 8.960838, p .0000405 | NumPy (independent) |
+| groups of 8, means 5, 7.5, 11.5 | contrasts (1,-1,0): SS 25, F 11.931818; (1,1,-2): SS 147, F 70.159091; (-1,2,-1): SS 3, F 1.431818 | hand / statsmodels OLS `t_test` |
+| same groups, polynomial | linear SS 169, quadratic SS 3 (sum = between SS 172) | NumPy (independent) |
+| balanced 2x2x2, 4 per cell | all seven terms and residual match to 1e-12 | statsmodels OLS Type III (sum coding) |
+
+Simulation checks during development: the Welch test rejects .02-.09 of 600 true nulls after
+600 replicates (nominal .05); the mixed design rejects each of its three effects at rates inside
+.015-.10 over 300 replicates. The Python twins in `stats/methods_basics/anova.py` are tested
+against these values in `tests/stats/test_implementations_anova.py`.
