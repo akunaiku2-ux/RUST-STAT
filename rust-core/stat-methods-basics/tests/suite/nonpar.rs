@@ -3,7 +3,7 @@ use stat_contract::{MethodRequest, Profile};
 use stat_data::testing::DatasetBuilder;
 use stat_math::distribution::{Continuous, Normal};
 use stat_methods_basics::nonpar::{
-    ZeroRule, jonckheere, jonckheere_p, kolmogorov_sf, ks_one_sample, ks_two_sample, mann_whitney,
+    Alternative, ZeroRule, jonckheere, jonckheere_p, kolmogorov_sf, ks_one_sample, ks_two_sample, mann_whitney,
     mood_median, runs_test, sign_interval, sign_test, wilcoxon,
 };
 
