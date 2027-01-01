@@ -859,10 +859,7 @@ impl PrototypeApp {
             }
             Effect::OpenSecondWindow(generation) => {
                 #[cfg(target_os = "windows")]
-                match self
-                    .host
-                    .open_second_window(self.state.locale, generation)
-                {
+                match self.host.open_second_window(self.state.locale, generation) {
                     Ok(report) => self.record_report(report),
                     Err(error) => {
                         let message = error.message.clone();

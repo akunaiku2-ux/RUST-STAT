@@ -321,7 +321,10 @@ pub enum Intent {
     CommitIme(String),
     SelectCell(Cell),
     SetViewport(GridViewport),
-    ScrollBy { x: f64, y: f64 },
+    ScrollBy {
+        x: f64,
+        y: f64,
+    },
     ZoomBy(f32),
     SetFontScale(f32),
     ToggleTheme,
@@ -345,8 +348,14 @@ pub enum Intent {
     ExportPng,
     OpenSecondWindow,
     CloseSecondWindow,
-    SecondWindowOpened { generation: u64, hwnd: usize },
-    SecondWindowClosed { generation: u64, hwnd: usize },
+    SecondWindowOpened {
+        generation: u64,
+        hwnd: usize,
+    },
+    SecondWindowClosed {
+        generation: u64,
+        hwnd: usize,
+    },
     SecondWindowFailed {
         generation: u64,
         hwnd: usize,
@@ -618,9 +627,7 @@ pub fn reduce(state: &mut AppState, intent: Intent) -> Vec<Effect> {
             return vec![Effect::CloseSecondWindow(generation)];
         }
         Intent::SecondWindowOpened { generation, hwnd }
-            if hwnd != 0
-                && state.second_window
-                && generation == state.second_window_generation =>
+            if hwnd != 0 && state.second_window && generation == state.second_window_generation =>
         {
             match state.second_window_hwnd {
                 None => state.second_window_hwnd = Some(hwnd),
@@ -657,15 +664,15 @@ pub fn reduce(state: &mut AppState, intent: Intent) -> Vec<Effect> {
             generation,
             hwnd: _,
             error,
-        } if state.second_window && generation == state.second_window_generation =>
-        {
-            // Generation identifies the worker even when failure precedes HWND acknowledgement.
+        } if generation != 0 && generation == state.second_window_generation => {
+            // A current-generation failure remains visible after Close/Closed; only a newer
+            // generation supersedes this worker, even when failure follows HWND acknowledgement.
             state.second_window = false;
             state.second_window_hwnd = None;
             state.notice = Notice::Error(error);
         }
         Intent::SecondWindowFailed { .. } => {
-            // A stale worker failure must not overwrite a newer window or user decision.
+            // A stale or zero-generation failure must not overwrite a newer lifecycle.
         }
         Intent::OpenDialog(dialog) => state.dialog = Some(dialog),
         Intent::CloseDialog => state.dialog = None,
@@ -1252,6 +1259,63 @@ mod tests {
         );
         assert!(!state.second_window);
         assert_eq!(state.second_window_hwnd, None);
+    }
+
+    #[test]
+    fn second_window_current_failure_survives_close_but_not_reopen() {
+        fn assert_current_failure_visible(close: Intent) {
+            let mut state = AppState::default();
+            reduce(&mut state, Intent::OpenSecondWindow);
+            reduce(&mut state, close);
+            assert!(!state.second_window);
+
+            reduce(
+                &mut state,
+                Intent::SecondWindowFailed {
+                    generation: 1,
+                    hwnd: 41,
+                    error: "native message loop exited with 1".to_owned(),
+                },
+            );
+            assert!(matches!(
+                &state.notice,
+                Notice::Error(message) if message == "native message loop exited with 1"
+            ));
+
+            reduce(&mut state, Intent::OpenSecondWindow);
+            assert!(state.second_window);
+            assert_eq!(state.second_window_generation, 2);
+            state.notice = Notice::Ready;
+            reduce(
+                &mut state,
+                Intent::SecondWindowFailed {
+                    generation: 1,
+                    hwnd: 41,
+                    error: "stale failure after reopen".to_owned(),
+                },
+            );
+            assert!(matches!(state.notice, Notice::Ready));
+            assert!(state.second_window);
+            assert_eq!(state.second_window_hwnd, None);
+        }
+
+        assert_current_failure_visible(Intent::CloseSecondWindow);
+        assert_current_failure_visible(Intent::SecondWindowClosed {
+            generation: 1,
+            hwnd: 41,
+        });
+
+        let mut state = AppState::default();
+        reduce(
+            &mut state,
+            Intent::SecondWindowFailed {
+                generation: 0,
+                hwnd: 0,
+                error: "zero generation is invalid".to_owned(),
+            },
+        );
+        assert!(matches!(state.notice, Notice::Ready));
+        assert_eq!(state.second_window_generation, 0);
     }
 
     #[test]

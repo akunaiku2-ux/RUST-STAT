@@ -712,12 +712,7 @@ mod tests {
     #[test]
     fn zero_generation_is_rejected_before_spawning() {
         let (events, _receiver) = std::sync::mpsc::channel();
-        let result = NativeSecondWindow::spawn(
-            events,
-            Locale::En,
-            egui::Context::default(),
-            0,
-        );
+        let result = NativeSecondWindow::spawn(events, Locale::En, egui::Context::default(), 0);
         assert_eq!(
             result.err().as_deref(),
             Some("native second-window generation zero is invalid")
