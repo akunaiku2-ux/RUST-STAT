@@ -1,15 +1,17 @@
 //! Host boundary and fail-closed worker for prototype I/O and artifacts.
 //!
-//! `EframeHost` intentionally reports emulated and unavailable capabilities separately.  In
-//! particular, egui's text clipboard is not an HTML clipboard, and `set_zoom_factor` is not a
-//! PerMonitorV2 implementation.
+//! `EframeHost` intentionally reports emulated and unavailable capabilities separately. In
+//! particular, egui's non-Windows text clipboard is not an HTML clipboard, and `set_zoom_factor`
+//! is not a PerMonitorV2 implementation.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread;
 
-use egui::{Color32, OutputCommand, Stroke, ThemePreference, ViewportId};
+use egui::{Color32, Stroke, ThemePreference, ViewportId};
+#[cfg(not(target_os = "windows"))]
+use egui::OutputCommand;
 use nalar_graphics::RasterImage;
 use nalar_graphics::encode::{decode_nalar_png, encode_png};
 use sha2::{Digest, Sha256};
@@ -57,7 +59,11 @@ impl HostReport {
 
 /// Operations which must not be hidden inside the pure reducer or widget code.
 pub trait HostServices {
-    fn copy_clipboard(&mut self, payload: ClipboardPayload) -> Result<HostReport, HostError>;
+    fn copy_clipboard(
+        &mut self,
+        payload: ClipboardPayload,
+        revision: u64,
+    ) -> Result<HostReport, HostError>;
     fn open_file_dialog(&mut self) -> Result<Option<PathBuf>, HostError>;
     /// Queues file I/O and returns its result later through `HostEvent::DocumentRead`.
     fn read_file(&mut self, path: &Path) -> Result<HostReport, HostError>;
@@ -84,6 +90,12 @@ enum HostJob {
     ReadDocument {
         path: PathBuf,
     },
+    #[cfg(target_os = "windows")]
+    ClipboardEvidence {
+        evidence: crate::native_clipboard::ClipboardEvidence,
+        payload: ClipboardPayload,
+        revision: u64,
+    },
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -103,12 +115,17 @@ pub enum HostEvent {
     },
 }
 
-/// The native host currently delegates windowing and rendering to eframe.  File dialogs and HTML
-/// clipboard are explicit gaps until a Rust host implementation supplies them.
+/// The native host delegates windowing and rendering to eframe. File dialogs remain an explicit
+/// gap. Windows clipboard publication has a small native adapter; other targets retain egui's
+/// explicitly partial text-only path.
 pub struct EframeHost {
     ctx: egui::Context,
     job_tx: Sender<HostJob>,
     event_tx: Sender<HostEvent>,
+    #[cfg(target_os = "windows")]
+    clipboard_owner: Option<Result<usize, String>>,
+    #[cfg(target_os = "windows")]
+    record_clipboard_evidence: bool,
     pub second_viewport_id: ViewportId,
 }
 
@@ -130,6 +147,10 @@ impl EframeHost {
                 ctx,
                 job_tx,
                 event_tx,
+                #[cfg(target_os = "windows")]
+                clipboard_owner: None,
+                #[cfg(target_os = "windows")]
+                record_clipboard_evidence: false,
                 second_viewport_id: ViewportId::from_hash_of("nalar-prototype-second-window"),
             },
             event_rx,
@@ -145,18 +166,63 @@ impl EframeHost {
             .send(HostJob::Adapter { records })
             .map_err(|_| HostError::new("host worker is not running"))
     }
+
+    #[cfg(target_os = "windows")]
+    pub fn set_clipboard_owner(&mut self, owner: Result<usize, String>) {
+        self.clipboard_owner = Some(owner);
+    }
+
+    #[cfg(target_os = "windows")]
+    pub fn set_clipboard_evidence(&mut self, enabled: bool) {
+        self.record_clipboard_evidence = enabled;
+    }
 }
 
 impl HostServices for EframeHost {
-    fn copy_clipboard(&mut self, payload: ClipboardPayload) -> Result<HostReport, HostError> {
-        // egui 0.38.1 has CopyText and CopyImage commands, but no HTML clipboard command.
-        self.ctx.output_mut(|output| {
-            output.commands.push(OutputCommand::CopyText(payload.text));
-        });
-        Ok(HostReport::new(
-            HostCapability::Partial,
-            "text clipboard requested through egui; HTML clipboard is unavailable in eframe 0.38.1",
-        ))
+    fn copy_clipboard(
+        &mut self,
+        payload: ClipboardPayload,
+        revision: u64,
+    ) -> Result<HostReport, HostError> {
+        #[cfg(target_os = "windows")]
+        {
+            let owner = self
+                .clipboard_owner
+                .as_ref()
+                .ok_or_else(|| HostError::new("native clipboard owner HWND is unavailable"))?
+                .as_ref()
+                .map_err(|error| HostError::new(error.clone()))?;
+            let evidence = crate::native_clipboard::copy(*owner, &payload)
+                .map_err(HostError::new)?;
+            if self.record_clipboard_evidence {
+                self.job_tx
+                    .send(HostJob::ClipboardEvidence {
+                        evidence: evidence.clone(),
+                        payload,
+                        revision,
+                    })
+                    .map_err(|_| HostError::new("host worker is not running"))?;
+            }
+            Ok(HostReport::new(
+                HostCapability::Native,
+                format!(
+                    "Win32 CF_UNICODETEXT ({} bytes) and CF_HTML ({} bytes, format {}) published and read back exactly",
+                    evidence.text_bytes, evidence.html_bytes, evidence.html_format
+                ),
+            ))
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            let _ = revision;
+            // egui 0.38.1 has CopyText and CopyImage commands, but no HTML clipboard command.
+            self.ctx.output_mut(|output| {
+                output.commands.push(OutputCommand::CopyText(payload.text));
+            });
+            Ok(HostReport::new(
+                HostCapability::Partial,
+                "text clipboard requested through egui; HTML clipboard is unavailable in eframe 0.38.1",
+            ))
+        }
     }
 
     fn open_file_dialog(&mut self) -> Result<Option<PathBuf>, HostError> {
@@ -314,6 +380,15 @@ fn host_worker(
             HostJob::ReadDocument { path } => HostEvent::DocumentRead {
                 result: read_document(&path).map_err(|error| error.message),
             },
+            #[cfg(target_os = "windows")]
+            HostJob::ClipboardEvidence {
+                evidence,
+                payload,
+                revision,
+            } => artifact_event(
+                revision,
+                write_clipboard_evidence(&output_dir, &evidence, &payload, revision),
+            ),
         };
         if !emit_event(&ctx, &events, event) {
             break;
@@ -331,6 +406,30 @@ fn write_svg(
     let bytes = svg.into_bytes();
     let path = output_dir.join(format!("prototype-{revision}.svg"));
     write_and_describe("SVG", &path, &bytes, revision)
+}
+
+#[cfg(target_os = "windows")]
+fn write_clipboard_evidence(
+    output_dir: &Path,
+    evidence: &crate::native_clipboard::ClipboardEvidence,
+    payload: &ClipboardPayload,
+    revision: u64,
+) -> Result<(String, PathBuf, String), String> {
+    std::fs::create_dir_all(output_dir)
+        .map_err(|error| format!("cannot create {}: {error}", output_dir.display()))?;
+    let metadata = format!(
+        "{{\"kind\":\"native-clipboard-round-trip\",\"revision\":{},\"text_bytes\":{},\"html_bytes\":{},\"html_format\":{},\"text_sha256\":\"{}\",\"html_sha256\":\"{}\",\"text\":{},\"html\":{},\"note\":\"exact Win32 readback; not an Office interoperability or performance claim\"}}\n",
+        revision,
+        evidence.text_bytes,
+        evidence.html_bytes,
+        evidence.html_format,
+        evidence.text_sha256,
+        evidence.html_sha256,
+        json_string(&payload.text),
+        json_string(&payload.html),
+    );
+    let path = output_dir.join(format!("clipboard-{revision}.json"));
+    write_and_describe("Clipboard", &path, metadata.as_bytes(), revision)
 }
 
 fn write_png(

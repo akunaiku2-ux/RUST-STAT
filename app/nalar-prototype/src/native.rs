@@ -194,6 +194,8 @@ impl PrototypeApp {
     ) -> Result<Self, String> {
         let (mut host, events) =
             EframeHost::new(ctx.clone(), output_dir).map_err(|error| error.message)?;
+        #[cfg(target_os = "windows")]
+        host.set_clipboard_evidence(smoke);
         let state = AppState {
             renderer,
             ..AppState::default()
@@ -365,7 +367,10 @@ impl PrototypeApp {
     fn execute_effect(&mut self, effect: Effect, pending: &mut Vec<Intent>) {
         match effect {
             Effect::None => {}
-            Effect::Copy(payload) => match self.host.copy_clipboard(payload) {
+            Effect::Copy(payload) => match self
+                .host
+                .copy_clipboard(payload, self.state.revision)
+            {
                 Ok(report) => self.record_report(report),
                 Err(error) => {
                     self.record_error(error.clone());
@@ -432,8 +437,13 @@ impl PrototypeApp {
 }
 
 impl eframe::App for PrototypeApp {
-    fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, root: &mut egui::Ui, frame: &mut eframe::Frame) {
         let ctx = root.ctx().clone();
+        #[cfg(target_os = "windows")]
+        self.host
+            .set_clipboard_owner(crate::native_clipboard::owner_from_frame(frame));
+        #[cfg(not(target_os = "windows"))]
+        let _ = frame;
         let started = Instant::now();
         let mut intents = self.poll_events();
         self.report_adapters();
@@ -441,6 +451,8 @@ impl eframe::App for PrototypeApp {
             ui::show(root, &self.state, &self.diagnostics, &mut intents);
         if self.smoke && !self.smoke_capture_requested {
             self.smoke_capture_requested = true;
+            #[cfg(target_os = "windows")]
+            intents.push(Intent::CopyVisible);
             intents.push(Intent::ExportPng);
         }
         self.process_intents(intents);

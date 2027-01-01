@@ -4,7 +4,13 @@
 //! has passed.  In particular, synthetic kittest input is not real OS input and UI callback
 //! timings are not GPU performance measurements.
 
+pub mod clipboard;
 pub mod host;
 pub mod model;
 pub mod native;
+// Windows FFI is isolated in this module. Every unsafe block has a SAFETY comment and every native
+// handle has an owning guard; the workspace otherwise denies unsafe code.
+#[cfg(target_os = "windows")]
+#[allow(unsafe_code)]
+pub mod native_clipboard;
 pub mod ui;

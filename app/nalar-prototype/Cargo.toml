@@ -15,6 +15,16 @@ nalar-graphics = { path = "../nalar-graphics" }
 sha2.workspace = true
 wgpu = { version = "=30.0.2", default-features = false, features = ["std", "wgsl", "dx12", "vulkan"] }
 
+[target.'cfg(windows)'.dependencies]
+raw-window-handle = "=0.6.2"
+windows-sys = { version = "=0.101.0", default-features = false, features = [
+    "Win32_Foundation",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
 [dev-dependencies]
 egui_kittest = { version = "=0.38.1", default-features = false }
 serde_json.workspace = true

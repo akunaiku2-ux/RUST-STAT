@@ -9,6 +9,8 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use nalar_graphics::encode::decode_nalar_png;
+use nalar_prototype::clipboard::encode_payload;
+use nalar_prototype::model::ClipboardPayload;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
@@ -46,7 +48,7 @@ fn only_png(directory: &Path) -> PathBuf {
 }
 
 #[test]
-fn real_binary_captures_software_rendered_pixels_and_exits() {
+fn real_binary_verifies_native_clipboard_and_rendered_pixels() {
     let triple = target_triple();
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../..")
@@ -181,6 +183,64 @@ fn real_binary_captures_software_rendered_pixels_and_exits() {
         adapter["backend"].as_str(),
         Some("Dx12" | "Vulkan")
     ));
+
+    let mut clipboard_paths = std::fs::read_dir(&evidence_dir)
+        .expect("read clipboard evidence directory")
+        .map(|entry| entry.expect("read clipboard evidence entry").path())
+        .filter(|path| {
+            path.extension().is_some_and(|extension| extension == "json")
+                && path
+                    .file_name()
+                    .is_some_and(|name| name.to_string_lossy().starts_with("clipboard-"))
+        })
+        .collect::<Vec<_>>();
+    clipboard_paths.sort();
+    assert_eq!(
+        clipboard_paths.len(),
+        1,
+        "expected exactly one native clipboard evidence file"
+    );
+    let clipboard_path = clipboard_paths.remove(0);
+    let clipboard: Value = serde_json::from_slice(
+        &std::fs::read(&clipboard_path).expect("read native clipboard evidence"),
+    )
+    .expect("parse native clipboard evidence");
+    assert_eq!(clipboard["kind"].as_str(), Some("native-clipboard-round-trip"));
+    let intended = ClipboardPayload {
+        text: clipboard["text"]
+            .as_str()
+            .expect("intended clipboard text")
+            .to_owned(),
+        html: clipboard["html"]
+            .as_str()
+            .expect("intended clipboard HTML")
+            .to_owned(),
+    };
+    let (expected_text, expected_html) =
+        encode_payload(&intended).expect("encode intended clipboard payload");
+    // This is an independent read-only open after the real eframe process has exited. It does not
+    // call the publication helper and compares the OS clipboard with the intended JSON payload.
+    let verified = nalar_prototype::native_clipboard::verify_current_clipboard(&intended)
+        .expect("read back both native clipboard formats after application exit");
+    assert_eq!(verified.text_sha256, sha256_hex(&expected_text));
+    assert_eq!(verified.html_sha256, sha256_hex(&expected_html));
+    assert_eq!(clipboard["text_bytes"].as_u64(), Some(expected_text.len() as u64));
+    assert_eq!(clipboard["html_bytes"].as_u64(), Some(expected_html.len() as u64));
+    assert_eq!(clipboard["text_sha256"].as_str(), Some(verified.text_sha256.as_str()));
+    assert_eq!(clipboard["html_sha256"].as_str(), Some(verified.html_sha256.as_str()));
+    assert_eq!(
+        clipboard["html_format"].as_u64(),
+        Some(u64::from(verified.html_format))
+    );
+    println!(
+        "A009_CLIPBOARD target={triple} text_bytes={} html_bytes={} html_format={} text_sha256={} html_sha256={} evidence={}",
+        expected_text.len(),
+        expected_html.len(),
+        verified.html_format,
+        verified.text_sha256,
+        verified.html_sha256,
+        clipboard_path.display(),
+    );
 
     println!(
         "A009_SMOKE target={triple} launch_to_exit_ms={} png={} bytes={} sha256={} width={} height={} sampled_colours={} adapter={} backend={} device_type=Cpu metadata={} adapter_log={}",
