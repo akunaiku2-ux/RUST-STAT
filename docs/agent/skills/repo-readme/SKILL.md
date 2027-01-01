@@ -1,0 +1,98 @@
+---
+name: repo-readme
+description: Aturan permanen README Nalar untuk setiap agen dan kontributor. Mengunci sidik jari identitas (arketipe, motif SVG, spesifikasi gerak, persona suara), matriks pemicu otomatis (kapan README wajib ikut diubah dan kapan harus diam), hukum suara sastra tanpa "aku" dan tanpa titik dua prosa, serta standar SVG murni berpasangan gelap-terang. Jalankan `cargo xtask readme guard` sebelum PR; langkah `readme-guard` di CI menegakkan bagian yang bisa diperiksa mesin.
+---
+
+# SKILL repo-readme, Nalar
+
+README Nalar adalah surat, bukan brosur. Dokumen ini mengunci identitasnya agar setiap
+perubahan berikutnya tetap satu suara, tetap jujur, dan tetap lulus `cargo xtask readme guard`.
+
+## 1. Sidik jari identitas (terkunci; hanya diubah lewat keputusan desain baru)
+
+| Lapisan | Nilai terkunci |
+| --- | --- |
+| Arketipe tata letak | Epistolary, README sebagai sepucuk surat dengan baris penutup yang menggemakan pembuka |
+| Motif SVG | Lembar gambar tinta di atas kertas milimeter, garis kerapatan dan peta alur, satu aksen, ≤ 5 warna |
+| Spesifikasi gerak | CSS `@keyframes` murni, hindari JS dan SMIL; hero menggambar kurva 2.2 s `cubic-bezier(0.33, 0, 0.25, 1)`, arsip mengirim paket 1.8 s `linear`, jeda 12 s per lingkaran, `transform-box: fill-box` pada semua elemen beranimasi, `prefers-reduced-motion` wajib |
+| Palet gelap | panel `#182129`, teks `#F3F7FA` / `#C3D0D8`, aksen `#7CC4FF`, garis `#42515C` |
+| Palet terang | panel `#F8FAFC`, teks `#17242E` / `#44545F`, aksen `#075E9C`, garis `#CBD5DC` |
+| Persona suara | tanpa "aku" dan tanpa "saya"/"kami", liris tanpa subjek, ia dan -nya untuk Nalar, kamu lembut untuk pembaca |
+| Metafora inti | 882 metode sebagai amplop di rak, xtask sebagai penjaga yang berpatroli tiap malam, akses jaringan sebagai tangan terlipat, hasil mesin sebagai balasan surat |
+| Pemicu guard | `cargo xtask readme guard` (langkah workflow `.github/workflows/readme-guard.yml`) |
+
+## 2. Hukum suara (wajib; `cargo xtask readme guard` memperingatkan pelanggarannya)
+
+1. Nol kata tunggal `aku`, `akulah`, `akupun`, `diriku`; liris tanpa subjek, `ia`, `-nya`, atau
+   `kamu` yang lembut. `saya` dan `kami` juga dilarang di prosa sastra.
+2. Nol titik dua (`:`) di prosa, judul, daftar, kutipan, keterangan gambar, dan `<text>` SVG.
+   Titik dua hanya boleh hidup di URL, blok kode, inline code, YAML, shell, dan XML/CSS SVG.
+3. Nonformal hangat, dramatis tapi berbisik; 1-2 majas membumi per bagian yang tumbuh dari
+   mekanisme asli repo (uji tukar-nama, ganti Nalar dengan nama lain dan majasnya harus gugur).
+4. Dilarang keras, kalke penerjemah (`yang mana`, `di mana` relatif, `hal ini memungkinkan`),
+   buka-bukaan birokrasi, frasa "bukan sekadar", buzzword Inggris, em-dash tics, dan drama
+   Wattpad berlebihan.
+5. Fakta teknis, perintah, tabel, izin, dan lisensi tetap 100% literal dan bisa disalin.
+
+### Tiga pasang contoh untuk Nalar
+
+| Ketuk (tolak) | Jemput (pakai) |
+| --- | --- |
+| Fitur utama, aplikasi statistik modern yang menghadirkan pengalaman tanpa batas | Kurva pertama di layar itu napas dari 882 metode, sisanya menyusul tanpa tergesa |
+| Dengan memanfaatkan teknologi terkini, kami memastikan keamanan data Anda | Nalar memilih duduk dengan tangan terlipat, tanpa jaringan dan tanpa telemetri |
+| Catatan penting, toolchain yang digunakan adalah versi 1.100.1 | Toolchainnya terkunci di `rust-toolchain.toml`, `1.100.1`, biarkan Cargo yang menghitung |
+
+## 3. Standar SVG (`.github/assets/`, pasangan gelap dan terang)
+
+1. XML mandiri yang valid, `xmlns`, `viewBox`, `width`, `height`, `role="img"`, `<title>`,
+   `<desc>`; satu blok `<style>` berisi `@keyframes` CSS murni; tanpa `<script>`, `on*=`,
+   `<foreignObject>`, SMIL, `@import`, atau `href` eksternal.
+2. Elemen beranimasi hidup di dalam `<g>` statis dengan `transform-box: fill-box;`
+   `transform-origin: center;`; posisi dasar adalah kondisi akhir yang terlihat.
+3. Setiap SVG beranimasi menyertakan blok `@media (prefers-reduced-motion: reduce)`.
+4. Palet mengikuti tabel identitas di atas, maksimal 5 warna, satu aksen, kontras teks
+   minimal 4.5:1, grid 4px, padding teks minimal 16px, tidak ada garis yang menembus kotak,
+   ujung chevron menyentuh tepi kotak.
+5. Hard cap 81920 byte per berkas, target nyaman di bawah 12 KB; aman sampai lebar 320px.
+6. Teks di dalam SVG tanpa `aku` dan tanpa titik dua; kalimat sudah diceritakan README, SVG
+   menunjukkan; jangan mengulang paragraf README di dalam gambar.
+7. README menyematkan lewat `<picture>` + `prefers-color-scheme` gelap dan terang plus
+   fallback `<img>`; dilarang menyematkan gambar, video, GIF, screenshot, atau mockup.
+
+## 4. Matriks pemicu otomatis (MUST UPDATE vs SKIP)
+
+### MUST UPDATE README (dan SVG terkait) di PR yang sama
+
+1. Fitur, metode, modul, protokol, penyimpanan, atau alur kerja ditambah, diubah, dihapus,
+   atau stabil (sentuh `arch-*.svg` bila alur berubah).
+2. Perubahan target build, toolchain, versi Rust, artifact rilis, atau channel distribusi.
+3. Perubahan perintah `cargo xtask` publik, skema kontrak di `contracts/v1`, atau API mesin.
+4. Perubahan keamanan, privasi, jaringan, telemetri, penandatanganan, atau kebijakan
+   kerentanan (`SECURITY.md`).
+5. Perubahan lisensi, atribusi pihak ketiga, atau aturan sumbangsih.
+6. Perubahan identitas desain (palet, gerak, merek) yang membuat palet SVG di README basi.
+7. Tonggak nyata yang mengubah status kejujuran kecil (misalnya rilis stabil pertama).
+
+### SKIP (biarkan README diam)
+
+1. Refactor internal tanpa perubahan perilaku, API, arsitektur, atau perintah publik.
+2. Perbaikan bug yang mengembalikan perilaku yang sudah didokumentasikan.
+3. Hanya tes, format, komentar, penamaan internal, atau tweak piksel UI minor.
+4. Bump dependensi patch tanpa perubahan syarat build atau fitur.
+5. Draft, eksperimen `dev-rust`/`dev-windows`, dan penyesuaian cache CI.
+
+### Reminder sinkron otomatis
+
+`cargo xtask readme guard` membandingkan berkas yang berubah di PR dengan jalur berisyarat
+(manifest, `contracts/v1/`, `docs/adr/`, `docs/design/`, workflow, `LICENSE`, entri publik).
+Sentuh jalur itu tanpa `README.md` dan guard menuliskan peringatan, bukan pemblokiran.
+
+## 5. Aturan sunting bedah
+
+1. Perbarui hanya bagian README dan SVG yang terdampak; pertahankan pasangan gelap-terang,
+   arketipe surat, dan penutup yang menggemakan pembuka.
+2. Jangan menebak fakta; setiap angka dan perintah dibaca ulang dari sumbernya
+   (`Cargo.toml`, `rust-toolchain.toml`, `docs/STATUS.md`, `docs/CHARTER.md`, workflow).
+3. Jalankan `cargo xtask readme guard` dan `cargo xtask quality` sebelum push.
+4. Catat di ringkasan PR salah satu dari `README: Updated (<bagian>)` atau
+   `README: N/A (<alasan dari matriks SKIP>)`.

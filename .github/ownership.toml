@@ -66,6 +66,9 @@ allow = [
     "docs/ci/**",
     "docs/release/**",
     "docs/adr/PLATFORM-*",
+    # Claimed by nobody; platform removes them to restore the purity gate (A.14.2).
+    "stats/**",
+    "tests/**",
 ]
 except = [
     "platform/stat-refimpl/**",

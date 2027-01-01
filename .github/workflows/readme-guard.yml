@@ -1,0 +1,35 @@
+name: readme-guard
+
+# The README skill (docs/agent/skills/repo-readme/SKILL.md) keeps the README and its SVG
+# assets honest. No `paths` filter: the advisory sync reminder must see every change, and a
+# fast lane that reports on every pull request doubles as the README tripwire of the
+# auto-trigger matrix. Structural and security findings fail; the prose voice guard and the
+# sync reminder only warn, so a trivial refactor is never blocked.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  readme-guard:
+    name: readme-guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The sync reminder computes the changed files of the pull request itself.
+          fetch-depth: 0
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          cache-shared-key: readme-guard
+      - run: cargo xtask readme guard

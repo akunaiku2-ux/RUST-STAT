@@ -85,3 +85,10 @@ label D.6: `contract`, `reference-failure`, `perf-regression`, `purity`, `signin
   CI Digest (`docs/ci/README.md`).
 - Format, `Cargo.lock`, dan dokumen turunan: `gh workflow run autofix.yml --ref <branch>`, lalu
   `git pull`. Percobaan tanpa PR: `dev-rust.yml`, `dev-windows.yml`.
+
+## README (skill repo-readme)
+
+Sebelum PR dianggap selesai, baca `docs/agent/skills/repo-readme/SKILL.md` (wajib). Perubahan
+yang menghantam matriks pemicunya wajib meng-update README dan SVG terkait di PR yang sama;
+derau kecil dilewati. `cargo xtask readme guard` dan langkah `readme-guard` di CI memeriksa
+README beserta asetnya setiap PR dan push ke `main`.
