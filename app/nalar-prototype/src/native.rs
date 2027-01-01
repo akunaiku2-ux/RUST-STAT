@@ -162,9 +162,10 @@ pub fn wgpu_configuration(
     setup.native_adapter_selector = Some(Arc::new(move |adapters, surface| {
         select_adapter(adapters, surface, preference, &selector_log)
     }));
-    let mut configuration = eframe::WgpuConfiguration::default();
-    configuration.wgpu_setup = WgpuSetup::CreateNew(setup);
-    configuration
+    eframe::WgpuConfiguration {
+        wgpu_setup: WgpuSetup::CreateNew(setup),
+        ..eframe::WgpuConfiguration::default()
+    }
 }
 
 pub struct PrototypeApp {
@@ -193,8 +194,10 @@ impl PrototypeApp {
     ) -> Result<Self, String> {
         let (mut host, events) =
             EframeHost::new(ctx.clone(), output_dir).map_err(|error| error.message)?;
-        let mut state = AppState::default();
-        state.renderer = renderer;
+        let state = AppState {
+            renderer,
+            ..AppState::default()
+        };
         let mut diagnostics = UiDiagnostics::default();
         let mut reports = Vec::new();
         for result in [
@@ -459,16 +462,18 @@ pub fn run() -> Result<(), String> {
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("target/a009-prototype"));
     let adapter_log = AdapterLog::default();
-    let mut options = eframe::NativeOptions::default();
-    options.renderer = eframe::Renderer::Wgpu;
-    options.viewport = egui::ViewportBuilder::default()
-        .with_title("Nalar — A-009 eframe candidate")
-        .with_decorations(true)
-        .with_drag_and_drop(true)
-        .with_inner_size(egui::vec2(1280.0, 800.0))
-        .with_min_inner_size(egui::vec2(640.0, 480.0));
-    options.wgpu_options = wgpu_configuration(renderer, Arc::clone(&adapter_log));
-    options.system_font_fallback = false;
+    let options = eframe::NativeOptions {
+        renderer: eframe::Renderer::Wgpu,
+        viewport: egui::ViewportBuilder::default()
+            .with_title("Nalar — A-009 eframe candidate")
+            .with_decorations(true)
+            .with_drag_and_drop(true)
+            .with_inner_size(egui::vec2(1280.0, 800.0))
+            .with_min_inner_size(egui::vec2(640.0, 480.0)),
+        wgpu_options: wgpu_configuration(renderer, Arc::clone(&adapter_log)),
+        system_font_fallback: false,
+        ..eframe::NativeOptions::default()
+    };
     let app_log = Arc::clone(&adapter_log);
     eframe::run_native(
         "Nalar A-009",
