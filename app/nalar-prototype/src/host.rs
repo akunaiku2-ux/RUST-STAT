@@ -804,8 +804,7 @@ fn write_png(
         return Err("PNG verify failed: decoded pixels differ".to_owned());
     }
     let path = output_dir.join(format!("prototype-{}.png", request.revision));
-    let (_, png_path, png_sha256) =
-        write_and_describe("PNG", &path, &bytes, request.revision)?;
+    let (_, png_path, png_sha256) = write_and_describe("PNG", &path, &bytes, request.revision)?;
     let document = request.document.as_ref().map_or_else(
         || "null".to_owned(),
         |document| {
@@ -824,10 +823,9 @@ fn write_png(
     let system_json = system
         .as_ref()
         .map_or_else(|| "null".to_owned(), |(json, _)| json.trim_end().to_owned());
-    let system_hash_json = system.as_ref().map_or_else(
-        || "null".to_owned(),
-        |(_, hash)| format!("\"{hash}\""),
-    );
+    let system_hash_json = system
+        .as_ref()
+        .map_or_else(|| "null".to_owned(), |(_, hash)| format!("\"{hash}\""));
     let metadata = format!(
         "{{\"kind\":\"rendered-png\",\"revision\":{},\"renderer\":\"{}\",\"adapter\":{},\"locale\":\"{}\",\"font_scale\":{},\"width\":{},\"height\":{},\"sha256\":\"{}\",\"document\":{},\"system\":{},\"system_sha256\":{},\"note\":\"real eframe readback; not a hardware performance claim\"}}\n",
         request.revision,

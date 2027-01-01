@@ -943,9 +943,17 @@ mod tests {
         progress.clipboard_requested(4);
         progress.capture_requested(5);
         assert!(!progress.close_requested());
-        assert!(!progress.capture_written(5).expect("matching capture revision"));
+        assert!(
+            !progress
+                .capture_written(5)
+                .expect("matching capture revision")
+        );
         assert!(!progress.close_requested());
-        assert!(progress.clipboard_written(4).expect("matching clipboard revision"));
+        assert!(
+            progress
+                .clipboard_written(4)
+                .expect("matching clipboard revision")
+        );
         assert!(progress.close_requested());
     }
 
