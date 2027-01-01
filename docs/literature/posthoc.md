@@ -111,7 +111,6 @@ supplement (10 per group): OJ 0.5-1: 9.47 [4.68, 14.3] p 2.47e-4; OJ 0.5-2: 12.8
 [4.87, 13.9] p 2.53e-4. P-values are compared at the printed precision (three significant figures). The data file
 itself is a mirror of a base R dataset; only the values were used.
 
-
 ## The P2 procedures of C-206
 
 Search log (2026-12-23): Crossref records verified for Scheffe (1953,

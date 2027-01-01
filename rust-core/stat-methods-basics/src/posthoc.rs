@@ -424,7 +424,7 @@ fn dunnett_panels(df: f64) -> Option<(NodeSet, NodeSet)> {
     let chi = ChiSquared::new(df).ok()?;
     let s_nodes: Vec<(f64, f64)> = panel_nodes(&s_edges, 24)
         .into_iter()
-        .map(|(s, weight)| (s, weight * 2.0 * s * chi.pdf(s * s)))
+        .map(|(s, weight)| (s, weight * 2.0 * s * df * chi.pdf(s * s * df)))
         .collect();
     Some((u_nodes, s_nodes))
 }

@@ -730,7 +730,7 @@ fn nist_dunn_ranks() {
         near(*actual, expected);
     }
     near(numbers(rows, "se")[0], 3.7388430521246883);
-    near(numbers(rows, "z")[3], -0.6686560428310342);
+    near(numbers(rows, "statistic")[3], -0.6686560428310342);
     near(numbers(rows, "p")[1], 0.02131805047731627);
     near(numbers(rows, "p")[5], 0.027486666530444986);
     assert_eq!(numbers(rows, "df"), vec![16.0; 6]);
