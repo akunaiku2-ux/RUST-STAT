@@ -19,6 +19,10 @@ use sha2::{Digest, Sha256};
 use crate::model::{
     AdapterRecord, CaptureRequest, ClipboardPayload, DocumentInput, MAX_DOCUMENT_BYTES, ThemeChoice,
 };
+use crate::system::{
+    AccentApplication, FALLBACK_ACCENT, Rgba, SystemEvidence, SystemTheme, WindowId,
+    best_foreground, contrast_ratio,
+};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct HostError {
@@ -67,8 +71,14 @@ pub trait HostServices {
     fn open_file_dialog(&mut self) -> Result<Option<PathBuf>, HostError>;
     /// Queues file I/O and returns its result later through `HostEvent::DocumentRead`.
     fn read_file(&mut self, path: &Path) -> Result<HostReport, HostError>;
+    fn system_theme(&mut self) -> Result<SystemTheme, HostError>;
+    fn accent_color(&mut self) -> Result<Rgba, HostError>;
+    fn dpi_scale_for(&mut self, window: WindowId) -> Result<f32, HostError>;
     fn apply_theme(&mut self, theme: ThemeChoice) -> Result<HostReport, HostError>;
+    fn apply_system_theme(&mut self, theme: SystemTheme) -> Result<HostReport, HostError>;
     fn apply_accent(&mut self, accent: [u8; 3]) -> Result<HostReport, HostError>;
+    /// Returns the actual application decision so the reducer never assumes a candidate was used.
+    fn apply_system_accent(&mut self, accent: Rgba) -> Result<AccentApplication, HostError>;
     fn apply_font_scale(&mut self, scale: f32) -> Result<HostReport, HostError>;
     fn export_svg(&mut self, svg: String, revision: u64) -> Result<HostReport, HostError>;
     fn capture(&mut self, request: CaptureRequest) -> Result<HostReport, HostError>;
@@ -89,6 +99,9 @@ enum HostJob {
     },
     ReadDocument {
         path: PathBuf,
+    },
+    SystemEvidence {
+        evidence: SystemEvidence,
     },
     #[cfg(target_os = "windows")]
     ClipboardEvidence {
@@ -125,6 +138,7 @@ pub struct EframeHost {
     native_owner: Option<Result<usize, String>>,
     #[cfg(target_os = "windows")]
     record_clipboard_evidence: bool,
+    active_system_theme: Option<SystemTheme>,
     pub second_viewport_id: ViewportId,
 }
 
@@ -150,6 +164,7 @@ impl EframeHost {
                 native_owner: None,
                 #[cfg(target_os = "windows")]
                 record_clipboard_evidence: false,
+                active_system_theme: None,
                 second_viewport_id: ViewportId::from_hash_of("nalar-prototype-second-window"),
             },
             event_rx,
@@ -183,6 +198,84 @@ impl EframeHost {
     #[cfg(target_os = "windows")]
     pub fn set_clipboard_evidence(&mut self, enabled: bool) {
         self.record_clipboard_evidence = enabled;
+    }
+
+    pub fn record_system_evidence(&mut self, evidence: SystemEvidence) -> Result<HostReport, HostError> {
+        let revision = evidence.revision;
+        self.job_tx
+            .send(HostJob::SystemEvidence { evidence })
+            .map_err(|_| HostError::new("host worker is not running"))?;
+        Ok(HostReport::new(
+            HostCapability::Requested,
+            format!("system evidence rev={revision} queued; the worker write is not yet proof"),
+        ))
+    }
+
+    fn accent_application(&self, candidate: Rgba) -> AccentApplication {
+        let visuals = self.ctx.global_style().visuals.clone();
+        if let Some(SystemTheme::HighContrast(colors)) = &self.active_system_theme {
+            return AccentApplication {
+                selection_background: colors.highlight,
+                selection_foreground: colors.highlight_text,
+                hyperlink: colors.hotlight,
+                model_accent: colors.highlight,
+                candidate_used: false,
+                contrast_theme: true,
+                message:
+                    "system accent queried, but Windows contrast-theme pairs were retained instead of mixing in the candidate; full contrast-state validation and live delivery remain unverified"
+                        .to_owned(),
+            };
+        }
+
+        let fallback_visuals = if visuals.dark_mode {
+            egui::Visuals::dark()
+        } else {
+            egui::Visuals::light()
+        };
+        let panel = color32_to_rgba(visuals.panel_fill);
+        let foreground = best_foreground(candidate);
+        let text_contrast = contrast_ratio(candidate, foreground);
+        let surface_contrast = contrast_ratio(candidate, panel);
+        // The surface check is deliberately 4.5:1 because the same candidate is also used for
+        // hyperlink text. This conservative probe does not claim the complete design-system ramp.
+        let candidate_used = candidate.a == 255
+            && text_contrast >= 4.5
+            && surface_contrast >= 4.5;
+        if candidate_used {
+            AccentApplication {
+                selection_background: candidate,
+                selection_foreground: foreground,
+                hyperlink: candidate,
+                model_accent: candidate,
+                candidate_used: true,
+                contrast_theme: false,
+                message: format!(
+                    "system accent candidate applied to prototype selection/hyperlink/model roles after conservative checks (text {text_contrast:.2}:1, surface {surface_contrast:.2}:1); full role/state matrix and live delivery remain unverified"
+                ),
+            }
+        } else {
+            AccentApplication {
+                selection_background: color32_to_rgba(fallback_visuals.selection.bg_fill),
+                selection_foreground: color32_to_rgba(fallback_visuals.selection.stroke.color),
+                hyperlink: color32_to_rgba(fallback_visuals.hyperlink_color),
+                model_accent: FALLBACK_ACCENT,
+                candidate_used: false,
+                contrast_theme: false,
+                message: format!(
+                    "system accent candidate rejected by conservative prototype checks (alpha {}, text {text_contrast:.2}:1, surface {surface_contrast:.2}:1); egui fallback selection/hyperlink and fixed model accent used; complete fallback ramp remains unverified",
+                    candidate.a
+                ),
+            }
+        }
+    }
+
+    fn apply_accent_application(&self, application: &AccentApplication) {
+        self.ctx.global_style_mut(|style| {
+            style.visuals.selection.bg_fill = color32(application.selection_background);
+            style.visuals.selection.stroke =
+                Stroke::new(1.0, color32(application.selection_foreground));
+            style.visuals.hyperlink_color = color32(application.hyperlink);
+        });
     }
 }
 
@@ -256,17 +349,84 @@ impl HostServices for EframeHost {
         ))
     }
 
+    fn system_theme(&mut self) -> Result<SystemTheme, HostError> {
+        #[cfg(target_os = "windows")]
+        {
+            return crate::native_system::query_system_theme().map_err(HostError::new);
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            Err(HostError::new(
+                "native system theme query is unavailable on this non-Windows host",
+            ))
+        }
+    }
+
+    fn accent_color(&mut self) -> Result<Rgba, HostError> {
+        #[cfg(target_os = "windows")]
+        {
+            return crate::native_system::query_accent_color().map_err(HostError::new);
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            Err(HostError::new(
+                "native system accent query is unavailable on this non-Windows host",
+            ))
+        }
+    }
+
+    fn dpi_scale_for(&mut self, window: WindowId) -> Result<f32, HostError> {
+        #[cfg(target_os = "windows")]
+        {
+            return crate::native_system::query_dpi_scale(window).map_err(HostError::new);
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            let _ = window;
+            Err(HostError::new(
+                "native per-window DPI query is unavailable on this non-Windows host",
+            ))
+        }
+    }
+
     fn apply_theme(&mut self, theme: ThemeChoice) -> Result<HostReport, HostError> {
-        let preference = match theme {
-            ThemeChoice::System => ThemePreference::System,
-            ThemeChoice::Light => ThemePreference::Light,
-            ThemeChoice::Dark => ThemePreference::Dark,
-        };
-        self.ctx.set_theme(preference);
+        self.active_system_theme = None;
+        match theme {
+            ThemeChoice::System => self.ctx.set_theme(ThemePreference::System),
+            ThemeChoice::Light => {
+                self.ctx.set_theme(ThemePreference::Light);
+                self.ctx.set_visuals(egui::Visuals::light());
+            }
+            ThemeChoice::Dark => {
+                self.ctx.set_theme(ThemePreference::Dark);
+                self.ctx.set_visuals(egui::Visuals::dark());
+            }
+        }
         Ok(HostReport::new(
             HostCapability::Emulated,
-            "egui theme preference changed; native Windows theme propagation is unverified",
+            "egui theme preference changed as a fallback/manual choice; native system query and live propagation are separate",
         ))
+    }
+
+    fn apply_system_theme(&mut self, theme: SystemTheme) -> Result<HostReport, HostError> {
+        let visuals = system_visuals(&theme);
+        let preference = if visuals.dark_mode {
+            ThemePreference::Dark
+        } else {
+            ThemePreference::Light
+        };
+        self.ctx.set_theme(preference);
+        self.ctx.set_visuals(visuals);
+        self.active_system_theme = Some(theme.clone());
+        let message = match &theme {
+            SystemTheme::Light => "Windows UISettings Light theme queried and applied to egui; live change delivery remains unverified".to_owned(),
+            SystemTheme::Dark => "Windows UISettings Dark theme queried and applied to egui; live change delivery remains unverified".to_owned(),
+            SystemTheme::HighContrast(colors) => format!(
+                "Windows high-contrast scheme {:?} queried and basic system colour pairs applied; full contrast-state validation and live delivery remain unverified",
+                colors.scheme
+            ),
+        };
+        Ok(HostReport::new(HostCapability::Partial, message))
     }
 
     fn apply_accent(&mut self, accent: [u8; 3]) -> Result<HostReport, HostError> {
@@ -280,6 +440,12 @@ impl HostServices for EframeHost {
             HostCapability::Emulated,
             "egui selection/hyperlink colors changed; Windows accent API is not called",
         ))
+    }
+
+    fn apply_system_accent(&mut self, accent: Rgba) -> Result<AccentApplication, HostError> {
+        let application = self.accent_application(accent);
+        self.apply_accent_application(&application);
+        Ok(application)
     }
 
     fn apply_font_scale(&mut self, scale: f32) -> Result<HostReport, HostError> {
@@ -322,6 +488,72 @@ impl HostServices for EframeHost {
             HostCapability::Requested,
             "real eframe rendered-pixel readback requested; PNG write is asynchronous",
         ))
+    }
+}
+
+fn color32(color: Rgba) -> Color32 {
+    Color32::from_rgba_unmultiplied(color.r, color.g, color.b, color.a)
+}
+
+pub(crate) fn color32_to_rgba(color: Color32) -> Rgba {
+    let [r, g, b, a] = color.to_array();
+    Rgba::new(r, g, b, a)
+}
+
+fn set_contrast_widget(
+    widget: &mut egui::WidgetVisuals,
+    background: Rgba,
+    foreground: Rgba,
+    border: Rgba,
+) {
+    widget.bg_fill = color32(background);
+    widget.weak_bg_fill = color32(background);
+    widget.bg_stroke = Stroke::new(1.0, color32(border));
+    widget.fg_stroke = Stroke::new(1.0, color32(foreground));
+}
+
+fn system_visuals(theme: &SystemTheme) -> egui::Visuals {
+    match theme {
+        SystemTheme::Light => egui::Visuals::light(),
+        SystemTheme::Dark => egui::Visuals::dark(),
+        SystemTheme::HighContrast(colors) => {
+            let dark_mode = !colors.window.is_light();
+            let mut visuals = if dark_mode {
+                egui::Visuals::dark()
+            } else {
+                egui::Visuals::light()
+            };
+            visuals.dark_mode = dark_mode;
+            visuals.panel_fill = color32(colors.window);
+            visuals.window_fill = color32(colors.window);
+            visuals.extreme_bg_color = color32(colors.window);
+            visuals.faint_bg_color = color32(colors.button_face);
+            visuals.text_edit_bg_color = Some(color32(colors.window));
+            visuals.weak_text_color = Some(color32(colors.gray_text));
+            visuals.hyperlink_color = color32(colors.hotlight);
+            visuals.selection.bg_fill = color32(colors.highlight);
+            visuals.selection.stroke = Stroke::new(1.0, color32(colors.highlight_text));
+            set_contrast_widget(
+                &mut visuals.widgets.noninteractive,
+                colors.window,
+                colors.window_text,
+                colors.window_text,
+            );
+            for widget in [
+                &mut visuals.widgets.inactive,
+                &mut visuals.widgets.hovered,
+                &mut visuals.widgets.active,
+                &mut visuals.widgets.open,
+            ] {
+                set_contrast_widget(
+                    widget,
+                    colors.button_face,
+                    colors.button_text,
+                    colors.window_text,
+                );
+            }
+            visuals
+        }
     }
 }
 
@@ -391,6 +623,10 @@ fn host_worker(
             HostJob::ReadDocument { path } => HostEvent::DocumentRead {
                 result: read_document(&path).map_err(|error| error.message),
             },
+            HostJob::SystemEvidence { evidence } => {
+                let revision = evidence.revision;
+                artifact_event(revision, write_system_evidence(&output_dir, &evidence))
+            }
             #[cfg(target_os = "windows")]
             HostJob::ClipboardEvidence {
                 evidence,
@@ -441,6 +677,66 @@ fn write_clipboard_evidence(
     );
     let path = output_dir.join(format!("clipboard-{revision}.json"));
     write_and_describe("Clipboard", &path, metadata.as_bytes(), revision)
+}
+
+fn rgba_json(color: Rgba) -> String {
+    format!(
+        "{{\"r\":{},\"g\":{},\"b\":{},\"a\":{}}}",
+        color.r, color.g, color.b, color.a
+    )
+}
+
+fn system_theme_json(theme: &SystemTheme) -> String {
+    match theme {
+        SystemTheme::Light => "{\"kind\":\"light\"}".to_owned(),
+        SystemTheme::Dark => "{\"kind\":\"dark\"}".to_owned(),
+        SystemTheme::HighContrast(colors) => format!(
+            "{{\"kind\":\"high-contrast\",\"scheme\":{},\"window\":{},\"window_text\":{},\"button_face\":{},\"button_text\":{},\"gray_text\":{},\"highlight\":{},\"highlight_text\":{},\"hotlight\":{}}}",
+            json_string(&colors.scheme),
+            rgba_json(colors.window),
+            rgba_json(colors.window_text),
+            rgba_json(colors.button_face),
+            rgba_json(colors.button_text),
+            rgba_json(colors.gray_text),
+            rgba_json(colors.highlight),
+            rgba_json(colors.highlight_text),
+            rgba_json(colors.hotlight),
+        ),
+    }
+}
+
+fn write_system_evidence(
+    output_dir: &Path,
+    evidence: &SystemEvidence,
+) -> Result<(String, PathBuf, String), String> {
+    std::fs::create_dir_all(output_dir)
+        .map_err(|error| format!("cannot create {}: {error}", output_dir.display()))?;
+    let application = &evidence.application;
+    let metadata = format!(
+        "{{\"kind\":\"native-system-snapshot\",\"revision\":{},\"theme_applied\":true,\"accent_applied\":true,\"theme\":{},\"accent\":{},\"dpi_scale\":{},\"native_pixels_per_point\":{},\"pixels_per_point\":{},\"zoom_factor\":{},\"font_scale\":{},\"model_accent\":{},\"application\":{{\"candidate_used\":{},\"contrast_theme\":{},\"selection_background\":{},\"selection_foreground\":{},\"hyperlink\":{},\"model_accent\":{}}},\"observed\":{{\"selection_background\":{},\"selection_foreground\":{},\"hyperlink\":{},\"panel_fill\":{},\"text\":{}}},\"note\":\"one-shot native query/application and egui readback; not live theme delivery, PerMonitorV2, mixed-DPI, scale-matrix, or contrast-conformance evidence\"}}\n",
+        evidence.revision,
+        system_theme_json(&evidence.theme),
+        rgba_json(evidence.accent),
+        evidence.dpi_scale,
+        evidence.native_pixels_per_point,
+        evidence.pixels_per_point,
+        evidence.zoom_factor,
+        evidence.font_scale,
+        rgba_json(evidence.model_accent),
+        application.candidate_used,
+        application.contrast_theme,
+        rgba_json(application.selection_background),
+        rgba_json(application.selection_foreground),
+        rgba_json(application.hyperlink),
+        rgba_json(application.model_accent),
+        rgba_json(evidence.observed_selection_background),
+        rgba_json(evidence.observed_selection_foreground),
+        rgba_json(evidence.observed_hyperlink),
+        rgba_json(evidence.observed_panel_fill),
+        rgba_json(evidence.observed_text),
+    );
+    let path = output_dir.join("system.json");
+    write_and_describe("System", &path, metadata.as_bytes(), evidence.revision)
 }
 
 fn write_png(
@@ -645,6 +941,163 @@ mod tests {
         );
         drop(host);
         let _ = std::fs::remove_dir_all(directory);
+    }
+
+    #[test]
+    fn system_accent_readback_matches_accept_and_fallback_decisions() {
+        let context = egui::Context::default();
+        context.set_theme(ThemePreference::Light);
+        context.set_visuals(egui::Visuals::light());
+        let directory = std::env::temp_dir().join(format!(
+            "nalar-prototype-accent-test-{}",
+            std::process::id()
+        ));
+        let (mut host, _events) = EframeHost::new(context, directory).expect("start host worker");
+
+        let accepted = host
+            .apply_system_accent(Rgba::rgb(0, 0, 0))
+            .expect("apply acceptable contrast candidate");
+        assert!(accepted.candidate_used);
+        let visuals = host.context().global_style().visuals.clone();
+        assert_eq!(
+            color32_to_rgba(visuals.selection.bg_fill),
+            accepted.selection_background
+        );
+        assert_eq!(
+            color32_to_rgba(visuals.selection.stroke.color),
+            accepted.selection_foreground
+        );
+        assert_eq!(
+            color32_to_rgba(visuals.hyperlink_color),
+            accepted.hyperlink
+        );
+
+        let rejected = host
+            .apply_system_accent(Rgba::rgb(255, 255, 255))
+            .expect("apply rejected contrast candidate");
+        assert!(!rejected.candidate_used);
+        assert_eq!(rejected.model_accent, FALLBACK_ACCENT);
+        let defaults = egui::Visuals::light();
+        assert_eq!(
+            rejected.selection_background,
+            color32_to_rgba(defaults.selection.bg_fill)
+        );
+        assert_eq!(
+            rejected.hyperlink,
+            color32_to_rgba(defaults.hyperlink_color)
+        );
+    }
+
+    #[test]
+    fn high_contrast_application_preserves_system_pairs() {
+        let colors = crate::system::HighContrastColors {
+            scheme: "Test Contrast".to_owned(),
+            window: Rgba::rgb(1, 2, 3),
+            window_text: Rgba::rgb(250, 251, 252),
+            button_face: Rgba::rgb(4, 5, 6),
+            button_text: Rgba::rgb(253, 254, 255),
+            gray_text: Rgba::rgb(100, 110, 120),
+            highlight: Rgba::rgb(10, 20, 30),
+            highlight_text: Rgba::rgb(240, 241, 242),
+            hotlight: Rgba::rgb(200, 210, 220),
+        };
+        let directory = std::env::temp_dir().join(format!(
+            "nalar-prototype-contrast-test-{}",
+            std::process::id()
+        ));
+        let (mut host, _events) =
+            EframeHost::new(egui::Context::default(), directory).expect("start host worker");
+        host.apply_system_theme(SystemTheme::HighContrast(colors.clone()))
+            .expect("apply synthetic contrast theme unit fixture");
+        let application = host
+            .apply_system_accent(Rgba::rgb(255, 0, 255))
+            .expect("query candidate against contrast theme");
+        assert!(application.contrast_theme);
+        assert!(!application.candidate_used);
+        assert_eq!(application.model_accent, colors.highlight);
+        let visuals = host.context().global_style().visuals.clone();
+        assert_eq!(color32_to_rgba(visuals.panel_fill), colors.window);
+        assert_eq!(color32_to_rgba(visuals.selection.bg_fill), colors.highlight);
+        assert_eq!(
+            color32_to_rgba(visuals.selection.stroke.color),
+            colors.highlight_text
+        );
+        assert_eq!(
+            color32_to_rgba(visuals.widgets.noninteractive.fg_stroke.color),
+            colors.window_text
+        );
+    }
+
+    #[test]
+    fn system_evidence_json_is_parseable_and_escapes_scheme_names() {
+        let color = Rgba::rgb(1, 2, 3);
+        let colors = crate::system::HighContrastColors {
+            scheme: "Test \"Contrast\"".to_owned(),
+            window: color,
+            window_text: color,
+            button_face: color,
+            button_text: color,
+            gray_text: color,
+            highlight: color,
+            highlight_text: color,
+            hotlight: color,
+        };
+        let application = AccentApplication {
+            selection_background: color,
+            selection_foreground: color,
+            hyperlink: color,
+            model_accent: color,
+            candidate_used: false,
+            contrast_theme: true,
+            message: "unit fixture".to_owned(),
+        };
+        let evidence = SystemEvidence {
+            revision: 7,
+            theme: SystemTheme::HighContrast(colors),
+            accent: color,
+            dpi_scale: 1.25,
+            native_pixels_per_point: 1.25,
+            pixels_per_point: 1.25,
+            zoom_factor: 1.0,
+            font_scale: 1.0,
+            application,
+            model_accent: color,
+            observed_selection_background: color,
+            observed_selection_foreground: color,
+            observed_hyperlink: color,
+            observed_panel_fill: color,
+            observed_text: color,
+        };
+        let directory = std::env::temp_dir().join(format!(
+            "nalar-prototype-system-json-test-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&directory);
+        write_system_evidence(&directory, &evidence).expect("write system evidence fixture");
+        let value: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(directory.join("system.json")).expect("read system evidence fixture"),
+        )
+        .expect("parse system evidence JSON");
+        assert_eq!(value["kind"].as_str(), Some("native-system-snapshot"));
+        assert_eq!(value["revision"].as_u64(), Some(7));
+        assert_eq!(value["theme"]["scheme"].as_str(), Some("Test \"Contrast\""));
+        assert_eq!(value["application"]["contrast_theme"].as_bool(), Some(true));
+        assert_eq!(value["observed"]["panel_fill"]["r"].as_u64(), Some(1));
+        let _ = std::fs::remove_dir_all(directory);
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    #[test]
+    fn non_windows_system_queries_are_explicitly_unavailable() {
+        let directory = std::env::temp_dir().join(format!(
+            "nalar-prototype-unavailable-test-{}",
+            std::process::id()
+        ));
+        let (mut host, _events) =
+            EframeHost::new(egui::Context::default(), directory).expect("start host worker");
+        assert!(host.system_theme().is_err());
+        assert!(host.accent_color().is_err());
+        assert!(host.dpi_scale_for(WindowId(1)).is_err());
     }
 
     #[test]

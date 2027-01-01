@@ -11,6 +11,9 @@ use std::time::{Duration, Instant};
 use nalar_graphics::encode::decode_nalar_png;
 use nalar_prototype::clipboard::encode_payload;
 use nalar_prototype::model::ClipboardPayload;
+use nalar_prototype::system::{
+    FALLBACK_ACCENT, Rgba, SystemTheme, contrast_ratio,
+};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
@@ -33,6 +36,151 @@ fn sha256_hex(bytes: &[u8]) -> String {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect()
+}
+
+fn rgba_value(value: &Value) -> Rgba {
+    let channel = |name: &str| {
+        u8::try_from(
+            value[name]
+                .as_u64()
+                .unwrap_or_else(|| panic!("system colour channel {name} is missing: {value}")),
+        )
+        .expect("system colour channel fits u8")
+    };
+    Rgba::new(
+        channel("r"),
+        channel("g"),
+        channel("b"),
+        channel("a"),
+    )
+}
+
+fn assert_rgba(value: &Value, expected: Rgba) {
+    assert_eq!(rgba_value(value), expected, "system colour mismatch: {value}");
+}
+
+fn assert_theme(value: &Value, expected: &SystemTheme) {
+    assert_eq!(value["kind"].as_str(), Some(expected.kind()));
+    if let SystemTheme::HighContrast(colors) = expected {
+        assert_eq!(value["scheme"].as_str(), Some(colors.scheme.as_str()));
+        assert_rgba(&value["window"], colors.window);
+        assert_rgba(&value["window_text"], colors.window_text);
+        assert_rgba(&value["button_face"], colors.button_face);
+        assert_rgba(&value["button_text"], colors.button_text);
+        assert_rgba(&value["gray_text"], colors.gray_text);
+        assert_rgba(&value["highlight"], colors.highlight);
+        assert_rgba(&value["highlight_text"], colors.highlight_text);
+        assert_rgba(&value["hotlight"], colors.hotlight);
+    }
+}
+
+fn finite_number(value: &Value, field: &str) -> f64 {
+    let number = value
+        .as_f64()
+        .unwrap_or_else(|| panic!("system evidence field {field} is not a number: {value}"));
+    assert!(number.is_finite(), "system evidence {field} is not finite");
+    number
+}
+
+fn verify_system_evidence(evidence_dir: &Path, triple: &str, lane: &str) {
+    let path = evidence_dir.join("system.json");
+    let bytes = std::fs::read(&path).expect("read fresh native system evidence");
+    let system: Value = serde_json::from_slice(&bytes).expect("parse native system evidence");
+    assert_eq!(system["kind"].as_str(), Some("native-system-snapshot"));
+    assert_eq!(system["theme_applied"].as_bool(), Some(true));
+    assert_eq!(system["accent_applied"].as_bool(), Some(true));
+    assert!(system["revision"].as_u64().is_some());
+
+    // Independent read-only OS queries after application exit. A missing/stale/fabricated child
+    // report therefore cannot substitute for the real system services.
+    let expected_theme =
+        nalar_prototype::native_system::query_system_theme().expect("independent theme query");
+    let expected_accent =
+        nalar_prototype::native_system::query_accent_color().expect("independent accent query");
+    assert_theme(&system["theme"], &expected_theme);
+    assert_rgba(&system["accent"], expected_accent);
+
+    let dpi_scale = finite_number(&system["dpi_scale"], "dpi_scale");
+    let native_ppp = finite_number(
+        &system["native_pixels_per_point"],
+        "native_pixels_per_point",
+    );
+    let pixels_per_point = finite_number(&system["pixels_per_point"], "pixels_per_point");
+    let zoom = finite_number(&system["zoom_factor"], "zoom_factor");
+    let font_scale = finite_number(&system["font_scale"], "font_scale");
+    assert!(dpi_scale > 0.0 && native_ppp > 0.0 && pixels_per_point > 0.0 && zoom > 0.0);
+    let native_dpi = dpi_scale * 96.0;
+    assert!(
+        (native_dpi - native_dpi.round()).abs() < 0.02,
+        "DPI scale does not map to an integer Windows DPI: {native_dpi}"
+    );
+    assert!(
+        (dpi_scale - native_ppp).abs() <= 0.0001 * dpi_scale.max(1.0),
+        "native DPI {dpi_scale} differs from eframe native pixels-per-point {native_ppp}"
+    );
+    assert!(
+        (pixels_per_point - native_ppp * zoom).abs() <= 0.0001 * pixels_per_point.max(1.0),
+        "egui zoom relation is inconsistent: pixels={pixels_per_point}, native={native_ppp}, zoom={zoom}"
+    );
+    assert!(
+        (font_scale - zoom).abs() <= 0.0001,
+        "font scale and egui zoom diverged: font={font_scale}, zoom={zoom}"
+    );
+
+    let application = &system["application"];
+    let observed = &system["observed"];
+    let candidate_used = application["candidate_used"]
+        .as_bool()
+        .expect("accent candidate decision");
+    let contrast_theme = application["contrast_theme"]
+        .as_bool()
+        .expect("contrast-theme decision");
+    for field in ["selection_background", "selection_foreground", "hyperlink"] {
+        assert_eq!(
+            rgba_value(&application[field]),
+            rgba_value(&observed[field]),
+            "host decision and egui readback differ for {field}"
+        );
+    }
+    assert_rgba(
+        &application["model_accent"],
+        rgba_value(&system["model_accent"]),
+    );
+
+    if contrast_theme {
+        let SystemTheme::HighContrast(colors) = &expected_theme else {
+            panic!("contrast-theme application without a high-contrast query");
+        };
+        assert!(!candidate_used);
+        assert_rgba(&application["selection_background"], colors.highlight);
+        assert_rgba(&application["selection_foreground"], colors.highlight_text);
+        assert_rgba(&application["hyperlink"], colors.hotlight);
+        assert_rgba(&application["model_accent"], colors.highlight);
+        assert_rgba(&observed["panel_fill"], colors.window);
+        assert_rgba(&observed["text"], colors.window_text);
+    } else if candidate_used {
+        assert_rgba(&application["selection_background"], expected_accent);
+        assert_rgba(&application["hyperlink"], expected_accent);
+        assert_rgba(&application["model_accent"], expected_accent);
+        let foreground = rgba_value(&application["selection_foreground"]);
+        let panel = rgba_value(&observed["panel_fill"]);
+        assert!(contrast_ratio(expected_accent, foreground) >= 4.5);
+        assert!(contrast_ratio(expected_accent, panel) >= 4.5);
+    } else {
+        assert_rgba(&application["model_accent"], FALLBACK_ACCENT);
+    }
+
+    println!(
+        "A009_SYSTEM target={triple} lane={lane} theme={} accent={:02x}{:02x}{:02x} dpi_scale={dpi_scale:.5} native_ppp={native_ppp:.5} pixels_per_point={pixels_per_point:.5} zoom={zoom:.5} candidate_used={candidate_used} contrast_theme={contrast_theme} bytes={} sha256={} evidence={}",
+        expected_theme.kind(),
+        expected_accent.r,
+        expected_accent.g,
+        expected_accent.b,
+        bytes.len(),
+        sha256_hex(&bytes),
+        path.display(),
+    );
+    println!("A009_SYSTEM one-shot evidence is not live theme delivery, PerMonitorV2, mixed-DPI, scale-matrix, or contrast-conformance proof");
 }
 
 fn only_png(directory: &Path) -> PathBuf {
@@ -348,4 +496,5 @@ fn verify_real_binary(lane: &str, smoke: &str) {
         adapter_path.display(),
     );
     println!("A009_SMOKE launch_to_exit is not a cold-start or first-pixel measurement");
+    verify_system_evidence(&evidence_dir, triple, lane);
 }

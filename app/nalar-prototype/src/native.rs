@@ -6,10 +6,13 @@ use std::time::Instant;
 
 use eframe::egui_wgpu::{WgpuSetup, WgpuSetupCreateNew};
 
-use crate::host::{EframeHost, HostCapability, HostEvent, HostReport, HostServices};
+use crate::host::{
+    EframeHost, HostCapability, HostEvent, HostReport, HostServices, color32_to_rgba,
+};
 use crate::model::{
     AdapterRecord, AppState, Effect, Intent, Notice, RendererPreference, ThemeChoice, reduce,
 };
+use crate::system::{Rgba, SystemEvidence, WindowId};
 use crate::ui::{self, UiDiagnostics};
 
 pub type AdapterLog = Arc<Mutex<Vec<AdapterRecord>>>;
@@ -200,8 +203,11 @@ pub struct PrototypeApp {
     last_font_scale: f32,
     last_renderer: RendererPreference,
     smoke: SmokeMode,
+    system_query_requested: bool,
     smoke_dialog_requested: bool,
     smoke_capture_requested: bool,
+    #[cfg(target_os = "windows")]
+    smoke_system_recorded: bool,
     smoke_close: bool,
 }
 
@@ -250,8 +256,11 @@ impl PrototypeApp {
             last_font_scale: 1.0,
             last_renderer: renderer,
             smoke,
+            system_query_requested: false,
             smoke_dialog_requested: false,
             smoke_capture_requested: false,
+            #[cfg(target_os = "windows")]
+            smoke_system_recorded: false,
             smoke_close: false,
         })
     }
@@ -277,6 +286,107 @@ impl PrototypeApp {
             HostCapability::Unavailable,
             error.message
         ));
+    }
+
+    #[cfg(target_os = "windows")]
+    fn query_system(&mut self, owner: Result<usize, String>) -> Vec<Intent> {
+        if self.system_query_requested {
+            return Vec::new();
+        }
+        self.system_query_requested = true;
+        let theme = self.host.system_theme().map_err(|error| error.message);
+        let accent = self.host.accent_color().map_err(|error| error.message);
+        let dpi = match owner {
+            Ok(owner) => self
+                .host
+                .dpi_scale_for(WindowId(owner))
+                .map_err(|error| error.message),
+            Err(error) => Err(error),
+        };
+        vec![
+            Intent::SystemThemeQueried(theme),
+            Intent::SystemAccentQueried(accent),
+            Intent::SystemDpiQueried(dpi),
+        ]
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    fn query_system(&mut self) -> Vec<Intent> {
+        if self.system_query_requested {
+            return Vec::new();
+        }
+        self.system_query_requested = true;
+        // The initial explicit egui fallback remains; non-Windows has no native system query claim.
+        Vec::new()
+    }
+
+    #[cfg(target_os = "windows")]
+    fn record_system_evidence(&mut self) {
+        if !self.smoke.enabled()
+            || self.smoke_system_recorded
+            || self.state.theme != ThemeChoice::System
+            || self.state.accent_override
+            || !self.state.system_theme_applied
+        {
+            return;
+        }
+        let (Some(theme), Some(accent), Some(application), Some(dpi_scale)) = (
+            self.state.system_theme.clone(),
+            self.state.system_accent,
+            self.state.system_accent_application.clone(),
+            self.state.system_dpi_scale,
+        ) else {
+            return;
+        };
+        // Record at most once. Missing/invalid evidence fails the independent integration test.
+        self.smoke_system_recorded = true;
+        let context = self.host.context();
+        let Some(native_pixels_per_point) = context.native_pixels_per_point() else {
+            self.record_error(crate::host::HostError::new(
+                "eframe did not provide native_pixels_per_point for the real owner window",
+            ));
+            return;
+        };
+        let pixels_per_point = context.pixels_per_point();
+        let zoom_factor = context.zoom_factor();
+        if !native_pixels_per_point.is_finite()
+            || native_pixels_per_point <= 0.0
+            || !pixels_per_point.is_finite()
+            || pixels_per_point <= 0.0
+            || !zoom_factor.is_finite()
+            || zoom_factor <= 0.0
+        {
+            self.record_error(crate::host::HostError::new(
+                "eframe returned invalid native/zoom pixels-per-point diagnostics",
+            ));
+            return;
+        }
+        let visuals = context.global_style().visuals.clone();
+        let evidence = SystemEvidence {
+            revision: self.state.revision,
+            theme,
+            accent,
+            dpi_scale,
+            native_pixels_per_point,
+            pixels_per_point,
+            zoom_factor,
+            font_scale: self.state.font_scale,
+            application,
+            model_accent: Rgba::rgb(
+                self.state.accent[0],
+                self.state.accent[1],
+                self.state.accent[2],
+            ),
+            observed_selection_background: color32_to_rgba(visuals.selection.bg_fill),
+            observed_selection_foreground: color32_to_rgba(visuals.selection.stroke.color),
+            observed_hyperlink: color32_to_rgba(visuals.hyperlink_color),
+            observed_panel_fill: color32_to_rgba(visuals.panel_fill),
+            observed_text: color32_to_rgba(visuals.widgets.noninteractive.fg_stroke.color),
+        };
+        match self.host.record_system_evidence(evidence) {
+            Ok(report) => self.record_report(report),
+            Err(error) => self.record_error(error),
+        }
     }
 
     fn adapter_summary(&self) -> String {
@@ -352,11 +462,21 @@ impl PrototypeApp {
 
     fn sync_host(&mut self, pending: &mut Vec<Intent>) {
         if self.last_theme != self.state.theme {
-            match self.host.apply_theme(self.state.theme) {
-                Ok(report) => self.record_report(report),
-                Err(error) => {
-                    self.record_error(error.clone());
-                    pending.push(Intent::HostError(error.message));
+            if cfg!(target_os = "windows") && self.state.theme == ThemeChoice::System {
+                match self.host.system_theme() {
+                    Ok(theme) => pending.push(Intent::SystemThemeQueried(Ok(theme))),
+                    Err(error) => {
+                        self.record_error(error.clone());
+                        pending.push(Intent::SystemThemeQueried(Err(error.message)));
+                    }
+                }
+            } else {
+                match self.host.apply_theme(self.state.theme) {
+                    Ok(report) => self.record_report(report),
+                    Err(error) => {
+                        self.record_error(error.clone());
+                        pending.push(Intent::HostError(error.message));
+                    }
                 }
             }
             self.last_theme = self.state.theme;
@@ -428,6 +548,29 @@ impl PrototypeApp {
                     pending.push(Intent::DocumentError(error.message));
                 }
             },
+            Effect::ApplySystemTheme(theme) => match self.host.apply_system_theme(theme) {
+                Ok(report) => {
+                    self.record_report(report);
+                    pending.push(Intent::SystemThemeApplied(Ok(())));
+                }
+                Err(error) => {
+                    self.record_error(error.clone());
+                    pending.push(Intent::SystemThemeApplied(Err(error.message)));
+                }
+            },
+            Effect::ApplySystemAccent(accent) => match self.host.apply_system_accent(accent) {
+                Ok(application) => {
+                    self.record_report(HostReport {
+                        capability: HostCapability::Partial,
+                        message: application.message.clone(),
+                    });
+                    pending.push(Intent::SystemAccentApplied(Ok(application)));
+                }
+                Err(error) => {
+                    self.record_error(error.clone());
+                    pending.push(Intent::SystemAccentApplied(Err(error.message)));
+                }
+            },
             Effect::ExportSvg(svg) => {
                 let revision = self.state.revision;
                 match self.host.export_svg(svg, revision) {
@@ -464,7 +607,13 @@ impl PrototypeApp {
         while index < pending.len() {
             let intent = pending[index].clone();
             index += 1;
+            let system_accent_applied = matches!(&intent, Intent::SystemAccentApplied(Ok(_)));
             let effects = reduce(&mut self.state, intent);
+            if system_accent_applied {
+                // The host decision has now been reduced into model state; do not overwrite it with
+                // the legacy manual-accent synchronization in the same pass.
+                self.last_accent = self.state.accent;
+            }
             for effect in effects {
                 self.execute_effect(effect, &mut pending);
             }
@@ -476,12 +625,20 @@ impl PrototypeApp {
 impl eframe::App for PrototypeApp {
     fn ui(&mut self, root: &mut egui::Ui, frame: &mut eframe::Frame) {
         let ctx = root.ctx().clone();
-        #[cfg(target_os = "windows")]
-        self.host
-            .set_native_owner(crate::native_window::owner_from_frame(frame));
-        #[cfg(not(target_os = "windows"))]
-        let _ = frame;
         let started = Instant::now();
+        #[cfg(target_os = "windows")]
+        {
+            let owner = crate::native_window::owner_from_frame(frame);
+            self.host.set_native_owner(owner.clone());
+            let intents = self.query_system(owner);
+            self.process_intents(intents);
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            let _ = frame;
+            let intents = self.query_system();
+            self.process_intents(intents);
+        }
         // Apply worker events before painting so a loaded document is visible in the captured frame.
         let pending = self.poll_events();
         self.process_intents(pending);
@@ -503,6 +660,8 @@ impl eframe::App for PrototypeApp {
         self.process_intents(intents);
         let pending = self.poll_events();
         self.process_intents(pending);
+        #[cfg(target_os = "windows")]
+        self.record_system_evidence();
         if self.smoke_close {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }

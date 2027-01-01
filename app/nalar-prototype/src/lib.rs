@@ -8,14 +8,18 @@ pub mod clipboard;
 pub mod host;
 pub mod model;
 pub mod native;
-// Windows FFI is isolated in this module. Every unsafe block has a SAFETY comment and every native
-// handle has an owning guard; the workspace otherwise denies unsafe code.
+pub mod system;
+// Windows FFI is isolated in these modules. Every unsafe block has a SAFETY comment and every
+// native handle has an owning guard; the workspace otherwise denies unsafe code.
 #[cfg(target_os = "windows")]
 #[allow(unsafe_code)]
 pub mod native_clipboard;
 #[cfg(target_os = "windows")]
 #[allow(unsafe_code)]
 pub mod native_dialog;
+#[cfg(target_os = "windows")]
+#[allow(unsafe_code)]
+pub mod native_system;
 #[cfg(target_os = "windows")]
 #[allow(unsafe_code)]
 pub mod native_window;

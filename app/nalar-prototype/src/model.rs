@@ -5,6 +5,8 @@
 
 use std::path::PathBuf;
 
+use crate::system::{AccentApplication, Rgba, SystemTheme};
+
 pub const GRID_ROWS: u64 = 1_000_000;
 pub const GRID_COLS: u64 = 50;
 pub const ROW_HEIGHT: f64 = 28.0;
@@ -246,6 +248,12 @@ pub struct AppState {
     pub theme: ThemeChoice,
     pub renderer: RendererPreference,
     pub accent: [u8; 3],
+    pub accent_override: bool,
+    pub system_theme: Option<SystemTheme>,
+    pub system_theme_applied: bool,
+    pub system_accent: Option<Rgba>,
+    pub system_accent_application: Option<AccentApplication>,
+    pub system_dpi_scale: Option<f32>,
     pub notice: Notice,
     pub dialog: Option<DialogKind>,
     pub second_window: bool,
@@ -265,6 +273,12 @@ impl Default for AppState {
             theme: ThemeChoice::System,
             renderer: RendererPreference::Auto,
             accent: [35, 118, 171],
+            accent_override: false,
+            system_theme: None,
+            system_theme_applied: false,
+            system_accent: None,
+            system_accent_application: None,
+            system_dpi_scale: None,
             notice: Notice::Ready,
             dialog: None,
             second_window: false,
@@ -302,6 +316,11 @@ pub enum Intent {
     SetFontScale(f32),
     ToggleTheme,
     SetAccent([u8; 3]),
+    SystemThemeQueried(Result<SystemTheme, String>),
+    SystemThemeApplied(Result<(), String>),
+    SystemAccentQueried(Result<Rgba, String>),
+    SystemAccentApplied(Result<AccentApplication, String>),
+    SystemDpiQueried(Result<f32, String>),
     SetRenderer(RendererPreference),
     CopyVisible,
     CopySucceeded(u64),
@@ -325,6 +344,8 @@ pub enum Effect {
     Copy(ClipboardPayload, u64),
     OpenFileDialog,
     ReadFile(PathBuf),
+    ApplySystemTheme(SystemTheme),
+    ApplySystemAccent(Rgba),
     ExportSvg(String),
     Capture(CaptureRequest),
     OpenSecondWindow,
@@ -435,8 +456,66 @@ pub fn reduce(state: &mut AppState, intent: Intent) -> Vec<Effect> {
                 ThemeChoice::Light => ThemeChoice::Dark,
                 ThemeChoice::Dark => ThemeChoice::System,
             };
+            state.system_theme_applied = false;
         }
-        Intent::SetAccent(accent) => state.accent = accent,
+        Intent::SetAccent(accent) => {
+            state.accent = accent;
+            state.accent_override = true;
+            state.system_accent_application = None;
+        }
+        Intent::SystemThemeQueried(Ok(theme)) => {
+            state.system_theme = Some(theme.clone());
+            state.system_theme_applied = false;
+            if state.theme == ThemeChoice::System {
+                return vec![Effect::ApplySystemTheme(theme)];
+            }
+        }
+        Intent::SystemThemeQueried(Err(error)) => {
+            state.system_theme = None;
+            state.system_theme_applied = false;
+            state.notice = Notice::Error(error);
+        }
+        Intent::SystemThemeApplied(Ok(())) => {
+            state.system_theme_applied =
+                state.theme == ThemeChoice::System && state.system_theme.is_some();
+        }
+        Intent::SystemThemeApplied(Err(error)) => {
+            state.system_theme_applied = false;
+            state.notice = Notice::Error(error);
+        }
+        Intent::SystemAccentQueried(Ok(accent)) => {
+            state.system_accent = Some(accent);
+            state.system_accent_application = None;
+            if !state.accent_override {
+                return vec![Effect::ApplySystemAccent(accent)];
+            }
+        }
+        Intent::SystemAccentQueried(Err(error)) => {
+            state.system_accent = None;
+            state.system_accent_application = None;
+            state.notice = Notice::Error(error);
+        }
+        Intent::SystemAccentApplied(Ok(application)) => {
+            if !state.accent_override {
+                state.accent = application.model_accent.channels();
+                state.system_accent_application = Some(application);
+            }
+        }
+        Intent::SystemAccentApplied(Err(error)) => {
+            state.system_accent_application = None;
+            state.notice = Notice::Error(error);
+        }
+        Intent::SystemDpiQueried(Ok(scale)) if scale.is_finite() && scale > 0.0 => {
+            state.system_dpi_scale = Some(scale);
+        }
+        Intent::SystemDpiQueried(Ok(scale)) => {
+            state.system_dpi_scale = None;
+            state.notice = Notice::Error(format!("invalid native DPI scale: {scale}"));
+        }
+        Intent::SystemDpiQueried(Err(error)) => {
+            state.system_dpi_scale = None;
+            state.notice = Notice::Error(error);
+        }
         Intent::SetRenderer(renderer) => state.renderer = renderer,
         Intent::CopyVisible => {
             let range = visible_range(state.viewport);
@@ -767,6 +846,61 @@ mod tests {
         assert_eq!(state.revision, 3);
         reduce(&mut state, Intent::CopySucceeded(7));
         assert_eq!(state.notice, Notice::Copied(7));
+    }
+
+    #[test]
+    fn system_queries_are_not_applied_before_host_results() {
+        let mut state = AppState::default();
+        let effects = reduce(
+            &mut state,
+            Intent::SystemThemeQueried(Ok(SystemTheme::Dark)),
+        );
+        assert!(matches!(
+            effects.as_slice(),
+            [Effect::ApplySystemTheme(SystemTheme::Dark)]
+        ));
+        assert!(!state.system_theme_applied);
+        reduce(&mut state, Intent::SystemThemeApplied(Ok(())));
+        assert!(state.system_theme_applied);
+
+        let candidate = Rgba::rgb(1, 2, 3);
+        let effects = reduce(
+            &mut state,
+            Intent::SystemAccentQueried(Ok(candidate)),
+        );
+        assert_eq!(effects, vec![Effect::ApplySystemAccent(candidate)]);
+        assert!(state.system_accent_application.is_none());
+        let application = AccentApplication {
+            selection_background: candidate,
+            selection_foreground: Rgba::rgb(255, 255, 255),
+            hyperlink: candidate,
+            model_accent: candidate,
+            candidate_used: true,
+            contrast_theme: false,
+            message: "test host result".to_owned(),
+        };
+        reduce(
+            &mut state,
+            Intent::SystemAccentApplied(Ok(application.clone())),
+        );
+        assert_eq!(state.accent, candidate.channels());
+        assert_eq!(state.system_accent_application, Some(application));
+        reduce(&mut state, Intent::SystemDpiQueried(Ok(1.25)));
+        assert_eq!(state.system_dpi_scale, Some(1.25));
+    }
+
+    #[test]
+    fn invalid_system_results_fail_closed() {
+        let mut state = AppState::default();
+        reduce(
+            &mut state,
+            Intent::SystemThemeQueried(Err("theme unavailable".to_owned())),
+        );
+        assert_eq!(state.system_theme, None);
+        assert!(!state.system_theme_applied);
+        reduce(&mut state, Intent::SystemDpiQueried(Ok(0.0)));
+        assert_eq!(state.system_dpi_scale, None);
+        assert!(matches!(state.notice, Notice::Error(_)));
     }
 
     #[test]

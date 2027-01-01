@@ -2432,6 +2432,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "wgpu",
+ "windows 0.101.0",
  "windows-sys 0.101.0",
 ]
 
