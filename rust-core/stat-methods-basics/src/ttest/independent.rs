@@ -358,6 +358,8 @@ fn group_name(unit: &Unit) -> Words {
 
 // =================================================================== TOST
 
+const SLOT: &str = "variables";
+
 pub(crate) struct EquivalenceTost;
 
 struct TostChoice {
@@ -658,8 +660,8 @@ fn variance_ratio(
         Alternative::Less => law.cdf(f),
         Alternative::Greater => law.sf(f),
     };
-    let lo = ratio / law.quantile(1.0 - alpha / 2.0)?;
-    let hi = ratio / law.quantile(alpha / 2.0)?;
+    let lo = ratio / law.quantile(1.0 - alpha / 2.0);
+    let hi = ratio / law.quantile(alpha / 2.0);
     Some((ratio, f, p, lo, hi))
 }
 
@@ -918,7 +920,7 @@ impl Method for TwoProportionsZ {
                 for code in gcodes.iter().flatten() {
                     if !seen.contains(code) {
                         seen.push(*code);
-                        masks.push(gcodes.iter().map(|c| c == Some(*code)).collect());
+                        masks.push(gcodes.iter().map(|c| *c == Some(*code)).collect());
                     }
                 }
                 if seen.len() < 2 {

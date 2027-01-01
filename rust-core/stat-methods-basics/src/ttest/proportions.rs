@@ -1,8 +1,8 @@
 //! Counts of a success category and the z tests for one and two proportions.
 //! The counting follows `general.descriptives.proportion_confidence_intervals`.
 
-use stat_contract::{EngineError, ErrorCode, MethodRequest, OptionSpec};
-use stat_data::{Categorical, ColumnView, Scalar};
+use stat_contract::{EngineError, ErrorCode, MethodRequest, OptionSpec, Scalar};
+use stat_data::{Categorical, ColumnView};
 use stat_math::distribution::{Binomial, Continuous, Discrete, Normal};
 
 use super::means::Alternative;

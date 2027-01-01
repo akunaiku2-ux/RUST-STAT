@@ -148,7 +148,7 @@ impl Method for HotellingT2 {
             let mut data_rows: Vec<Vec<f64>> = Vec::new();
             let mut incomplete = 0.0;
             let mut columns: Vec<Vec<f64>> = Vec::with_capacity(names.len());
-            for name in &names {
+            for name in names {
                 let column = group.data.column(name).ok_or_else(|| unknown(name))?;
                 columns.push(column.numeric().map_or_else(Vec::new, Vec::from));
             }
