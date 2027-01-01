@@ -96,15 +96,13 @@ impl Method for WeightedStatistics {
         )
         .with_profiles(&PROFILES)
         .with_slot(numeric_slot(SLOT, "Variabel", "Variables"))
-        .with_option(
-            OptionSpec::choice(
-                "variance",
-                "Varians",
-                "Variance",
-                &["both", "frequency", "reliability"],
-                "both",
-            ),
-        )
+        .with_option(OptionSpec::choice(
+            "variance",
+            "Varians",
+            "Variance",
+            &["both", "frequency", "reliability"],
+            "both",
+        ))
         .with_option(missing_option("pairwise"))
         .with_option(rule_option())
         .with_reference(
@@ -201,10 +199,17 @@ fn weighted_table(
 ) -> Table {
     let decimals = scale_decimals(units);
     let num = |key: &str, label| Column::num(key, label, decimals);
-    let mut builder = table("weighted", w("Statistik berbobot", "Weighted statistics"), lead)
-        .column(Column::int("cases", w("Kasus", "Cases")))
-        .column(num("sum_weights", w("Jumlah bobot", "Sum of weights")))
-        .column(num("weighted_mean", w("Rata-rata berbobot", "Weighted mean")));
+    let mut builder = table(
+        "weighted",
+        w("Statistik berbobot", "Weighted statistics"),
+        lead,
+    )
+    .column(Column::int("cases", w("Kasus", "Cases")))
+    .column(num("sum_weights", w("Jumlah bobot", "Sum of weights")))
+    .column(num(
+        "weighted_mean",
+        w("Rata-rata berbobot", "Weighted mean"),
+    ));
     if show_frequency {
         builder = builder
             .column(Column::num(
@@ -248,7 +253,13 @@ fn weighted_table(
     for (unit, weighted) in units.iter().zip(weighted) {
         let empty = no_values();
         let two = unit.reason("two", "dua");
-        let spread = |variance: f64| if variance >= 0.0 { variance.sqrt() } else { f64::NAN };
+        let spread = |variance: f64| {
+            if variance >= 0.0 {
+                variance.sqrt()
+            } else {
+                f64::NAN
+            }
+        };
         let mut row = unit.lead.clone();
         row.push(Cell::Number(weighted.cases as f64));
         row.push(Cell::or(weighted.sum_weights, &empty));

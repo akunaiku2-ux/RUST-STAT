@@ -46,15 +46,13 @@ impl Method for KernelDensity {
         )
         .with_profiles(&PROFILES)
         .with_slot(numeric_slot(SLOT, "Variabel", "Variables"))
-        .with_option(
-            OptionSpec::choice(
-                "bandwidth",
-                "Aturan lebar pita",
-                "Bandwidth rule",
-                &["silverman", "scott", "custom"],
-                "silverman",
-            ),
-        )
+        .with_option(OptionSpec::choice(
+            "bandwidth",
+            "Aturan lebar pita",
+            "Bandwidth rule",
+            &["silverman", "scott", "custom"],
+            "silverman",
+        ))
         .with_option(
             OptionSpec::float(
                 "bandwidth_value",
@@ -259,7 +257,13 @@ fn curve(unit: &Unit, choice: &str, custom: f64, points: usize) -> Option<Curve>
     let (min, max) = (sample.min(), sample.max());
     let step = (max - min) / (points - 1) as f64;
     let grid: Vec<f64> = (0..points)
-        .map(|k| if k + 1 == points { max } else { min + step * k as f64 })
+        .map(|k| {
+            if k + 1 == points {
+                max
+            } else {
+                min + step * k as f64
+            }
+        })
         .collect();
     let pairs = sample.distinct();
     let norm = 1.0 / (wide * std::f64::consts::TAU.sqrt() * sample.n());

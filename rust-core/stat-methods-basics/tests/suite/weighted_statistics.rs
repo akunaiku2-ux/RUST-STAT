@@ -7,8 +7,12 @@ use crate::{assert_printed, dataset, numbers, run, table};
 const ID: &str = "general.descriptives.weighted_statistics";
 
 /// The twin sample and its weights (sum 18, sum of squared weights 30).
-const X: [f64; 13] = [2.0, 3.0, 3.0, 4.0, 5.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 15.0, 40.0];
-const W: [f64; 13] = [1.0, 2.0, 1.0, 1.0, 3.0, 1.0, 2.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0];
+const X: [f64; 13] = [
+    2.0, 3.0, 3.0, 4.0, 5.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 15.0, 40.0,
+];
+const W: [f64; 13] = [
+    1.0, 2.0, 1.0, 1.0, 3.0, 1.0, 2.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0,
+];
 
 fn request() -> MethodRequest {
     MethodRequest::new(ID, "ds-1").with_role("variables", &["x"])

@@ -166,8 +166,7 @@ impl Method for RobustLocation {
 
 fn robust_table(units: &[Unit], lead: &[Column], trim: f64, constant: f64) -> stat_contract::Table {
     let trimmed: Vec<_> = units.iter().map(|u| u.sample.trimmed(trim)).collect();
-    let decimals = decimals_for(trimmed.iter().map(|t| t.se))
-        .max(super::scale_decimals(units));
+    let decimals = decimals_for(trimmed.iter().map(|t| t.se)).max(super::scale_decimals(units));
     let num = |key: &str, label| Column::num(key, label, decimals);
     let mut builder = table(
         "robust_location",
@@ -178,10 +177,7 @@ fn robust_table(units: &[Unit], lead: &[Column], trim: f64, constant: f64) -> st
     .column(Column::int("missing", w("Hilang", "Missing")))
     .column(num("median", w("Median", "Median")))
     .column(num("mad", Words::same("MAD")))
-    .column(num(
-        "hodges_lehmann",
-        w("Hodges-Lehmann", "Hodges-Lehmann"),
-    ))
+    .column(num("hodges_lehmann", w("Hodges-Lehmann", "Hodges-Lehmann")))
     .column(num(
         "trimmed_mean",
         Words::new(
@@ -190,7 +186,10 @@ fn robust_table(units: &[Unit], lead: &[Column], trim: f64, constant: f64) -> st
         ),
     ))
     .column(num("trimmed_se", w("Galat baku", "Std. error")))
-    .column(num("winsorised_mean", w("Rata-rata Winsor", "Winsorised mean")))
+    .column(num(
+        "winsorised_mean",
+        w("Rata-rata Winsor", "Winsorised mean"),
+    ))
     .column(num("huber", w("Huber", "Huber")));
     builder.note(Words::new(
         format!(
@@ -274,7 +273,11 @@ fn hodges_lehmann(sample: &Sample) -> Option<f64> {
     for (i, &(vi, wi)) in pairs.iter().enumerate() {
         for (j, &(vj, wj)) in pairs.iter().enumerate().skip(i) {
             values.push(0.5 * (vi + vj));
-            weights.push(if i == j { wi * (wi + 1.0) / 2.0 } else { wi * wj });
+            weights.push(if i == j {
+                wi * (wi + 1.0) / 2.0
+            } else {
+                wi * wj
+            });
         }
     }
     Some(Sample::new(values, Some(weights)).median())
@@ -329,7 +332,11 @@ fn huber_location(sample: &Sample, median: f64, mad: f64, constant: f64) -> f64 
         let (mut weighted, mut total) = (0.0, 0.0);
         for &(value, weight) in &pairs {
             let away = (value - centre).abs() / scale;
-            let factor = if away > constant { constant / away } else { 1.0 };
+            let factor = if away > constant {
+                constant / away
+            } else {
+                1.0
+            };
             weighted += weight * factor * value;
             total += weight * factor;
         }

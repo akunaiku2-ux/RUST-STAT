@@ -7,8 +7,12 @@ use crate::{assert_printed, dataset, numbers, run, table, try_run};
 const ID: &str = "general.descriptives.robust_location";
 
 /// The twin sample: median 6, MAD 3, mean 9.
-const X: [f64; 13] = [2.0, 3.0, 3.0, 4.0, 5.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 15.0, 40.0];
-const W: [f64; 13] = [1.0, 2.0, 1.0, 1.0, 3.0, 1.0, 2.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0];
+const X: [f64; 13] = [
+    2.0, 3.0, 3.0, 4.0, 5.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 15.0, 40.0,
+];
+const W: [f64; 13] = [
+    1.0, 2.0, 1.0, 1.0, 3.0, 1.0, 2.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0,
+];
 
 fn request() -> MethodRequest {
     MethodRequest::new(ID, "ds-1").with_role("variables", &["x"])
@@ -73,7 +77,13 @@ fn constant_and_single_values() {
     let data = single(&[4.0, 4.0, 4.0]);
     let result = run(&data, &request());
     let robust = table(&result, "robust_location");
-    for key in ["median", "hodges_lehmann", "trimmed_mean", "winsorised_mean", "huber"] {
+    for key in [
+        "median",
+        "hodges_lehmann",
+        "trimmed_mean",
+        "winsorised_mean",
+        "huber",
+    ] {
         assert_eq!(numbers(robust, key), [4.0], "{key}");
     }
     assert_eq!(numbers(robust, "mad"), [0.0]);

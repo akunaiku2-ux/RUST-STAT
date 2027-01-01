@@ -7,7 +7,9 @@ use crate::{assert_printed, column, dataset, numbers, run, table, texts, try_run
 const ID: &str = "general.descriptives.outlier_screening";
 
 /// The twin sample: only the case with 40 lies beyond the fences.
-const X: [f64; 13] = [2.0, 3.0, 3.0, 4.0, 5.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 15.0, 40.0];
+const X: [f64; 13] = [
+    2.0, 3.0, 3.0, 4.0, 5.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 15.0, 40.0,
+];
 
 fn request() -> MethodRequest {
     MethodRequest::new(ID, "ds-1").with_role("variables", &["x"])
@@ -85,11 +87,13 @@ fn a_zero_mad_leaves_the_modified_z_undefined() {
 fn invalid_multipliers_are_errors() {
     let data = single(&X);
     assert!(try_run(&data, &request().with_option("fence_multiplier", 0.0)).is_err());
-    assert!(try_run(
-        &data,
-        &request()
-            .with_option("fence_multiplier", 3.0)
-            .with_option("extreme_multiplier", 1.5)
-    )
-    .is_err());
+    assert!(
+        try_run(
+            &data,
+            &request()
+                .with_option("fence_multiplier", 3.0)
+                .with_option("extreme_multiplier", 1.5)
+        )
+        .is_err()
+    );
 }

@@ -7,8 +7,12 @@ use crate::{assert_printed, charts, dataset, numbers, run, table, try_run};
 const ID: &str = "general.descriptives.kernel_density";
 
 /// The twin sample.
-const X: [f64; 13] = [2.0, 3.0, 3.0, 4.0, 5.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 15.0, 40.0];
-const W: [f64; 13] = [1.0, 2.0, 1.0, 1.0, 3.0, 1.0, 2.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0];
+const X: [f64; 13] = [
+    2.0, 3.0, 3.0, 4.0, 5.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 15.0, 40.0,
+];
+const W: [f64; 13] = [
+    1.0, 2.0, 1.0, 1.0, 3.0, 1.0, 2.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0,
+];
 
 fn request() -> MethodRequest {
     MethodRequest::new(ID, "ds-1").with_role("variables", &["x"])
@@ -75,10 +79,7 @@ fn custom_bandwidth_and_grid_points() {
             .with_option("bandwidth_value", 2.0)
             .with_option("points", 5),
     );
-    assert_printed(
-        numbers(table(&result, "bandwidth"), "bandwidth")[0],
-        "2",
-    );
+    assert_printed(numbers(table(&result, "bandwidth"), "bandwidth")[0], "2");
     let curve = densities(&result);
     assert_eq!(curve.len(), 5);
     assert_printed(curve[0], "0.06465525");
@@ -108,12 +109,14 @@ fn a_constant_sample_has_no_density() {
 #[test]
 fn invalid_options_are_errors() {
     let data = single(&X);
-    assert!(try_run(
-        &data,
-        &request()
-            .with_option("bandwidth", "custom")
-            .with_option("bandwidth_value", 0.0)
-    )
-    .is_err());
+    assert!(
+        try_run(
+            &data,
+            &request()
+                .with_option("bandwidth", "custom")
+                .with_option("bandwidth_value", 0.0)
+        )
+        .is_err()
+    );
     assert!(try_run(&data, &request().with_option("points", 1)).is_err());
 }

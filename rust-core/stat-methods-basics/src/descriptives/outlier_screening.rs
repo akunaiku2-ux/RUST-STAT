@@ -173,7 +173,9 @@ impl Method for OutlierScreening {
             .collect();
         let mut lead = split_columns(&cx.data);
         lead.push(Column::text("variable", w("Variabel", "Variable")));
-        result.push(fences_table(&units, &screens, &lead, quantile, inner, extreme));
+        result.push(fences_table(
+            &units, &screens, &lead, quantile, inner, extreme,
+        ));
         result.push(cases_table(&units, &screens, &lead));
         Ok(result)
     }
@@ -256,7 +258,10 @@ fn fences_table(
             w("Pagar ekstrem atas", "Extreme upper fence"),
         ))
         .column(Column::int("outliers", w("Pencilan", "Outliers")))
-        .column(Column::int("extreme_cases", w("Pencilan ekstrem", "Extreme outliers")));
+        .column(Column::int(
+            "extreme_cases",
+            w("Pencilan ekstrem", "Extreme outliers"),
+        ));
     builder.note(Words::new(
         format!(
             "Pagar dalam pada {inner} kali rentang antarkuartil; pagar ekstrem pada {extreme} \
