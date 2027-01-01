@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" width="720" height="220" role="img" aria-labelledby="t d">
+  <title id="t">Nalar · satu jendela untuk angka yang serius</title>
+  <desc id="d">Lembar gambar bergaya tinta. Sebuah kurva kerapatan menggambar dirinya sendiri di atas kertas milimeter, lalu sebutan NALAR berdiri di sebelahnya dengan catatan Rust, Windows, dan Apache-2.0.</desc>
+  <style>
+    text { font-family: Inter, system-ui, 'Segoe UI', sans-serif; }
+    .mono { font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; }
+    .ink { fill: #F3F7FA; }
+    .dim { fill: #C3D0D8; }
+    .accent { fill: #7CC4FF; }
+    .plate { fill: #182129; stroke: #42515C; stroke-width: 1; }
+    .grid { fill: none; stroke: #42515C; stroke-width: 1; opacity: 0.28; }
+    .baseline { fill: none; stroke: #42515C; stroke-width: 1.25; }
+    .tick { fill: none; stroke: #42515C; stroke-width: 1.25; }
+    .curve { fill: none; stroke: #7CC4FF; stroke-width: 2; stroke-linecap: round;
+             stroke-dasharray: 1000; stroke-dashoffset: 0;
+             animation: hero-draw 2.2s cubic-bezier(0.33, 0, 0.25, 1) 0.4s backwards; }
+    .area { fill: #7CC4FF; opacity: 0.07;
+            animation: hero-area 1.6s cubic-bezier(0.33, 0, 0.67, 1) 2.2s backwards; }
+    .lead { opacity: 0.9;
+            animation: hero-lead 1.4s cubic-bezier(0.33, 0, 0.67, 1) 0.8s backwards; }
+    .bead { fill: #7CC4FF; opacity: 0;
+            animation: hero-bead 11s linear 2.8s infinite; }
+    @keyframes hero-draw { from { stroke-dashoffset: 1000; } }
+    @keyframes hero-area { from { opacity: 0; } }
+    @keyframes hero-lead { from { opacity: 0; } }
+    @keyframes hero-bead {
+      0%, 3% { transform: translateX(0); opacity: 0; }
+      7% { transform: translateX(6px); opacity: 0.85; }
+      88% { transform: translateX(330px); opacity: 0.85; }
+      93%, 100% { transform: translateX(342px); opacity: 0; }
+    }
+    .bead, .breathe { transform-box: fill-box; transform-origin: center; }
+    @media (prefers-reduced-motion: reduce) {
+      .curve, .area, .lead, .bead { animation: none; }
+      .bead { opacity: 0; }
+    }
+  </style>
+  <g>
+    <rect class="plate" x="1" y="1" width="718" height="218" rx="12"/>
+    <g class="grid">
+      <path d="M 72 48 V 160 M 112 48 V 160 M 152 48 V 160 M 192 48 V 160 M 232 48 V 160 M 272 48 V 160 M 312 48 V 160 M 352 48 V 160"/>
+      <path d="M 40 88 H 400 M 40 128 H 400" opacity="0.5"/>
+    </g>
+    <path class="tick" d="M 72 160 v 5 M 112 160 v 5 M 152 160 v 5 M 192 160 v 5 M 232 160 v 5 M 272 160 v 5 M 312 160 v 5 M 352 160 v 5"/>
+    <path class="baseline" d="M 40 160 H 400"/>
+    <path class="area" d="M 40 158 C 80 155 108 96 150 64 C 192 96 244 136 300 149 C 336 154 372 155 400 155 L 400 160 L 40 160 Z"/>
+    <path class="curve" d="M 40 158 C 80 155 108 96 150 64 C 192 96 244 136 300 149 C 336 154 372 155 400 155" pathLength="1000"/>
+    <circle class="bead" cx="40" cy="160" r="3"/>
+    <path d="M 420 48 V 176" class="grid" opacity="0.5"/>
+    <text class="ink lead" x="444" y="88" font-size="32" font-weight="600" letter-spacing="10">NALAR</text>
+    <g class="lead">
+      <text class="dim" x="446" y="120" font-size="14">Satu jendela untuk angka</text>
+      <text class="dim" x="446" y="140" font-size="14">yang serius dan sabar.</text>
+    </g>
+    <rect class="accent" x="446" y="158" width="26" height="2"/>
+    <text class="dim mono" x="446" y="180" font-size="10.5" letter-spacing="1.5">RUST · WINDOWS · APACHE-2.0</text>
+  </g>
+</svg>
