@@ -30,9 +30,11 @@ fn grouped(groups: &[&[f64]]) -> DatasetBuilder {
     let codes: Vec<f64> = groups
         .iter()
         .enumerate()
-        .flat_map(|(i, g)| std::iter::repeat(f64::from(i as u32)).take(g.len()))
+        .flat_map(|(i, g)| std::iter::repeat_n(f64::from(i as u32), g.len()))
         .collect();
-    DatasetBuilder::new().numeric("x", &values).numeric("g", &codes)
+    DatasetBuilder::new()
+        .numeric("x", &values)
+        .numeric("g", &codes)
 }
 
 fn request(id: &str) -> MethodRequest {
