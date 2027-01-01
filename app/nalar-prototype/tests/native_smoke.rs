@@ -329,10 +329,9 @@ fn real_binary_verifies_native_services_and_rendering() {
 }
 
 #[test]
-fn real_binary_verifies_native_uia() {
+fn real_binary_verifies_native_uia() -> Result<(), String> {
     let _guard = os_smoke_lock();
-    native_uia_driver::verify_real_binary()
-        .unwrap_or_else(|error| panic!("native UIA verification failed: {error}"));
+    native_uia_driver::verify_real_binary().map(|_| ())
 }
 
 fn verify_real_binary(lane: &str, smoke: &str) {
