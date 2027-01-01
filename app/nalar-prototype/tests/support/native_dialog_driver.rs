@@ -10,9 +10,9 @@ use nalar_prototype::native_dialog::DIALOG_TITLE;
 use windows_sys::Win32::Foundation::{GetLastError, HWND, LPARAM, SetLastError};
 use windows_sys::Win32::UI::Controls::edt1;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    BM_CLICK, EnumWindows, GetDlgItem, GetWindowTextW, GetWindowThreadProcessId, IDOK, IsWindow,
-    IsWindowVisible, SMTO_ABORTIFHUNG, SMTO_BLOCK, SendMessageTimeoutW, WM_GETTEXT,
-    WM_GETTEXTLENGTH, WM_SETTEXT,
+    BM_CLICK, EnumChildWindows, EnumWindows, GetDlgCtrlID, GetWindowTextW,
+    GetWindowThreadProcessId, IDOK, IsWindow, IsWindowVisible, SMTO_ABORTIFHUNG, SMTO_BLOCK,
+    SendMessageTimeoutW, WM_GETTEXT, WM_GETTEXTLENGTH, WM_SETTEXT,
 };
 
 const MESSAGE_TIMEOUT_MS: u32 = 5_000;
@@ -141,17 +141,64 @@ fn send_message(hwnd: HWND, message: u32, wparam: usize, lparam: LPARAM) -> Resu
     Ok(result)
 }
 
+struct ControlMatch {
+    process_id: u32,
+    id: i32,
+    hwnd: Option<HWND>,
+}
+
+#[allow(unsafe_code)]
+unsafe extern "system" fn enumerate_control(hwnd: HWND, lparam: LPARAM) -> i32 {
+    // SAFETY: EnumChildWindows receives the live ControlMatch pointer for this synchronous call.
+    let context = unsafe { &mut *(lparam as *mut ControlMatch) };
+    // SAFETY: GetDlgCtrlID accepts an HWND supplied by EnumChildWindows.
+    if unsafe { GetDlgCtrlID(hwnd) } != context.id {
+        return 1;
+    }
+    let mut process_id = 0;
+    // SAFETY: process_id is writable and hwnd is supplied by EnumChildWindows.
+    if unsafe { GetWindowThreadProcessId(hwnd, &mut process_id) } == 0
+        || process_id != context.process_id
+        // SAFETY: IsWindowVisible accepts the enumerated HWND without a Rust dereference.
+        || unsafe { IsWindowVisible(hwnd) } == 0
+    {
+        return 1;
+    }
+    context.hwnd = Some(hwnd);
+    0
+}
+
 #[allow(unsafe_code)]
 fn control(dialog: HWND, id: i32, name: &str) -> Result<HWND, String> {
-    // SAFETY: GetDlgItem accepts the live dialog HWND and a numeric control identifier.
-    let hwnd = unsafe { GetDlgItem(dialog, id) };
-    if hwnd.is_null() {
-        Err(format!(
-            "native dialog control {name} (ID {id}) was not found"
-        ))
-    } else {
-        Ok(hwnd)
+    let mut process_id = 0;
+    // SAFETY: process_id is writable and dialog is the live top-level window found above.
+    if unsafe { GetWindowThreadProcessId(dialog, &mut process_id) } == 0 {
+        return Err("cannot verify the native dialog process".to_owned());
     }
+    let mut context = ControlMatch {
+        process_id,
+        id,
+        hwnd: None,
+    };
+    // SAFETY: SetLastError has no preconditions and affects only the calling test thread.
+    unsafe { SetLastError(0) };
+    // SAFETY: EnumChildWindows recursively visits descendants of the live dialog. The callback and
+    // context pointer remain valid for this synchronous enumeration.
+    let result = unsafe {
+        EnumChildWindows(
+            dialog,
+            Some(enumerate_control),
+            &mut context as *mut ControlMatch as LPARAM,
+        )
+    };
+    if result == 0 && context.hwnd.is_none() {
+        // SAFETY: GetLastError has no preconditions and is read immediately after enumeration.
+        let error = unsafe { GetLastError() };
+        return Err(format!("EnumChildWindows failed with Win32 error {error}"));
+    }
+    context.hwnd.ok_or_else(|| {
+        format!("native dialog descendant control {name} (ID {id}) was not found")
+    })
 }
 
 fn set_and_verify_path(dialog: HWND, path: &Path) -> Result<(), String> {
