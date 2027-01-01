@@ -551,10 +551,7 @@ fn apply_accent_to_visuals(visuals: &mut egui::Visuals, application: &AccentAppl
     } else {
         1.0
     };
-    visuals.selection.stroke = Stroke::new(
-        stroke_width,
-        color32(application.selection_foreground),
-    );
+    visuals.selection.stroke = Stroke::new(stroke_width, color32(application.selection_foreground));
     visuals.hyperlink_color = color32(application.hyperlink);
 }
 
@@ -594,7 +591,10 @@ pub(crate) fn style_role_snapshot(visuals: &egui::Visuals) -> StyleRoleSnapshot 
         open: widget_role_snapshot(&visuals.widgets.open),
         code_background: color32_to_rgba(visuals.code.bg_color),
         code_foreground: color32_to_rgba(
-            visuals.code.text_color.unwrap_or_else(|| visuals.text_color()),
+            visuals
+                .code
+                .text_color
+                .unwrap_or_else(|| visuals.text_color()),
         ),
         grid_stripe: color32_to_rgba(visuals.grid_stripe_fill()),
         table_stripe: color32_to_rgba(visuals.table_stripe_fill()),
@@ -1464,7 +1464,10 @@ mod tests {
         let theme = SystemTheme::HighContrast(colors);
         let expected = expected_system_visuals(&theme, &application);
         assert_eq!(visuals, expected);
-        assert_eq!(style_role_snapshot(&visuals), style_role_snapshot(&expected));
+        assert_eq!(
+            style_role_snapshot(&visuals),
+            style_role_snapshot(&expected)
+        );
         let alternate = if expected.dark_mode {
             Theme::Light
         } else {

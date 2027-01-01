@@ -950,10 +950,7 @@ mod tests {
         assert_eq!(state.accent, previous);
         assert!(state.accent_application.is_none());
 
-        reduce(
-            &mut state,
-            Intent::AccentApplied(Ok(application.clone())),
-        );
+        reduce(&mut state, Intent::AccentApplied(Ok(application.clone())));
         assert_eq!(state.accent, crate::system::FALLBACK_ACCENT.channels());
         assert_eq!(state.accent_application, Some(application));
 
