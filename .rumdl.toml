@@ -13,3 +13,6 @@ exclude = [
 [per-file-ignores]
 # GitHub templates start below the title that GitHub supplies.
 ".github/pull_request_template.md" = ["MD041"]
+# The README opens with the dark and light hero picture pair and uses <picture> and
+# <details> blocks that Markdown lint does not model.
+"README.md" = ["MD033", "MD041"]
