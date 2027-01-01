@@ -246,10 +246,12 @@ impl Method for RunsTest {
         let mut result = result_of(self.descriptor());
         let split_groups = groups(cx, &mut result);
 
+        let mut lead_columns = split_columns(&cx.data);
+        lead_columns.push(Column::text("variable", w("Variabel", "Variable")));
         let mut tests = table(
             "tests",
             w("Uji runs", "Runs test"),
-            &split_columns(&cx.data),
+            &lead_columns,
         )
         .column(Column::int("runs", w("Run", "Runs")))
         .column(Column::int("above", w("Di atas potongan", "Above cut")))
