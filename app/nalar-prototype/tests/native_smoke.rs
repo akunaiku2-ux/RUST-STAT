@@ -5,6 +5,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::{Mutex, MutexGuard};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -22,6 +23,13 @@ mod native_uia_driver;
 
 const SMOKE_TIMEOUT: Duration = Duration::from_secs(120);
 const DIALOG_TIMEOUT: Duration = Duration::from_secs(45);
+static OS_SMOKE_LOCK: Mutex<()> = Mutex::new(());
+
+fn os_smoke_lock() -> MutexGuard<'static, ()> {
+    OS_SMOKE_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
 
 fn target_triple() -> &'static str {
     match std::env::consts::ARCH {
@@ -312,11 +320,17 @@ fn only_png(directory: &Path) -> PathBuf {
 }
 
 #[test]
-fn real_binary_verifies_native_services_rendering_and_uia() {
-    // Run sequentially: smoke modes publish/read the process-wide clipboard and UIA inspects a
-    // separate real child. The direct COM client must not race either smoke mode.
+fn real_binary_verifies_native_services_and_rendering() {
+    // Smoke modes publish/read the process-wide clipboard. Keep them serial with the UIA child,
+    // which uses the same window title, while allowing each lane to be filtered independently.
+    let _guard = os_smoke_lock();
     verify_real_binary("launch", "1");
     verify_real_binary("dialog", "dialog");
+}
+
+#[test]
+fn real_binary_verifies_native_uia() {
+    let _guard = os_smoke_lock();
     native_uia_driver::verify_real_binary()
         .unwrap_or_else(|error| panic!("native UIA verification failed: {error}"));
 }

@@ -763,6 +763,7 @@ fn inspect_child(
 ) -> Result<Inspection, String> {
     let process_id = child.id();
     let hwnd = wait_for_window(child, process_id)?;
+    println!("A009_UIA_STAGE target={triple} pid={process_id} stage=window_ready");
     let com = ComApartment::new()?;
     // SAFETY: COM is initialized on this thread and CUIAutomation8 is created in-proc with no outer.
     let automation: IUIAutomation =
@@ -777,14 +778,17 @@ fn inspect_child(
         TREE_TIMEOUT,
     )?;
     let (live_setting, live_properties) = verify_status_live(&initial)?;
+    println!("A009_UIA_STAGE target={triple} pid={process_id} stage=initial_ready");
     focus_element(&initial, "search")?;
     let focused = wait_for_focus(child, &automation, hwnd, process_id, "search")?;
+    println!("A009_UIA_STAGE target={triple} pid={process_id} stage=focus_ready");
     let focus_record = focused
         .records
         .get("search")
         .ok_or_else(|| "focused search element has no record".to_owned())?
         .to_json();
     invoke_language(&focused)?;
+    println!("A009_UIA_STAGE target={triple} pid={process_id} stage=invoke_requested");
     let after = wait_for_snapshot(
         child,
         &automation,
@@ -794,6 +798,7 @@ fn inspect_child(
         ACTION_TIMEOUT,
     )?;
     let (after_live_setting, after_live_properties) = verify_status_live(&after)?;
+    println!("A009_UIA_STAGE target={triple} pid={process_id} stage=after_ready");
     let report = json!({
         "kind": "native-uia-client-snapshot",
         "target": triple,
