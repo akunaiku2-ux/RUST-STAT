@@ -39,7 +39,7 @@ This method has no options.
 
 ## Verification
 
-T3, compared with a second implementation that uses another algorithm.
+T2, compared with published values.
 
 - The chi-squared transformation, df, p-value and Huynh-Feldt epsilon verified against three published worked examples (Mauchly W = 0.261, 0.312, 0.644)
 - W and the Greenhouse-Geisser epsilon recomputed with an independent Python implementation; null distribution checked by simulation (P-101)

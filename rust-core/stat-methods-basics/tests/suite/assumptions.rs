@@ -837,6 +837,7 @@ fn airquality_columns() -> [Vec<f64>; 6] {
 /// Anderson-Darling values recomputed with SciPy 1.17.1 `anderson` (normal, interpolated); the
 /// p-values are the Marsaglia-Tsang approximation, checked against Stephens's (1974) critical
 /// values .561, .631, .752, .873, 1.035 at 15, 10, 5, 2.5, 1 percent.
+#[expect(clippy::approx_constant, reason = "3.14 is an observation")]
 #[test]
 fn anderson_darling_reference_values() {
     let first = [
@@ -1452,10 +1453,6 @@ fn little_mcar_values() {
             .iter()
             .any(|note| note.ends_with("the observed patterns leave no degrees of freedom.")),
         "{:?}",
-        tests.notes
-    );
-}
-?}",
         tests.notes
     );
 }

@@ -35,7 +35,7 @@ METHODS = {
             "10.1007/BF02289823",  # Greenhouse & Geisser (1959)
             "10.3102/10769986001001069",  # Huynh & Feldt (1976)
         ],
-        "verification": "reference_impl",
+        "verification": "published",
     },
     "general.assumptions.box_m": {
         "function": assumptions.box_m,
