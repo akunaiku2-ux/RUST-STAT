@@ -126,7 +126,7 @@ mod tests {
         assert!(html_bytes("<p>before\0after</p>").is_err());
         assert_eq!(
             unicode_text_bytes("A🚀").expect("UTF-16LE"),
-            [65, 0, 61, 216, 0, 222, 0, 0]
+            [65, 0, 61, 216, 128, 222, 0, 0]
         );
     }
 }
