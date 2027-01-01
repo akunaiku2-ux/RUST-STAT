@@ -60,6 +60,9 @@ fn reason_unbalanced() -> Words {
     )
 }
 
+/// One table part: sum of squares, degrees of freedom, and its test when it has one.
+type Part = (f64, f64, Option<Test>);
+
 /// Sums of squares of one complete subjects-by-times matrix.
 fn rm_parts(y: &[Vec<f64>]) -> (f64, f64, f64) {
     let n = y.len() as f64;
@@ -287,6 +290,7 @@ fn validate_common(cx: &ValidateCx<'_>, request: &MethodRequest, mixed: bool) ->
     report
 }
 
+#[allow(clippy::too_many_arguments)]
 fn descriptor_common(
     id: &str,
     title_id: &str,
@@ -402,7 +406,7 @@ fn run_rm(
     struct Row {
         lead: Vec<Cell>,
         decimals: f64,
-        cells: Vec<(Words, Option<(f64, f64, Option<Test>)>)>,
+        cells: Vec<(Words, Option<Part>)>,
         reason: Words,
     }
     let mut rows: Vec<Row> = Vec::new();
@@ -415,7 +419,7 @@ fn run_rm(
             let source_subject = w("Subjek", "Subjects");
             let source_within = w("Waktu", "Time");
             let source_resid = w("Residu", "Residual");
-            let (cells, reason): (Vec<(Words, Option<(f64, f64, Option<Test>)>)>, Words) =
+            let (cells, reason): (Vec<(Words, Option<Part>)>, Words) =
                 if group.weighted() {
                     (vec![], reason_weighted())
                 } else if let (Some(within), Some(subject)) = (&within_name, &subject_name) {

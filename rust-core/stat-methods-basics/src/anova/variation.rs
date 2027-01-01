@@ -243,7 +243,7 @@ pub fn contrast(
     groups: &[(f64, f64)],
     coefficients: &[f64],
 ) -> Option<Contrast> {
-    if groups.len() < 2 || coefficients.len() != groups.len() || !(df2 > 0.0) {
+    if groups.len() < 2 || coefficients.len() != groups.len() || df2.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
         return None;
     }
     let total: f64 = coefficients.iter().sum();
@@ -261,7 +261,7 @@ pub fn contrast(
         .zip(groups)
         .map(|(c, (n, _))| c * c / n)
         .sum();
-    if !(denom > 0.0) {
+    if denom.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
         return None;
     }
     let ss = estimate * estimate / denom;
@@ -297,7 +297,7 @@ pub fn gram_polynomials(k: usize) -> Vec<Vec<f64>> {
             }
         }
         let norm: f64 = v.iter().map(|x| x * x).sum::<f64>().sqrt();
-        if !(norm > 0.0) {
+        if norm.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
             continue;
         }
         for value in &mut v {

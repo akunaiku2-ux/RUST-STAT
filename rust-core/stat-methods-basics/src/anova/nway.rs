@@ -50,6 +50,9 @@ fn reason_unbalanced() -> Words {
     )
 }
 
+/// A term summary: sum of squares, degrees of freedom, F and p.
+type Summary = (f64, f64, f64, f64);
+
 /// One term of the balanced factorial decomposition.
 struct Term {
     subset: Vec<usize>,
@@ -219,7 +222,7 @@ impl Method for NwayFactorial {
         let factor_names = request.role(FACTORS);
         struct Row {
             lead: Vec<Cell>,
-            terms: Vec<(Words, Option<(f64, f64, f64, f64)>)>,
+            terms: Vec<(Words, Option<Summary>)>,
             error: Option<(f64, f64)>,
             reason: Words,
             scale: f64,
