@@ -2,7 +2,8 @@
 
 - Status: implemented in `rust-core/stat-methods-basics` (`src/sample.rs`, `src/descriptives/`).
 - Methods: `general.descriptives.summary`, `explore`, `frequencies`,
-  `proportion_confidence_intervals` (P1).
+  `proportion_confidence_intervals` (P1), `robust_location`, `outlier_screening`,
+  `kernel_density`, `weighted_statistics` (P2, C-201).
 
 ## Search log (2026-12-23)
 
@@ -31,6 +32,17 @@
 
 Joanes and Gill (1998) and Hyndman and Fan (1996) were checked in Crossref, not read in full. The formulas
 come from the manuals above and agree with their printed output.
+
+## Search log (C-201, 2026-12-23)
+
+| Purpose | Source opened | Verified |
+|---|---|---|
+| Hodges-Lehmann estimator | Project Euclid, Annals of Mathematical Statistics 34(2) | median of Walsh averages; DOI 10.1214/aoms/1177704172 |
+| Huber M-estimator | Project Euclid, Annals of Mathematical Statistics 35(1) | score clipped at the constant; DOI 10.1214/aoms/1177703732 |
+| Modified z-score | NIST Handbook 1.3.5.17 | 0.6745 (x - median) / MAD of Iglewicz and Hoaglin |
+| Bandwidth rules | R manual `bw.nrd0` and `bw.scott`; SciPy `gaussian_kde` | Silverman 0.9 min(sd, IQR/1.34) n^-1/5 (equation 3.31); Scott sd n^-1/5; SciPy silverman factor (3n/4)^(-1/5) |
+| Weighted variance, effective size | Cochran (1977) and Kish (1965), publisher records | reliability divisor; (sum w)^2 / sum w^2 |
+| Twin values | SciPy 1.17.1 (`trim_mean`, `mstats.winsorize`, `gaussian_kde`) and independent mirrors | the 13-case sample in the twin table below |
 
 ## Moments
 
@@ -163,7 +175,91 @@ The exact Clopper-Pearson upper limit is 0.4010281173, so the last printed NIST 
 reproduced. The recomputed value is the reference and the difference is documented; the tolerance is
 not loosened.
 
+## Robust location (C-201)
+
+```text
+Walsh averages    (x_i + x_j) / 2 for i <= j
+Hodges-Lehmann    median of the Walsh averages
+Winsorised mean   the cut share at each end replaced by after(cut) and at(n - cut)
+Huber             iterate mu with weights w_i min(1, k s / |x_i - mu|), s = 1.4826 MAD, k = 1.345
+```
+
+- Weighted Hodges-Lehmann over the distinct values: a pair (i, j), i < j, counts w_i w_j; a pair
+  (i, i) counts w_i (w_i + 1) / 2. With frequency weights this is the classical estimator of the expanded
+  sample; other weights enter as mass. All pairs are formed, so above 2000 distinct values the estimate is
+  reported as undefined.
+- The Winsorised mean clamps every value between `after(cut)` and `at(n - cut)`. Clamping gives the same
+  number as the Winsorised-sum formulation, because the boundary values can move only within the cut share.
+- The trimmed standard error is the Winsorised-sum standard error of Explore; with a fractional cut share
+  it is the extension documented under Trimmed mean.
+- Huber starts at the median; a zero MAD returns the median unchanged.
+
+## Outlier screening (C-201)
+
+```text
+fences          Q1 - k IQR, Q3 + k IQR        k = 1.5 by default
+extreme fences  Q1 - 3 IQR, Q3 + 3 IQR
+modified z      0.6745 (x - median) / MAD     (Iglewicz and Hoaglin)
+```
+
+- Quartiles follow the `quantile_rule` option. The median and MAD behind the modified z-score use the
+  averaged rule, as the median of Explore. The box plot of Explore uses Tukey hinges, so its fences can
+  differ from these.
+- The cases table names dataset rows (from 1), whatever their weight; the counts in the fences table count
+  cases, not weight.
+- A zero MAD leaves the modified z-score undefined; the fences still screen.
+
+## Kernel density (C-201)
+
+```text
+f(x) = sum_i w_i phi((x - x_i) / h) / (W h),   phi the standard normal density, W the sum of weights
+Silverman   h = 0.9 min(sd, IQR/1.34) W^(-1/5)   (IQR of type 8)
+Scott       h = sd W^(-1/5)
+```
+
+- When sd or IQR/1.34 is zero, the other part carries Silverman's rule, as in R `bw.nrd0`; when both are
+  zero the bandwidth is undefined, and a constant sample has no curve.
+- SciPy `gaussian_kde` with the scott bandwidth uses the same h and the densities agree at equal h; its
+  silverman factor is (3n/4)^(-1/5) times sd, a different rule.
+- The grid is `points` equally spaced values from the smallest to the largest value. At most 12 curves are
+  drawn, as in Explore.
+
+## Weighted statistics (C-201)
+
+```text
+W = sum w_i,  S = sum w_i (x_i - mean_w)^2
+frequency     variance = S / (W - 1)
+reliability   variance = S / (W - sum(w_i^2) / W)
+effective n   W^2 / sum(w_i^2)     (Kish)
+```
+
+- The frequency variance is the `Moments` variance (divisor sum of weights minus 1) and equals the variance
+  of the expanded sample. The reliability variance (Cochran) is for weights that stand for inverse
+  inclusion probabilities. Both coincide for unit weights.
+- Squared weights are summed over cases, not over distinct values; grouping weights first would overstate
+  them.
+- Weighted quartiles use the `quantile_rule` option on the weighted sample, as in Summary.
+
+## Twin values for C-201 (T3)
+
+Sample (2, 3, 3, 4, 5, 5, 6, 7, 8, 9, 10, 15, 40), weights (1, 2, 1, 1, 3, 1, 2, 1, 1, 2, 1, 1, 1):
+
+| Quantity | Value | Source |
+|---|---|---|
+| Hodges-Lehmann | 6.5 | median of the 91 Walsh averages (mirror) |
+| trimmed mean 20% | 6.30769231, SE 1.32470523 | fractional mirror; SciPy `trim_mean` gives 6.33333333 by integer trimming |
+| Winsorised mean 20% | 6.38461538 | SciPy `mstats.winsorize` mean agrees |
+| Huber, k = 1.345 | 6.72405291 | reweighted-mean mirror |
+| weighted Huber | 6.24815531 | mirror with weights (median 5.5, MAD 2.5) |
+| type 8 fences | -4.83333333, 17.83333333 | mirror; case 13 (value 40) beyond, modified z 7.64433333 |
+| Silverman h | 2.27864520 | mirror; SciPy silverman h = 6.31512476 by its own rule |
+| Scott h | 5.96203041 | SciPy `gaussian_kde` scott factor times sd |
+| density at 2, Silverman | 0.06308101 | manual kernel sum on the 100-point grid |
+| weighted mean; variances | 8.05555556; 73.58496732; 76.58843537 | the first variance is the expanded-sample variance |
+| effective n | 10.8 | 18^2 / 30 |
+
 ## Not in this version
 
-M-estimators (Huber, Tukey, Hampel, Andrews) in Explore, Winsorised means, and intervals for a variance or a
-standard deviation. They are not part of the four IDs' minimum and stay open as extensions.
+Tukey, Hampel and Andrews M-estimators, and intervals for a variance or a standard deviation. Huber's
+M-estimate and the Winsorised mean are implemented in `general.descriptives.robust_location` (C-201) but
+not in Explore; the rest stays open as extensions.

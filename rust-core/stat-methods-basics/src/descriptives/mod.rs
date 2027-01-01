@@ -3,8 +3,12 @@
 pub(crate) mod chart;
 pub(crate) mod explore;
 mod frequencies;
+mod kernel_density;
+mod outlier_screening;
 pub mod proportion;
+mod robust_location;
 mod summary;
+mod weighted_statistics;
 
 use stat_contract::{
     EngineError, ErrorCode, Issue, MethodRequest, OptionSpec, Profile, Reference, Table,
@@ -22,6 +26,10 @@ pub(crate) fn register(registry: &mut MethodRegistry) {
     registry.register(explore::Explore);
     registry.register(frequencies::Frequencies);
     registry.register(proportion::ProportionIntervals);
+    registry.register(robust_location::RobustLocation);
+    registry.register(outlier_screening::OutlierScreening);
+    registry.register(kernel_density::KernelDensity);
+    registry.register(weighted_statistics::WeightedStatistics);
 }
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
