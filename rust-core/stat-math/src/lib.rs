@@ -6,6 +6,7 @@
 
 pub mod distribution;
 pub mod integrate;
+pub mod iterative;
 pub mod quadrature;
 pub mod random;
 pub mod root;
