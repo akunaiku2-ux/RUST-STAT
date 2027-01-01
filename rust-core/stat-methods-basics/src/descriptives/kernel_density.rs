@@ -274,7 +274,7 @@ fn curve(unit: &Unit, choice: &str, custom: f64, points: usize) -> Option<Curve>
                 .iter()
                 .map(|&(value, weight)| {
                     let z = (x - value) / wide;
-                    weight * (-0.5 * z * z).exp()
+                    weight * libm::exp(-0.5 * z * z)
                 })
                 .sum::<f64>()
                 * norm

@@ -71,14 +71,14 @@ fn the_variance_option_selects_the_columns() {
             .collect()
     };
     let frequency = run(&data, &request().with_option("variance", "frequency"));
-    let keys = keys(&frequency);
-    assert!(keys.iter().any(|k| k == "variance_frequency"));
-    assert!(!keys.iter().any(|k| k == "variance_reliability"));
+    let frequency_keys = keys(&frequency);
+    assert!(frequency_keys.iter().any(|k| k == "variance_frequency"));
+    assert!(!frequency_keys.iter().any(|k| k == "variance_reliability"));
 
     let reliability = run(&data, &request().with_option("variance", "reliability"));
-    let keys = keys(&reliability);
-    assert!(keys.iter().any(|k| k == "variance_reliability"));
-    assert!(!keys.iter().any(|k| k == "variance_frequency"));
+    let reliability_keys = keys(&reliability);
+    assert!(reliability_keys.iter().any(|k| k == "variance_reliability"));
+    assert!(!reliability_keys.iter().any(|k| k == "variance_frequency"));
 }
 
 #[test]
