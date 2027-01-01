@@ -5,7 +5,7 @@ use stat_methods_basics::means::{
     Alternative, Approximation, Group, pooled as pooled_test, unequal,
 };
 use stat_methods_basics::posthoc::{
-    benjamini_hochberg, bonferroni, dunnett, dunn, games_howell, holm, scheffe, sidak, tukey,
+    benjamini_hochberg, bonferroni, dunn, dunnett, games_howell, holm, scheffe, sidak, tukey,
 };
 use stat_methods_basics::sample::Sample;
 use stat_methods_basics::variation::one_way;
@@ -332,7 +332,15 @@ fn untestable_pairs() {
 
     // No variation within the groups: differences remain, tests do not.
     let flat: Vec<&[f64]> = vec![&[1.0, 1.0, 1.0], &[2.0, 2.0, 2.0], &[3.0, 3.0, 3.0]];
-    for id in [TUKEY, BONFERRONI, GAMES_HOWELL, SCHEFFE, HOLM, BENJAMINI_HOCHBERG, SIDAK] {
+    for id in [
+        TUKEY,
+        BONFERRONI,
+        GAMES_HOWELL,
+        SCHEFFE,
+        HOLM,
+        BENJAMINI_HOCHBERG,
+        SIDAK,
+    ] {
         let result = run(&dataset(grouped(&flat)), &request(id));
         let pairs = table(&result, "comparisons");
         assert_eq!(numbers(pairs, "difference"), [-1.0, -2.0, -1.0], "{id}");
@@ -345,14 +353,18 @@ fn untestable_pairs() {
     assert!(numbers(pairs, "p").iter().all(|p| p.is_nan()));
     // Dunn needs no within-group variation, but dies when every value is tied.
     let result = run(&dataset(grouped(&flat)), &request(DUNN));
-    assert!(numbers(table(&result, "comparisons"), "p")
-        .iter()
-        .all(|p| p.is_finite()));
+    assert!(
+        numbers(table(&result, "comparisons"), "p")
+            .iter()
+            .all(|p| p.is_finite())
+    );
     let tied: Vec<&[f64]> = vec![&[1.0, 1.0], &[1.0, 1.0]];
     let result = run(&dataset(grouped(&tied)), &request(DUNN));
-    assert!(numbers(table(&result, "comparisons"), "p")
-        .iter()
-        .all(|p| p.is_nan()));
+    assert!(
+        numbers(table(&result, "comparisons"), "p")
+            .iter()
+            .all(|p| p.is_nan())
+    );
 }
 
 /// Weights count as repeated cases and each split group has its own comparisons.
@@ -577,7 +589,10 @@ fn nist_scheffe_and_sidak() {
     near(pairs[0].lower, -4.654236998692447);
     near(pairs[0].upper, -0.10576300130755234);
     // The implied critical value S = half-width / se.
-    near((pairs[0].upper - pairs[0].lower) / (2.0 * pairs[0].se), 3.1171484649212267);
+    near(
+        (pairs[0].upper - pairs[0].lower) / (2.0 * pairs[0].se),
+        3.1171484649212267,
+    );
 
     let pairs = sidak(&groups, 1.33075, 16.0, 0.05);
     let expected_p = [
@@ -592,8 +607,11 @@ fn nist_scheffe_and_sidak() {
         near(pair.p, p);
     }
     near(pairs[4].lower, 0.03258953144130286);
-    near(pairs[4].upper, 4.4074104685556965);
-    near((pairs[0].upper - pairs[0].lower) / (2.0 * pairs[0].se), 2.9981409976799207);
+    near(pairs[4].upper, 4.407_410_468_555_696);
+    near(
+        (pairs[0].upper - pairs[0].lower) / (2.0 * pairs[0].se),
+        2.9981409976799207,
+    );
 }
 
 /// Holm and Benjamini-Hochberg on the NIST example.
@@ -652,7 +670,10 @@ fn nist_dunnett_against_scipy() {
     }
     near(pairs[0].lower, 0.4886715);
     near(pairs[0].upper, 4.2713285);
-    near((pairs[0].upper - pairs[0].lower) / (2.0 * pairs[0].se), 2.592320736064249);
+    near(
+        (pairs[0].upper - pairs[0].lower) / (2.0 * pairs[0].se),
+        2.592320736064249,
+    );
 
     // A change of scale and origin does not move the adjusted p-values.
     let moved: Vec<Group> = groups
@@ -705,10 +726,7 @@ fn nist_dunn_ranks() {
     let rows = table(&result, "comparisons");
     assert_eq!(rows.rows.len(), 6);
     let differences = numbers(rows, "difference");
-    for (actual, expected) in differences
-        .iter()
-        .zip([-8.4, -10.9, -0.3, -2.5, 8.1, 10.6])
-    {
+    for (actual, expected) in differences.iter().zip([-8.4, -10.9, -0.3, -2.5, 8.1, 10.6]) {
         near(*actual, expected);
     }
     near(numbers(rows, "se")[0], 3.7388430521246883);
