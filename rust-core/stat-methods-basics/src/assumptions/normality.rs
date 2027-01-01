@@ -8,6 +8,7 @@ use stat_data::method::{Method, RunCx, ValidateCx};
 use stat_report::{Cell, Column, TableBuilder, Words};
 use stat_resample::Streams;
 
+use super::anderson_darling::anderson_darling;
 use super::lilliefors::{FEWEST, approximate_p, distance, simulated_p};
 use super::shapiro_wilk::{CASES, Ties, shapiro_wilk};
 use super::{CHARTS, PROFILES};
@@ -27,6 +28,7 @@ const SIMULATED: f64 = 100_000.0;
 
 pub(crate) struct ShapiroWilkTest;
 pub(crate) struct LillieforsTest;
+pub(crate) struct AndersonDarlingTest;
 
 /// The variables and options that both tests share.
 fn common(descriptor: MethodDescriptor) -> MethodDescriptor {
@@ -471,6 +473,116 @@ impl Method for LillieforsTest {
                 };
                 let error = (p * (1.0 - p) / draws as f64).sqrt();
                 line.extend([Cell::or(p, &reason), Cell::or(error, &reason)]);
+            }
+            table.row(line);
+        }
+        prepared.table = table;
+        Ok(finish(prepared))
+    }
+}
+
+impl Method for AndersonDarlingTest {
+    fn descriptor(&self) -> MethodDescriptor {
+        common(
+            MethodDescriptor::new(
+                "general.assumptions.anderson_darling",
+                "Uji normalitas Anderson-Darling",
+                "Anderson-Darling test of normality",
+            )
+            .with_description(
+                "Menguji apakah data berasal dari distribusi normal dengan statistik Anderson-Darling \
+                 A2 yang disesuaikan dari Stephens, untuk semua kasus atau dalam kelompok, dengan plot Q-Q.",
+                "Tests whether data come from a normal distribution with Stephens's adjusted \
+                 Anderson-Darling statistic A2, for all cases or within groups, with Q-Q plots.",
+            ),
+        )
+        .with_reference(
+            Reference::new(
+                "anderson_darling_1952",
+                "Anderson, T. W., & Darling, D. A. (1952). Asymptotic theory of certain 'goodness of \
+                 fit' criteria based on stochastic processes. Annals of Mathematical Statistics, 23(2), \
+                 193-212.",
+                "Definisi statistik A2.",
+                "Definition of the statistic A2.",
+            )
+            .with_doi("10.1214/aoms/1177729437")
+            .verified(),
+        )
+        .with_reference(
+            Reference::new(
+                "stephens_1974",
+                "Stephens, M. A. (1974). EDF statistics for goodness of fit and some comparisons. \
+                 Journal of the American Statistical Association, 69(347), 730-737.",
+                "Statistik A2 yang disesuaikan dan nilai kritisnya untuk distribusi normal dengan \
+                 parameter yang ditaksir.",
+                "The adjusted A2 statistic and its critical values for the normal distribution with \
+                 estimated parameters.",
+            )
+            .with_doi("10.2307/2286009")
+            .verified(),
+        )
+        .with_reference(
+            Reference::new(
+                "minitab_anderson_darling",
+                "Minitab Support. Methods and formulas for the Normality Test: Anderson-Darling \
+                 statistic and p-value.",
+                "Hampiran nilai p Marsaglia dan Tsang per ruas untuk statistik yang disesuaikan.",
+                "The piecewise Marsaglia-Tsang p-value approximation for the adjusted statistic.",
+            )
+            .with_url(
+                "https://support.minitab.com/en-us/minitab/help-and-how-to/statistics/basic-statistics/\
+                 how-to/normality-test/methods-and-formulas/",
+            )
+            .verified(),
+        )
+        .with_reference(rochon())
+        .with_verification(
+            VerificationLevel::Published,
+            &[
+                "A2 recomputed with SciPy 1.17.1 anderson for the normal distribution (P-101); rerun of the \
+                 systolic sample of the SAS UNIVARIATE example",
+                "Adjusted statistic checked against the critical values of Stephens (1974) and by simulation \
+                 of its null distribution",
+            ],
+        )
+    }
+
+    fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
+        validate(cx, request)
+    }
+
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
+        let mut prepared = prepare(cx, request, self.descriptor())?;
+        let mut table = prepared
+            .table
+            .column(Column::num("a2", w("A2", "A2"), 4))
+            .column(Column::num(
+                "adjusted",
+                w("A2 disesuaikan", "Adjusted A2"),
+                4,
+            ))
+            .column(Column::p("p", w("p", "p")));
+        table.note(w(
+            "A2 yang besar menandakan data tidak normal; A2 yang disesuaikan mengoreksi taksiran rata-rata \
+             dan simpangan baku dari data yang sama. Bobot kasus masuk sebagai frekuensi.",
+            "Larger A2 means a greater departure from normality; the adjusted A2 corrects for the mean \
+             and standard deviation estimated from the same data. Case weights enter as frequencies.",
+        ));
+        for (index, unit) in prepared.units.iter().enumerate() {
+            cx.check_cancelled()?;
+            cx.progress((50 + 50 * index / prepared.units.len()) as u8, "tests");
+            let mut line = row(unit);
+            match anderson_darling(&unit.sample) {
+                Some(test) => line.extend([
+                    Cell::Number(test.a2),
+                    Cell::Number(test.adjusted),
+                    Cell::Number(test.p),
+                ]),
+                None => line.extend(vec![Cell::Undefined(unit.reason("five", "lima")); 3]),
             }
             table.row(line);
         }

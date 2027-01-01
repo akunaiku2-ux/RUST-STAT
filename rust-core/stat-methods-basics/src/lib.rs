@@ -4,7 +4,7 @@
 //! statistics of one weighted sample, `frame` reads variables, case weights and split groups.
 
 mod anova;
-mod assumptions;
+pub mod assumptions;
 pub mod causal_did;
 pub mod causal_experiment;
 pub mod causal_matching;
@@ -13,8 +13,8 @@ pub mod causal_sdid;
 pub mod cluster;
 mod comparison;
 pub mod corr;
-mod crosstabs;
-mod descriptives;
+pub mod crosstabs;
+pub mod descriptives;
 pub mod diag;
 pub mod dimred;
 pub mod discriminant;
@@ -40,7 +40,10 @@ pub mod survival;
 mod ttest;
 
 pub use anova::{crossed, variation};
-pub use assumptions::{lilliefors, shapiro_wilk, variances};
+pub use assumptions::{
+    anderson_darling, box_m, lilliefors, little_mcar, mahalanobis_outliers, mauchly_sphericity,
+    shapiro_wilk, variances,
+};
 pub use crosstabs::{effects, exact};
 pub use descriptives::proportion;
 pub use ttest::{means, standardized};
