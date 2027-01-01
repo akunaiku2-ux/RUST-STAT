@@ -12,16 +12,16 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Cakupan | implemented | planned | Total |
 |---|---|---|---|
-| A.8 | 175 | 707 | 882 |
+| A.8 | 180 | 702 | 882 |
 | Additions AGEN-2 | 0 | 0 | 0 |
-| Katalog total | 175 | 707 | 882 |
+| Katalog total | 180 | 702 | 882 |
 
 | Prioritas | A.8 implemented | A.8 planned | Additions implemented | Additions planned | Total |
 |---|---|---|---|---|---|
 | P1 | 143 | 0 | 0 | 0 | 143 |
-| P2 | 32 | 281 | 0 | 0 | 313 |
+| P2 | 37 | 276 | 0 | 0 | 313 |
 | P3 | 0 | 426 | 0 | 0 | 426 |
-| Total | 175 | 707 | 0 | 0 | 882 |
+| Total | 180 | 702 | 0 | 0 | 882 |
 
 | ID | Tier | Famili | Prioritas | Status katalog | Sumber |
 |---|---|---|---|---|---|
@@ -115,11 +115,11 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `general.posthoc.conover_iman` | general | posthoc | P3 | `planned` | A.8 |
 | `general.posthoc.nemenyi` | general | posthoc | P3 | `planned` | A.8 |
 | `general.posthoc.steel_dwass` | general | posthoc | P3 | `planned` | A.8 |
-| `general.effect_size.cohens_d` | general | effect_size | P2 | `planned` | A.8 |
-| `general.effect_size.hedges_g` | general | effect_size | P2 | `planned` | A.8 |
-| `general.effect_size.eta_squared` | general | effect_size | P2 | `planned` | A.8 |
-| `general.effect_size.partial_eta_squared` | general | effect_size | P2 | `planned` | A.8 |
-| `general.effect_size.omega_squared` | general | effect_size | P2 | `planned` | A.8 |
+| `general.effect_size.cohens_d` | general | effect_size | P2 | `implemented` | A.8 |
+| `general.effect_size.hedges_g` | general | effect_size | P2 | `implemented` | A.8 |
+| `general.effect_size.eta_squared` | general | effect_size | P2 | `implemented` | A.8 |
+| `general.effect_size.partial_eta_squared` | general | effect_size | P2 | `implemented` | A.8 |
+| `general.effect_size.omega_squared` | general | effect_size | P2 | `implemented` | A.8 |
 | `general.effect_size.glass_delta` | general | effect_size | P3 | `planned` | A.8 |
 | `general.effect_size.cohens_f` | general | effect_size | P3 | `planned` | A.8 |
 | `general.effect_size.cliffs_delta` | general | effect_size | P3 | `planned` | A.8 |
@@ -913,7 +913,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 123 | 0 | 58 | 1 | 0 |
+| AGEN-2 | 122 | 0 | 59 | 1 | 0 |
 
 ## Aktif
 
@@ -981,3 +981,4 @@ Tidak ada.
 | C-204 | Metode `general.ttest` [P2]: 6 ID | 2026-12-23 |
 | C-205 | Metode `general.anova` [P2]: 6 ID | 2026-12-23 |
 | C-206 | Metode `general.posthoc` [P2]: 6 ID | 2026-12-23 |
+| C-207 | Metode `general.effect_size` [P2]: 5 ID | 2026-12-23 |
