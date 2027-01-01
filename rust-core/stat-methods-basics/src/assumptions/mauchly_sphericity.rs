@@ -65,7 +65,7 @@ pub fn mauchly(covariance: &Matrix, cases: f64) -> Option<Mauchly> {
     let l = chol.l();
     let logdet: f64 = (0..k - 1).map(|i| 2.0 * libm::log(l[(i, i)])).sum();
     let trace: f64 = (0..k - 1).map(|i| m[(i, i)]).sum();
-    if !(trace > 0.0) {
+    if trace.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
         return None;
     }
     let trace2: f64 = (0..k - 1)

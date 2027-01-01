@@ -51,7 +51,7 @@ fn marsaglia_tsang(adjusted: f64) -> f64 {
 pub fn anderson_darling(sample: &Sample) -> Option<AndersonDarling> {
     let moments = sample.moments();
     let n = moments.n;
-    if n < FEWEST || !(moments.sd > 0.0) {
+    if n < FEWEST || moments.sd.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
         return None;
     }
     let normal = Normal::standard();

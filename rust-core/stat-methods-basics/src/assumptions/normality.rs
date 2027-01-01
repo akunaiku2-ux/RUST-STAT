@@ -560,7 +560,7 @@ impl Method for AndersonDarlingTest {
             ))
             .column(Column::p("p", w("p", "p")));
         table.note(w(
-            "A2 makin besar bila data tidak normal; A2 yang disesuaikan mengoreksi taksiran rata-rata \
+            "A2 yang besar menandakan data tidak normal; A2 yang disesuaikan mengoreksi taksiran rata-rata \
              dan simpangan baku dari data yang sama. Bobot kasus masuk sebagai frekuensi.",
             "Larger A2 means a greater departure from normality; the adjusted A2 corrects for the mean \
              and standard deviation estimated from the same data. Case weights enter as frequencies.",

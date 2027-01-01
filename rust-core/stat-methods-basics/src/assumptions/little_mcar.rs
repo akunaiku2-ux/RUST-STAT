@@ -150,7 +150,7 @@ pub fn little_mcar(rows: &[Vec<f64>]) -> Option<LittleMcar> {
             .map(|x| (x - mean[j]) * (x - mean[j]))
             .sum::<f64>()
             / (observed.len() - 1) as f64;
-        if !(variance[j] > 0.0) {
+        if variance[j].partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
             return None;
         }
     }
