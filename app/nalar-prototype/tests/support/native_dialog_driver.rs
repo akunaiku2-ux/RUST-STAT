@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use nalar_prototype::native_dialog::DIALOG_TITLE;
 use windows_sys::Win32::Foundation::{GetLastError, HWND, LPARAM, SetLastError};
-use windows_sys::Win32::UI::Controls::edt1;
+use windows_sys::Win32::UI::Controls::cmb13;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     BM_CLICK, EnumChildWindows, EnumWindows, GetClassNameW, GetDlgCtrlID, GetWindowTextW,
     GetWindowThreadProcessId, IDOK, IsWindow, IsWindowVisible, SMTO_ABORTIFHUNG, SMTO_BLOCK,
@@ -153,16 +153,17 @@ fn send_message(hwnd: HWND, message: u32, wparam: usize, lparam: LPARAM) -> Resu
     Ok(result)
 }
 
-struct ControlMatch {
+struct ControlMatch<'a> {
     process_id: u32,
     id: i32,
+    class: &'a str,
     hwnd: Option<HWND>,
 }
 
 #[allow(unsafe_code)]
 unsafe extern "system" fn enumerate_control(hwnd: HWND, lparam: LPARAM) -> i32 {
     // SAFETY: EnumChildWindows receives the live ControlMatch pointer for this synchronous call.
-    let context = unsafe { &mut *(lparam as *mut ControlMatch) };
+    let context = unsafe { &mut *(lparam as *mut ControlMatch<'_>) };
     // SAFETY: GetDlgCtrlID accepts an HWND supplied by EnumChildWindows.
     let control_id = unsafe { GetDlgCtrlID(hwnd) };
     let mut process_id = 0;
@@ -170,12 +171,13 @@ unsafe extern "system" fn enumerate_control(hwnd: HWND, lparam: LPARAM) -> i32 {
     let pid_result = unsafe { GetWindowThreadProcessId(hwnd, &mut process_id) };
     // SAFETY: IsWindowVisible accepts the enumerated HWND without a Rust dereference.
     let visible = unsafe { IsWindowVisible(hwnd) };
+    let class = class_name(hwnd);
     println!(
-        "A009_DIALOG_DESCENDANT hwnd={} id={control_id} pid={process_id} pid_result={pid_result} visible={visible} class={}",
+        "A009_DIALOG_DESCENDANT hwnd={} id={control_id} pid={process_id} pid_result={pid_result} visible={visible} class={class}",
         hwnd as usize,
-        class_name(hwnd),
     );
     if control_id != context.id
+        || class.as_str() != context.class
         || pid_result == 0
         || process_id != context.process_id
         || visible == 0
@@ -187,7 +189,7 @@ unsafe extern "system" fn enumerate_control(hwnd: HWND, lparam: LPARAM) -> i32 {
 }
 
 #[allow(unsafe_code)]
-fn control(dialog: HWND, id: i32, name: &str) -> Result<HWND, String> {
+fn control(dialog: HWND, id: i32, class: &str, name: &str) -> Result<HWND, String> {
     let mut process_id = 0;
     // SAFETY: process_id is writable and dialog is the live top-level window found above.
     if unsafe { GetWindowThreadProcessId(dialog, &mut process_id) } == 0 {
@@ -196,6 +198,7 @@ fn control(dialog: HWND, id: i32, name: &str) -> Result<HWND, String> {
     let mut context = ControlMatch {
         process_id,
         id,
+        class,
         hwnd: None,
     };
     // SAFETY: SetLastError has no preconditions and affects only the calling test thread.
@@ -206,7 +209,7 @@ fn control(dialog: HWND, id: i32, name: &str) -> Result<HWND, String> {
         EnumChildWindows(
             dialog,
             Some(enumerate_control),
-            &mut context as *mut ControlMatch as LPARAM,
+            &mut context as *mut ControlMatch<'_> as LPARAM,
         )
     };
     if result == 0 && context.hwnd.is_none() {
@@ -216,11 +219,18 @@ fn control(dialog: HWND, id: i32, name: &str) -> Result<HWND, String> {
     }
     context
         .hwnd
-        .ok_or_else(|| format!("native dialog descendant control {name} (ID {id}) was not found"))
+        .ok_or_else(|| {
+            format!("native dialog descendant {name} (ID {id}, class {class}) was not found")
+        })
 }
 
 fn set_and_verify_path(dialog: HWND, path: &Path) -> Result<(), String> {
-    let filename = control(dialog, i32::try_from(edt1).expect("edt1 fits i32"), "edt1")?;
+    let filename = control(
+        dialog,
+        i32::try_from(cmb13).expect("cmb13 fits i32"),
+        "Edit",
+        "filename edit",
+    )?;
     let wide = path
         .as_os_str()
         .encode_wide()
@@ -293,7 +303,7 @@ pub fn open_file(
         "A009_DIALOG_PATH_VERIFIED pid={process_id} path={}",
         path.display()
     );
-    let ok = control(dialog, IDOK, "IDOK")?;
+    let ok = control(dialog, IDOK, "Button", "IDOK")?;
     // BM_CLICK has a zero message result on success; send_message checks Win32 errors separately.
     send_message(ok, BM_CLICK, 0, 0)?;
     println!(
