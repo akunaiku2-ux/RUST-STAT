@@ -504,7 +504,8 @@ mod tests {
         let oversized = directory.join("oversized.txt");
         std::fs::write(&oversized, vec![b'x'; MAX_DOCUMENT_BYTES + 1])
             .expect("write oversized document");
-        host.read_file(&oversized).expect("queue oversized document");
+        host.read_file(&oversized)
+            .expect("queue oversized document");
         let event = events
             .recv_timeout(Duration::from_secs(5))
             .expect("receive oversized document event");
