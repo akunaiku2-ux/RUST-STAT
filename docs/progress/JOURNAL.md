@@ -2264,3 +2264,38 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   artefak `dev-windows`. Bukan pemilihan kerangka/A-009, galeri atau persetujuan visual pemilik,
   hardware/live-DPI/UIA, ambang cold-start/performansi, installer/signing/stable release, atau
   perluasan P-010/P-041.
+
+## 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), A-009 mulai
+
+### Record final P-006.1
+
+- PR closeout #141 merge squash sebagai `20e93ea33a894e22bb71830bba87d9e837ad4777`. Guard main
+  `53042352362` lulus pada attempt 1. CI `53042352465` attempt 1 gagal pada fast `164244588959`
+  karena property randomized Shapiro–Wilk milik AGEN-2; input minimal `[-1.25, 1.0, 3.25]`,
+  scale `37.25000466534447`, shift `0.0`, successes 133 dan local rejects 0 diawetkan di Issue #93
+  komentar `8266256797`. Tidak ada file METHODS yang diedit dan tidak ada klaim root cause.
+- `gh run rerun 53042352465 --failed` menghasilkan attempt 2 dengan conclusion success: fast baru
+  `164249373408` lulus; Windows x64/ARM64 `164252441591`/`164252442181` dan digest `164252442053`
+  skipped karena delta dokumentasi. Attempt 1 tetap tercatat merah; rerun hijau bukan root-cause
+  analysis. Bukti final diposting sekali sebagai PR #141 `issuecomment-8266408740`.
+- Sinkronisasi `d4c104d76811268fa1b371a12b6ac97773f4858c` mempunyai tree
+  `56f1ed670e3a4fdd6a0ec6d05ca4d4e9e12420f6` identik dengan main `20e93ea`; local/remote head sama
+  dan worktree bersih sebelum start-record ini. Tag Nightly pada query akhir closeout masih
+  `c34f72cd76bd9e908d9664a94cb5229419cb4039`; itu observasi point-in-time, bukan acceptance P-006.1,
+  dan tidak ada publisher manual yang di-dispatch.
+
+### Prototype framework pertama
+
+- A-009 kini satu-satunya tugas AGEN-1 `IN_PROGRESS`; TRACEABILITY tetap `belum` sampai ada bukti
+  pada `main`. Urutan APP-0001 diikuti: `eframe`/`egui` 0.38.1 lebih dulu, lalu xilem/masonry dan
+  winsafe, dengan fallback toolkit sendiri bila diperlukan. Tidak ada framework yang dipilih sekarang
+  dan ADR `APP-0002` belum diklaim ada.
+- Riset API exact-tag dilakukan sebelum kode: `eframe` 0.38.1 memakai `App::ui`, mendukung
+  `wgpu_no_default_features`, dan merekspor `egui_wgpu`/`wgpu`; `egui_kittest` 0.38.1 menyediakan
+  harness AccessKit tanpa jendela. Feature `__screenshot` tidak dipakai karena source exact-tag
+  menolak `EFRAME_SCREENSHOT_TO` pada backend wgpu. Capture harus memakai callback screenshot nyata.
+- Rencana feature prototype membatasi backend native ke DX12+Vulkan tanpa glow/OpenGL, memilih
+  adaptor dengan fallback CPU/WARP dan mencatat identitas adaptor aktual. Bukti awal akan dipisahkan
+  per G: compile/purity, reducer dan harness tanpa kepala, lalu jendela/screenshot Windows x64/ARM64.
+  Input fisik Explorer, pinch hardware, UIA klien nyata, multi-monitor, GPU 60 fps, dan ambang
+  performa tidak boleh dinyatakan lulus hanya karena event sintetis atau compile hijau.

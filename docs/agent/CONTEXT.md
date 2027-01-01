@@ -26,9 +26,9 @@
 
 <!-- status:begin -->
 
-- AGEN-1: DONE 36, TODO 76, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: A-009, A-010, A-011.
-- AGEN-2: DONE 49, TODO 133, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: C-034, C-035, C-036.
-- Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), closeout P-006.1.
+- AGEN-1: DONE 36, TODO 75, BLOCKED_EXTERNAL 0; aktif: A-009; berikutnya: A-010, A-011, A-012.
+- AGEN-2: DONE 52, TODO 129, BLOCKED_EXTERNAL 1; aktif: -; berikutnya: C-201, C-202, C-203.
+- Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), A-009 mulai.
 - Jurnal terakhir AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai.
 
 <!-- status:end -->
@@ -277,6 +277,22 @@
   dan batas non-claim tercatat di LEDGER, TRACEABILITY, JOURNAL, serta ADR `PLATFORM-0010`.
 - A-045 sudah accepted terbatas pada fondasi motion/deterministik/dokumen; Issue #93 tetap OPEN dan
   tidak diubah oleh P-008.
+
+## Gerbang framework UI (A-009)
+
+- A-009 adalah tugas aktif; belum ada framework terpilih atau ADR `APP-0002`. APP-0001 menetapkan
+  `eframe`/`egui` 0.38.1 sebagai prototype pertama, kemudian xilem/masonry 0.5.0 dan winsafe 0.0.29;
+  toolkit sendiri tetap fallback. Candidate hold/reject tidak diaktifkan kembali tanpa bukti baru.
+- Source exact-tag 0.38.1 menunjukkan `App::ui`, `wgpu_no_default_features`, re-export
+  `egui_wgpu`/`wgpu`, dan `egui_kittest` AccessKit tanpa jendela. Feature `__screenshot` tidak dapat
+  dipakai untuk wgpu karena `EFRAME_SCREENSHOT_TO` sengaja ditolak; bukti pixel harus datang dari
+  callback screenshot aktual. Backend prototype direncanakan DX12+Vulkan tanpa glow/OpenGL, dengan
+  seleksi adaptor dan fallback CPU/WARP yang identitasnya dicatat.
+- Setiap G1–G12 memerlukan bukti sendiri pada Windows x64/ARM64. Compile atau event sintetis bukan
+  bukti input Explorer/pinch fisik, UIA klien nyata, multi-monitor, GPU 60 fps, atau ambang performa.
+  P-006.1 DONE tetap terbatas pada input/artefak screenshot `dev-windows`; closeout main `20e93ea`
+  mempunyai guard hijau dan CI attempt 2 hijau setelah attempt 1 merah pada Issue #93. Counterexample
+  dan attempt merah tetap disimpan tanpa klaim root cause; sinkronisasi akhir `d4c104d` tree-identik.
 
 ## Riset fondasi (R-001): keputusan dan jebakan
 

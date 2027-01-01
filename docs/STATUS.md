@@ -6,8 +6,8 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-1 | 76 | 0 | 36 | 0 | 182 |
-| AGEN-2 | 133 | 0 | 49 | 0 | 0 |
+| AGEN-1 | 75 | 1 | 36 | 0 | 182 |
+| AGEN-2 | 129 | 0 | 52 | 1 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -24,14 +24,14 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 
 | Agen | Aktif | Berikutnya |
 |---|---|---|
-| AGEN-1 | - | A-009 Gerbang kelayakan kerangka UI; A-010 `app-engine-api` dan `app-platform-api`; A-011 `app-designsystem` |
-| AGEN-2 | - | C-034 `stat-lang`; C-035 Konsolidasi profil; C-036 Gerbang P1 |
+| AGEN-1 | A-009 Gerbang kelayakan kerangka UI | A-010 `app-engine-api` dan `app-platform-api`; A-011 `app-designsystem`; A-012 `app-common` |
+| AGEN-2 | - | C-201 Metode `general.descriptives` [P2]: 4 ID; C-202 Metode `general.crosstabs` [P2]: 4 ID; C-203 Metode `general.assumptions` [P2]: 6 ID |
 
 ## Jurnal terakhir
 
+- AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), A-009 mulai
 - AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), closeout P-006.1
 - AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), P-006.1 mulai
-- AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), merged-main dan publikasi Nightly P-041
 - AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai
 - AGEN-2: 2026-12-25 08:14 UTC, C-106: `general.posthoc` [P1] selesai
 - AGEN-2: 2026-12-24 12:30 UTC, C-105: `general.anova` [P1] selesai
@@ -41,7 +41,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Ukuran | Nilai |
 |---|---|
 | `purity src` | lulus |
-| `purity deps` | lulus |
+| `purity deps` | gagal |
 | Verifikasi referensi | belum ada (P-011, P-012) |
 | Ukuran/hash biner x86_64-pc-windows-msvc (debug) | 1800704 bytes; SHA-256 `278dd4daf75f408480354257deac910c7ed613fb0c55fde5511ed41571897bce` |
 | Waktu mulai x86_64-pc-windows-msvc (debug) | 61.982 ms; metric `WaitForInputIdle`; P-041 hosted debug 93ddfe2: ci 52979378719/job/164039264704; intentional portable product change; supersedes P-010-DEBUG-X64-BASELINE-003 |
@@ -60,16 +60,16 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Cakupan | implemented | planned | Total |
 |---|---|---|---|
-| A.8 | 140 | 742 | 882 |
+| A.8 | 143 | 739 | 882 |
 | Additions AGEN-2 | 0 | 0 | 0 |
-| Katalog total | 140 | 742 | 882 |
+| Katalog total | 143 | 739 | 882 |
 
 | Prioritas | A.8 implemented | A.8 planned | Additions implemented | Additions planned | Total |
 |---|---|---|---|---|---|
-| P1 | 140 | 3 | 0 | 0 | 143 |
+| P1 | 143 | 0 | 0 | 0 | 143 |
 | P2 | 0 | 313 | 0 | 0 | 313 |
 | P3 | 0 | 426 | 0 | 0 | 426 |
-| Total | 140 | 742 | 0 | 0 | 882 |
+| Total | 143 | 739 | 0 | 0 | 882 |
 
 | ID | Tier | Famili | Prioritas | Status katalog | Sumber |
 |---|---|---|---|---|---|
@@ -949,9 +949,9 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `sem.cb.riclpm` | sem | cb | P3 | `planned` | A.8 |
 | `sem.cb.growth_mixture` | sem | cb | P3 | `planned` | A.8 |
 | `sem.cb.network_psychometrics` | sem | cb | P3 | `planned` | A.8 |
-| `script.run.stata` | script | run | P1 | `planned` | A.8 |
-| `script.run.spss` | script | run | P1 | `planned` | A.8 |
-| `script.run.eviews` | script | run | P1 | `planned` | A.8 |
+| `script.run.stata` | script | run | P1 | `implemented` | A.8 |
+| `script.run.spss` | script | run | P1 | `implemented` | A.8 |
+| `script.run.eviews` | script | run | P1 | `implemented` | A.8 |
 | `script.run.native` | script | run | P2 | `planned` | A.8 |
 | `script.run.syntax_check` | script | run | P2 | `planned` | A.8 |
 | `script.run.history_replay` | script | run | P2 | `planned` | A.8 |
@@ -965,12 +965,14 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `app/app-testkit` | 0 |
 | `app/nalar-graphics` | 0 |
 | `app/nalar-identity` | 0 |
+| `app/nalar-prototype` | 47 |
 | `platform/nalar-windows` | 0 |
 | `platform/windows-services` | 53 |
 | `platform/xtask` | 29 |
 | `rust-core/stat-api` | 0 |
 | `rust-core/stat-contract` | 0 |
 | `rust-core/stat-data` | 0 |
+| `rust-core/stat-lang` | 0 |
 | `rust-core/stat-linalg` | 3 |
 | `rust-core/stat-math` | 0 |
 | `rust-core/stat-methods` | 0 |
@@ -985,7 +987,11 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Label | Issue |
 |---|---|
+| `agent:2` | 1 |
+| `blocked-by-agent2` | 1 |
+| `blocker` | 3 |
 | `bug` | 2 |
-| `for:agent2` | 2 |
-| `for:platform` | 1 |
+| `for:agent2` | 3 |
+| `for:platform` | 3 |
 | `protocol-gap` | 1 |
+| `purity` | 2 |

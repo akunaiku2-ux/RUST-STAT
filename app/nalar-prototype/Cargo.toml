@@ -1,0 +1,40 @@
+[package]
+name = "nalar-prototype"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+eframe = { version = "=0.38.1", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "wgpu_no_default_features", "x11"] }
+egui = { version = "=0.38.1", default-features = false, features = ["bytemuck", "default_fonts"] }
+egui-wgpu = { version = "=0.38.1", default-features = false }
+nalar-graphics = { path = "../nalar-graphics" }
+sha2.workspace = true
+wgpu = { version = "=30.0.2", default-features = false, features = ["std", "wgsl", "dx12", "vulkan"] }
+
+[target.'cfg(windows)'.dependencies]
+raw-window-handle = "=0.6.2"
+windows = { version = "=0.101.0", default-features = false, features = ["std", "Foundation", "UI_ViewManagement", "Win32_Foundation", "Win32_System_Com", "Win32_UI_Accessibility", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "=0.101.0", default-features = false, features = [
+    "Win32_Foundation",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_System_Threading",
+    "Win32_UI_Controls_Dialogs",
+    "Win32_UI_HiDpi",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+egui_kittest = { version = "=0.38.1", default-features = false }
+serde_json.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "nalar-prototype"
+path = "src/main.rs"
