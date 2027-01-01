@@ -10,12 +10,24 @@ use nalar_prototype::native_dialog::DIALOG_TITLE;
 use windows_sys::Win32::Foundation::{GetLastError, HWND, LPARAM, SetLastError};
 use windows_sys::Win32::UI::Controls::edt1;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    BM_CLICK, EnumChildWindows, EnumWindows, GetDlgCtrlID, GetWindowTextW,
+    BM_CLICK, EnumChildWindows, EnumWindows, GetClassNameW, GetDlgCtrlID, GetWindowTextW,
     GetWindowThreadProcessId, IDOK, IsWindow, IsWindowVisible, SMTO_ABORTIFHUNG, SMTO_BLOCK,
     SendMessageTimeoutW, WM_GETTEXT, WM_GETTEXTLENGTH, WM_SETTEXT,
 };
 
 const MESSAGE_TIMEOUT_MS: u32 = 5_000;
+
+#[allow(unsafe_code)]
+fn class_name(hwnd: HWND) -> String {
+    let mut buffer = [0u16; 256];
+    let capacity = i32::try_from(buffer.len()).expect("class capacity fits i32");
+    // SAFETY: buffer is writable for its exact capacity and hwnd is supplied by window enumeration.
+    let length = unsafe { GetClassNameW(hwnd, buffer.as_mut_ptr(), capacity) };
+    let length = usize::try_from(length)
+        .unwrap_or(0)
+        .min(buffer.len().saturating_sub(1));
+    String::from_utf16_lossy(&buffer[..length])
+}
 
 #[derive(Debug)]
 pub struct DialogEvidence {
@@ -152,15 +164,21 @@ unsafe extern "system" fn enumerate_control(hwnd: HWND, lparam: LPARAM) -> i32 {
     // SAFETY: EnumChildWindows receives the live ControlMatch pointer for this synchronous call.
     let context = unsafe { &mut *(lparam as *mut ControlMatch) };
     // SAFETY: GetDlgCtrlID accepts an HWND supplied by EnumChildWindows.
-    if unsafe { GetDlgCtrlID(hwnd) } != context.id {
-        return 1;
-    }
+    let control_id = unsafe { GetDlgCtrlID(hwnd) };
     let mut process_id = 0;
     // SAFETY: process_id is writable and hwnd is supplied by EnumChildWindows.
-    if unsafe { GetWindowThreadProcessId(hwnd, &mut process_id) } == 0
+    let pid_result = unsafe { GetWindowThreadProcessId(hwnd, &mut process_id) };
+    // SAFETY: IsWindowVisible accepts the enumerated HWND without a Rust dereference.
+    let visible = unsafe { IsWindowVisible(hwnd) };
+    println!(
+        "A009_DIALOG_DESCENDANT hwnd={} id={control_id} pid={process_id} pid_result={pid_result} visible={visible} class={}",
+        hwnd as usize,
+        class_name(hwnd),
+    );
+    if control_id != context.id
+        || pid_result == 0
         || process_id != context.process_id
-        // SAFETY: IsWindowVisible accepts the enumerated HWND without a Rust dereference.
-        || unsafe { IsWindowVisible(hwnd) } == 0
+        || visible == 0
     {
         return 1;
     }
@@ -266,8 +284,9 @@ pub fn open_file(
     let title = DIALOG_TITLE.encode_utf16().collect::<Vec<_>>();
     let dialog = wait_for_dialog(child, process_id, &title, timeout)?;
     println!(
-        "A009_DIALOG_FOUND pid={process_id} hwnd={}",
-        dialog as usize
+        "A009_DIALOG_FOUND pid={process_id} hwnd={} class={}",
+        dialog as usize,
+        class_name(dialog),
     );
     set_and_verify_path(dialog, path)?;
     println!(
