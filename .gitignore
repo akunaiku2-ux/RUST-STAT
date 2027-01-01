@@ -37,3 +37,8 @@ Thumbs.db
 
 # Caches of the Markdown linter.
 .rumdl_cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/

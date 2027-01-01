@@ -4,7 +4,7 @@
 //! statistics of one weighted sample, `frame` reads variables, case weights and split groups.
 
 mod anova;
-mod assumptions;
+pub mod assumptions;
 pub mod causal_did;
 pub mod causal_experiment;
 pub mod causal_matching;
@@ -13,8 +13,8 @@ pub mod causal_sdid;
 pub mod cluster;
 mod comparison;
 pub mod corr;
-mod crosstabs;
-mod descriptives;
+pub mod crosstabs;
+pub mod descriptives;
 pub mod diag;
 pub mod dimred;
 pub mod discriminant;
