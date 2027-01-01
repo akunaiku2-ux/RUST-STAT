@@ -1048,6 +1048,22 @@ fn clipboard_sequence() -> u32 {
     unsafe { windows_sys::Win32::System::DataExchange::GetClipboardSequenceNumber() }
 }
 
+fn json_chunks(text: &str) -> Vec<String> {
+    const MAX_BYTES: usize = 1_000;
+    let mut chunks = Vec::new();
+    let mut current = String::new();
+    for character in text.chars() {
+        if !current.is_empty() && current.len() + character.len_utf8() > MAX_BYTES {
+            chunks.push(std::mem::take(&mut current));
+        }
+        current.push(character);
+    }
+    if !current.is_empty() {
+        chunks.push(current);
+    }
+    chunks
+}
+
 fn disabled_smoke_files(evidence_dir: &Path) -> Result<Vec<String>, String> {
     let mut files = Vec::new();
     for entry in std::fs::read_dir(evidence_dir)
@@ -1160,7 +1176,20 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
     std::fs::write(&path, &bytes).map_err(|error| format!("write UIA evidence: {error}"))?;
     let compact = serde_json::to_string(&inspection.report)
         .map_err(|error| format!("encode compact UIA evidence: {error}"))?;
-    println!("A009_UIA_JSON {compact}");
+    let chunks = json_chunks(&compact);
+    println!(
+        "A009_UIA_JSON_META bytes={} sha256={} chunks={}",
+        compact.len(),
+        sha256_hex(compact.as_bytes()),
+        chunks.len()
+    );
+    for (index, chunk) in chunks.iter().enumerate() {
+        println!(
+            "A009_UIA_JSON_CHUNK {}/{} {chunk}",
+            index + 1,
+            chunks.len()
+        );
+    }
     println!(
         "A009_UIA target={triple} pid={process_id} initial_elements={} after_elements={} required_initial={} required_after={} live=Polite focus_verified=true invoke_verified=true clean_close={clean_close} smoke=0 clipboard_unchanged=true binary_sha256={binary_sha256} bytes={} sha256={} evidence={}",
         inspection.initial_elements,
@@ -1268,6 +1297,16 @@ mod tests {
                 "{name}={value:?} must fail closed"
             );
         }
+    }
+
+    #[test]
+    fn json_chunks_preserve_exact_utf8_and_bounded_line_lengths() {
+        let text = format!("{{\"label\":\"{}\",\"items\":[1,2,3]}}", "×".repeat(1_200));
+        let chunks = json_chunks(&text);
+        assert!(chunks.len() > 1);
+        assert!(chunks.iter().all(|chunk| chunk.len() <= 1_000));
+        assert_eq!(chunks.concat(), text);
+        assert!(json_chunks("").is_empty());
     }
 
     #[test]
