@@ -173,7 +173,7 @@ pub fn little_mcar(rows: &[Vec<f64>]) -> Option<LittleMcar> {
             }
         }
     }
-    let n: f64 = patterns.iter().map(|pat| pat.rows.len()).sum::<f64>();
+    let n: f64 = patterns.iter().map(|pat| pat.rows.len() as f64).sum();
     let mut ll = log_likelihood(rows, &patterns, &mean, &sigma)?;
     let mut iterations = 0;
     let mut converged = false;
