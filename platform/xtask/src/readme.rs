@@ -98,10 +98,10 @@ fn svg_assets(root: &Path) -> Vec<String> {
     };
     for entry in entries.flatten() {
         let path = entry.path();
-        if path.extension().and_then(|e| e.to_str()) == Some("svg") {
-            if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
-                names.push(name.to_string());
-            }
+        if path.extension().and_then(|e| e.to_str()) == Some("svg")
+            && let Some(name) = path.file_name().and_then(|n| n.to_str())
+        {
+            names.push(name.to_string());
         }
     }
     names.sort();
@@ -176,7 +176,11 @@ fn check_svg(path: &str, size: usize, text: &str, outcome: &mut Outcome) {
         );
     }
     if let Some(hit) = inline_handler(&lower) {
-        outcome.problem(Some(path), None, format!("holds the inline handler `{hit}`"));
+        outcome.problem(
+            Some(path),
+            None,
+            format!("holds the inline handler `{hit}`"),
+        );
     }
     match text_chunks(text) {
         Ok(chunks) => {
@@ -230,10 +234,7 @@ fn text_chunks(source: &str) -> Result<Vec<String>, String> {
     let mut chunks: Vec<String> = Vec::new();
     let mut depth = 0usize;
     let mut rest = source;
-    loop {
-        let Some(open) = rest.find('<') else {
-            break;
-        };
+    while let Some(open) = rest.find('<') {
         if depth > 0 {
             chunks.push(rest[..open].to_string());
         }
@@ -361,7 +362,7 @@ fn check_links(root: &Path, content: &str, outcome: &mut Outcome) {
 
 /// Strips fragments and queries; `None` for remote, anchor and scheme targets.
 fn relative_path(target: &str) -> Option<String> {
-    let token = target.trim().split_whitespace().next()?;
+    let token = target.split_whitespace().next()?;
     if token.is_empty()
         || token.starts_with("http://")
         || token.starts_with("https://")
@@ -582,7 +583,8 @@ mod tests {
 
     #[test]
     fn the_svg_walk_collects_copy_and_catches_structure() {
-        let source = "<svg><title>Judul</title><text>Nalar</text><g><text>lanjutan</text></g></svg>";
+        let source =
+            "<svg><title>Judul</title><text>Nalar</text><g><text>lanjutan</text></g></svg>";
         let chunks = text_chunks(source).unwrap();
         assert_eq!(chunks, ["Judul", "Nalar", "lanjutan"]);
         assert!(text_chunks("<svg><g></svg>").is_err());
@@ -592,7 +594,8 @@ mod tests {
 
     #[test]
     fn comments_and_self_closing_tags_pass_the_walk() {
-        let source = "<svg><!-- catatan > dengan tanda --><path d=\"M 0 0\"/><text>isi</text></svg>";
+        let source =
+            "<svg><!-- catatan > dengan tanda --><path d=\"M 0 0\"/><text>isi</text></svg>";
         assert_eq!(text_chunks(source).unwrap(), ["isi"]);
     }
 
