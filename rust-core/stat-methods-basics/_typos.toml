@@ -32,3 +32,6 @@ MIS = "MIS"
 sav = "sav"
 sintaks = "sintaks"
 skalar = "skalar"
+# Indonesian words in general.anova strings (C-205).
+ortogonal = "ortogonal"
+polinomial = "polinomial"

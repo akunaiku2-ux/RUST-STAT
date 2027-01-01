@@ -221,7 +221,7 @@ fn matrix(
         } else if between_of[spos] != bcode {
             return Err(reason_unbalanced());
         }
-        let tpos = match times.iter().position(|t| *t == wcode) {
+        let time_pos = match times.iter().position(|t| *t == wcode) {
             Some(pos) => pos,
             None => {
                 times.push(wcode);
@@ -231,13 +231,13 @@ fn matrix(
                 times.len() - 1
             }
         };
-        if cells[spos].len() <= tpos {
-            cells[spos].resize(tpos + 1, None);
+        if cells[spos].len() <= time_pos {
+            cells[spos].resize(time_pos + 1, None);
         }
-        if cells[spos][tpos].is_some() {
+        if cells[spos][time_pos].is_some() {
             return Err(reason_unbalanced());
         }
-        cells[spos][tpos] = Some(value);
+        cells[spos][time_pos] = Some(value);
     }
     if subjects.len() < 2 || times.len() < 2 {
         return Err(reason_unbalanced());
