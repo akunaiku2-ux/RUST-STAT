@@ -195,17 +195,17 @@ impl Method for MantelHaenszel {
         let mut tests = table(
             cx,
             "tests",
-            w("Uji Cochran–Mantel–Haenszel", "Cochran–Mantel–Haenszel test"),
+            w(
+                "Uji Cochran–Mantel–Haenszel",
+                "Cochran–Mantel–Haenszel test",
+            ),
             lead,
         )
         .column(Column::num("statistic", w("Statistik", "Statistic"), 3))
         .column(Column::int("df", w("db", "df")))
         .column(Column::p("p", w("p", "p")));
         let limit = |key: &str, id: &str, en: &str| {
-            let label = Words::new(
-                format!("{id} {confidence}%"),
-                format!("{en} {confidence}%"),
-            );
+            let label = Words::new(format!("{id} {confidence}%"), format!("{en} {confidence}%"));
             Column::num(key, label, 3)
         };
         let (first, second) = (&arms.names[exposed], &arms.names[other]);
@@ -239,9 +239,7 @@ impl Method for MantelHaenszel {
                     continue;
                 }
                 match (arm_codes[case], outcome_codes[case], stratum_codes[case]) {
-                    (Some(arm), Some(outcome), Some(s)) => {
-                        weights[s][arm][outcome].push(weight)
-                    }
+                    (Some(arm), Some(outcome), Some(s)) => weights[s][arm][outcome].push(weight),
                     _ => incomplete.push(weight),
                 }
             }
@@ -278,10 +276,7 @@ impl Method for MantelHaenszel {
                     c.into(),
                     d.into(),
                     n.into(),
-                    cell(
-                        a * d / (b * c),
-                        if n == 0.0 { &no_cases } else { &empty },
-                    ),
+                    cell(a * d / (b * c), if n == 0.0 { &no_cases } else { &empty }),
                 ]);
                 strata_table.row(row);
                 if n == 0.0 {

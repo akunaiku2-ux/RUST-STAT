@@ -82,7 +82,8 @@ impl Method for CohensKappa {
             request.role(SECOND),
             &mut report,
         );
-        if let (Some(first), Some(second)) = (request.role(FIRST).first(), request.role(SECOND).first())
+        if let (Some(first), Some(second)) =
+            (request.role(FIRST).first(), request.role(SECOND).first())
         {
             let level_values = |name: &str| {
                 cx.data
@@ -135,10 +136,7 @@ impl Method for CohensKappa {
         let mut result = result_of(self.descriptor());
         let groups = groups(cx, &mut result);
         let limit = |key: &str, id: &str, en: &str| {
-            let label = Words::new(
-                format!("{id} {confidence}%"),
-                format!("{en} {confidence}%"),
-            );
+            let label = Words::new(format!("{id} {confidence}%"), format!("{en} {confidence}%"));
             Column::num(key, label, 3)
         };
         let mut measures = table(
@@ -183,14 +181,13 @@ impl Method for CohensKappa {
             );
             let (observed, expected) = if n > 0.0 {
                 let observed = sum(&(0..k).map(|i| cells[i][i]).collect::<Vec<_>>()) / n;
-                let expected = sum(
-                    &counts
-                        .row_totals
-                        .iter()
-                        .zip(&columns)
-                        .map(|(r, c)| r * c)
-                        .collect::<Vec<_>>(),
-                ) / (n * n);
+                let expected = sum(&counts
+                    .row_totals
+                    .iter()
+                    .zip(&columns)
+                    .map(|(r, c)| r * c)
+                    .collect::<Vec<_>>())
+                    / (n * n);
                 (observed, expected)
             } else {
                 (f64::NAN, f64::NAN)
@@ -229,18 +226,16 @@ impl Method for CohensKappa {
                 }
                 let centre = kappa - expected * complement;
                 let terms = sum(&term_a) + complement * complement * sum(&term_b);
-                let variance = (terms - centre * centre) / ((1.0 - expected) * (1.0 - expected) * n);
-                let null_terms = sum(
-                    &row_shares
-                        .iter()
-                        .zip(&column_shares)
-                        .zip(&thetas)
-                        .map(|((r, c), t)| r * c * t)
-                        .collect::<Vec<_>>(),
-                );
-                let null_variance =
-                    (expected + expected * expected - null_terms)
-                        / ((1.0 - expected) * (1.0 - expected) * n);
+                let variance =
+                    (terms - centre * centre) / ((1.0 - expected) * (1.0 - expected) * n);
+                let null_terms = sum(&row_shares
+                    .iter()
+                    .zip(&column_shares)
+                    .zip(&thetas)
+                    .map(|((r, c), t)| r * c * t)
+                    .collect::<Vec<_>>());
+                let null_variance = (expected + expected * expected - null_terms)
+                    / ((1.0 - expected) * (1.0 - expected) * n);
                 (variance.max(0.0).sqrt(), null_variance.max(0.0).sqrt())
             } else {
                 (f64::NAN, f64::NAN)
@@ -249,10 +244,7 @@ impl Method for CohensKappa {
                 (true, true) => {
                     let z = Normal::standard().upper_quantile(outside / 2.0);
                     let reach = z * standard_error;
-                    (
-                        (kappa - reach).max(-1.0),
-                        (kappa + reach).min(1.0),
-                    )
+                    ((kappa - reach).max(-1.0), (kappa + reach).min(1.0))
                 }
                 (true, false) => (kappa, kappa),
                 (false, _) => (f64::NAN, f64::NAN),

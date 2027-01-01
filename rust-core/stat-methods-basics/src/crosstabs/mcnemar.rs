@@ -168,10 +168,7 @@ impl Method for McNemar {
             .column(Column::int("df", w("db", "df")))
             .column(Column::p("p", w("p", "p")));
         let limit = |key: &str, id: &str, en: &str| {
-            let label = Words::new(
-                format!("{id} {confidence}%"),
-                format!("{en} {confidence}%"),
-            );
+            let label = Words::new(format!("{id} {confidence}%"), format!("{en} {confidence}%"));
             Column::num(key, label, 3)
         };
         let mut effects = table(
@@ -258,10 +255,7 @@ impl Method for McNemar {
             let (low, high) = if odds_interval == "woolf" {
                 let z = Normal::standard().upper_quantile(outside / 2.0);
                 let spread = (1.0 / b + 1.0 / c).sqrt();
-                (
-                    odds * libm::exp(-z * spread),
-                    odds * libm::exp(z * spread),
-                )
+                (odds * libm::exp(-z * spread), odds * libm::exp(z * spread))
             } else {
                 let (lo, hi) = Interval::ClopperPearson.limits(b, discordant, outside);
                 (lo / (1.0 - lo), hi / (1.0 - hi))

@@ -36,10 +36,7 @@ fn published_values() {
     assert_printed(kappa, "0.581340");
     assert_printed(low, "0.321417");
     assert_printed(high, "0.841263");
-    assert_printed(
-        measure(&result, "Standard error of kappa").0,
-        "0.132616",
-    );
+    assert_printed(measure(&result, "Standard error of kappa").0, "0.132616");
     let tests = table(&result, "tests");
     assert_printed(numbers(tests, "statistic")[0], "4.157060");
     assert_close(numbers(tests, "p")[0], 3.22369e-5, 1e-4);
@@ -49,10 +46,7 @@ fn published_values() {
     assert_printed(kappa, "0.466667");
     assert_printed(low, "0.153008");
     assert_printed(high, "0.780325");
-    assert_printed(
-        measure(&result, "Standard error of kappa").0,
-        "0.160033",
-    );
+    assert_printed(measure(&result, "Standard error of kappa").0, "0.160033");
     let tests = table(&result, "tests");
     assert_printed(numbers(tests, "statistic")[0], "2.579066");
     assert_printed(numbers(tests, "p")[0], "0.009907");

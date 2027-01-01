@@ -170,29 +170,22 @@ impl Method for CochranQ {
             missing.push(sum(&incomplete));
             let cases = sum(&weights);
             let totals: Vec<f64> = success_weights.iter().map(|w| sum(w)).collect();
-            let sum_r = sum(
-                &weights
-                    .iter()
-                    .zip(&row_sums)
-                    .map(|(w, r)| w * r)
-                    .collect::<Vec<_>>(),
-            );
-            let sum_r2 = sum(
-                &weights
-                    .iter()
-                    .zip(&row_sums)
-                    .map(|(w, r)| w * r * r)
-                    .collect::<Vec<_>>(),
-            );
+            let sum_r = sum(&weights
+                .iter()
+                .zip(&row_sums)
+                .map(|(w, r)| w * r)
+                .collect::<Vec<_>>());
+            let sum_r2 = sum(&weights
+                .iter()
+                .zip(&row_sums)
+                .map(|(w, r)| w * r * r)
+                .collect::<Vec<_>>());
             let total = sum(&totals);
             let squared = sum(&totals.iter().map(|t| t * t).collect::<Vec<_>>());
             let spread = k as f64 * squared - total * total;
             let denominator = k as f64 * sum_r - sum_r2;
 
-            let no_cases = w(
-                "tidak ada kasus yang lengkap",
-                "there is no complete case",
-            );
+            let no_cases = w("tidak ada kasus yang lengkap", "there is no complete case");
             for (j, name) in names.iter().enumerate() {
                 let mut row = split_cells(&group.split);
                 row.extend([
@@ -212,11 +205,7 @@ impl Method for CochranQ {
                 let p = ChiSquared::new((k - 1) as f64).map_or(f64::NAN, |d| d.sf(statistic));
                 [statistic, (k - 1) as f64, p].map(Cell::Number)
             } else {
-                let reason = if cases > 0.0 {
-                    &constant
-                } else {
-                    &no_cases
-                };
+                let reason = if cases > 0.0 { &constant } else { &no_cases };
                 [(); 3].map(|()| Cell::Undefined(reason.clone()))
             };
             let mut line = split_cells(&group.split);

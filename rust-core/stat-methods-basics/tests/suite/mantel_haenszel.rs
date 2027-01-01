@@ -18,7 +18,8 @@ fn analyse(strata: &[&[f64; 4]]) -> MethodResult {
 }
 
 fn analyse_with(strata: &[&[f64; 4]], request: &MethodRequest) -> MethodResult {
-    let (mut group, mut outcome, mut stratum, mut counts) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    let (mut group, mut outcome, mut stratum, mut counts) =
+        (Vec::new(), Vec::new(), Vec::new(), Vec::new());
     for (s, &[a, b, c, d]) in strata.iter().enumerate() {
         for (g, o, n) in [(1.0, 1.0, a), (1.0, 0.0, b), (0.0, 1.0, c), (0.0, 0.0, d)] {
             if n > 0.0 {
@@ -94,8 +95,14 @@ fn published_tables() {
     assert_printed(p, "0.000304");
     // The strata table lists the cells and each stratum's odds ratio.
     let strata_table = table(&analyse(STRATA_2), "strata");
-    assert_eq!(numbers(strata_table, "exposed_events"), [20.0, 15.0, 3.0, 12.0, 1.0]);
-    assert_eq!(numbers(strata_table, "cases"), [68.0, 45.0, 10.0, 27.0, 6.0]);
+    assert_eq!(
+        numbers(strata_table, "exposed_events"),
+        [20.0, 15.0, 3.0, 12.0, 1.0]
+    );
+    assert_eq!(
+        numbers(strata_table, "cases"),
+        [68.0, 45.0, 10.0, 27.0, 6.0]
+    );
     assert_printed(numbers(strata_table, "odds_ratio")[0], "3.4286");
 
     // The `mantelhaen.test` example with empty margins: the pooled ratio is exactly 7.
@@ -130,10 +137,7 @@ fn sparse_strata() {
 
 #[test]
 fn exchanged_categories_invert_the_ratio() {
-    let inverted = analyse_with(
-        STRATA_2,
-        &request().with_option("exposed", "first"),
-    );
+    let inverted = analyse_with(STRATA_2, &request().with_option("exposed", "first"));
     assert_printed(odds_row(&inverted).0, "0.2785");
     // Comparing the first outcome category instead also inverts it.
     let event = analyse_with(STRATA_2, &request().with_option("event", "first"));

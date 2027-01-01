@@ -83,7 +83,12 @@ fn with_two_variables_it_is_mcnemar() {
     // The paired table [[20, 8], [3, 12]] as subjects: 20 of (1,1), 8 of (1,0), 3 of (0,1),
     // 12 of (0,0). Cochran's Q with k = 2 is McNemar's uncorrected chi-squared.
     let mut rows: Vec<[f64; 2]> = Vec::new();
-    for (row, count) in [([1.0, 1.0], 20), ([1.0, 0.0], 8), ([0.0, 1.0], 3), ([0.0, 0.0], 12)] {
+    for (row, count) in [
+        ([1.0, 1.0], 20),
+        ([1.0, 0.0], 8),
+        ([0.0, 1.0], 3),
+        ([0.0, 0.0], 12),
+    ] {
         rows.extend(std::iter::repeat_n(row, count));
     }
     let references: Vec<&[f64]> = rows.iter().map(|row| row.as_slice()).collect();
@@ -138,12 +143,7 @@ fn constant_rows_and_missing() {
     let (statistic, _, p) = test_row(&analyse(rows));
     assert!(statistic.is_nan() && p.is_nan());
     // A case with a missing variable is left out of every condition.
-    let rows: &[&[f64]] = &[
-        &[1.0, 1.0],
-        &[1.0, 0.0],
-        &[0.0, 1.0],
-        &[f64::NAN, 1.0],
-    ];
+    let rows: &[&[f64]] = &[&[1.0, 1.0], &[1.0, 0.0], &[0.0, 1.0], &[f64::NAN, 1.0]];
     let result = analyse(rows);
     let conditions = table(&result, "conditions");
     assert_eq!(numbers(conditions, "cases"), [3.0, 3.0]);

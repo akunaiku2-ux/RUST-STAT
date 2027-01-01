@@ -98,10 +98,7 @@ fn profiles() {
     let cells = [&[101.0, 33.0], &[19.0, 47.0]];
     // SPSS and Stata report the exact test by default.
     for profile in [Profile::Spss, Profile::Stata] {
-        let result = run(
-            &dataset(crosstab(&cells)),
-            &request().with_profile(profile),
-        );
+        let result = run(&dataset(crosstab(&cells)), &request().with_profile(profile));
         assert_printed(test_row(&result).2, "0.070394");
     }
     let neutral = run(
@@ -122,11 +119,7 @@ fn undefined_and_fractional() {
     assert!(odds.is_nan() && low.is_nan());
     // One empty discordant cell: the exact test and the exact interval stay informative.
     let cells = [&[10.0, 0.0], &[3.0, 12.0]];
-    assert_close(
-        test_row(&analyse_with(&cells, "exact")).2,
-        0.25,
-        1e-12,
-    );
+    assert_close(test_row(&analyse_with(&cells, "exact")).2, 0.25, 1e-12);
     assert_eq!(odds_row(&analyse_with(&cells, "exact")).0, 0.0);
     // Fractional weights: the exact test refuses, the chi-squared forms still compute.
     let cells = [&[10.5, 3.5], &[1.5, 9.5]];
