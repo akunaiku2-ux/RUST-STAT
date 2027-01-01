@@ -746,8 +746,8 @@ impl Method for VarianceRatio {
             .column(Column::num("df1", w("dk1", "df1"), 1))
             .column(Column::num("df2", w("dk2", "df2"), 1))
             .column(Column::p("p", w("p", "p")))
-            .column(lower.bounded())
-            .column(upper.bounded());
+            .column(lower)
+            .column(upper);
         for set in &comparison.sets {
             cx.check_cancelled()?;
             let empty = Group {
@@ -897,16 +897,16 @@ impl Method for TwoProportionsZ {
         let mut result = result_of(self.descriptor());
         let client_groups = groups(cx, &mut result);
         let group_name = request.role(GROUP).first().cloned();
-        let mut rows: Vec<(
-            Vec<Cell>,
-            String,
-            f64,
-            f64,
-            f64,
-            f64,
-            f64,
-            Option<(f64, f64, f64, f64, f64)>,
-        )> = Vec::new();
+        struct TwoRow {
+            lead: Vec<Cell>,
+            x1: f64,
+            n1: f64,
+            x2: f64,
+            n2: f64,
+            missing: f64,
+            found: Option<(f64, f64, f64, f64, f64)>,
+        }
+        let mut rows: Vec<TwoRow> = Vec::new();
         for (index, group) in client_groups.iter().enumerate() {
             cx.progress((90 * index / client_groups.len().max(1)) as u8, "groups");
             cx.check_cancelled()?;
@@ -920,7 +920,7 @@ impl Method for TwoProportionsZ {
                 let mut lead = split_cells(&group.split);
                 lead.push(Cell::from(variable(&cx.data, name)));
                 let Some(gname) = &group_name else {
-                    rows.push((lead, String::new(), 0.0, 0.0, 0.0, 0.0, 0.0, None));
+                    rows.push(TwoRow { lead, x1: 0.0, n1: 0.0, x2: 0.0, n2: 0.0, missing: 0.0, found: None });
                     continue;
                 };
                 let gcolumn = group.data.column(gname).ok_or_else(|| unknown(gname))?;
@@ -934,7 +934,7 @@ impl Method for TwoProportionsZ {
                     }
                 }
                 if seen.len() < 2 {
-                    rows.push((lead, String::new(), 0.0, 0.0, 0.0, 0.0, 0.0, None));
+                    rows.push(TwoRow { lead, x1: 0.0, n1: 0.0, x2: 0.0, n2: 0.0, missing: 0.0, found: None });
                     continue;
                 }
                 let t1 = tally_filtered(group, name, &success, Some(&masks[0]))?;
@@ -956,8 +956,8 @@ impl Method for TwoProportionsZ {
         }
         let decimals = decimals_for(
             rows.iter()
-                .filter(|row| row.3 > 0.0)
-                .map(|row| row.2 / row.3),
+                .filter(|row| row.n1 > 0.0)
+                .map(|row| row.x1 / row.n1),
         )
         .max(3);
         let [lower, upper] = limit_columns(level_value, decimals);
@@ -989,7 +989,16 @@ impl Method for TwoProportionsZ {
             "proporsi gabungan harus tegas antara 0 dan 1",
             "the pooled proportion must be strictly between 0 and 1",
         );
-        for (lead, _name, x1, n1, x2, n2, missing, found) in rows {
+        for row in rows {
+            let TwoRow {
+                lead,
+                x1,
+                n1,
+                x2,
+                n2,
+                missing,
+                found,
+            } = row;
             let mut line = lead;
             line.push(x1.into());
             line.push(n1.into());

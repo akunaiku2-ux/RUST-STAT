@@ -19,7 +19,7 @@ Use it to test whether the proportion of a category is the same in two groups. T
 | Role | Key | Columns | Measurement level | Storage type |
 |---|---|---|---|---|
 | Variables | `variables` | 1 or more | any | any |
-| Group | `group` | 1 | any | any |
+| Group | `group` | 0 or 1 | any | any |
 
 ## Options
 

@@ -1,8 +1,8 @@
-# One-sample Hotelling's T2 test
+# One-sample Hotelling's T² test
 
 Method ID: `general.ttest.hotelling_t2`. Profiles: `neutral`, `spss`, `stata`.
 
-Tests whether the mean vector of several variables equals one value, the same for every variable, with Hotelling's T2 statistic.
+Tests whether the mean vector of several variables equals one value, the same for every variable, with Hotelling's T² statistic.
 
 ## When to use it
 
@@ -40,4 +40,4 @@ Use it to test whether the mean vector of several variables equals a single valu
 
 T3, compared with a second implementation that uses another algorithm.
 
-- Python twin in stats/ of this repository (NumPy/Cholesky recomputation; the ICSNP documentation of HotellingsT2 prints no values): hand data 10 by 3, T2 279.624079, F 72.495131; boundary calibration 0.046 at level 0.05 (P-101)
+- Python twin in stats/ of this repository (NumPy/Cholesky recomputation; the ICSNP documentation of HotellingsT2 prints no values): hand data 10 by 3, T² 279.624079, F 72.495131; boundary calibration 0.046 at level 0.05 (P-101)

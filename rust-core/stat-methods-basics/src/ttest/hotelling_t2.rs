@@ -38,7 +38,7 @@ fn hotelling(rows: &[Vec<f64>], mu0: f64) -> Option<(f64, f64, f64)> {
         .collect();
     let sol = chol.solve(&diff).ok()?;
     let t2 = nf * diff.iter().zip(&sol).map(|(d, s)| d * s).sum::<f64>();
-    if !(t2 >= 0.0) {
+    if t2.partial_cmp(&0.0) == Some(std::cmp::Ordering::Less) {
         return None;
     }
     let pf = p as f64;
