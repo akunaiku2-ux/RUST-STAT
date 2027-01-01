@@ -305,10 +305,10 @@ fn winsorised_mean(sample: &Sample, percent: f64) -> f64 {
     let after = |rank: f64| {
         let mut upto = 0.0;
         for &(value, weight) in &pairs {
+            upto += weight;
             if upto > rank * (1.0 + SLACK) {
                 return value;
             }
-            upto += weight;
         }
         pairs[pairs.len() - 1].0
     };
