@@ -14,7 +14,11 @@ use nalar_prototype::model::ClipboardPayload;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
+#[path = "support/native_dialog_driver.rs"]
+mod native_dialog_driver;
+
 const SMOKE_TIMEOUT: Duration = Duration::from_secs(120);
+const DIALOG_TIMEOUT: Duration = Duration::from_secs(45);
 
 fn target_triple() -> &'static str {
     match std::env::consts::ARCH {
@@ -49,27 +53,45 @@ fn only_png(directory: &Path) -> PathBuf {
 
 #[test]
 fn real_binary_verifies_native_clipboard_and_rendered_pixels() {
+    // Run sequentially: both modes publish and independently read the process-wide OS clipboard.
+    verify_real_binary("launch", "1");
+    verify_real_binary("dialog", "dialog");
+}
+
+fn verify_real_binary(lane: &str, smoke: &str) {
     let triple = target_triple();
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../..")
         .canonicalize()
         .expect("canonicalize workspace root");
-    let evidence_dir = root.join("target/dist").join(triple).join("a009-prototype");
+    let evidence_dir = root
+        .join("target/dist")
+        .join(triple)
+        .join("a009-prototype")
+        .join(lane);
     if evidence_dir.exists() {
         std::fs::remove_dir_all(&evidence_dir).expect("remove stale prototype evidence");
     }
     std::fs::create_dir_all(&evidence_dir).expect("create prototype evidence directory");
+    let fixture_path = evidence_dir.join("dialog-Ā.txt");
+    let fixture_bytes = "name\tvalue\nĀ\t42\n".as_bytes();
+    if smoke == "dialog" {
+        std::fs::write(&fixture_path, fixture_bytes).expect("write native dialog fixture");
+    }
 
     let started = Instant::now();
     let mut child = Command::new(env!("CARGO_BIN_EXE_nalar-prototype"))
         .current_dir(&root)
-        .env("NALAR_PROTOTYPE_SMOKE", "1")
+        .env("NALAR_PROTOTYPE_SMOKE", smoke)
         .env("NALAR_RENDERER", "software")
         .env("NALAR_EVIDENCE_DIR", &evidence_dir)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
         .expect("launch the real nalar-prototype binary");
+    let dialog_result = (smoke == "dialog").then(|| {
+        native_dialog_driver::open_file(&mut child, &fixture_path, DIALOG_TIMEOUT)
+    });
     let exited = loop {
         if child
             .try_wait()
@@ -83,14 +105,34 @@ fn real_binary_verifies_native_clipboard_and_rendered_pixels() {
         }
         thread::sleep(Duration::from_millis(100));
     };
-    if !exited {
-        child.kill().expect("kill timed-out nalar-prototype");
+    let dialog_failed = dialog_result
+        .as_ref()
+        .is_some_and(|result| result.is_err());
+    if !exited || dialog_failed {
+        if child
+            .try_wait()
+            .expect("poll nalar-prototype before cleanup")
+            .is_none()
+        {
+            child.kill().expect("kill failed or timed-out nalar-prototype");
+        }
     }
     let process = child
         .wait_with_output()
         .expect("collect nalar-prototype process output");
     let stdout = String::from_utf8_lossy(&process.stdout);
     let stderr = String::from_utf8_lossy(&process.stderr);
+    let dialog_evidence = dialog_result.transpose().unwrap_or_else(|error| {
+        panic!("native dialog automation failed: {error}; stdout:\n{stdout}\nstderr:\n{stderr}")
+    });
+    if let Some(evidence) = &dialog_evidence {
+        println!(
+            "A009_DIALOG target={triple} pid={} hwnd={} path={}",
+            evidence.process_id,
+            evidence.hwnd,
+            evidence.path.display(),
+        );
+    }
     if !exited {
         println!(
             "A009_SMOKE_TIMEOUT target={triple} elapsed_ms={} stdout:\n{stdout}\nstderr:\n{stderr}",
@@ -160,6 +202,25 @@ fn real_binary_verifies_native_clipboard_and_rendered_pixels() {
         Some(u64::from(raster.height()))
     );
     assert_eq!(metadata["sha256"].as_str(), Some(hash.as_str()));
+    if smoke == "dialog" {
+        let expected_name = fixture_path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .expect("UTF-8 dialog fixture name");
+        assert_eq!(metadata["document"]["name"].as_str(), Some(expected_name));
+        assert_eq!(
+            metadata["document"]["bytes"].as_u64(),
+            Some(fixture_bytes.len() as u64)
+        );
+        assert_eq!(
+            metadata["document"]["sha256"].as_str(),
+            Some(sha256_hex(fixture_bytes).as_str())
+        );
+        assert!(dialog_evidence.is_some());
+    } else {
+        assert!(metadata["document"].is_null());
+        assert!(dialog_evidence.is_none());
+    }
     assert!(
         metadata["adapter"]
             .as_str()
@@ -210,6 +271,11 @@ fn real_binary_verifies_native_clipboard_and_rendered_pixels() {
         clipboard["kind"].as_str(),
         Some("native-clipboard-round-trip")
     );
+    assert_eq!(
+        clipboard["revision"].as_u64().and_then(|revision| revision.checked_add(1)),
+        metadata["revision"].as_u64(),
+        "clipboard and PNG must belong to the same capture cycle"
+    );
     let intended = ClipboardPayload {
         text: clipboard["text"]
             .as_str()
@@ -249,7 +315,7 @@ fn real_binary_verifies_native_clipboard_and_rendered_pixels() {
         Some(u64::from(verified.html_format))
     );
     println!(
-        "A009_CLIPBOARD target={triple} text_bytes={} html_bytes={} html_format={} text_sha256={} html_sha256={} evidence={}",
+        "A009_CLIPBOARD target={triple} lane={lane} text_bytes={} html_bytes={} html_format={} text_sha256={} html_sha256={} evidence={}",
         expected_text.len(),
         expected_html.len(),
         verified.html_format,
@@ -259,7 +325,7 @@ fn real_binary_verifies_native_clipboard_and_rendered_pixels() {
     );
 
     println!(
-        "A009_SMOKE target={triple} launch_to_exit_ms={} png={} bytes={} sha256={} width={} height={} sampled_colours={} adapter={} backend={} device_type=Cpu metadata={} adapter_log={}",
+        "A009_SMOKE target={triple} lane={lane} launch_to_exit_ms={} png={} bytes={} sha256={} width={} height={} sampled_colours={} adapter={} backend={} device_type=Cpu document_sha256={} metadata={} adapter_log={}",
         started.elapsed().as_millis(),
         png_path.display(),
         png_bytes.len(),
@@ -269,6 +335,7 @@ fn real_binary_verifies_native_clipboard_and_rendered_pixels() {
         colours.len(),
         adapter["name"].as_str().unwrap_or("unnamed"),
         adapter["backend"].as_str().unwrap_or("unknown"),
+        metadata["document"]["sha256"].as_str().unwrap_or("none"),
         metadata_path.display(),
         adapter_path.display(),
     );

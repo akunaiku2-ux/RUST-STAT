@@ -18,14 +18,34 @@ fn lock_log(log: &AdapterLog) -> std::sync::MutexGuard<'_, Vec<AdapterRecord>> {
     log.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
-pub fn smoke_from_env() -> Result<bool, String> {
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SmokeMode {
+    Disabled,
+    Launch,
+    Dialog,
+}
+
+impl SmokeMode {
+    fn parse(value: &str) -> Option<Self> {
+        match value {
+            "0" => Some(Self::Disabled),
+            "1" | "launch" => Some(Self::Launch),
+            "dialog" => Some(Self::Dialog),
+            _ => None,
+        }
+    }
+
+    fn enabled(self) -> bool {
+        self != Self::Disabled
+    }
+}
+
+pub fn smoke_from_env() -> Result<SmokeMode, String> {
     match std::env::var("NALAR_PROTOTYPE_SMOKE") {
-        Ok(value) if value == "1" => Ok(true),
-        Ok(value) if value == "0" => Ok(false),
-        Ok(value) => Err(format!(
-            "invalid NALAR_PROTOTYPE_SMOKE={value:?}; use 0 or 1"
-        )),
-        Err(std::env::VarError::NotPresent) => Ok(false),
+        Ok(value) => SmokeMode::parse(&value).ok_or_else(|| {
+            format!("invalid NALAR_PROTOTYPE_SMOKE={value:?}; use 0, 1, launch, or dialog")
+        }),
+        Err(std::env::VarError::NotPresent) => Ok(SmokeMode::Disabled),
         Err(std::env::VarError::NotUnicode(_)) => {
             Err("NALAR_PROTOTYPE_SMOKE is not valid Unicode".to_owned())
         }
@@ -179,7 +199,8 @@ pub struct PrototypeApp {
     last_accent: [u8; 3],
     last_font_scale: f32,
     last_renderer: RendererPreference,
-    smoke: bool,
+    smoke: SmokeMode,
+    smoke_dialog_requested: bool,
     smoke_capture_requested: bool,
     smoke_close: bool,
 }
@@ -190,12 +211,12 @@ impl PrototypeApp {
         output_dir: PathBuf,
         renderer: RendererPreference,
         adapter_log: AdapterLog,
-        smoke: bool,
+        smoke: SmokeMode,
     ) -> Result<Self, String> {
         let (mut host, events) =
             EframeHost::new(ctx.clone(), output_dir).map_err(|error| error.message)?;
         #[cfg(target_os = "windows")]
-        host.set_clipboard_evidence(smoke);
+        host.set_clipboard_evidence(smoke.enabled());
         let state = AppState {
             renderer,
             ..AppState::default()
@@ -229,6 +250,7 @@ impl PrototypeApp {
             last_font_scale: 1.0,
             last_renderer: renderer,
             smoke,
+            smoke_dialog_requested: false,
             smoke_capture_requested: false,
             smoke_close: false,
         })
@@ -299,7 +321,7 @@ impl PrototypeApp {
                     );
                     self.state.notice = Notice::Artifact(message.clone());
                     self.diagnostics.host_reports.push(message);
-                    if self.smoke && kind == "PNG" {
+                    if self.smoke.enabled() && kind == "PNG" {
                         self.smoke_close = true;
                     }
                 }
@@ -307,7 +329,7 @@ impl PrototypeApp {
                     let message = format!("artifact rev={revision} failed: {error}");
                     self.state.notice = Notice::Error(message.clone());
                     self.diagnostics.host_reports.push(message);
-                    if self.smoke {
+                    if self.smoke.enabled() {
                         self.smoke_close = true;
                     }
                 }
@@ -367,13 +389,20 @@ impl PrototypeApp {
     fn execute_effect(&mut self, effect: Effect, pending: &mut Vec<Intent>) {
         match effect {
             Effect::None => {}
-            Effect::Copy(payload) => match self.host.copy_clipboard(payload, self.state.revision) {
-                Ok(report) => self.record_report(report),
-                Err(error) => {
-                    self.record_error(error.clone());
-                    pending.push(Intent::HostError(error.message));
+            Effect::Copy(payload, cell_count) => {
+                match self.host.copy_clipboard(payload, self.state.revision) {
+                    Ok(report) => {
+                        if report.capability == HostCapability::Native {
+                            pending.push(Intent::CopySucceeded(cell_count));
+                        }
+                        self.record_report(report);
+                    }
+                    Err(error) => {
+                        self.record_error(error.clone());
+                        pending.push(Intent::HostError(error.message));
+                    }
                 }
-            },
+            }
             Effect::OpenFileDialog => match self.host.open_file_dialog() {
                 Ok(path) => pending.push(Intent::FileDialogResult(Ok(path))),
                 Err(error) => {
@@ -442,11 +471,19 @@ impl eframe::App for PrototypeApp {
         #[cfg(not(target_os = "windows"))]
         let _ = frame;
         let started = Instant::now();
-        let mut intents = self.poll_events();
+        // Apply worker events before painting so a loaded document is visible in the captured frame.
+        let pending = self.poll_events();
+        self.process_intents(pending);
         self.report_adapters();
+        let mut intents = Vec::new();
         self.diagnostics.visible_cells =
             ui::show(root, &self.state, &self.diagnostics, &mut intents);
-        if self.smoke && !self.smoke_capture_requested {
+        if self.smoke == SmokeMode::Dialog && !self.smoke_dialog_requested {
+            self.smoke_dialog_requested = true;
+            intents.push(Intent::OpenFileDialog);
+        }
+        let capture_ready = self.smoke != SmokeMode::Dialog || self.state.document.is_some();
+        if self.smoke.enabled() && capture_ready && !self.smoke_capture_requested {
             self.smoke_capture_requested = true;
             #[cfg(target_os = "windows")]
             intents.push(Intent::CopyVisible);
@@ -532,6 +569,19 @@ mod tests {
             adapter_rank(&dx12_gpu, RendererPreference::Vulkan, true),
             None
         );
+    }
+
+    #[test]
+    fn smoke_mode_parser_is_explicit_and_fail_closed() {
+        assert_eq!(SmokeMode::parse("0"), Some(SmokeMode::Disabled));
+        assert_eq!(SmokeMode::parse("1"), Some(SmokeMode::Launch));
+        assert_eq!(SmokeMode::parse("launch"), Some(SmokeMode::Launch));
+        assert_eq!(SmokeMode::parse("dialog"), Some(SmokeMode::Dialog));
+        assert_eq!(SmokeMode::parse("true"), None);
+        assert_eq!(SmokeMode::parse(""), None);
+        assert!(!SmokeMode::Disabled.enabled());
+        assert!(SmokeMode::Launch.enabled());
+        assert!(SmokeMode::Dialog.enabled());
     }
 
     #[test]

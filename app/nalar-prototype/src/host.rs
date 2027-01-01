@@ -465,8 +465,23 @@ fn write_png(
     }
     let path = output_dir.join(format!("prototype-{}.png", request.revision));
     let (kind, path, hash) = write_and_describe("PNG", &path, &bytes, request.revision)?;
+    let document = request.document.as_ref().map_or_else(
+        || "null".to_owned(),
+        |document| {
+            let document_hash = Sha256::digest(document.text.as_bytes())
+                .iter()
+                .map(|byte| format!("{byte:02x}"))
+                .collect::<String>();
+            format!(
+                "{{\"name\":{},\"bytes\":{},\"sha256\":\"{}\"}}",
+                json_string(&document.name),
+                document.text.len(),
+                document_hash,
+            )
+        },
+    );
     let metadata = format!(
-        "{{\"kind\":\"rendered-png\",\"revision\":{},\"renderer\":\"{}\",\"adapter\":{},\"locale\":\"{}\",\"font_scale\":{},\"width\":{},\"height\":{},\"sha256\":\"{}\",\"note\":\"real eframe readback; not a hardware performance claim\"}}\n",
+        "{{\"kind\":\"rendered-png\",\"revision\":{},\"renderer\":\"{}\",\"adapter\":{},\"locale\":\"{}\",\"font_scale\":{},\"width\":{},\"height\":{},\"sha256\":\"{}\",\"document\":{},\"note\":\"real eframe readback; not a hardware performance claim\"}}\n",
         request.revision,
         request.renderer.as_str(),
         json_string(&request.adapter),
@@ -478,6 +493,7 @@ fn write_png(
         width,
         height,
         hash,
+        document,
     );
     let metadata_path = output_dir.join(format!("prototype-{}.json", request.revision));
     std::fs::write(&metadata_path, metadata)
@@ -632,7 +648,7 @@ mod tests {
     }
 
     #[test]
-    fn png_adapter_rejects_invalid_dimensions_without_panicking() {
+    fn png_adapter_binds_document_metadata_to_rendered_evidence() {
         let image = Arc::new(egui::ColorImage::new([1, 1], vec![Color32::WHITE]));
         let request = CaptureRequest {
             revision: 1,
@@ -642,11 +658,29 @@ mod tests {
             font_scale: 1.0,
             viewport: GridViewport::default(),
             adapter: "test-adapter".to_owned(),
+            document: Some(crate::model::Document {
+                name: "dialog-Ā.txt".to_owned(),
+                text: "hello".to_owned(),
+            }),
         };
         let directory =
             std::env::temp_dir().join(format!("nalar-prototype-host-test-{}", std::process::id()));
-        let result = write_png(&directory, image, &request);
-        assert!(result.is_ok());
+        let _ = std::fs::remove_dir_all(&directory);
+        write_png(&directory, image, &request).expect("write PNG and document metadata");
+        let metadata: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(directory.join("prototype-1.json")).expect("read PNG metadata"),
+        )
+        .expect("parse PNG metadata");
+        let expected_hash = Sha256::digest(b"hello")
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect::<String>();
+        assert_eq!(metadata["document"]["name"].as_str(), Some("dialog-Ā.txt"));
+        assert_eq!(metadata["document"]["bytes"].as_u64(), Some(5));
+        assert_eq!(
+            metadata["document"]["sha256"].as_str(),
+            Some(expected_hash.as_str())
+        );
         let _ = std::fs::remove_dir_all(directory);
     }
 }

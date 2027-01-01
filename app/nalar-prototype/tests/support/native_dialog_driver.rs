@@ -1,0 +1,230 @@
+//! Minimal Win32 common-dialog driver for the real child process. This is not a UIA/accessibility test.
+
+use std::os::windows::ffi::OsStrExt as _;
+use std::path::{Path, PathBuf};
+use std::process::Child;
+use std::thread;
+use std::time::{Duration, Instant};
+
+use nalar_prototype::native_dialog::DIALOG_TITLE;
+use windows_sys::Win32::Foundation::{GetLastError, HWND, LPARAM, SetLastError};
+use windows_sys::Win32::UI::Controls::edt1;
+use windows_sys::Win32::UI::WindowsAndMessaging::{
+    BM_CLICK, EnumWindows, GetDlgItem, GetWindowTextW, GetWindowThreadProcessId, IDOK,
+    IsWindow, IsWindowVisible, SMTO_ABORTIFHUNG, SMTO_BLOCK, SendMessageTimeoutW, WM_GETTEXT,
+    WM_GETTEXTLENGTH, WM_SETTEXT,
+};
+
+const MESSAGE_TIMEOUT_MS: u32 = 5_000;
+
+#[derive(Debug)]
+pub struct DialogEvidence {
+    pub process_id: u32,
+    pub hwnd: usize,
+    pub path: PathBuf,
+}
+
+struct DialogMatch<'a> {
+    process_id: u32,
+    title: &'a [u16],
+    hwnd: Option<HWND>,
+}
+
+#[allow(unsafe_code)]
+unsafe extern "system" fn enumerate_dialog(hwnd: HWND, lparam: LPARAM) -> i32 {
+    // SAFETY: EnumWindows receives the live DialogMatch pointer for the duration of this synchronous call.
+    let context = unsafe { &mut *(lparam as *mut DialogMatch<'_>) };
+    let mut process_id = 0;
+    // SAFETY: process_id is writable; hwnd is supplied by EnumWindows.
+    if unsafe { GetWindowThreadProcessId(hwnd, &mut process_id) } == 0
+        || process_id != context.process_id
+        // SAFETY: IsWindowVisible accepts the enumerated HWND without a Rust dereference.
+        || unsafe { IsWindowVisible(hwnd) } == 0
+    {
+        return 1;
+    }
+    let mut buffer = [0u16; 512];
+    // SAFETY: buffer is writable for its exact capacity and hwnd is a live enumerated window.
+    let capacity = i32::try_from(buffer.len()).expect("dialog title capacity fits i32");
+    let length = unsafe { GetWindowTextW(hwnd, buffer.as_mut_ptr(), capacity) };
+    if length <= 0 {
+        return 1;
+    }
+    let length = usize::try_from(length).expect("positive window title length");
+    if buffer.get(..length) != Some(context.title) {
+        return 1;
+    }
+    context.hwnd = Some(hwnd);
+    0
+}
+
+#[allow(unsafe_code)]
+fn find_dialog(process_id: u32, title: &[u16]) -> Result<Option<HWND>, String> {
+    let mut context = DialogMatch {
+        process_id,
+        title,
+        hwnd: None,
+    };
+    // SAFETY: SetLastError has no preconditions and affects only the calling test thread.
+    unsafe { SetLastError(0) };
+    // SAFETY: the callback and context pointer remain valid for this synchronous enumeration.
+    let result = unsafe {
+        EnumWindows(
+            Some(enumerate_dialog),
+            &mut context as *mut DialogMatch<'_> as LPARAM,
+        )
+    };
+    if result == 0 && context.hwnd.is_none() {
+        // SAFETY: GetLastError has no preconditions and is read immediately after EnumWindows.
+        let error = unsafe { GetLastError() };
+        return Err(format!("EnumWindows failed with Win32 error {error}"));
+    }
+    Ok(context.hwnd)
+}
+
+fn wait_for_dialog(
+    child: &mut Child,
+    process_id: u32,
+    title: &[u16],
+    timeout: Duration,
+) -> Result<HWND, String> {
+    let started = Instant::now();
+    loop {
+        if let Some(status) = child
+            .try_wait()
+            .map_err(|error| format!("cannot poll child before dialog: {error}"))?
+        {
+            return Err(format!("child exited with {status} before opening the file dialog"));
+        }
+        if let Some(hwnd) = find_dialog(process_id, title)? {
+            return Ok(hwnd);
+        }
+        if started.elapsed() >= timeout {
+            return Err(format!(
+                "native dialog title was not found for PID {process_id} within {timeout:?}"
+            ));
+        }
+        thread::sleep(Duration::from_millis(50));
+    }
+}
+
+#[allow(unsafe_code)]
+fn send_message(hwnd: HWND, message: u32, wparam: usize, lparam: LPARAM) -> Result<isize, String> {
+    let mut message_result = 0usize;
+    // SAFETY: SetLastError has no preconditions. SendMessageTimeoutW does not always set it, so
+    // clearing it makes the error read after a zero status meaningful.
+    unsafe { SetLastError(0) };
+    // SAFETY: hwnd is a live dialog control owned by the child. System messages below WM_USER are
+    // marshalled cross-process; every pointer refers to a live buffer for this synchronous call.
+    let status = unsafe {
+        SendMessageTimeoutW(
+            hwnd,
+            message,
+            wparam,
+            lparam,
+            SMTO_ABORTIFHUNG | SMTO_BLOCK,
+            MESSAGE_TIMEOUT_MS,
+            &mut message_result,
+        )
+    };
+    if status == 0 {
+        // SAFETY: GetLastError has no preconditions and is read immediately after the failed call.
+        let error = unsafe { GetLastError() };
+        return Err(format!(
+            "SendMessageTimeoutW(message={message}) failed or timed out with Win32 error {error}"
+        ));
+    }
+    let result = isize::try_from(message_result)
+        .map_err(|_| format!("message {message} result does not fit LRESULT"))?;
+    Ok(result)
+}
+
+#[allow(unsafe_code)]
+fn control(dialog: HWND, id: i32, name: &str) -> Result<HWND, String> {
+    // SAFETY: GetDlgItem accepts the live dialog HWND and a numeric control identifier.
+    let hwnd = unsafe { GetDlgItem(dialog, id) };
+    if hwnd.is_null() {
+        Err(format!("native dialog control {name} (ID {id}) was not found"))
+    } else {
+        Ok(hwnd)
+    }
+}
+
+fn set_and_verify_path(dialog: HWND, path: &Path) -> Result<(), String> {
+    let filename = control(dialog, i32::try_from(edt1).expect("edt1 fits i32"), "edt1")?;
+    let wide = path
+        .as_os_str()
+        .encode_wide()
+        .chain(std::iter::once(0))
+        .collect::<Vec<_>>();
+    let result = send_message(
+        filename,
+        WM_SETTEXT,
+        0,
+        wide.as_ptr() as LPARAM,
+    )?;
+    if result == 0 {
+        return Err("WM_SETTEXT rejected the native dialog path".to_owned());
+    }
+    let length = send_message(filename, WM_GETTEXTLENGTH, 0, 0)?;
+    let length = usize::try_from(length)
+        .ok()
+        .filter(|length| *length == wide.len() - 1)
+        .ok_or_else(|| format!("unexpected WM_GETTEXTLENGTH result {length}"))?;
+    let mut readback = vec![0u16; length + 1];
+    let copied = send_message(
+        filename,
+        WM_GETTEXT,
+        readback.len(),
+        readback.as_mut_ptr() as LPARAM,
+    )?;
+    let copied = usize::try_from(copied)
+        .ok()
+        .filter(|copied| *copied < readback.len())
+        .ok_or_else(|| format!("invalid WM_GETTEXT result {copied}"))?;
+    if readback.get(..copied) != wide.get(..wide.len() - 1) {
+        return Err("native dialog path readback differs from the fixture path".to_owned());
+    }
+    Ok(())
+}
+
+#[allow(unsafe_code)]
+fn wait_until_closed(child: &mut Child, dialog: HWND, timeout: Duration) -> Result<(), String> {
+    let started = Instant::now();
+    loop {
+        // SAFETY: IsWindow accepts the former dialog HWND without dereferencing it in Rust.
+        if unsafe { IsWindow(dialog) } == 0 {
+            return Ok(());
+        }
+        if let Some(status) = child
+            .try_wait()
+            .map_err(|error| format!("cannot poll child after dialog: {error}"))?
+        {
+            return Err(format!("child exited with {status} while the dialog remained open"));
+        }
+        if started.elapsed() >= timeout {
+            return Err("native dialog remained open after BM_CLICK(IDOK)".to_owned());
+        }
+        thread::sleep(Duration::from_millis(50));
+    }
+}
+
+pub fn open_file(
+    child: &mut Child,
+    path: &Path,
+    timeout: Duration,
+) -> Result<DialogEvidence, String> {
+    let process_id = child.id();
+    let title = DIALOG_TITLE.encode_utf16().collect::<Vec<_>>();
+    let dialog = wait_for_dialog(child, process_id, &title, timeout)?;
+    set_and_verify_path(dialog, path)?;
+    let ok = control(dialog, IDOK, "IDOK")?;
+    // BM_CLICK has a zero message result on success; send_message checks Win32 errors separately.
+    send_message(ok, BM_CLICK, 0, 0)?;
+    wait_until_closed(child, dialog, Duration::from_secs(10))?;
+    Ok(DialogEvidence {
+        process_id,
+        hwnd: dialog as usize,
+        path: path.to_path_buf(),
+    })
+}

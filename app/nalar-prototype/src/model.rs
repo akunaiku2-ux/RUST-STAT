@@ -223,7 +223,6 @@ pub enum Notice {
     Copied(u64),
     DocumentLoaded(String),
     DocumentRejected(String),
-    Exported(&'static str),
     Artifact(String),
     HostUnavailable(&'static str),
     Error(String),
@@ -284,6 +283,7 @@ impl AppState {
             font_scale: self.font_scale,
             viewport: self.viewport,
             adapter: String::new(),
+            document: self.document.clone(),
         }
     }
 }
@@ -304,6 +304,7 @@ pub enum Intent {
     SetAccent([u8; 3]),
     SetRenderer(RendererPreference),
     CopyVisible,
+    CopySucceeded(u64),
     OpenFileDialog,
     FileDialogResult(Result<Option<PathBuf>, String>),
     DropFile(PathBuf),
@@ -321,7 +322,7 @@ pub enum Intent {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Effect {
     None,
-    Copy(ClipboardPayload),
+    Copy(ClipboardPayload, u64),
     OpenFileDialog,
     ReadFile(PathBuf),
     ExportSvg(String),
@@ -339,6 +340,8 @@ pub struct CaptureRequest {
     pub font_scale: f32,
     pub viewport: GridViewport,
     pub adapter: String,
+    /// Bounded document state used to bind rendered evidence to the file accepted by the reducer.
+    pub document: Option<Document>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -438,9 +441,9 @@ pub fn reduce(state: &mut AppState, intent: Intent) -> Vec<Effect> {
         Intent::CopyVisible => {
             let range = visible_range(state.viewport);
             let payload = clipboard_payload(state.locale, range);
-            state.notice = Notice::Copied(range.cell_count());
-            return vec![Effect::Copy(payload)];
+            return vec![Effect::Copy(payload, range.cell_count())];
         }
+        Intent::CopySucceeded(count) => state.notice = Notice::Copied(count),
         Intent::OpenFileDialog => {
             state.dialog = Some(DialogKind::File);
             return vec![Effect::OpenFileDialog];
@@ -467,11 +470,9 @@ pub fn reduce(state: &mut AppState, intent: Intent) -> Vec<Effect> {
         Intent::HostError(error) => state.notice = Notice::Error(error),
         Intent::ExportSvg => {
             let svg = export_svg(state);
-            state.notice = Notice::Exported("SVG");
             return vec![Effect::ExportSvg(svg)];
         }
         Intent::ExportPng => {
-            state.notice = Notice::Exported("PNG");
             return vec![Effect::Capture(state.capture_request())];
         }
         Intent::OpenSecondWindow => {
@@ -689,7 +690,6 @@ pub fn notice_text(state: &AppState) -> String {
         Notice::Copied(count) => format!("{} {count}", tr(state.locale, "copied")),
         Notice::DocumentLoaded(name) => format!("{} {name}", tr(state.locale, "loaded")),
         Notice::DocumentRejected(error) => format!("{} {error}", tr(state.locale, "rejected")),
-        Notice::Exported(kind) => format!("{} {kind}", tr(state.locale, "exported")),
         Notice::Artifact(message) => format!("{} {message}", tr(state.locale, "exported")),
         Notice::HostUnavailable(service) => {
             format!("{} {service}", tr(state.locale, "unavailable"))
@@ -756,13 +756,17 @@ mod tests {
     fn reducer_keeps_host_effects_explicit() {
         let mut state = AppState::default();
         let effects = reduce(&mut state, Intent::CopyVisible);
-        assert!(matches!(effects.as_slice(), [Effect::Copy(_)]));
+        assert!(matches!(effects.as_slice(), [Effect::Copy(..)]));
+        assert_eq!(state.notice, Notice::Ready, "copy is only requested");
         let effects = reduce(&mut state, Intent::ExportPng);
         assert!(matches!(effects.as_slice(), [Effect::Capture(_)]));
+        assert_eq!(state.notice, Notice::Ready, "PNG is only requested");
         let path = PathBuf::from("dropped.txt");
         let effects = reduce(&mut state, Intent::DropFile(path.clone()));
         assert_eq!(effects, vec![Effect::ReadFile(path)]);
         assert_eq!(state.revision, 3);
+        reduce(&mut state, Intent::CopySucceeded(7));
+        assert_eq!(state.notice, Notice::Copied(7));
     }
 
     #[test]
@@ -782,6 +786,7 @@ mod tests {
                 .map(|document| document.text.as_str()),
             Some("hello")
         );
+        assert_eq!(state.capture_request().document, state.document);
         reduce(
             &mut state,
             Intent::DropDocument(DocumentInput {
