@@ -392,7 +392,7 @@ fn supplied_size(request: &MethodRequest, default: i64) -> i64 {
 }
 
 fn z_critical(alpha: f64) -> f64 {
-    Normal::standard().upper_quantile(alpha)
+    Normal::standard().upper_quantile(alpha / 2.0)
 }
 
 /// Two-tail normal power for a standardised shift `mu` (already scaled by the
@@ -506,7 +506,7 @@ fn t_test(request: &MethodRequest) -> TableBuilder {
         if df.partial_cmp(&1.0) == Some(std::cmp::Ordering::Less) {
             return 0.0;
         }
-        let crit = StudentT::new(df).map_or(f64::NAN, |dist| dist.upper_quantile(a));
+        let crit = StudentT::new(df).map_or(f64::NAN, |dist| dist.upper_quantile(a / 2.0));
         match NoncentralT::new(df, delta_of(size)) {
             Ok(dist) => dist.sf(crit) + dist.cdf(-crit),
             Err(_) => f64::NAN,
@@ -516,7 +516,7 @@ fn t_test(request: &MethodRequest) -> TableBuilder {
     let crit_now = if df_now.partial_cmp(&1.0) == Some(std::cmp::Ordering::Less) {
         f64::NAN
     } else {
-        StudentT::new(df_now).map_or(f64::NAN, |dist| dist.upper_quantile(a))
+        StudentT::new(df_now).map_or(f64::NAN, |dist| dist.upper_quantile(a / 2.0))
     };
     let lo = 2;
     let nonzero = d.is_finite() && !is_zero(d);
@@ -593,7 +593,7 @@ fn anova(request: &MethodRequest) -> TableBuilder {
         if df2.partial_cmp(&1.0) == Some(std::cmp::Ordering::Less) {
             return 0.0;
         }
-        let crit = FisherF::new(df1, df2).map_or(f64::NAN, |dist| dist.upper_quantile(a));
+        let crit = FisherF::new(df1, df2).map_or(f64::NAN, |dist| dist.upper_quantile(a / 2.0));
         match NoncentralF::new(df1, df2, size as f64 * f * f) {
             Ok(dist) => dist.sf(crit),
             Err(_) => f64::NAN,
@@ -603,7 +603,7 @@ fn anova(request: &MethodRequest) -> TableBuilder {
     let crit_now = if df2_now.partial_cmp(&1.0) == Some(std::cmp::Ordering::Less) {
         f64::NAN
     } else {
-        FisherF::new(df1, df2_now).map_or(f64::NAN, |dist| dist.upper_quantile(a))
+        FisherF::new(df1, df2_now).map_or(f64::NAN, |dist| dist.upper_quantile(a / 2.0))
     };
     let nonzero = f.is_finite() && !is_zero(f);
     let mut builder = table(
@@ -802,7 +802,7 @@ fn regression(request: &MethodRequest) -> TableBuilder {
         if df2.partial_cmp(&1.0) == Some(std::cmp::Ordering::Less) {
             return 0.0;
         }
-        let crit = FisherF::new(df1, df2).map_or(f64::NAN, |dist| dist.upper_quantile(a));
+        let crit = FisherF::new(df1, df2).map_or(f64::NAN, |dist| dist.upper_quantile(a / 2.0));
         match NoncentralF::new(df1, df2, size as f64 * f2) {
             Ok(dist) => dist.sf(crit),
             Err(_) => f64::NAN,
@@ -812,7 +812,7 @@ fn regression(request: &MethodRequest) -> TableBuilder {
     let crit_now = if df2_now.partial_cmp(&1.0) == Some(std::cmp::Ordering::Less) {
         f64::NAN
     } else {
-        FisherF::new(df1, df2_now).map_or(f64::NAN, |dist| dist.upper_quantile(a))
+        FisherF::new(df1, df2_now).map_or(f64::NAN, |dist| dist.upper_quantile(a / 2.0))
     };
     let nonzero = f2.is_finite() && !is_zero(f2);
     let mut builder = table(
