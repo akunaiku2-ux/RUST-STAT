@@ -166,7 +166,7 @@ impl Method for Power {
         request: &MethodRequest,
     ) -> Result<MethodResult, EngineError> {
         let mut result = result_of(self.descriptor());
-        result.push(power_table(self.0, request));
+        result.push(power_table(self.0, request).build());
         Ok(result)
     }
 }
@@ -839,7 +839,7 @@ fn survey(request: &MethodRequest) -> TableBuilder {
     let effective = required * rr / deff;
     let fpc = if population > 0 {
         let pop = population as f64;
-        libm::max((pop - effective) / (pop - 1.0), 0.0)
+        libm::fmax((pop - effective) / (pop - 1.0), 0.0)
     } else {
         1.0
     };
