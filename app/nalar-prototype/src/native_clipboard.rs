@@ -10,9 +10,7 @@ use std::time::Duration;
 
 use raw_window_handle::{HasWindowHandle as _, RawWindowHandle};
 use sha2::{Digest as _, Sha256};
-use windows_sys::Win32::Foundation::{
-    GetLastError, HGLOBAL, HWND, GlobalFree,
-};
+use windows_sys::Win32::Foundation::{GetLastError, GlobalFree, HGLOBAL, HWND};
 use windows_sys::Win32::System::DataExchange::{
     CloseClipboard, EmptyClipboard, GetClipboardData, OpenClipboard, RegisterClipboardFormatW,
     SetClipboardData,

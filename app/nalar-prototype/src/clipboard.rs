@@ -17,9 +17,10 @@ pub fn unicode_text_bytes(text: &str) -> Result<Vec<u8>, String> {
     if text.contains('\0') {
         return Err("CF_UNICODETEXT cannot represent an interior NUL".to_owned());
     }
-    let units = text.encode_utf16().count().checked_add(1).ok_or_else(|| {
-        "CF_UNICODETEXT length overflows the native allocation size".to_owned()
-    })?;
+    let units =
+        text.encode_utf16().count().checked_add(1).ok_or_else(|| {
+            "CF_UNICODETEXT length overflows the native allocation size".to_owned()
+        })?;
     let capacity = units
         .checked_mul(std::mem::size_of::<u16>())
         .ok_or_else(|| "CF_UNICODETEXT byte length overflows usize".to_owned())?;
@@ -54,7 +55,9 @@ pub fn html_bytes(html: &str) -> Result<Vec<u8>, String> {
         ("EndFragment", end_fragment),
     ] {
         if offset > 9_999_999_999 {
-            return Err(format!("CF_HTML {name} offset does not fit ten decimal digits"));
+            return Err(format!(
+                "CF_HTML {name} offset does not fit ten decimal digits"
+            ));
         }
     }
     let header = format!(
@@ -121,6 +124,9 @@ mod tests {
     fn native_encodings_reject_interior_nul() {
         assert!(unicode_text_bytes("before\0after").is_err());
         assert!(html_bytes("<p>before\0after</p>").is_err());
-        assert_eq!(unicode_text_bytes("A🚀").expect("UTF-16LE"), [65, 0, 61, 216, 0, 222, 0, 0]);
+        assert_eq!(
+            unicode_text_bytes("A🚀").expect("UTF-16LE"),
+            [65, 0, 61, 216, 0, 222, 0, 0]
+        );
     }
 }

@@ -188,7 +188,8 @@ fn real_binary_verifies_native_clipboard_and_rendered_pixels() {
         .expect("read clipboard evidence directory")
         .map(|entry| entry.expect("read clipboard evidence entry").path())
         .filter(|path| {
-            path.extension().is_some_and(|extension| extension == "json")
+            path.extension()
+                .is_some_and(|extension| extension == "json")
                 && path
                     .file_name()
                     .is_some_and(|name| name.to_string_lossy().starts_with("clipboard-"))
@@ -205,7 +206,10 @@ fn real_binary_verifies_native_clipboard_and_rendered_pixels() {
         &std::fs::read(&clipboard_path).expect("read native clipboard evidence"),
     )
     .expect("parse native clipboard evidence");
-    assert_eq!(clipboard["kind"].as_str(), Some("native-clipboard-round-trip"));
+    assert_eq!(
+        clipboard["kind"].as_str(),
+        Some("native-clipboard-round-trip")
+    );
     let intended = ClipboardPayload {
         text: clipboard["text"]
             .as_str()
@@ -224,10 +228,22 @@ fn real_binary_verifies_native_clipboard_and_rendered_pixels() {
         .expect("read back both native clipboard formats after application exit");
     assert_eq!(verified.text_sha256, sha256_hex(&expected_text));
     assert_eq!(verified.html_sha256, sha256_hex(&expected_html));
-    assert_eq!(clipboard["text_bytes"].as_u64(), Some(expected_text.len() as u64));
-    assert_eq!(clipboard["html_bytes"].as_u64(), Some(expected_html.len() as u64));
-    assert_eq!(clipboard["text_sha256"].as_str(), Some(verified.text_sha256.as_str()));
-    assert_eq!(clipboard["html_sha256"].as_str(), Some(verified.html_sha256.as_str()));
+    assert_eq!(
+        clipboard["text_bytes"].as_u64(),
+        Some(expected_text.len() as u64)
+    );
+    assert_eq!(
+        clipboard["html_bytes"].as_u64(),
+        Some(expected_html.len() as u64)
+    );
+    assert_eq!(
+        clipboard["text_sha256"].as_str(),
+        Some(verified.text_sha256.as_str())
+    );
+    assert_eq!(
+        clipboard["html_sha256"].as_str(),
+        Some(verified.html_sha256.as_str())
+    );
     assert_eq!(
         clipboard["html_format"].as_u64(),
         Some(u64::from(verified.html_format))

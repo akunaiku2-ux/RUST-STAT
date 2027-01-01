@@ -2428,9 +2428,11 @@ dependencies = [
  "egui-wgpu",
  "egui_kittest",
  "nalar-graphics",
+ "raw-window-handle",
  "serde_json",
  "sha2",
  "wgpu",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]

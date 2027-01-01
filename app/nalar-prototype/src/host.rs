@@ -9,9 +9,9 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread;
 
-use egui::{Color32, Stroke, ThemePreference, ViewportId};
 #[cfg(not(target_os = "windows"))]
 use egui::OutputCommand;
+use egui::{Color32, Stroke, ThemePreference, ViewportId};
 use nalar_graphics::RasterImage;
 use nalar_graphics::encode::{decode_nalar_png, encode_png};
 use sha2::{Digest, Sha256};
@@ -192,8 +192,8 @@ impl HostServices for EframeHost {
                 .ok_or_else(|| HostError::new("native clipboard owner HWND is unavailable"))?
                 .as_ref()
                 .map_err(|error| HostError::new(error.clone()))?;
-            let evidence = crate::native_clipboard::copy(*owner, &payload)
-                .map_err(HostError::new)?;
+            let evidence =
+                crate::native_clipboard::copy(*owner, &payload).map_err(HostError::new)?;
             if self.record_clipboard_evidence {
                 self.job_tx
                     .send(HostJob::ClipboardEvidence {

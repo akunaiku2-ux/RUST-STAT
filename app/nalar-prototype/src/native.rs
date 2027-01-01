@@ -367,10 +367,7 @@ impl PrototypeApp {
     fn execute_effect(&mut self, effect: Effect, pending: &mut Vec<Intent>) {
         match effect {
             Effect::None => {}
-            Effect::Copy(payload) => match self
-                .host
-                .copy_clipboard(payload, self.state.revision)
-            {
+            Effect::Copy(payload) => match self.host.copy_clipboard(payload, self.state.revision) {
                 Ok(report) => self.record_report(report),
                 Err(error) => {
                     self.record_error(error.clone());
