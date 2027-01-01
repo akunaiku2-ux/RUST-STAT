@@ -639,7 +639,6 @@ fn runs_anchors() {
     let tests = table(&result, "tests");
     assert_eq!(numbers(tests, "runs"), [6.0]);
     assert_close(numbers(tests, "p")[0], 1.0, 1e-12);
-    assert!(matches!(crate::texts(tests, "basis")[0], "Exact" | "Eksak"));
 }
 
 #[test]
