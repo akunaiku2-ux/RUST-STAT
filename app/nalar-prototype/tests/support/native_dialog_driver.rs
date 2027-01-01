@@ -11,8 +11,8 @@ use windows_sys::Win32::Foundation::{GetLastError, HWND, LPARAM, SetLastError};
 use windows_sys::Win32::UI::Controls::cmb13;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     BM_CLICK, EnumChildWindows, EnumWindows, GetClassNameW, GetDlgCtrlID, GetWindowTextW,
-    GetWindowThreadProcessId, IDOK, IsWindow, IsWindowVisible, SMTO_ABORTIFHUNG, SMTO_BLOCK,
-    SendMessageTimeoutW, WM_GETTEXT, WM_GETTEXTLENGTH, WM_SETTEXT,
+    GetWindowThreadProcessId, IDOK, IsWindow, IsWindowVisible, PostMessageW, SMTO_ABORTIFHUNG,
+    SMTO_BLOCK, SendMessageTimeoutW, WM_GETTEXT, WM_GETTEXTLENGTH, WM_SETTEXT,
 };
 
 const MESSAGE_TIMEOUT_MS: u32 = 5_000;
@@ -261,6 +261,21 @@ fn set_and_verify_path(dialog: HWND, path: &Path) -> Result<(), String> {
 }
 
 #[allow(unsafe_code)]
+fn post_click(hwnd: HWND) -> Result<(), String> {
+    // SAFETY: SetLastError has no preconditions and affects only the calling test thread.
+    unsafe { SetLastError(0) };
+    // SAFETY: hwnd is the validated visible OK button. BM_CLICK has no pointer arguments. Posting
+    // avoids waiting for a result after the dialog procedure destroys its own window.
+    let status = unsafe { PostMessageW(hwnd, BM_CLICK, 0, 0) };
+    if status == 0 {
+        // SAFETY: GetLastError has no preconditions and is read immediately after the failed post.
+        let error = unsafe { GetLastError() };
+        return Err(format!("PostMessageW(BM_CLICK) failed with Win32 error {error}"));
+    }
+    Ok(())
+}
+
+#[allow(unsafe_code)]
 fn wait_until_closed(child: &mut Child, dialog: HWND, timeout: Duration) -> Result<(), String> {
     let started = Instant::now();
     loop {
@@ -302,8 +317,8 @@ pub fn open_file(
         path.display()
     );
     let ok = control(dialog, IDOK, "Button", "IDOK")?;
-    // BM_CLICK has a zero message result on success; send_message checks Win32 errors separately.
-    send_message(ok, BM_CLICK, 0, 0)?;
+    // Queueing is not success evidence; document metadata and artifacts must still prove the Open result.
+    post_click(ok)?;
     println!(
         "A009_DIALOG_OK_CLICKED pid={process_id} hwnd={}",
         dialog as usize
