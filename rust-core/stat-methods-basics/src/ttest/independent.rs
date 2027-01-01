@@ -920,7 +920,15 @@ impl Method for TwoProportionsZ {
                 let mut lead = split_cells(&group.split);
                 lead.push(Cell::from(variable(&cx.data, name)));
                 let Some(gname) = &group_name else {
-                    rows.push(TwoRow { lead, x1: 0.0, n1: 0.0, x2: 0.0, n2: 0.0, missing: 0.0, found: None });
+                    rows.push(TwoRow {
+                        lead,
+                        x1: 0.0,
+                        n1: 0.0,
+                        x2: 0.0,
+                        n2: 0.0,
+                        missing: 0.0,
+                        found: None,
+                    });
                     continue;
                 };
                 let gcolumn = group.data.column(gname).ok_or_else(|| unknown(gname))?;
@@ -934,7 +942,15 @@ impl Method for TwoProportionsZ {
                     }
                 }
                 if seen.len() < 2 {
-                    rows.push(TwoRow { lead, x1: 0.0, n1: 0.0, x2: 0.0, n2: 0.0, missing: 0.0, found: None });
+                    rows.push(TwoRow {
+                        lead,
+                        x1: 0.0,
+                        n1: 0.0,
+                        x2: 0.0,
+                        n2: 0.0,
+                        missing: 0.0,
+                        found: None,
+                    });
                     continue;
                 }
                 let t1 = tally_filtered(group, name, &success, Some(&masks[0]))?;
