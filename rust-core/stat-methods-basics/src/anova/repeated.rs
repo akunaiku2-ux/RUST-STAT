@@ -419,101 +419,100 @@ fn run_rm(
             let source_subject = w("Subjek", "Subjects");
             let source_within = w("Waktu", "Time");
             let source_resid = w("Residu", "Residual");
-            let (cells, reason): (Vec<(Words, Option<Part>)>, Words) =
-                if group.weighted() {
-                    (vec![], reason_weighted())
-                } else if let (Some(within), Some(subject)) = (&within_name, &subject_name) {
-                    match matrix(group, outcome, within, subject, between_name.as_deref()) {
-                        Ok(blocks) => {
-                            if mixed {
-                                let mats: Vec<Vec<Vec<f64>>> =
-                                    blocks.into_iter().map(|(_, b)| b).collect();
-                                let (ss_b, ss_sb, ss_a, ss_ab, ss_resid) = mixed_parts(&mats);
-                                let g = mats.len() as f64;
-                                let n = mats[0].len() as f64;
-                                let t = mats[0][0].len() as f64;
-                                let between_label = between_name
-                                    .as_deref()
-                                    .map(|name| variable(&cx.data, name))
-                                    .unwrap_or_else(|| w("Kelompok", "Group"));
-                                let cells = vec![
-                                    (
-                                        between_label,
-                                        Some((
-                                            ss_b,
-                                            g - 1.0,
-                                            Some(f_test(ss_b, g - 1.0, ss_sb, g * (n - 1.0))),
-                                        )),
-                                    ),
-                                    (
-                                        w("Subjek dalam kelompok", "Subjects within groups"),
-                                        Some((ss_sb, g * (n - 1.0), None)),
-                                    ),
-                                    (
-                                        source_within.clone(),
-                                        Some((
+            let (cells, reason): (Vec<(Words, Option<Part>)>, Words) = if group.weighted() {
+                (vec![], reason_weighted())
+            } else if let (Some(within), Some(subject)) = (&within_name, &subject_name) {
+                match matrix(group, outcome, within, subject, between_name.as_deref()) {
+                    Ok(blocks) => {
+                        if mixed {
+                            let mats: Vec<Vec<Vec<f64>>> =
+                                blocks.into_iter().map(|(_, b)| b).collect();
+                            let (ss_b, ss_sb, ss_a, ss_ab, ss_resid) = mixed_parts(&mats);
+                            let g = mats.len() as f64;
+                            let n = mats[0].len() as f64;
+                            let t = mats[0][0].len() as f64;
+                            let between_label = between_name
+                                .as_deref()
+                                .map(|name| variable(&cx.data, name))
+                                .unwrap_or_else(|| w("Kelompok", "Group"));
+                            let cells = vec![
+                                (
+                                    between_label,
+                                    Some((
+                                        ss_b,
+                                        g - 1.0,
+                                        Some(f_test(ss_b, g - 1.0, ss_sb, g * (n - 1.0))),
+                                    )),
+                                ),
+                                (
+                                    w("Subjek dalam kelompok", "Subjects within groups"),
+                                    Some((ss_sb, g * (n - 1.0), None)),
+                                ),
+                                (
+                                    source_within.clone(),
+                                    Some((
+                                        ss_a,
+                                        t - 1.0,
+                                        Some(f_test(
                                             ss_a,
                                             t - 1.0,
-                                            Some(f_test(
-                                                ss_a,
-                                                t - 1.0,
-                                                ss_resid,
-                                                g * (n - 1.0) * (t - 1.0),
-                                            )),
+                                            ss_resid,
+                                            g * (n - 1.0) * (t - 1.0),
                                         )),
-                                    ),
-                                    (
-                                        w("Waktu × Kelompok", "Time × Group"),
-                                        Some((
+                                    )),
+                                ),
+                                (
+                                    w("Waktu × Kelompok", "Time × Group"),
+                                    Some((
+                                        ss_ab,
+                                        (g - 1.0) * (t - 1.0),
+                                        Some(f_test(
                                             ss_ab,
                                             (g - 1.0) * (t - 1.0),
-                                            Some(f_test(
-                                                ss_ab,
-                                                (g - 1.0) * (t - 1.0),
-                                                ss_resid,
-                                                g * (n - 1.0) * (t - 1.0),
-                                            )),
+                                            ss_resid,
+                                            g * (n - 1.0) * (t - 1.0),
                                         )),
-                                    ),
-                                    (
-                                        source_resid.clone(),
-                                        Some((ss_resid, g * (n - 1.0) * (t - 1.0), None)),
-                                    ),
-                                ];
-                                (cells, no_error())
-                            } else {
-                                let y = &blocks[0].1;
-                                let (ss_subject, ss_time, ss_resid) = rm_parts(y);
-                                let n = y.len() as f64;
-                                let t = y[0].len() as f64;
-                                let cells = vec![
-                                    (source_subject.clone(), Some((ss_subject, n - 1.0, None))),
-                                    (
-                                        source_within.clone(),
-                                        Some((
+                                    )),
+                                ),
+                                (
+                                    source_resid.clone(),
+                                    Some((ss_resid, g * (n - 1.0) * (t - 1.0), None)),
+                                ),
+                            ];
+                            (cells, no_error())
+                        } else {
+                            let y = &blocks[0].1;
+                            let (ss_subject, ss_time, ss_resid) = rm_parts(y);
+                            let n = y.len() as f64;
+                            let t = y[0].len() as f64;
+                            let cells = vec![
+                                (source_subject.clone(), Some((ss_subject, n - 1.0, None))),
+                                (
+                                    source_within.clone(),
+                                    Some((
+                                        ss_time,
+                                        t - 1.0,
+                                        Some(f_test(
                                             ss_time,
                                             t - 1.0,
-                                            Some(f_test(
-                                                ss_time,
-                                                t - 1.0,
-                                                ss_resid,
-                                                (n - 1.0) * (t - 1.0),
-                                            )),
+                                            ss_resid,
+                                            (n - 1.0) * (t - 1.0),
                                         )),
-                                    ),
-                                    (
-                                        source_resid.clone(),
-                                        Some((ss_resid, (n - 1.0) * (t - 1.0), None)),
-                                    ),
-                                ];
-                                (cells, no_error())
-                            }
+                                    )),
+                                ),
+                                (
+                                    source_resid.clone(),
+                                    Some((ss_resid, (n - 1.0) * (t - 1.0), None)),
+                                ),
+                            ];
+                            (cells, no_error())
                         }
-                        Err(reason) => (vec![], reason),
                     }
-                } else {
-                    (vec![], reason_unbalanced())
-                };
+                    Err(reason) => (vec![], reason),
+                }
+            } else {
+                (vec![], reason_unbalanced())
+            };
             let decimals = cells
                 .iter()
                 .map(|(_, part)| part.map_or(0.0, |(ss, _, _)| ss))

@@ -243,7 +243,10 @@ pub fn contrast(
     groups: &[(f64, f64)],
     coefficients: &[f64],
 ) -> Option<Contrast> {
-    if groups.len() < 2 || coefficients.len() != groups.len() || df2.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
+    if groups.len() < 2
+        || coefficients.len() != groups.len()
+        || df2.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater)
+    {
         return None;
     }
     let total: f64 = coefficients.iter().sum();

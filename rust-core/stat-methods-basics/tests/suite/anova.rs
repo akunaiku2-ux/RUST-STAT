@@ -1,7 +1,7 @@
 use proptest::prelude::*;
 use stat_contract::{ChartKind, ErrorCode, MethodRequest, Profile};
-use stat_data::testing::DatasetBuilder;
 use stat_data::Dataset;
+use stat_data::testing::DatasetBuilder;
 use stat_methods_basics::crossed::{
     Accuracy, Cases, Design, Factor, Model, Refusal, Source, Squares,
 };
