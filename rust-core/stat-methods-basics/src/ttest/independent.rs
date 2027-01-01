@@ -942,16 +942,15 @@ impl Method for TwoProportionsZ {
                 let missing = t1.missing + t2.missing;
                 let found =
                     two_proportions_z(t1.success, t1.n, t2.success, t2.n, alternative, alpha_value);
-                rows.push((
+                rows.push(TwoRow {
                     lead,
-                    name.clone(),
-                    t1.success,
-                    t1.n,
-                    t2.success,
-                    t2.n,
+                    x1: t1.success,
+                    n1: t1.n,
+                    x2: t2.success,
+                    n2: t2.n,
                     missing,
                     found,
-                ));
+                });
             }
         }
         let decimals = decimals_for(
