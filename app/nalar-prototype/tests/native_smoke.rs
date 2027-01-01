@@ -79,14 +79,23 @@ fn finite_number(value: &Value, field: &str) -> f64 {
     number
 }
 
-fn verify_system_evidence(evidence_dir: &Path, triple: &str, lane: &str) {
+fn verify_system_evidence(
+    evidence_dir: &Path,
+    triple: &str,
+    lane: &str,
+    capture_revision: u64,
+) {
     let path = evidence_dir.join("system.json");
     let bytes = std::fs::read(&path).expect("read fresh native system evidence");
     let system: Value = serde_json::from_slice(&bytes).expect("parse native system evidence");
     assert_eq!(system["kind"].as_str(), Some("native-system-snapshot"));
     assert_eq!(system["theme_applied"].as_bool(), Some(true));
     assert_eq!(system["accent_applied"].as_bool(), Some(true));
-    assert!(system["revision"].as_u64().is_some());
+    assert_eq!(
+        system["revision"].as_u64(),
+        Some(capture_revision),
+        "system snapshot and PNG must belong to the same capture revision"
+    );
 
     // Independent read-only OS queries after application exit. A missing/stale/fabricated child
     // report therefore cannot substitute for the real system services.
@@ -495,5 +504,8 @@ fn verify_real_binary(lane: &str, smoke: &str) {
         adapter_path.display(),
     );
     println!("A009_SMOKE launch_to_exit is not a cold-start or first-pixel measurement");
-    verify_system_evidence(&evidence_dir, triple, lane);
+    let capture_revision = metadata["revision"]
+        .as_u64()
+        .expect("PNG metadata revision");
+    verify_system_evidence(&evidence_dir, triple, lane, capture_revision);
 }

@@ -322,7 +322,7 @@ impl PrototypeApp {
     }
 
     #[cfg(target_os = "windows")]
-    fn record_system_evidence(&mut self) {
+    fn record_system_evidence(&mut self, capture_revision: u64) {
         if !self.smoke.enabled()
             || self.smoke_system_recorded
             || self.state.theme != ThemeChoice::System
@@ -364,7 +364,9 @@ impl PrototypeApp {
         }
         let visuals = context.global_style().visuals.clone();
         let evidence = SystemEvidence {
-            revision: self.state.revision,
+            // Bind the system readback to the exact asynchronous PNG capture request. The model
+            // revision can advance while the screenshot callback and worker are in flight.
+            revision: capture_revision,
             theme,
             accent,
             dpi_scale,
@@ -584,6 +586,8 @@ impl PrototypeApp {
             }
             Effect::Capture(mut request) => {
                 request.adapter = self.adapter_summary();
+                #[cfg(target_os = "windows")]
+                self.record_system_evidence(request.revision);
                 match self.host.capture(request) {
                     Ok(report) => self.record_report(report),
                     Err(error) => {
@@ -661,8 +665,6 @@ impl eframe::App for PrototypeApp {
         self.process_intents(intents);
         let pending = self.poll_events();
         self.process_intents(pending);
-        #[cfg(target_os = "windows")]
-        self.record_system_evidence();
         if self.smoke_close {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
