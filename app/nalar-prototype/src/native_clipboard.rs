@@ -8,6 +8,9 @@ use std::ptr;
 use std::thread;
 use std::time::Duration;
 
+use crate::clipboard::encode_payload;
+use crate::model::ClipboardPayload;
+use crate::native_window::owner_hwnd;
 use sha2::{Digest as _, Sha256};
 use windows_sys::Win32::Foundation::{GetLastError, GlobalFree, HGLOBAL, HWND};
 use windows_sys::Win32::System::DataExchange::{
@@ -17,9 +20,6 @@ use windows_sys::Win32::System::DataExchange::{
 use windows_sys::Win32::System::Memory::{
     GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalSize, GlobalUnlock,
 };
-use crate::clipboard::encode_payload;
-use crate::model::ClipboardPayload;
-use crate::native_window::owner_hwnd;
 
 const CF_UNICODETEXT: u32 = 13;
 const HTML_FORMAT_NAME: &str = "HTML Format";
