@@ -159,7 +159,10 @@ fn verify_system_evidence(
         .expect("contrast-theme decision");
     let fallback = &application["fallback"];
     if candidate_used {
-        assert!(fallback.is_null(), "an accepted candidate cannot have a fallback");
+        assert!(
+            fallback.is_null(),
+            "an accepted candidate cannot have a fallback"
+        );
     } else {
         let reason = fallback["reason"]
             .as_str()

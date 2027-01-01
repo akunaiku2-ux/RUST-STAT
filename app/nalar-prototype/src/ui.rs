@@ -47,7 +47,10 @@ fn selection_colors(state: &AppState) -> (Color32, Color32) {
         );
     }
     let candidate = Rgba::rgb(state.accent[0], state.accent[1], state.accent[2]);
-    (rgba_color(candidate), rgba_color(best_foreground(candidate)))
+    (
+        rgba_color(candidate),
+        rgba_color(best_foreground(candidate)),
+    )
 }
 
 fn contrast_theme(state: &AppState) -> bool {
@@ -522,12 +525,7 @@ fn show_chart(ui: &mut Ui, state: &AppState, rect: Rect, response: Response) {
         Color32::from_rgb(196, 61, 75)
     };
     painter.rect_filled(rect, 4.0, ui.visuals().faint_bg_color);
-    painter.rect_stroke(
-        rect,
-        4.0,
-        Stroke::new(1.0, chart_color),
-        StrokeKind::Inside,
-    );
+    painter.rect_stroke(rect, 4.0, Stroke::new(1.0, chart_color), StrokeKind::Inside);
     response.widget_info(|| WidgetInfo::labeled(Role::Image, true, tr(state.locale, "chart")));
     let title_pos = rect.min + vec2(10.0, 18.0);
     painter.text(

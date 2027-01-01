@@ -305,8 +305,7 @@ impl EframeHost {
         let visuals = self.ctx.global_style().visuals.clone();
         let readback_matches = color32_to_rgba(visuals.selection.bg_fill)
             == application.selection_background
-            && color32_to_rgba(visuals.selection.stroke.color)
-                == application.selection_foreground
+            && color32_to_rgba(visuals.selection.stroke.color) == application.selection_foreground
             && color32_to_rgba(visuals.hyperlink_color) == application.hyperlink;
         if readback_matches {
             Ok(())
@@ -820,7 +819,10 @@ fn system_evidence_json(evidence: &SystemEvidence) -> Result<String, String> {
         return Err("accent candidate/fallback decision is contradictory".to_owned());
     }
     if application.contrast_theme
-        && application.fallback.as_ref().map(|fallback| fallback.reason)
+        && application
+            .fallback
+            .as_ref()
+            .map(|fallback| fallback.reason)
             != Some(AccentFallbackReason::ContrastTheme)
     {
         return Err("contrast-theme decision lacks its system-pair fallback reason".to_owned());
@@ -1199,7 +1201,10 @@ mod tests {
             .expect("apply rejected contrast candidate");
         assert!(!rejected.candidate_used);
         assert_eq!(rejected.model_accent, FALLBACK_ACCENT);
-        let fallback = rejected.fallback.as_ref().expect("rejected candidate reason");
+        let fallback = rejected
+            .fallback
+            .as_ref()
+            .expect("rejected candidate reason");
         assert_eq!(fallback.reason, AccentFallbackReason::InsufficientContrast);
         assert!(fallback.details.contains("surface contrast"));
         let defaults = egui::Visuals::light();
@@ -1252,7 +1257,10 @@ mod tests {
         assert!(!application.candidate_used);
         assert_eq!(application.model_accent, colors.highlight);
         assert_eq!(
-            application.fallback.as_ref().map(|fallback| fallback.reason),
+            application
+                .fallback
+                .as_ref()
+                .map(|fallback| fallback.reason),
             Some(AccentFallbackReason::ContrastTheme)
         );
         let visuals = host.context().global_style().visuals.clone();
