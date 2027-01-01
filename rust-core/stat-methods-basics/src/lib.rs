@@ -24,6 +24,7 @@ pub mod econ_panel;
 pub mod econ_post;
 pub mod econ_ts;
 pub mod effect_size;
+pub mod power;
 mod frame;
 pub mod glm;
 pub mod missing;
@@ -60,6 +61,7 @@ pub fn register(registry: &mut MethodRegistry) {
     anova::register(registry);
     posthoc::register(registry);
     effect_size::register(registry);
+    power::register(registry);
     nonpar::register(registry);
     corr::register(registry);
     reliability::register(registry);
