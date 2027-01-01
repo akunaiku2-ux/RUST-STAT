@@ -1,8 +1,9 @@
 //! Direct Microsoft UI Automation client evidence for the real prototype child process.
 //!
 //! This is a Rust COM client, not a child-reported AccessKit snapshot. It proves a bounded set of
-//! native names/roles plus UIA SetFocus and Invoke action requests. It is not NVDA speech, physical
-//! input, exhaustive tree coverage, or application-level accessibility conformance evidence.
+//! native names/roles plus UIA SetFocus and Invoke action requests. It also records one bounded
+//! native second-window lifecycle/style/client-size observation. It is not NVDA speech, physical
+//! input, exhaustive tree coverage, accessibility conformance, mixed-DPI, or complete G11 evidence.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -26,8 +27,16 @@ use windows::Win32::UI::WindowsAndMessaging::{
     FindWindowW, GetWindowThreadProcessId, IsWindowVisible, PostMessageW, WM_CLOSE,
 };
 use windows::core::{BSTR, HSTRING, Interface as _, PCWSTR};
+use windows_sys::Win32::Foundation::{GetLastError, RECT};
+use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
+use windows_sys::Win32::UI::WindowsAndMessaging::{
+    GWL_STYLE, GetClientRect, GetWindowLongPtrW, IsWindow, SWP_NOACTIVATE, SWP_NOMOVE,
+    SWP_NOZORDER, SetWindowPos, WS_CAPTION, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU,
+    WS_THICKFRAME,
+};
 
 const WINDOW_TITLE: &str = "Nalar — A-009 eframe candidate";
+const SECOND_WINDOW_TITLE: &str = "Nalar — second window";
 const WINDOW_TIMEOUT: Duration = Duration::from_secs(45);
 const TREE_TIMEOUT: Duration = Duration::from_secs(45);
 const ACTION_TIMEOUT: Duration = Duration::from_secs(15);
@@ -108,6 +117,13 @@ const INITIAL_REQUIREMENTS: &[Requirement] = &[
         aria_role: "img",
         keyboard_focusable: Some(false),
     },
+    Requirement {
+        key: "second",
+        name: "Jendela kedua",
+        control_type: UIA_ButtonControlTypeId,
+        aria_role: "button",
+        keyboard_focusable: Some(true),
+    },
 ];
 
 const AFTER_INVOKE_REQUIREMENTS: &[Requirement] = &[
@@ -174,7 +190,23 @@ const AFTER_INVOKE_REQUIREMENTS: &[Requirement] = &[
         aria_role: "img",
         keyboard_focusable: Some(false),
     },
+    Requirement {
+        key: "second",
+        name: "Second window",
+        control_type: UIA_ButtonControlTypeId,
+        aria_role: "button",
+        keyboard_focusable: Some(true),
+    },
 ];
+
+const SECOND_WINDOW_REQUIREMENTS: &[Requirement] = &[Requirement {
+    key: "close",
+    name: "Close second window",
+    control_type: UIA_ButtonControlTypeId,
+    // Standard Win32 providers expose their role through UIA ControlType, not ARIA metadata.
+    aria_role: "",
+    keyboard_focusable: Some(true),
+}];
 
 #[derive(Clone, Debug)]
 struct ElementIdentity {
@@ -539,22 +571,28 @@ fn element_record(element: &IUIAutomationElement) -> Result<ElementRecord, Strin
     })
 }
 
-#[allow(unsafe_code)]
 fn find_window(process_id: u32) -> Result<Option<HWND>, String> {
-    let title = HSTRING::from(WINDOW_TITLE);
+    find_window_titled(process_id, WINDOW_TITLE)
+}
+
+#[allow(unsafe_code)]
+fn find_window_titled(process_id: u32, title: &str) -> Result<Option<HWND>, String> {
+    let wide_title = HSTRING::from(title);
     // SAFETY: the class pointer is null and title is a live, null-terminated HSTRING for this call.
-    let hwnd = match unsafe { FindWindowW(PCWSTR::null(), &title) } {
+    let hwnd = match unsafe { FindWindowW(PCWSTR::null(), &wide_title) } {
         Ok(hwnd) => hwnd,
         Err(_) => return Ok(None),
     };
     let mut actual_process_id = 0;
     // SAFETY: actual_process_id is writable and hwnd was returned by FindWindowW.
     if unsafe { GetWindowThreadProcessId(hwnd, Some(&mut actual_process_id)) } == 0 {
-        return Err("GetWindowThreadProcessId failed for the prototype window".to_owned());
+        return Err(format!(
+            "GetWindowThreadProcessId failed for prototype window {title:?}"
+        ));
     }
     if actual_process_id != process_id {
         return Err(format!(
-            "prototype title belongs to process {actual_process_id}, not child {process_id}"
+            "prototype title {title:?} belongs to process {actual_process_id}, not child {process_id}"
         ));
     }
     // SAFETY: IsWindowVisible accepts the HWND value and retains no Rust pointer.
@@ -579,6 +617,77 @@ fn wait_for_window(child: &mut Child, process_id: u32) -> Result<HWND, String> {
         if started.elapsed() >= WINDOW_TIMEOUT {
             return Err(format!(
                 "prototype window {WINDOW_TITLE:?} did not appear within {WINDOW_TIMEOUT:?}"
+            ));
+        }
+        thread::sleep(POLL_INTERVAL);
+    }
+}
+
+fn sys_hwnd(hwnd: HWND) -> windows_sys::Win32::Foundation::HWND {
+    hwnd.0 as windows_sys::Win32::Foundation::HWND
+}
+
+fn wait_for_second_window(
+    child: &mut Child,
+    process_id: u32,
+    main_hwnd: HWND,
+) -> Result<HWND, String> {
+    let started = Instant::now();
+    loop {
+        if let Some(status) = child
+            .try_wait()
+            .map_err(|error| format!("poll prototype before second window: {error}"))?
+        {
+            return Err(format!(
+                "prototype exited before second window appeared: {status}"
+            ));
+        }
+        if let Some(hwnd) = find_window_titled(process_id, SECOND_WINDOW_TITLE)? {
+            if hwnd == main_hwnd {
+                return Err("second-window title resolved to the main HWND".to_owned());
+            }
+            return Ok(hwnd);
+        }
+        if started.elapsed() >= WINDOW_TIMEOUT {
+            return Err(format!(
+                "second window {SECOND_WINDOW_TITLE:?} did not appear within {WINDOW_TIMEOUT:?}"
+            ));
+        }
+        thread::sleep(POLL_INTERVAL);
+    }
+}
+
+#[allow(unsafe_code)]
+fn wait_for_second_window_closed(
+    child: &mut Child,
+    process_id: u32,
+    main_hwnd: HWND,
+    second_hwnd: HWND,
+) -> Result<(), String> {
+    let started = Instant::now();
+    loop {
+        if let Some(status) = child
+            .try_wait()
+            .map_err(|error| format!("poll prototype during second-window close: {error}"))?
+        {
+            return Err(format!(
+                "main prototype exited instead of only closing the second window: {status}"
+            ));
+        }
+        // SAFETY: IsWindow only examines the HWND value. The main window is independently
+        // revalidated below before a destroyed second HWND is accepted as a successful close.
+        if unsafe { IsWindow(sys_hwnd(second_hwnd)) } == 0 {
+            let current_main = find_window(process_id)?
+                .ok_or_else(|| "main window disappeared after second-window close".to_owned())?;
+            if current_main != main_hwnd {
+                return Err("main HWND changed after second-window close".to_owned());
+            }
+            return Ok(());
+        }
+        if started.elapsed() >= ACTION_TIMEOUT {
+            return Err(format!(
+                "second HWND {} still exists after Invoke(Close) within {ACTION_TIMEOUT:?}",
+                second_hwnd.0 as usize
             ));
         }
         thread::sleep(POLL_INTERVAL);
@@ -644,12 +753,13 @@ fn read_snapshot(
         }
         let index = found.ok_or_else(|| {
             format!(
-                "missing UIA requirement {}: name={:?} control_type={} aria_role={:?}; {} control elements inspected",
+                "missing UIA requirement {}: name={:?} control_type={} aria_role={:?}; {} control elements inspected; first identities={:?}",
                 requirement.key,
                 requirement.name,
                 requirement.control_type.0,
                 requirement.aria_role,
-                elements.len()
+                elements.len(),
+                &identities[..identities.len().min(32)]
             )
         })?;
         let record = element_record(&elements[index])?;
@@ -867,16 +977,272 @@ fn focus_element(snapshot: &Snapshot, key: &str) -> Result<(), String> {
 }
 
 #[allow(unsafe_code)]
-fn invoke_language(snapshot: &Snapshot) -> Result<(), String> {
-    let element = matched_element(snapshot, "language")?;
+fn invoke_element(snapshot: &Snapshot, key: &str) -> Result<(), String> {
+    let element = matched_element(snapshot, key)?;
     // SAFETY: the matched element is live and the requested pattern ID is the standard Invoke
     // pattern. The returned interface is owned and dropped before the COM apartment is released.
-    let invoke: IUIAutomationInvokePattern = unsafe {
-        element.GetCurrentPatternAs(UIA_InvokePatternId)
-    }
-    .map_err(|error| format!("language button lacks IUIAutomationInvokePattern: {error}"))?;
+    let invoke: IUIAutomationInvokePattern =
+        unsafe { element.GetCurrentPatternAs(UIA_InvokePatternId) }
+            .map_err(|error| format!("element {key} lacks IUIAutomationInvokePattern: {error}"))?;
     // SAFETY: Invoke is called once on the live pattern obtained immediately above.
-    unsafe { invoke.Invoke() }.map_err(|error| format!("UIA Invoke(language) failed: {error}"))
+    unsafe { invoke.Invoke() }.map_err(|error| format!("UIA Invoke({key}) failed: {error}"))
+}
+
+const CLIENT_ROUNDING_TOLERANCE: i64 = 2;
+
+fn scaled_client_length(logical: i32, dpi: u32) -> Result<i32, String> {
+    if logical <= 0 || dpi == 0 {
+        return Err(format!("invalid logical length/DPI: {logical}/{dpi}"));
+    }
+    let numerator = i64::from(logical) * i64::from(dpi);
+    let rounded = (numerator + 48) / 96;
+    i32::try_from(rounded).map_err(|_| format!("scaled client length is out of range: {rounded}"))
+}
+
+fn near_client_length(actual: i32, expected: i32) -> bool {
+    (i64::from(actual) - i64::from(expected)).abs() <= CLIENT_ROUNDING_TOLERANCE
+}
+
+#[allow(unsafe_code)]
+fn last_windows_error(operation: &str) -> String {
+    // SAFETY: GetLastError takes no arguments and reads only this thread's error code.
+    let code = unsafe { GetLastError() };
+    format!("{operation} failed with Windows error {code}")
+}
+
+#[allow(unsafe_code)]
+fn client_rect(hwnd: HWND) -> Result<BoundingRect, String> {
+    let mut rect = RECT::default();
+    // SAFETY: rect is writable and hwnd was validated as a live window owned by the child.
+    if unsafe { GetClientRect(sys_hwnd(hwnd), &mut rect) } == 0 {
+        return Err(last_windows_error("GetClientRect(second window)"));
+    }
+    let bounds = BoundingRect {
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+    };
+    bounds.validate("second-window client rectangle")?;
+    if bounds.left != 0 || bounds.top != 0 {
+        return Err(format!(
+            "GetClientRect returned a non-client origin: {:?}",
+            bounds.to_json()
+        ));
+    }
+    Ok(bounds)
+}
+
+#[allow(unsafe_code)]
+fn native_window_style(hwnd: HWND) -> Result<u32, String> {
+    // SAFETY: GWL_STYLE is a read-only index and hwnd remains live for this call.
+    let style = unsafe { GetWindowLongPtrW(sys_hwnd(hwnd), GWL_STYLE) };
+    if style == 0 {
+        return Err(last_windows_error("GetWindowLongPtrW(GWL_STYLE)"));
+    }
+    Ok(style as u32)
+}
+
+#[allow(unsafe_code)]
+fn window_dpi(hwnd: HWND) -> Result<u32, String> {
+    // SAFETY: GetDpiForWindow accepts the validated HWND by value and retains no pointer.
+    let dpi = unsafe { GetDpiForWindow(sys_hwnd(hwnd)) };
+    if dpi == 0 {
+        return Err(last_windows_error("GetDpiForWindow(second window)"));
+    }
+    Ok(dpi)
+}
+
+#[allow(unsafe_code)]
+fn request_tiny_outer_size(hwnd: HWND) -> Result<(), String> {
+    // SAFETY: hwnd is live; a null insert-after HWND is valid with SWP_NOZORDER. The request keeps
+    // position/activation unchanged and deliberately asks for 1×1 to exercise the native minimum.
+    let result = unsafe {
+        SetWindowPos(
+            sys_hwnd(hwnd),
+            std::ptr::null_mut(),
+            0,
+            0,
+            1,
+            1,
+            SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE,
+        )
+    };
+    if result == 0 {
+        return Err(last_windows_error("SetWindowPos(second window 1x1)"));
+    }
+    Ok(())
+}
+
+fn wait_for_client_size(
+    child: &mut Child,
+    hwnd: HWND,
+    expected_width: i32,
+    expected_height: i32,
+) -> Result<BoundingRect, String> {
+    let started = Instant::now();
+    loop {
+        if let Some(status) = child
+            .try_wait()
+            .map_err(|error| format!("poll prototype during client-size check: {error}"))?
+        {
+            return Err(format!(
+                "prototype exited during client-size check: {status}"
+            ));
+        }
+        let actual = client_rect(hwnd)?;
+        if near_client_length(actual.right, expected_width)
+            && near_client_length(actual.bottom, expected_height)
+        {
+            return Ok(actual);
+        }
+        if started.elapsed() >= ACTION_TIMEOUT {
+            return Err(format!(
+                "second-window client size did not converge to {expected_width}×{expected_height} within {ACTION_TIMEOUT:?}: {:?}",
+                actual.to_json()
+            ));
+        }
+        thread::sleep(POLL_INTERVAL);
+    }
+}
+
+fn inspect_second_window(
+    child: &mut Child,
+    automation: &IUIAutomation,
+    main_hwnd: HWND,
+    main_snapshot: &Snapshot,
+    process_id: u32,
+) -> Result<Value, String> {
+    invoke_element(main_snapshot, "second")?;
+    let second_hwnd = wait_for_second_window(child, process_id, main_hwnd)?;
+    println!(
+        "A009_UIA_STAGE pid={process_id} stage=second_window_ready main_hwnd={} second_hwnd={}",
+        main_hwnd.0 as usize, second_hwnd.0 as usize
+    );
+    let second_snapshot = wait_for_snapshot(
+        child,
+        automation,
+        second_hwnd,
+        process_id,
+        SECOND_WINDOW_REQUIREMENTS,
+        TREE_TIMEOUT,
+    )?;
+    let close_record = second_snapshot
+        .records
+        .get("close")
+        .ok_or_else(|| "second-window Close button has no UIA record".to_owned())?;
+    if close_record.framework_id != "Win32" {
+        return Err(format!(
+            "second-window Close button framework is {:?}, expected the native Win32 provider",
+            close_record.framework_id
+        ));
+    }
+    let style = native_window_style(second_hwnd)?;
+    let required_style = WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_THICKFRAME;
+    let missing_style = required_style & !style;
+    if missing_style != 0 {
+        return Err(format!(
+            "second HWND {} lacks native style bits: missing={missing_style:#x} actual={style:#x}",
+            second_hwnd.0 as usize
+        ));
+    }
+    let dpi = window_dpi(second_hwnd)?;
+    let expected_initial_width = scaled_client_length(420, dpi)?;
+    let expected_initial_height = scaled_client_length(260, dpi)?;
+    let initial_client = wait_for_client_size(
+        child,
+        second_hwnd,
+        expected_initial_width,
+        expected_initial_height,
+    )?;
+    request_tiny_outer_size(second_hwnd)?;
+    let expected_minimum_width = scaled_client_length(280, dpi)?;
+    let expected_minimum_height = scaled_client_length(180, dpi)?;
+    let minimum_client = wait_for_client_size(
+        child,
+        second_hwnd,
+        expected_minimum_width,
+        expected_minimum_height,
+    )?;
+    // Re-read UIA after the native resize; never invoke through a potentially stale element.
+    let before_close = wait_for_snapshot(
+        child,
+        automation,
+        second_hwnd,
+        process_id,
+        SECOND_WINDOW_REQUIREMENTS,
+        ACTION_TIMEOUT,
+    )?;
+    invoke_element(&before_close, "close")?;
+    wait_for_second_window_closed(child, process_id, main_hwnd, second_hwnd)?;
+    let main_after_second_close = wait_for_snapshot(
+        child,
+        automation,
+        main_hwnd,
+        process_id,
+        AFTER_INVOKE_REQUIREMENTS,
+        ACTION_TIMEOUT,
+    )?;
+    println!(
+        "A009_UIA_STAGE pid={process_id} stage=second_window_closed main_alive=true dpi={dpi} initial_client={}x{} minimum_client={}x{}",
+        initial_client.width(),
+        initial_client.height(),
+        minimum_client.width(),
+        minimum_client.height()
+    );
+    Ok(json!({
+        "scope": "Limited native second-window evidence after replacing the inaccessible eframe child viewport on Windows; not screen-reader, Snap Layouts, minimize/maximize/restore, geometry persistence, native-theme, mixed-DPI, complete G9, or complete G11 proof",
+        "host": "Native Win32 worker in the same process; standard Win32 controls replace the eframe child viewport only on Windows",
+        "open": {
+            "method": "IUIAutomationInvokePattern on main Second window button",
+            "main_title": WINDOW_TITLE,
+            "second_title": SECOND_WINDOW_TITLE,
+            "main_hwnd": main_hwnd.0 as usize,
+            "second_hwnd": second_hwnd.0 as usize,
+            "distinct_hwnd": main_hwnd != second_hwnd,
+            "process_id": process_id,
+            "same_child_process": true,
+            "second_uia_root": second_snapshot.root.to_json(),
+            "second_uia_elements": records_json(&second_snapshot.records),
+            "second_control_elements": second_snapshot.elements.len(),
+            "close_framework_id": close_record.framework_id.as_str(),
+            "close_control_type": close_record.control_type,
+            "close_aria_role": close_record.aria_role.as_str(),
+        },
+        "native_decorations": {
+            "source": "GetWindowLongPtrW(GWL_STYLE)",
+            "style": style,
+            "required_style": required_style,
+            "missing_style": missing_style,
+            "caption": (style & WS_CAPTION) == WS_CAPTION,
+            "system_menu": (style & WS_SYSMENU) != 0,
+            "minimize_box": (style & WS_MINIMIZEBOX) != 0,
+            "maximize_box": (style & WS_MAXIMIZEBOX) != 0,
+            "sizing_frame": (style & WS_THICKFRAME) != 0,
+            "note": "Style bits do not prove theme rendering, Snap Layouts, or min/max/restore behavior"
+        },
+        "client_geometry": {
+            "source": "GetClientRect plus GetDpiForWindow on the second HWND",
+            "dpi": dpi,
+            "rounding_tolerance_px": CLIENT_ROUNDING_TOLERANCE,
+            "initial_logical": {"width": 420, "height": 260},
+            "initial_expected_physical": {"width": expected_initial_width, "height": expected_initial_height},
+            "initial_actual": initial_client.to_json(),
+            "outer_resize_request": {"width": 1, "height": 1, "api": "SetWindowPos"},
+            "minimum_logical": {"width": 280, "height": 180},
+            "minimum_expected_physical": {"width": expected_minimum_width, "height": expected_minimum_height},
+            "minimum_actual": minimum_client.to_json(),
+            "note": "One DPI observation and one clamp request; not PerMonitorV2 matrix or mixed-DPI movement proof"
+        },
+        "close": {
+            "method": "fresh IUIAutomation snapshot then IUIAutomationInvokePattern on the unique native Close second window button",
+            "second_hwnd_destroyed": true,
+            "main_hwnd_unchanged": true,
+            "main_process_alive": true,
+            "main_control_elements_after": main_after_second_close.elements.len(),
+            "main_uia_elements_after": records_json(&main_after_second_close.records),
+        }
+    }))
 }
 
 fn records_json(records: &BTreeMap<&'static str, ElementRecord>) -> Value {
@@ -920,7 +1286,7 @@ fn inspect_child(
         .get("search")
         .ok_or_else(|| "focused search element has no record".to_owned())?
         .to_json();
-    invoke_language(&focused)?;
+    invoke_element(&focused, "language")?;
     println!("A009_UIA_STAGE target={triple} pid={process_id} stage=invoke_requested");
     let after = wait_for_snapshot(
         child,
@@ -932,8 +1298,9 @@ fn inspect_child(
     )?;
     let (after_live_setting, after_live_properties) = verify_status_live(&after)?;
     println!("A009_UIA_STAGE target={triple} pid={process_id} stage=after_ready");
+    let second_window = inspect_second_window(child, &automation, hwnd, &after, process_id)?;
     let report = json!({
-        "schema": "rust-stat.native-uia.v2",
+        "schema": "rust-stat.native-uia.v3",
         "kind": "native-uia-client-snapshot",
         "execution": identity,
         "target": triple,
@@ -969,6 +1336,7 @@ fn inspect_child(
             "expected": Polite.0,
             "aria_properties": after_live_properties,
         },
+        "second_window": second_window,
         "note": "Direct Rust IUIAutomation COM readback plus SetFocus and Invoke action requests; not NVDA speech, physical pointer/keyboard input, exhaustive tree coverage, or accessibility conformance"
     });
     Ok(Inspection {
@@ -1362,6 +1730,23 @@ mod tests {
                 "accepted invalid atomic properties: {properties:?}"
             );
         }
+    }
+
+    #[test]
+    fn client_size_scaling_is_checked_with_explicit_rounding_tolerance() {
+        // Arithmetic fixtures only: these are not runtime PerMonitorV2 or mixed-DPI observations.
+        assert_eq!(scaled_client_length(420, 96), Ok(420));
+        assert_eq!(scaled_client_length(420, 120), Ok(525));
+        assert_eq!(scaled_client_length(260, 144), Ok(390));
+        assert_eq!(scaled_client_length(280, 192), Ok(560));
+        assert_eq!(scaled_client_length(180, 288), Ok(540));
+        assert!(scaled_client_length(0, 96).is_err());
+        assert!(scaled_client_length(420, 0).is_err());
+        assert!(near_client_length(525, 525));
+        assert!(near_client_length(523, 525));
+        assert!(near_client_length(527, 525));
+        assert!(!near_client_length(522, 525));
+        assert!(!near_client_length(528, 525));
     }
 
     #[test]

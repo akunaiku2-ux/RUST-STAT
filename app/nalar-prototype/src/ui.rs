@@ -2,8 +2,10 @@
 
 use egui::{
     Align2, Color32, Context, FontId, Id, Rect, Response, Role, Sense, Stroke, StrokeKind, Ui,
-    UiBuilder, Vec2, ViewportBuilder, ViewportClass, ViewportId, WidgetInfo, pos2, vec2,
+    UiBuilder, Vec2, WidgetInfo, pos2, vec2,
 };
+#[cfg(not(target_os = "windows"))]
+use egui::{ViewportBuilder, ViewportClass, ViewportId};
 
 use crate::model::{
     AppState, CHART_POINTS, COLUMN_WIDTH, Cell, DialogKind, GridViewport, Intent, Locale,
@@ -621,6 +623,7 @@ fn show_dialog(ctx: &Context, state: &AppState, intents: &mut Vec<Intent>) {
     }
 }
 
+#[cfg(not(target_os = "windows"))]
 fn show_second_window(ctx: &Context, state: &AppState, intents: &mut Vec<Intent>) {
     if !state.second_window {
         return;
@@ -662,6 +665,13 @@ fn show_second_window(ctx: &Context, state: &AppState, intents: &mut Vec<Intent>
             }
         },
     );
+}
+
+#[cfg(target_os = "windows")]
+fn show_second_window(_ctx: &Context, _state: &AppState, _intents: &mut Vec<Intent>) {
+    // Windows uses the native host worker because eframe 0.38.1 initializes AccessKit only for
+    // the root viewport. Keeping an egui child viewport here too would create a second, unreadable
+    // window with the same title and make native UIA evidence ambiguous.
 }
 
 #[cfg(test)]

@@ -258,6 +258,8 @@ pub struct AppState {
     pub notice: Notice,
     pub dialog: Option<DialogKind>,
     pub second_window: bool,
+    /// Identity of the acknowledged native child HWND; a request alone never fills this field.
+    pub second_window_hwnd: Option<usize>,
     pub revision: u64,
 }
 
@@ -283,6 +285,7 @@ impl Default for AppState {
             notice: Notice::Ready,
             dialog: None,
             second_window: false,
+            second_window_hwnd: None,
             revision: 0,
         }
     }
@@ -339,6 +342,9 @@ pub enum Intent {
     ExportPng,
     OpenSecondWindow,
     CloseSecondWindow,
+    SecondWindowOpened(usize),
+    SecondWindowClosed(usize),
+    SecondWindowFailed { hwnd: usize, error: String },
     OpenDialog(DialogKind),
     CloseDialog,
 }
@@ -586,12 +592,40 @@ pub fn reduce(state: &mut AppState, intent: Intent) -> Vec<Effect> {
             return vec![Effect::Capture(state.capture_request())];
         }
         Intent::OpenSecondWindow => {
-            state.second_window = true;
-            return vec![Effect::OpenSecondWindow];
+            if !state.second_window {
+                state.second_window = true;
+                state.second_window_hwnd = None;
+                return vec![Effect::OpenSecondWindow];
+            }
         }
         Intent::CloseSecondWindow => {
             state.second_window = false;
+            state.second_window_hwnd = None;
             return vec![Effect::CloseSecondWindow];
+        }
+        Intent::SecondWindowOpened(hwnd) if hwnd != 0 && state.second_window => {
+            state.second_window_hwnd = Some(hwnd);
+        }
+        Intent::SecondWindowOpened(_) => {
+            // A late open acknowledgement must not resurrect a window the user already closed.
+        }
+        Intent::SecondWindowClosed(hwnd) if state.second_window_hwnd == Some(hwnd) => {
+            state.second_window = false;
+            state.second_window_hwnd = None;
+        }
+        Intent::SecondWindowClosed(_) => {
+            // Ignore duplicate, stale, or different-HWND close notifications.
+        }
+        Intent::SecondWindowFailed { hwnd, error }
+            if state.second_window_hwnd == Some(hwnd)
+                || (hwnd == 0 && state.second_window && state.second_window_hwnd.is_none()) =>
+        {
+            state.second_window = false;
+            state.second_window_hwnd = None;
+            state.notice = Notice::Error(error);
+        }
+        Intent::SecondWindowFailed { .. } => {
+            // A stale worker failure must not overwrite a newer window or user decision.
         }
         Intent::OpenDialog(dialog) => state.dialog = Some(dialog),
         Intent::CloseDialog => state.dialog = None,
@@ -1003,6 +1037,41 @@ mod tests {
             }),
         );
         assert!(matches!(state.notice, Notice::DocumentRejected(_)));
+    }
+
+    #[test]
+    fn second_window_events_are_bound_to_the_acknowledged_hwnd() {
+        let mut state = AppState::default();
+        assert_eq!(
+            reduce(&mut state, Intent::OpenSecondWindow),
+            vec![Effect::OpenSecondWindow]
+        );
+        assert!(state.second_window);
+        assert_eq!(state.second_window_hwnd, None);
+        reduce(&mut state, Intent::SecondWindowOpened(41));
+        assert_eq!(state.second_window_hwnd, Some(41));
+        reduce(&mut state, Intent::SecondWindowClosed(99));
+        assert!(state.second_window);
+        assert_eq!(state.second_window_hwnd, Some(41));
+        reduce(&mut state, Intent::SecondWindowClosed(41));
+        assert!(!state.second_window);
+        assert_eq!(state.second_window_hwnd, None);
+
+        reduce(&mut state, Intent::OpenSecondWindow);
+        reduce(&mut state, Intent::SecondWindowOpened(42));
+        reduce(&mut state, Intent::CloseSecondWindow);
+        reduce(&mut state, Intent::SecondWindowOpened(43));
+        assert!(!state.second_window);
+        assert_eq!(state.second_window_hwnd, None);
+        reduce(
+            &mut state,
+            Intent::SecondWindowFailed {
+                hwnd: 42,
+                error: "stale failure".to_owned(),
+            },
+        );
+        assert!(!state.second_window);
+        assert_eq!(state.second_window_hwnd, None);
     }
 
     #[test]

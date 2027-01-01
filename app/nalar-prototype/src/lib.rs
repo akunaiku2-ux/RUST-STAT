@@ -19,6 +19,9 @@ pub mod native_clipboard;
 pub mod native_dialog;
 #[cfg(target_os = "windows")]
 #[allow(unsafe_code)]
+pub mod native_second_window;
+#[cfg(target_os = "windows")]
+#[allow(unsafe_code)]
 pub mod native_system;
 #[cfg(target_os = "windows")]
 #[allow(unsafe_code)]

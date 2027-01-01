@@ -16,6 +16,8 @@ use nalar_graphics::RasterImage;
 use nalar_graphics::encode::{decode_nalar_png, encode_png};
 use sha2::{Digest, Sha256};
 
+#[cfg(target_os = "windows")]
+use crate::model::Locale;
 use crate::model::{
     AdapterRecord, CaptureRequest, ClipboardPayload, DocumentInput, MAX_DOCUMENT_BYTES, ThemeChoice,
 };
@@ -133,6 +135,17 @@ pub enum HostEvent {
     DocumentRead {
         result: Result<DocumentInput, String>,
     },
+    SecondWindowOpened {
+        hwnd: usize,
+        process_id: u32,
+    },
+    SecondWindowClosed {
+        hwnd: usize,
+    },
+    SecondWindowFailed {
+        hwnd: usize,
+        error: String,
+    },
 }
 
 /// The native host delegates windowing and rendering to eframe. Windows file dialog and clipboard
@@ -145,6 +158,8 @@ pub struct EframeHost {
     native_owner: Option<Result<usize, String>>,
     #[cfg(target_os = "windows")]
     record_clipboard_evidence: bool,
+    #[cfg(target_os = "windows")]
+    second_window: Option<crate::native_second_window::NativeSecondWindow>,
     active_system_theme: Option<SystemTheme>,
     pub second_viewport_id: ViewportId,
 }
@@ -171,6 +186,8 @@ impl EframeHost {
                 native_owner: None,
                 #[cfg(target_os = "windows")]
                 record_clipboard_evidence: false,
+                #[cfg(target_os = "windows")]
+                second_window: None,
                 active_system_theme: None,
                 second_viewport_id: ViewportId::from_hash_of("nalar-prototype-second-window"),
             },
@@ -205,6 +222,65 @@ impl EframeHost {
     #[cfg(target_os = "windows")]
     pub fn set_clipboard_evidence(&mut self, enabled: bool) {
         self.record_clipboard_evidence = enabled;
+    }
+
+    #[cfg(target_os = "windows")]
+    pub fn open_second_window(&mut self, locale: Locale) -> Result<HostReport, HostError> {
+        if self.second_window.is_some() {
+            return Ok(HostReport::new(
+                HostCapability::Requested,
+                "native second window was already requested; no duplicate worker was started",
+            ));
+        }
+        let window = crate::native_second_window::NativeSecondWindow::spawn(
+            self.event_tx.clone(),
+            locale,
+            self.ctx.clone(),
+        )
+        .map_err(HostError::new)?;
+        self.second_window = Some(window);
+        Ok(HostReport::new(
+            HostCapability::Requested,
+            "native Win32 second window requested in this process; Opened event and UIA readback are still required",
+        ))
+    }
+
+    #[cfg(target_os = "windows")]
+    pub fn close_second_window(&mut self) -> Result<HostReport, HostError> {
+        let result = self.second_window.as_ref().map_or(
+            Ok(()),
+            crate::native_second_window::NativeSecondWindow::close,
+        );
+        self.second_window = None;
+        result.map_err(HostError::new)?;
+        Ok(HostReport::new(
+            HostCapability::Requested,
+            "native second-window close requested; Closed event and HWND destruction are still required",
+        ))
+    }
+
+    #[cfg(target_os = "windows")]
+    pub fn note_second_window_closed(&mut self, hwnd: usize) {
+        if self
+            .second_window
+            .as_ref()
+            .and_then(crate::native_second_window::NativeSecondWindow::identity)
+            == Some(hwnd)
+        {
+            self.second_window = None;
+        }
+    }
+
+    #[cfg(target_os = "windows")]
+    pub fn note_second_window_failed(&mut self, hwnd: usize) {
+        let current = self
+            .second_window
+            .as_ref()
+            .and_then(crate::native_second_window::NativeSecondWindow::identity);
+        if current == Some(hwnd) || (hwnd == 0 && current.is_none() && self.second_window.is_some())
+        {
+            self.second_window = None;
+        }
     }
 
     fn accent_application(&self, candidate: Rgba, source: AccentSource) -> AccentApplication {

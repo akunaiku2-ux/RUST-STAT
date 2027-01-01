@@ -637,6 +637,41 @@ impl PrototypeApp {
                         intents.push(Intent::DocumentError(error));
                     }
                 },
+                HostEvent::SecondWindowOpened { hwnd, process_id } => {
+                    if hwnd == 0 || process_id != std::process::id() {
+                        let error = format!(
+                            "invalid native second-window Opened identity: hwnd={hwnd} process={process_id} current={}",
+                            std::process::id()
+                        );
+                        self.record_error(crate::host::HostError::new(error.clone()));
+                        intents.push(Intent::SecondWindowFailed { hwnd, error });
+                    } else {
+                        intents.push(Intent::SecondWindowOpened(hwnd));
+                        self.record_report(HostReport {
+                            capability: HostCapability::Native,
+                            message: format!(
+                                "native second-window Opened acknowledged for HWND {hwnd} in this process; UIA and lifecycle readback remain separate"
+                            ),
+                        });
+                    }
+                }
+                HostEvent::SecondWindowClosed { hwnd } => {
+                    #[cfg(target_os = "windows")]
+                    self.host.note_second_window_closed(hwnd);
+                    intents.push(Intent::SecondWindowClosed(hwnd));
+                    self.record_report(HostReport {
+                        capability: HostCapability::Native,
+                        message: format!(
+                            "native second-window WM_DESTROY observed for HWND {hwnd}; main-window survival is verified separately"
+                        ),
+                    });
+                }
+                HostEvent::SecondWindowFailed { hwnd, error } => {
+                    #[cfg(target_os = "windows")]
+                    self.host.note_second_window_failed(hwnd);
+                    self.record_error(crate::host::HostError::new(error.clone()));
+                    intents.push(Intent::SecondWindowFailed { hwnd, error });
+                }
             }
         }
         intents
@@ -794,13 +829,39 @@ impl PrototypeApp {
                     }
                 }
             }
-            Effect::OpenSecondWindow => self.record_report(HostReport {
-                capability: HostCapability::Requested,
-                message:
-                    "second viewport requested through egui; native Snap Layouts is unverified"
-                        .to_owned(),
-            }),
-            Effect::CloseSecondWindow => {}
+            Effect::OpenSecondWindow => {
+                #[cfg(target_os = "windows")]
+                match self.host.open_second_window(self.state.locale) {
+                    Ok(report) => self.record_report(report),
+                    Err(error) => {
+                        let message = error.message.clone();
+                        self.record_error(error);
+                        pending.push(Intent::SecondWindowFailed {
+                            hwnd: 0,
+                            error: message,
+                        });
+                    }
+                }
+                #[cfg(not(target_os = "windows"))]
+                self.record_report(HostReport {
+                    capability: HostCapability::Requested,
+                    message:
+                        "second viewport requested through egui; native Snap Layouts is unverified"
+                            .to_owned(),
+                });
+            }
+            Effect::CloseSecondWindow => {
+                #[cfg(target_os = "windows")]
+                match self.host.close_second_window() {
+                    Ok(report) => self.record_report(report),
+                    Err(error) => {
+                        self.record_error(error.clone());
+                        pending.push(Intent::HostError(error.message));
+                    }
+                }
+                #[cfg(not(target_os = "windows"))]
+                {}
+            }
         }
     }
 
