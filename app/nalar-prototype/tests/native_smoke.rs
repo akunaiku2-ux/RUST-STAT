@@ -89,9 +89,8 @@ fn verify_real_binary(lane: &str, smoke: &str) {
         .stderr(Stdio::piped())
         .spawn()
         .expect("launch the real nalar-prototype binary");
-    let dialog_result = (smoke == "dialog").then(|| {
-        native_dialog_driver::open_file(&mut child, &fixture_path, DIALOG_TIMEOUT)
-    });
+    let dialog_result = (smoke == "dialog")
+        .then(|| native_dialog_driver::open_file(&mut child, &fixture_path, DIALOG_TIMEOUT));
     let exited = loop {
         if child
             .try_wait()
@@ -105,16 +104,16 @@ fn verify_real_binary(lane: &str, smoke: &str) {
         }
         thread::sleep(Duration::from_millis(100));
     };
-    let dialog_failed = dialog_result
-        .as_ref()
-        .is_some_and(|result| result.is_err());
+    let dialog_failed = dialog_result.as_ref().is_some_and(|result| result.is_err());
     if !exited || dialog_failed {
         if child
             .try_wait()
             .expect("poll nalar-prototype before cleanup")
             .is_none()
         {
-            child.kill().expect("kill failed or timed-out nalar-prototype");
+            child
+                .kill()
+                .expect("kill failed or timed-out nalar-prototype");
         }
     }
     let process = child
@@ -272,7 +271,9 @@ fn verify_real_binary(lane: &str, smoke: &str) {
         Some("native-clipboard-round-trip")
     );
     assert_eq!(
-        clipboard["revision"].as_u64().and_then(|revision| revision.checked_add(1)),
+        clipboard["revision"]
+            .as_u64()
+            .and_then(|revision| revision.checked_add(1)),
         metadata["revision"].as_u64(),
         "clipboard and PNG must belong to the same capture cycle"
     );

@@ -10,8 +10,8 @@ use nalar_prototype::native_dialog::DIALOG_TITLE;
 use windows_sys::Win32::Foundation::{GetLastError, HWND, LPARAM, SetLastError};
 use windows_sys::Win32::UI::Controls::edt1;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    BM_CLICK, EnumWindows, GetDlgItem, GetWindowTextW, GetWindowThreadProcessId, IDOK,
-    IsWindow, IsWindowVisible, SMTO_ABORTIFHUNG, SMTO_BLOCK, SendMessageTimeoutW, WM_GETTEXT,
+    BM_CLICK, EnumWindows, GetDlgItem, GetWindowTextW, GetWindowThreadProcessId, IDOK, IsWindow,
+    IsWindowVisible, SMTO_ABORTIFHUNG, SMTO_BLOCK, SendMessageTimeoutW, WM_GETTEXT,
     WM_GETTEXTLENGTH, WM_SETTEXT,
 };
 
@@ -94,7 +94,9 @@ fn wait_for_dialog(
             .try_wait()
             .map_err(|error| format!("cannot poll child before dialog: {error}"))?
         {
-            return Err(format!("child exited with {status} before opening the file dialog"));
+            return Err(format!(
+                "child exited with {status} before opening the file dialog"
+            ));
         }
         if let Some(hwnd) = find_dialog(process_id, title)? {
             return Ok(hwnd);
@@ -144,7 +146,9 @@ fn control(dialog: HWND, id: i32, name: &str) -> Result<HWND, String> {
     // SAFETY: GetDlgItem accepts the live dialog HWND and a numeric control identifier.
     let hwnd = unsafe { GetDlgItem(dialog, id) };
     if hwnd.is_null() {
-        Err(format!("native dialog control {name} (ID {id}) was not found"))
+        Err(format!(
+            "native dialog control {name} (ID {id}) was not found"
+        ))
     } else {
         Ok(hwnd)
     }
@@ -157,12 +161,7 @@ fn set_and_verify_path(dialog: HWND, path: &Path) -> Result<(), String> {
         .encode_wide()
         .chain(std::iter::once(0))
         .collect::<Vec<_>>();
-    let result = send_message(
-        filename,
-        WM_SETTEXT,
-        0,
-        wide.as_ptr() as LPARAM,
-    )?;
+    let result = send_message(filename, WM_SETTEXT, 0, wide.as_ptr() as LPARAM)?;
     if result == 0 {
         return Err("WM_SETTEXT rejected the native dialog path".to_owned());
     }
@@ -200,7 +199,9 @@ fn wait_until_closed(child: &mut Child, dialog: HWND, timeout: Duration) -> Resu
             .try_wait()
             .map_err(|error| format!("cannot poll child after dialog: {error}"))?
         {
-            return Err(format!("child exited with {status} while the dialog remained open"));
+            return Err(format!(
+                "child exited with {status} while the dialog remained open"
+            ));
         }
         if started.elapsed() >= timeout {
             return Err("native dialog remained open after BM_CLICK(IDOK)".to_owned());
