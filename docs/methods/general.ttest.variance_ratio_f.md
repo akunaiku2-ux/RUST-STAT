@@ -29,7 +29,7 @@ Use it to test whether the ratio of the variances of two groups equals a given v
 | Confidence level (%) | `confidence_level` | number, 1 to 99.999 | `95.0` |
 | Ratio under the null hypothesis (advanced) | `null_ratio` | number | `1.0` |
 | Subtract the first group from the second | `reverse` | `true` or `false` | `false` |
-| Missing values | `missing` | `pairwise`, `listwise` | `pairwise`; `listwise` under `spss` |
+| Missing values | `missing` | `pairwise`, `listwise` | `pairwise` |
 | Charts | `charts` | `true` or `false` | `true` |
 
 ## Output

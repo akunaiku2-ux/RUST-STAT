@@ -36,8 +36,10 @@ impl Method for OneProportionZ {
             "One-proportion z test",
         )
         .with_description(
-            "Menguji apakah proporsi suatu kategori berbeda dari nilai yang diberikan, dengan \\\n             statistik z skor dan interval Wilson.",
-            "Tests whether the proportion of a category differs from a given value, with the score \\\n             z statistic and the Wilson interval.",
+            "Menguji apakah proporsi suatu kategori berbeda dari nilai yang diberikan, dengan \
+             statistik z skor dan interval Wilson.",
+            "Tests whether the proportion of a category differs from a given value, with the score \
+             z statistic and the Wilson interval.",
         )
         .with_profiles(&PROFILES)
         .with_slot(Slot::new(SLOT, "Variabel", "Variables").with_count(1, None));
@@ -56,7 +58,8 @@ impl Method for OneProportionZ {
             .with_reference(
                 stat_contract::Reference::new(
                     "wilson_1927",
-                    "Wilson, E. B. (1927). Probable inference, the law of succession, and statistical \\\n                     inference. Journal of the American Statistical Association, 22(158), 209-212.",
+                    "Wilson, E. B. (1927). Probable inference, the law of succession, and statistical \
+                     inference. Journal of the American Statistical Association, 22(158), 209-212.",
                     "Interval Wilson.",
                     "The Wilson interval.",
                 )
@@ -66,7 +69,8 @@ impl Method for OneProportionZ {
             .with_reference(
                 stat_contract::Reference::new(
                     "brown_cai_dasgupta_2001",
-                    "Brown, L. D., Cai, T. T., & DasGupta, A. (2001). Interval estimation for a binomial \\\n                     proportion. Statistical Science, 16(2), 101-133.",
+                    "Brown, L. D., Cai, T. T., & DasGupta, A. (2001). Interval estimation for a binomial \
+                     proportion. Statistical Science, 16(2), 101-133.",
                     "Perbandingan cakupan dan anjuran interval.",
                     "Comparison of coverage and recommended intervals.",
                 )

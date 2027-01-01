@@ -33,7 +33,7 @@ Use it to test whether the mean vector of several variables equals a single valu
 
 ## References
 
-- Hotelling, H. (1931). The generalization of Student's ratio. The Annals of Mathematical Statistics, 2(3), 360-378. <https://doi.org/10.1214/aoms/1177732979> Used for: The T2 statistic and its F distribution.
+- Hotelling, H. (1931). The generalization of Student's ratio. The Annals of Mathematical Statistics, 2(3), 360-378. <https://doi.org/10.1214/aoms/1177732979> Used for: The T² statistic and its F distribution.
 - Rencher, A. C., & Christensen, W. F. (2012). Methods of multivariate analysis (3rd ed.). Wiley. <https://doi.org/10.1002/9781118391686> Used for: A textbook of multivariate analysis.
 
 ## Verification

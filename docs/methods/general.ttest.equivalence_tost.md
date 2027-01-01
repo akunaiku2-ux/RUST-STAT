@@ -30,7 +30,7 @@ Use it to show that two group means are practically equal: the difference of the
 | Variances of the groups | `variances` | `unequal`, `equal`, `both` | `unequal`; `both` under `spss`; `equal` under `stata` |
 | Subtract the first group from the second | `reverse` | `true` or `false` | `false` |
 | Degrees of freedom for unequal variances (advanced) | `df` | `satterthwaite`, `welch` | `satterthwaite` |
-| Missing values | `missing` | `pairwise`, `listwise` | `pairwise`; `listwise` under `spss` |
+| Missing values | `missing` | `pairwise`, `listwise` | `pairwise` |
 | Charts | `charts` | `true` or `false` | `true` |
 
 ## Output

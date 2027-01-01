@@ -38,7 +38,7 @@ Use it to test whether the proportion of a category differs from a value fixed i
 ## References
 
 - Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. Journal of the American Statistical Association, 22(158), 209-212. <https://doi.org/10.1080/01621459.1927.10502953> Used for: The Wilson interval.
-- Brown, L. D., Cai, T. T., & DasGupta, A. (2001). Interval estimation for a binomial proportion. Statistical Science, 16(2), 101-133. <https://doi.org/10.1214/ss/1009213286> Used for: Comparison of coverage of proportion intervals.
+- Brown, L. D., Cai, T. T., & DasGupta, A. (2001). Interval estimation for a binomial proportion. Statistical Science, 16(2), 101-133. <https://doi.org/10.1214/ss/1009213286> Used for: Comparison of coverage and recommended intervals.
 
 ## Verification
 

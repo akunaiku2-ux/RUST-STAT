@@ -19,7 +19,7 @@ Use it to test whether the proportion of a category is the same in two groups. T
 | Role | Key | Columns | Measurement level | Storage type |
 |---|---|---|---|---|
 | Variables | `variables` | 1 or more | any | any |
-| Group | `group` | 0 or 1 | any | any |
+| Group | `group` | 0 to 1 | any | any |
 
 ## Options
 
@@ -29,7 +29,7 @@ Use it to test whether the proportion of a category is the same in two groups. T
 | Confidence level (%) | `confidence_level` | number, 1 to 99.999 | `95.0` |
 | Category to count | `success` | `last`, `first`, `value` | `last` |
 | Value of the category (for the choice "value") | `success_value` | text | empty |
-| Missing values | `missing` | `pairwise`, `listwise` | `pairwise`; `listwise` under `spss` |
+| Missing values | `missing` | `pairwise`, `listwise` | `pairwise` |
 | Charts | `charts` | `true` or `false` | `true` |
 
 ## Output
