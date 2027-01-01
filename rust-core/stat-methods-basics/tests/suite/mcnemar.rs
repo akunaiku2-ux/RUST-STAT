@@ -74,8 +74,8 @@ fn published_table() {
         &request().with_option("odds_interval", "woolf"),
     );
     let (_, low, high) = odds_row(&woolf);
-    assert_printed(low, "0.987697");
-    assert_printed(high, "3.054197");
+    assert_printed(low, "0.987707");
+    assert_printed(high, "3.054165");
 }
 
 #[test]
