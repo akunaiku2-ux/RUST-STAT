@@ -6,9 +6,9 @@ use std::time::Instant;
 
 use eframe::egui_wgpu::{WgpuSetup, WgpuSetupCreateNew};
 
-use crate::host::{EframeHost, HostCapability, HostEvent, HostReport, HostServices};
 #[cfg(target_os = "windows")]
 use crate::host::color32_to_rgba;
+use crate::host::{EframeHost, HostCapability, HostEvent, HostReport, HostServices};
 use crate::model::{
     AdapterRecord, AppState, Effect, Intent, Notice, RendererPreference, ThemeChoice, reduce,
 };
