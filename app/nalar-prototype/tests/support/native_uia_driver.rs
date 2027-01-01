@@ -363,10 +363,13 @@ fn read_snapshot(
     // owned COM interfaces; all calls occur on the thread that initialized the COM apartment.
     let root = unsafe { automation.ElementFromHandle(hwnd) }
         .map_err(|error| format!("IUIAutomation.ElementFromHandle failed: {error}"))?;
+    // SAFETY: automation is the live client created on this COM thread.
     let condition = unsafe { automation.ControlViewCondition() }
         .map_err(|error| format!("IUIAutomation.ControlViewCondition failed: {error}"))?;
+    // SAFETY: root and condition are live interfaces; Descendants is a valid tree scope.
     let array = unsafe { root.FindAll(TreeScope_Descendants, &condition) }
         .map_err(|error| format!("IUIAutomationElement.FindAll failed: {error}"))?;
+    // SAFETY: array is the live result of FindAll and remains owned by this function.
     let length = unsafe { array.Length() }
         .map_err(|error| format!("IUIAutomationElementArray.Length failed: {error}"))?;
     if !(0..=MAX_CONTROL_ELEMENTS).contains(&length) {
