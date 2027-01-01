@@ -236,7 +236,7 @@ fn adjusted_t_pairs(
             .as_ref()
             .map(|law| ((k as f64 - 1.0) * law.upper_quantile(alpha)).sqrt()),
         Adjustment::Sidak => {
-            let level = 1.0 - (1.0 - alpha).powf(1.0 / count);
+            let level = 1.0 - libm::powf(1.0 - alpha, 1.0 / count);
             t_law.as_ref().map(|law| law.upper_quantile(level / 2.0))
         }
         _ => None,
@@ -298,7 +298,7 @@ fn adjusted_t_pairs(
         }
     }
     for (index, pair) in pairs.iter_mut().enumerate() {
-        if !(pair.se > 0.0) || raw[index].is_nan() {
+        if pair.se.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) || raw[index].is_nan() {
             continue;
         }
         let t = pair.difference / pair.se;
@@ -312,7 +312,7 @@ fn adjusted_t_pairs(
                 (p_value, fixed_crit.unwrap_or(f64::NAN))
             }
             Adjustment::Sidak => (
-                1.0 - (1.0 - raw[index]).powf(count),
+                1.0 - libm::powf(1.0 - raw[index], count),
                 fixed_crit.unwrap_or(f64::NAN),
             ),
             _ => (adjusted[index], crits[index]),
@@ -405,9 +405,12 @@ fn dunnett_cdf(
     total.clamp(0.0, 1.0)
 }
 
-/// The panel nodes of [`dunnett_cdf`] on `df` degrees of freedom: `(u, s)` pairs with their
-/// weights, ready to sum.
-fn dunnett_panels(df: f64) -> Option<(Vec<(f64, f64)>, Vec<(f64, f64)>)> {
+/// A set of panel nodes with weights.
+type NodeSet = Vec<(f64, f64)>;
+
+/// The panel nodes of [`dunnett_cdf`] on `df` degrees of freedom: the control-deviate nodes
+/// and the chi-ratio nodes, each with weights ready to sum.
+fn dunnett_panels(df: f64) -> Option<(NodeSet, NodeSet)> {
     let normal = Normal::standard();
     let u_edges: Vec<f64> = (0..=16).map(|j| -8.0 + f64::from(j)).collect();
     let u_nodes: Vec<(f64, f64)> = panel_nodes(&u_edges, 12)
@@ -416,7 +419,7 @@ fn dunnett_panels(df: f64) -> Option<(Vec<(f64, f64)>, Vec<(f64, f64)>)> {
         .collect();
     let smax = 1.0 + 10.0 / (2.0 * df).sqrt() + 2.0 / df.sqrt();
     let s_edges: Vec<f64> = (0..=12)
-        .map(|j| smax * (f64::from(j) / 12.0).powf(1.5))
+        .map(|j| smax * libm::powf(f64::from(j) / 12.0, 1.5))
         .collect();
     let chi = ChiSquared::new(df).ok()?;
     let s_nodes: Vec<(f64, f64)> = panel_nodes(&s_edges, 24)
@@ -539,7 +542,7 @@ pub fn dunn(groups: &[(&[f64], Option<&[f64]>)], alpha: f64) -> Vec<Pair> {
             });
         }
     }
-    if !(total > 1.0) {
+    if total.partial_cmp(&1.0) != Some(std::cmp::Ordering::Greater) {
         return pairs;
     }
     observed.sort_by(|a, b| a.0.total_cmp(&b.0));
