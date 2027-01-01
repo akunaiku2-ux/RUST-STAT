@@ -71,8 +71,8 @@ pub fn anderson_darling(sample: &Sample) -> Option<AndersonDarling> {
         } else {
             libm::log(tails.upper)
         };
-        let pair = (2.0 * before + weight) * log_f
-            + (2.0 * (n - before - weight) + weight) * log_sf_value;
+        let pair =
+            (2.0 * before + weight) * log_f + (2.0 * (n - before - weight) + weight) * log_sf_value;
         terms.push(weight * pair);
         before += weight;
     }

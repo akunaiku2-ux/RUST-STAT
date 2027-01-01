@@ -94,10 +94,7 @@ pub fn mauchly(covariance: &Matrix, cases: f64) -> Option<Mauchly> {
     })
 }
 
-fn validate_mauchly(
-    cx: &ValidateCx<'_>,
-    request: &MethodRequest,
-) -> ValidationReport {
+fn validate_mauchly(cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
     // At least three variables: with two occasions sphericity always holds, and W has no df.
     let names = request.role(VARIABLES);
     let mut report = check_numeric(cx, names, VARIABLES);
@@ -234,22 +231,14 @@ impl Method for MauchlySphericity {
             w("Uji sferisitas Mauchly", "Mauchly's test of sphericity"),
             &crate::reg::scale_lead(cx),
         )
-            .column(Column::int("n", w("N", "N")))
-            .column(Column::int("missing", w("Hilang", "Missing")))
-            .column(Column::num("w_stat", w("W", "W"), 4).bounded())
-            .column(Column::num("chi2", w("χ²", "χ²"), 3))
-            .column(Column::int("df", w("db", "df")))
-            .column(Column::p("p", w("p", "p")))
-            .column(Column::num(
-                "epsilon_gg",
-                w("Epsilon GG", "GG epsilon"),
-                4,
-            ).bounded())
-            .column(Column::num(
-                "epsilon_hf",
-                w("Epsilon HF", "HF epsilon"),
-                4,
-            ).bounded());
+        .column(Column::int("n", w("N", "N")))
+        .column(Column::int("missing", w("Hilang", "Missing")))
+        .column(Column::num("w_stat", w("W", "W"), 4).bounded())
+        .column(Column::num("chi2", w("χ²", "χ²"), 3))
+        .column(Column::int("df", w("db", "df")))
+        .column(Column::p("p", w("p", "p")))
+        .column(Column::num("epsilon_gg", w("Epsilon GG", "GG epsilon"), 4).bounded())
+        .column(Column::num("epsilon_hf", w("Epsilon HF", "HF epsilon"), 4).bounded());
         table.probability_note(w(
             "Nilai p yang kecil menolak sferisitas: varians dari selisih antar pengukuran tidak \
              sama. Epsilon Greenhouse-Geisser (GG) dan Huynh-Feldt (HF) dipakai untuk mengoreksi \

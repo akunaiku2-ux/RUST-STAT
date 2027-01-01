@@ -575,10 +575,7 @@ impl Method for AndersonDarlingTest {
                     Cell::Number(test.adjusted),
                     Cell::Number(test.p),
                 ]),
-                None => line.extend(vec![
-                    Cell::Undefined(unit.reason("five", "lima"));
-                    3
-                ]),
+                None => line.extend(vec![Cell::Undefined(unit.reason("five", "lima")); 3]),
             }
             table.row(line);
         }

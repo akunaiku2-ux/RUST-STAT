@@ -11,8 +11,8 @@ use stat_math::distribution::{ChiSquared, Continuous};
 use stat_math::summation::sum;
 use stat_report::{Cell, Column, Words};
 
-use super::mahalanobis_outliers::validate_variables;
 use super::PROFILES;
+use super::mahalanobis_outliers::validate_variables;
 use crate::descriptives::table;
 use crate::frame::{groups, numeric_slot, result_of, split_cells, unknown, w};
 use crate::reg::reason_weighted;
@@ -79,8 +79,7 @@ fn log_likelihood(
             quad += diff.iter().zip(&sol).map(|(d, s)| d * s).sum::<f64>();
         }
         total += -0.5
-            * (pattern.rows.len() as f64
-                * (k * ln_2pi + logdet(&chol, pattern.observed.len()))
+            * (pattern.rows.len() as f64 * (k * ln_2pi + logdet(&chol, pattern.observed.len()))
                 + quad);
     }
     Some(total)
@@ -114,7 +113,11 @@ pub fn little_mcar(rows: &[Vec<f64>]) -> Option<LittleMcar> {
     if patterns.is_empty() {
         return None;
     }
-    let df: f64 = patterns.iter().map(|pat| pat.observed.len() as f64).sum::<f64>() - p as f64;
+    let df: f64 = patterns
+        .iter()
+        .map(|pat| pat.observed.len() as f64)
+        .sum::<f64>()
+        - p as f64;
     if df <= 0.0 {
         return None;
     }
@@ -142,7 +145,10 @@ pub fn little_mcar(rows: &[Vec<f64>]) -> Option<LittleMcar> {
             return None;
         }
         mean[j] = sum(&observed) / observed.len() as f64;
-        variance[j] = observed.iter().map(|x| (x - mean[j]) * (x - mean[j])).sum::<f64>()
+        variance[j] = observed
+            .iter()
+            .map(|x| (x - mean[j]) * (x - mean[j]))
+            .sum::<f64>()
             / (observed.len() - 1) as f64;
         if !(variance[j] > 0.0) {
             return None;
@@ -154,13 +160,7 @@ pub fn little_mcar(rows: &[Vec<f64>]) -> Option<LittleMcar> {
         .filter(|row| row.iter().all(|x| !x.is_nan()))
         .cloned()
         .collect();
-    let mut sigma = Matrix::from_fn(p, p, |i, j| {
-        if i == j {
-            variance[i]
-        } else {
-            0.0
-        }
-    });
+    let mut sigma = Matrix::from_fn(p, p, |i, j| if i == j { variance[i] } else { 0.0 });
     if complete.len() >= 2 {
         let cols: Vec<Vec<f64>> = (0..p)
             .map(|j| complete.iter().map(|row| row[j]).collect())
@@ -276,10 +276,7 @@ pub fn little_mcar(rows: &[Vec<f64>]) -> Option<LittleMcar> {
 }
 
 fn reason_no_missing() -> Words {
-    w(
-        "tidak ada nilai yang hilang",
-        "there are no missing values",
-    )
+    w("tidak ada nilai yang hilang", "there are no missing values")
 }
 
 fn reason_df() -> Words {
@@ -413,7 +410,10 @@ impl Method for LittleMcarTest {
                     seen.push(mask);
                 }
             }
-            let df: f64 = seen.iter().map(|m| m.iter().filter(|&&x| x).count() as f64).sum::<f64>()
+            let df: f64 = seen
+                .iter()
+                .map(|m| m.iter().filter(|&&x| x).count() as f64)
+                .sum::<f64>()
                 - names.len() as f64;
             let reason: Option<Words> = if weighted {
                 Some(reason_weighted())
@@ -424,10 +424,7 @@ impl Method for LittleMcarTest {
             } else {
                 None
             };
-            let found = reason.as_ref().map_or_else(
-                || little_mcar(&rows),
-                |_| None,
-            );
+            let found = reason.as_ref().map_or_else(|| little_mcar(&rows), |_| None);
             let mut line = split_cells(&group.split);
             line.push(Cell::Number(n as f64));
             line.push(Cell::Number(seen.len() as f64));

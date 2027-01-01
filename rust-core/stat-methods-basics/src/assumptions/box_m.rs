@@ -79,8 +79,13 @@ pub fn box_m(covariances: &[Matrix], sizes: &[f64]) -> Option<BoxM> {
         * (2.0 * pf * pf + 3.0 * pf - 1.0)
         / (6.0 * (pf + 1.0) * less);
     let chi2 = (statistic * (1.0 - c1)).max(0.0);
-    let c2 = (sizes.iter().map(|n| 1.0 / (n - 1.0) / (n - 1.0)).sum::<f64>() - 1.0 / (pooled_df * pooled_df))
-        * (pf - 1.0) * (pf + 2.0)
+    let c2 = (sizes
+        .iter()
+        .map(|n| 1.0 / (n - 1.0) / (n - 1.0))
+        .sum::<f64>()
+        - 1.0 / (pooled_df * pooled_df))
+        * (pf - 1.0)
+        * (pf + 2.0)
         / (6.0 * less);
     let (f, df2, f_p) = if c2 > c1 * c1 {
         let a2 = (df + 2.0) / (c2 - c1 * c1);
@@ -90,7 +95,11 @@ pub fn box_m(covariances: &[Matrix], sizes: &[f64]) -> Option<BoxM> {
     } else if c2 == c1 * c1 {
         // The limit of the second form as a2 grows without bound.
         let f = ((1.0 - c1) * statistic / df).max(0.0);
-        (f, f64::INFINITY, ChiSquared::new(df).map_or(f64::NAN, |law| law.sf(chi2)))
+        (
+            f,
+            f64::INFINITY,
+            ChiSquared::new(df).map_or(f64::NAN, |law| law.sf(chi2)),
+        )
     } else {
         let a2 = (df + 2.0) / (c1 * c1 - c2);
         let bound = a2 / (1.0 - c1 + 2.0 / a2);

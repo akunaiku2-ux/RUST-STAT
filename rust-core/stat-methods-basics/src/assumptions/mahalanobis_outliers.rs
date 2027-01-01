@@ -143,13 +143,9 @@ impl Method for MahalanobisOutliers {
         let names = request.role(VARIABLES);
         let mut result = result_of(self.descriptor());
         let client_groups = groups(cx, &mut result);
-        let mut cases = table(
-            "cases",
-            w("Kasus", "Cases"),
-            &crate::reg::scale_lead(cx),
-        )
-        .column(Column::int("n", w("N lengkap", "Complete N")))
-        .column(Column::int("missing", w("Hilang", "Missing")));
+        let mut cases = table("cases", w("Kasus", "Cases"), &crate::reg::scale_lead(cx))
+            .column(Column::int("n", w("N lengkap", "Complete N")))
+            .column(Column::int("missing", w("Hilang", "Missing")));
         let mut outliers = table(
             "outliers",
             w("Jarak Mahalanobis", "Mahalanobis distances"),
@@ -204,10 +200,9 @@ impl Method for MahalanobisOutliers {
             let rows: Vec<Vec<f64>> = (0..complete_count)
                 .map(|i| columns.iter().map(|column| column[i]).collect())
                 .collect();
-            let found = reason.as_ref().map_or_else(
-                || mahalanobis_squared(&rows),
-                |_| None,
-            );
+            let found = reason
+                .as_ref()
+                .map_or_else(|| mahalanobis_squared(&rows), |_| None);
             match found {
                 Some(distances) => {
                     let law = ChiSquared::new(names.len() as f64);
@@ -215,9 +210,7 @@ impl Method for MahalanobisOutliers {
                         let mut line = split_cells(&group.split);
                         line.push(Cell::Number(case_numbers[i] as f64));
                         line.push(Cell::Number(*d2));
-                        line.push(Cell::Number(
-                            law.map_or(f64::NAN, |law| law.sf(*d2)),
-                        ));
+                        line.push(Cell::Number(law.map_or(f64::NAN, |law| law.sf(*d2))));
                         outliers.row(line);
                     }
                 }
