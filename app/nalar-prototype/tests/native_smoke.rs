@@ -119,7 +119,15 @@ fn real_binary_captures_software_rendered_pixels_and_exits() {
         process.status
     );
 
-    let png_path = only_png(&evidence_dir);
+    // The shared dev-windows collector recognizes smoke.png and verifies the uploaded bytes.
+    // Package the real callback output under that name without changing either file's contents.
+    let captured_png = only_png(&evidence_dir);
+    let png_path = evidence_dir.join("smoke.png");
+    std::fs::rename(&captured_png, &png_path).expect("package prototype PNG as smoke.png");
+    let captured_metadata = captured_png.with_extension("json");
+    let metadata_path = png_path.with_extension("json");
+    std::fs::rename(&captured_metadata, &metadata_path)
+        .expect("package prototype PNG metadata as smoke.json");
     let png_bytes = std::fs::read(&png_path).expect("read fresh prototype PNG");
     let raster = decode_nalar_png(&png_bytes).expect("decode and verify prototype PNG");
     assert!(raster.width() >= 640 && raster.height() >= 480);
@@ -138,7 +146,6 @@ fn real_binary_captures_software_rendered_pixels_and_exits() {
     );
 
     let hash = sha256_hex(&png_bytes);
-    let metadata_path = png_path.with_extension("json");
     let metadata: Value = serde_json::from_slice(
         &std::fs::read(&metadata_path).expect("read prototype PNG metadata"),
     )

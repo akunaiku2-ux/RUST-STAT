@@ -120,9 +120,10 @@ impl EframeHost {
         let (job_tx, job_rx) = channel::<HostJob>();
         let (event_tx, event_rx) = channel::<HostEvent>();
         let worker_events = event_tx.clone();
+        let worker_ctx = ctx.clone();
         thread::Builder::new()
             .name("nalar-host-worker".to_owned())
-            .spawn(move || host_worker(output_dir, job_rx, worker_events))
+            .spawn(move || host_worker(output_dir, job_rx, worker_events, worker_ctx))
             .map_err(|error| HostError::new(format!("cannot start host worker: {error}")))?;
         Ok((
             Self {
@@ -282,7 +283,22 @@ fn artifact_event(revision: u64, result: Result<(String, PathBuf, String), Strin
     }
 }
 
-fn host_worker(output_dir: PathBuf, jobs: Receiver<HostJob>, events: Sender<HostEvent>) {
+fn emit_event(ctx: &egui::Context, events: &Sender<HostEvent>, event: HostEvent) -> bool {
+    if events.send(event).is_err() {
+        return false;
+    }
+    // Channel delivery alone does not wake winit when the UI is idle. Request the repaint after
+    // sending so the next frame observes the event, including during normal non-smoke operation.
+    ctx.request_repaint();
+    true
+}
+
+fn host_worker(
+    output_dir: PathBuf,
+    jobs: Receiver<HostJob>,
+    events: Sender<HostEvent>,
+    ctx: egui::Context,
+) {
     while let Ok(job) = jobs.recv() {
         let event = match job {
             HostJob::Svg { svg, revision } => {
@@ -299,7 +315,7 @@ fn host_worker(output_dir: PathBuf, jobs: Receiver<HostJob>, events: Sender<Host
                 result: read_document(&path).map_err(|error| error.message),
             },
         };
-        if events.send(event).is_err() {
+        if !emit_event(&ctx, &events, event) {
             break;
         }
     }
@@ -426,6 +442,21 @@ mod tests {
     use super::*;
     use crate::model::{GridViewport, Locale, RendererPreference};
     use std::time::Duration;
+
+    #[test]
+    fn host_events_wake_the_ui_context() {
+        let ctx = egui::Context::default();
+        let (events, received) = channel();
+        let event = HostEvent::DocumentRead {
+            result: Err("missing document".to_owned()),
+        };
+        assert!(emit_event(&ctx, &events, event.clone()));
+        assert_eq!(
+            received.try_recv().expect("receive emitted host event"),
+            event
+        );
+        assert!(ctx.has_requested_repaint());
+    }
 
     #[test]
     fn document_reads_are_deferred_to_the_host_worker() {

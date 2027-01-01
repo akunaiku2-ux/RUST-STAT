@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, mpsc::Receiver};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use eframe::egui_wgpu::{WgpuSetup, WgpuSetupCreateNew};
 
@@ -448,10 +448,6 @@ impl eframe::App for PrototypeApp {
         self.process_intents(pending);
         if self.smoke_close {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-        } else if self.smoke {
-            // Some runners do not wake the event loop for the renderer callback alone. Polling is
-            // restricted to the explicit smoke mode and stops as soon as evidence arrives.
-            ctx.request_repaint_after(Duration::from_millis(50));
         }
         self.diagnostics.frame_count = self.diagnostics.frame_count.saturating_add(1);
         self.diagnostics.last_callback_ms = started.elapsed().as_secs_f64() * 1000.0;
