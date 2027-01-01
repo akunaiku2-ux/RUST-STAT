@@ -829,3 +829,271 @@ proptest! {
         prop_assert_eq!(lower > 0.0, test.p < 0.025);
     }
 }
+
+// --------------------------------------------------------------- C-205 (P2)
+
+const WELCH_ONEWAY: &str = "general.anova.welch_oneway";
+const REPEATED: &str = "general.anova.repeated_measures";
+const MIXED: &str = "general.anova.mixed_design";
+const NWAY: &str = "general.anova.nway_factorial";
+const PLANNED: &str = "general.anova.planned_contrasts";
+const TREND: &str = "general.anova.polynomial_trend_contrasts";
+
+fn welch_groups() -> (Vec<f64>, Vec<f64>) {
+    let groups: [&[f64]; 3] = [
+        &[10.0, 12.0, 11.0, 13.0, 9.0],
+        &[20.0, 22.0, 19.0, 21.0, 30.0, 28.0],
+        &[5.0, 7.0, 6.0, 8.0, 4.0, 6.0, 9.0],
+    ];
+    let mut x = Vec::new();
+    let mut g = Vec::new();
+    for (code, group) in groups.iter().enumerate() {
+        x.extend(group.iter().copied());
+        g.extend(vec![code as f64; group.len()]);
+    }
+    (x, g)
+}
+
+#[test]
+fn welch_oneway_hand_anchor() {
+    let (x, g) = welch_groups();
+    let data = dataset(DatasetBuilder::new().numeric("x", &x).numeric("g", &g));
+    let request = MethodRequest::new(WELCH_ONEWAY, "ds-1")
+        .with_role("variables", &["x"])
+        .with_role("group", &["g"]);
+    let result = run(&data, &request);
+    let tests = table(&result, "welch");
+    assert_close(numbers(tests, "f")[0], 38.35087544281871, 1e-12);
+    assert_close(numbers(tests, "df1")[0], 2.0, 1e-12);
+    assert_close(numbers(tests, "df2")[0], 8.96083770813119, 1e-12);
+    assert_close(numbers(tests, "p")[0], 4.047683714093404e-05, 1e-12);
+}
+
+const RM_MATRIX: [[f64; 3]; 8] = [
+    [-0.24487310591818223, 0.2909927034475123, 1.4461511784500816],
+    [0.4771890415885003, 0.9514526620074192, 1.0335115151543675],
+    [-0.28876376659385433, 0.6735137418669264, 0.2537548709952414],
+    [-1.1193997192773832, -1.2412032086576963, -0.3353607086497623],
+    [-1.3755383040675886, 0.027783649290936796, 0.11160597410642581],
+    [-0.8560143755856116, -0.3132710116843498, 0.1148879726885604],
+    [-1.198236252812818, 0.39079715467412013, 1.2358931298969025],
+    [1.3968697385561872, 1.1751473628018365, 2.301338607537568],
+];
+
+fn long_rm(blocks: &[&[[f64; 3]]]) -> DatasetBuilder {
+    let mut y = Vec::new();
+    let mut within: Vec<Option<&str>> = Vec::new();
+    let mut subject: Vec<Option<&str>> = Vec::new();
+    let mut between: Vec<Option<&str>> = Vec::new();
+    for (gi, block) in blocks.iter().enumerate() {
+        for (si, row) in block.iter().enumerate() {
+            for (ti, value) in row.iter().enumerate() {
+                y.push(*value);
+                within.push(Some(match ti {
+                    0 => "T0",
+                    1 => "T1",
+                    _ => "T2",
+                }));
+                subject.push(Some(Box::leak(format!("S{gi}_{si}").into_boxed_str()) as &str));
+                between.push(Some(if gi == 0 { "G0" } else { "G1" }));
+            }
+        }
+    }
+    DatasetBuilder::new()
+        .numeric("y", &y)
+        .text("time", &within)
+        .text("subj", &subject)
+        .text("grp", &between)
+}
+
+#[test]
+fn repeated_measures_against_anova_rm() {
+    let data = dataset(long_rm(&[&RM_MATRIX]));
+    let request = MethodRequest::new(REPEATED, "ds-1")
+        .with_role("variables", &["y"])
+        .with_role("within", &["time"])
+        .with_role("subject", &["subj"]);
+    let result = run(&data, &request);
+    let tests = table(&result, "anova");
+    let ss = numbers(tests, "ss");
+    assert_close(ss[0], 13.175542098674775, 1e-12);
+    assert_close(ss[1], 5.507046170257366, 1e-12);
+    assert_close(ss[2], 2.751979476997194, 1e-12);
+    assert_close(numbers(tests, "f")[1], 14.007852716207182, 1e-12);
+    assert_close(numbers(tests, "p")[1], 0.0004560522811113796, 1e-12);
+    assert_close(numbers(tests, "df")[1], 2.0, 1e-12);
+}
+
+const MIX0: [[f64; 3]; 6] = [
+    [-0.9785190780566395, -0.30883723942559926, 2.0608986233860787],
+    [-0.8075346753318965, 0.4674782950544794, 1.8843898673831738],
+    [-0.583600432743302, 0.38829805041584037, 1.1104641432494806],
+    [0.06378177425506196, -0.7250558264176934, 1.076140230377008],
+    [1.3588234217415376, -1.0471446781284823, 1.8593826880215982],
+    [0.11935402569658124, -0.1414703941072214, 3.000416546342423],
+];
+const MIX1: [[f64; 3]; 6] = [
+    [1.7622597120847119, 0.3007110978947767, 2.074516228771463],
+    [1.5766895836701853, 1.3112178746492507, 2.682910267195206],
+    [0.9334826798505844, 2.167247560834328, 3.438522591656152],
+    [0.3243377489943472, 1.7031386103896091, 1.5366924234615849],
+    [1.1272684112258309, 0.3128054721498601, 1.420698403497327],
+    [0.8038040271955034, 2.3987638721004076, 3.145222007454132],
+];
+
+#[test]
+fn mixed_design_hand_decomposition() {
+    let data = dataset(long_rm(&[&MIX0, &MIX1]));
+    let request = MethodRequest::new(MIXED, "ds-1")
+        .with_role("variables", &["y"])
+        .with_role("within", &["time"])
+        .with_role("subject", &["subj"])
+        .with_role("between", &["grp"]);
+    let result = run(&data, &request);
+    let tests = table(&result, "anova");
+    let ss = numbers(tests, "ss");
+    for (actual, expected) in ss.iter().zip([
+        11.360296350451128,
+        5.470544844022143,
+        20.16468159019645,
+        1.6767618267923905,
+        11.513422139230752,
+    ]) {
+        assert_close(*actual, expected, 1e-12);
+    }
+    assert_close(numbers(tests, "f")[0], 20.76629782655913, 1e-12);
+    assert_close(numbers(tests, "p")[0], 0.0010469534415114073, 1e-12);
+    assert_close(numbers(tests, "f")[2], 17.514064321056605, 1e-12);
+    assert_close(numbers(tests, "p")[2], 4.0220967931112266e-05, 1e-12);
+    assert_close(numbers(tests, "f")[3], 1.4563539897308242, 1e-12);
+    assert_close(numbers(tests, "p")[3], 0.25676495953526524, 1e-12);
+}
+
+const NWAY_CELLS: [[[f64; 4]; 2]; 4] = [
+    [
+        [10.088011154765375, 10.24190893444535, 10.132337367255474, 11.428643384969627],
+        [8.227663085654127, 9.023934937077229, 8.995221254094133, 10.278729591970196],
+    ],
+    [
+        [12.189715247015918, 12.446893250025889, 13.438010578780005, 13.772343620416835],
+        [12.67630589178311, 12.284793513259473, 11.568812609604395, 13.615706709209135],
+    ],
+    [
+        [11.775068855801468, 12.652625704584318, 12.07490231874744, 11.284787385829436],
+        [9.810909879213304, 10.536265344313506, 10.71583718368344, 11.484645875644725],
+    ],
+    [
+        [16.143853407793504, 16.64526539597246, 16.92019281588166, 17.653602224254346],
+        [16.943121950556325, 16.986284438894177, 16.861122019161623, 16.592728008121405],
+    ],
+];
+
+#[test]
+fn nway_balanced_against_type3() {
+    let mut y = Vec::new();
+    let mut fa: Vec<Option<&str>> = Vec::new();
+    let mut fb: Vec<Option<&str>> = Vec::new();
+    let mut fc: Vec<Option<&str>> = Vec::new();
+    for (a, slab) in [(0, "A0"), (1, "A1")] {
+        for (b, tlab) in [(0, "B0"), (1, "B1")] {
+            for (c, ulab) in [(0, "C0"), (1, "C1")] {
+                for value in NWAY_CELLS[a * 2 + b][c] {
+                    y.push(value);
+                    fa.push(Some(slab));
+                    fb.push(Some(tlab));
+                    fc.push(Some(ulab));
+                }
+            }
+        }
+    }
+    let data = dataset(
+        DatasetBuilder::new()
+            .numeric("y", &y)
+            .text("fa", &fa)
+            .text("fb", &fb)
+            .text("fc", &fc),
+    );
+    let request = MethodRequest::new(NWAY, "ds-1")
+        .with_role("variables", &["y"])
+        .with_role("factors", &["fa", "fb", "fc"]);
+    let result = run(&data, &request);
+    let tests = table(&result, "anova");
+    let ss = numbers(tests, "ss");
+    for (actual, expected) in ss.iter().zip([
+        62.36261924636166,
+        144.44585761896684,
+        13.565533076347958,
+        4.717117059378959,
+        0.10664261264769714,
+        2.488723198844189,
+        0.07960654044408705,
+        11.00718278686147,
+    ]) {
+        assert_close(*actual, expected, 1e-12);
+    }
+    assert_close(numbers(tests, "f")[0], 135.97510742705143, 1e-12);
+    assert_close(numbers(tests, "p")[3], 0.0037756644050730846, 1e-12);
+    assert_close(numbers(tests, "df")[7], 24.0, 1e-12);
+}
+
+fn contrast_data() -> Dataset {
+    let groups: [&[f64]; 3] = [
+        &[2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0],
+        &[6.0, 8.0, 7.0, 7.0, 8.0, 9.0, 7.0, 8.0],
+        &[10.0, 12.0, 11.0, 11.0, 12.0, 13.0, 11.0, 12.0],
+    ];
+    let mut x = Vec::new();
+    let mut g = Vec::new();
+    for (code, group) in groups.iter().enumerate() {
+        x.extend(group.iter().copied());
+        g.extend(vec![code as f64; group.len()]);
+    }
+    dataset(DatasetBuilder::new().numeric("x", &x).numeric("g", &g))
+}
+
+#[test]
+fn planned_contrasts_against_ols_anchor() {
+    let data = contrast_data();
+    let request = MethodRequest::new(PLANNED, "ds-1")
+        .with_role("variables", &["x"])
+        .with_role("group", &["g"])
+        .with_option("kind", "custom")
+        .with_option("coefficients", "1,-1,0");
+    let result = run(&data, &request);
+    let tests = table(&result, "contrasts");
+    assert_close(numbers(tests, "ss")[0], 25.0, 1e-12);
+    assert_close(numbers(tests, "estimate")[0], -2.5, 1e-12);
+    assert_close(numbers(tests, "t")[0].powi(2), 11.931818181818182, 1e-12);
+    assert_close(numbers(tests, "p")[0], 0.0023750548707628027, 1e-12);
+    assert_close(numbers(tests, "df")[0], 21.0, 1e-12);
+    let helmert = run(
+        &data,
+        &MethodRequest::new(PLANNED, "ds-1")
+            .with_role("variables", &["x"])
+            .with_role("group", &["g"]),
+    );
+    let rows = numbers(table(&helmert, "contrasts"), "ss");
+    assert_eq!(rows.len(), 2);
+    assert_close(rows[0], 25.0, 1e-12);
+    assert_close(rows[1], 147.0, 1e-12);
+}
+
+#[test]
+fn polynomial_trend_partition() {
+    let data = contrast_data();
+    let request = MethodRequest::new(TREND, "ds-1")
+        .with_role("variables", &["x"])
+        .with_role("group", &["g"]);
+    let result = run(&data, &request);
+    let tests = table(&result, "trend");
+    let ss = numbers(tests, "ss");
+    assert_eq!(ss.len(), 2);
+    assert_close(ss[0], 169.0, 1e-12);
+    assert_close(ss[1], 3.0, 1e-12);
+    assert_close(ss[0] + ss[1], 172.0, 1e-12);
+    let quadratic = run(&data, &request.clone().with_option("degree", 2));
+    let rows = numbers(table(&quadratic, "trend"), "ss");
+    assert_eq!(rows.len(), 1);
+    assert_close(rows[0], 3.0, 1e-12);
+    assert_close(numbers(table(&quadratic, "trend"), "p")[0], 0.24480298581504203, 1e-12);
+}

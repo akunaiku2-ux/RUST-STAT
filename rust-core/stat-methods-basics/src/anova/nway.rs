@@ -147,8 +147,8 @@ fn nway(
 }
 
 fn term_name(labels: &[Words], subset: &[usize]) -> Words {
-    let ids: Vec<&str> = subset.iter().map(|pos| labels[*pos].id.as_str()).collect();
-    let ens: Vec<&str> = subset.iter().map(|pos| labels[*pos].en.as_str()).collect();
+    let ids: Vec<&str> = subset.iter().map(|pos| &*labels[*pos].id).collect();
+    let ens: Vec<&str> = subset.iter().map(|pos| &*labels[*pos].en).collect();
     Words::new(ids.join(" × "), ens.join(" × "))
 }
 
@@ -218,7 +218,7 @@ impl Method for NwayFactorial {
                     continue;
                 }
                 let outcome_column = group.data.column(outcome).ok_or_else(|| unknown(outcome))?;
-                let values = outcome_column.numeric().unwrap_or(&[]);
+                let values = outcome_column.numeric().unwrap_or_default();
                 let mut factor_codes: Vec<Vec<Option<usize>>> = Vec::new();
                 let mut level_index: Vec<Vec<usize>> = Vec::new();
                 for name in factor_names {

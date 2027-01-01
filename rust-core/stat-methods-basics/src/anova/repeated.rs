@@ -13,7 +13,7 @@ use super::{PROFILES, no_error, variance_cells, variance_columns};
 use crate::crosstabs::{check_categories, check_different, slot};
 use crate::descriptives::table;
 use crate::frame::{
-    Group, check_numeric, groups, result_of, split_cells, split_columns, unknown, variable, w,
+    Group, check_numeric, groups, result_of, split_cells, split_columns, variable, w,
 };
 
 const VARIABLES: &str = "variables";
@@ -140,12 +140,12 @@ fn matrix(
     subject: &str,
     between: Option<&str>,
 ) -> Result<Vec<(Option<usize>, Vec<Vec<f64>>)>, Words> {
-    let outcome_column = group.data.column(outcome).ok_or_else(|| unknown(outcome)).map_err(|e| w(&e.message_id, &e.message_en))?;
+    let outcome_column = group.data.column(outcome).ok_or_else(reason_unbalanced)?;
     let values = outcome_column.numeric().ok_or_else(reason_unbalanced)?;
-    let within_codes = group.data.column(within).ok_or_else(|| unknown(within)).map_err(|e| w(&e.message_id, &e.message_en))?.categorical().codes;
-    let subject_codes = group.data.column(subject).ok_or_else(|| unknown(subject)).map_err(|e| w(&e.message_id, &e.message_en))?.categorical().codes;
+    let within_codes = group.data.column(within).ok_or_else(reason_unbalanced)?.categorical().codes;
+    let subject_codes = group.data.column(subject).ok_or_else(reason_unbalanced)?.categorical().codes;
     let between_codes = match between {
-        Some(name) => Some(group.data.column(name).ok_or_else(|| unknown(name)).map_err(|e| w(&e.message_id, &e.message_en))?.categorical().codes),
+        Some(name) => Some(group.data.column(name).ok_or_else(reason_unbalanced)?.categorical().codes),
         None => None,
     };
     let mut subjects: Vec<usize> = Vec::new();
