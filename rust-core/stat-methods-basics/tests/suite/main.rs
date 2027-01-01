@@ -32,6 +32,7 @@ mod nonpar;
 mod outlier_screening;
 mod perf;
 mod posthoc;
+mod power;
 mod profiles;
 mod properties;
 mod proportion;
