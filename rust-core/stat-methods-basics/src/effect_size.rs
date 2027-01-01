@@ -170,10 +170,7 @@ fn no_degrees_reason() -> Words {
 }
 
 fn no_variation_reason() -> Words {
-    w(
-        "nilainya tidak bervariasi",
-        "the values do not vary",
-    )
+    w("nilainya tidak bervariasi", "the values do not vary")
 }
 
 impl EffectSize {
@@ -369,10 +366,7 @@ impl Method for EffectSize {
             table = table
                 .column(Column::num(
                     "sd",
-                    w(
-                        "Simpangan baku gabungan",
-                        "Pooled standard deviation",
-                    ),
+                    w("Simpangan baku gabungan", "Pooled standard deviation"),
                     decimals,
                 ))
                 .column(Column::num("df", w("db", "df"), 2));
@@ -449,8 +443,7 @@ impl Method for EffectSize {
                     _ => omega_squared(&table_one, alpha),
                 };
                 let tested = effect.value.is_finite();
-                let reason = if table_one.df2.partial_cmp(&0.0)
-                    != Some(std::cmp::Ordering::Greater)
+                let reason = if table_one.df2.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater)
                 {
                     no_degrees_reason()
                 } else {

@@ -1,6 +1,8 @@
 use stat_contract::MethodRequest;
 use stat_data::testing::DatasetBuilder;
-use stat_methods_basics::effect_size::{cohess_d, eta_squared, hedges_g, omega_squared, partial_eta_squared};
+use stat_methods_basics::effect_size::{
+    cohess_d, eta_squared, hedges_g, omega_squared, partial_eta_squared,
+};
 use stat_methods_basics::means::{Group, pooled};
 use stat_methods_basics::sample::Sample;
 use stat_methods_basics::variation::one_way;
@@ -78,7 +80,10 @@ fn d_and_g_anchors() {
     near(numbers(rows, "df")[0], 9.0);
 
     let result = run(&dataset(grouped(&[&A, &B])), &request(HEDGES_G));
-    near(numbers(table(&result, "effect"), "g")[0], 0.21412062296747553);
+    near(
+        numbers(table(&result, "effect"), "g")[0],
+        0.21412062296747553,
+    );
 }
 
 /// On the NIST groups 1 and 2, d is large and its interval excludes zero.
@@ -143,9 +148,15 @@ fn nist_and_toothgrowth_proportions() {
     near(numbers(rows, "df2")[0], 16.0);
 
     let result = run(&dataset(grouped(&nist)), &request(PARTIAL_ETA_SQUARED));
-    near(numbers(table(&result, "effect"), "partial_eta_squared")[0], 0.6457945169017832);
+    near(
+        numbers(table(&result, "effect"), "partial_eta_squared")[0],
+        0.6457945169017832,
+    );
     let result = run(&dataset(grouped(&nist)), &request(OMEGA_SQUARED));
-    near(numbers(table(&result, "effect"), "omega_squared")[0], 0.5668325392336767);
+    near(
+        numbers(table(&result, "effect"), "omega_squared")[0],
+        0.5668325392336767,
+    );
 
     let vc: [[f64; 10]; 3] = [
         [4.2, 11.5, 7.3, 5.8, 6.4, 10.0, 11.2, 11.2, 5.2, 7.0],
@@ -167,7 +178,10 @@ fn nist_and_toothgrowth_proportions() {
     near(numbers(rows, "ci_lower")[0], 0.554486619324958);
     near(numbers(rows, "ci_upper")[0], 0.7766151812571179);
     let result = run(&dataset(grouped(&refs)), &request(OMEGA_SQUARED));
-    near(numbers(table(&result, "effect"), "omega_squared")[0], 0.6888474779441616);
+    near(
+        numbers(table(&result, "effect"), "omega_squared")[0],
+        0.6888474779441616,
+    );
 }
 
 /// A change of scale and origin does not move d, g or the proportions.
@@ -175,11 +189,20 @@ fn nist_and_toothgrowth_proportions() {
 fn affine_invariance() {
     let moved = |values: &[f64]| -> Vec<f64> { values.iter().map(|x| 3.0 * x + 7.0).collect() };
     let (am, bm) = (moved(&A), moved(&B));
-    near(cohess_d(summary(&am), summary(&bm), 0.05).value, cohess_d(summary(&A), summary(&B), 0.05).value);
-    near(hedges_g(summary(&am), summary(&bm), 0.05).value, hedges_g(summary(&A), summary(&B), 0.05).value);
+    near(
+        cohess_d(summary(&am), summary(&bm), 0.05).value,
+        cohess_d(summary(&A), summary(&B), 0.05).value,
+    );
+    near(
+        hedges_g(summary(&am), summary(&bm), 0.05).value,
+        hedges_g(summary(&A), summary(&B), 0.05).value,
+    );
     let parts: [(&[f64], Option<&[f64]>); 2] = [(&am, None), (&bm, None)];
     let parts_plain: [(&[f64], Option<&[f64]>); 2] = [(&A, None), (&B, None)];
-    near(eta_squared(&one_way(&parts), 0.05).value, eta_squared(&one_way(&parts_plain), 0.05).value);
+    near(
+        eta_squared(&one_way(&parts), 0.05).value,
+        eta_squared(&one_way(&parts_plain), 0.05).value,
+    );
 }
 
 /// Sets that cannot carry the estimate are undefined with a reason; degrees of freedom stay.
@@ -190,7 +213,10 @@ fn undefined_sets() {
         let result = run(&dataset(grouped(&[&A, &B, &A])), &request(id));
         let rows = table(&result, "effect");
         assert_eq!(rows.rows.len(), 1, "{id}");
-        assert!(numbers(rows, if id == COHENS_D { "d" } else { "g" })[0].is_nan(), "{id}");
+        assert!(
+            numbers(rows, if id == COHENS_D { "d" } else { "g" })[0].is_nan(),
+            "{id}"
+        );
     }
     // One group for the proportions.
     for id in [ETA_SQUARED, PARTIAL_ETA_SQUARED, OMEGA_SQUARED] {
