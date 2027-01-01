@@ -590,7 +590,7 @@ impl PrototypeApp {
                 HostEvent::ArtifactFailed { revision, error } => {
                     let message = format!("artifact rev={revision} failed: {error}");
                     self.state.notice = Notice::Error(message.clone());
-                    self.diagnostics.host_reports.push(message);
+                    self.diagnostics.host_reports.push(message.clone());
                     self.fail_smoke(message);
                 }
                 HostEvent::DocumentRead { result } => match result {
