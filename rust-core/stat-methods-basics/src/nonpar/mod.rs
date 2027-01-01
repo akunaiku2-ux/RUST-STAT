@@ -9,7 +9,9 @@ mod trend;
 
 pub use ks::{KsOne, KsTwo, kolmogorov_sf, ks_one_sample, ks_two_sample};
 pub use runs::{Runs, runs_test};
-pub use signed::{Sign, Signed, ZeroRule, sign_interval, sign_p, sign_test, wilcoxon};
+pub use signed::{
+    Alternative, Sign, Signed, ZeroRule, sign_interval, sign_p, sign_test, wilcoxon,
+};
 pub use trend::{Jonckheere, Mood, jonckheere, jonckheere_p, mood_median};
 
 use stat_contract::{

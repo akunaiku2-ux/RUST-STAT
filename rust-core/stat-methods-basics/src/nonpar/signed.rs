@@ -16,7 +16,7 @@ use crate::frame::{
     numeric_slot, result_of, split_cells, split_columns, variable, w,
 };
 
-use crate::ttest::means::Alternative;
+pub use crate::ttest::means::Alternative;
 
 use super::{
     WORK, average_ranks, critical_bounds, critical_high, critical_low, distance_p, doubled,
