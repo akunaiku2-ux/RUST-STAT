@@ -270,7 +270,9 @@ fn post_click(hwnd: HWND) -> Result<(), String> {
     if status == 0 {
         // SAFETY: GetLastError has no preconditions and is read immediately after the failed post.
         let error = unsafe { GetLastError() };
-        return Err(format!("PostMessageW(BM_CLICK) failed with Win32 error {error}"));
+        return Err(format!(
+            "PostMessageW(BM_CLICK) failed with Win32 error {error}"
+        ));
     }
     Ok(())
 }
