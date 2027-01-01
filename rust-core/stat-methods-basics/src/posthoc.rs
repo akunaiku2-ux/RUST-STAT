@@ -236,7 +236,7 @@ fn adjusted_t_pairs(
             .as_ref()
             .map(|law| ((k as f64 - 1.0) * law.upper_quantile(alpha)).sqrt()),
         Adjustment::Sidak => {
-            let level = 1.0 - libm::powf(1.0 - alpha, 1.0 / count);
+            let level = 1.0 - libm::pow(1.0 - alpha, 1.0 / count);
             t_law.as_ref().map(|law| law.upper_quantile(level / 2.0))
         }
         _ => None,
@@ -312,7 +312,7 @@ fn adjusted_t_pairs(
                 (p_value, fixed_crit.unwrap_or(f64::NAN))
             }
             Adjustment::Sidak => (
-                1.0 - libm::powf(1.0 - raw[index], count),
+                1.0 - libm::pow(1.0 - raw[index], count),
                 fixed_crit.unwrap_or(f64::NAN),
             ),
             _ => (adjusted[index], crits[index]),
@@ -419,7 +419,7 @@ fn dunnett_panels(df: f64) -> Option<(NodeSet, NodeSet)> {
         .collect();
     let smax = 1.0 + 10.0 / (2.0 * df).sqrt() + 2.0 / df.sqrt();
     let s_edges: Vec<f64> = (0..=12)
-        .map(|j| smax * libm::powf(f64::from(j) / 12.0, 1.5))
+        .map(|j| smax * libm::pow(f64::from(j) / 12.0, 1.5))
         .collect();
     let chi = ChiSquared::new(df).ok()?;
     let s_nodes: Vec<(f64, f64)> = panel_nodes(&s_edges, 24)
