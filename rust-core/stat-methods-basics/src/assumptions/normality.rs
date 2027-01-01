@@ -490,14 +490,18 @@ impl Method for AndersonDarlingTest {
                 "Anderson-Darling test of normality",
             )
             .with_description(
-                "Menguji apakah data berasal dari distribusi normal dengan statistik Anderson-Darling \\\n                 A2 yang disesuaikan dari Stephens, untuk semua kasus atau dalam kelompok, dengan plot Q-Q.",
-                "Tests whether data come from a normal distribution with Stephens's adjusted \\\n                 Anderson-Darling statistic A2, for all cases or within groups, with Q-Q plots.",
+                "Menguji apakah data berasal dari distribusi normal dengan statistik Anderson-Darling \
+                 A2 yang disesuaikan dari Stephens, untuk semua kasus atau dalam kelompok, dengan plot Q-Q.",
+                "Tests whether data come from a normal distribution with Stephens's adjusted \
+                 Anderson-Darling statistic A2, for all cases or within groups, with Q-Q plots.",
             ),
         )
         .with_reference(
             Reference::new(
                 "anderson_darling_1952",
-                "Anderson, T. W., & Darling, D. A. (1952). Asymptotic theory of certain 'goodness of \\\n                 fit' criteria based on stochastic processes. Annals of Mathematical Statistics, 23(2), \\\n                 193-212.",
+                "Anderson, T. W., & Darling, D. A. (1952). Asymptotic theory of certain 'goodness of \
+                 fit' criteria based on stochastic processes. Annals of Mathematical Statistics, 23(2), \
+                 193-212.",
                 "Definisi statistik A2.",
                 "Definition of the statistic A2.",
             )
@@ -507,9 +511,12 @@ impl Method for AndersonDarlingTest {
         .with_reference(
             Reference::new(
                 "stephens_1974",
-                "Stephens, M. A. (1974). EDF statistics for goodness of fit and some comparisons. \\\n                 Journal of the American Statistical Association, 69(347), 730-737.",
-                "Statistik A2 yang disesuaikan dan nilai kritisnya untuk distribusi normal dengan \\\n                 parameter yang ditaksir.",
-                "The adjusted A2 statistic and its critical values for the normal distribution with \\\n                 estimated parameters.",
+                "Stephens, M. A. (1974). EDF statistics for goodness of fit and some comparisons. \
+                 Journal of the American Statistical Association, 69(347), 730-737.",
+                "Statistik A2 yang disesuaikan dan nilai kritisnya untuk distribusi normal dengan \
+                 parameter yang ditaksir.",
+                "The adjusted A2 statistic and its critical values for the normal distribution with \
+                 estimated parameters.",
             )
             .with_doi("10.2307/2286009")
             .verified(),
