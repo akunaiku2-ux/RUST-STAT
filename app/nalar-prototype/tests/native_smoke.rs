@@ -89,6 +89,27 @@ fn real_binary_captures_software_rendered_pixels_and_exits() {
         .expect("collect nalar-prototype process output");
     let stdout = String::from_utf8_lossy(&process.stdout);
     let stderr = String::from_utf8_lossy(&process.stderr);
+    if !exited {
+        println!(
+            "A009_SMOKE_TIMEOUT target={triple} elapsed_ms={} stdout:\n{stdout}\nstderr:\n{stderr}",
+            started.elapsed().as_millis()
+        );
+        if let Ok(entries) = std::fs::read_dir(&evidence_dir) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                let bytes = entry.metadata().map_or(0, |metadata| metadata.len());
+                println!(
+                    "A009_SMOKE_EVIDENCE file={} bytes={bytes}",
+                    path.display()
+                );
+                if path.extension().is_some_and(|extension| extension == "json")
+                    && let Ok(text) = std::fs::read_to_string(&path)
+                {
+                    println!("A009_SMOKE_JSON {text}");
+                }
+            }
+        }
+    }
     assert!(
         exited,
         "nalar-prototype exceeded {SMOKE_TIMEOUT:?}; stdout:\n{stdout}\nstderr:\n{stderr}"
