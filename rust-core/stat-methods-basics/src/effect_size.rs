@@ -177,41 +177,41 @@ impl EffectSize {
     fn note(&self) -> Words {
         match self.0 {
             Kind::CohensD => w(
-                "Selisih rata-rata dibagi simpangan baku gabungan kedua kelompok. \\
-                 Selangnya memakai distribusi t takpusat dan tidak memuat nol tepat bila \\
+                "Selisih rata-rata dibagi simpangan baku gabungan kedua kelompok. \
+                 Selangnya memakai distribusi t takpusat dan tidak memuat nol tepat bila \
                  uji t gabungan menolak pada taraf yang sama.",
-                "The difference of the means divided by the pooled standard deviation of the \\
-                 two groups. The interval uses the noncentral t distribution and excludes \\
+                "The difference of the means divided by the pooled standard deviation of the \
+                 two groups. The interval uses the noncentral t distribution and excludes \
                  zero exactly when the pooled t test rejects at the same level.",
             ),
             Kind::HedgesG => w(
-                "Seperti d de Cohen, dengan faktor koreksi gamma Hedges yang menghilangkan \\
+                "Seperti d de Cohen, dengan faktor koreksi gamma Hedges yang menghilangkan \
                  bias sampel kecil pada selisih terstandardisasi.",
-                "Like Cohen's d, with Hedges' gamma correction factor that removes the \\
+                "Like Cohen's d, with Hedges' gamma correction factor that removes the \
                  small-sample bias of the standardised difference.",
             ),
             Kind::EtaSquared => w(
-                "Bagian jumlah kuadrat total yang dijelaskan oleh perbedaan rata-rata \\
-                 kelompok dalam tata letak satu arah. Selang populasi memakai distribusi \\
+                "Bagian jumlah kuadrat total yang dijelaskan oleh perbedaan rata-rata \
+                 kelompok dalam tata letak satu arah. Selang populasi memakai distribusi \
                  F takpusat.",
-                "The share of the total sum of squares explained by the differences of the \\
-                 group means in the one-way layout. The population interval uses the \\
+                "The share of the total sum of squares explained by the differences of the \
+                 group means in the one-way layout. The population interval uses the \
                  noncentral F distribution.",
             ),
             Kind::PartialEtaSquared => w(
-                "Jumlah kuadrat efek dibagi jumlah kuadrat efek ditambah galat. Dalam tata \\
-                 letak satu arah nilai ini sama dengan eta kuadrat; dalam model faktorial \\
+                "Jumlah kuadrat efek dibagi jumlah kuadrat efek ditambah galat. Dalam tata \
+                 letak satu arah nilai ini sama dengan eta kuadrat; dalam model faktorial \
                  keduanya berbeda dan nilai parsialnya dilaporkan metode faktorial.",
-                "The sum of squares of the effect divided by that sum of squares plus the \\
-                 error. In a one-way layout it equals eta squared; in factorial models the \\
+                "The sum of squares of the effect divided by that sum of squares plus the \
+                 error. In a one-way layout it equals eta squared; in factorial models the \
                  two differ and the factorial methods report the partial values.",
             ),
             Kind::OmegaSquared => w(
-                "Proporsi varians seperti eta kuadrat, tetapi disesuaikan terhadap bias: \\
-                 taksirannya dapat negatif bila efeknya kecil. Selangnya adalah selang \\
+                "Proporsi varians seperti eta kuadrat, tetapi disesuaikan terhadap bias: \
+                 taksirannya dapat negatif bila efeknya kecil. Selangnya adalah selang \
                  populasi yang sama dengan eta kuadrat.",
-                "A proportion of variance like eta squared, adjusted for bias: the estimate \\
-                 can be negative for small effects. Its interval is the same population \\
+                "A proportion of variance like eta squared, adjusted for bias: the estimate \
+                 can be negative for small effects. Its interval is the same population \
                  interval as eta squared's.",
             ),
         }
@@ -239,8 +239,8 @@ impl Method for EffectSize {
                  deviation, with a confidence interval from the noncentral t distribution.",
                 VerificationLevel::ReferenceImpl,
                 vec![
-                    "Independent recomputation with SciPy 1.17 nct inversion on the groups \\
-                     [1, 2, 4, 8, 16, 3] and [2, 3, 5, 9, 4]: d 0.234300, interval \\
+                    "Independent recomputation with SciPy 1.17 nct inversion on the groups \
+                     [1, 2, 4, 8, 16, 3] and [2, 3, 5, 9, 4]: d 0.234300, interval \
                      [-0.963653, 1.419545] on 9 degrees of freedom",
                 ],
             ),
@@ -248,14 +248,14 @@ impl Method for EffectSize {
                 "general.effect_size.hedges_g",
                 "g de Hedges",
                 "Hedges' g",
-                "Selisih rata-rata dua kelompok yang terstandardisasi, dengan koreksi \\
+                "Selisih rata-rata dua kelompok yang terstandardisasi, dengan koreksi \
                  gamma Hedges untuk bias sampel kecil dan selangnya.",
-                "The standardised difference of two group means, with Hedges' gamma \\
+                "The standardised difference of two group means, with Hedges' gamma \
                  correction for small-sample bias and its interval.",
                 VerificationLevel::ReferenceImpl,
                 vec![
-                    "Independent recomputation with SciPy 1.17 nct inversion on the groups \\
-                     [1, 2, 4, 8, 16, 3] and [2, 3, 5, 9, 4]: correction 0.913875, g \\
+                    "Independent recomputation with SciPy 1.17 nct inversion on the groups \
+                     [1, 2, 4, 8, 16, 3] and [2, 3, 5, 9, 4]: correction 0.913875, g \
                      0.214121, interval [-0.880659, 1.297287]",
                 ],
             ),
@@ -263,14 +263,14 @@ impl Method for EffectSize {
                 "general.effect_size.eta_squared",
                 "Eta kuadrat",
                 "Eta squared",
-                "Bagian jumlah kuadrat total yang dijelaskan oleh perbedaan rata-rata \\
+                "Bagian jumlah kuadrat total yang dijelaskan oleh perbedaan rata-rata \
                  kelompok dalam tata letak satu arah, dengan selang populasi.",
-                "The share of the total sum of squares explained by the differences of the \\
+                "The share of the total sum of squares explained by the differences of the \
                  group means in a one-way layout, with a population interval.",
                 VerificationLevel::ReferenceImpl,
                 vec![
-                    "Independent recomputation with SciPy 1.17 ncf inversion on the NIST \\
-                     four-group example: eta squared 0.645795, interval [0.213614, \\
+                    "Independent recomputation with SciPy 1.17 ncf inversion on the NIST \
+                     four-group example: eta squared 0.645795, interval [0.213614, \
                      0.758095]; ToothGrowth by dose: 0.702864 [0.554487, 0.776615]",
                 ],
             ),
@@ -278,14 +278,14 @@ impl Method for EffectSize {
                 "general.effect_size.partial_eta_squared",
                 "Eta kuadrat parsial",
                 "Partial eta squared",
-                "Jumlah kuadrat efek dibagi jumlah kuadrat efek ditambah galat; dalam tata \\
+                "Jumlah kuadrat efek dibagi jumlah kuadrat efek ditambah galat; dalam tata \
                  letak satu arah sama dengan eta kuadrat.",
-                "The sum of squares of the effect divided by that sum of squares plus the \\
+                "The sum of squares of the effect divided by that sum of squares plus the \
                  error; in a one-way layout equal to eta squared.",
                 VerificationLevel::ReferenceImpl,
                 vec![
-                    "Independent recomputation with SciPy 1.17 ncf inversion on the NIST \\
-                     four-group example: partial eta squared 0.645795, interval [0.213614, \\
+                    "Independent recomputation with SciPy 1.17 ncf inversion on the NIST \
+                     four-group example: partial eta squared 0.645795, interval [0.213614, \
                      0.758095], coinciding with eta squared in the one-way layout",
                 ],
             ),
@@ -293,14 +293,14 @@ impl Method for EffectSize {
                 "general.effect_size.omega_squared",
                 "Omega kuadrat",
                 "Omega squared",
-                "Proporsi varians yang disesuaikan terhadap bias dari perbedaan rata-rata \\
+                "Proporsi varians yang disesuaikan terhadap bias dari perbedaan rata-rata \
                  kelompok dalam tata letak satu arah, dengan selang populasi.",
-                "The bias-adjusted proportion of variance of the differences of the group \\
+                "The bias-adjusted proportion of variance of the differences of the group \
                  means in a one-way layout, with a population interval.",
                 VerificationLevel::ReferenceImpl,
                 vec![
-                    "Independent recomputation with SciPy 1.17 ncf inversion on the NIST \\
-                     four-group example: omega squared 0.566833; ToothGrowth by dose: \\
+                    "Independent recomputation with SciPy 1.17 ncf inversion on the NIST \
+                     four-group example: omega squared 0.566833; ToothGrowth by dose: \
                      0.688847",
                 ],
             ),
@@ -418,6 +418,13 @@ impl Method for EffectSize {
                 } else {
                     Cell::Undefined(reason.clone())
                 };
+                let df_cell = if df.is_finite()
+                    && df.partial_cmp(&0.0) == Some(std::cmp::Ordering::Greater)
+                {
+                    Cell::Number(df)
+                } else {
+                    Cell::Undefined(no_degrees_reason())
+                };
                 let mut line = set.lead.clone();
                 line.push(contrast(&names[0], &names[1]).into());
                 line.extend([
@@ -425,7 +432,7 @@ impl Method for EffectSize {
                     cell(effect.lower),
                     cell(effect.upper),
                     sd_cell,
-                    cell(df),
+                    df_cell,
                 ]);
                 table.row(line);
             } else {
