@@ -1,0 +1,760 @@
+//! Direct Microsoft UI Automation client evidence for the real prototype child process.
+//!
+//! This is a Rust COM client, not a child-reported AccessKit snapshot. It proves a bounded set of
+//! native names/roles and one UIA Invoke action request. It is not NVDA speech, physical input,
+//! exhaustive tree coverage, or application-level accessibility conformance evidence.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use windows::Win32::Foundation::{HWND, LPARAM, S_OK, WPARAM};
+use windows::Win32::System::Com::{
+    CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize,
+};
+use windows::Win32::UI::Accessibility::{
+    CUIAutomation8, IUIAutomation, IUIAutomationElement, IUIAutomationElement2,
+    IUIAutomationInvokePattern, Polite, TreeScope_Descendants, UIA_ButtonControlTypeId,
+    UIA_DataItemControlTypeId, UIA_EditControlTypeId, UIA_ImageControlTypeId, UIA_InvokePatternId,
+    UIA_StatusBarControlTypeId, UIA_TableControlTypeId,
+};
+use windows::Win32::UI::WindowsAndMessaging::{
+    FindWindowW, GetWindowThreadProcessId, IsWindowVisible, PostMessageW, WM_CLOSE,
+};
+use windows::core::{BSTR, HSTRING, Interface as _, PCWSTR};
+
+const WINDOW_TITLE: &str = "Nalar — A-009 eframe candidate";
+const WINDOW_TIMEOUT: Duration = Duration::from_secs(45);
+const TREE_TIMEOUT: Duration = Duration::from_secs(45);
+const ACTION_TIMEOUT: Duration = Duration::from_secs(15);
+const CLOSE_TIMEOUT: Duration = Duration::from_secs(15);
+const POLL_INTERVAL: Duration = Duration::from_millis(100);
+const MAX_CONTROL_ELEMENTS: i32 = 20_000;
+
+#[derive(Clone, Copy)]
+struct Requirement {
+    key: &'static str,
+    name: &'static str,
+    control_type: windows::Win32::UI::Accessibility::UIA_CONTROLTYPE_ID,
+    aria_role: &'static str,
+    keyboard_focusable: Option<bool>,
+}
+
+const INITIAL_REQUIREMENTS: &[Requirement] = &[
+    Requirement {
+        key: "language",
+        name: "EN / ID",
+        control_type: UIA_ButtonControlTypeId,
+        aria_role: "button",
+        keyboard_focusable: Some(true),
+    },
+    Requirement {
+        key: "search",
+        name: "Cari data",
+        control_type: UIA_EditControlTypeId,
+        aria_role: "textbox",
+        keyboard_focusable: Some(true),
+    },
+    Requirement {
+        key: "copy",
+        name: "Salin TSV + HTML",
+        control_type: UIA_ButtonControlTypeId,
+        aria_role: "button",
+        keyboard_focusable: Some(true),
+    },
+    Requirement {
+        key: "grid",
+        name: "Grid virtual 1.000.000 × 50",
+        control_type: UIA_TableControlTypeId,
+        aria_role: "table",
+        keyboard_focusable: Some(true),
+    },
+    Requirement {
+        key: "cell",
+        name: "R1C1 1",
+        control_type: UIA_DataItemControlTypeId,
+        aria_role: "gridcell",
+        keyboard_focusable: Some(true),
+    },
+    Requirement {
+        key: "column",
+        name: "C1",
+        control_type: UIA_DataItemControlTypeId,
+        aria_role: "columnheader",
+        keyboard_focusable: Some(true),
+    },
+    Requirement {
+        key: "row",
+        name: "R1",
+        control_type: UIA_DataItemControlTypeId,
+        aria_role: "rowheader",
+        keyboard_focusable: Some(true),
+    },
+    Requirement {
+        key: "status",
+        name: "Status aplikasi",
+        control_type: UIA_StatusBarControlTypeId,
+        aria_role: "status",
+        keyboard_focusable: None,
+    },
+    Requirement {
+        key: "chart",
+        name: "Grafik 5.000 titik",
+        control_type: UIA_ImageControlTypeId,
+        aria_role: "img",
+        keyboard_focusable: None,
+    },
+];
+
+const AFTER_INVOKE_REQUIREMENTS: &[Requirement] = &[
+    Requirement {
+        key: "language",
+        name: "ID / EN",
+        control_type: UIA_ButtonControlTypeId,
+        aria_role: "button",
+        keyboard_focusable: Some(true),
+    },
+    Requirement {
+        key: "search",
+        name: "Search data",
+        control_type: UIA_EditControlTypeId,
+        aria_role: "textbox",
+        keyboard_focusable: Some(true),
+    },
+    Requirement {
+        key: "grid",
+        name: "Virtual grid 1,000,000 × 50",
+        control_type: UIA_TableControlTypeId,
+        aria_role: "table",
+        keyboard_focusable: Some(true),
+    },
+    Requirement {
+        key: "status",
+        name: "Application status",
+        control_type: UIA_StatusBarControlTypeId,
+        aria_role: "status",
+        keyboard_focusable: None,
+    },
+];
+
+#[derive(Clone, Debug)]
+struct ElementIdentity {
+    name: String,
+    control_type: i32,
+    aria_role: String,
+}
+
+#[derive(Clone, Debug)]
+struct ElementRecord {
+    name: String,
+    control_type: i32,
+    aria_role: String,
+    process_id: i32,
+    automation_id: String,
+    framework_id: String,
+    keyboard_focusable: bool,
+    enabled: bool,
+    offscreen: bool,
+}
+
+impl ElementRecord {
+    fn to_json(&self) -> Value {
+        json!({
+            "name": self.name,
+            "control_type": self.control_type,
+            "aria_role": self.aria_role,
+            "process_id": self.process_id,
+            "automation_id": self.automation_id,
+            "framework_id": self.framework_id,
+            "keyboard_focusable": self.keyboard_focusable,
+            "enabled": self.enabled,
+            "offscreen": self.offscreen,
+        })
+    }
+}
+
+struct Snapshot {
+    root: ElementRecord,
+    elements: Vec<IUIAutomationElement>,
+    matches: BTreeMap<&'static str, usize>,
+    records: BTreeMap<&'static str, ElementRecord>,
+}
+
+struct Inspection {
+    report: Value,
+    initial_elements: usize,
+    after_elements: usize,
+}
+
+struct ComApartment {
+    uninitialize: bool,
+}
+
+impl ComApartment {
+    #[allow(unsafe_code)]
+    fn new() -> Result<Self, String> {
+        // SAFETY: CoInitializeEx initializes this test thread; every interface created below is
+        // dropped before this guard. S_FALSE means a caller already owns the apartment reference.
+        let result = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
+        result
+            .ok()
+            .map_err(|error| format!("CoInitializeEx failed: {error}"))?;
+        Ok(Self {
+            uninitialize: result == S_OK,
+        })
+    }
+}
+
+impl Drop for ComApartment {
+    #[allow(unsafe_code)]
+    fn drop(&mut self) {
+        if self.uninitialize {
+            // SAFETY: this guard balances the successful S_OK initialization on this same thread.
+            unsafe { CoUninitialize() }
+        }
+    }
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    Sha256::digest(bytes)
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
+}
+
+fn target_triple() -> Result<&'static str, String> {
+    match std::env::consts::ARCH {
+        "x86_64" => Ok("x86_64-pc-windows-msvc"),
+        "aarch64" => Ok("aarch64-pc-windows-msvc"),
+        other => Err(format!(
+            "unsupported Windows prototype architecture: {other}"
+        )),
+    }
+}
+
+fn bstr_string(value: BSTR, field: &str) -> Result<String, String> {
+    String::from_utf16(&value).map_err(|error| format!("{field} is not valid UTF-16: {error}"))
+}
+
+#[allow(unsafe_code)]
+fn element_identity(element: &IUIAutomationElement) -> Result<ElementIdentity, String> {
+    // SAFETY: element is a live COM interface returned by CUIAutomation on this thread. These
+    // generated methods borrow the interface and return owned values; no raw pointer is dereferenced.
+    let (name, control_type, aria_role) = unsafe {
+        (
+            element.CurrentName(),
+            element.CurrentControlType(),
+            element.CurrentAriaRole(),
+        )
+    };
+    Ok(ElementIdentity {
+        name: bstr_string(
+            name.map_err(|error| format!("UIA CurrentName failed: {error}"))?,
+            "name",
+        )?,
+        control_type: control_type
+            .map_err(|error| format!("UIA CurrentControlType failed: {error}"))?
+            .0,
+        aria_role: bstr_string(
+            aria_role.map_err(|error| format!("UIA CurrentAriaRole failed: {error}"))?,
+            "aria role",
+        )?,
+    })
+}
+
+#[allow(unsafe_code)]
+fn element_record(element: &IUIAutomationElement) -> Result<ElementRecord, String> {
+    let identity = element_identity(element)?;
+    // SAFETY: the same live COM interface is borrowed for these property reads. Every returned
+    // BSTR is converted to an owned Rust String before the next cross-process call.
+    let (process_id, automation_id, framework_id, keyboard_focusable, enabled, offscreen) = unsafe {
+        (
+            element.CurrentProcessId(),
+            element.CurrentAutomationId(),
+            element.CurrentFrameworkId(),
+            element.CurrentIsKeyboardFocusable(),
+            element.CurrentIsEnabled(),
+            element.CurrentIsOffscreen(),
+        )
+    };
+    Ok(ElementRecord {
+        name: identity.name,
+        control_type: identity.control_type,
+        aria_role: identity.aria_role,
+        process_id: process_id.map_err(|error| format!("UIA CurrentProcessId failed: {error}"))?,
+        automation_id: bstr_string(
+            automation_id.map_err(|error| format!("UIA CurrentAutomationId failed: {error}"))?,
+            "automation ID",
+        )?,
+        framework_id: bstr_string(
+            framework_id.map_err(|error| format!("UIA CurrentFrameworkId failed: {error}"))?,
+            "framework ID",
+        )?,
+        keyboard_focusable: keyboard_focusable
+            .map_err(|error| format!("UIA CurrentIsKeyboardFocusable failed: {error}"))?
+            .as_bool(),
+        enabled: enabled
+            .map_err(|error| format!("UIA CurrentIsEnabled failed: {error}"))?
+            .as_bool(),
+        offscreen: offscreen
+            .map_err(|error| format!("UIA CurrentIsOffscreen failed: {error}"))?
+            .as_bool(),
+    })
+}
+
+#[allow(unsafe_code)]
+fn find_window(process_id: u32) -> Result<Option<HWND>, String> {
+    let title = HSTRING::from(WINDOW_TITLE);
+    // SAFETY: the class pointer is null and title is a live, null-terminated HSTRING for this call.
+    let hwnd = match unsafe { FindWindowW(PCWSTR::null(), &title) } {
+        Ok(hwnd) => hwnd,
+        Err(_) => return Ok(None),
+    };
+    let mut actual_process_id = 0;
+    // SAFETY: actual_process_id is writable and hwnd was returned by FindWindowW.
+    if unsafe { GetWindowThreadProcessId(hwnd, Some(&mut actual_process_id)) } == 0 {
+        return Err("GetWindowThreadProcessId failed for the prototype window".to_owned());
+    }
+    if actual_process_id != process_id {
+        return Err(format!(
+            "prototype title belongs to process {actual_process_id}, not child {process_id}"
+        ));
+    }
+    // SAFETY: IsWindowVisible accepts the HWND value and retains no Rust pointer.
+    if !unsafe { IsWindowVisible(hwnd) }.as_bool() {
+        return Ok(None);
+    }
+    Ok(Some(hwnd))
+}
+
+fn wait_for_window(child: &mut Child, process_id: u32) -> Result<HWND, String> {
+    let started = Instant::now();
+    loop {
+        if let Some(status) = child
+            .try_wait()
+            .map_err(|error| format!("poll prototype before UIA: {error}"))?
+        {
+            return Err(format!("prototype exited before UIA inspection: {status}"));
+        }
+        if let Some(hwnd) = find_window(process_id)? {
+            return Ok(hwnd);
+        }
+        if started.elapsed() >= WINDOW_TIMEOUT {
+            return Err(format!(
+                "prototype window {WINDOW_TITLE:?} did not appear within {WINDOW_TIMEOUT:?}"
+            ));
+        }
+        thread::sleep(POLL_INTERVAL);
+    }
+}
+
+#[allow(unsafe_code)]
+fn read_snapshot(
+    automation: &IUIAutomation,
+    hwnd: HWND,
+    process_id: u32,
+    requirements: &[Requirement],
+) -> Result<Snapshot, String> {
+    // SAFETY: automation and hwnd identify the validated child window. The condition and array are
+    // owned COM interfaces; all calls occur on the thread that initialized the COM apartment.
+    let root = unsafe { automation.ElementFromHandle(hwnd) }
+        .map_err(|error| format!("IUIAutomation.ElementFromHandle failed: {error}"))?;
+    let condition = unsafe { automation.ControlViewCondition() }
+        .map_err(|error| format!("IUIAutomation.ControlViewCondition failed: {error}"))?;
+    let array = unsafe { root.FindAll(TreeScope_Descendants, &condition) }
+        .map_err(|error| format!("IUIAutomationElement.FindAll failed: {error}"))?;
+    let length = unsafe { array.Length() }
+        .map_err(|error| format!("IUIAutomationElementArray.Length failed: {error}"))?;
+    if !(0..=MAX_CONTROL_ELEMENTS).contains(&length) {
+        return Err(format!("implausible UIA control-element count: {length}"));
+    }
+    let mut elements = Vec::with_capacity(length as usize);
+    for index in 0..length {
+        // SAFETY: index is in the array's reported range and the array remains alive for the call.
+        let element = unsafe { array.GetElement(index) }
+            .map_err(|error| format!("UIA GetElement({index}) failed: {error}"))?;
+        elements.push(element);
+    }
+    let identities = elements
+        .iter()
+        .map(element_identity)
+        .collect::<Result<Vec<_>, _>>()?;
+    let expected_process_id = i32::try_from(process_id)
+        .map_err(|_| "child process ID does not fit UIA i32".to_owned())?;
+    let mut matches = BTreeMap::new();
+    let mut records = BTreeMap::new();
+    for requirement in requirements {
+        let mut found = None;
+        for (index, identity) in identities.iter().enumerate() {
+            if identity.name == requirement.name
+                && identity.control_type == requirement.control_type.0
+                && identity.aria_role == requirement.aria_role
+            {
+                if found.is_some() {
+                    return Err(format!(
+                        "UIA requirement {} is ambiguous: name={:?} control_type={} aria_role={:?}",
+                        requirement.key,
+                        requirement.name,
+                        requirement.control_type.0,
+                        requirement.aria_role
+                    ));
+                }
+                found = Some(index);
+            }
+        }
+        let index = found.ok_or_else(|| {
+            format!(
+                "missing UIA requirement {}: name={:?} control_type={} aria_role={:?}; {} control elements inspected",
+                requirement.key,
+                requirement.name,
+                requirement.control_type.0,
+                requirement.aria_role,
+                elements.len()
+            )
+        })?;
+        let record = element_record(&elements[index])?;
+        if record.process_id != expected_process_id {
+            return Err(format!(
+                "UIA element {} belongs to process {}, not {expected_process_id}",
+                requirement.key, record.process_id
+            ));
+        }
+        if record.aria_role != requirement.aria_role {
+            return Err(format!(
+                "UIA element {} has ARIA role {:?}, expected {:?}",
+                requirement.key, record.aria_role, requirement.aria_role
+            ));
+        }
+        if requirement
+            .keyboard_focusable
+            .is_some_and(|expected| record.keyboard_focusable != expected)
+        {
+            return Err(format!(
+                "UIA element {} keyboard_focusable={}, expected {:?}",
+                requirement.key, record.keyboard_focusable, requirement.keyboard_focusable
+            ));
+        }
+        if !record.enabled {
+            return Err(format!(
+                "UIA element {} is unexpectedly disabled",
+                requirement.key
+            ));
+        }
+        matches.insert(requirement.key, index);
+        records.insert(requirement.key, record);
+    }
+    let root = element_record(&root)?;
+    if root.process_id != expected_process_id {
+        return Err(format!(
+            "UIA root belongs to process {}, not {expected_process_id}",
+            root.process_id
+        ));
+    }
+    Ok(Snapshot {
+        root,
+        elements,
+        matches,
+        records,
+    })
+}
+
+fn wait_for_snapshot(
+    child: &mut Child,
+    automation: &IUIAutomation,
+    hwnd: HWND,
+    process_id: u32,
+    requirements: &[Requirement],
+    timeout: Duration,
+) -> Result<Snapshot, String> {
+    let started = Instant::now();
+    loop {
+        if let Some(status) = child
+            .try_wait()
+            .map_err(|error| format!("poll prototype during UIA inspection: {error}"))?
+        {
+            return Err(format!("prototype exited during UIA inspection: {status}"));
+        }
+        let error = match read_snapshot(automation, hwnd, process_id, requirements) {
+            Ok(snapshot) => return Ok(snapshot),
+            Err(error) => error,
+        };
+        if started.elapsed() >= timeout {
+            return Err(format!(
+                "UIA snapshot did not converge within {timeout:?}: {error}"
+            ));
+        }
+        thread::sleep(POLL_INTERVAL);
+    }
+}
+
+#[allow(unsafe_code)]
+fn verify_status_live(snapshot: &Snapshot) -> Result<(i32, String), String> {
+    let index = snapshot
+        .matches
+        .get("status")
+        .ok_or_else(|| "status requirement has no matched element".to_owned())?;
+    let element = snapshot
+        .elements
+        .get(*index)
+        .ok_or_else(|| "status element index is stale".to_owned())?;
+    let element2: IUIAutomationElement2 = element
+        .cast()
+        .map_err(|error| format!("status does not expose IUIAutomationElement2: {error}"))?;
+    // SAFETY: element2 is a live interface derived from the matched status element on this thread.
+    let live = unsafe { element2.CurrentLiveSetting() }
+        .map_err(|error| format!("UIA CurrentLiveSetting failed: {error}"))?;
+    // SAFETY: the base element remains alive while its ARIA properties are read as an owned BSTR.
+    let properties = unsafe { element.CurrentAriaProperties() }
+        .map_err(|error| format!("UIA CurrentAriaProperties failed: {error}"))?;
+    let properties = bstr_string(properties, "status ARIA properties")?;
+    if live != Polite {
+        return Err(format!(
+            "status live setting is {}, expected Polite={}",
+            live.0, Polite.0
+        ));
+    }
+    if !properties.contains("atomic") || !properties.contains("true") {
+        return Err(format!(
+            "status ARIA properties lack atomic=true: {properties:?}"
+        ));
+    }
+    Ok((live.0, properties))
+}
+
+#[allow(unsafe_code)]
+fn invoke_language(snapshot: &Snapshot) -> Result<(), String> {
+    let index = snapshot
+        .matches
+        .get("language")
+        .ok_or_else(|| "language requirement has no matched element".to_owned())?;
+    let element = snapshot
+        .elements
+        .get(*index)
+        .ok_or_else(|| "language element index is stale".to_owned())?;
+    // SAFETY: the matched element is live and the requested pattern ID is the standard Invoke
+    // pattern. The returned interface is owned and dropped before the COM apartment is released.
+    let invoke: IUIAutomationInvokePattern = unsafe {
+        element.GetCurrentPatternAs(UIA_InvokePatternId)
+    }
+    .map_err(|error| format!("language button lacks IUIAutomationInvokePattern: {error}"))?;
+    // SAFETY: Invoke is called once on the live pattern obtained immediately above.
+    unsafe { invoke.Invoke() }.map_err(|error| format!("UIA Invoke(language) failed: {error}"))
+}
+
+fn records_json(records: &BTreeMap<&'static str, ElementRecord>) -> Value {
+    let mut object = serde_json::Map::new();
+    for (key, record) in records {
+        object.insert((*key).to_owned(), record.to_json());
+    }
+    Value::Object(object)
+}
+
+#[allow(unsafe_code)]
+fn inspect_child(
+    child: &mut Child,
+    triple: &str,
+    binary_sha256: &str,
+) -> Result<Inspection, String> {
+    let process_id = child.id();
+    let hwnd = wait_for_window(child, process_id)?;
+    let _com = ComApartment::new()?;
+    // SAFETY: COM is initialized on this thread and CUIAutomation8 is created in-proc with no outer.
+    let automation: IUIAutomation =
+        unsafe { CoCreateInstance(&CUIAutomation8, None, CLSCTX_INPROC_SERVER) }
+            .map_err(|error| format!("CoCreateInstance(CUIAutomation8) failed: {error}"))?;
+    let initial = wait_for_snapshot(
+        child,
+        &automation,
+        hwnd,
+        process_id,
+        INITIAL_REQUIREMENTS,
+        TREE_TIMEOUT,
+    )?;
+    let (live_setting, live_properties) = verify_status_live(&initial)?;
+    invoke_language(&initial)?;
+    let after = wait_for_snapshot(
+        child,
+        &automation,
+        hwnd,
+        process_id,
+        AFTER_INVOKE_REQUIREMENTS,
+        ACTION_TIMEOUT,
+    )?;
+    let report = json!({
+        "kind": "native-uia-client-snapshot",
+        "target": triple,
+        "process_id": process_id,
+        "hwnd": hwnd.0 as usize,
+        "binary_sha256": binary_sha256,
+        "root": initial.root.to_json(),
+        "initial": records_json(&initial.records),
+        "initial_control_elements": initial.elements.len(),
+        "status_live": {
+            "setting": live_setting,
+            "expected": Polite.0,
+            "aria_properties": live_properties,
+        },
+        "invoke": {
+            "pattern": "IUIAutomationInvokePattern",
+            "target": "language",
+            "before": "EN / ID",
+            "after": "ID / EN",
+            "verified_by_new_uia_snapshot": true,
+        },
+        "after": records_json(&after.records),
+        "after_control_elements": after.elements.len(),
+        "note": "Direct Rust IUIAutomation COM readback and one Invoke action request; not NVDA speech, physical pointer/keyboard input, exhaustive tree coverage, or accessibility conformance"
+    });
+    Ok(Inspection {
+        report,
+        initial_elements: initial.elements.len(),
+        after_elements: after.elements.len(),
+    })
+}
+
+#[allow(unsafe_code)]
+fn post_close(hwnd: HWND) -> Result<(), String> {
+    // SAFETY: hwnd was validated as the child's visible top-level window; zero WPARAM/LPARAM are
+    // the defined WM_CLOSE payload and PostMessageW retains no Rust pointer.
+    unsafe { PostMessageW(Some(hwnd), WM_CLOSE, WPARAM(0), LPARAM(0)) }
+        .map_err(|error| format!("PostMessageW(WM_CLOSE) failed: {error}"))
+}
+
+fn stop_child(child: &mut Child, process_id: u32) -> Result<bool, String> {
+    match child.try_wait() {
+        Ok(Some(_)) => return Ok(false),
+        Ok(None) => {}
+        Err(error) => {
+            let _ = child.kill();
+            return Err(format!("poll prototype before cleanup: {error}"));
+        }
+    }
+    let mut failure = None;
+    let mut clean_close = false;
+    match find_window(process_id).and_then(|window| {
+        window.map_or_else(
+            || Err("prototype window disappeared before WM_CLOSE".to_owned()),
+            post_close,
+        )
+    }) {
+        Ok(()) => {
+            let started = Instant::now();
+            loop {
+                match child.try_wait() {
+                    Ok(Some(_)) => {
+                        clean_close = true;
+                        break;
+                    }
+                    Ok(None) => {}
+                    Err(error) => {
+                        failure = Some(format!("poll prototype during WM_CLOSE: {error}"));
+                        break;
+                    }
+                }
+                if started.elapsed() >= CLOSE_TIMEOUT {
+                    failure = Some(format!("prototype did not close within {CLOSE_TIMEOUT:?}"));
+                    break;
+                }
+                thread::sleep(POLL_INTERVAL);
+            }
+        }
+        Err(error) => failure = Some(error),
+    }
+    match child.try_wait() {
+        Ok(None) => {
+            if let Err(error) = child.kill() {
+                failure = Some(format!("kill prototype during cleanup: {error}"));
+            }
+        }
+        Ok(Some(_)) => {}
+        Err(error) => failure = Some(format!("final prototype poll: {error}")),
+    }
+    if let Some(error) = failure {
+        Err(error)
+    } else {
+        Ok(clean_close)
+    }
+}
+
+fn process_logs(output: &std::process::Output) -> String {
+    format!(
+        "stdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    )
+}
+
+pub fn verify_real_binary() -> Result<PathBuf, String> {
+    let triple = target_triple()?;
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .map_err(|error| format!("canonicalize workspace root: {error}"))?;
+    let evidence_dir = root
+        .join("target/dist")
+        .join(triple)
+        .join("a009-prototype")
+        .join("uia");
+    if evidence_dir.exists() {
+        std::fs::remove_dir_all(&evidence_dir)
+            .map_err(|error| format!("remove stale UIA evidence: {error}"))?;
+    }
+    std::fs::create_dir_all(&evidence_dir)
+        .map_err(|error| format!("create UIA evidence directory: {error}"))?;
+    let binary = Path::new(env!("CARGO_BIN_EXE_nalar-prototype"));
+    let binary_sha256 = sha256_hex(
+        &std::fs::read(binary).map_err(|error| format!("read prototype binary: {error}"))?,
+    );
+    let mut child = Command::new(binary)
+        .current_dir(&root)
+        .env("NALAR_PROTOTYPE_SMOKE", "0")
+        .env("NALAR_RENDERER", "software")
+        .env("NALAR_EVIDENCE_DIR", &evidence_dir)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|error| format!("launch prototype for UIA: {error}"))?;
+    let process_id = child.id();
+    let inspection = inspect_child(&mut child, triple, &binary_sha256);
+    let cleanup = stop_child(&mut child, process_id);
+    let output = child
+        .wait_with_output()
+        .map_err(|error| format!("collect UIA prototype output: {error}"))?;
+    let logs = process_logs(&output);
+    let mut inspection = inspection
+        .map_err(|error| format!("UIA inspection failed: {error}; cleanup={cleanup:?}; {logs}"))?;
+    let clean_close = cleanup.map_err(|error| format!("UIA cleanup failed: {error}; {logs}"))?;
+    if !clean_close {
+        return Err(format!("prototype did not close cleanly after UIA; {logs}"));
+    }
+    if !output.status.success() {
+        return Err(format!(
+            "prototype exit after UIA was {}: {logs}",
+            output.status
+        ));
+    }
+    inspection.report["clean_close"] = Value::Bool(clean_close);
+    inspection.report["exit_success"] = Value::Bool(output.status.success());
+    let bytes = serde_json::to_vec_pretty(&inspection.report)
+        .map_err(|error| format!("encode UIA evidence: {error}"))?;
+    let path = evidence_dir.join("uia.json");
+    std::fs::write(&path, &bytes).map_err(|error| format!("write UIA evidence: {error}"))?;
+    println!(
+        "A009_UIA target={triple} pid={process_id} initial_elements={} after_elements={} required_initial={} required_after={} live=Polite invoke_verified=true clean_close={clean_close} binary_sha256={binary_sha256} bytes={} sha256={} evidence={}",
+        inspection.initial_elements,
+        inspection.after_elements,
+        INITIAL_REQUIREMENTS.len(),
+        AFTER_INVOKE_REQUIREMENTS.len(),
+        bytes.len(),
+        sha256_hex(&bytes),
+        path.display(),
+    );
+    println!(
+        "A009_UIA direct COM client evidence is bounded; it is not NVDA, physical input, exhaustive UIA coverage, or conformance proof"
+    );
+    Ok(path)
+}

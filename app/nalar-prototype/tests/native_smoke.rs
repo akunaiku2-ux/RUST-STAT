@@ -17,6 +17,8 @@ use sha2::{Digest, Sha256};
 
 #[path = "support/native_dialog_driver.rs"]
 mod native_dialog_driver;
+#[path = "support/native_uia_driver.rs"]
+mod native_uia_driver;
 
 const SMOKE_TIMEOUT: Duration = Duration::from_secs(120);
 const DIALOG_TIMEOUT: Duration = Duration::from_secs(45);
@@ -310,10 +312,13 @@ fn only_png(directory: &Path) -> PathBuf {
 }
 
 #[test]
-fn real_binary_verifies_native_clipboard_and_rendered_pixels() {
-    // Run sequentially: both modes publish and independently read the process-wide OS clipboard.
+fn real_binary_verifies_native_services_rendering_and_uia() {
+    // Run sequentially: smoke modes publish/read the process-wide clipboard and UIA inspects a
+    // separate real child. The direct COM client must not race either smoke mode.
     verify_real_binary("launch", "1");
     verify_real_binary("dialog", "dialog");
+    native_uia_driver::verify_real_binary()
+        .unwrap_or_else(|error| panic!("native UIA verification failed: {error}"));
 }
 
 fn verify_real_binary(lane: &str, smoke: &str) {
