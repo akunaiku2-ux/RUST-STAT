@@ -257,7 +257,10 @@ impl PrototypeApp {
     }
 
     fn record_report(&mut self, report: HostReport) {
-        eprintln!("NALAR_HOST_REPORT {:?} {}", report.capability, report.message);
+        eprintln!(
+            "NALAR_HOST_REPORT {:?} {}",
+            report.capability, report.message
+        );
         self.diagnostics
             .host_reports
             .push(format!("{:?}: {}", report.capability, report.message));
