@@ -306,6 +306,7 @@ pub enum Intent {
     CopyVisible,
     OpenFileDialog,
     FileDialogResult(Result<Option<PathBuf>, String>),
+    DropFile(PathBuf),
     DropDocument(DocumentInput),
     DocumentError(String),
     HostError(String),
@@ -453,6 +454,7 @@ pub fn reduce(state: &mut AppState, intent: Intent) -> Vec<Effect> {
             state.dialog = None;
             state.notice = Notice::Error(error);
         }
+        Intent::DropFile(path) => return vec![Effect::ReadFile(path)],
         Intent::DropDocument(input) => match accept_document(input.clone()) {
             Ok(document) => {
                 state.notice = Notice::DocumentLoaded(document.name.clone());
@@ -757,7 +759,10 @@ mod tests {
         assert!(matches!(effects.as_slice(), [Effect::Copy(_)]));
         let effects = reduce(&mut state, Intent::ExportPng);
         assert!(matches!(effects.as_slice(), [Effect::Capture(_)]));
-        assert_eq!(state.revision, 2);
+        let path = PathBuf::from("dropped.txt");
+        let effects = reduce(&mut state, Intent::DropFile(path.clone()));
+        assert_eq!(effects, vec![Effect::ReadFile(path)]);
+        assert_eq!(state.revision, 3);
     }
 
     #[test]

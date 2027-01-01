@@ -500,6 +500,22 @@ mod tests {
                 .expect_err("missing document must fail")
                 .contains("cannot inspect")
         );
+
+        let oversized = directory.join("oversized.txt");
+        std::fs::write(&oversized, vec![b'x'; MAX_DOCUMENT_BYTES + 1])
+            .expect("write oversized document");
+        host.read_file(&oversized).expect("queue oversized document");
+        let event = events
+            .recv_timeout(Duration::from_secs(5))
+            .expect("receive oversized document event");
+        let HostEvent::DocumentRead { result } = event else {
+            panic!("expected document event");
+        };
+        assert!(
+            result
+                .expect_err("oversized document must fail")
+                .contains("exceeds")
+        );
         drop(host);
         let _ = std::fs::remove_dir_all(directory);
     }

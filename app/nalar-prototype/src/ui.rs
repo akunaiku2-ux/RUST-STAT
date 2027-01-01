@@ -6,9 +6,8 @@ use egui::{
 };
 
 use crate::model::{
-    AppState, CHART_POINTS, COLUMN_WIDTH, Cell, DialogKind, DocumentInput, GridViewport, Intent,
-    Locale, MAX_DOCUMENT_BYTES, ROW_HEIGHT, RendererPreference, cell_text, chart_points,
-    notice_text, tr, visible_range,
+    AppState, CHART_POINTS, COLUMN_WIDTH, Cell, DialogKind, GridViewport, Intent, Locale, ROW_HEIGHT,
+    RendererPreference, cell_text, chart_points, notice_text, tr, visible_range,
 };
 
 #[derive(Clone, Debug, Default)]
@@ -236,7 +235,12 @@ fn show_status(ui: &mut Ui, state: &AppState, diagnostics: &UiDiagnostics) {
 fn show_document_drop(ui: &mut Ui, ctx: &Context, state: &AppState, intents: &mut Vec<Intent>) {
     let (dropped, hovered) = ctx.input(|input| {
         (
-            input.raw.dropped_files.clone(),
+            input
+                .raw
+                .dropped_files
+                .iter()
+                .map(|file| file.path().to_path_buf())
+                .collect::<Vec<_>>(),
             input.raw.hovered_files.len(),
         )
     });
@@ -247,26 +251,10 @@ fn show_document_drop(ui: &mut Ui, ctx: &Context, state: &AppState, intents: &mu
             "Drop a UTF-8 file here",
         ));
     }
-    for file in dropped {
-        let name = file
-            .path()
-            .file_name()
-            .and_then(|name| name.to_str())
-            .unwrap_or("dropped-file")
-            .to_owned();
-        let too_large = std::fs::metadata(file.path())
-            .map(|metadata| metadata.len() > MAX_DOCUMENT_BYTES as u64)
-            .unwrap_or(false);
-        if too_large {
-            intents.push(Intent::DocumentError(format!(
-                "document exceeds {MAX_DOCUMENT_BYTES} bytes"
-            )));
-            continue;
-        }
-        match file.bytes() {
-            Ok(bytes) => intents.push(Intent::DropDocument(DocumentInput { name, bytes })),
-            Err(error) => intents.push(Intent::DocumentError(error)),
-        }
+    for path in dropped {
+        // The widget layer only forwards the path. Metadata, size limits, and bytes are handled by
+        // HostServices on the worker; reading DroppedFile::bytes here would block the UI thread.
+        intents.push(Intent::DropFile(path));
     }
     if let Some(document) = &state.document {
         ui.horizontal(|ui| {
@@ -638,6 +626,19 @@ mod tests {
         kittest::{NodeT, Queryable},
     };
 
+    #[derive(Debug)]
+    struct PanicReadFile(std::path::PathBuf);
+
+    impl egui::DroppedFile for PanicReadFile {
+        fn path(&self) -> &std::path::Path {
+            &self.0
+        }
+
+        fn bytes(&self) -> Result<Vec<u8>, String> {
+            panic!("the UI thread must not read dropped-file bytes")
+        }
+    }
+
     #[test]
     fn synthetic_accesskit_names_roles_and_live_region_are_queryable() {
         let state = AppState::default();
@@ -660,6 +661,23 @@ mod tests {
             status.accesskit_node().live(),
             egui::accesskit::Live::Polite
         );
+    }
+
+    #[test]
+    fn drop_ui_emits_a_path_without_reading_file_bytes() {
+        let path = std::env::temp_dir().join("nalar-ui-must-not-read.txt");
+        let ctx = Context::default();
+        let state = AppState::default();
+        let mut intents = Vec::new();
+        let mut input = egui::RawInput::default();
+        input
+            .dropped_files
+            .push(std::sync::Arc::new(PanicReadFile(path.clone())));
+        let mut output = ctx.run_ui(input, |ui| {
+            show_document_drop(ui, &ctx, &state, &mut intents);
+        });
+        output.textures_delta.clear();
+        assert_eq!(intents, vec![Intent::DropFile(path)]);
     }
 
     #[test]

@@ -133,7 +133,7 @@ fn real_binary_captures_software_rendered_pixels_and_exits() {
     assert!(raster.width() >= 640 && raster.height() >= 480);
     assert!(raster.is_nonempty());
     let mut colours = BTreeSet::new();
-    for pixel in raster.pixels().chunks_exact(4).step_by(31) {
+    for pixel in raster.pixels().as_chunks::<4>().0.iter().step_by(31) {
         colours.insert([pixel[0], pixel[1], pixel[2], pixel[3]]);
         if colours.len() > 16 {
             break;
