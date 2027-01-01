@@ -19,6 +19,7 @@ mod econ_micro;
 mod econ_panel;
 mod econ_post;
 mod econ_ts;
+mod effect_size;
 mod explore;
 mod frequencies;
 mod glm;
