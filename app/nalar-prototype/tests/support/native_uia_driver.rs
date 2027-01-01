@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use windows::Win32::Foundation::{HWND, LPARAM, S_OK, WPARAM};
+use windows::Win32::Foundation::{HWND, LPARAM, S_FALSE, S_OK, WPARAM};
 use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize,
 };
@@ -191,20 +191,20 @@ struct Inspection {
 }
 
 struct ComApartment {
-    uninitialize: bool,
+    initialization_result: i32,
 }
 
 impl ComApartment {
     #[allow(unsafe_code)]
     fn new() -> Result<Self, String> {
         // SAFETY: CoInitializeEx initializes this test thread; every interface created below is
-        // dropped before this guard. S_FALSE means a caller already owns the apartment reference.
+        // dropped before this guard. Both S_OK and S_FALSE acquire a reference that must be balanced.
         let result = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
         result
             .ok()
             .map_err(|error| format!("CoInitializeEx failed: {error}"))?;
         Ok(Self {
-            uninitialize: result == S_OK,
+            initialization_result: result.0,
         })
     }
 }
@@ -212,10 +212,9 @@ impl ComApartment {
 impl Drop for ComApartment {
     #[allow(unsafe_code)]
     fn drop(&mut self) {
-        if self.uninitialize {
-            // SAFETY: this guard balances the successful S_OK initialization on this same thread.
-            unsafe { CoUninitialize() }
-        }
+        // SAFETY: this guard balances every successful initialization, including S_FALSE, on this
+        // same thread. Interface values are declared after the guard and therefore drop first.
+        unsafe { CoUninitialize() }
     }
 }
 
@@ -494,6 +493,28 @@ fn wait_for_snapshot(
     }
 }
 
+fn aria_property<'a>(properties: &'a str, expected_name: &str) -> Result<Option<&'a str>, String> {
+    let mut found = None;
+    for pair in properties.split(';') {
+        let (name, value) = pair.split_once('=').ok_or_else(|| {
+            format!("malformed ARIA property pair {pair:?} in {properties:?}")
+        })?;
+        if name.is_empty() || name.trim() != name {
+            return Err(format!(
+                "malformed ARIA property pair {pair:?} in {properties:?}"
+            ));
+        }
+        if name == expected_name {
+            if found.replace(value).is_some() {
+                return Err(format!(
+                    "duplicate ARIA property {expected_name:?} in {properties:?}"
+                ));
+            }
+        }
+    }
+    Ok(found)
+}
+
 #[allow(unsafe_code)]
 fn verify_status_live(snapshot: &Snapshot) -> Result<(i32, String), String> {
     let index = snapshot
@@ -520,9 +541,9 @@ fn verify_status_live(snapshot: &Snapshot) -> Result<(i32, String), String> {
             live.0, Polite.0
         ));
     }
-    if !properties.contains("atomic") || !properties.contains("true") {
+    if aria_property(&properties, "atomic")? != Some("true") {
         return Err(format!(
-            "status ARIA properties lack atomic=true: {properties:?}"
+            "status ARIA properties lack exact atomic=true: {properties:?}"
         ));
     }
     Ok((live.0, properties))
@@ -760,4 +781,60 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
         "A009_UIA direct COM client evidence is bounded; it is not NVDA, physical input, exhaustive UIA coverage, or conformance proof"
     );
     Ok(path)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn aria_properties_require_an_exact_unique_name_and_value() {
+        assert_eq!(aria_property("atomic=true", "atomic"), Ok(Some("true")));
+        assert_eq!(
+            aria_property("live=polite;atomic=true;busy=false", "atomic"),
+            Ok(Some("true"))
+        );
+        assert_eq!(aria_property("live=polite", "atomic"), Ok(None));
+        for properties in [
+            "notatomic=true",
+            "atomic=trueish",
+            "atomic=false;other=true",
+            "atomic=true;atomic=true",
+            "atomic",
+            "atomic=true;",
+            "=true",
+        ] {
+            assert_ne!(
+                aria_property(properties, "atomic"),
+                Ok(Some("true")),
+                "accepted invalid atomic properties: {properties:?}"
+            );
+        }
+    }
+
+    #[test]
+    #[allow(unsafe_code)]
+    fn com_apartment_balances_s_ok_and_s_false() {
+        thread::spawn(|| {
+            let outer = ComApartment::new().expect("initialize outer COM apartment");
+            assert_eq!(outer.initialization_result, S_OK.0);
+            let inner = ComApartment::new().expect("acquire inner COM reference");
+            assert_eq!(inner.initialization_result, S_FALSE.0);
+            drop(inner);
+            drop(outer);
+
+            // A fresh initialization returns S_OK only when both guards released their references.
+            // SAFETY: CoInitializeEx takes no pointer here and is called on the fresh test thread.
+            let probe = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
+            probe.ok().expect("probe COM initialization");
+            // SAFETY: the successful probe acquired one reference, balanced here before asserting.
+            unsafe { CoUninitialize() };
+            assert_eq!(
+                probe, S_OK,
+                "an S_FALSE initialization reference was not balanced"
+            );
+        })
+        .join()
+        .expect("COM apartment regression test thread");
+    }
 }
