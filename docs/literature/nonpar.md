@@ -261,7 +261,6 @@ SciPy manual: counts `16 18 16 14 12 12`, `X2 = 2.0`, `p = 0.849145036` (printed
   count of 0 with a positive observed count (statistic undefined, reason shown); probabilities
   of the wrong length, negative, or not summing to 1 without rescaling (validation errors).
 
-
 ## P2 additions (C-209)
 
 Six further methods, in A.8 order: `general.nonpar.sign_test`, `mood_median`,

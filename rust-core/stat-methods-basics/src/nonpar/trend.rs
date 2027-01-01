@@ -266,9 +266,9 @@ fn pair_kernel(first: &[f64], second: &[f64]) -> f64 {
     both.extend_from_slice(first);
     both.extend_from_slice(second);
     let ranks = average_ranks(&both);
-    let sum_first: f64 = ranks[..first.len()].iter().sum();
-    let n1 = first.len() as f64;
-    sum_first - n1 * (n1 + 1.0) / 2.0
+    let sum_second: f64 = ranks[first.len()..].iter().sum();
+    let n2 = second.len() as f64;
+    sum_second - n2 * (n2 + 1.0) / 2.0
 }
 
 /// The exact permutation variance of J by the indicator-covariance decomposition
@@ -383,7 +383,8 @@ pub fn jonckheere(groups: &[&[f64]]) -> Jonckheere {
         .flat_map(|group| group.iter().copied())
         .collect();
     pooled.sort_unstable_by(|a, b| a.total_cmp(b));
-    let variance = if nn >= 2.0 {
+    let all_tied = pooled.first() == pooled.last();
+    let variance = if nn >= 2.0 && !all_tied {
         jt_variance(&sizes, &pooled).max(0.0)
     } else {
         0.0
