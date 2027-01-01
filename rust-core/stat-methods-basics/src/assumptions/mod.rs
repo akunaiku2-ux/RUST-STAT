@@ -1,8 +1,14 @@
 //! `general.assumptions`. Specification: `docs/literature/assumptions.md`.
 
+pub mod anderson_darling;
 mod bartlett;
+pub mod box_m;
+mod brown_forsythe;
 mod levene;
 pub mod lilliefors;
+pub mod little_mcar;
+pub mod mahalanobis_outliers;
+pub mod mauchly_sphericity;
 mod normality;
 pub mod shapiro_wilk;
 pub mod variances;
@@ -13,8 +19,14 @@ use stat_data::method::MethodRegistry;
 pub(crate) fn register(registry: &mut MethodRegistry) {
     registry.register(normality::ShapiroWilkTest);
     registry.register(normality::LillieforsTest);
+    registry.register(normality::AndersonDarlingTest);
     registry.register(levene::Levene);
     registry.register(bartlett::Bartlett);
+    registry.register(brown_forsythe::BrownForsythe);
+    registry.register(mauchly_sphericity::MauchlySphericity);
+    registry.register(box_m::BoxMTest);
+    registry.register(mahalanobis_outliers::MahalanobisOutliers);
+    registry.register(little_mcar::LittleMcarTest);
 }
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];

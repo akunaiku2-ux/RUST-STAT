@@ -40,7 +40,10 @@ pub mod survival;
 mod ttest;
 
 pub use anova::{crossed, variation};
-pub use assumptions::{lilliefors, shapiro_wilk, variances};
+pub use assumptions::{
+    anderson_darling, box_m, lilliefors, little_mcar, mahalanobis_outliers, mauchly_sphericity,
+    shapiro_wilk, variances,
+};
 pub use crosstabs::{effects, exact};
 pub use descriptives::proportion;
 pub use ttest::{means, standardized};
