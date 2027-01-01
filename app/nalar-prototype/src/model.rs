@@ -368,7 +368,7 @@ pub struct CaptureRequest {
     pub document: Option<Document>,
     /// The exact system/theme/DPI/style readback to write alongside this PNG. The native host
     /// populates it before requesting the screenshot; the worker rejects a revision mismatch.
-    pub system: Option<SystemEvidence>,
+    pub system: Option<Box<SystemEvidence>>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -880,6 +880,7 @@ mod tests {
             model_accent: candidate,
             candidate_used: true,
             contrast_theme: false,
+            fallback: None,
             message: "test host result".to_owned(),
         };
         reduce(

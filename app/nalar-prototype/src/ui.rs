@@ -9,6 +9,7 @@ use crate::model::{
     AppState, CHART_POINTS, COLUMN_WIDTH, Cell, DialogKind, GridViewport, Intent, Locale,
     ROW_HEIGHT, RendererPreference, cell_text, chart_points, notice_text, tr, visible_range,
 };
+use crate::system::{Rgba, best_foreground};
 
 #[derive(Clone, Debug, Default)]
 pub struct UiDiagnostics {
@@ -30,6 +31,30 @@ fn t(locale: Locale, indonesian: &'static str, english: &'static str) -> &'stati
 
 fn accent_color(state: &AppState) -> Color32 {
     Color32::from_rgb(state.accent[0], state.accent[1], state.accent[2])
+}
+
+fn rgba_color(color: Rgba) -> Color32 {
+    Color32::from_rgba_unmultiplied(color.r, color.g, color.b, color.a)
+}
+
+/// Custom painters must use the same complete pair as the host decision. In particular, never
+/// paint a literal white/custom foreground over a system highlight background.
+fn selection_colors(state: &AppState) -> (Color32, Color32) {
+    if let Some(application) = &state.system_accent_application {
+        return (
+            rgba_color(application.selection_background),
+            rgba_color(application.selection_foreground),
+        );
+    }
+    let candidate = Rgba::rgb(state.accent[0], state.accent[1], state.accent[2]);
+    (rgba_color(candidate), rgba_color(best_foreground(candidate)))
+}
+
+fn contrast_theme(state: &AppState) -> bool {
+    state
+        .system_accent_application
+        .as_ref()
+        .is_some_and(|application| application.contrast_theme)
 }
 
 /// Builds the complete prototype UI.  The caller applies the returned intents in order.
@@ -291,7 +316,7 @@ fn show_grid(
     let zoom = f64::from(viewport.zoom);
     let row_height = ROW_HEIGHT * zoom;
     let column_width = COLUMN_WIDTH * zoom;
-    let accent = accent_color(state);
+    let (selection_background, selection_foreground) = selection_colors(state);
     let text_color = ui.visuals().text_color();
     let faint = ui.visuals().faint_bg_color;
     let painter = ui.painter().with_clip_rect(outer);
@@ -406,7 +431,7 @@ fn show_grid(
                 rect,
                 0.0,
                 if selected {
-                    accent
+                    selection_background
                 } else {
                     Color32::TRANSPARENT
                 },
@@ -423,7 +448,11 @@ fn show_grid(
                 Align2::CENTER_CENTER,
                 &value,
                 FontId::monospace(12.0 * state.font_scale),
-                if selected { Color32::WHITE } else { text_color },
+                if selected {
+                    selection_foreground
+                } else {
+                    text_color
+                },
             );
             let response = ui.interact(rect, Id::unique(("cell", row, col)), Sense::click());
             let label = format!("R{}C{} {value}", row + 1, col + 1);
@@ -472,7 +501,7 @@ fn show_grid(
                 "Node budget exceeded",
             ),
             FontId::proportional(14.0),
-            Color32::RED,
+            ui.visuals().error_fg_color,
         );
     }
     range.cell_count()
@@ -480,11 +509,23 @@ fn show_grid(
 
 fn show_chart(ui: &mut Ui, state: &AppState, rect: Rect, response: Response) {
     let painter = ui.painter().with_clip_rect(rect);
+    // Contrast themes use system foreground roles for custom chart strokes. The fixed red curve is
+    // only an ordinary-theme probe; it must not be mixed into a system contrast surface.
+    let chart_color = if contrast_theme(state) {
+        ui.visuals().widgets.noninteractive.fg_stroke.color
+    } else {
+        accent_color(state)
+    };
+    let curve_color = if contrast_theme(state) {
+        chart_color
+    } else {
+        Color32::from_rgb(196, 61, 75)
+    };
     painter.rect_filled(rect, 4.0, ui.visuals().faint_bg_color);
     painter.rect_stroke(
         rect,
         4.0,
-        Stroke::new(1.0, accent_color(state)),
+        Stroke::new(1.0, chart_color),
         StrokeKind::Inside,
     );
     response.widget_info(|| WidgetInfo::labeled(Role::Image, true, tr(state.locale, "chart")));
@@ -509,7 +550,7 @@ fn show_chart(ui: &mut Ui, state: &AppState, rect: Rect, response: Response) {
             )
         })
         .collect::<Vec<_>>();
-    painter.line(points, Stroke::new(1.0, accent_color(state)));
+    painter.line(points, Stroke::new(1.0, chart_color));
     // A real cubic Bezier shape exercises vector path tessellation in the same rendered frame.
     let curve = egui::epaint::CubicBezierShape::from_points_stroke(
         [
@@ -520,7 +561,7 @@ fn show_chart(ui: &mut Ui, state: &AppState, rect: Rect, response: Response) {
         ],
         false,
         Color32::TRANSPARENT,
-        Stroke::new(1.5, Color32::from_rgb(196, 61, 75)),
+        Stroke::new(1.5, curve_color),
     );
     painter.add(curve);
 }

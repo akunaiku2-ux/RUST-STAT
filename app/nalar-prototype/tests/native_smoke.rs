@@ -157,6 +157,35 @@ fn verify_system_evidence(
     let contrast_theme = application["contrast_theme"]
         .as_bool()
         .expect("contrast-theme decision");
+    let fallback = &application["fallback"];
+    if candidate_used {
+        assert!(fallback.is_null(), "an accepted candidate cannot have a fallback");
+    } else {
+        let reason = fallback["reason"]
+            .as_str()
+            .expect("fallback reason must be explicit");
+        assert!(!reason.is_empty());
+        assert!(
+            fallback["details"]
+                .as_str()
+                .is_some_and(|details| !details.is_empty()),
+            "fallback measurements/details must be auditable"
+        );
+        if contrast_theme {
+            assert_eq!(reason, "contrast-theme");
+        } else {
+            assert!(matches!(
+                reason,
+                "invalid-alpha" | "insufficient-contrast" | "multiple-checks"
+            ));
+        }
+    }
+    assert!(
+        application["message"]
+            .as_str()
+            .is_some_and(|message| !message.is_empty()),
+        "host decision must retain its diagnostic message"
+    );
     for field in ["selection_background", "selection_foreground", "hyperlink"] {
         assert_eq!(
             rgba_value(&application[field]),

@@ -210,6 +210,7 @@ impl SmokeProgress {
         self.capture_written = false;
     }
 
+    #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
     fn clipboard_requested(&mut self, revision: u64) {
         self.clipboard_revision = Some(revision);
         self.clipboard_written = false;
@@ -735,7 +736,7 @@ impl PrototypeApp {
                 request.adapter = self.adapter_summary();
                 #[cfg(target_os = "windows")]
                 match self.capture_system_evidence(request.revision) {
-                    Ok(system) => request.system = system,
+                    Ok(system) => request.system = system.map(Box::new),
                     Err(error) => {
                         self.record_error(error.clone());
                         self.fail_smoke(error.message.clone());

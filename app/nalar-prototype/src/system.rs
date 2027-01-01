@@ -68,6 +68,31 @@ impl SystemTheme {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct WindowId(pub usize);
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum AccentFallbackReason {
+    ContrastTheme,
+    InvalidAlpha,
+    InsufficientContrast,
+    MultipleChecks,
+}
+
+impl AccentFallbackReason {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::ContrastTheme => "contrast-theme",
+            Self::InvalidAlpha => "invalid-alpha",
+            Self::InsufficientContrast => "insufficient-contrast",
+            Self::MultipleChecks => "multiple-checks",
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct AccentFallback {
+    pub reason: AccentFallbackReason,
+    pub details: String,
+}
+
 /// Structured result returned only after the host has applied an accent. The reducer uses this to
 /// keep model colours consistent with validated host colours instead of assuming the candidate was
 /// accepted. Full design-system role/state validation remains outside this prototype probe.
@@ -79,6 +104,9 @@ pub struct AccentApplication {
     pub model_accent: Rgba,
     pub candidate_used: bool,
     pub contrast_theme: bool,
+    /// `None` means the candidate passed the explicitly implemented probe. Every fallback carries
+    /// a stable reason and human-readable measurements; it is not an unexplained boolean.
+    pub fallback: Option<AccentFallback>,
     pub message: String,
 }
 
