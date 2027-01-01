@@ -555,6 +555,7 @@ fn apply_accent_to_visuals(visuals: &mut egui::Visuals, application: &AccentAppl
     visuals.hyperlink_color = color32(application.hyperlink);
 }
 
+#[cfg(any(target_os = "windows", test))]
 pub(crate) fn accent_colors_match(
     visuals: &egui::Visuals,
     application: &AccentApplication,

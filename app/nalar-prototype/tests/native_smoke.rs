@@ -289,7 +289,7 @@ fn verify_system_evidence(
         path.display(),
     );
     println!(
-        "A009_SYSTEM one-shot evidence is not live theme delivery, PerMonitorV2, mixed-DPI, scale-matrix, or contrast-conformance proof"
+        "A009_SYSTEM one-shot evidence is not live theme delivery, PerMonitorV2, mixed-DPI, realized-state matrix, scale-matrix, or contrast-conformance proof"
     );
 }
 
