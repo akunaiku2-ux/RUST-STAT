@@ -8,7 +8,6 @@ use std::ptr;
 use std::thread;
 use std::time::Duration;
 
-use raw_window_handle::{HasWindowHandle as _, RawWindowHandle};
 use sha2::{Digest as _, Sha256};
 use windows_sys::Win32::Foundation::{GetLastError, GlobalFree, HGLOBAL, HWND};
 use windows_sys::Win32::System::DataExchange::{
@@ -18,11 +17,9 @@ use windows_sys::Win32::System::DataExchange::{
 use windows_sys::Win32::System::Memory::{
     GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalSize, GlobalUnlock,
 };
-use windows_sys::Win32::System::Threading::GetCurrentProcessId;
-use windows_sys::Win32::UI::WindowsAndMessaging::{GetWindowThreadProcessId, IsWindow};
-
 use crate::clipboard::encode_payload;
 use crate::model::ClipboardPayload;
+use crate::native_window::owner_hwnd;
 
 const CF_UNICODETEXT: u32 = 13;
 const HTML_FORMAT_NAME: &str = "HTML Format";
@@ -59,42 +56,6 @@ fn evidence(text: &[u8], html: &[u8], html_format: u32) -> ClipboardEvidence {
         html_sha256: sha256_hex(html),
         html_format,
     }
-}
-
-pub fn owner_from_frame(frame: &eframe::Frame) -> Result<usize, String> {
-    let handle = frame
-        .window_handle()
-        .map_err(|error| format!("eframe did not provide a native window handle: {error}"))?;
-    match handle.as_raw() {
-        RawWindowHandle::Win32(handle) => Ok(handle.hwnd.get() as usize),
-        other => Err(format!(
-            "clipboard owner requires a Win32 HWND, received {other:?}"
-        )),
-    }
-}
-
-fn owner_hwnd(owner: usize) -> Result<HWND, String> {
-    let hwnd = owner as HWND;
-    if hwnd.is_null() {
-        return Err("clipboard owner HWND is null".to_owned());
-    }
-    // SAFETY: IsWindow accepts an HWND value without dereferencing it in Rust.
-    if unsafe { IsWindow(hwnd) } == 0 {
-        return Err("clipboard owner HWND is no longer a live window".to_owned());
-    }
-    let mut process_id = 0;
-    // SAFETY: process_id is writable and hwnd was validated as a live window immediately above.
-    if unsafe { GetWindowThreadProcessId(hwnd, &mut process_id) } == 0 {
-        return Err("cannot verify the clipboard owner window process".to_owned());
-    }
-    // SAFETY: GetCurrentProcessId has no preconditions.
-    let current = unsafe { GetCurrentProcessId() };
-    if process_id != current {
-        return Err(format!(
-            "clipboard owner belongs to process {process_id}, not this process {current}"
-        ));
-    }
-    Ok(hwnd)
 }
 
 struct LockedMemory {

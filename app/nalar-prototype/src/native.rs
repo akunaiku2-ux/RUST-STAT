@@ -438,7 +438,7 @@ impl eframe::App for PrototypeApp {
         let ctx = root.ctx().clone();
         #[cfg(target_os = "windows")]
         self.host
-            .set_clipboard_owner(crate::native_clipboard::owner_from_frame(frame));
+            .set_native_owner(crate::native_window::owner_from_frame(frame));
         #[cfg(not(target_os = "windows"))]
         let _ = frame;
         let started = Instant::now();

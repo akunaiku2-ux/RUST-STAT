@@ -115,15 +115,14 @@ pub enum HostEvent {
     },
 }
 
-/// The native host delegates windowing and rendering to eframe. File dialogs remain an explicit
-/// gap. Windows clipboard publication has a small native adapter; other targets retain egui's
-/// explicitly partial text-only path.
+/// The native host delegates windowing and rendering to eframe. Windows file dialog and clipboard
+/// publication have small native adapters; other targets retain explicitly unavailable/partial paths.
 pub struct EframeHost {
     ctx: egui::Context,
     job_tx: Sender<HostJob>,
     event_tx: Sender<HostEvent>,
     #[cfg(target_os = "windows")]
-    clipboard_owner: Option<Result<usize, String>>,
+    native_owner: Option<Result<usize, String>>,
     #[cfg(target_os = "windows")]
     record_clipboard_evidence: bool,
     pub second_viewport_id: ViewportId,
@@ -148,7 +147,7 @@ impl EframeHost {
                 job_tx,
                 event_tx,
                 #[cfg(target_os = "windows")]
-                clipboard_owner: None,
+                native_owner: None,
                 #[cfg(target_os = "windows")]
                 record_clipboard_evidence: false,
                 second_viewport_id: ViewportId::from_hash_of("nalar-prototype-second-window"),
@@ -168,8 +167,17 @@ impl EframeHost {
     }
 
     #[cfg(target_os = "windows")]
-    pub fn set_clipboard_owner(&mut self, owner: Result<usize, String>) {
-        self.clipboard_owner = Some(owner);
+    pub fn set_native_owner(&mut self, owner: Result<usize, String>) {
+        self.native_owner = Some(owner);
+    }
+
+    #[cfg(target_os = "windows")]
+    fn require_native_owner(&self) -> Result<usize, HostError> {
+        match self.native_owner.as_ref() {
+            Some(Ok(owner)) => Ok(*owner),
+            Some(Err(error)) => Err(HostError::new(error.clone())),
+            None => Err(HostError::new("native owner HWND is unavailable")),
+        }
     }
 
     #[cfg(target_os = "windows")]
@@ -186,14 +194,9 @@ impl HostServices for EframeHost {
     ) -> Result<HostReport, HostError> {
         #[cfg(target_os = "windows")]
         {
-            let owner = self
-                .clipboard_owner
-                .as_ref()
-                .ok_or_else(|| HostError::new("native clipboard owner HWND is unavailable"))?
-                .as_ref()
-                .map_err(|error| HostError::new(error.clone()))?;
+            let owner = self.require_native_owner()?;
             let evidence =
-                crate::native_clipboard::copy(*owner, &payload).map_err(HostError::new)?;
+                crate::native_clipboard::copy(owner, &payload).map_err(HostError::new)?;
             if self.record_clipboard_evidence {
                 self.job_tx
                     .send(HostJob::ClipboardEvidence {
@@ -226,9 +229,17 @@ impl HostServices for EframeHost {
     }
 
     fn open_file_dialog(&mut self) -> Result<Option<PathBuf>, HostError> {
-        Err(HostError::new(
-            "native file dialog is not implemented by this eframe-only host",
-        ))
+        #[cfg(target_os = "windows")]
+        {
+            let owner = self.require_native_owner()?;
+            crate::native_dialog::open_file(owner).map_err(HostError::new)
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            Err(HostError::new(
+                "native file dialog is not implemented by this eframe-only host",
+            ))
+        }
     }
 
     fn read_file(&mut self, path: &Path) -> Result<HostReport, HostError> {

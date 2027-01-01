@@ -13,4 +13,10 @@ pub mod native;
 #[cfg(target_os = "windows")]
 #[allow(unsafe_code)]
 pub mod native_clipboard;
+#[cfg(target_os = "windows")]
+#[allow(unsafe_code)]
+pub mod native_dialog;
+#[cfg(target_os = "windows")]
+#[allow(unsafe_code)]
+pub mod native_window;
 pub mod ui;
