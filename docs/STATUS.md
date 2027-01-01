@@ -7,7 +7,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
 | AGEN-1 | 76 | 0 | 36 | 0 | 182 |
-| AGEN-2 | 133 | 0 | 49 | 0 | 0 |
+| AGEN-2 | 124 | 0 | 57 | 1 | 0 |
 
 ## Tugas AGEN-1 per topi
 
@@ -25,7 +25,7 @@ Dihasilkan `cargo xtask status` (workflow `autofix`). Jangan diedit dengan tanga
 | Agen | Aktif | Berikutnya |
 |---|---|---|
 | AGEN-1 | - | A-009 Gerbang kelayakan kerangka UI; A-010 `app-engine-api` dan `app-platform-api`; A-011 `app-designsystem` |
-| AGEN-2 | - | C-034 `stat-lang`; C-035 Konsolidasi profil; C-036 Gerbang P1 |
+| AGEN-2 | - | C-206 Metode `general.posthoc` [P2]: 6 ID; C-207 Metode `general.effect_size` [P2]: 5 ID; C-208 Metode `general.power` [P2]: 8 ID |
 
 ## Jurnal terakhir
 
@@ -60,16 +60,16 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Cakupan | implemented | planned | Total |
 |---|---|---|---|
-| A.8 | 140 | 742 | 882 |
+| A.8 | 169 | 713 | 882 |
 | Additions AGEN-2 | 0 | 0 | 0 |
-| Katalog total | 140 | 742 | 882 |
+| Katalog total | 169 | 713 | 882 |
 
 | Prioritas | A.8 implemented | A.8 planned | Additions implemented | Additions planned | Total |
 |---|---|---|---|---|---|
-| P1 | 140 | 3 | 0 | 0 | 143 |
-| P2 | 0 | 313 | 0 | 0 | 313 |
+| P1 | 143 | 0 | 0 | 0 | 143 |
+| P2 | 26 | 287 | 0 | 0 | 313 |
 | P3 | 0 | 426 | 0 | 0 | 426 |
-| Total | 140 | 742 | 0 | 0 | 882 |
+| Total | 169 | 713 | 0 | 0 | 882 |
 
 | ID | Tier | Famili | Prioritas | Status katalog | Sumber |
 |---|---|---|---|---|---|
@@ -77,17 +77,17 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `general.descriptives.explore` | general | descriptives | P1 | `implemented` | A.8 |
 | `general.descriptives.frequencies` | general | descriptives | P1 | `implemented` | A.8 |
 | `general.descriptives.proportion_confidence_intervals` | general | descriptives | P1 | `implemented` | A.8 |
-| `general.descriptives.robust_location` | general | descriptives | P2 | `planned` | A.8 |
-| `general.descriptives.outlier_screening` | general | descriptives | P2 | `planned` | A.8 |
-| `general.descriptives.kernel_density` | general | descriptives | P2 | `planned` | A.8 |
-| `general.descriptives.weighted_statistics` | general | descriptives | P2 | `planned` | A.8 |
+| `general.descriptives.robust_location` | general | descriptives | P2 | `implemented` | A.8 |
+| `general.descriptives.outlier_screening` | general | descriptives | P2 | `implemented` | A.8 |
+| `general.descriptives.kernel_density` | general | descriptives | P2 | `implemented` | A.8 |
+| `general.descriptives.weighted_statistics` | general | descriptives | P2 | `implemented` | A.8 |
 | `general.descriptives.ratio_statistics` | general | descriptives | P3 | `planned` | A.8 |
 | `general.crosstabs.association` | general | crosstabs | P1 | `implemented` | A.8 |
 | `general.crosstabs.risk_odds_ratio` | general | crosstabs | P1 | `implemented` | A.8 |
-| `general.crosstabs.mcnemar` | general | crosstabs | P2 | `planned` | A.8 |
-| `general.crosstabs.cochran_q` | general | crosstabs | P2 | `planned` | A.8 |
-| `general.crosstabs.mantel_haenszel` | general | crosstabs | P2 | `planned` | A.8 |
-| `general.crosstabs.cohens_kappa` | general | crosstabs | P2 | `planned` | A.8 |
+| `general.crosstabs.mcnemar` | general | crosstabs | P2 | `implemented` | A.8 |
+| `general.crosstabs.cochran_q` | general | crosstabs | P2 | `implemented` | A.8 |
+| `general.crosstabs.mantel_haenszel` | general | crosstabs | P2 | `implemented` | A.8 |
+| `general.crosstabs.cohens_kappa` | general | crosstabs | P2 | `implemented` | A.8 |
 | `general.crosstabs.weighted_kappa` | general | crosstabs | P3 | `planned` | A.8 |
 | `general.crosstabs.fleiss_kappa` | general | crosstabs | P3 | `planned` | A.8 |
 | `general.crosstabs.breslow_day` | general | crosstabs | P3 | `planned` | A.8 |
@@ -102,12 +102,12 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `general.assumptions.ks_lilliefors` | general | assumptions | P1 | `implemented` | A.8 |
 | `general.assumptions.levene` | general | assumptions | P1 | `implemented` | A.8 |
 | `general.assumptions.bartlett` | general | assumptions | P1 | `implemented` | A.8 |
-| `general.assumptions.anderson_darling` | general | assumptions | P2 | `planned` | A.8 |
-| `general.assumptions.brown_forsythe` | general | assumptions | P2 | `planned` | A.8 |
-| `general.assumptions.mauchly_sphericity` | general | assumptions | P2 | `planned` | A.8 |
-| `general.assumptions.box_m` | general | assumptions | P2 | `planned` | A.8 |
-| `general.assumptions.mahalanobis_outliers` | general | assumptions | P2 | `planned` | A.8 |
-| `general.assumptions.little_mcar` | general | assumptions | P2 | `planned` | A.8 |
+| `general.assumptions.anderson_darling` | general | assumptions | P2 | `implemented` | A.8 |
+| `general.assumptions.brown_forsythe` | general | assumptions | P2 | `implemented` | A.8 |
+| `general.assumptions.mauchly_sphericity` | general | assumptions | P2 | `implemented` | A.8 |
+| `general.assumptions.box_m` | general | assumptions | P2 | `implemented` | A.8 |
+| `general.assumptions.mahalanobis_outliers` | general | assumptions | P2 | `implemented` | A.8 |
+| `general.assumptions.little_mcar` | general | assumptions | P2 | `implemented` | A.8 |
 | `general.assumptions.cramer_von_mises` | general | assumptions | P3 | `planned` | A.8 |
 | `general.assumptions.shapiro_francia` | general | assumptions | P3 | `planned` | A.8 |
 | `general.assumptions.dagostino_pearson` | general | assumptions | P3 | `planned` | A.8 |
@@ -120,24 +120,24 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `general.ttest.one_sample` | general | ttest | P1 | `implemented` | A.8 |
 | `general.ttest.independent` | general | ttest | P1 | `implemented` | A.8 |
 | `general.ttest.paired` | general | ttest | P1 | `implemented` | A.8 |
-| `general.ttest.equivalence_tost` | general | ttest | P2 | `planned` | A.8 |
-| `general.ttest.one_proportion_z` | general | ttest | P2 | `planned` | A.8 |
-| `general.ttest.two_proportions_z` | general | ttest | P2 | `planned` | A.8 |
-| `general.ttest.exact_binomial_test` | general | ttest | P2 | `planned` | A.8 |
-| `general.ttest.variance_ratio_f` | general | ttest | P2 | `planned` | A.8 |
-| `general.ttest.hotelling_t2` | general | ttest | P2 | `planned` | A.8 |
+| `general.ttest.equivalence_tost` | general | ttest | P2 | `implemented` | A.8 |
+| `general.ttest.one_proportion_z` | general | ttest | P2 | `implemented` | A.8 |
+| `general.ttest.two_proportions_z` | general | ttest | P2 | `implemented` | A.8 |
+| `general.ttest.exact_binomial_test` | general | ttest | P2 | `implemented` | A.8 |
+| `general.ttest.variance_ratio_f` | general | ttest | P2 | `implemented` | A.8 |
+| `general.ttest.hotelling_t2` | general | ttest | P2 | `implemented` | A.8 |
 | `general.ttest.yuen_trimmed` | general | ttest | P3 | `planned` | A.8 |
 | `general.ttest.bayesian_ttest` | general | ttest | P3 | `planned` | A.8 |
 | `general.anova.oneway` | general | anova | P1 | `implemented` | A.8 |
 | `general.anova.twoway` | general | anova | P1 | `implemented` | A.8 |
 | `general.anova.ancova` | general | anova | P1 | `implemented` | A.8 |
 | `general.anova.manova` | general | anova | P1 | `implemented` | A.8 |
-| `general.anova.welch_oneway` | general | anova | P2 | `planned` | A.8 |
-| `general.anova.repeated_measures` | general | anova | P2 | `planned` | A.8 |
-| `general.anova.mixed_design` | general | anova | P2 | `planned` | A.8 |
-| `general.anova.nway_factorial` | general | anova | P2 | `planned` | A.8 |
-| `general.anova.planned_contrasts` | general | anova | P2 | `planned` | A.8 |
-| `general.anova.polynomial_trend_contrasts` | general | anova | P2 | `planned` | A.8 |
+| `general.anova.welch_oneway` | general | anova | P2 | `implemented` | A.8 |
+| `general.anova.repeated_measures` | general | anova | P2 | `implemented` | A.8 |
+| `general.anova.mixed_design` | general | anova | P2 | `implemented` | A.8 |
+| `general.anova.nway_factorial` | general | anova | P2 | `implemented` | A.8 |
+| `general.anova.planned_contrasts` | general | anova | P2 | `implemented` | A.8 |
+| `general.anova.polynomial_trend_contrasts` | general | anova | P2 | `implemented` | A.8 |
 | `general.anova.latin_square` | general | anova | P3 | `planned` | A.8 |
 | `general.anova.nested_anova` | general | anova | P3 | `planned` | A.8 |
 | `general.anova.randomized_block` | general | anova | P3 | `planned` | A.8 |
@@ -949,9 +949,9 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `sem.cb.riclpm` | sem | cb | P3 | `planned` | A.8 |
 | `sem.cb.growth_mixture` | sem | cb | P3 | `planned` | A.8 |
 | `sem.cb.network_psychometrics` | sem | cb | P3 | `planned` | A.8 |
-| `script.run.stata` | script | run | P1 | `planned` | A.8 |
-| `script.run.spss` | script | run | P1 | `planned` | A.8 |
-| `script.run.eviews` | script | run | P1 | `planned` | A.8 |
+| `script.run.stata` | script | run | P1 | `implemented` | A.8 |
+| `script.run.spss` | script | run | P1 | `implemented` | A.8 |
+| `script.run.eviews` | script | run | P1 | `implemented` | A.8 |
 | `script.run.native` | script | run | P2 | `planned` | A.8 |
 | `script.run.syntax_check` | script | run | P2 | `planned` | A.8 |
 | `script.run.history_replay` | script | run | P2 | `planned` | A.8 |
@@ -971,6 +971,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `rust-core/stat-api` | 0 |
 | `rust-core/stat-contract` | 0 |
 | `rust-core/stat-data` | 0 |
+| `rust-core/stat-lang` | 0 |
 | `rust-core/stat-linalg` | 3 |
 | `rust-core/stat-math` | 0 |
 | `rust-core/stat-methods` | 0 |
@@ -985,7 +986,11 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Label | Issue |
 |---|---|
+| `agent:2` | 1 |
+| `blocked-by-agent2` | 1 |
+| `blocker` | 3 |
 | `bug` | 2 |
-| `for:agent2` | 2 |
-| `for:platform` | 1 |
+| `for:agent2` | 3 |
+| `for:platform` | 3 |
 | `protocol-gap` | 1 |
+| `purity` | 2 |
