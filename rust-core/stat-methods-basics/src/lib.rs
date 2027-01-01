@@ -30,6 +30,7 @@ pub mod missing;
 pub mod mixed;
 pub mod nonpar;
 pub mod posthoc;
+pub mod power;
 pub mod reg;
 pub mod reliability;
 pub mod sample;
@@ -60,6 +61,7 @@ pub fn register(registry: &mut MethodRegistry) {
     anova::register(registry);
     posthoc::register(registry);
     effect_size::register(registry);
+    power::register(registry);
     nonpar::register(registry);
     corr::register(registry);
     reliability::register(registry);
