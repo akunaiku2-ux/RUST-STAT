@@ -370,16 +370,15 @@ fn verify_real_binary(lane: &str, smoke: &str) {
             thread::sleep(Duration::from_millis(100));
         }
     };
-    if !exited || dialog_failed {
-        if child
+    if (!exited || dialog_failed)
+        && child
             .try_wait()
             .expect("poll nalar-prototype before cleanup")
             .is_none()
-        {
-            child
-                .kill()
-                .expect("kill failed or timed-out nalar-prototype");
-        }
+    {
+        child
+            .kill()
+            .expect("kill failed or timed-out nalar-prototype");
     }
     let process = child
         .wait_with_output()

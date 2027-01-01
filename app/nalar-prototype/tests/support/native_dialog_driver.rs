@@ -56,8 +56,8 @@ unsafe extern "system" fn enumerate_dialog(hwnd: HWND, lparam: LPARAM) -> i32 {
         return 1;
     }
     let mut buffer = [0u16; 512];
-    // SAFETY: buffer is writable for its exact capacity and hwnd is a live enumerated window.
     let capacity = i32::try_from(buffer.len()).expect("dialog title capacity fits i32");
+    // SAFETY: buffer is writable for its exact capacity and hwnd is a live enumerated window.
     let length = unsafe { GetWindowTextW(hwnd, buffer.as_mut_ptr(), capacity) };
     if length <= 0 {
         return 1;
@@ -305,7 +305,7 @@ fn dialog_path(path: &Path) -> Result<PathBuf, String> {
         .to_str()
         .ok_or_else(|| "dialog fixture path is not valid Unicode".to_owned())?;
     if let Some(rest) = text.strip_prefix(r"\\?\")
-        && rest.as_bytes().len() >= 2
+        && rest.len() >= 2
         && rest.as_bytes()[0].is_ascii_alphabetic()
         && rest.as_bytes()[1] == b':'
     {
