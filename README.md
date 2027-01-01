@@ -144,10 +144,10 @@ Buku besar metodenya terbuka di [docs/progress/LEDGER-METHODS.md](docs/progress/
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/stack-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset=".github/assets/stack-light.svg">
-  <img src=".github/assets/stack-light.svg" alt="Tumpukan sepuluh skema kontrak v1 dari dataset-info sampai engine-error">
+  <img src=".github/assets/stack-light.svg" alt="Piramida prioritas katalog, P1 143 dari 143, P2 32 dari 313, P3 0 dari 426">
 </picture>
 
-Di gudang kesepakatan, sepuluh lembar kontrak dikaskade dari `dataset-info` sampai `engine-error`; sorotan mint turun per lembar dan segel merah muda menandai yang sedang aktif. Semuanya diturunkan dari tipe `stat-contract`, bukan ditulis tangan, sehingga tidak ada janji yang bocor dari lembar lain.
+Piramida prioritasnya jujur. P1 sudah penuh bicara dalam warna mint, P2 baru menyiapkan 32 dari 313, dan P3 masih membisu dengan sabar; bayangan merah muda menandai yang menunggu giliran. Angkanya mengikuti [docs/STATUS.md](docs/STATUS.md) yang ditulis mesin, bukan selera.
 
 ## Dokumen dan atribusi
 

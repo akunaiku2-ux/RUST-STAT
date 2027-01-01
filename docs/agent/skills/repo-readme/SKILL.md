@@ -13,7 +13,7 @@ perubahan berikutnya tetap satu suara, tetap jujur, dan tetap lulus `cargo xtask
 | Lapisan | Nilai terkunci |
 | --- | --- |
 | Arketipe tata letak | Epistolary, README sebagai sepucuk surat dengan baris penutup yang menggemakan pembuka |
-| Motif SVG | Kru lima kartu pastel, satu karya berbeda per kartu, hero kurva langit senja di atas basah merah muda, arsip paket langit dengan kilat mint, tempo bar langit-lavender, rak amplop langit-pasir, tumpukan kontrak mint-blush; satu aksen per kartu, ≤ 5 warna |
+| Motif SVG | Kru lima kartu pastel bertema statistik, satu karya berbeda per kartu, hero kurva densitas dengan pita kepercayaan, arsip paket langit dengan glyph statistik dan kilat mint, tempo bar langit-lavender, rak proporsi amplop langit-pasir, piramida prioritas mint-blush dari data katalog nyata; satu aksen per kartu, ≤ 5 warna |
 | Spesifikasi gerak | CSS `@keyframes` murni, hindari JS dan SMIL; hero menyusun kertas milimeter, menggambar sumbu dan kurva 2.2 s `cubic-bezier(0.33, 0, 0.25, 1)`, memunculkan titik ukur dengan cincin, lalu butir aksen menyusuri kurva dengan jeda di puncak (12 s lingkaran); arsip menyusun kotak, menggambar kabel, lalu paket melompat dengan easing per segmen `cubic-bezier(0.33, 0, 0.25, 1)`, kilat pengakuan di kotak tujuan, dan dua penjaga berpatroli bergantian per 12 s lingkaran; `transform-box: fill-box` pada semua elemen beranimasi, `prefers-reduced-motion` wajib |
 | Palet gelap | panel `#182129`, teks `#F3F7FA` (sekunder 72% opacity), garis `#42515C`; kru hue pastel `#A6D8FF` langit, `#ABE3C9` mint, `#CBB9F4` lavender, `#F6BCCB` merah muda, `#EFD9B8` pasir; maksimal dua hue per kartu |
 | Palet terang | panel `#F8FAFC`, teks `#17242E`, garis `#CBD5DC`; hue kru dibalik menjadi jenuh sedang `#5D9CDA`, `#6FBF98`, `#9C8BDD`, `#E49AB0`, `#C4A468` agar kontras teks tetap ≥ 4.5:1; maksimal dua hue per kartu |
@@ -72,8 +72,9 @@ perubahan berikutnya tetap satu suara, tetap jujur, dan tetap lulus `cargo xtask
 5. Perubahan lisensi, atribusi pihak ketiga, atau aturan sumbangsih.
 6. Perubahan identitas desain (palet, gerak, merek) yang membuat palet SVG di README basi.
 7. Tonggak nyata yang mengubah status kejujuran kecil (misalnya rilis stabil pertama).
-8. Katalog metode bergeser; angka pada README dan kartu rak amplop (misalnya 175 dari 882)
-   wajib mengikuti `docs/STATUS.md` hasil regenerasi terbaru.
+8. Katalog metode bergeser; angka pada README, kartu rak amplop (misalnya 175 dari 882), dan
+   kartu piramida prioritas (143/143, 32/313, 0/426) wajib mengikuti `docs/STATUS.md` hasil
+   regenerasi terbaru.
 
 ### SKIP (biarkan README diam)
 
