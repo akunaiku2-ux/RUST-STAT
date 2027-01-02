@@ -13,8 +13,7 @@ const DECREMENT_ID: u16 = 1_003;
 const RESET_ID: u16 = 1_004;
 
 #[cfg(test)]
-static SMOKE_ENABLED: std::sync::atomic::AtomicBool =
-    std::sync::atomic::AtomicBool::new(false);
+static SMOKE_ENABLED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 #[cfg(test)]
 static SMOKE_RESULT: Mutex<Option<Result<(), String>>> = Mutex::new(None);
 
