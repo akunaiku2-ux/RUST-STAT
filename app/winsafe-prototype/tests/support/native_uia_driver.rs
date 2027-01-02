@@ -19,7 +19,7 @@ use windows::Win32::System::Com::{
 };
 use windows::Win32::UI::Accessibility::{
     CUIAutomation8, IUIAutomation, IUIAutomationElement, IUIAutomationInvokePattern,
-    TreeScope_Descendants, UIA_ButtonControlTypeId, UIA_CustomControlTypeId, UIA_InvokePatternId,
+    TreeScope_Descendants, UIA_ButtonControlTypeId, UIA_InvokePatternId, UIA_PaneControlTypeId,
     UIA_TextControlTypeId, UIA_WindowControlTypeId,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -72,8 +72,8 @@ fn requirements(label: &'static str) -> [Requirement; 5] {
         Requirement {
             key: "canvas",
             name: "Counter chart",
-            control_type: UIA_CustomControlTypeId,
-            keyboard_focusable: Some(false),
+            control_type: UIA_PaneControlTypeId,
+            keyboard_focusable: Some(true),
         },
     ]
 }
