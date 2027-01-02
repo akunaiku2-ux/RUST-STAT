@@ -113,13 +113,13 @@ impl HostServices for WinsafeHost {
 
 #[cfg(test)]
 fn install_native_smoke(window: &gui::WindowMain, button: &gui::Button, label: &gui::Label) {
-    let window = window.clone();
-    let button = button.clone();
-    let label = label.clone();
+    let smoke_window = window.clone();
+    let smoke_button = button.clone();
+    let smoke_label = label.clone();
     window.on().wm_create(move |_| {
-        let window = window.clone();
-        let button = button.clone();
-        let label = label.clone();
+        let window = smoke_window.clone();
+        let button = smoke_button.clone();
+        let label = smoke_label.clone();
         std::thread::spawn(move || {
             let result = native_smoke_body(&button, &label);
             *SMOKE_RESULT.lock().unwrap_or_else(PoisonError::into_inner) = Some(result);
