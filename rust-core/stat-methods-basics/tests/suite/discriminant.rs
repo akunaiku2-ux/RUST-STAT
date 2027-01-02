@@ -1,10 +1,12 @@
-//! Tests for linear discriminant analysis (C-112).
+//! Tests for linear and quadratic discriminant analysis (C-112, C-214).
 
 use proptest::prelude::*;
 use stat_contract::{MethodRequest, MethodResult};
 use stat_data::testing::DatasetBuilder;
 
-use crate::{dataset, issues, numbers, run, table, try_run};
+use stat_methods_basics::discriminant::{Priors, qda};
+
+use crate::{assert_close, dataset, issues, numbers, run, table, try_run};
 
 const LDA_URI: &str = "general.discriminant.lda";
 
@@ -338,4 +340,127 @@ proptest! {
             let _ = try_run(&data, &request);
         }
     }
+}
+
+const QDA_URI: &str = "general.discriminant.qda";
+
+fn qda_request() -> MethodRequest {
+    MethodRequest::new(QDA_URI, "ds-1")
+        .with_role("variables", &["x", "y"])
+        .with_role("grouping", &["g"])
+}
+
+fn qda_squares() -> stat_data::Dataset {
+    dataset(
+        DatasetBuilder::new()
+            .numeric("x", &[0.0, 2.0, 0.0, 2.0, 8.0, 12.0, 8.0, 12.0])
+            .numeric("y", &[0.0, 0.0, 2.0, 2.0, -2.0, -2.0, 2.0, 2.0])
+            .numeric("g", &[1.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0, 2.0]),
+    )
+}
+
+/// The kernel on two squares: exact means and group covariances (divisor
+/// n_g - 1), perfect resubstitution, as scikit-learn computes them.
+#[test]
+fn qda_kernel_squares() {
+    let rows = vec![
+        vec![0.0, 0.0],
+        vec![2.0, 0.0],
+        vec![0.0, 2.0],
+        vec![2.0, 2.0],
+        vec![8.0, -2.0],
+        vec![12.0, -2.0],
+        vec![8.0, 2.0],
+        vec![12.0, 2.0],
+    ];
+    let codes = vec![0, 0, 0, 0, 1, 1, 1, 1];
+    let found = qda(&rows, &codes, Priors::Proportional).expect("fit");
+    assert_eq!(found.means, vec![vec![1.0, 1.0], vec![10.0, 0.0]]);
+    assert_close(found.covariances[0][0][0], 4.0 / 3.0, 1e-12);
+    assert_close(found.covariances[1][1][1], 16.0 / 3.0, 1e-12);
+    assert!(found.covariances[0][0][1].abs() < 1e-12);
+    assert!(found.covariances[1][0][1].abs() < 1e-12);
+    assert_eq!(found.predicted, codes);
+    // A collinear group has a singular covariance.
+    let collinear = vec![
+        vec![0.0, 0.0],
+        vec![1.0, 1.0],
+        vec![2.0, 2.0],
+        vec![3.0, 3.0],
+        vec![10.0, 0.0],
+        vec![12.0, -2.0],
+        vec![10.0, 2.0],
+        vec![12.0, 2.0],
+    ];
+    assert!(qda(&collinear, &codes, Priors::Proportional).is_none());
+    // A group with one case has no covariance divisor.
+    let thin_codes = vec![0, 0, 0, 0, 0, 0, 0, 1];
+    assert!(qda(&rows, &thin_codes, Priors::Proportional).is_none());
+}
+
+#[test]
+fn qda_method_squares() {
+    let output = run(&qda_squares(), &qda_request());
+    assert_eq!(cell(&output, "cases", "n", 0), 8.0);
+    assert_eq!(cell(&output, "means", "x", 0), 1.0);
+    assert_eq!(cell(&output, "means", "y", 1), 0.0);
+    let covariances = numbers(table(&output, "covariances"), "covariance");
+    assert_eq!(covariances.len(), 8);
+    assert_close(covariances[0], 4.0 / 3.0, 1e-12);
+    assert_close(covariances[4], 16.0 / 3.0, 1e-12);
+    assert!(covariances[1].abs() < 1e-12);
+    assert_eq!(cell(&output, "summary", "correct", 0), 8.0);
+    assert_eq!(cell(&output, "summary", "accuracy", 0), 1.0);
+    assert_eq!(cell(&output, "confusion", "group_1", 0), 4.0);
+    assert_eq!(cell(&output, "confusion", "group_2", 1), 4.0);
+}
+
+/// On iris the quadratic rule resubstitutes 147 of 150 cases (scikit-learn
+/// QuadraticDiscriminantAnalysis on the same data), with the printed means.
+#[test]
+fn qda_iris_classification() {
+    let request = MethodRequest::new(QDA_URI, "ds-1")
+        .with_role(
+            "variables",
+            &["sepal_length", "sepal_width", "petal_length", "petal_width"],
+        )
+        .with_role("grouping", &["species"]);
+    let output = run(&iris(), &request);
+    assert_eq!(cell(&output, "cases", "n", 0), 150.0);
+    assert!((cell(&output, "means", "sepal_length", 0) - 5.006).abs() < 1e-9);
+    assert!((cell(&output, "means", "petal_width", 2) - 2.026).abs() < 1e-9);
+    assert_eq!(cell(&output, "summary", "correct", 0), 147.0);
+    assert!((cell(&output, "summary", "accuracy", 0) - 0.98).abs() < 1e-12);
+    assert_eq!(cell(&output, "confusion", "group_1", 0), 50.0);
+    assert_eq!(cell(&output, "confusion", "group_2", 1), 48.0);
+    assert_eq!(cell(&output, "confusion", "group_3", 1), 2.0);
+    assert_eq!(cell(&output, "confusion", "group_2", 2), 1.0);
+    assert_eq!(cell(&output, "confusion", "group_3", 2), 49.0);
+}
+
+#[test]
+fn qda_undefined_cases() {
+    // A singleton group has no covariance divisor.
+    let thin = dataset(
+        DatasetBuilder::new()
+            .numeric("x", &[0.0, 1.0, 2.0, 10.0])
+            .numeric("y", &[0.0, 2.0, 1.0, 0.0])
+            .numeric("g", &[1.0, 1.0, 1.0, 2.0]),
+    );
+    let output = run(&thin, &qda_request());
+    assert!(cell(&output, "summary", "correct", 0).is_nan());
+    assert!(
+        numbers(table(&output, "covariances"), "covariance")
+            .iter()
+            .all(|value| value.is_nan())
+    );
+    // A collinear group has a singular covariance matrix.
+    let singular = dataset(
+        DatasetBuilder::new()
+            .numeric("x", &[0.0, 2.0, 0.0, 2.0, 10.0, 11.0, 12.0])
+            .numeric("y", &[0.0, 0.0, 2.0, 2.0, 0.0, 1.0, 2.0])
+            .numeric("g", &[1.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0]),
+    );
+    let output = run(&singular, &qda_request());
+    assert!(cell(&output, "summary", "correct", 0).is_nan());
 }

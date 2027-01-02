@@ -204,3 +204,117 @@ pub fn lda(rows: &[Vec<f64>], codes: &[usize], priors: Priors) -> Option<Lda> {
         predicted,
     })
 }
+
+/// Covariance matrix of every group.
+type GroupCovariances = Vec<Vec<Vec<f64>>>;
+
+/// The result of one quadratic discriminant analysis: a Gaussian score per
+/// group with its own covariance matrix.
+pub struct Qda {
+    /// Priors per group.
+    pub priors: Vec<f64>,
+    /// Group means, one vector per group.
+    pub means: Vec<Vec<f64>>,
+    /// Group covariance matrices (divisor n_g - 1), one per group.
+    pub covariances: GroupCovariances,
+    /// Predicted group index per case, in the order of the input rows.
+    pub predicted: Vec<usize>,
+}
+
+/// Quadratic discriminant analysis of `rows` grouped by `codes` (0-based
+/// group labels present in the rows), or `None` when fewer than two groups
+/// are present, a group has fewer than two cases, or a group covariance
+/// matrix is singular. `rows` are complete (no missing values).
+pub fn qda(rows: &[Vec<f64>], codes: &[usize], priors: Priors) -> Option<Qda> {
+    if rows.is_empty() || rows[0].is_empty() || rows.len() != codes.len() {
+        return None;
+    }
+    let (n, p) = (rows.len(), rows[0].len());
+    let groups_count = codes.iter().copied().max().map_or(0, |m| m + 1);
+    if groups_count < 2 {
+        return None;
+    }
+    let by_group: Vec<Vec<Vec<f64>>> = (0..groups_count)
+        .map(|g| {
+            rows.iter()
+                .zip(codes.iter())
+                .filter(|pair| *pair.1 == g)
+                .map(|pair| pair.0.clone())
+                .collect()
+        })
+        .collect();
+    if by_group.iter().any(|group_rows| group_rows.len() < 2) {
+        return None;
+    }
+    let means: Vec<Vec<f64>> = by_group.iter().map(|group_rows| mean(group_rows)).collect();
+    let prior: Vec<f64> = match priors {
+        Priors::Proportional => by_group
+            .iter()
+            .map(|group_rows| group_rows.len() as f64 / n as f64)
+            .collect(),
+        Priors::Equal => vec![1.0 / groups_count as f64; groups_count],
+    };
+    // One covariance matrix per group, with divisor n_g - 1.
+    let covariance_matrices: Vec<Matrix> = by_group
+        .iter()
+        .enumerate()
+        .map(|(g, group_rows)| {
+            let divisor = group_rows.len() - 1;
+            Matrix::from_fn(p, p, |i, j| {
+                let values: Vec<f64> = group_rows
+                    .iter()
+                    .map(|row| (row[i] - means[g][i]) * (row[j] - means[g][j]))
+                    .collect();
+                sum(&values) / divisor as f64
+            })
+        })
+        .collect();
+    let mut factors: Vec<(Cholesky, f64)> = Vec::with_capacity(groups_count);
+    for covariance in &covariance_matrices {
+        let factor = Cholesky::new(covariance).ok()?;
+        let lower = factor.l();
+        let logdet = 2.0 * (0..p).map(|j| libm::log(lower[(j, j)])).sum::<f64>();
+        factors.push((factor, logdet));
+    }
+    let covariances: GroupCovariances = covariance_matrices
+        .iter()
+        .map(|covariance| {
+            (0..p)
+                .map(|i| (0..p).map(move |j| covariance[(i, j)]).collect())
+                .collect()
+        })
+        .collect();
+    // Classification by Gaussian score:
+    // -0.5 (logdet_g + (x - mu_g)' S_g^-1 (x - mu_g)) + log pi_g.
+    let predicted = rows
+        .iter()
+        .map(|row| {
+            let mut best = 0usize;
+            let mut best_score = f64::NEG_INFINITY;
+            for g in 0..groups_count {
+                let diff: Vec<f64> = (0..p).map(|k| row[k] - means[g][k]).collect();
+                let (factor, logdet) = &factors[g];
+                let quad = factor.solve(&diff).map_or(f64::INFINITY, |solution| {
+                    let terms: Vec<f64> = diff
+                        .iter()
+                        .zip(&solution)
+                        .map(|(value, solved)| value * solved)
+                        .collect();
+                    sum(&terms)
+                });
+                let score = -0.5 * (logdet + quad) + libm::log(prior[g]);
+                if score > best_score {
+                    best_score = score;
+                    best = g;
+                }
+            }
+            best
+        })
+        .collect();
+    Some(Qda {
+        priors: prior,
+        means,
+        covariances,
+        predicted,
+    })
+}

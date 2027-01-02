@@ -3,7 +3,7 @@
 
 mod coefficients;
 
-pub use coefficients::{Lda, Priors, lda};
+pub use coefficients::{Lda, Priors, Qda, lda, qda};
 
 use stat_contract::{
     EngineError, ErrorCode, Issue, MethodDescriptor, MethodRequest, MethodResult, Profile,
@@ -26,6 +26,7 @@ const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata]
 
 pub(crate) fn register(registry: &mut MethodRegistry) {
     registry.register(LdaMethod);
+    registry.register(QdaMethod);
 }
 
 fn reference(
@@ -48,6 +49,17 @@ fn fisher_1936() -> Reference {
         "10.1111/j.1469-1809.1936.tb02137.x",
         "Dasar diskriminan linear dengan variansi dalam-kelompok yang sama.",
         "The linear discriminant with equal within-group covariance.",
+    )
+}
+
+fn friedman_1989() -> Reference {
+    reference(
+        "friedman_1989",
+        "Friedman, J. H. (1989). Regularized discriminant analysis. Journal of the \
+         American Statistical Association, 84, 165-175.",
+        "10.1080/01621459.1989.10478752",
+        "Batas kuadratik dari kovariansi khusus kelompok dan penyusutannya.",
+        "Quadratic boundaries from group-specific covariances and their shrinkage.",
     )
 }
 
@@ -650,6 +662,394 @@ impl Method for LdaMethod {
         result.push(confusion_table(cx, &groups_data));
         result.push(summary_table(cx, &groups_data));
         result.push(assignments_table(cx, &groups_data));
+        Ok(result)
+    }
+}
+
+fn reason_group_size() -> Words {
+    w(
+        "setiap kelompok memerlukan sedikitnya dua kasus",
+        "each group needs at least two cases",
+    )
+}
+
+fn reason_singular_group() -> Words {
+    w(
+        "matriks kovariansi sebuah kelompok merupakan matriks singular",
+        "a group's covariance matrix is singular",
+    )
+}
+
+/// The requested variables grouped by the grouping variable, on complete
+/// cases, for one split group, with a quadratic discriminant fit.
+struct QdaCaseGroup {
+    lead: Vec<Cell>,
+    labels: Vec<Words>,
+    names: Vec<String>,
+    group_labels: Vec<Words>,
+    present: Vec<usize>,
+    codes: Vec<usize>,
+    case_numbers: Vec<usize>,
+    n_total: usize,
+    reason: Option<Words>,
+    fit: Option<Qda>,
+}
+
+impl QdaCaseGroup {
+    fn count(&self) -> usize {
+        self.codes.len()
+    }
+
+    fn blocked_reason(&self) -> Words {
+        self.reason.clone().unwrap_or_else(reason_singular_group)
+    }
+}
+
+fn build_qda_groups(
+    cx: &RunCx<'_>,
+    result: &mut MethodResult,
+    request: &MethodRequest,
+) -> Result<Vec<QdaCaseGroup>, EngineError> {
+    let client_groups = groups(cx, result);
+    let names = request.role(VARIABLES).to_vec();
+    let grouping_name = request.role(GROUPING).first().cloned().ok_or_else(|| {
+        EngineError::new(
+            ErrorCode::InvalidRequest,
+            "diperlukan variabel pengelompokan",
+            "a grouping variable is needed",
+        )
+    })?;
+    let categories = Categories::new(&cx.data, &grouping_name)?;
+    let prior_setting = priors_option(request);
+    let mut found = Vec::new();
+    for (index, group) in client_groups.iter().enumerate() {
+        cx.progress((70 * index / client_groups.len()) as u8, "groups");
+        cx.check_cancelled()?;
+        let group_codes = categories.codes(group, &grouping_name)?;
+        let complete = group.complete(&names)?;
+        let kept: Vec<usize> = (0..complete.len())
+            .filter(|&row| complete[row] && group_codes[row].is_some() && group.weight(row) != 0.0)
+            .collect();
+        let kept_mask: Vec<bool> = {
+            let mut mask = vec![false; complete.len()];
+            for &row in &kept {
+                mask[row] = true;
+            }
+            mask
+        };
+        let labels: Vec<Words> = names.iter().map(|name| variable(&cx.data, name)).collect();
+        let mut columns: Vec<Vec<f64>> = Vec::new();
+        let mut case_numbers = Vec::new();
+        let mut weighted = false;
+        for (position, name) in names.iter().enumerate() {
+            let values = group.values(name, |_| true, |row| kept_mask[row])?;
+            if position == 0 {
+                case_numbers = values.cases;
+            }
+            if let Some(weights) = &values.weights
+                && weights.iter().any(|&weight| weight != 1.0)
+            {
+                weighted = true;
+            }
+            columns.push(values.values);
+        }
+        let rows: Vec<Vec<f64>> = (0..kept.len())
+            .map(|i| columns.iter().map(|column| column[i]).collect())
+            .collect();
+        let global: Vec<usize> = kept.iter().map(|&row| group_codes[row].unwrap()).collect();
+        let present = present_codes(&global, categories.names.len());
+        let codes: Vec<usize> = global
+            .iter()
+            .map(|&code| present.iter().position(|&p| p == code).unwrap())
+            .collect();
+        let thin_group =
+            (0..present.len()).any(|g| codes.iter().filter(|&&code| code == g).count() < 2);
+        let mut reason = if weighted {
+            Some(reason_weighted())
+        } else if rows.is_empty() {
+            Some(reason_no_cases())
+        } else if present.len() < 2 {
+            Some(reason_groups())
+        } else if thin_group {
+            Some(reason_group_size())
+        } else {
+            None
+        };
+        let fit = if reason.is_none() {
+            match qda(&rows, &codes, prior_setting) {
+                Some(fit) => Some(fit),
+                None => {
+                    reason = Some(reason_singular_group());
+                    None
+                }
+            }
+        } else {
+            None
+        };
+        found.push(QdaCaseGroup {
+            lead: split_cells(&group.split),
+            labels,
+            names: names.clone(),
+            group_labels: categories.names.clone(),
+            present,
+            codes,
+            case_numbers,
+            n_total: complete.len(),
+            reason,
+            fit,
+        });
+    }
+    Ok(found)
+}
+
+fn qda_row_of(data: &QdaCaseGroup, cells: Vec<Cell>) -> Vec<Cell> {
+    let mut row = data.lead.clone();
+    row.extend(cells);
+    row
+}
+
+fn qda_cases_table(cx: &RunCx<'_>, groups_data: &[QdaCaseGroup]) -> Table {
+    let mut cases = table("cases", w("Kasus", "Cases"), &scale_lead(cx))
+        .column(Column::int("n", w("N", "N")))
+        .column(Column::int("missing", w("Hilang", "Missing")));
+    for data in groups_data {
+        cases.row(qda_row_of(
+            data,
+            vec![
+                Cell::Number(data.count() as f64),
+                Cell::Number((data.n_total - data.count()) as f64),
+            ],
+        ));
+    }
+    cases.build()
+}
+
+fn qda_means_table(cx: &RunCx<'_>, groups_data: &[QdaCaseGroup]) -> Table {
+    let mut means = table(
+        "means",
+        w("Rata-rata kelompok", "Group means"),
+        &scale_lead(cx),
+    )
+    .column(Column::text("group", w("Kelompok", "Group")))
+    .column(Column::int("n", w("N", "N")))
+    .column(Column::num("prior", w("Prior", "Prior"), 4));
+    if let Some(first) = groups_data.first() {
+        for (name, label) in first.names.iter().zip(&first.labels) {
+            means = means.column(Column::num(name, label.clone(), 4));
+        }
+    }
+    for data in groups_data {
+        for (local, &global) in data.present.iter().enumerate() {
+            let blocked = &data.reason;
+            let mut cells = vec![
+                Cell::Words(data.group_labels[global].clone()),
+                Cell::Number(data.codes.iter().filter(|&&code| code == local).count() as f64),
+                cell(
+                    data.fit.as_ref().map_or(0.0, |fit| fit.priors[local]),
+                    blocked,
+                ),
+            ];
+            if let Some(fit) = &data.fit {
+                for &value in &fit.means[local] {
+                    cells.push(Cell::Number(value));
+                }
+            } else {
+                let reason = data.blocked_reason();
+                for _ in &data.names {
+                    cells.push(Cell::Undefined(reason.clone()));
+                }
+            }
+            means.row(qda_row_of(data, cells));
+        }
+    }
+    means.build()
+}
+
+fn qda_covariances_table(cx: &RunCx<'_>, groups_data: &[QdaCaseGroup]) -> Table {
+    let mut covariances = table(
+        "covariances",
+        w("Kovariansi kelompok", "Group covariances"),
+        &scale_lead(cx),
+    )
+    .column(Column::text("group", w("Kelompok", "Group")))
+    .column(Column::text("row", w("Baris", "Row")))
+    .column(Column::text("column", w("Kolom", "Column")))
+    .column(Column::num("covariance", w("Kovariansi", "Covariance"), 4));
+    for data in groups_data {
+        for (local, &global) in data.present.iter().enumerate() {
+            for (i, row_label) in data.labels.iter().enumerate() {
+                for (j, column_label) in data.labels.iter().enumerate() {
+                    let value = data
+                        .fit
+                        .as_ref()
+                        .map_or(f64::NAN, |fit| fit.covariances[local][i][j]);
+                    covariances.row(qda_row_of(
+                        data,
+                        vec![
+                            Cell::Words(data.group_labels[global].clone()),
+                            Cell::Words(row_label.clone()),
+                            Cell::Words(column_label.clone()),
+                            cell(value, &data.reason),
+                        ],
+                    ));
+                }
+            }
+        }
+    }
+    covariances.build()
+}
+
+fn qda_confusion_table(cx: &RunCx<'_>, groups_data: &[QdaCaseGroup]) -> Table {
+    let mut confusion = table(
+        "confusion",
+        w("Matriks klasifikasi", "Classification matrix"),
+        &scale_lead(cx),
+    )
+    .column(Column::text("group", w("Kelompok", "Group")));
+    let width = groups_data
+        .iter()
+        .map(|data| data.present.len())
+        .max()
+        .unwrap_or(0);
+    for j in 0..width {
+        confusion = confusion.column(Column::int(
+            &format!("group_{}", j + 1),
+            Words::same(&format!("G{}", j + 1)),
+        ));
+    }
+    for data in groups_data {
+        for (local, &global) in data.present.iter().enumerate() {
+            let mut cells = vec![Cell::Words(data.group_labels[global].clone())];
+            for predicted in 0..data.present.len() {
+                let count = data.fit.as_ref().map_or(0.0, |fit| {
+                    fit.predicted
+                        .iter()
+                        .zip(&data.codes)
+                        .filter(|pair| *pair.0 == predicted && *pair.1 == local)
+                        .count() as f64
+                });
+                cells.push(cell(count, &data.reason));
+            }
+            while cells.len() < width + 1 {
+                cells.push(Cell::Blank);
+            }
+            confusion.row(qda_row_of(data, cells));
+        }
+    }
+    confusion.build()
+}
+
+fn qda_summary_table(cx: &RunCx<'_>, groups_data: &[QdaCaseGroup]) -> Table {
+    let mut summary = table("summary", w("Ringkasan", "Summary"), &scale_lead(cx))
+        .column(Column::int("correct", w("Benar", "Correct")))
+        .column(Column::int("n", w("N", "N")))
+        .column(Column::num("accuracy", w("Akurasi", "Accuracy"), 4));
+    for data in groups_data {
+        let correct = data.fit.as_ref().map_or(0.0, |fit| {
+            fit.predicted
+                .iter()
+                .zip(&data.codes)
+                .filter(|pair| *pair.0 == *pair.1)
+                .count() as f64
+        });
+        let n = data.count() as f64;
+        let accuracy = if n > 0.0 { correct / n } else { 0.0 };
+        summary.row(qda_row_of(
+            data,
+            vec![
+                cell(correct, &data.reason),
+                Cell::Number(n),
+                cell(accuracy, &data.reason),
+            ],
+        ));
+    }
+    summary.build()
+}
+
+fn qda_assignments_table(cx: &RunCx<'_>, groups_data: &[QdaCaseGroup]) -> Table {
+    let mut assignments = table(
+        "assignments",
+        w("Penugasan kasus", "Case assignments"),
+        &scale_lead(cx),
+    )
+    .column(Column::int("case", w("Kasus", "Case")))
+    .column(Column::text("actual", w("Aktual", "Actual")))
+    .column(Column::text("predicted", w("Prediksi", "Predicted")));
+    for data in groups_data {
+        for (i, &code) in data.codes.iter().enumerate() {
+            let actual = data.group_labels[data.present[code]].clone();
+            let predicted = match &data.fit {
+                Some(fit) => Cell::Words(data.group_labels[data.present[fit.predicted[i]]].clone()),
+                None => Cell::Undefined(data.blocked_reason()),
+            };
+            assignments.row(qda_row_of(
+                data,
+                vec![
+                    Cell::Number(data.case_numbers[i] as f64),
+                    Cell::Words(actual),
+                    predicted,
+                ],
+            ));
+        }
+    }
+    assignments.build()
+}
+
+struct QdaMethod;
+
+impl Method for QdaMethod {
+    fn descriptor(&self) -> MethodDescriptor {
+        MethodDescriptor::new(
+            "general.discriminant.qda",
+            "Diskriminan kuadratik",
+            "Quadratic discriminant analysis",
+        )
+        .with_description(
+            "Diskriminan kuadratik pada kasus lengkap: rata-rata kelompok, \
+             kovariansi khusus kelompok, dan klasifikasi ulang kasus \
+             pelatihan berdasarkan skor Gaussian dengan prior kelompok.",
+            "Quadratic discriminant analysis on complete cases: group means, \
+             group-specific covariances, and resubstitution classification by \
+             Gaussian scores with group priors.",
+        )
+        .with_profiles(&PROFILES)
+        .with_slot(numeric_slot(VARIABLES, "Variabel", "Variables"))
+        .with_slot(Slot::new(GROUPING, "Pengelompokan", "Grouping").with_count(1, Some(1)))
+        .with_option(stat_contract::OptionSpec::choice(
+            PRIORS,
+            "Prior kelompok",
+            "Group priors",
+            &["proportional", "equal"],
+            "proportional",
+        ))
+        .with_verification(
+            VerificationLevel::Published,
+            &["Resubstitution on iris: 147 of 150 correct with confusion \
+                 [[50,0,0],[0,48,2],[0,1,49]], matching scikit-learn \
+                 QuadraticDiscriminantAnalysis on the same data; group means \
+                 as printed for lda in docs/literature/discriminant.md"],
+        )
+        .with_reference(fisher_1936())
+        .with_reference(friedman_1989())
+    }
+
+    fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
+        validate_variables(cx, request)
+    }
+
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
+        let mut result = result_of(self.descriptor());
+        let groups_data = build_qda_groups(cx, &mut result, request)?;
+        result.push(qda_cases_table(cx, &groups_data));
+        result.push(qda_means_table(cx, &groups_data));
+        result.push(qda_covariances_table(cx, &groups_data));
+        result.push(qda_confusion_table(cx, &groups_data));
+        result.push(qda_summary_table(cx, &groups_data));
+        result.push(qda_assignments_table(cx, &groups_data));
         Ok(result)
     }
 }
