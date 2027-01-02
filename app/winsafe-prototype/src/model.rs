@@ -1,20 +1,16 @@
-use xilem::view::{flex_col, label, text_button};
-use xilem::winit::error::EventLoopError;
-use xilem::{EventLoop, WidgetView, WindowOptions, Xilem};
-
-#[derive(Debug, Default, PartialEq, Eq)]
-struct Counter {
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Counter {
     value: i64,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Intent {
+pub enum Intent {
     Increment,
     Decrement,
     Reset,
 }
 
-fn reduce(counter: &mut Counter, intent: Intent) {
+pub fn reduce(counter: &mut Counter, intent: Intent) {
     match intent {
         Intent::Increment => counter.value = counter.value.saturating_add(1),
         Intent::Decrement => counter.value = counter.value.saturating_sub(1),
@@ -22,28 +18,8 @@ fn reduce(counter: &mut Counter, intent: Intent) {
     }
 }
 
-fn app_logic(counter: &mut Counter) -> impl WidgetView<Counter> + use<> {
-    flex_col((
-        label(format!("Count: {}", counter.value)),
-        text_button("Increment", |counter: &mut Counter| {
-            reduce(counter, Intent::Increment);
-        }),
-        text_button("Decrement", |counter: &mut Counter| {
-            reduce(counter, Intent::Decrement);
-        }),
-        text_button("Reset", |counter: &mut Counter| {
-            reduce(counter, Intent::Reset);
-        }),
-    ))
-}
-
-fn main() -> Result<(), EventLoopError> {
-    let app = Xilem::new_simple(
-        Counter::default(),
-        app_logic,
-        WindowOptions::new("Nalar — Xilem prototype"),
-    );
-    app.run_in(EventLoop::with_user_event())
+pub fn view_text(counter: &Counter) -> String {
+    format!("Count: {}", counter.value)
 }
 
 #[cfg(test)]
@@ -58,6 +34,7 @@ mod tests {
 
         reduce(&mut counter, Intent::Decrement);
         assert_eq!(counter.value, i64::MAX - 1);
+        assert_eq!(view_text(&counter), format!("Count: {}", i64::MAX - 1));
 
         reduce(&mut counter, Intent::Reset);
         assert_eq!(counter, Counter::default());

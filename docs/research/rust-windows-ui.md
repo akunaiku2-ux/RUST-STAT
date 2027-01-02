@@ -92,3 +92,47 @@ not measured. Open until A-009: whether `eframe` passes `purity deps`; which ada
 `windows-latest` and `windows-11-arm`; Mica with a `wgpu` surface; CJK IME (egui has open IME
 issues); right-to-left text (`epaint` has no `unicode-bidi` dependency, and A.15 already declares
 RTL unsupported).
+
+## A-009 hosted evidence — Xilem second prototype
+
+Session date 2026-12-22 UTC; observed GitHub 2027-01-02 UTC. The minimal `xilem-prototype` source
+was committed as `d57c261749dde2408c798eb08395bd2c8a85f035`. Autofix run
+[53283769759](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53283769759) generated the
+lockfile and derived status in `6395376e06a9042d41aaa8e6196f1e2cee7aa2a8`; all results below are
+for that exact head.
+
+- CI [53283976874](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53283976874) and guard
+  [53283979083](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53283979083) both FAIL.
+  The Windows-graph purity findings are `libloading 0.8.9` (prebuilt test DLLs), `pkg-config
+  0.3.34` (native build helper), and `ttf-parser 0.25.1` (packaged C++ files under
+  `testing-tools/font-view/`). The merged Linux workspace also reports that `accesskit_unix
+  0.24.2` cannot enable `async-io` and `tokio` together. `yeslogic-fontconfig-sys 6.0.2` cannot
+  find `fontconfig.pc`; clippy, test, and doc fail. The Windows x64 clippy step and rustfmt pass,
+  but both full Windows CI jobs are skipped after `ci-fast` fails.
+- Package-selected Windows tests do pass independently: x64
+  [53284656166](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53284656166) and ARM64
+  [53284658803](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53284658803) each run the
+  exact command `cargo test --locked --no-fail-fast --message-format=json --package
+  xilem-prototype -- --nocapture`, with `1 passed; 0 failed; 0 filtered out`. Each verifies one
+  general artifact file and no screenshot. Linux package run
+  [53284653707](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53284653707) still fails in
+  `yeslogic-fontconfig-sys`. These are reducer/compile results only: no window was opened and no
+  UIA, input, rendering, or G1-G12 claim follows. The package runs do not prove that the merged
+  workspace `accesskit_unix` conflict is absent or resolved.
+- Exact tag `v0.5.0` and the crates.io index confirm non-optional `imaging_wgpu`/`wgpu` in
+  `masonry_winit`. Its optional `tracy` feature selects `tracing-tracy 0.11.4` and
+  `masonry_core/tracy`. The index path continues through `tracy-client 0.18.4` to
+  `tracy-client-sys 0.28.0`, which declares a `cc` build dependency. The upstream exact-tag lock
+  resolves those same Tracy versions. This is a static optional-path audit, not a hosted Tracy
+  result.
+- Coverage boundary: `cargo metadata --all-features` activates features of selected workspace
+  packages; it does not automatically activate every optional feature of external dependencies.
+  The default Xilem dependency graph above therefore must not be described as a Tracy-enabled or
+  exhaustive all-external-features pass. Explicit optional-path activation and any guard coverage
+  change remain separate evidence/PLATFORM decisions; APP does not trim features or weaken the
+  guard to obtain a pass.
+
+Disposition: Xilem remains blocked in the required merged workspace despite the two limited
+Windows package-test passes. Its source remains in Git history at `d57c261`/`6395376`; removing it
+from a later tip only isolates the next candidate and does not erase these failed results. No
+framework is selected and `APP-0002` is not created.

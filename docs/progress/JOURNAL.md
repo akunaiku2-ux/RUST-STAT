@@ -2299,3 +2299,28 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   per G: compile/purity, reducer dan harness tanpa kepala, lalu jendela/screenshot Windows x64/ARM64.
   Input fisik Explorer, pinch hardware, UIA klien nyata, multi-monitor, GPU 60 fps, dan ambang
   performa tidak boleh dinyatakan lulus hanya karena event sintetis atau compile hijau.
+
+### Prototype framework kedua: Xilem diaudit, belum lulus gate
+
+- Source minimal `xilem-prototype` ada pada `d57c261749dde2408c798eb08395bd2c8a85f035`; autofix
+  `53283769759` menghasilkan lockfile/status pada exact-head
+  `6395376e06a9042d41aaa8e6196f1e2cee7aa2a8`. CI `53283976874` dan guard `53283979083` keduanya
+  FAIL. Purity Windows menemukan `libloading 0.8.9`, `pkg-config 0.3.34`, dan file C++ paket
+  `ttf-parser 0.25.1`; Linux gabungan juga menemukan konflik fitur `accesskit_unix` serta
+  `fontconfig.pc` yang hilang. Clippy Windows x64 dan rustfmt hijau tidak menghapus blocker;
+  job Windows penuh diskip setelah fast FAIL.
+- Test khusus paket Windows x64 `53284656166` dan ARM64 `53284658803` masing-masing SUCCESS dengan
+  perintah tanpa filter nama `--package xilem-prototype`: 1 passed, 0 failed, 0 filtered out.
+  Linux khusus paket `53284653707` tetap FAIL pada `yeslogic-fontconfig-sys`. Ini hanya bukti
+  reducer/compile paket: tidak ada window, UIA, screenshot, input, rendering, atau klaim G1–G12.
+- Audit exact-tag/index memisahkan graf default dari jalur opsional Tracy. `masonry_winit` mempunyai
+  `imaging_wgpu`/`wgpu` non-opsional; `tracy` menarik `tracing-tracy 0.11.4` dan melalui
+  `tracy-client 0.18.4` ke `tracy-client-sys 0.28.0` dengan build dependency `cc`. Run default tidak
+  mengaktifkan jalur opsional tersebut. Flag `--all-features` pada metadata tidak otomatis
+  mengaktifkan semua fitur dependensi eksternal; tidak ada klaim Tracy-enabled/exhaustive pass dan
+  tidak ada perubahan guard/feature trimming oleh APP. Rincian dan link bukti ada di
+  `docs/research/rust-windows-ui.md`.
+- Keputusan sementara hanya disposition kandidat: Xilem tetap blocked pada workspace yang
+  diwajibkan. Source dipertahankan dalam riwayat `d57c261`/`6395376`; pelepasan dari tip berikutnya
+  mengisolasi pembanding Winsafe, bukan menghapus bukti gagal. Belum ada framework terpilih,
+  `APP-0002`, acceptance, atau status DONE.

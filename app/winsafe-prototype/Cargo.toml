@@ -1,5 +1,5 @@
 [package]
-name = "xilem-prototype"
+name = "winsafe-prototype"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -7,12 +7,12 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
-[dependencies]
-xilem = "=0.5.0"
+[target.'cfg(windows)'.dependencies]
+winsafe = { version = "=0.0.29", features = ["gui"] }
 
 [lints]
 workspace = true
 
 [[bin]]
-name = "xilem-prototype"
+name = "winsafe-prototype"
 path = "src/main.rs"
