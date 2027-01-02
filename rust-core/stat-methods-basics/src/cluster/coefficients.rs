@@ -736,7 +736,7 @@ fn m_step(
     kind: Covariance,
     prev_means: &[Vec<f64>],
     prev_covs: &[Vec<Vec<f64>>],
-) -> (Vec<f64>, Vec<Vec<f64>>, Vec<Vec<f64>>) {
+) -> (Vec<f64>, Vec<Vec<f64>>, Vec<Vec<Vec<f64>>>) {
     let n = points.len();
     let clusters = prev_means.len();
     let mut weights = vec![0.0; clusters];
