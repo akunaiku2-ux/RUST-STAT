@@ -781,7 +781,7 @@ fn activate_window(child: &mut Child, hwnd: HWND, process_id: u32) -> Result<(),
         // SAFETY: hwnd belongs to the live child and has already been validated by PID. These
         // Win32 calls retain no Rust pointer. Activation is attempted repeatedly because Windows
         // may temporarily reject SetForegroundWindow while the runner desktop is settling.
-        unsafe { SetForegroundWindow(hwnd) };
+        let _ = unsafe { SetForegroundWindow(hwnd) };
         let foreground = unsafe { GetForegroundWindow() };
         if foreground == hwnd {
             return Ok(());
@@ -811,7 +811,9 @@ fn inspect_child(
 ) -> Result<Inspection, String> {
     let process_id = child.id();
     let hwnd = wait_for_window(child, process_id)?;
+    println!("A009_WINSAFE_UIA_STAGE target={triple} stage=window_found pid={process_id} hwnd={}", hwnd.0 as usize);
     activate_window(child, hwnd, process_id)?;
+    println!("A009_WINSAFE_UIA_STAGE target={triple} stage=window_foreground pid={process_id}");
     let com = ComApartment::new()?;
     // SAFETY: COM is initialized on this thread and CUIAutomation8 is created in-proc with no outer.
     let automation: IUIAutomation =
@@ -827,6 +829,7 @@ fn inspect_child(
         &count_zero,
         TREE_TIMEOUT,
     )?;
+    println!("A009_WINSAFE_UIA_STAGE target={triple} stage=initial_snapshot elements={}", initial.elements.len());
 
     let (after_increment, increment_focus) = focus_invoke_and_wait(
         child,
