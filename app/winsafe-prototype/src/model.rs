@@ -3,6 +3,12 @@ pub struct Counter {
     value: i64,
 }
 
+impl Counter {
+    pub(crate) const fn value(&self) -> i64 {
+        self.value
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Intent {
     Increment,

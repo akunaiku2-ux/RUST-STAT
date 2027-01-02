@@ -7,6 +7,9 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
+[dependencies]
+nalar-graphics = { path = "../nalar-graphics" }
+
 [target.'cfg(windows)'.dependencies]
 winsafe = { version = "=0.0.29", features = ["gui"] }
 
