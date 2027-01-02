@@ -95,10 +95,7 @@ impl HostServices for WinsafeHost {
         window
             .run_main(None)
             .map_err(|error| HostError::new(error.to_string()))?;
-        let final_counter = state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone();
+        let final_counter = state.lock().unwrap_or_else(PoisonError::into_inner).clone();
         Ok(final_counter)
     }
 }

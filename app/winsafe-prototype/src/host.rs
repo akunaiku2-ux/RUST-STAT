@@ -22,10 +22,7 @@ pub trait HostServices {
     fn run_counter(&mut self, initial: Counter) -> Result<Counter, HostError>;
 }
 
-pub fn run_with_host(
-    host: &mut dyn HostServices,
-    initial: Counter,
-) -> Result<Counter, HostError> {
+pub fn run_with_host(host: &mut dyn HostServices, initial: Counter) -> Result<Counter, HostError> {
     host.run_counter(initial)
 }
 
