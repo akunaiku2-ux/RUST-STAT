@@ -1,7 +1,9 @@
 use proptest::prelude::*;
 use stat_contract::{MethodRequest, Profile};
 use stat_data::testing::DatasetBuilder;
-use stat_methods_basics::cluster::{Distance, Linkage, hierarchical, kmeans};
+use stat_methods_basics::cluster::{
+    Covariance, Distance, Linkage, dbscan, gmm, hierarchical, kmeans, kmedoids_pam, silhouette,
+};
 
 use crate::{assert_close, assert_printed, dataset, issues, numbers, run, table};
 
@@ -437,4 +439,238 @@ proptest! {
             prop_assert_eq!(found.assignments.len(), cols[0].len());
         }
     }
+}
+
+const GMM: &str = "general.cluster.gmm";
+const DBSCAN: &str = "general.cluster.dbscan";
+const PAM: &str = "general.cluster.kmedoids_pam";
+const SILHOUETTE: &str = "general.cluster.silhouette_validation";
+
+const SQUARES_X: [f64; 8] = [0.0, 1.0, 0.0, 1.0, 10.0, 11.0, 10.0, 11.0];
+const SQUARES_Y: [f64; 8] = [0.0, 0.0, 1.0, 1.0, 10.0, 10.0, 11.0, 11.0];
+const SIX_X: [f64; 6] = [1.0, 2.0, 1.0, 6.0, 7.0, 7.0];
+const SIX_Y: [f64; 6] = [1.0, 1.0, 3.0, 5.0, 5.0, 7.0];
+const DBSCAN_X: [f64; 7] = [1.0, 2.0, 1.0, 6.0, 7.0, 7.0, 20.0];
+const DBSCAN_Y: [f64; 7] = [1.0, 1.0, 3.0, 5.0, 5.0, 7.0, 20.0];
+const LINE: [f64; 6] = [1.0, 2.0, 3.0, 10.0, 11.0, 12.0];
+const PAIR_X: [f64; 4] = [0.0, 0.0, 10.0, 10.0];
+const PAIR_Y: [f64; 4] = [0.0, 2.0, 0.0, 2.0];
+
+/// Two separated four-point squares: the EM solution is exact, with the
+/// ridge-regularised log-likelihood and information criteria of the
+/// specification (docs/literature/cluster.md).
+#[test]
+fn gmm_squares_exact() {
+    let columns: Vec<&[f64]> = vec![&SQUARES_X, &SQUARES_Y];
+    for (kind, bic) in [
+        (Covariance::Full, 57.18953513207659),
+        (Covariance::Diagonal, 53.03065204871692),
+        (Covariance::Spherical, 48.87176896535725),
+    ] {
+        let found = gmm(&columns, 2, false, kind);
+        assert_eq!(found.means.len(), 2);
+        assert!(found.converged);
+        assert_close(found.log_likelihood, -17.1578390867992, 1e-9);
+        assert_close(found.bic, bic, 1e-9);
+        let params = if kind == Covariance::Full {
+            11.0
+        } else if kind == Covariance::Diagonal {
+            9.0
+        } else {
+            7.0
+        };
+        assert_close(found.aic, -2.0 * found.log_likelihood + 2.0 * params, 1e-12);
+        let mut means = found.means.clone();
+        means.sort_by(|a, b| a[0].total_cmp(&b[0]));
+        assert_close(means[0][0], 0.5, 1e-9);
+        assert_close(means[0][1], 0.5, 1e-9);
+        assert_close(means[1][0], 10.5, 1e-9);
+        assert_close(means[1][1], 10.5, 1e-9);
+        assert_close(found.weights[0], 0.5, 1e-12);
+        assert_close(found.weights[1], 0.5, 1e-12);
+        let a = &found.assignments;
+        assert!(a[0] == a[1] && a[1] == a[2] && a[2] == a[3]);
+        assert!(a[4] == a[5] && a[5] == a[6] && a[6] == a[7] && a[7] != a[0]);
+        assert!(found.probabilities.iter().all(|&p| p > 0.999999));
+    }
+}
+
+#[test]
+fn gmm_single_and_undefined() {
+    let columns: Vec<&[f64]> = vec![&SQUARES_X, &SQUARES_Y];
+    let one = gmm(&columns, 1, false, Covariance::Full);
+    assert_eq!(one.weights, vec![1.0]);
+    assert_close(one.means[0][0], 5.5, 1e-12);
+    assert_close(one.means[0][1], 5.5, 1e-12);
+    assert!(one.assignments.iter().all(|&c| c == 0));
+    assert!(gmm(&columns, 0, false, Covariance::Full).means.is_empty());
+    assert!(gmm(&columns, 9, false, Covariance::Full).means.is_empty());
+    let flat = [1.0, 1.0, 1.0, 1.0];
+    let small_y = [0.0, 0.0, 1.0, 1.0];
+    let constant: Vec<&[f64]> = vec![&flat, &small_y];
+    assert!(gmm(&constant, 2, true, Covariance::Full)
+        .means
+        .is_empty());
+}
+
+#[test]
+fn gmm_method_tables() {
+    let data = dataset(
+        DatasetBuilder::new()
+            .numeric("x", &SQUARES_X)
+            .numeric("y", &SQUARES_Y),
+    );
+    let found = run(&data, &variables_request(GMM, &["x", "y"]));
+    assert_close(
+        numbers(table(&found, "summary"), "log_likelihood")[0],
+        -17.1578390867992,
+        1e-9,
+    );
+    assert_eq!(
+        numbers(table(&found, "components"), "size"),
+        vec![4.0, 4.0]
+    );
+    let clusters = numbers(table(&found, "assignments"), "cluster");
+    assert!(clusters[0] == clusters[3] && clusters[4] == clusters[7]);
+    assert_ne!(clusters[0], clusters[4]);
+}
+
+/// scikit-learn DBSCAN on the same fixture: clusters {1,2,3} and {4,5,6},
+/// case 7 noise (docs/literature/cluster.md).
+#[test]
+fn dbscan_fixture() {
+    let columns: Vec<&[f64]> = vec![&DBSCAN_X, &DBSCAN_Y];
+    let found = dbscan(&columns, 2.6, 2, false);
+    assert_eq!(found.assignments, vec![0, 0, 0, 1, 1, 1, -1]);
+    assert_eq!(found.clusters, 2);
+    assert_eq!(found.noise, 1);
+    assert_eq!(found.core_count, 6);
+    assert_eq!(
+        found.core,
+        vec![true, true, true, true, true, true, false]
+    );
+    let sparse = dbscan(&columns, 2.6, 5, false);
+    assert_eq!(sparse.clusters, 0);
+    assert!(sparse.assignments.iter().all(|&label| label == -1));
+    assert!(dbscan(&columns, 0.0, 2, false).assignments.is_empty());
+    assert!(dbscan(&columns, 2.6, 0, false).assignments.is_empty());
+}
+
+#[test]
+fn dbscan_method_tables() {
+    let data = dataset(
+        DatasetBuilder::new()
+            .numeric("x", &DBSCAN_X)
+            .numeric("y", &DBSCAN_Y),
+    );
+    let request = variables_request(DBSCAN, &["x", "y"])
+        .with_option("epsilon", 2.6)
+        .with_option("min_points", 2);
+    let found = run(&data, &request);
+    assert_eq!(
+        numbers(table(&found, "assignments"), "cluster"),
+        vec![1.0, 1.0, 1.0, 2.0, 2.0, 2.0, 0.0]
+    );
+    assert_eq!(numbers(table(&found, "summary"), "noise"), vec![1.0]);
+    assert_eq!(numbers(table(&found, "summary"), "clusters"), vec![2.0]);
+    let bad = variables_request(DBSCAN, &["x", "y"]).with_option("epsilon", 0.0);
+    assert!(!issues(&data, &bad).is_empty());
+}
+
+#[test]
+fn pam_fixtures() {
+    let line: Vec<&[f64]> = vec![&LINE];
+    let found = kmedoids_pam(&line, 2, Distance::Euclidean, false);
+    assert_eq!(found.medoids, vec![1, 4]);
+    assert_eq!(found.sizes, vec![3, 3]);
+    assert_close(found.total, 4.0, 1e-12);
+    assert_eq!(found.swaps, 1);
+    assert_eq!(found.assignments, vec![0, 0, 0, 1, 1, 1]);
+    let one = kmedoids_pam(&line, 1, Distance::Euclidean, false);
+    assert_eq!(one.medoids, vec![2]);
+    assert_close(one.total, 27.0, 1e-12);
+    assert_eq!(one.swaps, 0);
+    let manhattan_found = kmedoids_pam(&line, 2, Distance::Manhattan, false);
+    assert_eq!(manhattan_found.medoids, vec![1, 4]);
+    assert_close(manhattan_found.total, 4.0, 1e-12);
+    assert!(kmedoids_pam(&line, 0, Distance::Euclidean, false)
+        .medoids
+        .is_empty());
+    assert!(kmedoids_pam(&line, 7, Distance::Euclidean, false)
+        .medoids
+        .is_empty());
+    let six: Vec<&[f64]> = vec![&SIX_X, &SIX_Y];
+    let six_found = kmedoids_pam(&six, 2, Distance::Euclidean, false);
+    assert_eq!(six_found.medoids, vec![0, 4]);
+    assert_close(six_found.total, 6.0, 1e-12);
+    assert_eq!(six_found.swaps, 1);
+    assert_eq!(six_found.assignments, vec![0, 0, 0, 1, 1, 1]);
+}
+
+#[test]
+fn pam_method_tables() {
+    let data = dataset(DatasetBuilder::new().numeric("x", &LINE));
+    let found = run(&data, &variables_request(PAM, &["x"]));
+    assert_eq!(numbers(table(&found, "medoids"), "case"), vec![2.0, 5.0]);
+    assert_close(
+        numbers(table(&found, "summary"), "total")[0],
+        4.0,
+        1e-12,
+    );
+    assert_eq!(
+        numbers(table(&found, "assignments"), "cluster"),
+        vec![1.0, 1.0, 1.0, 2.0, 2.0, 2.0]
+    );
+}
+
+/// The two symmetric pairs: every silhouette is (3 + sqrt(26)) / (5 + sqrt(26)).
+#[test]
+fn silhouette_fixtures() {
+    let columns: Vec<&[f64]> = vec![&PAIR_X, &PAIR_Y];
+    let expected = 0.8019609728144304;
+    let found = silhouette(&columns, &[0, 0, 1, 1], Distance::Euclidean, false);
+    assert_eq!(found.sizes, vec![2, 2]);
+    for value in &found.values {
+        assert_close(*value, expected, 1e-12);
+    }
+    assert_close(found.overall, expected, 1e-12);
+    let manhattan_found = silhouette(&columns, &[0, 0, 1, 1], Distance::Manhattan, false);
+    for value in &manhattan_found.values {
+        assert_close(*value, 0.8181818181818182, 1e-12);
+    }
+    let single_x = [0.0, 0.0, 10.0];
+    let single_y = [0.0, 2.0, 0.0];
+    let single_columns: Vec<&[f64]> = vec![&single_x, &single_y];
+    let singletons = silhouette(&single_columns, &[0, 0, 1], Distance::Euclidean, false);
+    assert_close(singletons.values[2], 0.0, 1e-12);
+    assert!(silhouette(&columns, &[0, 0, 0, 0], Distance::Euclidean, false)
+        .values
+        .is_empty());
+    assert!(silhouette(&columns, &[0, 0, 1], Distance::Euclidean, false)
+        .values
+        .is_empty());
+}
+
+#[test]
+fn silhouette_method_tables() {
+    let groups = [0.0, 0.0, 1.0, 1.0];
+    let data = dataset(
+        DatasetBuilder::new()
+            .numeric("x", &PAIR_X)
+            .numeric("y", &PAIR_Y)
+            .numeric("g", &groups),
+    );
+    let request = variables_request(SILHOUETTE, &["x", "y"]).with_role("partition", &["g"]);
+    let found = run(&data, &request);
+    assert_close(
+        numbers(table(&found, "summary"), "overall")[0],
+        0.8019609728144304,
+        1e-12,
+    );
+    assert_eq!(numbers(table(&found, "clusters"), "size"), vec![2.0, 2.0]);
+    for value in numbers(table(&found, "assignments"), "silhouette") {
+        assert_close(value, 0.8019609728144304, 1e-12);
+    }
+    let same = variables_request(SILHOUETTE, &["x", "y"]).with_role("partition", &["x"]);
+    assert!(!issues(&data, &same).is_empty());
 }

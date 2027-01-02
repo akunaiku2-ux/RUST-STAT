@@ -4,6 +4,8 @@
 
 use crate::reliability::total;
 
+use stat_linalg::{Cholesky, Matrix};
+
 /// Lloyd rounds before giving up on one start.
 const MAX_ROUNDS: usize = 300;
 
@@ -537,4 +539,786 @@ fn cut(merges: &[Merge], n: usize, clusters: usize) -> Vec<usize> {
         }
     }
     assignments
+}
+
+// ---------------------------------------------------------------------------
+// Gaussian mixtures, DBSCAN, PAM medoids, and silhouettes (C-213).
+
+/// Covariance structure fitted by the Gaussian mixture.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Covariance {
+    /// One unrestricted covariance matrix per component.
+    Full,
+    /// Diagonal covariance matrices (uncorrelated within a component).
+    Diagonal,
+    /// One spherical variance per component (`sigma^2 I`).
+    Spherical,
+}
+
+/// One Gaussian mixture fit, components in printed order.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Gmm {
+    /// Mixing weights in printed order.
+    pub weights: Vec<f64>,
+    /// Component means in the analysed scale, printed order.
+    pub means: Vec<Vec<f64>>,
+    /// Hard assignment (0-based) of every case, printed order.
+    pub assignments: Vec<usize>,
+    /// Largest responsibility of every case.
+    pub probabilities: Vec<f64>,
+    /// Total log-likelihood at the solution.
+    pub log_likelihood: f64,
+    /// Bayesian information criterion.
+    pub bic: f64,
+    /// Akaike information criterion.
+    pub aic: f64,
+    /// Expectation-maximisation cycles run.
+    pub iterations: usize,
+    /// Whether the log-likelihood change met the tolerance.
+    pub converged: bool,
+}
+
+impl Gmm {
+    pub(crate) fn empty() -> Self {
+        Self {
+            weights: Vec::new(),
+            means: Vec::new(),
+            assignments: Vec::new(),
+            probabilities: Vec::new(),
+            log_likelihood: f64::NAN,
+            bic: f64::NAN,
+            aic: f64::NAN,
+            iterations: 0,
+            converged: false,
+        }
+    }
+}
+
+/// Rows-to-columns transpose of the point rows.
+fn transpose(points: &[Vec<f64>]) -> Vec<Vec<f64>> {
+    let width = points.first().map_or(0, Vec::len);
+    (0..width)
+        .map(|j| points.iter().map(|point| point[j]).collect())
+        .collect()
+}
+
+/// Cholesky factor and log-determinant of a covariance matrix, adding a
+/// ridge (relative to the mean diagonal) until the factorisation succeeds.
+fn covariance_factor(covariance: &[Vec<f64>]) -> Option<(Cholesky, f64)> {
+    let width = covariance.len();
+    if width == 0 {
+        return None;
+    }
+    let trace: f64 = covariance.iter().enumerate().map(|(j, row)| row[j]).sum();
+    let scale = trace / width as f64;
+    for multiplier in [1e-6, 1e-4, 1e-2, 1.0] {
+        let ridge = multiplier * if scale > 0.0 { scale } else { 1e-6 };
+        let flat: Vec<f64> = covariance
+            .iter()
+            .enumerate()
+            .flat_map(|(a, row)| {
+                row.iter().enumerate().map(move |(b, value)| {
+                    if a == b {
+                        value + ridge
+                    } else {
+                        *value
+                    }
+                })
+            })
+            .collect();
+        if let Ok(matrix) = Matrix::from_rows(width, width, &flat) {
+            if let Ok(factor) = Cholesky::new(&matrix) {
+                let lower = factor.l();
+                let logdet = 2.0
+                    * (0..width)
+                        .map(|j| lower[(j, j)].ln())
+                        .sum::<f64>();
+                return Some((factor, logdet));
+            }
+        }
+    }
+    None
+}
+
+/// Log density of one point under one Gaussian component.
+fn log_density(point: &[f64], mean: &[f64], factor: &Cholesky, logdet: f64) -> f64 {
+    let diff: Vec<f64> = point
+        .iter()
+        .zip(mean)
+        .map(|(value, centre)| value - centre)
+        .collect();
+    let solved = match factor.solve(&diff) {
+        Ok(solved) => solved,
+        Err(_) => return f64::NEG_INFINITY,
+    };
+    let mahalanobis: f64 = diff
+        .iter()
+        .zip(&solved)
+        .map(|(value, solution)| value * solution)
+        .sum();
+    let width = diff.len() as f64;
+    -0.5 * (width * (2.0 * std::f64::consts::PI).ln() + logdet + mahalanobis)
+}
+
+/// Component covariance from responsibility weights.
+fn fitted_covariance(
+    points: &[Vec<f64>],
+    resp: &[Vec<f64>],
+    component: usize,
+    mean: &[f64],
+    kind: Covariance,
+) -> Vec<Vec<f64>> {
+    let width = mean.len();
+    let mut cov = vec![vec![0.0; width]; width];
+    let mut weight_sum = 0.0;
+    let mut squared_sum = 0.0;
+    for (point, responsibilities) in points.iter().zip(resp) {
+        let weight = responsibilities[component];
+        weight_sum += weight;
+        if weight == 0.0 {
+            continue;
+        }
+        let diff: Vec<f64> = point
+            .iter()
+            .zip(mean)
+            .map(|(value, centre)| value - centre)
+            .collect();
+        match kind {
+            Covariance::Full => {
+                for (a, da) in diff.iter().enumerate() {
+                    for (b, db) in diff.iter().enumerate().skip(a) {
+                        cov[a][b] += weight * da * db;
+                    }
+                }
+            }
+            Covariance::Diagonal => {
+                for (a, da) in diff.iter().enumerate() {
+                    cov[a][a] += weight * da * da;
+                }
+            }
+            Covariance::Spherical => {
+                squared_sum += weight * diff.iter().map(|value| value * value).sum::<f64>();
+            }
+        }
+    }
+    if weight_sum <= 0.0 {
+        return cov;
+    }
+    match kind {
+        Covariance::Full => {
+            for a in 0..width {
+                for b in a..width {
+                    cov[a][b] /= weight_sum;
+                    cov[b][a] = cov[a][b];
+                }
+            }
+        }
+        Covariance::Diagonal => {
+            for a in 0..width {
+                cov[a][a] /= weight_sum;
+            }
+        }
+        Covariance::Spherical => {
+            let variance = squared_sum / weight_sum / width.max(1) as f64;
+            for a in 0..width {
+                cov[a][a] = variance;
+            }
+        }
+    }
+    cov
+}
+
+/// Maximisation step: weights, means, and covariances from responsibilities.
+/// A component with no responsibility keeps its previous mean and covariance.
+fn m_step(
+    points: &[Vec<f64>],
+    resp: &[Vec<f64>],
+    kind: Covariance,
+    prev_means: &[Vec<f64>],
+    prev_covs: &[Vec<Vec<f64>>],
+) -> (Vec<f64>, Vec<Vec<f64>>, Vec<Vec<f64>>) {
+    let n = points.len();
+    let clusters = prev_means.len();
+    let mut weights = vec![0.0; clusters];
+    let mut means = vec![vec![0.0; prev_means.first().map_or(0, Vec::len)]; clusters];
+    for (point, responsibilities) in points.iter().zip(resp) {
+        for (j, weight) in responsibilities.iter().enumerate() {
+            weights[j] += weight;
+            if *weight > 0.0 {
+                for (v, value) in point.iter().enumerate() {
+                    means[j][v] += weight * value;
+                }
+            }
+        }
+    }
+    weights = weights.iter().map(|sum| sum / n as f64).collect();
+    let mut covs = Vec::with_capacity(clusters);
+    for j in 0..clusters {
+        let responsible = resp.iter().map(|row| row[j]).sum::<f64>();
+        if responsible > 1e-10 {
+            for value in &mut means[j] {
+                *value /= responsible;
+            }
+            covs.push(fitted_covariance(points, resp, j, &means[j], kind));
+        } else {
+            means[j] = prev_means[j].clone();
+            covs.push(prev_covs[j].clone());
+        }
+    }
+    (weights, means, covs)
+}
+
+/// Expectation step: responsibilities and total log-likelihood.
+fn e_step(
+    points: &[Vec<f64>],
+    weights: &[f64],
+    means: &[Vec<f64>],
+    covs: &[Vec<Vec<f64>>],
+) -> (Vec<Vec<f64>>, f64) {
+    let clusters = means.len();
+    let factors: Vec<Option<(Cholesky, f64)>> =
+        covs.iter().map(|cov| covariance_factor(cov)).collect();
+    let mut resp = Vec::with_capacity(points.len());
+    let mut log_likelihood = 0.0;
+    for point in points {
+        let logs: Vec<f64> = (0..clusters)
+            .map(|j| match &factors[j] {
+                Some((factor, logdet)) if weights[j] > 0.0 => {
+                    weights[j].ln() + log_density(point, &means[j], factor, *logdet)
+                }
+                _ => f64::NEG_INFINITY,
+            })
+            .collect();
+        let peak = logs.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        if !peak.is_finite() {
+            resp.push(vec![1.0 / clusters as f64; clusters]);
+            log_likelihood = f64::NEG_INFINITY;
+            continue;
+        }
+        let scaled: Vec<f64> = logs.iter().map(|log| (log - peak).exp()).collect();
+        let total: f64 = scaled.iter().sum();
+        log_likelihood += peak + total.ln();
+        resp.push(scaled.iter().map(|value| value / total).collect());
+    }
+    (resp, log_likelihood)
+}
+
+/// Gaussian mixture clustering of complete-case columns into `clusters`
+/// components by expectation-maximisation from the deterministic k-means
+/// solution; `standardize` z-scores the variables first. The result is empty
+/// when there are no variables, no cases, `clusters` is 0 or exceeds the
+/// cases, or standardisation meets a constant variable.
+pub fn gmm(
+    columns: &[&[f64]],
+    clusters: usize,
+    standardize: bool,
+    kind: Covariance,
+) -> Gmm {
+    let n = columns.first().map_or(0, |column| column.len());
+    if columns.is_empty() || n == 0 || clusters == 0 || clusters > n {
+        return Gmm::empty();
+    }
+    let points = points_of(columns);
+    let points = if standardize {
+        match standardised(&points) {
+            Some(points) => points,
+            None => return Gmm::empty(),
+        }
+    } else {
+        points
+    };
+    let width = points.first().map_or(0, Vec::len);
+    let transposed = transpose(&points);
+    let refs: Vec<&[f64]> = transposed.iter().map(Vec::as_slice).collect();
+    let start = kmeans(&refs, clusters, false);
+    if start.centers.is_empty() {
+        return Gmm::empty();
+    }
+    let mut resp: Vec<Vec<f64>> = vec![vec![0.0; clusters]; n];
+    for (row, &assignment) in resp.iter_mut().zip(&start.assignments) {
+        row[assignment] = 1.0;
+    }
+    let means_init = start.centers.clone();
+    let covs_init: Vec<Vec<Vec<f64>>> = (0..clusters)
+        .map(|j| fitted_covariance(&points, &resp, j, &means_init[j], kind))
+        .collect();
+    let (mut weights, mut means, mut covs) = m_step(&points, &resp, kind, &means_init, &covs_init);
+    let mut iterations = 0;
+    let mut converged = false;
+    let mut log_likelihood = f64::NEG_INFINITY;
+    let mut previous: Option<f64> = None;
+    for _ in 0..500 {
+        let (next_resp, next_ll) = e_step(&points, &weights, &means, &covs);
+        resp = next_resp;
+        iterations += 1;
+        let change = previous.map_or(f64::INFINITY, |old| (next_ll - old).abs());
+        log_likelihood = next_ll;
+        previous = Some(next_ll);
+        if change <= 1e-10 * (1.0 + next_ll.abs()) {
+            converged = true;
+            break;
+        }
+        let (next_weights, next_means, next_covs) = m_step(&points, &resp, kind, &means, &covs);
+        weights = next_weights;
+        means = next_means;
+        covs = next_covs;
+    }
+    if !log_likelihood.is_finite() {
+        return Gmm::empty();
+    }
+    let mut assignments = vec![0usize; n];
+    let mut probabilities = vec![0.0; n];
+    for (i, row) in resp.iter().enumerate() {
+        let mut best = 0;
+        for (j, value) in row.iter().enumerate() {
+            if *value > row[best] {
+                best = j;
+            }
+        }
+        assignments[i] = best;
+        probabilities[i] = row[best];
+    }
+    // Printed order: descending weight, then smallest assigned case.
+    let mut smallest = vec![usize::MAX; clusters];
+    for (i, &c) in assignments.iter().enumerate() {
+        smallest[c] = smallest[c].min(i);
+    }
+    let mut order: Vec<usize> = (0..clusters).collect();
+    order.sort_by(|&a, &b| {
+        weights[b]
+            .partial_cmp(&weights[a])
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then_with(|| smallest[a].cmp(&smallest[b]))
+            .then_with(|| a.cmp(&b))
+    });
+    let mut relabel = vec![0usize; clusters];
+    for (position, &old) in order.iter().enumerate() {
+        relabel[old] = position;
+    }
+    let per_component = match kind {
+        Covariance::Full => width * (width + 1) / 2,
+        Covariance::Diagonal => width,
+        Covariance::Spherical => 1,
+    };
+    let parameters = (clusters - 1 + clusters * width + clusters * per_component) as f64;
+    Gmm {
+        weights: order.iter().map(|&old| weights[old]).collect(),
+        means: order.iter().map(|&old| means[old].clone()).collect(),
+        assignments: assignments.iter().map(|&c| relabel[c]).collect(),
+        probabilities,
+        log_likelihood,
+        bic: -2.0 * log_likelihood + parameters * (n as f64).ln(),
+        aic: -2.0 * log_likelihood + 2.0 * parameters,
+        iterations,
+        converged,
+    }
+}
+
+/// One DBSCAN clustering: labels `-1` for noise, else 0-based cluster ids in
+/// order of first core point.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Dbscan {
+    /// Cluster of every case (`-1` is noise).
+    pub assignments: Vec<i64>,
+    /// Whether the case is a core point.
+    pub core: Vec<bool>,
+    /// Number of clusters (noise excluded).
+    pub clusters: usize,
+    /// Number of noise cases.
+    pub noise: usize,
+    /// Number of core points.
+    pub core_count: usize,
+}
+
+impl Dbscan {
+    pub(crate) fn empty() -> Self {
+        Self {
+            assignments: Vec::new(),
+            core: Vec::new(),
+            clusters: 0,
+            noise: 0,
+            core_count: 0,
+        }
+    }
+}
+
+/// Density-based clustering (DBSCAN) of complete-case columns: a case is a
+/// core point when at least `min_points` cases (itself included) lie within
+/// Euclidean distance `epsilon`; `standardize` z-scores the variables first.
+/// The result is empty when there are no variables, no cases, the radius is
+/// not positive and finite, `min_points` is 0, or standardisation meets a
+/// constant variable.
+pub fn dbscan(
+    columns: &[&[f64]],
+    epsilon: f64,
+    min_points: usize,
+    standardize: bool,
+) -> Dbscan {
+    let n = columns.first().map_or(0, |column| column.len());
+    if columns.is_empty()
+        || n == 0
+        || min_points == 0
+        || !epsilon.is_finite()
+        || epsilon <= 0.0
+    {
+        return Dbscan::empty();
+    }
+    let points = points_of(columns);
+    let points = if standardize {
+        match standardised(&points) {
+            Some(points) => points,
+            None => return Dbscan::empty(),
+        }
+    } else {
+        points
+    };
+    let limit = epsilon * epsilon;
+    let neighbours: Vec<Vec<usize>> = points
+        .iter()
+        .enumerate()
+        .map(|(i, point)| {
+            points
+                .iter()
+                .enumerate()
+                .filter(|(j, other)| {
+                    *j == i || squared_distance(point, other) <= limit
+                })
+                .map(|(j, _)| j)
+                .collect()
+        })
+        .collect();
+    let core: Vec<bool> = neighbours.iter().map(|set| set.len() >= min_points).collect();
+    let core_count = core.iter().filter(|&&value| value).count();
+    let mut labels: Vec<Option<i64>> = vec![None; n];
+    let mut expanded = vec![false; n];
+    let mut next_id: i64 = 0;
+    for start in 0..n {
+        if labels[start].is_some() || !core[start] {
+            continue;
+        }
+        let id = next_id;
+        next_id += 1;
+        labels[start] = Some(id);
+        expanded[start] = true;
+        let mut queue: std::collections::VecDeque<usize> =
+            neighbours[start].iter().copied().collect();
+        while let Some(j) = queue.pop_front() {
+            if labels[j].is_none() {
+                labels[j] = Some(id);
+            }
+            if expanded[j] {
+                continue;
+            }
+            expanded[j] = true;
+            if core[j] {
+                queue.extend(neighbours[j].iter().copied());
+            }
+        }
+    }
+    let assignments: Vec<i64> = labels.iter().map(|label| label.unwrap_or(-1)).collect();
+    let noise = assignments.iter().filter(|&&label| label < 0).count();
+    Dbscan {
+        assignments,
+        core,
+        clusters: next_id as usize,
+        noise,
+        core_count,
+    }
+}
+
+/// One PAM (partitioning around medoids) solution, medoids in printed order.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Pam {
+    /// Medoid case index per cluster, printed order.
+    pub medoids: Vec<usize>,
+    /// Cluster index (0-based) of every case.
+    pub assignments: Vec<usize>,
+    /// Cases per cluster.
+    pub sizes: Vec<usize>,
+    /// Total dissimilarity to the assigned medoids.
+    pub total: f64,
+    /// Improving swaps applied after BUILD.
+    pub swaps: usize,
+}
+
+impl Pam {
+    pub(crate) fn empty() -> Self {
+        Self {
+            medoids: Vec::new(),
+            assignments: Vec::new(),
+            sizes: Vec::new(),
+            total: f64::NAN,
+            swaps: 0,
+        }
+    }
+}
+
+/// Total dissimilarity of every case to its nearest medoid.
+fn medoid_cost(dissimilarities: &[Vec<f64>], medoids: &[usize]) -> f64 {
+    dissimilarities
+        .iter()
+        .map(|row| {
+            medoids
+                .iter()
+                .map(|&m| row[m])
+                .fold(f64::INFINITY, f64::min)
+        })
+        .sum()
+}
+
+/// PAM k-medoids clustering of complete-case columns: Kaufman-Rousseeuw
+/// BUILD followed by improving SWAP exchanges under the chosen dissimilarity;
+/// `standardize` z-scores the variables first. The result is empty when
+/// there are no variables, no cases, `clusters` is 0 or exceeds the cases, or
+/// standardisation meets a constant variable.
+pub fn kmedoids_pam(
+    columns: &[&[f64]],
+    clusters: usize,
+    distance: Distance,
+    standardize: bool,
+) -> Pam {
+    let n = columns.first().map_or(0, |column| column.len());
+    if columns.is_empty() || n == 0 || clusters == 0 || clusters > n {
+        return Pam::empty();
+    }
+    let points = points_of(columns);
+    let points = if standardize {
+        match standardised(&points) {
+            Some(points) => points,
+            None => return Pam::empty(),
+        }
+    } else {
+        points
+    };
+    let dissimilarities: Vec<Vec<f64>> = points
+        .iter()
+        .map(|a| {
+            points
+                .iter()
+                .map(|b| dissimilarity(a, b, distance, false))
+                .collect()
+        })
+        .collect();
+    // BUILD: first medoid minimises the row total, then greedy additions.
+    let mut medoids: Vec<usize> = Vec::with_capacity(clusters);
+    {
+        let mut best: Option<(f64, usize)> = None;
+        for (i, row) in dissimilarities.iter().enumerate() {
+            let total: f64 = row.iter().sum();
+            if best.is_none_or(|(current, _)| total < current) {
+                best = Some((total, i));
+            }
+        }
+        medoids.push(best.expect("cases exist").1);
+        while medoids.len() < clusters {
+            let mut best: Option<(f64, usize)> = None;
+            for candidate in 0..n {
+                if medoids.contains(&candidate) {
+                    continue;
+                }
+                let mut trial = medoids.clone();
+                trial.push(candidate);
+                let total = medoid_cost(&dissimilarities, &trial);
+                if best.is_none_or(|(current, _)| total < current) {
+                    best = Some((total, candidate));
+                }
+            }
+            medoids.push(best.expect("a candidate exists").1);
+        }
+    }
+    // SWAP: exchange the medoid position for the best improving candidate.
+    let mut current = medoid_cost(&dissimilarities, &medoids);
+    let mut swaps = 0;
+    loop {
+        let mut best: Option<(f64, usize, usize)> = None;
+        for position in 0..medoids.len() {
+            for candidate in 0..n {
+                if medoids.contains(&candidate) {
+                    continue;
+                }
+                let mut trial = medoids.clone();
+                trial[position] = candidate;
+                let total = medoid_cost(&dissimilarities, &trial);
+                if best.is_none_or(|(best_total, _, _)| total < best_total) {
+                    best = Some((total, position, candidate));
+                }
+            }
+        }
+        match best {
+            Some((total, position, candidate)) if total < current - 1e-12 * (1.0 + current) => {
+                medoids[position] = candidate;
+                current = total;
+                swaps += 1;
+                if swaps >= 1000 {
+                    break;
+                }
+            }
+            _ => break,
+        }
+    }
+    let mut assignments = vec![0usize; n];
+    for (i, row) in dissimilarities.iter().enumerate() {
+        let mut best_position = 0;
+        let mut best_distance = f64::INFINITY;
+        for (position, &m) in medoids.iter().enumerate() {
+            if row[m] < best_distance {
+                best_distance = row[m];
+                best_position = position;
+            }
+        }
+        assignments[i] = best_position;
+    }
+    // Printed order: descending size, then smallest member case.
+    let mut sizes = vec![0usize; clusters];
+    let mut smallest = vec![usize::MAX; clusters];
+    for (i, &c) in assignments.iter().enumerate() {
+        sizes[c] += 1;
+        smallest[c] = smallest[c].min(i);
+    }
+    let mut order: Vec<usize> = (0..clusters).collect();
+    order.sort_by(|&a, &b| {
+        sizes[b]
+            .cmp(&sizes[a])
+            .then_with(|| smallest[a].cmp(&smallest[b]))
+            .then_with(|| a.cmp(&b))
+    });
+    let mut relabel = vec![0usize; clusters];
+    for (position, &old) in order.iter().enumerate() {
+        relabel[old] = position;
+    }
+    Pam {
+        medoids: order.iter().map(|&old| medoids[old]).collect(),
+        assignments: assignments.iter().map(|&c| relabel[c]).collect(),
+        sizes: order.iter().map(|&old| sizes[old]).collect(),
+        total: current,
+        swaps,
+    }
+}
+
+/// Silhouette widths of a given partition of the complete cases.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Silhouette {
+    /// Distinct labels present, ascending.
+    pub labels: Vec<usize>,
+    /// Cases per label, aligned with `labels`.
+    pub sizes: Vec<usize>,
+    /// Mean silhouette per label, aligned with `labels`.
+    pub means: Vec<f64>,
+    /// Silhouette of every case (singletons score 0).
+    pub values: Vec<f64>,
+    /// Mean silhouette over all cases.
+    pub overall: f64,
+}
+
+impl Silhouette {
+    pub(crate) fn empty() -> Self {
+        Self {
+            labels: Vec::new(),
+            sizes: Vec::new(),
+            means: Vec::new(),
+            values: Vec::new(),
+            overall: f64::NAN,
+        }
+    }
+}
+
+/// Silhouette widths of `labels` over complete-case columns under the chosen
+/// dissimilarity; `standardize` z-scores the variables first. The result is
+/// empty when there are no variables, fewer than two cases, the labels do not
+/// match the cases, fewer than two labels are present, or standardisation
+/// meets a constant variable.
+pub fn silhouette(
+    columns: &[&[f64]],
+    labels: &[usize],
+    distance: Distance,
+    standardize: bool,
+) -> Silhouette {
+    let n = columns.first().map_or(0, |column| column.len());
+    if columns.is_empty() || n < 2 || labels.len() != n {
+        return Silhouette::empty();
+    }
+    let points = points_of(columns);
+    let points = if standardize {
+        match standardised(&points) {
+            Some(points) => points,
+            None => return Silhouette::empty(),
+        }
+    } else {
+        points
+    };
+    let mut distinct: Vec<usize> = labels.to_vec();
+    distinct.sort_unstable();
+    distinct.dedup();
+    if distinct.len() < 2 {
+        return Silhouette::empty();
+    }
+    let dissimilarities: Vec<Vec<f64>> = points
+        .iter()
+        .map(|a| {
+            points
+                .iter()
+                .map(|b| dissimilarity(a, b, distance, false))
+                .collect()
+        })
+        .collect();
+    let position_of = |label: usize| {
+        distinct
+            .iter()
+            .position(|value| *value == label)
+            .expect("label is distinct")
+    };
+    let mut values = vec![0.0; n];
+    for i in 0..n {
+        let own = position_of(labels[i]);
+        let mut own_total = 0.0;
+        let mut own_count = 0usize;
+        let mut other_totals = vec![0.0; distinct.len()];
+        let mut other_counts = vec![0usize; distinct.len()];
+        for (j, &label) in labels.iter().enumerate() {
+            if j == i {
+                continue;
+            }
+            let group = position_of(label);
+            if group == own {
+                own_total += dissimilarities[i][j];
+                own_count += 1;
+            } else {
+                other_totals[group] += dissimilarities[i][j];
+                other_counts[group] += 1;
+            }
+        }
+        if own_count == 0 {
+            values[i] = 0.0;
+            continue;
+        }
+        let a = own_total / own_count as f64;
+        let mut b = f64::INFINITY;
+        for group in 0..distinct.len() {
+            if group != own && other_counts[group] > 0 {
+                b = b.min(other_totals[group] / other_counts[group] as f64);
+            }
+        }
+        let scale = a.max(b);
+        values[i] = if scale > 0.0 { (b - a) / scale } else { 0.0 };
+    }
+    let mut sizes = vec![0usize; distinct.len()];
+    let mut sums = vec![0.0; distinct.len()];
+    for (i, &label) in labels.iter().enumerate() {
+        let group = position_of(label);
+        sizes[group] += 1;
+        sums[group] += values[i];
+    }
+    let means: Vec<f64> = sums
+        .iter()
+        .zip(&sizes)
+        .map(|(sum, size)| sum / *size as f64)
+        .collect();
+    let overall = values.iter().sum::<f64>() / n as f64;
+    Silhouette {
+        labels: distinct,
+        sizes,
+        means,
+        values,
+        overall,
+    }
 }

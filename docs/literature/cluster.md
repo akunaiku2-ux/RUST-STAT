@@ -114,6 +114,127 @@ Ward merges are cases 15+29 at height 2.2912878474779204, then 17+26, then
   undefined.
 - Weighted cases: a reason in every cell.
 
+## P2 additions (C-213)
+
+Four further methods join the P1 pair under the same shared conventions
+(complete cases, one `variables` role, no case weights, split groups, optional
+`standardize`): `general.cluster.gmm`, `general.cluster.dbscan`,
+`general.cluster.kmedoids_pam`, and `general.cluster.silhouette_validation`.
+
+### Gaussian mixtures (`general.cluster.gmm`)
+
+A finite mixture of Gaussians fitted by expectation-maximisation
+(Dempster, Laird & Rubin 1977) to the (optionally standardised) complete
+cases. The requested number of components is option `clusters` (default 2,
+at least 1, at most the number of cases); the covariance structure is option
+`covariance` (default `full`; also `diagonal` and `spherical`, one variance
+per component). Initial responsibilities come from the deterministic k-means
+solution of the P1 method; each M-step refits weights, means, and covariances
+from the responsibilities, and each E-step recomputes responsibilities from
+log-densities (Cholesky factors, log-sum-exp normalisation). A relative ridge
+of 1e-6 of the mean diagonal (scaled ×100 until the factorisation succeeds)
+keeps covariances positive definite. Iterations stop when the
+log-likelihood change is at most 1e-10 * (1 + |log-likelihood|), after at most
+500 cycles. Components print in descending weight order (ties by smallest
+assigned case). Output tables: `cases`; `summary` (components, log-likelihood,
+BIC, AIC, iterations, converged yes/no; parameter counts are k - 1 weights,
+k * p means, and k * p(p + 1)/2, k * p, or k covariance parameters for
+full/diagonal/spherical); `components` (weight, hard-assignment size);
+`means` (one column per variable, analysed scale); `assignments` (component,
+largest responsibility as probability).
+
+Fixture: two four-point squares (0,0), (1,0), (0,1), (1,1) and the same
+shifted by (10,10). Every covariance type recovers means (0.5, 0.5) and
+(10.5, 10.5) with weights 0.5 and log-likelihood -17.1578390867992 (densities
+use the ridge 0.25 + 2.5e-7); BIC is 57.18953513207659 (full),
+53.03065204871692 (diagonal), and 48.87176896535725 (spherical) at n = 8.
+One component is the single-Gaussian fit at the grand mean.
+
+### DBSCAN (`general.cluster.dbscan`)
+
+Density-based clustering (Ester et al. 1996) on Euclidean distances of the
+(optionally standardised) complete cases. Radius epsilon (option `epsilon`,
+default 1.0, must be positive) and `min_points` (default 5, at least 1)
+define core points: a case is core when at least `min_points` cases including
+itself lie within epsilon. Clusters expand breadth-first from the first
+unclaimed core point in dataset order; a border point joins the first cluster
+that reaches it, and unreached non-core cases are noise. Output tables:
+`cases`; `summary` (clusters excluding noise, noise cases, core points);
+`assignments` (cluster number, 0 for noise, and kind core/border/noise).
+Clusters print in discovery order.
+
+Fixture: the six P1 points plus (20,20), at epsilon = 2.6 and
+`min_points` = 2, give clusters {1,2,3} and {4,5,6} with case 7 noise and
+the six fixture points core — the labels scikit-learn's DBSCAN prints for
+the same data. With `min_points` = 5 every case is noise.
+
+### PAM k-medoids (`general.cluster.kmedoids_pam`)
+
+Partitioning around medoids under the chosen dissimilarity (option
+`distance`, default `euclidean`; `manhattan` also offered) on the optionally
+standardised complete cases. BUILD picks the medoid minimising the total
+dissimilarity, then greedily adds the case that most reduces the total;
+SWAP repeatedly applies the single best improving exchange of a medoid for a
+non-medoid (ties keep the earliest pair) until none improves the total
+dissimilarity (sum over cases of the distance to the assigned medoid).
+Medoids print in descending cluster size order (ties by smallest member
+case). Output tables: `cases`; `summary` (clusters, total dissimilarity,
+swaps applied after BUILD); `medoids` (medoid case number, size);
+`assignments` (cluster of the nearest medoid; ties go to the earlier printed
+medoid).
+
+Fixtures: the line 1, 2, 3, 10, 11, 12 with k = 2 (Euclidean or Manhattan)
+give medoids at cases 2 and 5, sizes 3 and 3, total dissimilarity 4 after
+1 swap; k = 1 gives the case-3 medoid with total 27. The six P1 points with
+k = 2 give medoids at cases 1 and 5, total dissimilarity 6.0 after 1 swap,
+and assignments {1,2,3} / {4,5,6} (recomputed independently in Python/NumPy).
+
+### Silhouette validation (`general.cluster.silhouette_validation`)
+
+Silhouette widths (Rousseeuw 1987) of a given partition: the `partition`
+role takes one further variable of any type whose distinct values on the
+complete cases are the clusters (it must differ from the analysis
+variables). For each case, a is the mean dissimilarity (option `distance`,
+default `euclidean`) to its own cluster and b the smallest mean dissimilarity
+to another cluster; the width is (b - a) / max(a, b), and a singleton cluster
+scores 0. At least two clusters among the complete cases are needed.
+Output tables: `cases` (complete cases also require a partition value);
+`summary` (clusters present, overall mean silhouette); `clusters` (partition
+value, size, mean silhouette); `assignments` (partition value, silhouette).
+
+Fixture: the pairs (0,0), (0,2) and (10,0), (10,2) give every width
+(3 + sqrt(26)) / (5 + sqrt(26)) = 0.8019609728144304 under Euclidean distance
+(the value scikit-learn's `silhouette_samples` prints), and 9/11 under
+Manhattan. A lone third group scores 0.
+
+### Edge cases (P2)
+
+- GMM/PAM: `clusters` below 1 is a validation error; above the number of
+  complete cases it is undefined with a reason. A constant variable with
+  `standardize` is undefined with a reason.
+- DBSCAN: epsilon not positive or `min_points` below 1 are validation
+  errors. Standardising a constant variable is undefined with a reason;
+  `min_points` above the case count simply leaves every case noise.
+- Silhouette: a missing partition variable, or one duplicating an analysis
+  variable, is a validation error. Fewer than two clusters among the complete
+  cases, or fewer than two complete cases, is undefined with a reason.
+- Weighted cases: a reason in every statistic cell, as in P1.
+
+## References (P2 additions)
+
+- Dempster, A. P., Laird, N. M., & Rubin, D. B. (1977). Maximum likelihood
+  from incomplete data via the EM algorithm. Journal of the Royal Statistical
+  Society: Series B (Methodological), 39, 1-22.
+- Ester, M., Kriegel, H.-P., Sander, J., & Xu, X. (1996). A density-based
+  algorithm for discovering clusters in large spatial databases with noise.
+  In Proceedings of the 2nd International Conference on Knowledge Discovery
+  and Data Mining (pp. 226-231). ACM.
+- Park, H.-S., & Jun, C. H. (2009). A simple and fast algorithm for K-medoids
+  clustering. Expert Systems with Applications, 36, 3336-3341.
+- Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation
+  and validation of cluster analysis. Journal of Computational and Applied
+  Mathematics, 20, 53-65.
+
 ## References
 
 - Hartigan, J. A., & Wong, M. A. (1979). Algorithm AS 136: A k-means clustering
