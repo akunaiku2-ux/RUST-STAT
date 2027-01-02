@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 560" width="620" height="560" role="img" aria-labelledby="t d">
   <title id="t">Piramida prioritas katalog Nalar</title>
-  <desc id="d">Piramida prioritas registri 882 metode Nalar. Dasar P1 uda penuh jalan warna mint, 143 dari 143. Tengah P2 baru siapin 45 dari 313, dan puncak P3 masih diem aja, ditandai bayangan merah muda buat yang belum jalan. Angkanya ngikutin dokumen status tulisan mesin.</desc>
+  <desc id="d">Piramida prioritas 882 metode Nalar. P1 di dasar uda penuh, 143 dari 143, warna mint. P2 baru 45 dari 313. P3 masih kosong, nunggu. Yang bayang merah muda artinya belum jalan. Angkanya ikut dokumen status tulisan mesin.</desc>
   <style>
     text { font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; }
     .ink { fill: #17242E; }

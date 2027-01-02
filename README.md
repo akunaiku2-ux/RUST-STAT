@@ -14,16 +14,16 @@
 
 ## Cerita pembuka
 
-Coba bayang, kau cuma butuh satu uji-t, tapi harus buka tiga aplikasi dulu. Palak kali, kan? Nalar lahir dari capeknya urusan kayak gitu. Cita-citanya jelas, cara kerja SPSS, EViews, Stata, dan SmartPLS 4 tinggal satu jendela, ditulis penuh di Rust, berdiri di Windows tanpa izin jaringan dan tanpa server data. Semua angka tinggal di komputer kelen, paten kali.
+Jadi gini. Mau satu uji-t doang, tapi harus buka tiga aplikasi. Kan ribet, palak kali. Nah, Nalar ini dibikin persis buat itu. Ceritanya mau kayak SPSS, EViews, Stata, sama SmartPLS 4, tapi tinggal satu jendela, penuh Rust, jalan di Windows. Gak minta jaringan, gak ada server data. Hitungannya tinggal di komputer kelen, gak kemana-mana.
 
-Daftar metodenya panjang, 882 buah, dibayangin aja kayak tumpukan amplop di rak. Yang uda kebuka, 188, uda bales pake angka dan tabel; sisanya masih nunggu giliran, selow aja. Nol karangan. Tiap klaim di repo ini wajib bawa berkas bukti, penjaganya jalan otomatis di CI, gak kaleng-kaleng.
+Tapi ada satu masalah. Daftar metodenya 882 buah, gak mungkin jadi dalam semalam. Baru 188 yang jalan, 694 lagi nunggu. Yaudah, sambil nunggu, liat dulu aja yang uda ada. Nol karangan di sini. Mau ngomong apa harus bawa berkas bukti, penjaganya jalan sendiri di CI.
 
 > [!IMPORTANT]
-> Nalar masih bocah. Belum ada instalator resmi, belum ada tanda tangan digital, dan paket Nightly sekarang baru bawa jendela awalnya, bukan seluruh mesinnya. Mau nyoba, gas, cicip pelan-pelan; skripsi kelen tunggu alat yang uda teruji dulu.
+> Eh tapi bentar. Nalar masih bocah, serius. Belum ada instalator, belum ada tanda tangan digital, Nightly sekarang cuma bawa jendela awalnya doang, belum seluruh mesinnya. Mau nyoba boleh, tapi skripsi kelen jangan diserahin ke sini dulu, nanti nyesel.
 
 ## Alur kerja
 
-Siklikan kerja di Nalar gini. Permintaan keluar dari jendela, mampir ke `stat-api`, nanya ke `stat-data`, pulangnya bawa hasil yang siap dibaca. Tak usah ribet, alurnya sejelas itu.
+Ceritanya gini. Kau minta sesuatu, permintaannya jalan ke `stat-api`, nanya ke `stat-data`, terus balik bawa hasil. Selesai. Gak ada muter-muter.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/arch-dark.svg">
@@ -31,9 +31,9 @@ Siklikan kerja di Nalar gini. Permintaan keluar dari jendela, mampir ke `stat-ap
   <img src=".github/assets/arch-light.svg" alt="Peta alur kerja Nalar dari nalar.exe melalui stat-api dan stat-data menuju stat-methods, dengan xtask ronda di baris bawah">
 </picture>
 
-Kurva pertama yang kau tengok di layar itu napasnya 882 metode. Sisanya nyusul satu-satu, gak ada yang disuruh lari.
+Kurva pertama yang muncul di layar itu bagian dari 882 metode yang pengin masuk semua. Sisanya nyusul pelan-pelan, gak usah dikejar.
 
-Di baris bawah ada penjaga yang ronda tiap malam. Dia ketuk `purity`, pastiin tak ada bahasa asing nyusup ke gudang, terus taruh paket portabel di depan pintu `nightly`. Kalau ada kesalahan, ditinggal di depan pintu, bukan diselipin di bawah kasur.
+Di baris bawah ada penjaganya. Kerjaannya ronda, ketuk `purity`, pastiin gak ada bahasa asing nyusup, terus taruh paket portabel di depan pintu `nightly`. Kalau ada yang salah ya ditinggal aja di depan pintu, gak diselipin ke bawah kasur.
 
 | Mau ngecek apa | Perintah |
 | --- | --- |
@@ -45,7 +45,7 @@ Di baris bawah ada penjaga yang ronda tiap malam. Dia ketuk `purity`, pastiin ta
 
 ## Bidang kerja
 
-Empat pekerjaan jalan serentak di dapur ini, tiap pekerjaan pegang pintu sendiri.
+Empat pekerjaan bareng di sini, masing-masing pegang pintu sendiri.
 
 | Bidang | Isi sekarang | Yang masih nunggu |
 | --- | --- | --- |
@@ -60,13 +60,13 @@ Empat pekerjaan jalan serentak di dapur ini, tiap pekerjaan pegang pintu sendiri
   <img src=".github/assets/shelf-light.svg" alt="Rak amplop metode, 188 dari 882 uda kebuka, kira-kira satu dari lima">
 </picture>
 
-Raknya bukan pajangan, cak kau tengok sendiri. Amplop warna langit uda kebuka dan bales pake angka, kira-kira satu dari lima; sisanya nunggu giliran dengan tenang di warna pasir.
+Raknya beneran ada, bukan pajangan doang. Warna langit itu uda kebuka, uda bales pake angka. Warna pasir masih nunggu giliran. Gitu aja.
 
-Status lengkapnya ada di [docs/STATUS.md](docs/STATUS.md), tulisan mesin, bukan tulisan tangan.
+Status lengkapnya di [docs/STATUS.md](docs/STATUS.md). Tulisan mesin, jadi gak bisa digodain.
 
 ## Tempo gerak
 
-Nalar punya tempo sendiri. Enam token durasi di [docs/design/motion.md](docs/design/motion.md) bikin tiap goyangan dapat jatah waktu yang sama, sekecil apa pun, biar UI gak tersentak kek orang kaget.
+Nalar gak gerak asal-asalan kok. Ada enam token durasi, catatannya di [docs/design/motion.md](docs/design/motion.md), tiap goyangan jatah waktunya sama. Kecil-kecil gitu, tapi kalau gak diratain bakal ada yang tersentak.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/motion-dark.svg">
@@ -74,11 +74,11 @@ Nalar punya tempo sendiri. Enam token durasi di [docs/design/motion.md](docs/des
   <img src=".github/assets/motion-light.svg" alt="Tempo gerak, enam token durasi dari instant sampai maximum">
 </picture>
 
-Playhead lari menyusuri garis waktu, bar keisi pas tempo lewat, dari kedipan instant sampai tirai maximum. Gerak kilat sama gerak panjang akhirnya satu irama, aman lah.
+Playhead larinya dari kiri ke kanan, bar keisi pas dia lewat, dari instant sampai maximum. Kacau dikit aja gak ada. Aman.
 
 ## Spesifikasi
 
-Angka-angka aslinya, apa adanya, tak usah dibungkus-bungkus.
+Ini angka aslinya, tak usah dibumbuin.
 
 | Hal | Nilai |
 | --- | --- |
@@ -92,7 +92,7 @@ Angka-angka aslinya, apa adanya, tak usah dibungkus-bungkus.
 
 ## Keamanan dan privasi
 
-Nalar maunya duduk manis dengan tangan terlipat. Tanpa jaringan, tanpa telemetri, tak bagi-bagi apa pun ke luar; semua hitung tinggal di perangkat kelen. Kalau ketemu input yang tak yakin, dia milih gagal cepat, bukan nebak pelan-pelan.
+Bagian ini penting, baca beneran. Nalar gak konek internet. Bukan cuma gak minta, gak ada sama sekali. Gak ada telemetri, gak ada yang ngirim data kemana-mana, semua hitungan tinggal di komputer kelen. Kalau ketemu input aneh, dia milih gagal langsung, gak nebak pelan-pelan.
 
 | Kebijakan | Fakta |
 | --- | --- |
@@ -102,11 +102,11 @@ Nalar maunya duduk manis dengan tangan terlipat. Tanpa jaringan, tanpa telemetri
 | Verifikasi unduhan | cocokkan SHA-256 sama `SHA256SUMS` sebelum dijalanin |
 
 > [!WARNING]
-> Paket Nightly belum ditandatangani. Smart App Control yang lagi aktif bisa langsung nolak berkasnya tanpa nawarin tombol Run anyway. Jalur cek yang aman ada di [docs/TESTING.md](docs/TESTING.md), baca dulu, jangan asal klik.
+> Nightly belum ditandatangani. Jadi Smart App Control bisa aja langsung nolak berkasnya, gak nawarin tombol Run anyway sama sekali. Cara ceknya ada di [docs/TESTING.md](docs/TESTING.md), singkat doang kok, baca dulu lah sebelum panik.
 
 ## Menjalankan
 
-Semua pintu dibuka lewat `xtask`; mulai dari `help`, sisanya bakal kenalan sendiri sama kau.
+Semua lewat `xtask`. Buka `help` dulu, sisanya ketemu sendiri.
 
 ```bash
 cargo xtask help          # peta seluruh perintah
@@ -115,23 +115,23 @@ cargo xtask purity all    # kemurnian sumber dan dependensi
 cargo xtask ci guard      # penjaga batas jalur kerja
 ```
 
-Rakit biner sendiri cukup satu target, tak usah ribet.
+Mau rakit sendiri? Satu target aja cukup.
 
 ```bash
 cargo xtask exe --target x86_64-pc-windows-msvc --release
 ```
 
-Nggak mau rakit? Mampir aja ke halaman [Releases](https://github.com/akunaiku2-ux/RUST-STAT/releases/tag/nightly), unduh berkas sesuai arsitektur komputer kelen, terus cocokkan hash-nya sebelum dibuka. Gampang, kan?
+Gak mau rakit? Ya unduh aja di halaman [Releases](https://github.com/akunaiku2-ux/RUST-STAT/releases/tag/nightly), ambil yang sesuai arsitektur komputer kelen, terus cocokkan hash-nya dulu. Serius, cocokkan dulu, jangan asal klik.
 
 ```powershell
 Get-FileHash .\Nalar-nightly-win-x64.exe -Algorithm SHA256
 ```
 
-Nilai yang keluar harus sama persis sama barisnya di `SHA256SUMS`. Mode portabel aktif kalau berkas `portable.mode` ada di samping `Nalar.exe`, atau kalau argumen `--portable` dipake; data ngumpul di `NalarData` sebelahnya, aman lah. Tanpa penanda itu, pengaturan numpang di `%APPDATA%\Nalar` dan simpan-otomatis di `%LOCALAPPDATA%\Nalar`.
+Nilainya harus sama persis sama barisnya di `SHA256SUMS`. Mau portabel? Taruh berkas `portable.mode` di samping `Nalar.exe`, atau pake argumen `--portable`, nanti data ngumpul di `NalarData` sebelahnya. Gak ada penandanya? Ya pengaturan numpang di `%APPDATA%\Nalar`, autosave di `%LOCALAPPDATA%\Nalar`. Gitu doang.
 
 ## Etika angka
 
-Angka juga punya adat di tongkrongan ini. Metode baru tak boleh ngomong sebelum rujukan dan data uji setuju, dan satu laporan rujukan gagal aja cukup buat mampetin loncatannya.
+Metode baru di sini gak bisa langsung ngomong. Harus nunggu rujukan sama data uji setuju dulu. Rujukannya gagal sekali aja, langsung dihentiin. Gak ada negosiasi.
 
 ```bash
 cargo xtask registry-check   # jumlah ID dan status katalog
@@ -139,7 +139,7 @@ cargo xtask schemas-check    # kesegaran skema kontrak
 cargo xtask status           # dokumen status turunan
 ```
 
-Buku besar metodenya kebuka di [docs/progress/LEDGER-METHODS.md](docs/progress/LEDGER-METHODS.md), sumber bacaannya di [docs/literature/](docs/literature/). Pelanggaran rujukan dikasih label `reference-failure`, dan sesumbar tanpa bukti bukan budaya sini.
+Buku besarnya terbuka di [docs/progress/LEDGER-METHODS.md](docs/progress/LEDGER-METHODS.md), sumber bacanya di [docs/literature/](docs/literature/). Yang pelanggar rujukan dikasih label `reference-failure`. Sesumbar tanpa bukti? Gak ada kursinya di sini.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/pyramid-dark.svg">
@@ -147,11 +147,11 @@ Buku besar metodenya kebuka di [docs/progress/LEDGER-METHODS.md](docs/progress/L
   <img src=".github/assets/pyramid-light.svg" alt="Piramida prioritas katalog, P1 143 dari 143, P2 45 dari 313, P3 0 dari 426">
 </picture>
 
-Piramidanya jujur, gak pake polesan. P1 uda penuh jalan warna mint, P2 baru siapin 45 dari 313, dan P3 masih diem aja; bayangan merah muda tandanya yang masih nunggu. Angkanya ngikutin [docs/STATUS.md](docs/STATUS.md) tulisan mesin, bukan selera.
+Piramidanya jujur sih. P1 uda penuh, P2 baru 45 dari 313, P3 masih kosong total. Yang bayang merah muda itu tandanya masih nunggu. Angkanya ngikutin [docs/STATUS.md](docs/STATUS.md) tulisan mesin, bukan selera.
 
 ## Dokumen dan atribusi
 
-Arsipnya rapi; ambil yang paling sering ditanya duluan.
+Dokumen-dokumennya di bawah, ambil yang perlu aja.
 
 | Dokumen | Isi |
 | --- | --- |
@@ -165,9 +165,9 @@ Arsipnya rapi; ambil yang paling sering ditanya duluan.
 | [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) | aturan sumbangsih dan laporan celah |
 
 <details>
-<summary>Aturan sumbangsih, sekali baca langsung ngerti</summary>
+<summary>Aturan sumbangsih, singkat doang</summary>
 
-Kode harusnya Rust doang. YAML cuma boleh di `.github/` dan cuma manggil `cargo xtask`. Commit ikut Conventional Commits, satu jalur kerja satu pemilik sesuai peta di `.github/ownership.toml`. CI wajib hijau sebelum PR dibaca. Data uji cuma sintetis atau publik berlisensi jelas. Laporan celah keamanan lewat [SECURITY.md](SECURITY.md), bukan Issue publik.
+Kode harus Rust. YAML cuma boleh di `.github/` dan cuma manggil `cargo xtask`. Commit ikut Conventional Commits. Satu jalur kerja satu pemilik, petanya di `.github/ownership.toml`. CI gak hijau, PR gak dibaca. Data uji cuma sintetis atau publik berlisensi jelas. Celah keamanan lewat [SECURITY.md](SECURITY.md), bukan Issue publik.
 
 </details>
 
@@ -183,22 +183,22 @@ Kode harusnya Rust doang. YAML cuma boleh di `.github/` dan cuma manggil `cargo 
 
 ## Kejujuran kecil
 
-- Belum ada rilis stabil; tag `nightly` bisa ganti isi tanpa ba-bi-bu.
-- Isi paket Nightly baru jendela awal, bukan antarmuka statistik komplit.
-- 188 dari 882 metode uda jalan; PLS-SEM, CB-SEM, ekonometrika deret waktu, sama inferensi kausal masih nunggu di rak.
-- Verifikasi referensi numerik belum jalan; hasil mesin belum dibandingin sama referensi pihak ketiga.
+- Belum ada rilis stabil. Tag `nightly` bisa ganti isi kapan aja, gak ada pengumuman.
+- Isi Nightly baru jendela awal, belum antarmuka statistik komplit.
+- 188 dari 882 metode uda jalan. PLS-SEM, CB-SEM, ekonometrika deret waktu, inferensi kausal? Masih nunggu.
+- Verifikasi referensi numerik belum jalan, hasil mesin belum dibandingin sama referensi pihak ketiga.
 
 ## Menyumbang
 
-Pintunya kebuka buat siapa pun yang bawa kopi sama kesabaran. Bujang lah kalau mau ikut, aturannya gampang.
+Mau ikut? Silakan, aturannya gampang.
 
-- Fork, terus bikin branch sesuai jalur kerja (`core/`, `app/`, `platform/`, `methods/`).
-- Rust buat kode; YAML cuma di `.github/` dan cuma manggil `cargo xtask`.
-- Conventional Commits; CI wajib hijau sebelum PR dibaca, jangan cemen.
-- Rincian lengkapnya nunggu di [CONTRIBUTING.md](CONTRIBUTING.md).
+- Fork dulu, bikin branch sesuai jalur kerja (`core/`, `app/`, `platform/`, `methods/`).
+- Kode Rust, YAML cuma di `.github/` dan cuma manggil `cargo xtask`.
+- Conventional Commits, CI wajib hijau dulu sebelum PR dibaca.
+- Sisanya di [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
-Kalau nanti malam kau buka jendela ini terus angkanya uda rapi berbaris, berarti paketnya uda masuk. Sekarang gantian kau yang megang keyboard, jalanin satu perintah, terus satu lagi. Selow, gas.
+Ya udah, segitu aja curhatnya. Kalau nanti angkanya uda rapi di layar, gantian kelen megang keyboard. Satu perintah, terus satu lagi, jangan nunggu disuruh.
 
 [Apache-2.0](LICENSE) · [Releases](https://github.com/akunaiku2-ux/RUST-STAT/releases) · [Laporan keamanan](SECURITY.md)
