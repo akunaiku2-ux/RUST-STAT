@@ -2324,3 +2324,53 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   diwajibkan. Source dipertahankan dalam riwayat `d57c261`/`6395376`; pelepasan dari tip berikutnya
   mengisolasi pembanding Winsafe, bukan menghapus bukti gagal. Belum ada framework terpilih,
   `APP-0002`, acceptance, atau status DONE.
+
+## 2026-12-22 UTC (session date; observed GitHub 2027-01-02 UTC), A-009 pembanding Winsafe
+
+### Perbaikan lint dan smoke native, termasuk kegagalan antara
+
+- Head awal Winsafe `d0ac38f9a45e126943f773c2e36d162e7a1376b5` tetap FAIL: guard `53285424106`
+  hanya melaporkan `libloading 0.8.9`; CI `53285421591` juga menemukan dead-code `Intent`, `reduce`,
+  dan `UnavailableHost`. Test workspace, rustfmt, dan doc saat itu PASS bukan bukti window/UIA/G1–G12.
+  `3d0b3c0` memindahkan model/host ke library dan memakai kontrak tersebut dari `main` tanpa lint
+  suppression. Lockfile tidak berubah.
+- Smoke native ditambahkan hanya pada `cfg(test)` dengan timeout 10 detik dan hasil worker wajib
+  sebelum close. Head `f11327b` gagal compile pada x64 `53287111662` dan ARM64 `53287113781`:
+  `E0505` karena closure menangkap `window` yang dipinjam serta `unused_assignments`; window belum
+  terbuka. `6caf6ae` memperbaiki ownership, lalu x64 `53287377272` dan ARM64 `53287379843` lulus
+  3/3 test tetapi masih menyisakan warning polling. `d3a1dc8` membersihkan warning; paket Linux
+  `53287633795` lulus 2/2 dan kedua Windows `53287635944`/`53287638292` lulus 3/3 dengan nol finding.
+- CI `d3a1dc8` `53287878066` membuktikan dead-code hilang: clippy Linux/Windows, test workspace,
+  dan doc PASS. Run itu tetap FAIL pada `libloading` dan dua rustfmt. Autofix `53288979940` SUCCESS
+  menghasilkan `e7b81acba0a7bc4b7a7c2c87e8a23f601556c834`; delta bot hanya mengurutkan impor dan
+  memformat static. Follow-up otomatis `53289217460`/`53289219668` kemudian cancelled oleh concurrency
+  ketika dispatch manual exact-head dibuat; keduanya tidak dihitung sebagai bukti kode merah/hijau.
+
+### Bukti exact-head `e7b81ac` dan batasnya
+
+- Linux `53289275245` SUCCESS: perintah paket tanpa filter nama menjalankan 2 passed, 0 failed,
+  0 filtered out. ARM64 `53289280564` SUCCESS: 3 passed, 0 failed, 0 filtered out, termasuk smoke
+  native; verifier membaca satu file artefak umum dan tidak menemukan `smoke.png`/screenshot.
+- x64 `53289278017` attempt 1 menjalankan 3/3 test berhasil tetapi overall FAIL setelah upload pada
+  download artefact `dev-windows-x64` (`Artifact not found`) dan verifier yang tidak menemukan path.
+  Satu `gh run rerun --failed` pada SHA sama menghasilkan attempt 2 SUCCESS: 3 passed, 0 failed,
+  0 filtered out, nol finding, dan `verified 1 general files; no smoke.png and no screenshot artifact`.
+  Attempt 1 tetap disimpan di `target/a009-winsafe-x64-e7b81ac-attempt1-*`; tidak ada retry kedua.
+- Smoke tersebut membuka window nyata, menunggu kontrol visible, mengirim pesan tombol Win32 melalui
+  `trigger_click`, membaca label `Count: 1`, memeriksa state reducer akhir, dan close bersih. Ini
+  bukan klien UIA, input fisik, screen reader, screenshot, benchmark rendering, atau bukti lengkap
+  G2/G3/G8/G9/G11. Hook auto-close hanya ada pada `cfg(test)`; binary produksi tidak diberi auto-close.
+- CI exact-head `53289283314` FAIL hanya pada purity `libloading 0.8.9` setelah rustfmt, clippy
+  Linux/Windows, test workspace (502,3 s), doc, dan lockfile PASS. Job Windows penuh x64/ARM64
+  diskip setelah fast FAIL. Guard `53289285944` FAIL dengan satu finding yang sama pada 340 paket
+  per target Windows; ownership/source/schema/ledger/quality/lint lainnya PASS. Tidak ada finding
+  tambahan yang dilaporkan untuk paket Winsafe, tetapi guard gabungan tetap merah.
+- Lockfile final tetap 532 paket, SHA-256
+  `c0b4e972917e081babd836c6f2bb83ea6ebb99457dc9b453b833d377d657e48b`; entri `winsafe 0.0.29`
+  tanpa dependensi. Audit exact-tag memisahkan link sistem default dari fitur opsional `raw-dylib`.
+  Tidak ada klaim hosted raw-dylib/exhaustive external features. Package test bukan `purity exe`
+  binary produksi, dan run A-009 ini tidak menjalankan `cargo deny`; G1/G5 tidak diklaim lulus.
+- Perbandingan tiga kandidat dan seluruh batas bukti ditulis di `docs/research/rust-windows-ui.md`.
+  Source eframe referensi `app/nalar-prototype` serta driver UIA tidak diubah oleh kandidat Winsafe.
+  Tidak ada framework dipilih, APP-0002 dibuat, exception supply-chain, feature trimming, pelemahan
+  guard, acceptance, atau status DONE. A-009 tetap IN_PROGRESS.

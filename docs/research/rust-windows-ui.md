@@ -136,3 +136,64 @@ Disposition: Xilem remains blocked in the required merged workspace despite the 
 Windows package-test passes. Its source remains in Git history at `d57c261`/`6395376`; removing it
 from a later tip only isolates the next candidate and does not erase these failed results. No
 framework is selected and `APP-0002` is not created.
+
+## A-009 hosted evidence — Winsafe native-control comparison
+
+Session date 2026-12-22 UTC; observed GitHub 2027-01-02 UTC. The final code-evidence head for this
+iteration is `e7b81acba0a7bc4b7a7c2c87e8a23f601556c834`. It follows the initial Winsafe prototype,
+a library-target lint fix, a bounded native smoke test, and formatting autofix
+[53288979940](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53288979940). Earlier red
+heads and the x64 artifact retry are retained in `docs/progress/JOURNAL.md`; they are not hidden by
+the final results below.
+
+### Exact-package and architecture audit
+
+- Exact tag `v0.0.29` resolves to upstream commit
+  `71ed88c2a0d18b03ee452f6d4261f4c22f443483`. Its manifest declares MIT, Rust 1.87, edition 2024,
+  no package dependencies, `gui = ["comctl", "uxtheme"]`, and a separate optional `raw-dylib`
+  feature. The prototype pins `=0.0.29` and selects `gui`; it does not enable `raw-dylib`.
+- Exact-tag `src/macros/ffis.rs` uses ordinary system `#[link]` attributes by default and
+  `kind = "raw-dylib"` only with that feature. This static branch audit is not a hosted raw-dylib
+  result or an exhaustive all-external-features pass.
+- The lockfile at the code-evidence head has 532 packages and SHA-256
+  `c0b4e972917e081babd836c6f2bb83ea6ebb99457dc9b453b833d377d657e48b`. Its `winsafe 0.0.29`
+  entry has `dependencies = []`; `winsafe-prototype 0.1.0` depends on it. The merged lockfile still
+  contains the existing eframe/wgpu graph, so a merged-workspace finding must not be attributed to
+  Winsafe without a dependency path.
+- The reducer and `HostServices` contract are in the library target. `main` calls `run_with_host`;
+  Windows uses `WinsafeHost`, while non-Windows uses `UnavailableHost`. Win32 controls and messages
+  are confined to the native adapter. This is a small counter prototype, not the complete shell or
+  the complete `HostServices` surface required by G6.
+
+### Hosted results at `e7b81ac`
+
+| Run | Result | Exact evidence and boundary |
+|---|---|---|
+| Linux [53289275245](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53289275245) | SUCCESS | Unfiltered `cargo test --package winsafe-prototype`: 2 passed, 0 failed, 0 filtered out. Native Windows code is not compiled into this lane. |
+| Windows x64 [53289278017](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53289278017), attempt 2 | SUCCESS | Unfiltered package test: 3 passed, 0 failed, 0 filtered out; zero test findings. Stored-artifact verification read one general file and found no `smoke.png` or screenshot artifact. Attempt 1 also passed all three tests but the overall run failed when the artifact download reported `Artifact not found`; it is not counted as the successful run. |
+| Windows ARM64 [53289280564](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53289280564) | SUCCESS | Unfiltered package test: 3 passed, 0 failed, 0 filtered out; zero test findings. One general artifact file was verified; no `smoke.png` or screenshot artifact. |
+| CI [53289283314](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53289283314) | FAIL | rustfmt, clippy on Linux and Windows x64, whole-workspace test, doc, and lockfile checks pass. `purity deps` fails on `libloading 0.8.9` prebuilt test DLLs. Both full Windows CI jobs are skipped after `ci-fast` fails; this is not a full Windows CI pass. |
+| Guard [53289285944](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53289285944) | FAIL | Ownership, source purity, schemas, ledger, quality, secrets, typos, markdown, and actionlint pass. The only reported dependency finding across 340 packages per Windows target is the same `libloading 0.8.9`; no additional finding is reported for the Winsafe package itself. The merged guard nevertheless remains red. |
+
+The third Windows test opens a real native window, waits for visible controls, sends a Win32 button
+message with `trigger_click`, reads `Count: 1` from the label, checks the final reducer state, and
+closes cleanly with a bounded worker result. It is synthetic native-message evidence only: **not**
+a UI Automation client, physical pointer/keyboard input, screen-reader result, screenshot, rendering
+benchmark, or complete G2/G3/G8/G9/G11 proof. The production binary was not inspected with
+`purity exe`; a package test executable is not a substitute. These A-009 runs also did not invoke
+`cargo deny`, so no G5 pass is inferred.
+
+### Candidate comparison and disposition
+
+| Candidate and exact evidence head | Hosted evidence obtained | Overall disposition |
+|---|---|---|
+| eframe `c71d1354e8344e486fff4795a21867b4987ee9ac` | Linux run `53211676195` passed 38 tests. Windows x64 `53212014927` and ARM64 `53212014875` attempt 2 each passed 12 unfiltered tests, with bounded DX12 CPU captures, native dialog/clipboard checks, clean close, and direct Rust UIA COM focus/Invoke readback. CI `53212014644` and guard `53212014657` fail on the merged `libloading` graph. | `PROTOTYPE_VERIFIED__OVERALL_GATE_BLOCKED` within the recorded bounds. UIA Invoke is not physical input or NVDA; captures and launch-to-exit are not fps or cold-start proof; complete G1-G12 is not established. |
+| Xilem/masonry `6395376e06a9042d41aaa8e6196f1e2cee7aa2a8` | Windows package runs each passed one reducer test without opening a window. Linux package and merged CI/guard fail as detailed above, including fontconfig and additional purity findings. | Blocked in the required merged workspace. No window, UIA, screenshot, rendering, Tracy-enabled, or G1-G12 claim follows. |
+| Winsafe `e7b81acba0a7bc4b7a7c2c87e8a23f601556c834` | Linux reducer/host tests and Windows x64/ARM64 native window-message smoke pass as tabled above. Merged CI/guard remain red on `libloading`; full Windows CI and production `purity exe` were not obtained. | Limited native-control comparison only. No screenshot, UIA client, custom-canvas, host-service matrix, DPI matrix, performance, or complete G1-G12 evidence. |
+
+This is a comparison of evidence coverage, not a performance benchmark or framework selection.
+Physical Explorer/touch input, sustained frame rates, complete text/IME behaviour, all host services,
+custom vector canvas requirements, exhaustive UIA/screen-reader behaviour, mixed-DPI movement,
+Snap Layouts/window-state persistence, and cold-start/size budgets remain unproven where noted.
+No candidate is selected, `APP-0002` is not created, A-009 remains `IN_PROGRESS`, and no supply-chain
+guard or dependency decision is weakened.
