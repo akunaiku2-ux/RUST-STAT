@@ -28,7 +28,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{BSTR, HSTRING, PCWSTR};
 
-use crate::hosted_desktop::HostedDesktopMonitor;
+use crate::hosted_desktop::{HostedDesktopMonitor, observations as desktop_observations};
+use crate::native_capture::{CapturedCanvas, capture_canvas};
 
 const WINDOW_TITLE: &str = "Nalar — Winsafe prototype";
 const WINDOW_TIMEOUT: Duration = Duration::from_secs(45);
@@ -164,6 +165,7 @@ struct Inspection {
     final_elements: usize,
     required_elements: usize,
     action_count: usize,
+    capture_files: Vec<(&'static str, CapturedCanvas)>,
 }
 
 #[derive(Debug, Eq, PartialEq)]
@@ -728,6 +730,64 @@ fn focus_invoke_and_wait(
     Ok((after, focus_record))
 }
 
+fn wait_for_capture(
+    child: &mut Child,
+    snapshot: &Snapshot,
+    process_id: u32,
+    previous_pixel_sha256: Option<&str>,
+    stage: &str,
+) -> Result<CapturedCanvas, String> {
+    let element = matched_element(snapshot, "canvas")?;
+    let bounds = &snapshot
+        .records
+        .get("canvas")
+        .ok_or_else(|| format!("capture stage {stage} has no canvas record"))?
+        .bounds;
+    let width = u32::try_from(bounds.width())
+        .map_err(|_| format!("capture stage {stage} has invalid canvas width"))?;
+    let height = u32::try_from(bounds.height())
+        .map_err(|_| format!("capture stage {stage} has invalid canvas height"))?;
+    let started = Instant::now();
+    let mut last_error = "no capture attempted".to_owned();
+    loop {
+        if let Some(status) = child
+            .try_wait()
+            .map_err(|error| format!("poll prototype during capture {stage}: {error}"))?
+        {
+            return Err(format!("prototype exited during capture {stage}: {status}"));
+        }
+        let attempt = capture_canvas(element, process_id, width, height).and_then(|first| {
+            if !first.is_nonblank() {
+                return Err("canvas capture is blank".to_owned());
+            }
+            if previous_pixel_sha256 == Some(first.pixel_sha256().as_str()) {
+                return Err("canvas pixels have not changed from the previous state".to_owned());
+            }
+            thread::sleep(Duration::from_millis(50));
+            let second = capture_canvas(element, process_id, width, height)?;
+            if !second.is_nonblank() {
+                return Err("second canvas capture is blank".to_owned());
+            }
+            if first.pixel_sha256() != second.pixel_sha256()
+                || first.png_sha256() != second.png_sha256()
+            {
+                return Err("consecutive canvas captures are not stable".to_owned());
+            }
+            Ok(second)
+        });
+        match attempt {
+            Ok(capture) => return Ok(capture),
+            Err(error) => last_error = error,
+        }
+        if started.elapsed() >= ACTION_TIMEOUT {
+            return Err(format!(
+                "canvas capture did not converge for {stage} within {ACTION_TIMEOUT:?}: {last_error}"
+            ));
+        }
+        thread::sleep(POLL_INTERVAL);
+    }
+}
+
 fn records_json(records: &BTreeMap<&'static str, ElementRecord>) -> Value {
     let mut object = serde_json::Map::new();
     for (key, record) in records {
@@ -795,8 +855,10 @@ fn activate_window(child: &mut Child, hwnd: HWND, process_id: u32) -> Result<(),
         }
         if started.elapsed() >= ACTION_TIMEOUT {
             return Err(format!(
-                "prototype HWND {} did not become foreground within {ACTION_TIMEOUT:?}; current foreground HWND={} PID={foreground_pid}, expected PID={process_id}",
-                hwnd.0 as usize, foreground.0 as usize
+                "prototype HWND {} did not become foreground within {ACTION_TIMEOUT:?}; current foreground HWND={} PID={foreground_pid}, expected PID={process_id}; desktop={:?}",
+                hwnd.0 as usize,
+                foreground.0 as usize,
+                desktop_observations(process_id),
             ));
         }
         thread::sleep(POLL_INTERVAL);
@@ -832,6 +894,8 @@ fn inspect_child(
         TREE_TIMEOUT,
     )?;
     println!("A009_WINSAFE_UIA_STAGE target={triple} stage=initial_snapshot elements={}", initial.elements.len());
+    let initial_capture = wait_for_capture(child, &initial, process_id, None, "initial")?;
+    println!("A009_WINSAFE_UIA_STAGE target={triple} stage=initial_capture sha256={}", initial_capture.png_sha256());
 
     let (after_increment, increment_focus) = focus_invoke_and_wait(
         child,
@@ -843,6 +907,14 @@ fn inspect_child(
         "increment",
         &count_one,
     )?;
+    let increment_capture = wait_for_capture(
+        child,
+        &after_increment,
+        process_id,
+        Some(initial_capture.pixel_sha256()),
+        "after_increment",
+    )?;
+    println!("A009_WINSAFE_UIA_STAGE target={triple} stage=increment_capture sha256={}", increment_capture.png_sha256());
     let (after_decrement, decrement_focus) = focus_invoke_and_wait(
         child,
         &automation,
@@ -904,9 +976,16 @@ fn inspect_child(
         )?,
     ];
     let action_count = actions.len();
+    let capture_evidence = json!({
+        "initial": initial_capture.metadata("Count: 0", "smoke.png"),
+        "after_increment": increment_capture.metadata("Count: 1", "increment.png"),
+        "stable_consecutive_readback_verified": true,
+        "pixel_sha256_changed_after_increment": initial_capture.pixel_sha256() != increment_capture.pixel_sha256(),
+        "scope": "actual canvas HWND pixels only; not full-desktop capture, owner visual approval, or accessibility/visual conformance"
+    });
     let report = json!({
-        "schema": "rust-stat.winsafe-native-uia.v2",
-        "kind": "native-uia-client-action-snapshots",
+        "schema": "rust-stat.winsafe-native-uia.v3",
+        "kind": "native-uia-actions-and-canvas-pixel-capture",
         "execution": identity,
         "target": triple,
         "process_id": process_id,
@@ -919,10 +998,11 @@ fn inspect_child(
         "initial": records_json(&initial.records),
         "initial_control_elements": initial.elements.len(),
         "actions": actions,
+        "capture": capture_evidence,
         "final": records_json(&final_snapshot.records),
         "final_control_elements": final_snapshot.elements.len(),
         "final_count_text": "Count: 0",
-        "note": "Direct Rust IUIAutomation COM SetFocus/Invoke and new snapshots on native Win32 controls; not NVDA speech, physical input, exhaustive tree coverage, accessibility conformance, or complete G9/G11 evidence"
+        "note": "Direct Rust IUIAutomation COM SetFocus/Invoke, new snapshots, and actual canvas HWND GDI readback; not NVDA speech, physical input, exhaustive tree coverage, accessibility/visual conformance, or complete G9/G11 evidence"
     });
     Ok(Inspection {
         report,
@@ -930,6 +1010,10 @@ fn inspect_child(
         final_elements: final_snapshot.elements.len(),
         required_elements: count_zero.len(),
         action_count,
+        capture_files: vec![
+            ("smoke.png", initial_capture),
+            ("increment.png", increment_capture),
+        ],
     })
 }
 
@@ -1101,6 +1185,24 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
         "production_auto_close_hook": false,
         "automatic_capture_artifacts": [],
     });
+    for (filename, capture) in &inspection.capture_files {
+        let capture_path = evidence_dir.join(filename);
+        std::fs::write(&capture_path, capture.png_bytes()).map_err(|error| {
+            format!("write canvas capture {}: {error}", capture_path.display())
+        })?;
+        let stored = std::fs::read(&capture_path)
+            .map_err(|error| format!("read back canvas capture {}: {error}", capture_path.display()))?;
+        if sha256_hex(&stored) != capture.png_sha256() {
+            return Err(format!("canvas capture readback hash mismatch: {}", capture_path.display()));
+        }
+        println!(
+            "A009_WINSAFE_CAPTURE file={filename} bytes={} png_sha256={} pixel_sha256={} nonblank={}",
+            stored.len(),
+            capture.png_sha256(),
+            capture.pixel_sha256(),
+            capture.is_nonblank()
+        );
+    }
     let evidence_bytes = serde_json::to_vec_pretty(&inspection.report)
         .map_err(|error| format!("encode UIA evidence: {error}"))?;
     let path = evidence_dir.join("uia.json");
@@ -1133,7 +1235,7 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
         path.display(),
     );
     println!(
-        "A009_WINSAFE_UIA direct COM Invoke evidence is bounded; it is not NVDA, physical input, exhaustive UIA coverage, conformance proof, purity exe, or cargo deny"
+        "A009_WINSAFE_UIA COM actions and canvas GDI captures are bounded; they are not NVDA, physical input, exhaustive UIA coverage, visual/accessibility conformance, purity exe, or cargo deny"
     );
     Ok(path)
 }

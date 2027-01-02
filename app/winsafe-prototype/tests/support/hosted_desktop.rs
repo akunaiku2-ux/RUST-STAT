@@ -62,7 +62,7 @@ impl Drop for HostedDesktopMonitor {
     }
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Debug)]
 struct Candidate {
     hwnd: HWND,
     process_id: u32,
@@ -70,14 +70,16 @@ struct Candidate {
     screen_width: i32,
     screen_height: i32,
     visible: bool,
-    exact_start_identity: bool,
+    class_name: String,
+    title: String,
 }
 
 impl Candidate {
-    fn is_occluding_start(self, own_process_id: u32, child_process_id: u32) -> bool {
+    fn is_occluding_start(&self, own_process_id: u32, child_process_id: u32) -> bool {
         let centre_x = self.screen_width / 2;
         let centre_y = self.screen_height / 2;
-        self.exact_start_identity
+        self.class_name == "Windows.UI.Core.CoreWindow"
+            && self.title == "Start"
             && self.visible
             && self.process_id != own_process_id
             && self.process_id != child_process_id
@@ -92,6 +94,33 @@ impl Candidate {
             && self.rectangle.top <= centre_y
             && centre_y < self.rectangle.bottom
     }
+}
+
+pub fn observations(child_process_id: u32) -> Vec<String> {
+    let own_process_id = std::process::id();
+    desktop_candidates()
+        .iter()
+        .map(|candidate| {
+            format!(
+                "hwnd={} pid={} own_pid={own_process_id} child_pid={child_process_id} class={:?} title={:?} rect={:?} screen={}x{} visible={} exact_start={} occluding_match={}",
+                candidate.hwnd.0 as usize,
+                candidate.process_id,
+                candidate.class_name,
+                candidate.title,
+                [
+                    candidate.rectangle.left,
+                    candidate.rectangle.top,
+                    candidate.rectangle.right,
+                    candidate.rectangle.bottom,
+                ],
+                candidate.screen_width,
+                candidate.screen_height,
+                candidate.visible,
+                candidate.class_name == "Windows.UI.Core.CoreWindow" && candidate.title == "Start",
+                candidate.is_occluding_start(own_process_id, child_process_id),
+            )
+        })
+        .collect()
 }
 
 #[derive(Default)]
@@ -115,7 +144,6 @@ fn monitor_loop(
         let mut matching = BTreeSet::new();
         for candidate in candidates
             .iter()
-            .copied()
             .filter(|candidate| candidate.is_occluding_start(own_process_id, child_process_id))
         {
             let key = candidate.hwnd.0 as usize;
@@ -215,7 +243,8 @@ fn candidate(hwnd: HWND, screen_width: i32, screen_height: i32) -> Option<Candid
             screen_width,
             screen_height,
             visible: IsWindowVisible(hwnd).as_bool(),
-            exact_start_identity: class_name == "Windows.UI.Core.CoreWindow" && title == "Start",
+            class_name,
+            title,
         })
     }
 }
