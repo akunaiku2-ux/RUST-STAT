@@ -119,9 +119,9 @@ impl HostServices for WinsafeHost {
         });
         let paint_canvas = canvas.clone();
         let paint_state = Arc::clone(&state);
-        canvas.on().wm_paint(move || {
-            paint_counter_chart_event(&paint_canvas, &paint_state)
-        });
+        canvas
+            .on()
+            .wm_paint(move || paint_counter_chart_event(&paint_canvas, &paint_state));
 
         for (button, intent) in [
             (&increment, Intent::Increment),
@@ -177,8 +177,7 @@ fn paint_counter_chart(
     let image = render_counter_chart(&counter, width, height)?;
     let pixels = bgra_bottom_up(&image);
     let width_i32 = i32::try_from(width).map_err(|_| "canvas width exceeds i32".to_owned())?;
-    let height_i32 =
-        i32::try_from(height).map_err(|_| "canvas height exceeds i32".to_owned())?;
+    let height_i32 = i32::try_from(height).map_err(|_| "canvas height exceeds i32".to_owned())?;
     let image_bytes =
         u32::try_from(pixels.len()).map_err(|_| "canvas bitmap exceeds u32".to_owned())?;
     let mut info = BITMAPINFO::default();
@@ -203,14 +202,7 @@ fn paint_counter_chart(
         .SelectObject(&*bitmap)
         .map_err(|error| format!("canvas SelectObject failed: {error}"))?;
     let lines = memory
-        .SetDIBits(
-            &bitmap,
-            0,
-            height,
-            &pixels,
-            &info,
-            co::DIB::RGB_COLORS,
-        )
+        .SetDIBits(&bitmap, 0, height, &pixels, &info, co::DIB::RGB_COLORS)
         .map_err(|error| format!("canvas SetDIBits failed: {error}"))?;
     if lines != height {
         return Err(format!(

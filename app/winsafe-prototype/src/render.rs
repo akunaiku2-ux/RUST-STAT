@@ -91,10 +91,10 @@ mod tests {
 
     #[test]
     fn cpu_chart_is_deterministic_nonblank_and_state_dependent() {
-        let zero = render_counter_chart(&Counter::default(), 600, 320)
-            .expect("render zero counter chart");
-        let zero_again = render_counter_chart(&Counter::default(), 600, 320)
-            .expect("repeat zero counter chart");
+        let zero =
+            render_counter_chart(&Counter::default(), 600, 320).expect("render zero counter chart");
+        let zero_again =
+            render_counter_chart(&Counter::default(), 600, 320).expect("repeat zero counter chart");
         let positive = render_counter_chart(&counter(Intent::Increment), 600, 320)
             .expect("render positive counter chart");
         let negative = render_counter_chart(&counter(Intent::Decrement), 600, 320)
