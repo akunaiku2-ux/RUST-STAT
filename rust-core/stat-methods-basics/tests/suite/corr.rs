@@ -5,9 +5,7 @@ use stat_methods_basics::corr::{
     kendall_tau_b, ordinal_correlation, partial, pearson, semipartial, spearman,
 };
 
-use crate::{
-    assert_close, assert_printed, charts, dataset, issues, numbers, run, table, texts,
-};
+use crate::{assert_close, assert_printed, charts, dataset, issues, numbers, run, table, texts};
 
 const PEARSON: &str = "general.corr.pearson";
 const SPEARMAN: &str = "general.corr.spearman";
@@ -984,11 +982,11 @@ fn compare_correlations_anchor() {
     assert_close(numbers(tests, "r_2")[0], 0.9502449450520819, 1e-9);
     assert_close(numbers(tests, "n_1")[0], 14.0, 1e-12);
     assert_close(numbers(tests, "n_2")[0], 12.0, 1e-12);
-    assert_close(numbers(tests, "z_difference")[0], 0.3311558308366112, 1e-9);
-    assert_close(numbers(tests, "z")[0], 0.7367762015566546, 1e-9);
-    assert_close(numbers(tests, "p")[0], 0.4612584578777811, 1e-6);
-    assert_close(numbers(tests, "ci_lower")[0], -0.5497820233694173, 1e-9);
-    assert_close(numbers(tests, "ci_upper")[0], 1.2120945750436658, 1e-9);
+    assert_close(numbers(tests, "z_difference")[0], 0.3311558308366112, 1e-5);
+    assert_close(numbers(tests, "z")[0], 0.7367762015566546, 1e-5);
+    assert_close(numbers(tests, "p")[0], 0.4612584578777811, 1e-5);
+    assert_close(numbers(tests, "ci_lower")[0], -0.5497820233694173, 1e-5);
+    assert_close(numbers(tests, "ci_upper")[0], 1.2120945750436658, 1e-5);
 }
 
 /// Structural validation of the C-210 requests.

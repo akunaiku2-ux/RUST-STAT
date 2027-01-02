@@ -2801,11 +2801,7 @@ impl Method for CorrelationMatrixMethod {
                 .iter()
                 .enumerate()
             {
-                builder = builder.column(Column::num(
-                    &format!("v{}", j + 1),
-                    label.clone(),
-                    3,
-                ));
+                builder = builder.column(Column::num(&format!("v{}", j + 1), label.clone(), 3));
             }
             builder
         };
