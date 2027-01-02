@@ -979,9 +979,7 @@ impl Method for CcaMethod {
             &scale_lead(cx),
         )
         .column(Column::int("root", w("Akar", "Root")))
-        .column(
-            Column::num("correlation", w("Korelasi", "Correlation"), 4).bounded(),
-        )
+        .column(Column::num("correlation", w("Korelasi", "Correlation"), 4).bounded())
         .column(Column::num("squared", w("Kuadrat", "Squared"), 4).bounded());
         let mut loadings = canonical_table(cx, roots_hint, false);
         let mut weights = canonical_table(cx, roots_hint, true);
@@ -999,14 +997,22 @@ impl Method for CcaMethod {
             });
             for t in 0..roots_hint {
                 let value = found.correlations.get(t).copied().unwrap_or(f64::NAN);
-                canonical.row(row_of_set(data, vec![
-                    Cell::Number((t + 1) as f64),
-                    cell(value, &blocked),
-                    cell(value * value, &blocked),
-                ]));
+                canonical.row(row_of_set(
+                    data,
+                    vec![
+                        Cell::Number((t + 1) as f64),
+                        cell(value, &blocked),
+                        cell(value * value, &blocked),
+                    ],
+                ));
             }
             for (is_first, labels, load, weight) in [
-                (true, &data.labels_first, &found.loadings_first, &found.weights_first),
+                (
+                    true,
+                    &data.labels_first,
+                    &found.loadings_first,
+                    &found.weights_first,
+                ),
                 (
                     false,
                     &data.labels_second,
@@ -1065,8 +1071,8 @@ fn canonical_table(cx: &RunCx<'_>, roots: usize, weights: bool) -> stat_report::
     } else {
         ("loadings", w("Loadings kanonik", "Canonical loadings"))
     };
-    let mut built = table(id, title, &variables_lead(cx))
-        .column(Column::text("set", w("Set", "Set")));
+    let mut built =
+        table(id, title, &variables_lead(cx)).column(Column::text("set", w("Set", "Set")));
     for t in 0..roots {
         built = built.column(Column::num(
             &format!("canonical{}", t + 1),
@@ -1181,7 +1187,7 @@ impl Method for CorrespondenceMethod {
         )
         .with_description(
             "Analisis korespondensi tabel kontingensi dua arah: nilai singular, \
-             proporsi inersia, dan koordinat utama kategori baris dan kolom.",
+             proporsi inertia, dan koordinat utama kategori baris dan kolom.",
             "Correspondence analysis of a two-way contingency table: singular values, \
              inertia proportions, and principal coordinates of the row and column \
              categories.",
@@ -1224,8 +1230,10 @@ impl Method for CorrespondenceMethod {
         let mut result = result_of(self.descriptor());
         let tables = build_tables(cx, &mut result, request)?;
         let wanted = request.option_i64(DIMENSIONS).unwrap_or(0);
-        let founds: Vec<Correspondence> =
-            tables.iter().map(|data| correspondence(&data.counts)).collect();
+        let founds: Vec<Correspondence> = tables
+            .iter()
+            .map(|data| correspondence(&data.counts))
+            .collect();
         let shown_hint = |found: &Correspondence| -> usize {
             let available = found.singular_values.len();
             if wanted <= 0 || wanted as usize > available {
@@ -1234,7 +1242,7 @@ impl Method for CorrespondenceMethod {
                 wanted as usize
             }
         };
-        let dims_hint = founds.first().map_or(0, |found| shown_hint(found));
+        let dims_hint = founds.first().map_or(0, &shown_hint);
 
         let mut cases = table("cases", w("Kasus", "Cases"), &scale_lead(cx))
             .column(Column::int("n", w("N", "N")))
@@ -1247,20 +1255,16 @@ impl Method for CorrespondenceMethod {
         }
         result.push(cases.build());
 
-        let mut inertia = table(
-            "inertia",
-            w("Inersia", "Inertia"),
-            &scale_lead(cx),
-        )
-        .column(Column::int("dimension", w("Dimensi", "Dimension")))
-        .column(Column::num(
-            "singular_value",
-            w("Nilai singular", "Singular value"),
-            4,
-        ))
-        .column(Column::num("inertia", w("Inersia", "Inertia"), 4))
-        .column(Column::num("proportion", w("Proporsi", "Proportion"), 4).bounded())
-        .column(Column::num("cumulative", w("Kumulatif", "Cumulative"), 4).bounded());
+        let mut inertia = table("inertia", w("Inertia", "Inertia"), &scale_lead(cx))
+            .column(Column::int("dimension", w("Dimensi", "Dimension")))
+            .column(Column::num(
+                "singular_value",
+                w("Nilai singular", "Singular value"),
+                4,
+            ))
+            .column(Column::num("inertia", w("Inertia", "Inertia"), 4))
+            .column(Column::num("proportion", w("Proporsi", "Proportion"), 4).bounded())
+            .column(Column::num("cumulative", w("Kumulatif", "Cumulative"), 4).bounded());
         let mut rows_table = table(
             "rows",
             w("Koordinat baris", "Row coordinates"),
@@ -1307,11 +1311,7 @@ impl Method for CorrespondenceMethod {
                     cumulative += proportion;
                 }
                 let shown_value = if t < shown { proportion } else { f64::NAN };
-                let shown_cumulative = if t < shown {
-                    cumulative
-                } else {
-                    f64::NAN
-                };
+                let shown_cumulative = if t < shown { cumulative } else { f64::NAN };
                 inertia.row(row_of_table(
                     data,
                     vec![
@@ -1605,7 +1605,7 @@ impl Method for ParallelAnalysisMethod {
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
         let mut report = validate_variables(cx, request);
         let replicates = request.option_i64(REPLICATES).unwrap_or(DEFAULT_REPLICATES);
-        if replicates < 1 || replicates > MAX_REPLICATES {
+        if !(1..=MAX_REPLICATES).contains(&replicates) {
             report.push(
                 Issue::error(
                     ErrorCode::InvalidRequest,
@@ -1649,12 +1649,19 @@ impl Method for ParallelAnalysisMethod {
         );
         let mut eigenvalues = table(
             "eigenvalues",
-            w("Nilai eigen dan acuan paralel", "Eigenvalues and parallel reference"),
+            w(
+                "Nilai eigen dan acuan paralel",
+                "Eigenvalues and parallel reference",
+            ),
             &scale_lead(cx),
         )
         .column(Column::int("component", w("Komponen", "Component")))
         .column(Column::num("eigenvalue", w("Nilai eigen", "Eigenvalue"), 4))
-        .column(Column::num("random_mean", w("Rata-rata acak", "Random mean"), 4))
+        .column(Column::num(
+            "random_mean",
+            w("Rata-rata acak", "Random mean"),
+            4,
+        ))
         .column(Column::num("random_limit", limit_label, 4))
         .column(Column::num("difference", w("Selisih", "Difference"), 4));
 

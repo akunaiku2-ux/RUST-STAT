@@ -155,7 +155,8 @@ The two categorical variables (roles `row` and `column`) form a count table
 on the complete cases; categories with a zero total in a group are dropped
 for that group. With correspondence matrix P = N/n and margins r, c, the
 standardized table `S = D_r^{-1/2} (P - r c') D_c^{-1/2}` is decomposed
-through `S S'` and `S' S` (singular values above `peak * 1e-12` are kept);
+through `S S'` and `S' S` (eigenvalues above `1e-14` of the largest are
+kept, which drops the trivial zero dimension);
 inertia is the squared singular values and the total inertia equals
 Pearson's chi-squared over n. Principal coordinates are
 `F = D_r^{-1/2} U Sigma` and `G = D_c^{-1/2} V Sigma`, sign-aligned through S

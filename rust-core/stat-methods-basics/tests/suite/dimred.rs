@@ -598,11 +598,7 @@ fn correspondence_three_by_three() {
     let found = correspondence(&counts);
     assert_close(found.singular_values[0], 0.5763916808803266, 1e-9);
     assert_close(found.singular_values[1], 0.2889121360900787, 1e-9);
-    assert_close(
-        found.inertia.iter().sum::<f64>(),
-        0.41569759216818036,
-        1e-9,
-    );
+    assert_close(found.inertia.iter().sum::<f64>(), 0.41569759216818036, 1e-9);
     // Dimension 1 is flipped by the orientation rule (largest row coordinate first).
     assert_close(found.row_coordinates[1][0], 0.8238142183008729, 1e-9);
     assert_close(found.row_coordinates[0][1], 0.4238311813970912, 1e-9);
@@ -647,12 +643,7 @@ fn correspondence_undefined_cases() {
 /// Classical scaling of the first eight USArrests cases, recomputed with NumPy 2.4.6.
 #[test]
 fn mds_eight_cases() {
-    let columns: Vec<&[f64]> = vec![
-        &MURDER[..8],
-        &ASSAULT[..8],
-        &URBANPOP[..8],
-        &RAPE[..8],
-    ];
+    let columns: Vec<&[f64]> = vec![&MURDER[..8], &ASSAULT[..8], &URBANPOP[..8], &RAPE[..8]];
     let found = classical_scaling(&columns);
     let want = [
         24461.109285066883,
@@ -677,9 +668,17 @@ fn mds_eight_cases() {
     let result = run(&data, &variables_request(MDS, &VARIABLES));
     let coordinates = table(&result, "coordinates");
     assert_eq!(numbers(coordinates, "case").len(), 8);
-    assert_close(numbers(coordinates, "dimension1")[6], 117.43238390790704, 1e-9);
+    assert_close(
+        numbers(coordinates, "dimension1")[6],
+        117.43238390790704,
+        1e-9,
+    );
     let eigenvalues = table(&result, "eigenvalues");
-    assert_close(numbers(eigenvalues, "eigenvalue")[0], 24461.109285066883, 1e-9);
+    assert_close(
+        numbers(eigenvalues, "eigenvalue")[0],
+        24461.109285066883,
+        1e-9,
+    );
 }
 
 /// Collinear cases scale onto one dimension at their signed distances from the centre.
@@ -719,10 +718,7 @@ fn parallel_analysis_usarrests() {
     assert!(limits[0] > means[0] && limits[0] < 3.0);
     assert!(numbers(eigenvalues, "difference")[0] > 0.0);
     let again = run(&data, &request);
-    assert_eq!(
-        numbers(table(&again, "eigenvalues"), "random_mean"),
-        means
-    );
+    assert_eq!(numbers(table(&again, "eigenvalues"), "random_mean"), means);
 }
 
 /// Requests that cannot form the analyses are validation errors.
@@ -731,12 +727,8 @@ fn new_methods_validation() {
     let data = usarrests();
     assert!(!issues(&data, &variables_request(MDS, &["Murder"])).is_empty());
     assert!(!issues(&data, &variables_request(PARALLEL, &["Murder"])).is_empty());
-    assert!(
-        !issues(&data, &cca_request(&["Murder"], &["Murder"])).is_empty()
-    );
-    assert!(
-        !issues(&data, &cca_request(&["Murder", "Murder"], &["Rape"])).is_empty()
-    );
+    assert!(!issues(&data, &cca_request(&["Murder"], &["Murder"])).is_empty());
+    assert!(!issues(&data, &cca_request(&["Murder", "Murder"], &["Rape"])).is_empty());
     let same = MethodRequest::new(CORRESPONDENCE, "ds-1")
         .with_role("row", &["Murder"])
         .with_role("column", &["Murder"]);

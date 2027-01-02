@@ -418,7 +418,9 @@ pub fn canonical_correlations(first: &[&[f64]], second: &[&[f64]]) -> Canonical 
         return Canonical::empty();
     };
     let block = |rows: std::ops::Range<usize>, cols: std::ops::Range<usize>| {
-        Matrix::from_fn(rows.len(), cols.len(), |i, j| full[(rows.start + i, cols.start + j)])
+        Matrix::from_fn(rows.len(), cols.len(), |i, j| {
+            full[(rows.start + i, cols.start + j)]
+        })
     };
     let r11 = block(0..p, 0..p);
     let r12 = block(0..p, p..p + q);
@@ -438,7 +440,7 @@ pub fn canonical_correlations(first: &[&[f64]], second: &[&[f64]]) -> Canonical 
     let Some((values, _)) = descending(&left_gram) else {
         return Canonical::empty();
     };
-    let Some(mut u) = top_vectors(&left_gram, roots) else {
+    let Some(u) = top_vectors(&left_gram, roots) else {
         return Canonical::empty();
     };
     let Some(mut v) = top_vectors(&right_gram, roots) else {
@@ -464,9 +466,10 @@ pub fn canonical_correlations(first: &[&[f64]], second: &[&[f64]]) -> Canonical 
     let (Ok(weights_first_m), Ok(weights_second_m)) = (w1.multiply(&u), w2.multiply(&v)) else {
         return Canonical::empty();
     };
-    let (Ok(loadings_first_m), Ok(loadings_second_m)) =
-        (r11.multiply(&weights_first_m), r22.multiply(&weights_second_m))
-    else {
+    let (Ok(loadings_first_m), Ok(loadings_second_m)) = (
+        r11.multiply(&weights_first_m),
+        r22.multiply(&weights_second_m),
+    ) else {
         return Canonical::empty();
     };
     let take = |matrix: &Matrix, rows: usize| -> Vec<Vec<f64>> {
@@ -543,12 +546,8 @@ pub fn correspondence(counts: &[Vec<f64>]) -> Correspondence {
         .map(|j| total(counts.iter().map(|row| row[j])))
         .collect();
     let total_n = total(row_totals.iter().copied());
-    let rows: Vec<usize> = (0..counts.len())
-        .filter(|&i| row_totals[i] > 0.0)
-        .collect();
-    let columns: Vec<usize> = (0..width)
-        .filter(|&j| col_totals[j] > 0.0)
-        .collect();
+    let rows: Vec<usize> = (0..counts.len()).filter(|&i| row_totals[i] > 0.0).collect();
+    let columns: Vec<usize> = (0..width).filter(|&j| col_totals[j] > 0.0).collect();
     if rows.len() < 2 || columns.len() < 2 || total_n <= 0.0 {
         return Correspondence::empty();
     }
@@ -573,14 +572,12 @@ pub fn correspondence(counts: &[Vec<f64>]) -> Correspondence {
     let Some((_, v_vectors)) = descending(&right_gram) else {
         return Correspondence::empty();
     };
-    let peak = values.first().copied().unwrap_or(0.0).max(0.0).sqrt();
+    let peak = values.first().copied().unwrap_or(0.0);
     if peak.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
         return Correspondence::empty();
     }
-    let floor = peak * 1e-12;
-    let dims: Vec<usize> = (0..values.len())
-        .filter(|&t| values[t].max(0.0).sqrt() > floor)
-        .collect();
+    let floor = peak * 1e-14;
+    let dims: Vec<usize> = (0..values.len()).filter(|&t| values[t] > floor).collect();
     let singular: Vec<f64> = dims.iter().map(|&t| values[t].max(0.0).sqrt()).collect();
     let inertia: Vec<f64> = singular.iter().map(|&s| s * s).collect();
     let mut row_coordinates: Vec<Vec<f64>> = (0..ni)
@@ -702,7 +699,11 @@ pub fn classical_scaling(columns: &[&[f64]]) -> Scaling {
     let floor = if peak > 0.0 { peak * 1e-12 } else { 0.0 };
     let dims: Vec<usize> = (0..values.len()).filter(|&t| values[t] > floor).collect();
     let mut coordinates: Vec<Vec<f64>> = (0..n)
-        .map(|i| dims.iter().map(|&t| vectors[(i, t)] * values[t].sqrt()).collect())
+        .map(|i| {
+            dims.iter()
+                .map(|&t| vectors[(i, t)] * values[t].sqrt())
+                .collect()
+        })
         .collect();
     for d in 0..dims.len() {
         let mut biggest_row = 0;
