@@ -1,9 +1,13 @@
-//! `general.cluster`: k-means partitioning and agglomerative hierarchical
-//! clustering. Specification: `docs/literature/cluster.md`.
+//! `general.cluster`: k-means partitioning, agglomerative hierarchical
+//! clustering, Gaussian mixtures, DBSCAN, PAM medoids, and silhouette
+//! validation. Specification: `docs/literature/cluster.md`.
 
 mod coefficients;
 
-pub use coefficients::{Distance, Hier, Kmeans, Linkage, Merge, hierarchical, kmeans};
+pub use coefficients::{
+    Covariance, Dbscan, Distance, Gmm, Hier, Kmeans, Linkage, Merge, Pam, Silhouette, dbscan, gmm,
+    hierarchical, kmeans, kmedoids_pam, silhouette,
+};
 
 use stat_contract::{
     EngineError, ErrorCode, Issue, MethodDescriptor, MethodRequest, MethodResult, Profile,
@@ -14,7 +18,8 @@ use stat_report::{Cell, Column, Words};
 
 use crate::descriptives::table;
 use crate::frame::{
-    Values, check_numeric, groups, numeric_slot, result_of, split_cells, split_columns, variable, w,
+    Values, check_numeric, groups, level_name, numeric_slot, result_of, split_cells, split_columns,
+    unknown, variable, w,
 };
 
 const VARIABLES: &str = "variables";
@@ -22,12 +27,20 @@ const CLUSTERS: &str = "clusters";
 const STANDARDIZE: &str = "standardize";
 const LINKAGE: &str = "linkage";
 const DISTANCE: &str = "distance";
+const COVARIANCE: &str = "covariance";
+const EPSILON: &str = "epsilon";
+const MIN_POINTS: &str = "min_points";
+const PARTITION: &str = "partition";
 
 const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata];
 
 pub(crate) fn register(registry: &mut MethodRegistry) {
     registry.register(KmeansMethod);
     registry.register(HierarchicalMethod);
+    registry.register(GmmMethod);
+    registry.register(DbscanMethod);
+    registry.register(KmedoidsPamMethod);
+    registry.register(SilhouetteMethod);
 }
 
 fn reference(
@@ -98,6 +111,61 @@ fn murtagh_legendre_2014() -> Reference {
     )
 }
 
+fn dempster_1977() -> Reference {
+    reference(
+        "dempster_1977",
+        "Dempster, A. P., Laird, N. M., & Rubin, D. B. (1977). Maximum likelihood from \
+         incomplete data via the EM algorithm. Journal of the Royal Statistical Society: \
+         Series B (Methodological), 39, 1-22.",
+        "10.1111/j.2517-6161.1977.tb01600.x",
+        "Algoritma EM untuk memaksimalkan likelihood campuran Gaussian.",
+        "The EM algorithm maximising the Gaussian-mixture likelihood.",
+    )
+}
+
+fn ester_1996() -> Reference {
+    Reference::new(
+        "ester_1996",
+        "Ester, M., Kriegel, H.-P., Sander, J., & Xu, X. (1996). A density-based algorithm \
+         for discovering clusters in large spatial databases with noise. In Proceedings of \
+         the 2nd International Conference on Knowledge Discovery and Data Mining (pp. \
+         226-231). ACM.",
+        "Definisi DBSCAN: titik inti, keterjangkauan densitas, dan derau.",
+        "The DBSCAN definition: core points, density reachability, and noise.",
+    )
+    .verified()
+}
+
+fn park_jun_2009() -> Reference {
+    reference(
+        "park_jun_2009",
+        "Park, H.-S., & Jun, C. H. (2009). A simple and fast algorithm for K-medoids \
+         clustering. Expert Systems with Applications, 36, 3336-3341.",
+        "10.1016/j.eswa.2008.01.039",
+        "Medoid sebagai pusat klaster dan pertukaran BUILD/SWAP pada PAM.",
+        "Medoids as cluster centres and the BUILD/SWAP exchanges of PAM.",
+    )
+}
+
+fn rousseeuw_1987() -> Reference {
+    reference(
+        "rousseeuw_1987",
+        "Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and \
+         validation of cluster analysis. Journal of Computational and Applied Mathematics, \
+         20, 53-65.",
+        "10.1016/0377-0427(87)90125-7",
+        "Lebar siluet dan rata-ratanya sebagai ukuran validasi partisi.",
+        "Silhouette widths and their average as a partition validation measure.",
+    )
+}
+
+fn reason_one_cluster() -> Words {
+    w(
+        "partisi hanya memiliki satu kelompok",
+        "the partition has only one cluster",
+    )
+}
+
 fn reason_weighted() -> Words {
     w(
         "kasus berbobot tidak didukung oleh metode ini",
@@ -147,6 +215,8 @@ struct CaseData {
     missing: f64,
     weighted: bool,
     constant: bool,
+    partition: Vec<usize>,
+    partition_names: Vec<Words>,
 }
 
 impl CaseData {
@@ -174,6 +244,7 @@ fn build_cases(
     cx: &RunCx<'_>,
     result: &mut MethodResult,
     request: &MethodRequest,
+    partition: Option<&str>,
 ) -> Result<Vec<CaseData>, EngineError> {
     let groups = groups(cx, result);
     let names = request.role(VARIABLES);
@@ -181,7 +252,25 @@ fn build_cases(
     for (index, group) in groups.iter().enumerate() {
         cx.progress((70 * index / groups.len()) as u8, "groups");
         cx.check_cancelled()?;
-        let complete = group.complete(names)?;
+        let mut complete = group.complete(names)?;
+        let mut partition_names: Vec<Words> = Vec::new();
+        let mut partition_codes: Vec<usize> = Vec::new();
+        if let Some(partition_name) = partition {
+            let column = group
+                .data
+                .column(partition_name)
+                .ok_or_else(|| unknown(partition_name))?;
+            let part = column.categorical();
+            partition_names = part.levels.iter().map(level_name).collect();
+            for (row, code) in part.codes.iter().enumerate() {
+                complete[row] &= code.is_some();
+            }
+            for (row, code) in part.codes.iter().copied().enumerate() {
+                if let Some(code) = code.filter(|_| group.weight(row) != 0.0 && complete[row]) {
+                    partition_codes.push(code);
+                }
+            }
+        }
         let complete_count = complete.iter().filter(|&&row| row).count();
         let mut labels = Vec::new();
         let mut columns = Vec::new();
@@ -206,6 +295,8 @@ fn build_cases(
             missing: (complete.len() - complete_count) as f64,
             weighted,
             constant,
+            partition: partition_codes,
+            partition_names,
         });
     }
     Ok(found)
@@ -352,7 +443,7 @@ impl Method for KmeansMethod {
         request: &MethodRequest,
     ) -> Result<MethodResult, EngineError> {
         let mut result = result_of(self.descriptor());
-        let groups_data = build_cases(cx, &mut result, request)?;
+        let groups_data = build_cases(cx, &mut result, request, None)?;
         let wanted = clusters_option(request, 2);
         let standardize = standardize_option(request);
         result.push(cases_table(cx, &groups_data));
@@ -579,7 +670,7 @@ impl Method for HierarchicalMethod {
         request: &MethodRequest,
     ) -> Result<MethodResult, EngineError> {
         let mut result = result_of(self.descriptor());
-        let groups_data = build_cases(cx, &mut result, request)?;
+        let groups_data = build_cases(cx, &mut result, request, None)?;
         let linkage = match request.option_str(LINKAGE) {
             Some("complete") => Linkage::Complete,
             Some("single") => Linkage::Single,
@@ -670,6 +761,715 @@ impl Method for HierarchicalMethod {
             }
         }
         result.push(merges.build());
+        result.push(assignments.build());
+        Ok(result)
+    }
+}
+
+fn distance_option(request: &MethodRequest) -> Distance {
+    if request.option_str(DISTANCE) == Some("manhattan") {
+        Distance::Manhattan
+    } else {
+        Distance::Euclidean
+    }
+}
+
+struct GmmMethod;
+
+impl Method for GmmMethod {
+    fn descriptor(&self) -> MethodDescriptor {
+        MethodDescriptor::new(
+            "general.cluster.gmm",
+            "Campuran Gaussian",
+            "Gaussian mixture",
+        )
+        .with_description(
+            "Model campuran Gaussian pada kasus lengkap yang dipasang dengan EM: \
+             bobot, mean, log-likelihood, BIC, dan penugasan probabilistik.",
+            "Gaussian mixture model on complete cases fitted by EM: weights, means, \
+             log-likelihood, BIC, and probabilistic assignments.",
+        )
+        .with_profiles(&PROFILES)
+        .with_slot(numeric_slot(VARIABLES, "Variabel", "Variables"))
+        .with_option(
+            stat_contract::OptionSpec::integer(
+                CLUSTERS,
+                "Jumlah komponen",
+                "Number of components",
+                2,
+            )
+            .with_range(Some(1.0), None),
+        )
+        .with_option(stat_contract::OptionSpec::boolean(
+            STANDARDIZE,
+            "Standardisasi variabel",
+            "Standardize variables",
+            false,
+        ))
+        .with_option(stat_contract::OptionSpec::choice(
+            COVARIANCE,
+            "Kovarians",
+            "Covariance",
+            &["full", "diagonal", "spherical"],
+            "full",
+        ))
+        .with_verification(
+            VerificationLevel::Published,
+            &[
+                "Two separated four-point squares recover means (0.5, 0.5) and (10.5, 10.5) \
+                 with weights 0.5; see docs/literature/cluster.md",
+            ],
+        )
+        .with_reference(dempster_1977())
+    }
+
+    fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
+        let mut report = validate_variables(cx, request);
+        if request.option_i64(CLUSTERS).unwrap_or(2) < 1 {
+            report.push(
+                Issue::error(
+                    ErrorCode::InvalidRequest,
+                    "jumlah komponen harus sedikitnya satu",
+                    "the number of components must be at least one",
+                )
+                .with_slot(CLUSTERS),
+            );
+        }
+        report
+    }
+
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
+        let mut result = result_of(self.descriptor());
+        let groups_data = build_cases(cx, &mut result, request, None)?;
+        let wanted = clusters_option(request, 2);
+        let standardize = standardize_option(request);
+        let kind = match request.option_str(COVARIANCE) {
+            Some("diagonal") => Covariance::Diagonal,
+            Some("spherical") => Covariance::Spherical,
+            _ => Covariance::Full,
+        };
+        result.push(cases_table(cx, &groups_data));
+
+        let mut summary = table("summary", w("Ringkasan", "Summary"), &scale_lead(cx))
+            .column(Column::int("clusters", w("Komponen", "Components")))
+            .column(Column::num(
+                "log_likelihood",
+                w("Log-likelihood", "Log-likelihood"),
+                4,
+            ))
+            .column(Column::num("bic", w("BIC", "BIC"), 4))
+            .column(Column::num("aic", w("AIC", "AIC"), 4))
+            .column(Column::int("iterations", w("Iterasi", "Iterations")))
+            .column(Column::text("converged", w("Konvergen", "Converged")));
+
+        let mut components = table("components", w("Komponen", "Components"), &scale_lead(cx))
+            .column(Column::int("cluster", w("Komponen", "Component")))
+            .column(Column::num("weight", w("Bobot", "Weight"), 4))
+            .column(Column::int("size", w("Ukuran", "Size")));
+
+        let mut means = table(
+            "means",
+            w("Mean komponen", "Component means"),
+            &scale_lead(cx),
+        )
+        .column(Column::int("cluster", w("Komponen", "Component")));
+        if let Some(first) = groups_data.first() {
+            for (name, label) in first.names.iter().zip(&first.labels) {
+                means = means.column(Column::num(name, label.clone(), 4));
+            }
+        }
+
+        let mut assignments = table(
+            "assignments",
+            w("Penugasan", "Assignments"),
+            &scale_lead(cx),
+        )
+        .column(Column::int("case", w("Kasus", "Case")))
+        .column(Column::int("cluster", w("Komponen", "Component")))
+        .column(Column::num(
+            "probability",
+            w("Probabilitas", "Probability"),
+            4,
+        ));
+
+        for data in &groups_data {
+            cx.check_cancelled()?;
+            let found = if data.n >= 1 {
+                gmm(&data.refs(), wanted, standardize, kind)
+            } else {
+                Gmm::empty()
+            };
+            let available = !found.means.is_empty();
+            let blocked = data.blocked(if available {
+                None
+            } else if standardize && data.constant && data.n >= 2 {
+                Some(reason_constant())
+            } else if wanted > data.n {
+                Some(reason_clusters())
+            } else {
+                Some(reason_no_solution())
+            });
+            let converged = match &blocked {
+                Some(reason) => Cell::Undefined(reason.clone()),
+                None if found.converged => Cell::Words(w("Ya", "Yes")),
+                None => Cell::Words(w("Tidak", "No")),
+            };
+            summary.row(row_of(
+                data,
+                vec![
+                    Cell::Number(wanted as f64),
+                    cell(found.log_likelihood, &blocked),
+                    cell(found.bic, &blocked),
+                    cell(found.aic, &blocked),
+                    cell(found.iterations as f64, &blocked),
+                    converged,
+                ],
+            ));
+            let rows = if available { found.means.len() } else { wanted };
+            let mut sizes = vec![0usize; rows];
+            for &assignment in &found.assignments {
+                if assignment < rows {
+                    sizes[assignment] += 1;
+                }
+            }
+            for j in 0..rows {
+                components.row(row_of(
+                    data,
+                    vec![
+                        Cell::Number((j + 1) as f64),
+                        cell(found.weights.get(j).copied().unwrap_or(f64::NAN), &blocked),
+                        cell(sizes.get(j).copied().unwrap_or(0) as f64, &blocked),
+                    ],
+                ));
+                let mut mean_row = data.lead.clone();
+                mean_row.push(Cell::Number((j + 1) as f64));
+                for v in 0..data.count() {
+                    mean_row.push(cell(
+                        found
+                            .means
+                            .get(j)
+                            .and_then(|mean| mean.get(v))
+                            .copied()
+                            .unwrap_or(f64::NAN),
+                        &blocked,
+                    ));
+                }
+                means.row(mean_row);
+            }
+            for case in 0..data.n {
+                let cluster = found
+                    .assignments
+                    .get(case)
+                    .map_or(f64::NAN, |&c| (c + 1) as f64);
+                let probability = found.probabilities.get(case).copied().unwrap_or(f64::NAN);
+                assignments.row(row_of(
+                    data,
+                    vec![
+                        Cell::Number((case + 1) as f64),
+                        cell(cluster, &blocked),
+                        cell(probability, &blocked),
+                    ],
+                ));
+            }
+        }
+        result.push(summary.build());
+        result.push(components.build());
+        result.push(means.build());
+        result.push(assignments.build());
+        Ok(result)
+    }
+}
+
+struct DbscanMethod;
+
+impl Method for DbscanMethod {
+    fn descriptor(&self) -> MethodDescriptor {
+        MethodDescriptor::new(
+            "general.cluster.dbscan",
+            "Klaster DBSCAN",
+            "DBSCAN clustering",
+        )
+        .with_description(
+            "Klaster berbasis densitas DBSCAN pada kasus lengkap: titik inti, \
+             klaster, dan derau untuk radius dan minimum titik yang dipilih.",
+            "Density-based DBSCAN clustering on complete cases: core points, clusters, \
+             and noise for a chosen radius and minimum point count.",
+        )
+        .with_profiles(&PROFILES)
+        .with_slot(numeric_slot(VARIABLES, "Variabel", "Variables"))
+        .with_option(
+            stat_contract::OptionSpec::float(EPSILON, "Radius (epsilon)", "Radius (epsilon)", 1.0)
+                .with_range(Some(0.0), None),
+        )
+        .with_option(
+            stat_contract::OptionSpec::integer(MIN_POINTS, "Minimum titik", "Minimum points", 5)
+                .with_range(Some(1.0), None),
+        )
+        .with_option(stat_contract::OptionSpec::boolean(
+            STANDARDIZE,
+            "Standardisasi variabel",
+            "Standardize variables",
+            false,
+        ))
+        .with_verification(
+            VerificationLevel::Published,
+            &[
+                "Six-point fixture plus a far outlier at eps = 2.6, min_points = 2: \
+                 clusters {1,2,3} and {4,5,6}, case 7 noise, matching scikit-learn DBSCAN; \
+                 see docs/literature/cluster.md",
+            ],
+        )
+        .with_reference(ester_1996())
+    }
+
+    fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
+        let mut report = validate_variables(cx, request);
+        if request
+            .option_f64(EPSILON)
+            .is_some_and(|epsilon| !epsilon.is_finite() || epsilon <= 0.0)
+        {
+            report.push(
+                Issue::error(
+                    ErrorCode::InvalidRequest,
+                    "radius epsilon harus positif",
+                    "the radius epsilon must be positive",
+                )
+                .with_slot(EPSILON),
+            );
+        }
+        if request.option_i64(MIN_POINTS).unwrap_or(5) < 1 {
+            report.push(
+                Issue::error(
+                    ErrorCode::InvalidRequest,
+                    "minimum titik harus sedikitnya satu",
+                    "the minimum number of points must be at least one",
+                )
+                .with_slot(MIN_POINTS),
+            );
+        }
+        report
+    }
+
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
+        let mut result = result_of(self.descriptor());
+        let groups_data = build_cases(cx, &mut result, request, None)?;
+        let epsilon = request.option_f64(EPSILON).unwrap_or(1.0);
+        let min_points = request.option_i64(MIN_POINTS).unwrap_or(5).max(0) as usize;
+        let standardize = standardize_option(request);
+        result.push(cases_table(cx, &groups_data));
+
+        let mut summary = table("summary", w("Ringkasan", "Summary"), &scale_lead(cx))
+            .column(Column::int("clusters", w("Klaster", "Clusters")))
+            .column(Column::int("noise", w("Derau", "Noise")))
+            .column(Column::int("core", w("Titik inti", "Core points")));
+
+        let mut assignments = table(
+            "assignments",
+            w("Penugasan", "Assignments"),
+            &scale_lead(cx),
+        )
+        .column(Column::int("case", w("Kasus", "Case")))
+        .column(Column::int("cluster", w("Klaster", "Cluster")))
+        .column(Column::text("kind", w("Jenis", "Kind")));
+
+        for data in &groups_data {
+            cx.check_cancelled()?;
+            let found = if data.n >= 1 {
+                dbscan(&data.refs(), epsilon, min_points, standardize)
+            } else {
+                Dbscan::empty()
+            };
+            let available = !found.assignments.is_empty();
+            let blocked = data.blocked(if available {
+                None
+            } else if standardize && data.constant && data.n >= 2 {
+                Some(reason_constant())
+            } else {
+                Some(reason_no_solution())
+            });
+            summary.row(row_of(
+                data,
+                vec![
+                    cell(found.clusters as f64, &blocked),
+                    cell(found.noise as f64, &blocked),
+                    cell(found.core_count as f64, &blocked),
+                ],
+            ));
+            for case in 0..data.n {
+                let label = found.assignments.get(case).copied().unwrap_or(-1);
+                let cluster = cell((label + 1) as f64, &blocked);
+                let kind_cell = match &blocked {
+                    Some(reason) => Cell::Undefined(reason.clone()),
+                    None if found.core.get(case).copied().unwrap_or(false) => {
+                        Cell::Words(w("Inti", "Core"))
+                    }
+                    None if label < 0 => Cell::Words(w("Derau", "Noise")),
+                    None => Cell::Words(w("Pinggiran", "Border")),
+                };
+                assignments.row(row_of(
+                    data,
+                    vec![Cell::Number((case + 1) as f64), cluster, kind_cell],
+                ));
+            }
+        }
+        result.push(summary.build());
+        result.push(assignments.build());
+        Ok(result)
+    }
+}
+
+struct KmedoidsPamMethod;
+
+impl Method for KmedoidsPamMethod {
+    fn descriptor(&self) -> MethodDescriptor {
+        MethodDescriptor::new(
+            "general.cluster.kmedoids_pam",
+            "Medoid-k PAM",
+            "PAM k-medoids",
+        )
+        .with_description(
+            "Klaster medoid-k PAM pada kasus lengkap: medoid, ukuran, \
+             dissimilaritas total, dan penugasan dengan jarak yang dipilih.",
+            "PAM k-medoids clustering on complete cases: medoids, sizes, total \
+             dissimilarity, and assignments under a chosen distance.",
+        )
+        .with_profiles(&PROFILES)
+        .with_slot(numeric_slot(VARIABLES, "Variabel", "Variables"))
+        .with_option(
+            stat_contract::OptionSpec::integer(CLUSTERS, "Jumlah klaster", "Number of clusters", 2)
+                .with_range(Some(1.0), None),
+        )
+        .with_option(stat_contract::OptionSpec::choice(
+            DISTANCE,
+            "Jarak",
+            "Distance",
+            &["euclidean", "manhattan"],
+            "euclidean",
+        ))
+        .with_option(stat_contract::OptionSpec::boolean(
+            STANDARDIZE,
+            "Standardisasi variabel",
+            "Standardize variables",
+            false,
+        ))
+        .with_verification(
+            VerificationLevel::Published,
+            &[
+                "One-dimensional fixture 1, 2, 3, 10, 11, 12 with k = 2: medoids at cases 2 \
+                 and 5 with total dissimilarity 4; see docs/literature/cluster.md",
+            ],
+        )
+        .with_reference(park_jun_2009())
+    }
+
+    fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
+        let mut report = validate_variables(cx, request);
+        if request.option_i64(CLUSTERS).unwrap_or(2) < 1 {
+            report.push(
+                Issue::error(
+                    ErrorCode::InvalidRequest,
+                    "jumlah klaster harus sedikitnya satu",
+                    "the number of clusters must be at least one",
+                )
+                .with_slot(CLUSTERS),
+            );
+        }
+        report
+    }
+
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
+        let mut result = result_of(self.descriptor());
+        let groups_data = build_cases(cx, &mut result, request, None)?;
+        let wanted = clusters_option(request, 2);
+        let distance = distance_option(request);
+        let standardize = standardize_option(request);
+        result.push(cases_table(cx, &groups_data));
+
+        let mut summary = table("summary", w("Ringkasan", "Summary"), &scale_lead(cx))
+            .column(Column::int("clusters", w("Klaster", "Clusters")))
+            .column(Column::num(
+                "total",
+                w("Dissimilaritas total", "Total dissimilarity"),
+                4,
+            ))
+            .column(Column::int("swaps", w("Pertukaran", "Swaps")));
+
+        let mut medoids = table("medoids", w("Medoid", "Medoids"), &scale_lead(cx))
+            .column(Column::int("cluster", w("Klaster", "Cluster")))
+            .column(Column::int("case", w("Kasus", "Case")))
+            .column(Column::int("size", w("Ukuran", "Size")));
+
+        let mut assignments = table(
+            "assignments",
+            w("Penugasan", "Assignments"),
+            &scale_lead(cx),
+        )
+        .column(Column::int("case", w("Kasus", "Case")))
+        .column(Column::int("cluster", w("Klaster", "Cluster")));
+
+        for data in &groups_data {
+            cx.check_cancelled()?;
+            let found = if data.n >= 1 {
+                kmedoids_pam(&data.refs(), wanted, distance, standardize)
+            } else {
+                Pam::empty()
+            };
+            let available = !found.medoids.is_empty();
+            let blocked = data.blocked(if available {
+                None
+            } else if standardize && data.constant && data.n >= 2 {
+                Some(reason_constant())
+            } else if wanted > data.n {
+                Some(reason_clusters())
+            } else {
+                Some(reason_no_solution())
+            });
+            summary.row(row_of(
+                data,
+                vec![
+                    Cell::Number(wanted as f64),
+                    cell(found.total, &blocked),
+                    cell(found.swaps as f64, &blocked),
+                ],
+            ));
+            let rows = if available {
+                found.medoids.len()
+            } else {
+                wanted
+            };
+            for j in 0..rows {
+                medoids.row(row_of(
+                    data,
+                    vec![
+                        Cell::Number((j + 1) as f64),
+                        cell(
+                            found
+                                .medoids
+                                .get(j)
+                                .map_or(f64::NAN, |&case| (case + 1) as f64),
+                            &blocked,
+                        ),
+                        cell(found.sizes.get(j).copied().unwrap_or(0) as f64, &blocked),
+                    ],
+                ));
+            }
+            for case in 0..data.n {
+                let value = found
+                    .assignments
+                    .get(case)
+                    .map_or(f64::NAN, |&c| (c + 1) as f64);
+                assignments.row(row_of(
+                    data,
+                    vec![Cell::Number((case + 1) as f64), cell(value, &blocked)],
+                ));
+            }
+        }
+        result.push(summary.build());
+        result.push(medoids.build());
+        result.push(assignments.build());
+        Ok(result)
+    }
+}
+
+/// Distinct partition labels present among the complete cases, ascending.
+fn present_labels(data: &CaseData) -> Vec<usize> {
+    let mut labels = data.partition.clone();
+    labels.sort_unstable();
+    labels.dedup();
+    labels
+}
+
+struct SilhouetteMethod;
+
+impl Method for SilhouetteMethod {
+    fn descriptor(&self) -> MethodDescriptor {
+        MethodDescriptor::new(
+            "general.cluster.silhouette_validation",
+            "Validasi siluet",
+            "Silhouette validation",
+        )
+        .with_description(
+            "Lebar siluet partisi yang diberikan pada kasus lengkap: rata-rata \
+             per kelompok, rata-rata keseluruhan, dan nilai tiap kasus.",
+            "Silhouette widths of a given partition on complete cases: per-cluster \
+             means, the overall mean, and per-case values.",
+        )
+        .with_profiles(&PROFILES)
+        .with_slot(numeric_slot(VARIABLES, "Variabel", "Variables"))
+        .with_slot(crate::crosstabs::slot(PARTITION, "Partisi", "Partition"))
+        .with_option(stat_contract::OptionSpec::choice(
+            DISTANCE,
+            "Jarak",
+            "Distance",
+            &["euclidean", "manhattan"],
+            "euclidean",
+        ))
+        .with_option(stat_contract::OptionSpec::boolean(
+            STANDARDIZE,
+            "Standardisasi variabel",
+            "Standardize variables",
+            false,
+        ))
+        .with_verification(
+            VerificationLevel::Published,
+            &[
+                "Two symmetric pairs (0,0), (0,2) against (10,0), (10,2): every silhouette \
+                 equals (3 + sqrt(26)) / (5 + sqrt(26)) = 0.8019609728144304; \
+                 see docs/literature/cluster.md",
+            ],
+        )
+        .with_reference(rousseeuw_1987())
+    }
+
+    fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
+        let mut report = validate_variables(cx, request);
+        let parts = request.role(PARTITION);
+        if parts.is_empty() {
+            report.push(
+                Issue::error(
+                    ErrorCode::InvalidRequest,
+                    "diperlukan satu variabel partisi",
+                    "one partition variable is needed",
+                )
+                .with_slot(PARTITION),
+            );
+        }
+        if let Some(first) = parts
+            .first()
+            .filter(|first| request.role(VARIABLES).iter().any(|name| name == *first))
+        {
+            report.push(
+                Issue::error(
+                    ErrorCode::InvalidRequest,
+                    "variabel partisi harus berbeda dari variabel analisis",
+                    "the partition variable must differ from the analysis variables",
+                )
+                .with_slot(PARTITION)
+                .with_column(first),
+            );
+        }
+        report
+    }
+
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
+        let mut result = result_of(self.descriptor());
+        let partition_name = request.role(PARTITION).first().cloned();
+        let groups_data = build_cases(cx, &mut result, request, partition_name.as_deref())?;
+        let distance = distance_option(request);
+        let standardize = standardize_option(request);
+        result.push(cases_table(cx, &groups_data));
+
+        let mut summary = table("summary", w("Ringkasan", "Summary"), &scale_lead(cx))
+            .column(Column::int("clusters", w("Klaster", "Clusters")))
+            .column(Column::num(
+                "overall",
+                w("Siluet rata-rata", "Average silhouette"),
+                4,
+            ));
+
+        let mut clusters = table("clusters", w("Kelompok", "Clusters"), &scale_lead(cx))
+            .column(Column::text("partition", w("Kelompok", "Cluster")))
+            .column(Column::int("size", w("Ukuran", "Size")))
+            .column(Column::num(
+                "mean",
+                w("Siluet rata-rata", "Mean silhouette"),
+                4,
+            ));
+
+        let mut assignments = table(
+            "assignments",
+            w("Penugasan", "Assignments"),
+            &scale_lead(cx),
+        )
+        .column(Column::int("case", w("Kasus", "Case")))
+        .column(Column::text("partition", w("Kelompok", "Cluster")))
+        .column(Column::num("silhouette", w("Siluet", "Silhouette"), 4));
+
+        for data in &groups_data {
+            cx.check_cancelled()?;
+            let found = if data.n >= 2 {
+                silhouette(&data.refs(), &data.partition, distance, standardize)
+            } else {
+                Silhouette::empty()
+            };
+            let available = !found.values.is_empty();
+            let present = present_labels(data);
+            let blocked = data.blocked(if available {
+                None
+            } else if data.n < 2 {
+                Some(reason_few())
+            } else if standardize && data.constant {
+                Some(reason_constant())
+            } else if present.len() < 2 {
+                Some(reason_one_cluster())
+            } else {
+                Some(reason_no_solution())
+            });
+            summary.row(row_of(
+                data,
+                vec![
+                    Cell::Number(present.len() as f64),
+                    cell(found.overall, &blocked),
+                ],
+            ));
+            let shown: &[usize] = if available { &found.labels } else { &present };
+            for (position, &label) in shown.iter().enumerate() {
+                let name = data
+                    .partition_names
+                    .get(label)
+                    .cloned()
+                    .unwrap_or_else(|| w("?", "?"));
+                let size = if available {
+                    found.sizes.get(position).copied().unwrap_or(0)
+                } else {
+                    data.partition.iter().filter(|&&code| code == label).count()
+                };
+                let mean = found.means.get(position).copied().unwrap_or(f64::NAN);
+                clusters.row(row_of(
+                    data,
+                    vec![
+                        Cell::Words(name),
+                        cell(size as f64, &blocked),
+                        cell(mean, &blocked),
+                    ],
+                ));
+            }
+            for case in 0..data.n {
+                let name = data
+                    .partition
+                    .get(case)
+                    .and_then(|code| data.partition_names.get(*code))
+                    .cloned()
+                    .unwrap_or_else(|| w("?", "?"));
+                let value = found.values.get(case).copied().unwrap_or(f64::NAN);
+                assignments.row(row_of(
+                    data,
+                    vec![
+                        Cell::Number((case + 1) as f64),
+                        Cell::Words(name),
+                        cell(value, &blocked),
+                    ],
+                ));
+            }
+        }
+        result.push(summary.build());
+        result.push(clusters.build());
         result.push(assignments.build());
         Ok(result)
     }
