@@ -12,6 +12,12 @@ const INCREMENT_ID: u16 = 1_002;
 const DECREMENT_ID: u16 = 1_003;
 const RESET_ID: u16 = 1_004;
 
+#[cfg(test)]
+static SMOKE_ENABLED: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+#[cfg(test)]
+static SMOKE_RESULT: Mutex<Option<Result<(), String>>> = Mutex::new(None);
+
 pub struct WinsafeHost;
 
 impl WinsafeHost {
@@ -92,10 +98,86 @@ impl HostServices for WinsafeHost {
             Self::bind_button(button, Arc::clone(&state), label.clone(), intent);
         }
 
+        #[cfg(test)]
+        if SMOKE_ENABLED.load(std::sync::atomic::Ordering::SeqCst) {
+            install_native_smoke(&window, &increment, &label);
+        }
+
         window
             .run_main(None)
             .map_err(|error| HostError::new(error.to_string()))?;
         let final_counter = state.lock().unwrap_or_else(PoisonError::into_inner).clone();
         Ok(final_counter)
+    }
+}
+
+#[cfg(test)]
+fn install_native_smoke(window: &gui::WindowMain, button: &gui::Button, label: &gui::Label) {
+    let window = window.clone();
+    let button = button.clone();
+    let label = label.clone();
+    window.on().wm_create(move |_| {
+        let window = window.clone();
+        let button = button.clone();
+        let label = label.clone();
+        std::thread::spawn(move || {
+            let result = native_smoke_body(&button, &label);
+            *SMOKE_RESULT.lock().unwrap_or_else(PoisonError::into_inner) = Some(result);
+            window.close();
+        });
+        Ok(0)
+    });
+}
+
+#[cfg(test)]
+fn native_smoke_body(button: &gui::Button, label: &gui::Label) -> Result<(), String> {
+    use std::time::{Duration, Instant};
+
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while !button.hwnd().IsWindowVisible() || !label.hwnd().IsWindowVisible() {
+        if Instant::now() >= deadline {
+            return Err("native controls did not become visible within 10 seconds".to_owned());
+        }
+        std::thread::sleep(Duration::from_millis(25));
+    }
+
+    // A real Win32 button message, not a UIA Invoke call or physical pointer input.
+    button.trigger_click();
+    let mut last_status = "label text is unavailable".to_owned();
+    loop {
+        match label.hwnd().GetWindowText() {
+            Ok(text) if text == "Count: 1" => return Ok(()),
+            Ok(text) => last_status = format!("unexpected label text: {text:?}"),
+            Err(error) => last_status = format!("GetWindowText failed: {error}"),
+        }
+        if Instant::now() >= deadline {
+            return Err(format!(
+                "label did not reflect the native button message within 10 seconds: {last_status}"
+            ));
+        }
+        std::thread::sleep(Duration::from_millis(25));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn native_window_button_message_smoke_not_uia() {
+        *SMOKE_RESULT.lock().unwrap_or_else(PoisonError::into_inner) = None;
+        SMOKE_ENABLED.store(true, std::sync::atomic::Ordering::SeqCst);
+        let mut host = WinsafeHost;
+        let result = host.run_counter(Counter::default());
+        SMOKE_ENABLED.store(false, std::sync::atomic::Ordering::SeqCst);
+
+        let final_counter = result.expect("native window runs and closes cleanly");
+        let smoke_result = SMOKE_RESULT
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+            .expect("native smoke worker publishes its result before close");
+        smoke_result.expect("native button message updates the label");
+        assert_eq!(view_text(&final_counter), "Count: 1");
     }
 }
