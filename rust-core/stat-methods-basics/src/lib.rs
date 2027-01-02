@@ -26,6 +26,7 @@ pub mod econ_ts;
 pub mod effect_size;
 mod frame;
 pub mod glm;
+pub mod irt;
 pub mod missing;
 pub mod mixed;
 pub mod nonpar;
@@ -71,6 +72,7 @@ pub fn register(registry: &mut MethodRegistry) {
     reg::register(registry);
     glm::register(registry);
     mixed::register(registry);
+    irt::register(registry);
     missing::register(registry);
     diag::register(registry);
     survival::register(registry);

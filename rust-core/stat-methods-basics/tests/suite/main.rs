@@ -23,6 +23,7 @@ mod effect_size;
 mod explore;
 mod frequencies;
 mod glm;
+mod irt;
 mod kernel_density;
 mod mantel_haenszel;
 mod mcnemar;
