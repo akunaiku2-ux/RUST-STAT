@@ -134,11 +134,11 @@ from the responsibilities, and each E-step recomputes responsibilities from
 log-densities (Cholesky factors, log-sum-exp normalisation). A relative ridge
 of 1e-6 of the mean diagonal (scaled ×100 until the factorisation succeeds)
 keeps covariances positive definite. Iterations stop when the
-log-likelihood change is at most 1e-10 * (1 + |log-likelihood|), after at most
+log-likelihood change is at most 1e-10 × (1 + |log-likelihood|), after at most
 500 cycles. Components print in descending weight order (ties by smallest
 assigned case). Output tables: `cases`; `summary` (components, log-likelihood,
 BIC, AIC, iterations, converged yes/no; parameter counts are k - 1 weights,
-k * p means, and k * p(p + 1)/2, k * p, or k covariance parameters for
+k·p means, and k·p(p + 1)/2, k·p, or k covariance parameters for
 full/diagonal/spherical); `components` (weight, hard-assignment size);
 `means` (one column per variable, analysed scale); `assignments` (component,
 largest responsibility as probability).
