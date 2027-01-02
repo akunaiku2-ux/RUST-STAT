@@ -515,6 +515,7 @@ pub fn split_half(items: &[&[f64]], odd_even: bool, outside: f64) -> SplitHalf {
         (k / 2..k).collect()
     };
     let cov = covariance(items);
+    let cov = &cov;
     let block = |rows: &[usize], cols: &[usize]| {
         total(rows.iter().flat_map(|&i| cols.iter().map(move |&j| cov[(i, j)])))
     };
