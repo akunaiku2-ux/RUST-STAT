@@ -143,6 +143,43 @@ On the same `attitude` items (seven variables, n = 30):
 - The bootstrap interval is undefined with fewer than 100 finite replicates.
 - Weighted cases: a reason in every cell of every table.
 
+## P2 additions (C-211)
+
+### Split-half reliability
+
+The items are split into two halves and scored as sums H1 and H2 over the complete
+cases. Split rule (option `split`, default `odd_even`): the items at even and odd
+positions (0-based), or the first `k / 2` items against the rest (`first_second`).
+With the block sums of the covariance matrix S (`V1`, `V2` the half-score variances,
+`C12` the cross-covariance, `VT` the total-score variance):
+
+```text
+r_hh     = C12 / sqrt(V1 V2)                    halves correlation
+SB       = 2 r_hh / (1 + r_hh)                  Spearman-Brown step-up (Spearman 1910; Brown 1910)
+lambda4  = 2 (1 - (V1 + V2) / VT)               Guttman (1945), from VT = V1 + V2 + 2 C12
+Fisher interval of r_hh: variance 1 / (n - 3); the step-up interval steps up both
+bounds (the step-up is monotone on (-1, 1]).
+```
+
+Undefined with reasons: a half without variance (correlation and step-up), a total
+score without variance (lambda 4), a correlation of -1 (step-up), fewer than four cases
+or a perfect correlation (intervals). With two items the halves are the items and
+SB equals standardized alpha. Fixture (R attitude, n = 30, odd-even): r_hh = 0.856207,
+SB = 0.922534 with 95% interval [0.835283, 0.963568], lambda4 = 0.905232; first/second
+split: r_hh = 0.543800, SB = 0.704496, lambda4 = 0.641231; recomputed with SciPy 1.17.1
+(the halves correlation independently by the direct row-sum correlation).
+
+### Item analysis
+
+Per item on the complete cases: mean, standard deviation, the uncorrected item-total
+correlation `r(x_j, T)`, the corrected item-rest correlation `r(x_j, T - x_j)`, alpha
+without the item, and the mean of the item's correlations with the other items (pairs
+with a constant partner are skipped). Fixture (R attitude, n = 30): the first item
+(rating) has mean 64.633333, SD 12.172562, item-total 0.778826, item-rest 0.671262,
+alpha-if-deleted 0.809760, mean inter-item 0.462813; the weakest item (critical) has
+item-rest 0.265034 and raises alpha to 0.863872 when deleted; recomputed with
+SciPy 1.17.1 from the raw cases (full-scale alpha 0.843143 agrees with pingouin 0.7.0).
+
 ## References
 
 - Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests.
@@ -157,3 +194,10 @@ On the same `attitude` items (seven variables, n = 30):
 - Flora, D. B. (2020). Your coefficient alpha is probably wrong, but which coefficient
   omega is right? A tutorial on using R to obtain better reliability estimates. Advances
   in Methods and Practices in Psychological Science, 3, 484-501.
+- Spearman, C. (1910). Correlation calculated from faulty data. British Journal of
+  Psychology, 3, 271-295. DOI `10.1111/j.2044-8295.1910.tb00206.x` (C-211 addition).
+- Brown, W. (1910). Some experimental results in the correlation of mental abilities.
+  British Journal of Psychology, 3, 296-322. DOI
+  `10.1111/j.2044-8295.1910.tb00207.x` (C-211 addition).
+- Guttman, L. (1945). A basis for analyzing test-retest reliability. Psychometrika, 10,
+  255-282. DOI `10.1007/bf02288892` (C-211 addition).

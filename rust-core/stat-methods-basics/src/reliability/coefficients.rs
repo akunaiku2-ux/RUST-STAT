@@ -3,7 +3,7 @@
 //! `docs/literature/reliability.md`.
 
 use stat_linalg::{Cholesky, Matrix, SymmetricEigen};
-use stat_math::distribution::{Continuous, FisherF};
+use stat_math::distribution::{Continuous, FisherF, Normal};
 use stat_math::summation::{dot, sum};
 
 /// The compensated sum of an iterator of values (the summation kernel takes a slice).
@@ -436,4 +436,127 @@ fn nelder_mead(
         }
     }
     false
+}
+
+/// Split-half reliability of a scale: the correlation of the two half scores, its Fisher
+/// interval, the Spearman-Brown step-up with the transformed interval, and Guttman
+/// lambda 4. Fields are `NaN` when undefined (a half without variance, a total score
+/// without variance, a halves correlation of -1 for the step-up, or fewer than four
+/// cases for the interval).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SplitHalf {
+    /// Pearson correlation of the two half scores.
+    pub halves_correlation: f64,
+    /// Lower bound of the Fisher interval of the halves correlation.
+    pub lower: f64,
+    /// Upper bound of the Fisher interval of the halves correlation.
+    pub upper: f64,
+    /// Spearman-Brown step-up of the halves correlation to the full length.
+    pub spearman_brown: f64,
+    /// Lower bound of the step-up interval (the correlation bounds stepped up).
+    pub sb_lower: f64,
+    /// Upper bound of the step-up interval.
+    pub sb_upper: f64,
+    /// Guttman lambda 4 from the half-score and total-score variances.
+    pub lambda4: f64,
+    /// Mean of the first half score.
+    pub first_mean: f64,
+    /// Standard deviation of the first half score.
+    pub first_sd: f64,
+    /// Mean of the second half score.
+    pub second_mean: f64,
+    /// Standard deviation of the second half score.
+    pub second_sd: f64,
+    /// Number of items in the first half.
+    pub first_items: usize,
+    /// Number of items in the second half.
+    pub second_items: usize,
+}
+
+/// The Spearman-Brown step-up of a halves correlation to twice the length.
+fn step_up(r: f64) -> f64 {
+    2.0 * r / (1.0 + r)
+}
+
+/// Split-half reliability of complete-case item columns at outside probability
+/// `outside`. With `odd_even` the halves are the items at even and odd positions
+/// (0-based); otherwise the first half is the first `k / 2` items and the second half
+/// the rest. The Fisher interval of the halves correlation (variance `1 / (n - 3)`) is
+/// stepped up bound by bound, which the monotone step-up makes valid.
+pub fn split_half(items: &[&[f64]], odd_even: bool, outside: f64) -> SplitHalf {
+    let k = items.len();
+    let n = items.first().map_or(0, |column| column.len());
+    let mut found = SplitHalf {
+        halves_correlation: f64::NAN,
+        lower: f64::NAN,
+        upper: f64::NAN,
+        spearman_brown: f64::NAN,
+        sb_lower: f64::NAN,
+        sb_upper: f64::NAN,
+        lambda4: f64::NAN,
+        first_mean: f64::NAN,
+        first_sd: f64::NAN,
+        second_mean: f64::NAN,
+        second_sd: f64::NAN,
+        first_items: 0,
+        second_items: 0,
+    };
+    if k < 2 || n < 2 {
+        return found;
+    }
+    let first: Vec<usize> = if odd_even {
+        (0..k).step_by(2).collect()
+    } else {
+        (0..k / 2).collect()
+    };
+    let second: Vec<usize> = if odd_even {
+        (1..k).step_by(2).collect()
+    } else {
+        (k / 2..k).collect()
+    };
+    let cov = covariance(items);
+    let block = |rows: &[usize], cols: &[usize]| {
+        total(rows.iter().flat_map(|&i| cols.iter().map(move |&j| cov[(i, j)])))
+    };
+    let var_first = block(&first, &first);
+    let var_second = block(&second, &second);
+    let cov_halves = block(&first, &second);
+    let total_var = var_first + var_second + 2.0 * cov_halves;
+    let mean_of = |indices: &[usize]| {
+        total(
+            indices
+                .iter()
+                .map(|&j| total(items[j].iter().copied()) / n as f64),
+        )
+    };
+    found.first_items = first.len();
+    found.second_items = second.len();
+    found.first_mean = mean_of(&first);
+    found.second_mean = mean_of(&second);
+    if var_first >= 0.0 {
+        found.first_sd = var_first.sqrt();
+    }
+    if var_second >= 0.0 {
+        found.second_sd = var_second.sqrt();
+    }
+    if total_var > 0.0 {
+        found.lambda4 = 2.0 * (1.0 - (var_first + var_second) / total_var);
+    }
+    if var_first > 0.0 && var_second > 0.0 {
+        let r = (cov_halves / (var_first * var_second).sqrt()).clamp(-1.0, 1.0);
+        found.halves_correlation = r;
+        if r > -1.0 {
+            found.spearman_brown = step_up(r);
+        }
+        if n >= 4 && r.abs() < 1.0 && outside > 0.0 && outside < 1.0 {
+            let reach =
+                Normal::standard().upper_quantile(outside / 2.0) / ((n - 3) as f64).sqrt();
+            let centre = libm::atanh(r);
+            found.lower = libm::tanh(centre - reach);
+            found.upper = libm::tanh(centre + reach);
+            found.sb_lower = step_up(found.lower);
+            found.sb_upper = step_up(found.upper);
+        }
+    }
+    found
 }

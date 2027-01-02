@@ -3,13 +3,13 @@
 
 mod coefficients;
 
-pub use coefficients::{Alpha, Omega, cronbach_alpha, mcdonald_omega};
+pub use coefficients::{Alpha, Omega, SplitHalf, cronbach_alpha, mcdonald_omega, split_half};
 
 pub(crate) use coefficients::{covariance, total};
 
 use stat_contract::{
-    EngineError, ErrorCode, Issue, MethodDescriptor, MethodRequest, MethodResult, Profile,
-    Reference, Table, ValidationReport, VerificationLevel,
+    EngineError, ErrorCode, Issue, MethodDescriptor, MethodRequest, MethodResult, OptionSpec,
+    Profile, Reference, Table, ValidationReport, VerificationLevel,
 };
 use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
 use stat_linalg::Cholesky;
@@ -35,6 +35,8 @@ const PROFILES: [Profile; 3] = [Profile::Neutral, Profile::Spss, Profile::Stata]
 pub(crate) fn register(registry: &mut MethodRegistry) {
     registry.register(AlphaMethod);
     registry.register(OmegaMethod);
+    registry.register(SplitHalfMethod);
+    registry.register(ItemAnalysisMethod);
 }
 
 fn reference(
@@ -104,6 +106,50 @@ fn flora_2020() -> Reference {
         "10.1177/2515245920951747",
         "Bentuk omega yang tepat untuk skala unidimensional yang dijumlahkan.",
         "The appropriate form of omega for a unidimensional summed scale.",
+    )
+}
+
+fn spearman_1910() -> Reference {
+    reference(
+        "spearman_1910",
+        "Spearman, C. (1910). Correlation calculated from faulty data. British Journal of Psychology, 3, 271-295.",
+        "10.1111/j.2044-8295.1910.tb00206.x",
+        "Rumus ramalan Spearman-Brown untuk menaikkan korelasi paruh ke panjang penuh.",
+        "The Spearman-Brown prophecy formula that steps a halves correlation up to full length.",
+    )
+}
+
+fn brown_1910() -> Reference {
+    reference(
+        "brown_1910",
+        "Brown, W. (1910). Some experimental results in the correlation of mental abilities. British Journal of Psychology, 3, 296-322.",
+        "10.1111/j.2044-8295.1910.tb00207.x",
+        "Penurunan mandiri rumus langkah-naik dengan menggandakan panjang tes.",
+        "The independent derivation of the step-up obtained by doubling the length of a test.",
+    )
+}
+
+fn guttman_1945() -> Reference {
+    reference(
+        "guttman_1945",
+        "Guttman, L. (1945). A basis for analyzing test-retest reliability. Psychometrika, 10, 255-282.",
+        "10.1007/bf02288892",
+        "Lambda 4 dari varians kedua paruh dan skor total; analisis butir terhadap total.",
+        "Lambda 4 from the two half variances and the total variance; item analysis against the total.",
+    )
+}
+
+fn reason_fisher() -> Words {
+    w(
+        "interval Fisher memerlukan sedikitnya empat kasus",
+        "the Fisher interval needs at least four cases",
+    )
+}
+
+fn reason_step_up() -> Words {
+    w(
+        "kedua paruh berkorelasi -1; koreksi Spearman-Brown tidak terdefinisi",
+        "the halves correlate at -1; the Spearman-Brown correction is undefined",
     )
 }
 
@@ -787,4 +833,416 @@ fn bootstrap_bounds(
         .interval(Interval::Percentile, level_fraction)
         .ok()
         .map(|bounds| (bounds.lower, bounds.upper)))
+}
+
+struct SplitHalfMethod;
+
+impl Method for SplitHalfMethod {
+    fn descriptor(&self) -> MethodDescriptor {
+        MethodDescriptor::new(
+            "general.reliability.split_half",
+            "Reliabilitas belah dua",
+            "Split-half reliability",
+        )
+        .with_description(
+            "Reliabilitas skor total dari korelasi dua paruh butir: korelasi paruh, kelanjutannya dengan rumus Spearman-Brown beserta interval Fisher, dan lambda 4 Guttman.",
+            "Reliability of the sum score from the correlation of two item halves: the halves correlation, its Spearman-Brown step-up with Fisher intervals, and Guttman lambda 4.",
+        )
+        .with_profiles(&PROFILES)
+        .with_slot(numeric_slot(ITEMS, "Butir skala", "Scale items"))
+        .with_option(level_option())
+        .with_option(OptionSpec::choice(
+            "split",
+            "Pembagian",
+            "Split",
+            &["odd_even", "first_second"],
+            "odd_even",
+        ))
+        .with_verification(
+            VerificationLevel::Published,
+            &["Halves correlation, Spearman-Brown step-up and Guttman lambda 4 recomputed with SciPy 1.17.1 from the raw cases, by the odd-even and first/second splits"],
+        )
+        .with_reference(spearman_1910())
+        .with_reference(brown_1910())
+        .with_reference(guttman_1945())
+    }
+
+    fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
+        validate_items(cx, request)
+    }
+
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
+        let mut result = result_of(self.descriptor());
+        let scales = build_scales(cx, &mut result, request)?;
+        let odd_even = request.option_str("split") != Some("first_second");
+        let outside = alpha(level(request));
+        let [lower, upper] = limit_columns(level(request), 3);
+        result.push(cases_table(cx, &scales));
+
+        let mut reliability = table(
+            "reliability",
+            w("Reliabilitas belah dua", "Split-half reliability"),
+            &scale_lead(cx),
+        )
+        .column(Column::num(
+            "halves_correlation",
+            w("korelasi paruh", "halves correlation"),
+            3,
+        ).bounded())
+        .column(lower)
+        .column(upper)
+        .column(Column::num(
+            "spearman_brown",
+            w("Spearman-Brown", "Spearman-Brown"),
+            3,
+        ))
+        .column(Column::num(
+            "sb_lower",
+            w("bawah Spearman-Brown", "Spearman-Brown lower"),
+            3,
+        ))
+        .column(Column::num(
+            "sb_upper",
+            w("atas Spearman-Brown", "Spearman-Brown upper"),
+            3,
+        ))
+        .column(Column::num(
+            "lambda4",
+            w("lambda 4 Guttman", "Guttman's lambda 4"),
+            3,
+        ));
+        reliability.note(w(
+            "Kedua paruh dibentuk dari butir menurut opsi Pembagian; kasus lengkap saja yang dihitung.",
+            "The halves are formed from the items by the Split option; only complete cases count.",
+        ));
+
+        let sds: Vec<f64> = scales
+            .iter()
+            .flat_map(|scale| {
+                let found = split_half(&scale.refs(), odd_even, outside);
+                [found.first_sd, found.second_sd]
+            })
+            .collect();
+        let decimals = decimals_for(sds.iter().copied());
+        let mut halves = table("halves", w("Paruh", "Halves"), &scale_lead(cx))
+            .column(Column::text("half", w("Paruh", "Half")))
+            .column(Column::int("n_items", w("Butir", "Items")))
+            .column(Column::num("mean", w("Rata-rata", "Mean"), decimals))
+            .column(Column::num(
+                "sd",
+                w("Simpangan baku", "Std. deviation"),
+                decimals,
+            ));
+
+        for scale in &scales {
+            cx.check_cancelled()?;
+            let not_found = split_half(&[], odd_even, outside);
+            let found = if scale.n >= 2 {
+                split_half(&scale.refs(), odd_even, outside)
+            } else {
+                not_found
+            };
+            let no_halves = found.halves_correlation.is_nan();
+            let blocked_corr =
+                scale.blocked(if no_halves { Some(reason_constant()) } else { None });
+            let blocked_sb = scale.blocked(if no_halves {
+                Some(reason_constant())
+            } else if found.spearman_brown.is_nan() {
+                Some(reason_step_up())
+            } else {
+                None
+            });
+            let blocked_ci = scale.blocked(if no_halves {
+                Some(reason_constant())
+            } else if found.lower.is_nan() {
+                Some(reason_fisher())
+            } else {
+                None
+            });
+            let blocked_sb_ci = scale.blocked(if no_halves {
+                Some(reason_constant())
+            } else if found.sb_lower.is_nan() {
+                Some(reason_fisher())
+            } else {
+                None
+            });
+            let blocked_lambda =
+                scale.blocked(if found.lambda4.is_nan() {
+                    Some(reason_no_variance())
+                } else {
+                    None
+                });
+            reliability.row(row_of(
+                scale,
+                vec![
+                    cell(found.halves_correlation, &blocked_corr),
+                    cell(found.lower, &blocked_ci),
+                    cell(found.upper, &blocked_ci),
+                    cell(found.spearman_brown, &blocked_sb),
+                    cell(found.sb_lower, &blocked_sb_ci),
+                    cell(found.sb_upper, &blocked_sb_ci),
+                    cell(found.lambda4, &blocked_lambda),
+                ],
+            ));
+            let k = scale.items();
+            let (first_count, second_count) = if odd_even {
+                ((k + 1) / 2, k / 2)
+            } else {
+                (k / 2, k - k / 2)
+            };
+            let blocked_mean = if scale.weighted {
+                Some(reason_weighted())
+            } else if scale.n == 0 {
+                Some(no_values())
+            } else {
+                None
+            };
+            let count_of = |indices: &[usize]| -> f64 {
+                if scale.n == 0 {
+                    f64::NAN
+                } else {
+                    indices
+                        .iter()
+                        .map(|&j| total(scale.columns[j].iter().copied()) / scale.n as f64)
+                        .sum()
+                }
+            };
+            let first_idx: Vec<usize> = if odd_even {
+                (0..k).step_by(2).collect()
+            } else {
+                (0..k / 2).collect()
+            };
+            let second_idx: Vec<usize> = if odd_even {
+                (1..k).step_by(2).collect()
+            } else {
+                (k / 2..k).collect()
+            };
+            for (label, count, mean, sd) in [
+                (
+                    w("Paruh pertama", "First half"),
+                    first_count,
+                    count_of(&first_idx),
+                    found.first_sd,
+                ),
+                (
+                    w("Paruh kedua", "Second half"),
+                    second_count,
+                    count_of(&second_idx),
+                    found.second_sd,
+                ),
+            ] {
+                halves.row(row_of(
+                    scale,
+                    vec![
+                        label.into(),
+                        Cell::Number(count as f64),
+                        cell(mean, &blocked_mean),
+                        cell(sd, &scale.blocked(None)),
+                    ],
+                ));
+            }
+        }
+        result.push(reliability.build());
+        result.push(halves.build());
+        Ok(result)
+    }
+}
+
+struct ItemAnalysisMethod;
+
+impl Method for ItemAnalysisMethod {
+    fn descriptor(&self) -> MethodDescriptor {
+        MethodDescriptor::new(
+            "general.reliability.item_analysis",
+            "Analisis butir",
+            "Item analysis",
+        )
+        .with_description(
+            "Diagnosis tiap butir pada kasus lengkap: rata-rata dan simpangan baku butir, korelasi butir-total terkoreksi dan tidak terkoreksi, alpha bila butir dihapus, dan rata-rata korelasi antarbutir.",
+            "Per-item diagnostics on complete cases: item mean and standard deviation, corrected and uncorrected item-total correlations, alpha if the item is deleted, and the mean inter-item correlation.",
+        )
+        .with_profiles(&PROFILES)
+        .with_slot(numeric_slot(ITEMS, "Butir skala", "Scale items"))
+        .with_verification(
+            VerificationLevel::Published,
+            &["Item statistics recomputed with SciPy 1.17.1 from the raw cases; the full-scale alpha of the attitude data checked with pingouin 0.7.0"],
+        )
+        .with_reference(cronbach_1951())
+        .with_reference(guttman_1945())
+    }
+
+    fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
+        validate_items(cx, request)
+    }
+
+    fn run(
+        &self,
+        cx: &mut RunCx<'_>,
+        request: &MethodRequest,
+    ) -> Result<MethodResult, EngineError> {
+        let mut result = result_of(self.descriptor());
+        let scales = build_scales(cx, &mut result, request)?;
+        result.push(cases_table(cx, &scales));
+        result.push(item_analysis_table(cx, &scales)?);
+        Ok(result)
+    }
+}
+
+/// Uncorrected item-total correlation and mean inter-item correlation, with their reasons.
+struct ItemExtra {
+    total_r: f64,
+    total_reason: Option<Words>,
+    mean_r: f64,
+    mean_r_reason: Option<Words>,
+}
+
+/// The extra per-item quantities of the item analysis from the item covariance matrix.
+fn extra_item_statistics(
+    scale: &ScaleData,
+    cov: Option<&stat_linalg::Matrix>,
+    j: usize,
+) -> ItemExtra {
+    let undefined = ItemExtra {
+        total_r: f64::NAN,
+        total_reason: Some(reason_constant()),
+        mean_r: f64::NAN,
+        mean_r_reason: Some(reason_constant()),
+    };
+    let Some(cov) = cov else {
+        return undefined;
+    };
+    let k = scale.items();
+    let variance_j = cov[(j, j)];
+    if variance_j <= 0.0 {
+        return undefined;
+    }
+    let total_var = total((0..k).map(|i| total((0..k).map(move |inner| cov[(i, inner)]))));
+    let rest_cov = total((0..k).filter(|&i| i != j).map(|i| cov[(j, i)]));
+    let (total_r, total_reason) = if total_var <= 0.0 {
+        (f64::NAN, Some(reason_no_variance()))
+    } else {
+        (
+            (variance_j + rest_cov) / (variance_j * total_var).sqrt(),
+            None,
+        )
+    };
+    let correlations: Vec<f64> = (0..k)
+        .filter(|&i| i != j && cov[(i, i)] > 0.0)
+        .map(|i| cov[(j, i)] / (variance_j * cov[(i, i)]).sqrt())
+        .collect();
+    let (mean_r, mean_r_reason) = if correlations.is_empty() {
+        (f64::NAN, Some(reason_constant()))
+    } else {
+        (
+            total(correlations.iter().copied()) / correlations.len() as f64,
+            None,
+        )
+    };
+    ItemExtra {
+        total_r,
+        total_reason,
+        mean_r,
+        mean_r_reason,
+    }
+}
+
+/// The item analysis table: mean, standard deviation, item-total correlations, alpha
+/// if deleted, and mean inter-item correlation, per item.
+fn item_analysis_table(cx: &RunCx<'_>, scales: &[ScaleData]) -> Result<Table, EngineError> {
+    let decimals = {
+        let sds: Vec<f64> = scales
+            .iter()
+            .flat_map(|scale| {
+                scale.columns.iter().map(|column| {
+                    if scale.n >= 2 {
+                        let mean = total(column.iter().copied()) / scale.n as f64;
+                        let centred: Vec<f64> = column.iter().map(|value| value - mean).collect();
+                        (total(centred.iter().map(|value| value * value)) / (scale.n - 1) as f64)
+                            .sqrt()
+                    } else {
+                        0.0
+                    }
+                })
+            })
+            .collect();
+        decimals_for(sds.iter().copied())
+    };
+    let mut items = table("items", w("Butir", "Items"), &items_lead(cx))
+        .column(Column::num("mean", w("Rata-rata", "Mean"), decimals))
+        .column(Column::num(
+            "sd",
+            w("Simpangan baku", "Std. deviation"),
+            decimals,
+        ))
+        .column(
+            Column::num(
+                "item_total_r",
+                w("korelasi butir-total", "item-total correlation"),
+                3,
+            )
+            .bounded(),
+        )
+        .column(
+            Column::num(
+                "item_rest_r",
+                w("korelasi butir-sisa", "item-rest correlation"),
+                3,
+            )
+            .bounded(),
+        )
+        .column(Column::num(
+            "alpha_if_deleted",
+            w("alpha bila dihapus", "alpha if deleted"),
+            3,
+        ))
+        .column(
+            Column::num(
+                "mean_inter_item_r",
+                w("rata-rata korelasi antarbutir", "mean inter-item correlation"),
+                3,
+            )
+            .bounded(),
+        );
+    for scale in scales {
+        let cov = if scale.n >= 2 {
+            Some(covariance(&scale.refs()))
+        } else {
+            None
+        };
+        for (j, label) in scale.labels.iter().enumerate() {
+            cx.check_cancelled()?;
+            let column = &scale.columns[j];
+            let mean = if scale.n > 0 {
+                total(column.iter().copied()) / scale.n as f64
+            } else {
+                f64::NAN
+            };
+            let blocked_mean = if scale.weighted {
+                Some(reason_weighted())
+            } else if scale.n == 0 {
+                Some(no_values())
+            } else {
+                None
+            };
+            let stats = item_statistics(scale, cov.as_ref(), j);
+            let extra = extra_item_statistics(scale, cov.as_ref(), j);
+            let mut row = scale.lead.clone();
+            row.push(label.clone().into());
+            row.push(cell(mean, &blocked_mean));
+            row.push(cell(stats.sd, &scale.blocked(None)));
+            row.push(cell(extra.total_r, &scale.blocked(extra.total_reason)));
+            row.push(cell(stats.rest_r, &scale.blocked(stats.rest_reason)));
+            row.push(cell(
+                stats.alpha_deleted,
+                &scale.blocked(stats.alpha_deleted_reason),
+            ));
+            row.push(cell(extra.mean_r, &scale.blocked(extra.mean_r_reason)));
+            items.row(row);
+        }
+    }
+    Ok(items.build())
 }
