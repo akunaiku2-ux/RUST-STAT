@@ -27,7 +27,7 @@
 <!-- status:begin -->
 
 - AGEN-1: DONE 36, TODO 76, BLOCKED_EXTERNAL 0; aktif: -; berikutnya: A-009, A-010, A-011.
-- AGEN-2: DONE 59, TODO 122, BLOCKED_EXTERNAL 1; aktif: -; berikutnya: C-208, P-201, C-209.
+- AGEN-2: DONE 60, TODO 121, BLOCKED_EXTERNAL 1; aktif: -; berikutnya: P-201, C-209, C-210.
 - Jurnal terakhir AGEN-1: 2026-12-22 UTC (session date; observed GitHub 2026-12-31 UTC), closeout P-006.1.
 - Jurnal terakhir AGEN-2: 2026-12-25 09:22 UTC, C-107: `general.nonpar` [P1] selesai.
 
