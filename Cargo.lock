@@ -5108,6 +5108,9 @@ checksum = "9ef0ffc427f045c0cc9ebffd6f4f91153dcd2a1547b5c3c29ee3f541e16e95c6"
 name = "winsafe-prototype"
 version = "0.1.0"
 dependencies = [
+ "serde_json",
+ "sha2",
+ "windows 0.101.0",
  "winsafe",
 ]
 

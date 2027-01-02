@@ -578,9 +578,7 @@ fn read_snapshot(
             root_record.process_id
         ));
     }
-    if root_record.name != WINDOW_TITLE
-        || root_record.control_type != UIA_WindowControlTypeId.0
-    {
+    if root_record.name != WINDOW_TITLE || root_record.control_type != UIA_WindowControlTypeId.0 {
         return Err(format!(
             "UIA root identity mismatch: name={:?} control_type={}",
             root_record.name, root_record.control_type
@@ -830,8 +828,8 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
     std::fs::create_dir_all(&evidence_dir)
         .map_err(|error| format!("create UIA evidence directory: {error}"))?;
     let binary = Path::new(env!("CARGO_BIN_EXE_winsafe-prototype"));
-    let binary_content = std::fs::read(binary)
-        .map_err(|error| format!("read Winsafe prototype binary: {error}"))?;
+    let binary_content =
+        std::fs::read(binary).map_err(|error| format!("read Winsafe prototype binary: {error}"))?;
     let binary_size = binary_content.len();
     let binary_sha256 = sha256_hex(&binary_content);
     // Validate all hosted identity inputs before spawning so fail-closed errors cannot leak a child.
@@ -843,13 +841,7 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
         .spawn()
         .map_err(|error| format!("launch Winsafe prototype for UIA: {error}"))?;
     let process_id = child.id();
-    let inspection = inspect_child(
-        &mut child,
-        triple,
-        &binary_sha256,
-        binary_size,
-        identity,
-    );
+    let inspection = inspect_child(&mut child, triple, &binary_sha256, binary_size, identity);
     let cleanup = stop_child(&mut child, process_id);
     let output = child
         .wait_with_output()
@@ -859,9 +851,7 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
         .map_err(|error| format!("UIA inspection failed: {error}; cleanup={cleanup:?}; {logs}"))?;
     let clean_close = cleanup.map_err(|error| format!("UIA cleanup failed: {error}; {logs}"))?;
     if !clean_close {
-        return Err(format!(
-            "prototype did not close cleanly after UIA; {logs}"
-        ));
+        return Err(format!("prototype did not close cleanly after UIA; {logs}"));
     }
     if !output.status.success() {
         return Err(format!(
@@ -898,7 +888,11 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
         chunks.len()
     );
     for (index, chunk) in chunks.iter().enumerate() {
-        println!("A009_WINSAFE_UIA_JSON_CHUNK {}/{} {chunk}", index + 1, chunks.len());
+        println!(
+            "A009_WINSAFE_UIA_JSON_CHUNK {}/{} {chunk}",
+            index + 1,
+            chunks.len()
+        );
     }
     println!(
         "A009_WINSAFE_UIA target={triple} pid={process_id} initial_elements={} after_elements={} required_initial={} required_after={} invoke_verified=true clean_close={clean_close} exit_success=true binary_sha256={binary_sha256} binary_bytes={binary_size} bytes={} sha256={} evidence={}",
