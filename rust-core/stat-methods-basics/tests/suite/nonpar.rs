@@ -1,7 +1,11 @@
 use proptest::prelude::*;
 use stat_contract::{MethodRequest, Profile};
 use stat_data::testing::DatasetBuilder;
-use stat_methods_basics::nonpar::{ZeroRule, mann_whitney, wilcoxon};
+use stat_math::distribution::{Continuous, Normal};
+use stat_methods_basics::nonpar::{
+    Alternative, ZeroRule, jonckheere, jonckheere_p, kolmogorov_sf, ks_one_sample, ks_two_sample,
+    mann_whitney, mood_median, runs_test, sign_interval, sign_test, wilcoxon,
+};
 
 use crate::{assert_close, assert_printed, dataset, issues, numbers, run, table};
 
@@ -10,6 +14,12 @@ const WILCOXON: &str = "general.nonpar.wilcoxon";
 const KRUSKAL: &str = "general.nonpar.kruskal_wallis";
 const FRIEDMAN: &str = "general.nonpar.friedman";
 const GOF: &str = "general.nonpar.chi_square_goodness_of_fit";
+const SIGN: &str = "general.nonpar.sign_test";
+const MOOD: &str = "general.nonpar.mood_median";
+const JONCKHEERE: &str = "general.nonpar.jonckheere_terpstra";
+const RUNS: &str = "general.nonpar.runs_test";
+const KS_TWO: &str = "general.nonpar.ks_two_sample";
+const KS_ONE: &str = "general.nonpar.ks_one_sample";
 
 /// NIST e-Handbook 7.3.5: coded particle counts of two wafer-cleaning systems.
 const WAFER_A: [f64; 11] = [
@@ -455,4 +465,236 @@ proptest! {
         prop_assert!((pratt.variance - plain.variance).abs() <= 1e-9 * (1.0 + plain.variance));
         prop_assert!((pratt.z - plain.z).abs() <= 1e-9 * (1.0 + plain.z.abs()));
     }
+}
+
+// ---------------------------------------------------------------------------
+// P2 additions (C-209). Literals from `docs/literature/nonpar.md` (P2 section).
+
+const SIGN_DIFFS: [f64; 10] = [3.0, -1.0, 2.0, 5.0, -2.0, 7.0, 1.0, 4.0, 0.0, 6.0];
+
+#[test]
+fn sign_test_anchor() {
+    let core = sign_test(&SIGN_DIFFS, Alternative::TwoSided);
+    assert_eq!((core.positive, core.negative, core.zero), (7, 2, 1));
+    assert_close(core.p, 0.1796875, 1e-9);
+    assert_close(
+        sign_test(&SIGN_DIFFS, Alternative::Greater).p,
+        0.08984375,
+        1e-9,
+    );
+    assert_eq!(sign_interval(&SIGN_DIFFS, 0.05), (-1.0, 6.0));
+
+    // One-sample mode: the variable against the default hypothesised value 0.
+    let data = dataset(DatasetBuilder::new().numeric("x", &SIGN_DIFFS));
+    let request = MethodRequest::new(SIGN, "ds-1").with_role("first", &["x"]);
+    let result = run(&data, &request);
+    let tests = table(&result, "tests");
+    assert_eq!(numbers(tests, "positive"), [7.0]);
+    assert_eq!(numbers(tests, "negative"), [2.0]);
+    assert_eq!(numbers(tests, "zero"), [1.0]);
+    assert_close(numbers(tests, "median")[0], 2.5, 1e-12);
+    assert_close(numbers(tests, "ci_lower")[0], -1.0, 1e-12);
+    assert_close(numbers(tests, "ci_upper")[0], 6.0, 1e-12);
+    assert_close(numbers(tests, "p")[0], 0.1796875, 1e-9);
+
+    // Paired mode: first minus second reproduces the same differences.
+    let first: Vec<f64> = SIGN_DIFFS.iter().map(|d| 10.0 + d).collect();
+    let second = vec![10.0; 10];
+    let data = dataset(
+        DatasetBuilder::new()
+            .numeric("a", &first)
+            .numeric("b", &second),
+    );
+    let request = MethodRequest::new(SIGN, "ds-1")
+        .with_role("first", &["a"])
+        .with_role("second", &["b"]);
+    let result = run(&data, &request);
+    let tests = table(&result, "tests");
+    assert_close(numbers(tests, "p")[0], 0.1796875, 1e-9);
+}
+
+#[test]
+fn sign_test_all_zero() {
+    let data = dataset(DatasetBuilder::new().numeric("x", &[0.0, 0.0, 0.0]));
+    let request = MethodRequest::new(SIGN, "ds-1").with_role("first", &["x"]);
+    let result = run(&data, &request);
+    let tests = table(&result, "tests");
+    assert_eq!(numbers(tests, "zero"), [3.0]);
+    assert!(numbers(tests, "p")[0].is_nan());
+}
+
+#[test]
+fn mood_median_anchors() {
+    let two: [&[f64]; 2] = [
+        &[1.0, 3.0, 4.0, 6.0, 9.0, 12.0],
+        &[2.0, 5.0, 7.0, 8.0, 10.0, 15.0, 20.0],
+    ];
+    let core = mood_median(&two);
+    assert_eq!(core.above, [2, 4]);
+    assert_eq!(core.below, [4, 3]);
+    assert_close(core.grand_median, 7.0, 1e-12);
+    assert_close(core.chi2, 0.7369614512471654, 1e-9);
+    assert_close(core.p, 0.39063597557416996, 1e-9);
+
+    let three: [&[f64]; 3] = [
+        &[1.0, 2.0, 9.0, 20.0],
+        &[3.0, 4.0, 5.0, 6.0, 25.0],
+        &[7.0, 8.0, 10.0, 11.0, 12.0, 30.0],
+    ];
+    let core3 = mood_median(&three);
+    assert_eq!(core3.above, [2, 1, 4]);
+    assert_eq!(core3.below, [2, 4, 2]);
+    assert_close(core3.chi2, 2.4107142857142865, 1e-9);
+    assert_close(core3.p, 0.29958498576701215, 1e-9);
+
+    let result = run(&dataset(grouped(&three)), &grouped_request(MOOD));
+    let counts = table(&result, "counts");
+    assert_eq!(numbers(counts, "above"), [2.0, 1.0, 4.0]);
+    let tests = table(&result, "tests");
+    assert_close(numbers(tests, "chi2")[0], 2.4107142857142865, 1e-9);
+    assert_close(numbers(tests, "p")[0], 0.29958498576701215, 1e-9);
+}
+
+#[test]
+fn mood_all_tied() {
+    let data = dataset(grouped(&[&[2.0, 2.0], &[2.0, 2.0]]));
+    let result = run(&data, &grouped_request(MOOD));
+    let tests = table(&result, "tests");
+    assert!(numbers(tests, "chi2")[0].is_nan());
+    assert!(numbers(tests, "p")[0].is_nan());
+}
+
+#[test]
+fn jonckheere_anchors() {
+    let untied: [&[f64]; 3] = [&[1.0, 3.0, 4.0], &[2.0, 5.0, 6.0], &[7.0, 8.0, 9.0]];
+    let core = jonckheere(&untied);
+    assert_close(core.statistic, 25.0, 1e-12);
+    assert_close(core.expected, 13.5, 1e-12);
+    assert_close(core.variance, 20.25, 1e-12);
+    assert_close(core.z, 2.5555555555555554, 1e-12);
+    assert_close(
+        jonckheere_p(core.z, Alternative::TwoSided),
+        0.010601843568486579,
+        1e-9,
+    );
+    assert_close(
+        jonckheere_p(core.z, Alternative::Greater),
+        0.005300921784243289,
+        1e-9,
+    );
+
+    let tied: [&[f64]; 3] = [&[1.0, 2.0, 2.0], &[2.0, 3.0], &[3.0, 4.0, 4.0, 5.0]];
+    let core = jonckheere(&tied);
+    assert_close(core.statistic, 24.5, 1e-12);
+    assert_close(core.expected, 13.0, 1e-12);
+    assert_close(core.variance, 18.607142857142858, 1e-9);
+    assert_close(core.z, 2.665986797530424, 1e-9);
+    assert_close(
+        jonckheere_p(core.z, Alternative::TwoSided),
+        0.007676270747428475,
+        1e-9,
+    );
+
+    let result = run(&dataset(grouped(&untied)), &grouped_request(JONCKHEERE));
+    let tests = table(&result, "tests");
+    assert_close(numbers(tests, "j")[0], 25.0, 1e-12);
+    assert_close(numbers(tests, "z")[0], 2.5555555555555554, 1e-9);
+    assert_close(numbers(tests, "p")[0], 0.010601843568486579, 1e-9);
+}
+
+#[test]
+fn jonckheere_all_tied() {
+    let data = dataset(grouped(&[&[2.0, 2.0], &[2.0, 2.0]]));
+    let result = run(&data, &grouped_request(JONCKHEERE));
+    let tests = table(&result, "tests");
+    assert!(numbers(tests, "z")[0].is_nan());
+    assert!(numbers(tests, "p")[0].is_nan());
+}
+
+#[test]
+fn runs_anchors() {
+    let seq1 = [1.0, 1.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.0];
+    let core = runs_test(&seq1, 0.5);
+    assert_eq!(core.runs, 6);
+    assert_eq!((core.above, core.below, core.equal), (6, 4, 0));
+    assert_close(core.expected, 5.8, 1e-12);
+    assert_close(core.variance, 2.026666666666667, 1e-9);
+    assert_close(core.z, -0.210731807605881, 1e-9);
+    assert_close(core.p_asymptotic, 0.8330965530236863, 1e-9);
+    assert_close(core.p_exact.expect("exact"), 1.0, 1e-12);
+
+    let seq2 = [1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0];
+    let core2 = runs_test(&seq2, 0.5);
+    assert_eq!(core2.runs, 12);
+    assert_close(core2.z, 2.7248853186877424, 1e-9);
+    assert_close(core2.p_exact.expect("exact"), 4.0 / 924.0, 1e-9);
+
+    let data = dataset(DatasetBuilder::new().numeric("x", &seq1));
+    let request = MethodRequest::new(RUNS, "ds-1")
+        .with_role("variables", &["x"])
+        .with_option("split", "value")
+        .with_option("test_value", 0.5);
+    let result = run(&data, &request);
+    let tests = table(&result, "tests");
+    assert_eq!(numbers(tests, "runs"), [6.0]);
+    assert_close(numbers(tests, "p")[0], 1.0, 1e-12);
+}
+
+#[test]
+fn kolmogorov_sf_anchors() {
+    assert_close(kolmogorov_sf(1.36), 0.049485876755, 1e-9);
+    assert_close(kolmogorov_sf(1.0), 0.269999671677, 1e-9);
+    assert_close(kolmogorov_sf(0.5), 0.963945243665, 1e-9);
+    assert_close(kolmogorov_sf(2.0), 0.000670925256, 1e-9);
+    assert_close(kolmogorov_sf(0.0), 1.0, 1e-12);
+}
+
+#[test]
+fn ks_one_sample_anchor() {
+    let values = [-1.5, -0.4, 0.2, 0.9, 1.4, 2.2, -0.9, 0.5];
+    let law = Normal::standard();
+    let core = ks_one_sample(&values, &|x| law.cdf(x));
+    assert_close(core.d_plus, 0.06593987465324053, 1e-9);
+    assert_close(core.d_minus, 0.204259709439103, 1e-9);
+    assert_close(core.d, 0.204259709439103, 1e-9);
+    assert_close(core.p, 0.8923219770818529, 1e-9);
+
+    let data = dataset(DatasetBuilder::new().numeric("x", &values));
+    let request = MethodRequest::new(KS_ONE, "ds-1").with_role("variables", &["x"]);
+    let result = run(&data, &request);
+    let tests = table(&result, "tests");
+    assert_close(numbers(tests, "d")[0], 0.204259709439103, 1e-9);
+    assert_close(numbers(tests, "p")[0], 0.8923219770818529, 1e-9);
+}
+
+#[test]
+fn ks_two_sample_anchors() {
+    let first = [1.2, 2.5, 3.1, 4.0, 5.5, 7.9];
+    let second = [0.5, 1.8, 4.4, 6.2, 8.8, 9.9, 11.0];
+    let core = ks_two_sample(&first, &second);
+    assert_close(core.d, 0.42857142857142855, 1e-12);
+    assert_close(core.p_exact.expect("exact"), 0.43356643356643365, 1e-9);
+    assert_close(core.p_asymptotic, 0.5930795499453452, 1e-9);
+
+    let tied_first = [1.0, 2.0, 2.0, 5.0];
+    let tied_second = [2.0, 2.0, 3.0, 4.0, 6.0];
+    let tied = ks_two_sample(&tied_first, &tied_second);
+    assert_close(tied.d, 0.35, 1e-12);
+    assert_close(tied.p_exact.expect("exact"), 0.6825396825396826, 1e-9);
+    assert_close(tied.p_asymptotic, 0.9483081109654531, 1e-9);
+
+    let data = dataset(grouped(&[&first, &second]));
+    let result = run(&data, &grouped_request(KS_TWO));
+    let tests = table(&result, "tests");
+    assert_close(numbers(tests, "d")[0], 0.42857142857142855, 1e-12);
+    assert_close(numbers(tests, "p_exact")[0], 0.43356643356643365, 1e-9);
+}
+
+#[test]
+fn ks_two_sample_three_groups_undefined() {
+    let data = dataset(grouped(&[&[1.0, 2.0], &[3.0, 4.0], &[5.0, 6.0]]));
+    let result = run(&data, &grouped_request(KS_TWO));
+    let tests = table(&result, "tests");
+    assert!(numbers(tests, "d")[0].is_nan());
+    assert!(numbers(tests, "p_exact")[0].is_nan());
 }
