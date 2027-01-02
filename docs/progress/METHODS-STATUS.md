@@ -12,16 +12,16 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Cakupan | implemented | planned | Total |
 |---|---|---|---|
-| A.8 | 188 | 694 | 882 |
+| A.8 | 194 | 688 | 882 |
 | Additions AGEN-2 | 0 | 0 | 0 |
-| Katalog total | 188 | 694 | 882 |
+| Katalog total | 194 | 688 | 882 |
 
 | Prioritas | A.8 implemented | A.8 planned | Additions implemented | Additions planned | Total |
 |---|---|---|---|---|---|
 | P1 | 143 | 0 | 0 | 0 | 143 |
-| P2 | 45 | 268 | 0 | 0 | 313 |
+| P2 | 51 | 262 | 0 | 0 | 313 |
 | P3 | 0 | 426 | 0 | 0 | 426 |
-| Total | 188 | 694 | 0 | 0 | 882 |
+| Total | 194 | 688 | 0 | 0 | 882 |
 
 | ID | Tier | Famili | Prioritas | Status katalog | Sumber |
 |---|---|---|---|---|---|
@@ -148,12 +148,12 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `general.nonpar.kruskal_wallis` | general | nonpar | P1 | `implemented` | A.8 |
 | `general.nonpar.friedman` | general | nonpar | P1 | `implemented` | A.8 |
 | `general.nonpar.chi_square_goodness_of_fit` | general | nonpar | P1 | `implemented` | A.8 |
-| `general.nonpar.sign_test` | general | nonpar | P2 | `planned` | A.8 |
-| `general.nonpar.mood_median` | general | nonpar | P2 | `planned` | A.8 |
-| `general.nonpar.jonckheere_terpstra` | general | nonpar | P2 | `planned` | A.8 |
-| `general.nonpar.runs_test` | general | nonpar | P2 | `planned` | A.8 |
-| `general.nonpar.ks_two_sample` | general | nonpar | P2 | `planned` | A.8 |
-| `general.nonpar.ks_one_sample` | general | nonpar | P2 | `planned` | A.8 |
+| `general.nonpar.sign_test` | general | nonpar | P2 | `implemented` | A.8 |
+| `general.nonpar.mood_median` | general | nonpar | P2 | `implemented` | A.8 |
+| `general.nonpar.jonckheere_terpstra` | general | nonpar | P2 | `implemented` | A.8 |
+| `general.nonpar.runs_test` | general | nonpar | P2 | `implemented` | A.8 |
+| `general.nonpar.ks_two_sample` | general | nonpar | P2 | `implemented` | A.8 |
+| `general.nonpar.ks_one_sample` | general | nonpar | P2 | `implemented` | A.8 |
 | `general.nonpar.ansari_bradley` | general | nonpar | P3 | `planned` | A.8 |
 | `general.nonpar.mood_scale` | general | nonpar | P3 | `planned` | A.8 |
 | `general.nonpar.fligner_policello` | general | nonpar | P3 | `planned` | A.8 |
@@ -913,7 +913,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 
 | Ledger | TODO | IN_PROGRESS | DONE | BLOCKED_EXTERNAL | DELEGATED:AGEN-2 |
 |---|---|---|---|---|---|
-| AGEN-2 | 121 | 0 | 60 | 1 | 0 |
+| AGEN-2 | 120 | 0 | 61 | 1 | 0 |
 
 ## Aktif
 
@@ -983,3 +983,4 @@ Tidak ada.
 | C-206 | Metode `general.posthoc` [P2]: 6 ID | 2026-12-23 |
 | C-207 | Metode `general.effect_size` [P2]: 5 ID | 2026-12-23 |
 | C-208 | Metode `general.power` [P2]: 8 ID | 2026-12-23 |
+| C-209 | Metode `general.nonpar` [P2]: 6 ID | 2026-12-23 |

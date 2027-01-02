@@ -1,25 +1,26 @@
 ---
 name: repo-readme
-description: Aturan permanen README Nalar untuk setiap agen dan kontributor. Mengunci sidik jari identitas (arketipe, motif SVG, spesifikasi gerak, persona suara), matriks pemicu otomatis (kapan README wajib ikut diubah dan kapan harus diam), hukum suara tongkrongan Medan tanpa "aku" dan tanpa titik dua prosa, serta standar SVG murni berpasangan gelap-terang. Jalankan `cargo xtask readme guard` sebelum PR; langkah `readme-guard` di CI menegakkan bagian yang bisa diperiksa mesin.
+description: Aturan permanen README Nalar untuk setiap agen dan kontributor. Mengunci sidik jari identitas (arketipe, motif SVG, spesifikasi gerak, persona suara), matriks pemicu otomatis (kapan README wajib ikut diubah dan kapan harus diam), hukum suara obrolan teman tanpa "aku" dan tanpa titik dua prosa, serta standar SVG murni berpasangan gelap-terang. Jalankan `cargo xtask readme guard` sebelum PR; langkah `readme-guard` di CI menegakkan bagian yang bisa diperiksa mesin.
 ---
 
 # SKILL repo-readme, Nalar
 
-README Nalar itu obrolan tongkrongan Medan, bukan brosur jualan. Dokumen ini mengunci
-identitasnya agar setiap perubahan berikutnya tetap satu suara, tetap jujur, dan tetap
-lulus `cargo xtask readme guard`.
+README Nalar itu omongan ke teman, bukan brosur jualan dan bukan artikel. Kalau tulisannya
+kebaca kayak karangan yang dirapikan, itu gagal, rombak lagi. Dokumen ini mengunci identitasnya
+agar setiap perubahan berikutnya tetap satu suara, tetap jujur, dan tetap lulus
+`cargo xtask readme guard`.
 
 ## 1. Sidik jari identitas (terkunci; hanya diubah lewat keputusan desain baru)
 
 | Lapisan | Nilai terkunci |
 | --- | --- |
-| Arketipe tata letak | README sebagai obrolan tongkrongan Medan, pembuka menyapa pembaca, penutup balik ke ajakan jalan satu perintah lagi |
+| Arketipe tata letak | README kayak lagi ngobrol ke teman yang mampir, pembuka curhat alasan aplikasinya dibikin, penutup nyuruh kelen jalan satu perintah lagi |
 | Motif SVG | Kru lima kartu pastel bertema statistik, satu karya berbeda per kartu, hero kurva densitas dengan pita kepercayaan, arsip paket langit dengan glyph statistik dan kilat mint, tempo bar langit-lavender, rak proporsi amplop langit-pasir, piramida prioritas mint-blush dari data katalog nyata; satu aksen per kartu, ≤ 5 warna |
 | Spesifikasi gerak | CSS `@keyframes` murni, hindari JS dan SMIL; hero menyusun kertas milimeter, menggambar sumbu dan kurva 2.2 s `cubic-bezier(0.33, 0, 0.25, 1)`, memunculkan titik ukur dengan cincin, lalu butir aksen menyusuri kurva dengan jeda di puncak (12 s lingkaran); arsip menyusun kotak, menggambar kabel, lalu paket melompat dengan easing per segmen `cubic-bezier(0.33, 0, 0.25, 1)`, kilat pengakuan di kotak tujuan, dan dua penjaga berpatroli bergantian per 12 s lingkaran; `transform-box: fill-box` pada semua elemen beranimasi, `prefers-reduced-motion` wajib |
 | Palet gelap | panel `#182129`, teks `#F3F7FA` (sekunder 72% opacity), garis `#42515C`; kru hue pastel `#A6D8FF` langit, `#ABE3C9` mint, `#CBB9F4` lavender, `#F6BCCB` merah muda, `#EFD9B8` pasir; maksimal dua hue per kartu |
 | Palet terang | panel `#F8FAFC`, teks `#17242E`, garis `#CBD5DC`; hue kru dibalik menjadi jenuh sedang `#5D9CDA`, `#6FBF98`, `#9C8BDD`, `#E49AB0`, `#C4A468` agar kontras teks tetap ≥ 4.5:1; maksimal dua hue per kartu |
-| Persona suara | tongkrongan Medan, keras, blak-blakan, tengil tipis, santai; panggil `kau`, `kelen`, `awak`; tanpa "aku", "saya", "kami" |
-| Metafora inti | 882 metode sebagai amplop di rak, xtask sebagai penjaga yang ronda tiap malam, akses jaringan sebagai tangan terlipat, angka mesin sebagai hasil kerja nyata |
+| Persona suara | omongan ke teman, ceplas-ceplos, kalimat pendek ngambeng, boleh nanya ke pembaca, boleh mulai "Jadi gini"; panggil `kau`, `kelen`, `awak`; tanpa "aku", "saya", "kami"; kalimat karangan rapi berparalel = gagal |
+| Metafora inti | 882 metode sebagai amplop di rak, xtask sebagai penjaga yang ronda tiap malam, jaringan sebagai pintu yang gak dibuka, angka mesin sebagai hasil kerja nyata |
 | Pemicu guard | `cargo xtask readme guard` (langkah workflow `.github/workflows/readme-guard.yml`) |
 
 ## 2. Hukum suara (wajib; `cargo xtask readme guard` memperingatkan pelanggarannya)
@@ -28,11 +29,12 @@ lulus `cargo xtask readme guard`.
    `kelen`, atau `awak`. `saya` dan `kami` juga dilarang di prosa.
 2. Nol titik dua (`:`) di prosa, judul, daftar, kutipan, keterangan gambar, dan `<text>` SVG.
    Titik dua hanya boleh hidup di URL, blok kode, inline code, YAML, shell, dan XML/CSS SVG.
-3. Gaya tongkrongan Medan, ceplas-ceplos tapi akrab dan aman; kalimat pendek-panjang natural,
-   jangan terdengar seperti terjemahan. Diksi khas (`bah`, `bujang lah`, `alamak`, `cemana`,
-   `paten kali`, `gak kaleng-kaleng`, `cak kau tengok`, `palak kali`, `tak usah ribet`,
-   `gas`, `sikat`, `selow`, `jangan cemen`) dipakai seperlunya sesuai konteks, bukan
-   ditempel semua sekaligus; 1-2 majas per bagian yang tumbuh dari mekanisme asli repo.
+3. Gaya omongan ke teman, bukan karangan. Kalimat pendek-panjang gaib, banyak yang berhenti
+   di frasa, boleh tanya ke pembaca ("kan ribet?"), boleh mulai "Jadi gini", boleh ditutup
+   "gitu aja". Diksi khas Medan (`dah`, `gausa`, `kali`, `gitu`, `doang`, `uda`, `ribet`,
+   `palak`, `paten`, `bujang lah`, `cak`) secukupnya, seperlunya aja, jangan ditempel semua.
+   Uji sederhananya, baca pelan, kalau keasa kayak artikel berita atau karangan sekolah,
+   rombak lagi.
 4. Batas aman keras; dilarang makian kasar atau vulgar berat, rasisme, SARA, hinaan fisik
    atau personal, pelecehan, dan ujaran kebencian; tongkrongan tetap ramah pendatang baru.
    Dilarang juga kalke penerjemah (`yang mana`, `di mana` relatif, `hal ini memungkinkan`),
@@ -44,9 +46,9 @@ lulus `cargo xtask readme guard`.
 
 | Ketuk (tolak) | Jemput (pakai) |
 | --- | --- |
-| Aplikasi statistik revolusioner dengan pengalaman seamless tanpa batas | Coba bayang, butuh satu uji-t tapi buka tiga aplikasi dulu, palak kali, kan? |
-| Dengan memanfaatkan teknologi terkini, kami memastikan keamanan data Anda | Tanpa jaringan, tanpa telemetri; semua hitung tinggal di perangkat kelen |
-| Catatan penting: toolchain yang digunakan adalah versi 1.100.1 | Toolchainnya terkunci di `rust-toolchain.toml`, `1.100.1`, biarkan Cargo yang ngitung |
+| Nalar lahir dari capeknya urusan panjang; cita-citanya jelas dan terukur | Jadi gini. Mau satu uji-t doang, tapi harus buka tiga aplikasi. Kan ribet. |
+| Nalar memilih duduk dengan tangan terlipat, tanpa jaringan dan tanpa telemetri | Nalar gak konek internet. Gak ada telemetri, semua hitung tinggal di komputer kelen. |
+| Catatan penting: toolchain yang digunakan adalah versi 1.100.1 | Toolchainnya terkunci di `rust-toolchain.toml`, `1.100.1`. Biarin Cargo yang urus. |
 
 ## 3. Standar SVG (`.github/assets/`, pasangan gelap dan terang)
 
@@ -60,7 +62,7 @@ lulus `cargo xtask readme guard`.
    minimal 4.5:1, grid 4px, padding teks minimal 16px, tidak ada garis yang menembus kotak,
    ujung chevron menyentuh tepi kotak.
 5. Hard cap 81920 byte per berkas, target nyaman di bawah 12 KB; aman sampai lebar 320px.
-6. Teks di dalam SVG gaya tongkrongan singkat (jangan meluber keluar kotak), tanpa `aku` dan
+6. Teks di dalam SVG gaya omongan singkat (jangan meluber keluar kotak), tanpa `aku` dan
    tanpa titik dua; kalimat sudah diceritakan README, SVG menunjukkan; jangan mengulang
    paragraf README di dalam gambar.
 7. README menyematkan lewat `<picture>` + `prefers-color-scheme` gelap dan terang plus
@@ -106,7 +108,7 @@ Sentuh jalur itu tanpa `README.md` dan guard menuliskan peringatan, bukan pemblo
 ## 5. Aturan sunting bedah
 
 1. Perbarui hanya bagian README dan SVG yang terdampak; pertahankan pasangan gelap-terang,
-   arketipe tongkrongan, dan penutup yang balik ke ajakan jalan.
+   arketipe obrolan, dan penutup yang nyuruh kelen jalan.
 2. Jangan menebak fakta; setiap angka dan perintah dibaca ulang dari sumbernya
    (`Cargo.toml`, `rust-toolchain.toml`, `docs/STATUS.md`, `docs/CHARTER.md`, workflow).
 3. Jalankan `cargo xtask readme guard` dan `cargo xtask quality` sebelum push.

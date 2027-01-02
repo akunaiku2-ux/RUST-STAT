@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 230" width="720" height="230" role="img" aria-labelledby="t d">
   <title id="t">Nalar · satu jendela buat urusan angka</title>
-  <desc id="d">Lembar gambar statistik Nalar. Kertas milimeter nyala pelan, pita yakin merah muda melebar pelan di bawah kurva densitas warna langit, kurva gambar dirinya sendiri, empat titik ukur denyut di atasnya, lalu satu butir jalan menyusur kurva dan berhenti sebentar di puncak. Sebelahnya nama NALAR berdiri dengan catatan Rust, Windows, dan Apache-2.0.</desc>
+  <desc id="d">Gambar statistik Nalar. Kertas milimeter nyala pelan, kurva densitas gambar dirinya, pita yakin pink melebar pelan di bawahnya, empat titik denyut, satu butir jalan nyusur kurva berhenti sebentar di puncak. Sebelahnya tulisan NALAR, ada catatan Rust, Windows, sama Apache-2.0.</desc>
   <style>
     text { font-family: Inter, system-ui, 'Segoe UI', sans-serif; }
     .mono { font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; }
@@ -103,12 +103,12 @@
     <circle class="dot three" cx="218" cy="129" r="2.6"/>
     <circle class="dot four" cx="322" cy="168" r="2.6"/>
     <circle class="bead" cx="40" cy="174" r="3"/>
-    <text class="dim cap" x="40" y="196" font-size="10">kurva densitas, pita yakin ikut</text>
+    <text class="dim cap" x="40" y="196" font-size="10">bentuk datanya, pita yakin ikut</text>
     <text class="dim cap" x="688" y="204" font-size="10" text-anchor="end">v0.1.0 · portable</text>
     <text class="ink mark" x="444" y="86" font-size="32" font-weight="600" letter-spacing="10">NALAR</text>
     <g class="lead">
-      <text class="dim" x="446" y="118" font-size="14">Stop buka tiga aplikasi</text>
-      <text class="dim" x="446" y="138" font-size="14">buat satu uji-t.</text>
+      <text class="dim" x="446" y="118" font-size="14">Capek buka tiga aplikasi</text>
+      <text class="dim" x="446" y="138" font-size="14">cuma buat satu uji-t?</text>
     </g>
     <rect class="accent bar" x="446" y="158" width="26" height="2"/>
     <text class="dim mono" x="446" y="182" font-size="10.5" letter-spacing="1.5">RUST · WINDOWS · APACHE-2.0</text>
