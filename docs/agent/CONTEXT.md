@@ -283,18 +283,40 @@
 - A-009 adalah tugas aktif; belum ada framework terpilih atau ADR `APP-0002`. APP-0001 menetapkan
   `eframe`/`egui` 0.38.1 sebagai prototype pertama, kemudian xilem/masonry 0.5.0 dan winsafe 0.0.29;
   toolkit sendiri tetap fallback. Candidate hold/reject tidak diaktifkan kembali tanpa bukti baru.
-- Bukti Winsafe terbaru ada pada code head `f4ae6c6`: Linux `53299022745` SUCCESS; x64
-  `53299024927` dan ARM64 `53299027353` masing-masing lulus 3 test library + 1 klien UIA COM
-  terhadap binary produksi. Klien memverifikasi nama/role Win32, Invoke Increment, snapshot baru
-  `Count: 1`, identitas run/EXE/PID/HWND, dan external `WM_CLOSE` clean exit. Decrement/Reset hanya
-  diinspeksi. Ini bukan NVDA/input fisik/conformance/screenshot/rendering/G9/G11/G1–G12 penuh atau
-  `purity exe`; detail hash dan rekonstruksi anotasi ada di research/JOURNAL serta
-  `target/a009-winsafe-uia-f4ae6c6/`.
-- CI `53298985897` dan guard `53298988197` pada `f4ae6c6` tetap FAIL pada `libloading 0.8.9`;
-  lint/test/doc/lockfile PASS dan Windows penuh skipped. Issue #146/#147 tetap OPEN milik PLATFORM.
-  Lane `purity all` mengabaikan package dan `exe --smoke` hardcode Nalar, sehingga tidak ada lane
-  existing yang dapat diklaim sebagai structural `purity exe` Winsafe atau `cargo deny`. Jangan
-  mengubah guard/dependency untuk menyembunyikan blocker; belum ada acceptance atau DONE.
+- Bukti Winsafe terbaru ada pada code head `a54eb08d7e2a24141e14c5ed219e7d617a6b0344`: Linux
+  `53314700636` SUCCESS (4 test); x64 `53314703692` SUCCESS (6 unit + 1 integrasi binary produksi)
+  dengan empat aksi Increment/Decrement/Increment/Reset, fokus/Invoke/snapshot baru, capture kanvas
+  GDI aktual, final `Count: 0`, dan external clean close. EXE SHA-256
+  `ff4ea04914e87dee978894199293dc35aff7daf480f809fe05243f25c5e148e4`; compact JSON hasil
+  rekonstruksi 10 chunk SHA-256 `88df64c2cd537a12612099b06dded12677b224636f1dcac24d0ab030c33b83d8`.
+- ARM64 pada head yang sama tetap FAIL: run pertama `53314706429` berhenti pada aktivasi karena
+  Search; satu retry diagnostik `53315138224` mencapai initial capture lalu FAIL pada fokus Increment.
+  `GetFocusedElement` independen menunjukkan hosted XAML `SearchTextBox` PID 8384 `focused=true`,
+  sedangkan root/seluruh kontrol prototype `focused=false`. Tidak ada Invoke/capture akhir ARM64;
+  retry dihentikan dan occluder tidak diperluas.
+- Transport x64 hanya terverifikasi setelah download hosted untuk `smoke.png` (artefak
+  `18472782302`, ukuran/SHA-256 manifest cocok; general `18472693539`). `increment.png` ditulis di
+  `target/dist` tetapi verifier existing tidak memeriksa hash hasil download-nya; download lokal
+  ZIP/log tetap EOF pada blob. Jangan klaim readback `increment.png` atau audit ZIP lokal.
+  Collector/workflow P-006.1 tidak diubah untuk menutupi gap ini.
+- Attempt `009198b`, `23dc1cf`, dan compile `7195fc9` tetap tercatat sebagai hasil merah terpisah;
+  eksperimen topmost `6e95251` dan hide Search `5e3cab6` juga FAIL lalu direvert
+  (`82953a5`/`35a8c9b`). Tidak ada close/hide generik, force-push, atau history rewrite. Detail hash,
+  E0061/lima Clippy antara, rekonstruksi JSON, dan batas non-claim ada di research/JOURNAL serta
+  `target/a009-winsafe-uia-{009198b,23dc1cf,7195fc9,a54eb08}/`.
+- Guard `53314709632` pada code head `a54eb08` FINAL FAIL dengan himpunan 39 temuan subjek/trailer
+  history yang sama seperti attempt `23dc1cf`; `purity deps` terpisah melaporkan `libloading 0.8.9`
+  (`tests/nagisa64.dll`, `tests/nagisa32.dll`). Tidak ada exception, feature trimming, atau pelemahan
+  guard.
+- CI `53315494187` pada code head yang sama FINAL FAIL hanya pada finding `purity deps` `libloading`;
+  rustfmt, Clippy Linux/Windows, workspace test, doc, lockfile, lint workflow, registry, schema, dan
+  purity src PASS; `ci-digest` SUCCESS sedangkan kedua job Windows penuh SKIPPED. Ini memisahkan
+  blocker dependency dari lint/test yang kini hijau, bukan klaim CI hijau. Ketiga dispatch Windows
+  memakai `upload_screenshot=true`.
+- Issue #146/#147 tetap OPEN milik PLATFORM. Lane `purity all` mengabaikan package dan `exe --smoke`
+  hardcode Nalar, sehingga tidak ada lane existing yang dapat diklaim sebagai structural `purity exe`
+  Winsafe atau `cargo deny`. Jangan mengubah guard/dependency untuk menyembunyikan blocker; belum ada
+  acceptance atau DONE.
 - Source exact-tag 0.38.1 menunjukkan `App::ui`, `wgpu_no_default_features`, re-export
   `egui_wgpu`/`wgpu`, dan `egui_kittest` AccessKit tanpa jendela. Feature `__screenshot` tidak dapat
   dipakai untuk wgpu karena `EFRAME_SCREENSHOT_TO` sengaja ditolak; bukti pixel harus datang dari

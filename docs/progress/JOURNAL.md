@@ -2423,3 +2423,147 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   x64/ARM64 dan `cargo deny` tetap pekerjaan PLATFORM pada Issue #146. Tidak ada eksekusi
   `cargo deny` baru, framework terpilih, APP-0002, exception, acceptance, atau DONE. A-009 tetap
   IN_PROGRESS dengan blocker gabungan yang sama.
+
+### Canvas GDI, empat aksi UIA, dan batas hosted ARM64 pada attempt `009198b`
+
+- Addendum sebelumnya tetap berlaku sebagai history: x64 `39d0d21` / `53308138223` SUCCESS dengan
+  capture kanvas dan empat aksi; ARM64 `53308140709` pada SHA yang sama FAIL setelah marker
+  `initial_capture` dengan PNG SHA-256 `acc8e43a…cb76`, tanpa bukti action/capture akhir. Pada
+  `f27b9ef`, ARM64 `53308450388` FAIL lebih awal karena foreground hosted Search. Kegagalan tersebut
+  tidak dihapus atau dianggap sebagai bukti lulus.
+- Eksperimen aktivasi `6e95251` / ARM64 `53308748171` menambahkan raise own-window dan topmost
+  sementara tetapi tetap timeout. Eksperimen `5e3cab6` / ARM64 `53309128894` hanya menyembunyikan
+  Search CoreWindow dengan geometri proporsional persis `[112,36,912,720]` pada 1024×768; Search
+  menjadi `visible=false` tetapi tetap dikembalikan `GetForegroundWindow`, sehingga prototype tetap
+  tidak aktif. Keduanya FAIL dan direvert melalui `82953a5`/`35a8c9b`; tree `35a8c9b` diverifikasi
+  identik dengan `f27b9ef`. Tidak ada close/hide generik, close Search, atau perluasan occluder baru
+  yang dipertahankan. Autofix `53309511655` SUCCESS kemudian menghasilkan code head
+  `009198b222de98153c8e5d7cde43adc6e5fb5220`.
+- Linux exact-code-head `53309790132` SUCCESS: 4 passed, 0 failed, 0 filtered. Windows x64
+  `53309793082` job `165094136027` SUCCESS: 6 unit plus 1 integrasi binary produksi, 0 failed/filtered;
+  9 elemen initial/final, 5 required, empat aksi Increment/Decrement/Increment/Reset dengan fokus,
+  Invoke, dan snapshot baru terverifikasi; final `Count: 0`, external clean close, exit sukses.
+  PID 3904, root HWND 196992, canvas HWND 196972; EXE 1.426.944 byte SHA-256
+  `dab6b068f2c2dccfa8c7e0ca0ee9d7064a6b39fb5cc7b90910d70fe293808d85`.
+- Capture x64 aktual 600×320 dari canvas HWND window DC/compatible bitmap/`GetDIBits`: `smoke.png`
+  5.516 byte/15 warna, PNG SHA-256 `acc8e43a366bbb02936e1f7f2db8e5c3a3058bf80b772995f6d730e1c650cb76`,
+  pixel SHA-256 `c9afffb56373357a37a7e467ff0c83c51f4fbff51ee8021a2e0ad37f7d17cb2f`; `increment.png`
+  5.518 byte/18 warna, PNG SHA-256
+  `88f915d3434cdfb9305acae059c48c1eda51797f3eda87c0c0cac98c0f220cc3`, pixel SHA-256
+  `b4fda8fd53cf8b0214bda0a90058c88ceca5f89995e775c9bf743c2902f3452a`. Nonblank, hash pixel berubah,
+  stable consecutive readback, dan PNG roundtrip true. Alpha BI_RGB tidak diverifikasi; alpha opaque
+  disintesis saat konversi. Ini bukan full-desktop/owner visual approval/conformance.
+- Pretty `uia.json` yang dilaporkan runner x64: 14.709 byte SHA-256
+  `9cb18562f04824abd52ff3899e31102d0bc252d3846be88f1d26d1bff6ca0e73`. Seluruh 10 chunk compact
+  direkonstruksi independen menjadi 9.915 byte SHA-256
+  `ae0cf7424bf50f362dd49a59959cae6708576b0ed4796de2f5424c51af252c9b`; identitas exact
+  head/run/attempt/target, transisi aksi, fokus/Invoke, capture, dan lifecycle diperiksa. Pretty
+  hasil serialisasi lokal tidak diklaim byte-identik dengan pretty hosted.
+- Transport dipisahkan dari capture: collector existing hanya memindahkan `smoke.png`. Artefak
+  screenshots x64 `18469639545` berisi satu PNG+manifest dan verifier hosted setelah download
+  melaporkan ukuran/SHA-256 cocok; general artifact `18470746425` tidak memuat `smoke.png` sesuai
+  desain. `increment.png` ditulis di bawah `target/dist`, tetapi verifier existing tidak memeriksa
+  byte/hash hasil download-nya. Download lokal ZIP/log tetap EOF pada redirect Azure blob. Jadi
+  post-download hash hanya diklaim untuk `smoke.png`, bukan `increment.png`; tidak ada audit ZIP
+  lokal. Kontrak P-006.1/workflow/collector tidak diperluas atau dilemahkan untuk menutupi gap ini.
+- ARM64 exact-code-head `53309795999` job `165094143564` FINAL FAIL: enam unit PASS tetapi integrasi
+  berhenti pada aktivasi sebelum COM/capture/action. Prototype HWND 131606 PID 9532 tidak foreground
+  dalam 15 detik; foreground Search HWND 131520 PID 9164, class `Windows.UI.Core.CoreWindow`, rect
+  `[112,36,912,720]` pada 1024×768. Setup/Start exact ditangani, Search tetap occluder; cleanup
+  `Ok(true)` dan stdout child `Count: 0` bukan bukti UIA PASS. Upload diminta true tetapi tidak ada
+  fresh `smoke.png`/screenshot artifact. Tidak ada klaim action atau capture ARM64 pada head ini.
+- Guard exact-code-head `53309747128` FINAL FAIL: perintah guard melaporkan 39 temuan subjek commit
+  bukan `type(app):`/trailer `Workstream: app` dan `Agent: 1` pada history yang dipertahankan,
+  termasuk revert; `purity deps` terpisah melaporkan satu finding `libloading 0.8.9`
+  (`tests/nagisa64.dll`, `tests/nagisa32.dll`). Tidak ada force-push, history rewrite, exception,
+  feature trimming, atau pelemahan guard. CI exact-code-head `53309744281` FINAL FAIL pada Windows
+  Clippy `chunks_exact_to_as_chunks` di `app/winsafe-prototype/src/native.rs:157` plus blocker
+  `libloading`; Linux Clippy/rustfmt/workspace test/doc/lockfile PASS, `ci-digest` SUCCESS, dan kedua
+  job Windows penuh skipped. Perbaikan lint pada head berikutnya memerlukan probe sendiri dan tidak
+  dipindahkan sebagai hasil hijau ke attempt merah ini.
+- Bukti API/anotasi/rekonstruksi dan record terstruktur ada di `target/a009-winsafe-uia-009198b/`;
+  rincian dan perbandingan kandidat diperbarui di `docs/research/rust-windows-ui.md`. Bukti ini
+  bukan NVDA/input fisik/exhaustive UIA/accessibility-visual conformance/`purity exe`/`cargo deny`/
+  performa/G9-G11/G1-G12 penuh. Tidak ada framework dipilih, APP-0002 dibuat, PR di-merge, acceptance
+  sah, atau status DONE. A-009 tetap IN_PROGRESS; Issue #146/#147 tetap OPEN.
+
+### Attempt lint `23dc1cf`: x64 hijau, ARM64 fokus merah, CI lima Clippy
+
+- `23dc1cfd35652bc6644a8227a8acfb18a9a7d962` mengganti loop `chunks_exact(4)` pertama dengan
+  `as_chunks::<4>()`; autofix `53311306877` SUCCESS tanpa commit baru. Linux `53311590820` SUCCESS.
+  x64 `53311593410` job `165099767657` SUCCESS dengan enam unit + satu integrasi, empat aksi, dan
+  hash PNG/pixel initial/increment sama seperti attempt sebelumnya. EXE berubah menjadi 1.425.920
+  byte SHA-256 `ff4ea04914e87dee978894199293dc35aff7daf480f809fe05243f25c5e148e4`; pretty JSON
+  14.709 byte SHA-256 `b45bdfc80fc01527b31eaf930bbbe86820eb82d28256d9507fb11c0057809a81`; compact
+  10-chunk hasil rekonstruksi 9.915 byte SHA-256
+  `4d849c7dc8b78ff17d1d51f56d9fe3bf125fff3e7ce192c640517a7358426448`. Artefak screenshots
+  `18470897811` lulus verifier hosted setelah download untuk satu `smoke.png`; readback
+  `increment.png` tetap belum diverifikasi.
+- ARM64 `53311595938` job `165099774623` FAIL lebih lanjut: PID 10664/HWND 131608 mencapai
+  foreground, snapshot 9 elemen, dan initial capture hash `acc8e43a…cb76`, lalu berhenti setelah
+  `focus_requested` Increment karena fokus baru tidak konvergen dalam 15 detik. Tidak ada
+  `focus_verified`, `invoke_returned`, atau capture setelah aksi yang diklaim.
+- CI `53311598520` pada SHA yang sama tetap FAIL: lima Windows Clippy di `hosted_desktop.rs`,
+  `native_capture.rs`, dan `native_uia_driver.rs` plus `libloading`. Guard `53311601223` tetap 39
+  temuan history plus satu purity terpisah. Commit `44f5833` memperbaiki lima lint tanpa suppression
+  dan `53dcf0a` menambahkan diagnostik `GetFocusedElement`; autofix `53313846012` menghasilkan
+  `7195fc9e63bdec724e14e5d49a649cfaadc784d1` dengan delta bot hanya STATUS. Hasil head tersebut
+  dicatat terpisah, tidak dipindahkan ke `23dc1cf`. Record rinci ada di
+  `target/a009-winsafe-uia-23dc1cf/` dan addendum research.
+
+### Attempt compile `7195fc9`: E0061 sebelum window
+
+- Autofix `53313846012` menghasilkan `7195fc9e63bdec724e14e5d49a649cfaadc784d1`. Linux
+  `53314135146` SUCCESS, tetapi x64 `53314137756` dan ARM64 `53314140589` keduanya FAIL compile
+  sebelum window: tiga `E0061` karena tiga call site masih memberi delapan argumen kepada helper
+  `focus_invoke_and_wait` yang sudah berparameter tujuh. Tidak ada stage UIA/capture/screenshot;
+  Linux SUCCESS tidak mengompilasi driver Windows dan tidak menutupi error ini.
+- Commit `a54eb08` menghapus tiga PID redundan; pemeriksaan statis memverifikasi definisi dan
+  keempat call site masing-masing tujuh argumen. Record attempt ada di
+  `target/a009-winsafe-uia-7195fc9/`; hasil hosted head perbaikan dicatat pada SHA sendiri di bawah.
+
+### Code head kandidat `a54eb08`: x64 terbatas hijau, fokus ARM64 tercatat pada Search
+
+- `44f5833` memperbaiki lima Windows Clippy tanpa suppression; `53dcf0a` menambahkan diagnostik
+  root/`GetFocusedElement`/desktop pada timeout; `a54eb08d7e2a24141e14c5ed219e7d617a6b0344`
+  memperbaiki tiga call-site E0061. Autofix `53314412317` SUCCESS tanpa commit baru. Semua hasil di
+  bawah hanya untuk `a54eb08`, bukan re-label attempt `009198b`/`23dc1cf`/`7195fc9`.
+- Linux `53314700636` SUCCESS: 4 passed/0 failed/0 filtered. x64 `53314703692` job `165109528240`
+  SUCCESS: 6 unit + 1 integrasi binary produksi, empat aksi fokus/Invoke/snapshot baru, final
+  `Count: 0`, external clean close dan exit sukses. PID 5836, root HWND 328034, canvas HWND 262478.
+  EXE tetap 1.425.920 byte SHA-256
+  `ff4ea04914e87dee978894199293dc35aff7daf480f809fe05243f25c5e148e4` karena delta berikutnya hanya
+  test driver. Pretty JSON 14.709 byte SHA-256
+  `632975de2227519554681fb335f883189a7650a04efd8934a734e358fab5c08d`; rekonstruksi independen 10
+  chunk compact 9.915 byte SHA-256
+  `88df64c2cd537a12612099b06dded12677b224636f1dcac24d0ab030c33b83d8`, dengan identitas dan seluruh
+  transisi diperiksa. Hash PNG/pixel initial/increment identik dengan nilai penuh pada addendum
+  `009198b` di research.
+- ARM64 run pertama `53314706429` job `165109537092` FAIL pada aktivasi: enam unit PASS, prototype
+  PID 6112/HWND 131606 tidak foreground; hosted Search HWND 65994/PID 8696 foreground. Tidak ada
+  COM/capture/action atau screenshot artefak. Satu retry diagnostik eksplisit `53315138224` job
+  `165110893042` pada SHA sama mencapai foreground, snapshot 9 elemen, dan initial capture hash
+  `acc8e43a…cb76` dengan PID 9844/HWND 131610, lalu FAIL setelah `focus_requested` Increment.
+- Diagnostik retry membuktikan `IUIAutomation.GetFocusedElement` mengembalikan hosted XAML
+  `SearchTextBox` / Search box PID 8384 `focused=true`; root dan seluruh kontrol prototype
+  `focused=false`, dan Search masih visible. Tidak ada `focus_verified`, Invoke, atau capture setelah
+  aksi. Ini bukti tujuan fokus aktual pada run hosted tersebut, bukan root-cause universal ARM64.
+  Retry dihentikan; tidak ada close/hide generik atau perluasan occluder. Jangan menjadikannya PASS.
+- Transport x64: artefak screenshots `18472782302` lulus verifier hosted setelah download untuk satu
+  `smoke.png`; general `18472693539` tidak memuat `smoke.png` sesuai desain. `increment.png` tetap
+  tidak memiliki verifikasi byte/hash setelah download; ZIP/log lokal EOF pada Azure blob. Collector,
+  workflow, guard, dan kontrak P-006.1 tidak diubah untuk menutupi batas ini.
+- Guard `53314709632` FINAL FAIL dengan himpunan 39 temuan subjek/trailer history yang sama seperti
+  `23dc1cf` (tidak ada finding baru untuk commit baru yang sudah bertrailer benar), plus satu
+  `libloading 0.8.9` purity terpisah.
+- CI `53315494187` FINAL FAIL hanya pada `error[purity] libloading 0.8.9`; rustfmt, Clippy
+  Linux/Windows (0 finding), workspace test, doc, lockfile, lint workflow, registry, schema, dan purity
+  src PASS. `ci-digest` SUCCESS; `ci-windows-x64`/`ci-windows-arm64` SKIPPED setelah fast lane gagal.
+  E0061 dan lima Clippy sebelumnya tidak lagi muncul. Ini bukan CI hijau atau acceptance supply-chain.
+  Ketiga dispatch `dev-windows` memakai `command=test`, `package=winsafe-prototype`, dan
+  `upload_screenshot=true`; anotasi ARM64 secara eksplisit menyebut screenshot upload requested tetapi
+  tidak ada `smoke.png` baru.
+- Record terstruktur dan JSON rekonstruksi ada di `target/a009-winsafe-uia-a54eb08/`; disposisi:
+  `X64_BOUNDED_PASS__ARM64_HOSTED_FOCUS_BLOCKED__OVERALL_GATE_BLOCKED`. Bukan NVDA/input fisik/
+  conformance/`purity exe`/`cargo deny`/performa/G9-G11/G1-G12 penuh. Tidak ada framework dipilih,
+  APP-0002, merge, acceptance, atau DONE; A-009 tetap IN_PROGRESS dan Issue #146/#147 tetap OPEN.

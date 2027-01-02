@@ -241,13 +241,151 @@ ignores `DEV_PACKAGE`, while `exe --smoke` is hardcoded to `nalar-windows` and `
 A distinct Winsafe x64/ARM64 structural `purity exe` and `cargo deny` lane remains PLATFORM work under
 Issue #146; no new `cargo deny` execution or supply-chain exception is claimed here.
 
+### Canvas pixels and four-action addendum at red-CI code head `009198b`
+
+Autofix [53309511655](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53309511655)
+succeeded and produced code head `009198b222de98153c8e5d7cde43adc6e5fb5220`. Two intervening
+activation experiments remain visible in history rather than being rewritten: `6e95251` / run
+`53308748171` tried own-window raise plus temporary topmost and still timed out; `5e3cab6` / run
+`53309128894` hid only the repeatedly observed, proportionally exact hosted Search CoreWindow.
+Search became `visible=false`, but `GetForegroundWindow` still returned that Search HWND, so the
+prototype still did not activate. Reverts `82953a5` and `35a8c9b` removed both experiments; the
+tree at `35a8c9b` was verified identical to `f27b9ef` before autofix produced `009198b`. Neither
+experiment is counted as passing evidence, and no generic close/hide rule was added.
+
+| Lane at exact code head `009198b` | Result | Exact evidence and boundary |
+|---|---|---|
+| Linux [53309790132](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53309790132) | SUCCESS | Unfiltered package test: 4 passed, 0 failed, 0 filtered out. Windows/UIA code was not exercised. |
+| Windows x64 [53309793082](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53309793082), job `165094136027` | SUCCESS | Six unit tests plus one production-binary UIA integration test passed; 0 failed/filtered. Initial/final snapshots had 9 elements, 5 required elements, and four verified focus/Invoke/new-snapshot actions: Increment, Decrement, Increment, Reset. Final stdout was `Count: 0`; external close and exit succeeded. |
+| Windows ARM64 [53309795999](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53309795999), job `165094143564` | FAIL | Six unit tests passed, but the integration test stopped at activation before COM, capture, or action markers. Prototype HWND `131606` / PID `9532` did not become foreground within 15 s; foreground was hosted Search HWND `131520` / PID `9164`, class `Windows.UI.Core.CoreWindow`, rect `[112,36,912,720]` on 1024×768. Exact setup/Start handling ran, but Search remained the foreground occluder. No fresh `smoke.png` or screenshot artifact was produced. No ARM64 action/capture pass is claimed at this head. |
+| Guard [53309747128](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53309747128) | FAIL | The guard command reported 39 commit subject/trailer findings in retained branch history, including the two revert commits; `purity deps` separately reported `libloading 0.8.9` with `tests/nagisa64.dll` and `tests/nagisa32.dll`. These are distinct blockers. No force-push, history rewrite, guard exception, or dependency workaround was used. |
+| CI [53309744281](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53309744281) | FAIL | Windows Clippy reported `chunks_exact_to_as_chunks` at `app/winsafe-prototype/src/native.rs:157`; `purity deps` separately retained `libloading 0.8.9`. Linux Clippy, rustfmt, workspace tests, doc, lockfile, and the other listed checks passed; `ci-digest` succeeded and both full Windows jobs were skipped. The lint was changed in later heads, whose evidence is recorded separately rather than transferred to this red attempt. |
+
+The x64 child was PID `3904`, root HWND `196992`, and canvas HWND `196972`. The EXE was 1,426,944
+bytes with SHA-256 `dab6b068f2c2dccfa8c7e0ca0ee9d7064a6b39fb5cc7b90910d70fe293808d85`.
+Runner-reported pretty `uia.json` was 14,709 bytes with SHA-256
+`9cb18562f04824abd52ff3899e31102d0bc252d3846be88f1d26d1bff6ca0e73`. All ten compact chunks were
+recovered from check-run annotations and independently reconstructed to 9,915 bytes with SHA-256
+`ae0cf7424bf50f362dd49a59959cae6708576b0ed4796de2f5424c51af252c9b`; exact head/run/attempt/target,
+action transitions, focus/Invoke flags, capture metadata, and clean lifecycle were checked against
+that JSON. A locally re-serialized pretty file is not claimed to be byte-identical to the hosted
+pretty file.
+
+Actual 600×320 canvas pixels were read from the canvas HWND window DC through a compatible bitmap
+and `GetDIBits`. Initial `smoke.png` was 5,516 bytes, 15 RGBA colours, PNG SHA-256
+`acc8e43a366bbb02936e1f7f2db8e5c3a3058bf80b772995f6d730e1c650cb76`, pixel SHA-256
+`c9afffb56373357a37a7e467ff0c83c51f4fbff51ee8021a2e0ad37f7d17cb2f`. After Increment,
+`increment.png` was 5,518 bytes, 18 colours, PNG SHA-256
+`88f915d3434cdfb9305acae059c48c1eda51797f3eda87c0c0cac98c0f220cc3`, pixel SHA-256
+`b4fda8fd53cf8b0214bda0a90058c88ceca5f89995e775c9bf743c2902f3452a`. Nonblank content, changed pixel
+hash, stable consecutive readback, and PNG decode roundtrip were reported true. BI_RGB alpha was
+not verified; opaque alpha was synthesized during BGRA-to-RGBA conversion.
+
+Artifact transport is narrower than the capture claim. The existing collector stages only files
+named `smoke.png`; x64 artifact `18469639545` (`dev-windows-x64-screenshots`) contained one such
+PNG plus its manifest, and the hosted post-download verifier reported matching size/SHA-256.
+General artifact `18470746425` contained no `smoke.png` by design. `increment.png` remained in the
+general artifact path, but the existing verifier did not compare its downloaded bytes/hash with
+the capture metadata. Direct local artifact/log download failed at the Azure blob redirect with
+EOF, consistently with the documented sandbox egress limit. Therefore hosted post-download
+verification is claimed for `smoke.png` only, **not** for `increment.png`; no local ZIP-byte audit
+is claimed. The P-006.1 collector/workflow contract was not broadened or weakened to disguise this
+gap.
+
+These are actual canvas pixels, not full-desktop captures, owner visual approval, accessibility or
+visual conformance, NVDA/Narrator speech, physical input, exhaustive UIA coverage, `purity exe`,
+`cargo deny`, performance evidence, complete G9/G11, or all G1–G12. The earlier ARM64 run
+`53308140709` at `39d0d21` reached only an initial-capture marker with the same initial PNG hash;
+it is historical partial evidence, not an ARM64 pass and not a substitute for the failed final-head
+run above. API metadata, annotations, reconstructed JSON, and structured verification records are
+under `target/a009-winsafe-uia-009198b/`.
+
+### Lint-fix attempt at `23dc1cf`
+
+Commit `23dc1cfd35652bc6644a8227a8acfb18a9a7d962` replaced the first reported constant-size
+`chunks_exact` loop with `as_chunks::<4>()`; autofix `53311306877` succeeded without a new commit.
+Linux `53311590820` passed and x64 `53311593410` / job `165099767657` passed six unit plus one
+integration test with the same four actions and the same initial/increment PNG and pixel hashes as
+the previous x64 run. Its EXE changed to 1,425,920 bytes, SHA-256
+`ff4ea04914e87dee978894199293dc35aff7daf480f809fe05243f25c5e148e4`; runner pretty JSON was 14,709
+bytes, SHA-256 `b45bdfc80fc01527b31eaf930bbbe86820eb82d28256d9507fb11c0057809a81`, and the
+independent 10-chunk compact reconstruction was 9,915 bytes, SHA-256
+`4d849c7dc8b78ff17d1d51f56d9fe3bf125fff3e7ce192c640517a7358426448`. Screenshot artifact
+`18470897811` again passed hosted post-download manifest size/SHA-256 verification for one
+`smoke.png`; `increment.png` post-download verification remains unperformed.
+
+ARM64 `53311595938` / job `165099774623` failed later than the previous head: PID `10664`, HWND
+`131608` reached foreground, a 9-element snapshot, and initial capture with PNG SHA-256
+`acc8e43a…cb76`, then stopped after `focus_requested` for Increment because no fresh snapshot
+showed the required focus within 15 seconds. No `focus_verified`, `invoke_returned`, or post-action
+capture is claimed. CI `53311598520` nevertheless failed on five Windows Clippy findings in
+`hosted_desktop.rs`, `native_capture.rs`, and `native_uia_driver.rs`, plus `libloading`; guard
+`53311601223` retained the same 39 history findings and separate purity finding. These results stay
+attached to `23dc1cf`; subsequent lint/focus-diagnostic commits require their own exact-head runs.
+Structured records are under `target/a009-winsafe-uia-23dc1cf/`.
+
+### Compile-failure attempt at `7195fc9`
+
+Autofix `53313846012` produced `7195fc9e63bdec724e14e5d49a649cfaadc784d1` after the five-lint fix
+and focus diagnostics. Linux `53314135146` passed, but both Windows probes stopped before opening a
+window: x64 `53314137756` and ARM64 `53314140589` reported three `E0061` errors because three call
+sites still supplied eight arguments to the refactored seven-parameter `focus_invoke_and_wait`.
+No UIA stage, capture, or screenshot artifact was produced on either Windows lane. Commit `a54eb08`
+removed the three redundant arguments and a static check verified seven arguments at the definition
+and all four call sites; its hosted results are recorded independently below. The compile-failure
+records are under `target/a009-winsafe-uia-7195fc9/`.
+
+### Candidate code head `a54eb08`: bounded x64 pass, hosted ARM64 focus blocker
+
+Commits `44f5833` and `53dcf0a` addressed the five Windows Clippy findings without suppression and
+added independent focus diagnostics; `a54eb08d7e2a24141e14c5ed219e7d617a6b0344` then corrected the
+three remaining call-site arity errors. Autofix `53314412317` succeeded without a new commit. The
+results below belong only to `a54eb08`; they do not relabel the preceding red heads. All three
+`dev-windows` dispatches used `command=test`, `package=winsafe-prototype`, and
+`upload_screenshot=true`.
+
+| Lane at exact code head `a54eb08` | Result | Exact evidence and boundary |
+|---|---|---|
+| Linux [53314700636](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53314700636) | SUCCESS | Four passed, zero failed/filtered; Windows/UIA was not exercised. |
+| Windows x64 [53314703692](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53314703692), job `165109528240` | SUCCESS | Six unit plus one production-binary integration test passed with four verified focus/Invoke/new-snapshot actions and final `Count: 0`. PID `5836`, root HWND `328034`, canvas HWND `262478`; clean external close and successful exit. |
+| Windows ARM64 first run [53314706429](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53314706429), job `165109537092` | FAIL | Six unit tests passed; integration stopped at activation. Prototype PID `6112` / HWND `131606` did not become foreground; hosted Search HWND `65994` / PID `8696` was foreground. No COM/capture/action stage or fresh screenshot artifact. |
+| Windows ARM64 single diagnostic retry [53315138224](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53315138224), job `165110893042` | FAIL | PID `9844` / HWND `131610` reached foreground, a 9-element snapshot, and initial capture with the known initial PNG hash. After `focus_requested` for Increment, independent `GetFocusedElement` identified hosted XAML `SearchTextBox` / Search box, PID `8384`, `focused=true`; root and every prototype control were `focused=false`, and Search remained visible. No `focus_verified`, Invoke, or post-action capture is claimed. This was one explicit diagnostic run, not a hidden rerun; no further retry or occluder expansion followed. |
+| Guard [53314709632](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53314709632) | FAIL | The same set of 39 historical commit subject/trailer findings as `23dc1cf`, with no additional finding for the new properly trailered commits, plus one separate `libloading 0.8.9` purity finding. |
+| CI [53315494187](https://github.com/akunaiku2-ux/RUST-STAT/actions/runs/53315494187) | FAIL | `ci-fast` failed only for `error[purity] libloading 0.8.9`. Rustfmt, Linux and Windows Clippy (zero findings), workspace tests, doc, lockfile, workflow lint, registry, schemas, and purity src passed; the earlier E0061 and five Clippy findings were absent. `ci-digest` succeeded; both full Windows jobs were skipped after the fast-lane failure. This separates the remaining dependency blocker from the repaired lint/test lanes; it is not green CI. |
+
+The x64 EXE remained 1,425,920 bytes with SHA-256
+`ff4ea04914e87dee978894199293dc35aff7daf480f809fe05243f25c5e148e4` because the subsequent changes
+were test-driver-only. Runner pretty JSON was 14,709 bytes, SHA-256
+`632975de2227519554681fb335f883189a7650a04efd8934a734e358fab5c08d`; independent reconstruction of
+all ten compact chunks produced 9,915 bytes, SHA-256
+`88df64c2cd537a12612099b06dded12677b224636f1dcac24d0ab030c33b83d8`, with exact head/run/attempt/
+target, all action transitions, focus/Invoke flags, capture metadata, and lifecycle checked. Initial
+and post-Increment PNG/pixel hashes were identical to the full values recorded in the `009198b`
+addendum above.
+
+Screenshot artifact `18472782302` passed hosted post-download manifest size/SHA-256 verification for
+one `smoke.png`; general artifact `18472693539` contained no `smoke.png` by design. As before,
+`increment.png` post-download byte/hash verification was not performed; fresh local download
+attempts for both artifacts failed at the Azure blob EOF and left 0-byte files, so no local ZIP audit
+was possible. No collector, workflow, guard, or P-006.1 contract was changed to hide
+that limitation. Structured records and reconstructed JSON are under
+`target/a009-winsafe-uia-a54eb08/`.
+
+Disposition: `X64_BOUNDED_PASS__ARM64_HOSTED_FOCUS_BLOCKED__OVERALL_GATE_BLOCKED`. The diagnostic is
+evidence of where UIA focus actually went on that hosted run, not proof of a universal ARM64 product
+defect or root cause for every earlier activation failure. It is not NVDA/physical input,
+conformance, `purity exe`, `cargo deny`, performance, complete G9/G11, or all G1–G12 evidence.
+
 ### Candidate comparison and disposition
 
 | Candidate and exact evidence head | Hosted evidence obtained | Overall disposition |
 |---|---|---|
 | eframe `c71d1354e8344e486fff4795a21867b4987ee9ac` | Linux run `53211676195` passed 38 tests. Windows x64 `53212014927` and ARM64 `53212014875` attempt 2 each passed 12 unfiltered tests, with bounded DX12 CPU captures, native dialog/clipboard checks, clean close, and direct Rust UIA COM focus/Invoke readback. CI `53212014644` and guard `53212014657` fail on the merged `libloading` graph. | `PROTOTYPE_VERIFIED__OVERALL_GATE_BLOCKED` within the recorded bounds. UIA Invoke is not physical input or NVDA; captures and launch-to-exit are not fps or cold-start proof; complete G1-G12 is not established. |
 | Xilem/masonry `6395376e06a9042d41aaa8e6196f1e2cee7aa2a8` | Windows package runs each passed one reducer test without opening a window. Linux package and merged CI/guard fail as detailed above, including fontconfig and additional purity findings. | Blocked in the required merged workspace. No window, UIA, screenshot, rendering, Tracy-enabled, or G1-G12 claim follows. |
-| Winsafe `f4ae6c6584872f8a1468a142c36a81a96f54a114` (UIA addendum); earlier message-smoke head `e7b81acba0a7bc4b7a7c2c87e8a23f601556c834` | Linux passes 2 tests. Windows x64/ARM64 each pass 3 library tests plus 1 real production-binary UIA integration test: native names/types, Invoke Increment, a new `Count: 1` snapshot, EXE/run identity, and external clean close. Merged CI/guard remain red on `libloading`; full Windows CI and candidate production `purity exe` were not obtained. | Limited native-control and bounded UIA comparison only. No screenshot/rendering, NVDA/physical input, Decrement/Reset invocation, custom-canvas, host-service matrix, DPI/performance, `cargo deny`, or complete G1-G12 evidence. |
+| Winsafe `f4ae6c6584872f8a1468a142c36a81a96f54a114` (historical UIA addendum); earlier message-smoke head `e7b81acba0a7bc4b7a7c2c87e8a23f601556c834` | Linux passed 2 tests. Windows x64/ARM64 each passed 3 library tests plus 1 real production-binary UIA integration test: native names/types, Invoke Increment, a new `Count: 1` snapshot, EXE/run identity, and external clean close. Merged CI/guard remained red on `libloading`; full Windows CI and candidate production `purity exe` were not obtained. | Historical limited native-control/UIA evidence only. It did not establish screenshot/rendering, NVDA/physical input, Decrement/Reset invocation, custom-canvas, host-service matrix, DPI/performance, `cargo deny`, or complete G1-G12 evidence. |
+| Winsafe `009198b222de98153c8e5d7cde43adc6e5fb5220` (red-CI canvas/actions attempt) | Linux `53309790132` passed 4 tests. x64 `53309793082` passed 6 unit plus 1 integration test with four focus/Invoke/new-snapshot actions and actual canvas captures; hosted post-download verification covered `smoke.png`. ARM64 `53309795999` failed during activation behind hosted Search before COM/capture/actions. Guard `53309747128` retains 39 commit subject/trailer findings plus the separate `libloading` purity finding. | `X64_BOUNDED_PASS__ARM64_AND_OVERALL_GATE_BLOCKED`. `increment.png` post-download hash verification, ARM64 actions/captures, NVDA/physical input, conformance, `purity exe`, `cargo deny`, performance, and complete G1-G12 remain unproven. |
+| Winsafe `23dc1cfd35652bc6644a8227a8acfb18a9a7d962` (red-CI lint-fix attempt) | Linux `53311590820` and x64 `53311593410` passed with four actions and unchanged capture hashes. ARM64 `53311595938` reached initial capture then failed Increment focus. CI `53311598520` retained five Windows Clippy findings plus `libloading`; guard `53311601223` remained red. | Historical attempt only. Its x64 pass does not erase same-head CI/ARM64 failures or transfer to later SHAs. |
+| Winsafe `a54eb08d7e2a24141e14c5ed219e7d617a6b0344` (latest candidate code head) | Linux `53314700636` and x64 `53314703692` passed with four actions and actual canvas captures. ARM64 `53314706429` failed activation; diagnostic `53315138224` reached initial capture but independent focus readback identified hosted Search box while all prototype controls were unfocused. Guard `53314709632` remains red; CI `53315494187` fails only on `libloading` after the lint/test lanes pass. | `X64_BOUNDED_PASS__ARM64_HOSTED_FOCUS_BLOCKED__OVERALL_GATE_BLOCKED`. No ARM64 Invoke/final capture, increment post-download hash verification, framework selection, or complete G1-G12 claim. |
 
 This is a comparison of evidence coverage, not a performance benchmark or framework selection.
 Physical Explorer/touch input, sustained frame rates, complete text/IME behaviour, all host services,
