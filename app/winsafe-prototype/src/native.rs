@@ -201,9 +201,11 @@ fn paint_counter_chart(
     let selection = memory
         .SelectObject(&*bitmap)
         .map_err(|error| format!("canvas SelectObject failed: {error}"))?;
-    let lines = memory
+    let copied_lines = memory
         .SetDIBits(&bitmap, 0, height, &pixels, &info, co::DIB::RGB_COLORS)
         .map_err(|error| format!("canvas SetDIBits failed: {error}"))?;
+    let lines = u32::try_from(copied_lines)
+        .map_err(|_| format!("canvas SetDIBits returned negative line count {copied_lines}"))?;
     if lines != height {
         return Err(format!(
             "canvas SetDIBits copied {lines} lines, expected {height}"
