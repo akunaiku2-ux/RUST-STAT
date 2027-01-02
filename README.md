@@ -16,7 +16,7 @@
 
 Jadi gini. Mau satu uji-t doang, tapi harus buka tiga aplikasi. Kan ribet, palak kali. Nah, Nalar ini dibikin persis buat itu. Ceritanya mau kayak SPSS, EViews, Stata, sama SmartPLS 4, tapi tinggal satu jendela, penuh Rust, jalan di Windows. Gak minta jaringan, gak ada server data. Hitungannya tinggal di komputer kelen, gak kemana-mana.
 
-Tapi ada satu masalah. Daftar metodenya 882 buah, gak mungkin jadi dalam semalam. Baru 188 yang jalan, 694 lagi nunggu. Yaudah, sambil nunggu, liat dulu aja yang uda ada. Nol karangan di sini. Mau ngomong apa harus bawa berkas bukti, penjaganya jalan sendiri di CI.
+Tapi ada satu masalah. Daftar metodenya 882 buah, gak mungkin jadi dalam semalam. Baru 194 yang jalan, 688 lagi nunggu. Yaudah, sambil nunggu, liat dulu aja yang uda ada. Nol karangan di sini. Mau ngomong apa harus bawa berkas bukti, penjaganya jalan sendiri di CI.
 
 > [!IMPORTANT]
 > Eh tapi bentar. Nalar masih bocah, serius. Belum ada instalator, belum ada tanda tangan digital, Nightly sekarang cuma bawa jendela awalnya doang, belum seluruh mesinnya. Mau nyoba boleh, tapi skripsi kelen jangan diserahin ke sini dulu, nanti nyesel.
@@ -49,7 +49,7 @@ Empat pekerjaan bareng di sini, masing-masing pegang pintu sendiri.
 
 | Bidang | Isi sekarang | Yang masih nunggu |
 | --- | --- | --- |
-| Statistik | 188 metode terdaftar di katalog, 143 P1 dan 45 P2; deskriptif, tabulasi silang, ANOVA, nonparametrik, sama post-hoc uda jalan | 694 ID nyusul, termasuk PLS-SEM, CB-SEM, ekonometrika deret waktu, sama inferensi kausal |
+| Statistik | 194 metode terdaftar di katalog, 143 P1 dan 51 P2; deskriptif, tabulasi silang, ANOVA, nonparametrik, sama post-hoc uda jalan | 688 ID nyusul, termasuk PLS-SEM, CB-SEM, ekonometrika deret waktu, sama inferensi kausal |
 | Antarmuka | identitas merek, palet terang dan gelap, 41 gerak terjadwal, 180 ikon Fluent | gerbang kelayakan kerangka UI (A-009) |
 | Inti dan kontrak | `stat-contract`, `stat-data`, `stat-api` stabil; 10 skema JSON Draft 2020-12 | verifikasi referensi numerik (P-011, P-012) |
 | Distribusi | Nightly portabel x64 dan ARM64, rolling saat `main` hijau | instalator, penandatanganan, winget |
@@ -57,7 +57,7 @@ Empat pekerjaan bareng di sini, masing-masing pegang pintu sendiri.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shelf-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset=".github/assets/shelf-light.svg">
-  <img src=".github/assets/shelf-light.svg" alt="Rak amplop metode, 188 dari 882 uda kebuka, kira-kira satu dari lima">
+  <img src=".github/assets/shelf-light.svg" alt="Rak amplop metode, 194 dari 882 uda kebuka, kira-kira satu dari lima">
 </picture>
 
 Raknya beneran ada, bukan pajangan doang. Warna langit itu uda kebuka, uda bales pake angka. Warna pasir masih nunggu giliran. Gitu aja.
@@ -144,7 +144,7 @@ Buku besarnya terbuka di [docs/progress/LEDGER-METHODS.md](docs/progress/LEDGER-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/pyramid-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset=".github/assets/pyramid-light.svg">
-  <img src=".github/assets/pyramid-light.svg" alt="Piramida prioritas katalog, P1 143 dari 143, P2 45 dari 313, P3 0 dari 426">
+  <img src=".github/assets/pyramid-light.svg" alt="Piramida prioritas katalog, P1 143 dari 143, P2 51 dari 313, P3 0 dari 426">
 </picture>
 
 Piramidanya jujur sih. P1 uda penuh, P2 baru 45 dari 313, P3 masih kosong total. Yang bayang merah muda itu tandanya masih nunggu. Angkanya ngikutin [docs/STATUS.md](docs/STATUS.md) tulisan mesin, bukan selera.
@@ -185,7 +185,7 @@ Kode harus Rust. YAML cuma boleh di `.github/` dan cuma manggil `cargo xtask`. C
 
 - Belum ada rilis stabil. Tag `nightly` bisa ganti isi kapan aja, gak ada pengumuman.
 - Isi Nightly baru jendela awal, belum antarmuka statistik komplit.
-- 188 dari 882 metode uda jalan. PLS-SEM, CB-SEM, ekonometrika deret waktu, inferensi kausal? Masih nunggu.
+- 194 dari 882 metode uda jalan. PLS-SEM, CB-SEM, ekonometrika deret waktu, inferensi kausal? Masih nunggu.
 - Verifikasi referensi numerik belum jalan, hasil mesin belum dibandingin sama referensi pihak ketiga.
 
 ## Menyumbang
