@@ -23,9 +23,8 @@ use windows::Win32::UI::Accessibility::{
     UIA_TextControlTypeId, UIA_WindowControlTypeId,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    BringWindowToTop, FindWindowW, GetForegroundWindow, GetWindowThreadProcessId, HWND_NOTOPMOST,
-    HWND_TOPMOST, IsWindowVisible, PostMessageW, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW,
-    SetForegroundWindow, SetWindowPos, WM_CLOSE,
+    FindWindowW, GetForegroundWindow, GetWindowThreadProcessId, IsWindowVisible, PostMessageW,
+    SetForegroundWindow, WM_CLOSE,
 };
 use windows::core::{BSTR, HSTRING, PCWSTR};
 
@@ -833,81 +832,9 @@ fn action_evidence(
     }))
 }
 
-struct TopmostGuard {
-    hwnd: HWND,
-    active: bool,
-}
-
-impl TopmostGuard {
-    #[allow(unsafe_code)]
-    fn new(hwnd: HWND) -> Result<Self, String> {
-        // SAFETY: hwnd is the validated prototype window. Only its own z-order is changed; position
-        // and size are unchanged. The guard removes this temporary topmost state on every path.
-        unsafe {
-            SetWindowPos(
-                hwnd,
-                Some(HWND_TOPMOST),
-                0,
-                0,
-                0,
-                0,
-                SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW,
-            )
-        }
-        .map_err(|error| format!("SetWindowPos(HWND_TOPMOST) failed: {error}"))?;
-        Ok(Self { hwnd, active: true })
-    }
-
-    #[allow(unsafe_code)]
-    fn deactivate(mut self) -> Result<(), String> {
-        // SAFETY: this removes only the temporary topmost state previously applied to this HWND.
-        unsafe {
-            SetWindowPos(
-                self.hwnd,
-                Some(HWND_NOTOPMOST),
-                0,
-                0,
-                0,
-                0,
-                SWP_NOMOVE | SWP_NOSIZE,
-            )
-        }
-        .map_err(|error| format!("SetWindowPos(HWND_NOTOPMOST) failed: {error}"))?;
-        self.active = false;
-        Ok(())
-    }
-}
-
 #[allow(unsafe_code)]
-impl Drop for TopmostGuard {
-    fn drop(&mut self) {
-        if self.active {
-            // SAFETY: best-effort removal during error unwinding; explicit success paths call
-            // deactivate and verify foreground again after the temporary z-order is removed.
-            let _ = unsafe {
-                SetWindowPos(
-                    self.hwnd,
-                    Some(HWND_NOTOPMOST),
-                    0,
-                    0,
-                    0,
-                    0,
-                    SWP_NOMOVE | SWP_NOSIZE,
-                )
-            };
-            self.active = false;
-        }
-    }
-}
-
-#[allow(unsafe_code)]
-fn activate_window(
-    child: &mut Child,
-    hwnd: HWND,
-    process_id: u32,
-) -> Result<&'static str, String> {
+fn activate_window(child: &mut Child, hwnd: HWND, process_id: u32) -> Result<(), String> {
     let started = Instant::now();
-    let mut topmost = None;
     loop {
         if let Some(status) = child
             .try_wait()
@@ -917,27 +844,13 @@ fn activate_window(
                 "prototype exited during window activation: {status}"
             ));
         }
-        if started.elapsed() >= Duration::from_secs(5) && topmost.is_none() {
-            topmost = Some(TopmostGuard::new(hwnd)?);
-        }
-        // SAFETY: hwnd belongs to the live child and was validated by PID. Only this prototype
-        // window is raised/activated; unrelated hosted windows are never hidden or closed here.
-        let _ = unsafe { BringWindowToTop(hwnd) };
+        // SAFETY: hwnd belongs to the live child and has already been validated by PID. These
+        // Win32 calls retain no Rust pointer. Activation is attempted repeatedly because Windows
+        // may temporarily reject SetForegroundWindow while the runner desktop is settling.
         let _ = unsafe { SetForegroundWindow(hwnd) };
-        let mut foreground = unsafe { GetForegroundWindow() };
+        let foreground = unsafe { GetForegroundWindow() };
         if foreground == hwnd {
-            let method = if topmost.is_some() {
-                "BringWindowToTop+SetForegroundWindow with temporary HWND_TOPMOST"
-            } else {
-                "BringWindowToTop+SetForegroundWindow"
-            };
-            if let Some(guard) = topmost.take() {
-                guard.deactivate()?;
-                foreground = unsafe { GetForegroundWindow() };
-            }
-            if foreground == hwnd {
-                return Ok(method);
-            }
+            return Ok(());
         }
         let mut foreground_pid = 0;
         if foreground.0 != std::ptr::null_mut() {
@@ -967,8 +880,8 @@ fn inspect_child(
     let process_id = child.id();
     let hwnd = wait_for_window(child, process_id)?;
     println!("A009_WINSAFE_UIA_STAGE target={triple} stage=window_found pid={process_id} hwnd={}", hwnd.0 as usize);
-    let activation_method = activate_window(child, hwnd, process_id)?;
-    println!("A009_WINSAFE_UIA_STAGE target={triple} stage=window_foreground pid={process_id} method={activation_method}");
+    activate_window(child, hwnd, process_id)?;
+    println!("A009_WINSAFE_UIA_STAGE target={triple} stage=window_foreground pid={process_id}");
     let com = ComApartment::new()?;
     // SAFETY: COM is initialized on this thread and CUIAutomation8 is created in-proc with no outer.
     let automation: IUIAutomation =
@@ -1085,7 +998,6 @@ fn inspect_child(
         "binary_bytes": binary_size,
         "com_initialization_result": com.initialization_result,
         "window_foreground_verified": true,
-        "window_activation_method": activation_method,
         "root": initial.root.to_json(),
         "initial": records_json(&initial.records),
         "initial_control_elements": initial.elements.len(),
