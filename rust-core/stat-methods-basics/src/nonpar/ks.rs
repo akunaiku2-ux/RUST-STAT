@@ -228,12 +228,12 @@ fn ks_two_exact(first: &[f64], second: &[f64], d_num: i64) -> Option<f64> {
                 }
                 let lo = t.saturating_sub(rem2);
                 let hi = t.min(rem1);
-                for a in lo..=hi {
+                for (a, &weight) in weights.iter().enumerate().skip(lo).take(hi - lo + 1) {
                     let ni = i + a;
                     let nj = j + (t - a);
                     let diff = (ni as i64 * n2 as i64 - nj as i64 * n1 as i64).abs();
                     if diff < d_num {
-                        next[ni * width + nj] += p * weights[a] / total;
+                        next[ni * width + nj] += p * weight / total;
                     }
                 }
             }
