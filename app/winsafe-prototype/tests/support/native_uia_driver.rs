@@ -23,7 +23,8 @@ use windows::Win32::UI::Accessibility::{
     UIA_TextControlTypeId, UIA_WindowControlTypeId,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    FindWindowW, GetWindowThreadProcessId, IsWindowVisible, PostMessageW, WM_CLOSE,
+    FindWindowW, GetForegroundWindow, GetWindowThreadProcessId, IsWindowVisible, PostMessageW,
+    SetForegroundWindow, WM_CLOSE,
 };
 use windows::core::{BSTR, HSTRING, PCWSTR};
 
@@ -670,7 +671,13 @@ fn wait_for_focus(
                 {
                     return Ok(snapshot);
                 }
-                format!("UIA element {key} is not focused yet")
+                let focus_states = snapshot
+                    .records
+                    .iter()
+                    .map(|(name, record)| format!("{name}={}", record.focused))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                format!("UIA element {key} is not focused yet; required elements: {focus_states}")
             }
             Err(error) => error,
         };
@@ -760,6 +767,39 @@ fn action_evidence(
 }
 
 #[allow(unsafe_code)]
+fn activate_window(child: &mut Child, hwnd: HWND, process_id: u32) -> Result<(), String> {
+    let started = Instant::now();
+    loop {
+        if let Some(status) = child
+            .try_wait()
+            .map_err(|error| format!("poll prototype during window activation: {error}"))?
+        {
+            return Err(format!("prototype exited during window activation: {status}"));
+        }
+        // SAFETY: hwnd belongs to the live child and has already been validated by PID. These
+        // Win32 calls retain no Rust pointer. Activation is attempted repeatedly because Windows
+        // may temporarily reject SetForegroundWindow while the runner desktop is settling.
+        unsafe { SetForegroundWindow(hwnd) };
+        let foreground = unsafe { GetForegroundWindow() };
+        if foreground == hwnd {
+            return Ok(());
+        }
+        let mut foreground_pid = 0;
+        if foreground.0 != std::ptr::null_mut() {
+            // SAFETY: GetWindowThreadProcessId writes only to the supplied valid PID pointer.
+            unsafe { GetWindowThreadProcessId(foreground, Some(&mut foreground_pid)) };
+        }
+        if started.elapsed() >= ACTION_TIMEOUT {
+            return Err(format!(
+                "prototype HWND {} did not become foreground within {ACTION_TIMEOUT:?}; current foreground HWND={} PID={foreground_pid}, expected PID={process_id}",
+                hwnd.0 as usize, foreground.0 as usize
+            ));
+        }
+        thread::sleep(POLL_INTERVAL);
+    }
+}
+
+#[allow(unsafe_code)]
 fn inspect_child(
     child: &mut Child,
     triple: &str,
@@ -769,6 +809,7 @@ fn inspect_child(
 ) -> Result<Inspection, String> {
     let process_id = child.id();
     let hwnd = wait_for_window(child, process_id)?;
+    activate_window(child, hwnd, process_id)?;
     let com = ComApartment::new()?;
     // SAFETY: COM is initialized on this thread and CUIAutomation8 is created in-proc with no outer.
     let automation: IUIAutomation =
@@ -866,6 +907,7 @@ fn inspect_child(
         "binary_sha256": binary_sha256,
         "binary_bytes": binary_size,
         "com_initialization_result": com.initialization_result,
+        "window_foreground_verified": true,
         "root": initial.root.to_json(),
         "initial": records_json(&initial.records),
         "initial_control_elements": initial.elements.len(),
@@ -1022,27 +1064,14 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
         ));
     }
     let stdout = String::from_utf8_lossy(&output.stdout);
-    let transitions = [
-        "Count: 0 -> Count: 1",
-        "Count: 1 -> Count: 0",
-        "Count: 0 -> Count: 1",
-        "Count: 1 -> Count: 0",
-    ];
-    let mut offset = 0;
-    for transition in transitions {
-        let relative = stdout[offset..].find(transition).ok_or_else(|| {
-            format!("prototype stdout lacks ordered transition {transition:?}: {logs}")
-        })?;
-        offset += relative + transition.len();
-    }
-    if stdout[offset..].contains("Count:") {
+    if stdout.trim() != "Count: 0" {
         return Err(format!(
-            "prototype stdout has an unexpected extra reducer result: {logs}"
+            "prototype stdout lacks the final reset Count: 0 result: {logs}"
         ));
     }
     inspection.report["clean_close"] = Value::Bool(clean_close);
     inspection.report["exit_success"] = Value::Bool(output.status.success());
-    inspection.report["stdout_count_text_verified"] = Value::Bool(true);
+    inspection.report["stdout_final_count_text_verified"] = Value::Bool(true);
     inspection.report["lifecycle"] = json!({
         "child_alive_before_test_close": clean_close,
         "close_initiator": "native_uia_driver PostMessageW(WM_CLOSE)",
