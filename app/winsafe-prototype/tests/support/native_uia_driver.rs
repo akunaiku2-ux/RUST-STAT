@@ -748,7 +748,6 @@ fn wait_for_capture(
     let height = u32::try_from(bounds.height())
         .map_err(|_| format!("capture stage {stage} has invalid canvas height"))?;
     let started = Instant::now();
-    let mut last_error = "no capture attempted".to_owned();
     loop {
         if let Some(status) = child
             .try_wait()
@@ -760,7 +759,7 @@ fn wait_for_capture(
             if !first.is_nonblank() {
                 return Err("canvas capture is blank".to_owned());
             }
-            if previous_pixel_sha256 == Some(first.pixel_sha256().as_str()) {
+            if previous_pixel_sha256 == Some(first.pixel_sha256()) {
                 return Err("canvas pixels have not changed from the previous state".to_owned());
             }
             thread::sleep(Duration::from_millis(50));
@@ -777,12 +776,13 @@ fn wait_for_capture(
         });
         match attempt {
             Ok(capture) => return Ok(capture),
-            Err(error) => last_error = error,
-        }
-        if started.elapsed() >= ACTION_TIMEOUT {
-            return Err(format!(
-                "canvas capture did not converge for {stage} within {ACTION_TIMEOUT:?}: {last_error}"
-            ));
+            Err(error) => {
+                if started.elapsed() >= ACTION_TIMEOUT {
+                    return Err(format!(
+                        "canvas capture did not converge for {stage} within {ACTION_TIMEOUT:?}: {error}"
+                    ));
+                }
+            }
         }
         thread::sleep(POLL_INTERVAL);
     }
