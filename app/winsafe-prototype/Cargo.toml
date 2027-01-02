@@ -10,6 +10,11 @@ publish.workspace = true
 [target.'cfg(windows)'.dependencies]
 winsafe = { version = "=0.0.29", features = ["gui"] }
 
+[target.'cfg(windows)'.dev-dependencies]
+serde_json.workspace = true
+sha2.workspace = true
+windows = { version = "=0.101.0", default-features = false, features = ["std", "Win32_Foundation", "Win32_System_Com", "Win32_UI_Accessibility", "Win32_UI_WindowsAndMessaging"] }
+
 [lints]
 workspace = true
 
