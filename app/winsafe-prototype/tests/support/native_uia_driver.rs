@@ -648,6 +648,19 @@ fn focus_element(snapshot: &Snapshot, key: &str) -> Result<(), String> {
     unsafe { element.SetFocus() }.map_err(|error| format!("UIA SetFocus({key}) failed: {error}"))
 }
 
+#[allow(unsafe_code)]
+fn focused_element_description(automation: &IUIAutomation) -> String {
+    // SAFETY: automation is live on this COM thread. GetFocusedElement returns an owned interface;
+    // element_record borrows it only for the duration of this diagnostic and retains no pointer.
+    match unsafe { automation.GetFocusedElement() } {
+        Ok(element) => match element_record(&element) {
+            Ok(record) => format!("actual UIA focused element={}", record.to_json()),
+            Err(error) => format!("actual UIA focused element record failed: {error}"),
+        },
+        Err(error) => format!("IUIAutomation.GetFocusedElement failed: {error}"),
+    }
+}
+
 fn wait_for_focus(
     child: &mut Child,
     automation: &IUIAutomation,
@@ -681,13 +694,18 @@ fn wait_for_focus(
                     .map(|(name, record)| format!("{name}={}", record.focused))
                     .collect::<Vec<_>>()
                     .join(", ");
-                format!("UIA element {key} is not focused yet; required elements: {focus_states}")
+                format!(
+                    "UIA element {key} is not focused yet; root_focused={}; required elements: {focus_states}",
+                    snapshot.root.focused
+                )
             }
             Err(error) => error,
         };
         if started.elapsed() >= ACTION_TIMEOUT {
             return Err(format!(
-                "UIA focus did not converge on {key} within {ACTION_TIMEOUT:?}: {error}"
+                "UIA focus did not converge on {key} within {ACTION_TIMEOUT:?}: {error}; {}; desktop={:?}",
+                focused_element_description(automation),
+                desktop_observations(process_id),
             ));
         }
         thread::sleep(POLL_INTERVAL);
