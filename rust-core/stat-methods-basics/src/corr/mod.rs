@@ -107,17 +107,21 @@ fn reference_book(
 fn olsson_1979() -> Reference {
     reference(
         "olsson_1979",
-        "Olsson, U. (1979). Maximum likelihood estimation of the polychoric correlation \\\n         coefficient. Psychometrika, 44(4), 443-460.",
+        "Olsson, U. (1979). Maximum likelihood estimation of the polychoric correlation \
+coefficient. Psychometrika, 44(4), 443-460.",
         "10.1007/bf02296207",
-        "Estimasi dua-tahap: ambang dari marginal, lalu korelasi laten dengan likelihood \\\n         penuh maksimum.",
-        "The two-step estimate: thresholds from the margins, then the latent correlation \\\n         by maximum likelihood.",
+        "Estimasi dua-tahap: ambang dari marginal, lalu korelasi laten dengan likelihood \
+penuh maksimum.",
+        "The two-step estimate: thresholds from the margins, then the latent correlation \
+by maximum likelihood.",
     )
 }
 
 fn gupta_1960() -> Reference {
     reference(
         "gupta_1960",
-        "Gupta, S. D. (1960). Point biserial correlation coefficient and its generalization. \\\n         Psychometrika, 25(4), 393-408.",
+        "Gupta, S. D. (1960). Point biserial correlation coefficient and its generalization. \
+Psychometrika, 25(4), 393-408.",
         "10.1007/bf02289756",
         "Koefisien point-biserial sebagai korelasi Pearson dengan satu variabel dikotomi.",
         "The point-biserial coefficient as a Pearson correlation with one dichotomous variable.",
@@ -127,7 +131,8 @@ fn gupta_1960() -> Reference {
 fn bartlett_1954() -> Reference {
     reference(
         "bartlett_1954",
-        "Bartlett, M. S. (1954). A note on the multiplying factors for various chi-squared \\\n         approximations. Journal of the Royal Statistical Society, Series B, 16(2), 296-298.",
+        "Bartlett, M. S. (1954). A note on the multiplying factors for various chi-squared \
+approximations. Journal of the Royal Statistical Society, Series B, 16(2), 296-298.",
         "10.1111/j.2517-6161.1954.tb00174.x",
         "Uji sphericity matriks korelasi dengan faktor koreksi (2p + 5)/6.",
         "The sphericity test of a correlation matrix with the (2p + 5)/6 correction factor.",
@@ -137,7 +142,8 @@ fn bartlett_1954() -> Reference {
 fn shrout_fleiss_1979() -> Reference {
     reference(
         "shrout_fleiss_1979",
-        "Shrout, P. E., & Fleiss, J. L. (1979). Intraclass correlations: Uses in assessing \\\n         rater reliability. Psychological Bulletin, 86(2), 420-428.",
+        "Shrout, P. E., & Fleiss, J. L. (1979). Intraclass correlations: Uses in assessing \
+rater reliability. Psychological Bulletin, 86(2), 420-428.",
         "10.1037/0033-2909.86.2.420",
         "Bentuk-bentuk ICC(1,1) sampai ICC(3,k) dari rata-rata kuadrat ANOVA.",
         "The ICC(1,1) to ICC(3,k) forms from the ANOVA mean squares.",
@@ -147,17 +153,20 @@ fn shrout_fleiss_1979() -> Reference {
 fn mcgraw_wong_1996() -> Reference {
     reference(
         "mcgraw_wong_1996",
-        "McGraw, K. O., & Wong, S. P. (1996). Forming inferences about some intraclass \\\n         correlation coefficients. Psychological Methods, 1(1), 30-46.",
+        "McGraw, K. O., & Wong, S. P. (1996). Forming inferences about some intraclass \
+correlation coefficients. Psychological Methods, 1(1), 30-46.",
         "10.1037/1082-989x.1.1.30",
         "Interval kepercayaan ICC dengan derajat bebas Satterthwaite untuk kesepakatan mutlak.",
-        "Confidence intervals for the ICC with Satterthwaite degrees of freedom for absolute \\\n         agreement.",
+        "Confidence intervals for the ICC with Satterthwaite degrees of freedom for absolute \
+agreement.",
     )
 }
 
 fn bland_altman_1986() -> Reference {
     reference(
         "bland_altman_1986",
-        "Bland, J. M., & Altman, D. G. (1986). Statistical methods for assessing agreement \\\n         between two methods of clinical measurement. The Lancet, 327(8476), 307-310.",
+        "Bland, J. M., & Altman, D. G. (1986). Statistical methods for assessing agreement \
+between two methods of clinical measurement. The Lancet, 327(8476), 307-310.",
         "10.1016/s0140-6736(86)90837-8",
         "Bias, batas kesepakatan, dan regresi perbedaan atas rata-rata.",
         "Bias, limits of agreement, and the regression of differences on means.",
@@ -167,28 +176,37 @@ fn bland_altman_1986() -> Reference {
 fn bland_altman_1999() -> Reference {
     reference(
         "bland_altman_1999",
-        "Bland, J. M., & Altman, D. G. (1999). Measuring agreement in method comparison \\\n         studies. Statistical Methods in Medical Research, 8(2), 135-160.",
+        "Bland, J. M., & Altman, D. G. (1999). Measuring agreement in method comparison \
+studies. Statistical Methods in Medical Research, 8(2), 135-160.",
         "10.1191/096228099673819272",
         "Galat baku interval batas kesepakatan, akar(3) kali simpangan baku dibagi akar(n).",
-        "The standard error of a limit of agreement, root(3) times the standard deviation \\\n         over root(n).",
+        "The standard error of a limit of agreement, root(3) times the standard deviation \
+over root(n).",
     )
 }
 
 fn cohen_1988() -> Reference {
     reference_book(
         "cohen_1988",
-        "Cohen, J. (1988). Statistical Power Analysis for the Behavioral Sciences (2nd ed.). \\\n         Lawrence Erlbaum Associates.",
-        "Transformasi Fisher-z untuk membandingkan dua korelasi bebas; kesetaraan uji-t \\\n         point-biserial dengan uji-t dua sampel.",
-        "The Fisher z transformation for comparing two independent correlations; the \\\n         equivalence of the point-biserial t with the two-sample t.",
+        "Cohen, J. (1988). Statistical Power Analysis for the Behavioral Sciences (2nd ed.). \
+Lawrence Erlbaum Associates.",
+        "Transformasi Fisher-z untuk membandingkan dua korelasi bebas; kesetaraan uji-t \
+point-biserial dengan uji-t dua sampel.",
+        "The Fisher z transformation for comparing two independent correlations; the \
+equivalence of the point-biserial t with the two-sample t.",
     )
 }
 
 fn cohen_2003() -> Reference {
     reference_book(
         "cohen_2003",
-        "Cohen, J., Cohen, P., West, S. G., & Aiken, L. S. (2003). Applied Multiple \\\n         Regression/Correlation Analysis for the Behavioral Sciences (3rd ed.). Lawrence \\\n         Erlbaum Associates.",
-        "Definisi korelasi semiparsial: hanya variabel terikat yang diresidualkan terhadap \\\n         pengendali.",
-        "The definition of the semipartial correlation: only the outcome is residualized on \\\n         the controls.",
+        "Cohen, J., Cohen, P., West, S. G., & Aiken, L. S. (2003). Applied Multiple \
+Regression/Correlation Analysis for the Behavioral Sciences (3rd ed.). Lawrence \
+Erlbaum Associates.",
+        "Definisi korelasi semiparsial: hanya variabel terikat yang diresidualkan terhadap \
+pengendali.",
+        "The definition of the semipartial correlation: only the outcome is residualized on \
+the controls.",
     )
 }
 
@@ -1195,8 +1213,12 @@ impl Method for SemipartialMethod {
         ))
         .with_slot(numeric_slot(CONTROLS, "Pengendali", "Controls"))
         .with_description(
-            "Korelasi variabel pertama dengan variabel kedua setelah pengaruh linear \\\n             pengendali dibuang hanya dari variabel kedua lewat regresi, dengan uji t dan \\\n             interval Fisher.",
-            "The semipartial correlation of the first variable with the second after the \\\n             linear effect of the controls is removed from the second variable only, with \\\n             a t test and a Fisher interval.",
+            "Korelasi variabel pertama dengan variabel kedua setelah pengaruh linear \
+pengendali dibuang hanya dari variabel kedua lewat regresi, dengan uji t dan \
+interval Fisher.",
+            "The semipartial correlation of the first variable with the second after the \
+linear effect of the controls is removed from the second variable only, with \
+a t test and a Fisher interval.",
         )
         .with_profiles(&PROFILES)
         .with_option(level_option())
