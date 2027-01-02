@@ -965,7 +965,8 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `app/app-testkit` | 0 |
 | `app/nalar-graphics` | 0 |
 | `app/nalar-identity` | 0 |
-| `app/nalar-prototype` | 47 |
+| `app/nalar-prototype` | 108 |
+| `app/xilem-prototype` | 0 |
 | `platform/nalar-windows` | 0 |
 | `platform/windows-services` | 53 |
 | `platform/xtask` | 29 |
