@@ -1268,7 +1268,7 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
     inspection.report["stdout_final_count_text_verified"] = Value::Bool(true);
     inspection.report["hosted_desktop"] = json!({
         "monitor_active": desktop_monitor_active,
-        "scope": "only exact full-screen Microsoft account setup or visible centre-occluding Start CoreWindow on Actions ARM64; PID must differ from driver and child",
+        "scope": "only exact hosted Microsoft account setup, Start, or proportionally exact Search CoreWindow occluders on Actions ARM64; PID must differ from driver and child",
         "notes": desktop_notes,
     });
     inspection.report["lifecycle"] = json!({

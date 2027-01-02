@@ -1,8 +1,9 @@
 //! Narrow hosted-ARM64 occluder handling for the external prototype driver.
 //!
-//! The product never calls this module. Only exact full-screen Microsoft account setup or visible
-//! centre-occluding Start CoreWindows on an Actions ARM64 runner are dismissed. Class, title,
-//! geometry, and PID must all match. Every dismissal is verified; repeated failure fails the run.
+//! The product never calls this module. Only exact full-screen Microsoft account setup, visible
+//! centre-occluding Start, or the repeatedly observed proportionally exact hosted Search
+//! CoreWindow on an Actions ARM64 runner are dismissed. Class, title, geometry, and PID must all
+//! match. Every dismissal is verified; repeated failure fails the run.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -78,6 +79,7 @@ struct Candidate {
 enum OccluderKind {
     Setup,
     Start,
+    Search,
 }
 
 impl OccluderKind {
@@ -85,11 +87,31 @@ impl OccluderKind {
         match self {
             Self::Setup => "Microsoft account setup",
             Self::Start => "Start",
+            Self::Search => "Search",
         }
     }
 }
 
 impl Candidate {
+    fn contains_screen_centre(&self) -> bool {
+        let centre_x = self.screen_width / 2;
+        let centre_y = self.screen_height / 2;
+        self.rectangle.left <= centre_x
+            && centre_x < self.rectangle.right
+            && self.rectangle.top <= centre_y
+            && centre_y < self.rectangle.bottom
+    }
+
+    fn has_exact_hosted_search_geometry(&self) -> bool {
+        // Observed twice on the hosted 1024x768 ARM64 desktop as [112,36,912,720]. Require the
+        // exact same proportions at other resolutions; no tolerant match against arbitrary Search
+        // windows is permitted. i64 prevents multiplication overflow.
+        i64::from(self.rectangle.left) * 1_024 == i64::from(self.screen_width) * 112
+            && i64::from(self.rectangle.top) * 768 == i64::from(self.screen_height) * 36
+            && i64::from(self.rectangle.right) * 1_024 == i64::from(self.screen_width) * 912
+            && i64::from(self.rectangle.bottom) * 768 == i64::from(self.screen_height) * 720
+    }
+
     fn occluder_kind(&self, own_process_id: u32, child_process_id: u32) -> Option<OccluderKind> {
         if !self.visible
             || self.process_id == own_process_id
@@ -97,30 +119,28 @@ impl Candidate {
             || self.screen_width <= 0
             || self.screen_height <= 0
             || self.class_name != "Windows.UI.Core.CoreWindow"
-            || self.rectangle.left != 0
-            || self.rectangle.top != 0
-            || self.rectangle.right != self.screen_width
-        {
-            return None;
-        }
-        let centre_x = self.screen_width / 2;
-        let centre_y = self.screen_height / 2;
-        if self.rectangle.left > centre_x
-            || centre_x >= self.rectangle.right
-            || self.rectangle.top > centre_y
-            || centre_y >= self.rectangle.bottom
+            || !self.contains_screen_centre()
         {
             return None;
         }
         match self.title.as_str() {
-            "Microsoft account" if self.rectangle.bottom == self.screen_height => {
+            "Microsoft account"
+                if self.rectangle.left == 0
+                    && self.rectangle.top == 0
+                    && self.rectangle.right == self.screen_width
+                    && self.rectangle.bottom == self.screen_height =>
+            {
                 Some(OccluderKind::Setup)
             }
             "Start"
-                if self.rectangle.bottom.saturating_mul(2) >= self.screen_height =>
+                if self.rectangle.left == 0
+                    && self.rectangle.top == 0
+                    && self.rectangle.right == self.screen_width
+                    && self.rectangle.bottom.saturating_mul(2) >= self.screen_height =>
             {
                 Some(OccluderKind::Start)
             }
+            "Search" if self.has_exact_hosted_search_geometry() => Some(OccluderKind::Search),
             _ => None,
         }
     }
@@ -259,8 +279,12 @@ fn dismiss(hwnd: HWND, kind: OccluderKind) -> Result<&'static str, String> {
             Ok("posted WM_CLOSE to exact hosted Microsoft account setup")
         }
         OccluderKind::Start => {
-            hide_start(hwnd);
+            hide_occluder(hwnd);
             Ok("hid exact hosted Start")
+        }
+        OccluderKind::Search => {
+            hide_occluder(hwnd);
+            Ok("hid exact proportionally matched hosted Search")
         }
     }
 }
@@ -337,9 +361,9 @@ fn post_close_setup(hwnd: HWND) -> Result<(), String> {
 }
 
 #[allow(unsafe_code)]
-fn hide_start(hwnd: HWND) {
-    // SAFETY: the caller matched the exact hosted Start identity and geometry. ShowWindowAsync is
-    // intended for another thread's window. Its return is previous visibility, not success; the
-    // monitor verifies visible geometry on subsequent queries instead of trusting that return.
+fn hide_occluder(hwnd: HWND) {
+    // SAFETY: the caller matched an exact hosted Start/Search identity and geometry.
+    // ShowWindowAsync is intended for another thread's window. Its return is previous visibility,
+    // not success; the monitor verifies visible geometry instead of trusting that return.
     let _ = unsafe { ShowWindowAsync(hwnd, SW_HIDE) };
 }
