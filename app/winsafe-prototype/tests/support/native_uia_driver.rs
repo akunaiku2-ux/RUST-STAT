@@ -774,7 +774,9 @@ fn activate_window(child: &mut Child, hwnd: HWND, process_id: u32) -> Result<(),
             .try_wait()
             .map_err(|error| format!("poll prototype during window activation: {error}"))?
         {
-            return Err(format!("prototype exited during window activation: {status}"));
+            return Err(format!(
+                "prototype exited during window activation: {status}"
+            ));
         }
         // SAFETY: hwnd belongs to the live child and has already been validated by PID. These
         // Win32 calls retain no Rust pointer. Activation is attempted repeatedly because Windows
