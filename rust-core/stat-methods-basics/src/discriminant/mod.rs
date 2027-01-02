@@ -762,8 +762,8 @@ fn build_qda_groups(
             .iter()
             .map(|&code| present.iter().position(|&p| p == code).unwrap())
             .collect();
-        let thin_group = (0..present.len())
-            .any(|g| codes.iter().filter(|&&code| code == g).count() < 2);
+        let thin_group =
+            (0..present.len()).any(|g| codes.iter().filter(|&&code| code == g).count() < 2);
         let mut reason = if weighted {
             Some(reason_weighted())
         } else if rows.is_empty() {
@@ -1024,12 +1024,10 @@ impl Method for QdaMethod {
         ))
         .with_verification(
             VerificationLevel::Published,
-            &[
-                "Resubstitution on iris: 147 of 150 correct with confusion \
+            &["Resubstitution on iris: 147 of 150 correct with confusion \
                  [[50,0,0],[0,48,2],[0,1,49]], matching scikit-learn \
                  QuadraticDiscriminantAnalysis on the same data; group means \
-                 as printed for lda in docs/literature/discriminant.md",
-            ],
+                 as printed for lda in docs/literature/discriminant.md"],
         )
         .with_reference(fisher_1936())
         .with_reference(friedman_1989())

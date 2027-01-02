@@ -449,9 +449,11 @@ fn qda_undefined_cases() {
     );
     let output = run(&thin, &qda_request());
     assert!(cell(&output, "summary", "correct", 0).is_nan());
-    assert!(numbers(table(&output, "covariances"), "covariance")
-        .iter()
-        .all(|value| value.is_nan()));
+    assert!(
+        numbers(table(&output, "covariances"), "covariance")
+            .iter()
+            .all(|value| value.is_nan())
+    );
     // A collinear group has a singular covariance matrix.
     let singular = dataset(
         DatasetBuilder::new()

@@ -205,7 +205,6 @@ pub fn lda(rows: &[Vec<f64>], codes: &[usize], priors: Priors) -> Option<Lda> {
     })
 }
 
-
 /// Covariance matrix of every group.
 type GroupCovariances = Vec<Vec<Vec<f64>>>;
 
@@ -274,10 +273,7 @@ pub fn qda(rows: &[Vec<f64>], codes: &[usize], priors: Priors) -> Option<Qda> {
     for covariance in &covariance_matrices {
         let factor = Cholesky::new(covariance).ok()?;
         let lower = factor.l();
-        let logdet = 2.0
-            * (0..p)
-                .map(|j| libm::log(lower[(j, j)]))
-                .sum::<f64>();
+        let logdet = 2.0 * (0..p).map(|j| libm::log(lower[(j, j)])).sum::<f64>();
         factors.push((factor, logdet));
     }
     let covariances: GroupCovariances = covariance_matrices
