@@ -1,8 +1,8 @@
 //! Narrow hosted-ARM64 occluder handling for the external prototype driver.
 //!
-//! The product never calls this module. Only a visible, centre-occluding `Start` CoreWindow on an
-//! Actions ARM64 runner is hidden, and only after its class, title, geometry, and PID all match.
-//! Every hide is verified by a later desktop query; two failed attempts fail the evidence run.
+//! The product never calls this module. Only exact full-screen Microsoft account setup or visible
+//! centre-occluding Start CoreWindows on an Actions ARM64 runner are dismissed. Class, title,
+//! geometry, and PID must all match. Every dismissal is verified; repeated failure fails the run.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -10,16 +10,16 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
-use windows::Win32::Foundation::{HWND, POINT, RECT};
+use windows::Win32::Foundation::{HWND, LPARAM, POINT, RECT, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{
     GetClassNameW, GetForegroundWindow, GetSystemMetrics, GetWindowRect, GetWindowTextW,
-    GetWindowThreadProcessId, IsWindow, IsWindowVisible, SM_CXSCREEN, SM_CYSCREEN, SW_HIDE,
-    ShowWindowAsync, WindowFromPoint,
+    GetWindowThreadProcessId, IsWindow, IsWindowVisible, PostMessageW, SM_CXSCREEN, SM_CYSCREEN,
+    SW_HIDE, ShowWindowAsync, WM_CLOSE, WindowFromPoint,
 };
 
 const POLL_INTERVAL: Duration = Duration::from_millis(50);
 const CLEAR_TIMEOUT: Duration = Duration::from_secs(5);
-const MAX_HIDE_ATTEMPTS: usize = 2;
+const MAX_DISMISS_ATTEMPTS: usize = 2;
 
 pub struct HostedDesktopMonitor {
     stop: Arc<AtomicBool>,
@@ -74,25 +74,55 @@ struct Candidate {
     title: String,
 }
 
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+enum OccluderKind {
+    Setup,
+    Start,
+}
+
+impl OccluderKind {
+    fn description(self) -> &'static str {
+        match self {
+            Self::Setup => "Microsoft account setup",
+            Self::Start => "Start",
+        }
+    }
+}
+
 impl Candidate {
-    fn is_occluding_start(&self, own_process_id: u32, child_process_id: u32) -> bool {
+    fn occluder_kind(&self, own_process_id: u32, child_process_id: u32) -> Option<OccluderKind> {
+        if !self.visible
+            || self.process_id == own_process_id
+            || self.process_id == child_process_id
+            || self.screen_width <= 0
+            || self.screen_height <= 0
+            || self.class_name != "Windows.UI.Core.CoreWindow"
+            || self.rectangle.left != 0
+            || self.rectangle.top != 0
+            || self.rectangle.right != self.screen_width
+        {
+            return None;
+        }
         let centre_x = self.screen_width / 2;
         let centre_y = self.screen_height / 2;
-        self.class_name == "Windows.UI.Core.CoreWindow"
-            && self.title == "Start"
-            && self.visible
-            && self.process_id != own_process_id
-            && self.process_id != child_process_id
-            && self.screen_width > 0
-            && self.screen_height > 0
-            && self.rectangle.left == 0
-            && self.rectangle.top == 0
-            && self.rectangle.right == self.screen_width
-            && self.rectangle.bottom.saturating_mul(2) >= self.screen_height
-            && self.rectangle.left <= centre_x
-            && centre_x < self.rectangle.right
-            && self.rectangle.top <= centre_y
-            && centre_y < self.rectangle.bottom
+        if self.rectangle.left > centre_x
+            || centre_x >= self.rectangle.right
+            || self.rectangle.top > centre_y
+            || centre_y >= self.rectangle.bottom
+        {
+            return None;
+        }
+        match self.title.as_str() {
+            "Microsoft account" if self.rectangle.bottom == self.screen_height => {
+                Some(OccluderKind::Setup)
+            }
+            "Start"
+                if self.rectangle.bottom.saturating_mul(2) >= self.screen_height =>
+            {
+                Some(OccluderKind::Start)
+            }
+            _ => None,
+        }
     }
 }
 
@@ -102,7 +132,7 @@ pub fn observations(child_process_id: u32) -> Vec<String> {
         .iter()
         .map(|candidate| {
             format!(
-                "hwnd={} pid={} own_pid={own_process_id} child_pid={child_process_id} class={:?} title={:?} rect={:?} screen={}x{} visible={} exact_start={} occluding_match={}",
+                "hwnd={} pid={} own_pid={own_process_id} child_pid={child_process_id} class={:?} title={:?} rect={:?} screen={}x{} visible={} occluder={:?}",
                 candidate.hwnd.0 as usize,
                 candidate.process_id,
                 candidate.class_name,
@@ -116,8 +146,7 @@ pub fn observations(child_process_id: u32) -> Vec<String> {
                 candidate.screen_width,
                 candidate.screen_height,
                 candidate.visible,
-                candidate.class_name == "Windows.UI.Core.CoreWindow" && candidate.title == "Start",
-                candidate.is_occluding_start(own_process_id, child_process_id),
+                candidate.occluder_kind(own_process_id, child_process_id),
             )
         })
         .collect()
@@ -125,7 +154,7 @@ pub fn observations(child_process_id: u32) -> Vec<String> {
 
 #[derive(Default)]
 struct Attempt {
-    hides: usize,
+    dismissals: usize,
     waiting_since: Option<Instant>,
     clear_recorded: bool,
 }
@@ -135,59 +164,81 @@ fn monitor_loop(
     child_process_id: u32,
 ) -> Result<Vec<String>, String> {
     let own_process_id = std::process::id();
-    let mut attempts: BTreeMap<usize, Attempt> = BTreeMap::new();
+    let mut attempts: BTreeMap<(usize, OccluderKind), Attempt> = BTreeMap::new();
     let mut notes = Vec::new();
     let mut unique_notes = BTreeSet::new();
     let mut failure = None;
     while !stop.load(Ordering::Relaxed) {
         let candidates = desktop_candidates();
         let mut matching = BTreeSet::new();
-        for candidate in candidates
-            .iter()
-            .filter(|candidate| candidate.is_occluding_start(own_process_id, child_process_id))
-        {
-            let key = candidate.hwnd.0 as usize;
+        for candidate in &candidates {
+            let Some(kind) = candidate.occluder_kind(own_process_id, child_process_id) else {
+                continue;
+            };
+            let hwnd = candidate.hwnd.0 as usize;
+            let key = (hwnd, kind);
             matching.insert(key);
             let attempt = attempts.entry(key).or_default();
-            let should_hide = attempt.waiting_since.is_none_or(|since| {
-                since.elapsed() >= CLEAR_TIMEOUT && attempt.hides < MAX_HIDE_ATTEMPTS
+            let should_dismiss = attempt.waiting_since.is_none_or(|since| {
+                since.elapsed() >= CLEAR_TIMEOUT && attempt.dismissals < MAX_DISMISS_ATTEMPTS
             });
-            if should_hide && attempt.hides < MAX_HIDE_ATTEMPTS {
-                hide_start(candidate.hwnd);
-                attempt.hides += 1;
-                attempt.waiting_since = Some(Instant::now());
-                attempt.clear_recorded = false;
-                let note = format!(
-                    "hid exact hosted Start hwnd={key} pid={} attempt={}/{} rect={:?}; shell process was not closed",
-                    candidate.process_id,
-                    attempt.hides,
-                    MAX_HIDE_ATTEMPTS,
-                    [
-                        candidate.rectangle.left,
-                        candidate.rectangle.top,
-                        candidate.rectangle.right,
-                        candidate.rectangle.bottom,
-                    ]
-                );
-                if unique_notes.insert(note.clone()) {
-                    notes.push(note);
+            if should_dismiss && attempt.dismissals < MAX_DISMISS_ATTEMPTS {
+                match dismiss(candidate.hwnd, kind) {
+                    Ok(action) => {
+                        attempt.dismissals += 1;
+                        attempt.waiting_since = Some(Instant::now());
+                        attempt.clear_recorded = false;
+                        let note = format!(
+                            "{action} hwnd={hwnd} pid={} attempt={}/{} rect={:?}; owning shell process was not closed",
+                            candidate.process_id,
+                            attempt.dismissals,
+                            MAX_DISMISS_ATTEMPTS,
+                            [
+                                candidate.rectangle.left,
+                                candidate.rectangle.top,
+                                candidate.rectangle.right,
+                                candidate.rectangle.bottom,
+                            ]
+                        );
+                        if unique_notes.insert(note.clone()) {
+                            notes.push(note);
+                        }
+                    }
+                    Err(error) => {
+                        attempt.waiting_since = Some(Instant::now());
+                        if failure.is_none() {
+                            failure = Some(format!(
+                                "could not dismiss exact hosted {} hwnd={hwnd}: {error}",
+                                kind.description()
+                            ));
+                        }
+                    }
                 }
             } else if attempt.waiting_since.is_some_and(|since| since.elapsed() >= CLEAR_TIMEOUT)
-                || (attempt.waiting_since.is_none() && attempt.hides >= MAX_HIDE_ATTEMPTS)
+                || (attempt.waiting_since.is_none()
+                    && attempt.dismissals >= MAX_DISMISS_ATTEMPTS)
             {
                 if failure.is_none() {
                     failure = Some(format!(
-                        "exact hosted Start hwnd={key} pid={} still matches after {} hide attempts",
-                        candidate.process_id, attempt.hides
+                        "exact hosted {} hwnd={hwnd} pid={} still matches after {} dismissal attempts",
+                        kind.description(),
+                        candidate.process_id,
+                        attempt.dismissals
                     ));
                 }
             }
         }
-        for (key, attempt) in &mut attempts {
-            if !matching.contains(key) && attempt.hides > 0 && !attempt.clear_recorded {
+        for ((hwnd, kind), attempt) in &mut attempts {
+            if !matching.contains(&(*hwnd, *kind))
+                && attempt.dismissals > 0
+                && !attempt.clear_recorded
+            {
                 attempt.waiting_since = None;
                 attempt.clear_recorded = true;
-                let note = format!("hosted Start hwnd={key} no longer matches visible occlusion geometry");
+                let note = format!(
+                    "hosted {} hwnd={hwnd} no longer matches visible occlusion geometry",
+                    kind.description()
+                );
                 if unique_notes.insert(note.clone()) {
                     notes.push(note);
                 }
@@ -198,6 +249,19 @@ fn monitor_loop(
     match failure {
         Some(error) => Err(format!("{error}; notes={notes:?}")),
         None => Ok(notes),
+    }
+}
+
+fn dismiss(hwnd: HWND, kind: OccluderKind) -> Result<&'static str, String> {
+    match kind {
+        OccluderKind::Setup => {
+            post_close_setup(hwnd)?;
+            Ok("posted WM_CLOSE to exact hosted Microsoft account setup")
+        }
+        OccluderKind::Start => {
+            hide_start(hwnd);
+            Ok("hid exact hosted Start")
+        }
     }
 }
 
@@ -265,9 +329,17 @@ fn window_text(hwnd: HWND, title: bool) -> String {
 }
 
 #[allow(unsafe_code)]
+fn post_close_setup(hwnd: HWND) -> Result<(), String> {
+    // SAFETY: the caller matched the exact full-screen hosted setup window. Zero WPARAM/LPARAM are
+    // the defined WM_CLOSE payload; this closes that window, not the owning shell process.
+    unsafe { PostMessageW(Some(hwnd), WM_CLOSE, WPARAM(0), LPARAM(0)) }
+        .map_err(|error| format!("PostMessageW(WM_CLOSE) to hosted setup failed: {error}"))
+}
+
+#[allow(unsafe_code)]
 fn hide_start(hwnd: HWND) {
     // SAFETY: the caller matched the exact hosted Start identity and geometry. ShowWindowAsync is
     // intended for another thread's window. Its return is previous visibility, not success; the
-    // monitor therefore verifies the visible geometry on subsequent queries instead of trusting it.
+    // monitor verifies visible geometry on subsequent queries instead of trusting that return.
     let _ = unsafe { ShowWindowAsync(hwnd, SW_HIDE) };
 }
