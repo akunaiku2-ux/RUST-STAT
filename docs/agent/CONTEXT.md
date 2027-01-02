@@ -283,6 +283,18 @@
 - A-009 adalah tugas aktif; belum ada framework terpilih atau ADR `APP-0002`. APP-0001 menetapkan
   `eframe`/`egui` 0.38.1 sebagai prototype pertama, kemudian xilem/masonry 0.5.0 dan winsafe 0.0.29;
   toolkit sendiri tetap fallback. Candidate hold/reject tidak diaktifkan kembali tanpa bukti baru.
+- Bukti Winsafe terbaru ada pada code head `f4ae6c6`: Linux `53299022745` SUCCESS; x64
+  `53299024927` dan ARM64 `53299027353` masing-masing lulus 3 test library + 1 klien UIA COM
+  terhadap binary produksi. Klien memverifikasi nama/role Win32, Invoke Increment, snapshot baru
+  `Count: 1`, identitas run/EXE/PID/HWND, dan external `WM_CLOSE` clean exit. Decrement/Reset hanya
+  diinspeksi. Ini bukan NVDA/input fisik/conformance/screenshot/rendering/G9/G11/G1–G12 penuh atau
+  `purity exe`; detail hash dan rekonstruksi anotasi ada di research/JOURNAL serta
+  `target/a009-winsafe-uia-f4ae6c6/`.
+- CI `53298985897` dan guard `53298988197` pada `f4ae6c6` tetap FAIL pada `libloading 0.8.9`;
+  lint/test/doc/lockfile PASS dan Windows penuh skipped. Issue #146/#147 tetap OPEN milik PLATFORM.
+  Lane `purity all` mengabaikan package dan `exe --smoke` hardcode Nalar, sehingga tidak ada lane
+  existing yang dapat diklaim sebagai structural `purity exe` Winsafe atau `cargo deny`. Jangan
+  mengubah guard/dependency untuk menyembunyikan blocker; belum ada acceptance atau DONE.
 - Source exact-tag 0.38.1 menunjukkan `App::ui`, `wgpu_no_default_features`, re-export
   `egui_wgpu`/`wgpu`, dan `egui_kittest` AccessKit tanpa jendela. Feature `__screenshot` tidak dapat
   dipakai untuk wgpu karena `EFRAME_SCREENSHOT_TO` sengaja ditolak; bukti pixel harus datang dari

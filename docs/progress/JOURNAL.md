@@ -2374,3 +2374,52 @@ Rencana: repo kosong, jadi buat jalur cepat CI sekaligus kerangka minimum (works
   Source eframe referensi `app/nalar-prototype` serta driver UIA tidak diubah oleh kandidat Winsafe.
   Tidak ada framework dipilih, APP-0002 dibuat, exception supply-chain, feature trimming, pelemahan
   guard, acceptance, atau status DONE. A-009 tetap IN_PROGRESS.
+
+### Addendum UIA pada binary produksi `f4ae6c6`
+
+- Commit `8d7401e95b7b04d301a9296f1ca66e5359b49ea4` menambahkan hanya manifest dev-dependency,
+  `tests/native_uia.rs`, dan driver COM khusus Winsafe. Autofix `53298767925` SUCCESS menghasilkan
+  exact code head `f4ae6c6584872f8a1468a142c36a81a96f54a114`; bot memformat driver, memperbarui
+  STATUS, dan menambahkan tiga dependensi yang sudah ada ke entri lockfile paket. Relative terhadap
+  record `475e3c4`, tidak ada perubahan pada `app/winsafe-prototype/src`, root manifest, `deny.toml`,
+  workflow/guard, atau `platform/**`. Semua entri paket lain tetap sama; ini bukan resolusi
+  supply-chain. Lockfile baru: 532 paket, 134481 byte, SHA-256
+  `3cc8ef8deb282e16a7a52fffe721b88045bdcdcb4c11518949b5458fc147e395`.
+- Linux `53299022745` SUCCESS dengan 2 passed/0 failed/0 filtered. Windows x64 `53299024927` dan
+  ARM64 `53299027353` masing-masing SUCCESS dengan 3 test library plus 1 test integrasi UIA,
+  0 failed/filtered dan nol finding. Keduanya memverifikasi dua general file serta tidak menemukan
+  `smoke.png`/screenshot artifact. Ini adalah run paket tanpa filter nama pada SHA yang sama.
+- Test integrasi meluncurkan `CARGO_BIN_EXE_winsafe-prototype` sebagai child terpisah. Klien Rust
+  `IUIAutomation` memvalidasi title terhadap PID, membaca root dan delapan elemen control-view,
+  lalu mencocokkan label `Count: 0` (text 50020) serta Increment/Decrement/Reset (button 50000,
+  automation ID 1002/1003/1004, framework Win32). Status enabled/offscreen/bounds dan
+  keyboard-focusable tombol diperiksa. Hanya Increment di-invoke melalui
+  `IUIAutomationInvokePattern`; snapshot baru wajib menunjukkan `Count: 1`. Decrement/Reset hanya
+  diinspeksi, bukan di-invoke. stdout akhir juga wajib memuat `Count: 1`.
+- Identitas aktual x64: PID 7912, HWND 459092, EXE 440832 byte dengan SHA-256
+  `fe558974ede9c642b054e4c14df91254e953beaf0a460e7643683e7419f628a1`; pretty UIA JSON 5249 byte,
+  SHA-256 `e4fc4f86dc5ba5c2d835dd4a0158a63accf22b445f5342c0d03efb590713a2ce`.
+  ARM64: PID 6288, HWND 327862, EXE 425984 byte dengan SHA-256
+  `5f4421c8570383ca65a48d31c0bb2c9e523c431cf08f04234d3113ba39773863`; pretty UIA JSON 5252 byte,
+  SHA-256 `750c6d8c116b966ccfd5f8094081b09be849d49e2fd259c28b50becad7962f0c`.
+  JSON memuat head/run/attempt/target/PID/HWND/hash EXE. Seluruh empat chunk compact dipulihkan dari
+  check-run annotations; rekonstruksi compact dan pretty cocok pada ukuran serta SHA-256 marker
+  runner, dan identitasnya cocok dengan API. Unduhan ZIP log langsung gagal EOF pada sandbox,
+  sehingga tidak ada klaim unduhan byte artefak independen. Readback dan JSON rekonstruksi ada di
+  `target/a009-winsafe-uia-f4ae6c6/`.
+- Binary produksi tidak diberi hook auto-close. Driver eksternal mengirim `WM_CLOSE`, menunggu bounded
+  clean exit, mensyaratkan status sukses, dan kill child bila cleanup gagal. Ini membuktikan close
+  child yang diuji, bukan lifecycle yang diinisiasi aplikasi. Bukti terbatas ini bukan NVDA/screen
+  reader, input fisik, focus traversal/conformance, cakupan tree UIA exhaustif, perilaku
+  Decrement/Reset, screenshot/rendering, DPI/IME/Snap Layouts/Mica/performa, G9/G11 penuh, atau
+  seluruh G1–G12. Hash EXE adalah identitas, bukan `purity exe`.
+- CI exact-head `53298985897` FINAL FAIL hanya pada purity `libloading 0.8.9`; rustfmt, clippy
+  Linux/Windows termasuk driver baru, test workspace (555,8 s), doc, dan lockfile PASS. Job Windows
+  penuh x64/ARM64 skipped. Guard `53298988197` FINAL FAIL dengan finding `libloading` yang sama pada
+  340 paket per target Windows. Tidak ada gate gabungan yang dijadikan hijau oleh test UIA.
+- Source lane menunjukkan `dev-windows` `purity all` mengabaikan `DEV_PACKAGE`, sedangkan
+  `exe --smoke` hardcode `nalar-windows`/`Nalar.exe`; menjalankannya untuk klaim Winsafe akan
+  menginspeksi binary salah, sehingga tidak di-dispatch. Lane structural `purity exe` kandidat
+  x64/ARM64 dan `cargo deny` tetap pekerjaan PLATFORM pada Issue #146. Tidak ada eksekusi
+  `cargo deny` baru, framework terpilih, APP-0002, exception, acceptance, atau DONE. A-009 tetap
+  IN_PROGRESS dengan blocker gabungan yang sama.
