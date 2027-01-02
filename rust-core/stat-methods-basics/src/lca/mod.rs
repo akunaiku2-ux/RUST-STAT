@@ -10,7 +10,7 @@ use stat_contract::{
     Reference, Table, ValidationReport, VerificationLevel,
 };
 use stat_data::method::{Method, MethodRegistry, RunCx, ValidateCx};
-use stat_report::{Cell, Column, TableBuilder, Words};
+use stat_report::{Cell, Column, Words};
 
 use crate::descriptives::table;
 use crate::frame::{
