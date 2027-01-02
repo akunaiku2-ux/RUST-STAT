@@ -657,7 +657,9 @@ fn wait_for_focus(
             .try_wait()
             .map_err(|error| format!("poll prototype while waiting for UIA focus: {error}"))?
         {
-            return Err(format!("prototype exited while waiting for UIA focus: {status}"));
+            return Err(format!(
+                "prototype exited while waiting for UIA focus: {status}"
+            ));
         }
         let error = match read_snapshot(automation, hwnd, process_id, requirements) {
             Ok(snapshot) => {
@@ -1028,13 +1030,15 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
     ];
     let mut offset = 0;
     for transition in transitions {
-        let relative = stdout[offset..]
-            .find(transition)
-            .ok_or_else(|| format!("prototype stdout lacks ordered transition {transition:?}: {logs}"))?;
+        let relative = stdout[offset..].find(transition).ok_or_else(|| {
+            format!("prototype stdout lacks ordered transition {transition:?}: {logs}")
+        })?;
         offset += relative + transition.len();
     }
     if stdout[offset..].contains("Count:") {
-        return Err(format!("prototype stdout has an unexpected extra reducer result: {logs}"));
+        return Err(format!(
+            "prototype stdout has an unexpected extra reducer result: {logs}"
+        ));
     }
     inspection.report["clean_close"] = Value::Bool(clean_close);
     inspection.report["exit_success"] = Value::Bool(output.status.success());

@@ -966,7 +966,7 @@ Ini status katalog, bukan klaim seluruh DoI B.8 atau release readiness.
 | `app/nalar-graphics` | 0 |
 | `app/nalar-identity` | 0 |
 | `app/nalar-prototype` | 108 |
-| `app/winsafe-prototype` | 15 |
+| `app/winsafe-prototype` | 16 |
 | `platform/nalar-windows` | 0 |
 | `platform/windows-services` | 53 |
 | `platform/xtask` | 29 |
