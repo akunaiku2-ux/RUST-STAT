@@ -27,6 +27,7 @@ mod kernel_density;
 mod mantel_haenszel;
 mod mcnemar;
 mod missing;
+mod irt;
 mod mixed;
 mod nonpar;
 mod outlier_screening;
