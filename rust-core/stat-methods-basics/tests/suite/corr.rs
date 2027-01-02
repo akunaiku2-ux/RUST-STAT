@@ -1,14 +1,24 @@
 use proptest::prelude::*;
 use stat_contract::{MethodRequest, Profile};
 use stat_data::testing::DatasetBuilder;
-use stat_methods_basics::corr::{kendall_tau_b, partial, pearson, spearman};
+use stat_methods_basics::corr::{
+    kendall_tau_b, ordinal_correlation, partial, pearson, semipartial, spearman,
+};
 
-use crate::{assert_close, assert_printed, dataset, issues, numbers, run, table, texts};
+use crate::{assert_close, assert_printed, charts, dataset, issues, numbers, run, table, texts};
 
 const PEARSON: &str = "general.corr.pearson";
 const SPEARMAN: &str = "general.corr.spearman";
 const KENDALL: &str = "general.corr.kendall_tau_b";
 const PARTIAL: &str = "general.corr.partial";
+const SEMIPARTIAL: &str = "general.corr.semipartial";
+const POINT_BISERIAL: &str = "general.corr.point_biserial";
+const POLYCHORIC: &str = "general.corr.polychoric";
+const TETRACHORIC: &str = "general.corr.tetrachoric";
+const ICC: &str = "general.corr.icc";
+const BLAND_ALTMAN: &str = "general.corr.bland_altman";
+const MATRIX_TESTS: &str = "general.corr.correlation_matrix_tests";
+const COMPARE: &str = "general.corr.compare_correlations";
 
 /// Hollander & Wolfe tuna data, as printed in the R `cor.test` manual (n = 9, no ties).
 const TUNA_X: [f64; 9] = [44.4, 45.9, 41.9, 53.3, 44.7, 44.1, 50.7, 45.2, 60.1];
@@ -644,4 +654,359 @@ proptest! {
             prop_assert!((found.r - identity).abs() <= 1e-12 * (1.0 + identity.abs()));
         }
     }
+}
+
+/// Semipartial correlation on pattern data: only the outcome is residualized on the
+/// control (independent OLS recomputation, SciPy 1.17.1).
+#[test]
+fn semipartial_anchor() {
+    let z = [
+        2.0, 5.0, 3.0, 8.0, 4.0, 6.0, 9.0, 1.0, 7.0, 5.0, 3.0, 8.0, 4.0, 6.0, 2.0, 7.0,
+    ];
+    let x = [
+        3.0, 4.0, 6.0, 5.0, 7.0, 6.0, 8.0, 4.0, 9.0, 5.0, 7.0, 6.0, 5.0, 8.0, 4.0, 6.0,
+    ];
+    let y = [
+        5.0, 7.0, 6.0, 10.0, 8.0, 9.0, 12.0, 5.0, 11.0, 8.0, 7.0, 11.0, 7.0, 10.0, 6.0, 9.0,
+    ];
+    let data = dataset(
+        DatasetBuilder::new()
+            .numeric("x", &x)
+            .numeric("y", &y)
+            .numeric("z", &z),
+    );
+    let request = MethodRequest::new(SEMIPARTIAL, "ds-1")
+        .with_role("first", &["x"])
+        .with_role("second", &["y"])
+        .with_role("controls", &["z"]);
+    let found = run(&data, &request);
+    let tests = table(&found, "tests");
+    assert_close(numbers(tests, "r")[0], 0.6591865225182806, 1e-9);
+    assert_close(numbers(tests, "t")[0], 3.1606325582877526, 1e-9);
+    assert_close(numbers(tests, "df")[0], 13.0, 1e-12);
+    assert_close(numbers(tests, "p")[0], 0.007516194033493665, 1e-6);
+    assert_close(numbers(tests, "ci_lower")[0], 0.22183077735137235, 1e-9);
+    assert_close(numbers(tests, "ci_upper")[0], 0.8757342574147923, 1e-9);
+}
+
+/// With one control the semipartial correlation matches the three-correlation identity
+/// (r_xy - r_xz*r_yz) / sqrt(1 - r_yz^2).
+#[test]
+fn semipartial_one_control_identity() {
+    let x = [1.0, 2.0, 4.0, 4.0, 6.0, 7.0, 9.0];
+    let y = [2.0, 1.0, 3.0, 5.0, 4.0, 8.0, 7.0];
+    let z = [3.0, 1.0, 2.0, 6.0, 5.0, 4.0, 8.0];
+    let r_xy = pearson(&x, &y).r;
+    let r_xz = pearson(&x, &z).r;
+    let r_yz = pearson(&y, &z).r;
+    let identity = (r_xy - r_xz * r_yz) / (1.0 - r_yz * r_yz).sqrt();
+    let found = semipartial(&x, &y, &[&z]);
+    assert_close(found.r, identity, 1e-12);
+    assert_close(found.df, 4.0, 1e-12);
+    assert_eq!(found.controls, 1);
+}
+
+/// Point-biserial correlation against SciPy's pointbiserialr recomputation, with the two
+/// group means; a trichotomous second variable leaves no coefficient.
+#[test]
+fn point_biserial_anchor() {
+    let x = [5.1, 4.2, 6.0, 5.5, 4.8, 6.3, 5.9, 4.5, 5.2, 6.1, 4.9, 5.7];
+    let g = [1.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0];
+    let data = dataset(DatasetBuilder::new().numeric("x", &x).numeric("g", &g));
+    let request = MethodRequest::new(POINT_BISERIAL, "ds-1")
+        .with_role("first", &["x"])
+        .with_role("second", &["g"]);
+    let found = run(&data, &request);
+    let tests = table(&found, "tests");
+    assert_close(numbers(tests, "r")[0], 0.8240597348979509, 1e-9);
+    assert_close(numbers(tests, "t")[0], 4.599986370430953, 1e-9);
+    assert_close(numbers(tests, "df")[0], 10.0, 1e-12);
+    assert_close(numbers(tests, "p")[0], 0.000980140256055099, 1e-6);
+    let groups = table(&found, "groups");
+    assert_close(numbers(groups, "mean")[0], 4.6, 1e-12);
+    assert_close(numbers(groups, "mean")[1], 5.725, 1e-12);
+    assert_close(numbers(groups, "n")[0], 4.0, 1e-12);
+    assert_close(numbers(groups, "n")[1], 8.0, 1e-12);
+
+    let three = dataset(DatasetBuilder::new().numeric("x", &x).numeric(
+        "g",
+        &[0.0, 1.0, 2.0, 1.0, 0.0, 2.0, 1.0, 0.0, 2.0, 1.0, 0.0, 2.0],
+    ));
+    let found = run(&three, &request);
+    let tests = table(&found, "tests");
+    assert!(numbers(tests, "r")[0].is_nan());
+    assert!(numbers(tests, "p")[0].is_nan());
+}
+
+/// Cases of a contingency table, as codes from 1.
+fn ordinal_cases(table_counts: &[&[usize]]) -> (Vec<f64>, Vec<f64>) {
+    let (mut first, mut second) = (Vec::new(), Vec::new());
+    for (i, row) in table_counts.iter().enumerate() {
+        for (j, &count) in row.iter().enumerate() {
+            for _ in 0..count {
+                first.push((i + 1) as f64);
+                second.push((j + 1) as f64);
+            }
+        }
+    }
+    (first, second)
+}
+
+/// Polychoric correlation by two-step maximum likelihood (independent recomputation with
+/// SciPy 1.17.1 profile-likelihood optimization).
+#[test]
+fn polychoric_anchor() {
+    let counts: [&[usize]; 4] = [&[10, 5, 2], &[7, 12, 6], &[3, 9, 11], &[2, 5, 9]];
+    let (a, b) = ordinal_cases(&counts);
+    let data = dataset(DatasetBuilder::new().numeric("a", &a).numeric("b", &b));
+    let request = MethodRequest::new(POLYCHORIC, "ds-1")
+        .with_role("first", &["a"])
+        .with_role("second", &["b"]);
+    let found = run(&data, &request);
+    let tests = table(&found, "tests");
+    assert_close(numbers(tests, "rho")[0], 0.4891013333219839, 1e-6);
+    assert_close(numbers(tests, "se")[0], 0.10120744791498462, 1e-6);
+    assert_close(numbers(tests, "loglik")[0], -191.47401576849865, 1e-9);
+
+    let table_counts: Vec<Vec<f64>> = counts
+        .iter()
+        .map(|row| row.iter().map(|&count| count as f64).collect())
+        .collect();
+    let kernel = ordinal_correlation(&table_counts);
+    assert_close(kernel.rho, 0.4891013333219839, 1e-6);
+    assert_close(kernel.se, 0.10120744791498462, 1e-6);
+}
+
+/// Tetrachoric correlation: the two-by-two case of the same two-step likelihood.
+#[test]
+fn tetrachoric_anchor() {
+    let counts: [&[usize]; 2] = [&[20, 5], &[8, 17]];
+    let (a, b) = ordinal_cases(&counts);
+    let data = dataset(DatasetBuilder::new().numeric("a", &a).numeric("b", &b));
+    let request = MethodRequest::new(TETRACHORIC, "ds-1")
+        .with_role("first", &["a"])
+        .with_role("second", &["b"]);
+    let found = run(&data, &request);
+    let tests = table(&found, "tests");
+    assert_close(numbers(tests, "rho")[0], 0.6924199949247647, 1e-6);
+    assert_close(numbers(tests, "se")[0], 0.1406999369366621, 1e-6);
+
+    // The polychoric kernel on the same table is the tetrachoric coefficient.
+    let table_counts = vec![vec![20.0, 5.0], vec![8.0, 17.0]];
+    assert_close(
+        ordinal_correlation(&table_counts).rho,
+        numbers(tests, "rho")[0],
+        1e-12,
+    );
+
+    // A three-level variable is not a tetrachoric table.
+    let (a3, b3) = ordinal_cases(&[&[10, 5, 2], &[7, 12, 6], &[3, 9, 11]]);
+    let data = dataset(DatasetBuilder::new().numeric("a", &a3).numeric("b", &b3));
+    let found = run(&data, &request);
+    let tests = table(&found, "tests");
+    assert!(numbers(tests, "rho")[0].is_nan());
+}
+
+/// The six Shrout-Fleiss/McGraw-Wong forms and the headline interval and F test,
+/// recomputed with pingouin 0.7.0.
+#[test]
+fn icc_anchor() {
+    let r1 = [9.0, 6.0, 8.0, 5.0, 10.0, 7.0, 8.0, 4.0];
+    let r2 = [8.0, 7.0, 9.0, 6.0, 9.0, 6.0, 8.0, 5.0];
+    let r3 = [10.0, 6.0, 7.0, 5.0, 11.0, 8.0, 9.0, 4.0];
+    let data = dataset(
+        DatasetBuilder::new()
+            .numeric("r1", &r1)
+            .numeric("r2", &r2)
+            .numeric("r3", &r3),
+    );
+    let base = MethodRequest::new(ICC, "ds-1").with_role("raters", &["r1", "r2", "r3"]);
+    let found = run(&data, &base);
+    let tests = table(&found, "tests");
+    assert_close(numbers(tests, "icc")[0], 0.8357771260997068, 1e-9);
+    assert_close(numbers(tests, "ci_lower")[0], 0.565968898931454, 1e-9);
+    assert_close(numbers(tests, "ci_upper")[0], 0.9607806452094417, 1e-9);
+    assert_close(numbers(tests, "f")[0], 15.13223140495867, 1e-9);
+    assert_close(numbers(tests, "df1")[0], 7.0, 1e-12);
+    assert_close(numbers(tests, "df2")[0], 14.0, 1e-12);
+    assert_close(numbers(tests, "p")[0], 1.527649188650029e-05, 1e-6);
+
+    let forms = table(&found, "forms");
+    let expected = [
+        0.8364963503649635,
+        0.8357771260997068,
+        0.8248914616497829,
+        0.9388312397596942,
+        0.9385290889132821,
+        0.9339158929546696,
+    ];
+    for (actual, want) in numbers(forms, "icc").iter().zip(expected.iter()) {
+        assert_close(*actual, *want, 1e-9);
+    }
+    let anova = table(&found, "anova");
+    assert_close(numbers(anova, "ms")[0], 10.898809523809524, 1e-9);
+    assert_close(numbers(anova, "ms")[1], 0.29166666666666663, 1e-9);
+    assert_close(numbers(anova, "ms")[2], 0.7202380952380956, 1e-9);
+
+    // The other headline forms follow the model, measurement and definition options.
+    let one_way = base.clone().with_option("model", "one_way");
+    let found = run(&data, &one_way);
+    assert_close(
+        numbers(table(&found, "tests"), "icc")[0],
+        0.8364963503649635,
+        1e-9,
+    );
+    assert_close(
+        numbers(table(&found, "tests"), "f")[0],
+        16.348214285714278,
+        1e-9,
+    );
+    let average = base.clone().with_option("measure", "average");
+    let found = run(&data, &average);
+    assert_close(
+        numbers(table(&found, "tests"), "icc")[0],
+        0.9385290889132821,
+        1e-9,
+    );
+    let consistent = base.clone().with_option("definition", "consistency");
+    let found = run(&data, &consistent);
+    assert_close(
+        numbers(table(&found, "tests"), "icc")[0],
+        0.8248914616497829,
+        1e-9,
+    );
+    assert_close(
+        numbers(table(&found, "tests"), "ci_lower")[0],
+        0.5368283559711614,
+        1e-9,
+    );
+}
+
+/// Bland-Altman agreement: bias, limits of agreement with their intervals, and the
+/// proportional-bias slope (independent recomputation, SciPy 1.17.1).
+#[test]
+fn bland_altman_anchor() {
+    let m1 = [
+        10.0, 12.0, 15.0, 13.0, 18.0, 20.0, 11.0, 14.0, 16.0, 19.0, 17.0, 22.0,
+    ];
+    let m2 = [
+        11.0, 12.5, 14.0, 13.5, 19.0, 21.5, 10.0, 15.0, 15.0, 20.0, 18.5, 21.0,
+    ];
+    let data = dataset(DatasetBuilder::new().numeric("m1", &m1).numeric("m2", &m2));
+    let request = MethodRequest::new(BLAND_ALTMAN, "ds-1")
+        .with_role("first", &["m1"])
+        .with_role("second", &["m2"]);
+    let found = run(&data, &request);
+    let agreement = table(&found, "agreement");
+    assert_close(numbers(agreement, "value")[0], 0.3333333333333333, 1e-9);
+    assert_close(numbers(agreement, "value")[1], -1.6851869768008607, 1e-9);
+    assert_close(numbers(agreement, "value")[2], 2.3518536434675275, 1e-9);
+    assert_close(numbers(agreement, "ci_lower")[0], -0.3210067780546813, 1e-9);
+    assert_close(numbers(agreement, "ci_upper")[0], 0.987673444721348, 1e-9);
+    assert_close(numbers(agreement, "ci_lower")[1], -2.8185372951551804, 1e-9);
+    assert_close(numbers(agreement, "ci_upper")[1], -0.5518366584465408, 1e-9);
+    assert_close(numbers(agreement, "ci_lower")[2], 1.2185033251132076, 1e-9);
+    assert_close(numbers(agreement, "ci_upper")[2], 3.4852039618218473, 1e-9);
+    let trend = table(&found, "trend");
+    assert_close(numbers(trend, "slope")[0], 0.052959501557632384, 1e-9);
+    assert_close(numbers(trend, "se_slope")[0], 0.08359713101334011, 1e-9);
+    assert_close(numbers(trend, "t")[0], 0.6335086014995097, 1e-9);
+    assert_close(numbers(trend, "df")[0], 10.0, 1e-12);
+    assert_close(numbers(trend, "p")[0], 0.5406192476284031, 1e-6);
+    assert_eq!(charts(&found).len(), 1);
+}
+
+/// Bartlett's sphericity test and the pairwise correlations of a three-variable matrix
+/// (independent recomputation, SciPy 1.17.1).
+#[test]
+fn correlation_matrix_anchor() {
+    let v1: Vec<f64> = (1..=15).map(f64::from).collect();
+    let v2 = [
+        2.0, 1.0, 4.0, 3.0, 6.0, 5.0, 8.0, 7.0, 10.0, 9.0, 12.0, 11.0, 14.0, 13.0, 16.0,
+    ];
+    let v3 = [
+        5.0, 9.0, 2.0, 12.0, 7.0, 3.0, 14.0, 6.0, 10.0, 4.0, 13.0, 8.0, 1.0, 11.0, 15.0,
+    ];
+    let data = dataset(
+        DatasetBuilder::new()
+            .numeric("v1", &v1)
+            .numeric("v2", &v2)
+            .numeric("v3", &v3),
+    );
+    let request =
+        MethodRequest::new(MATRIX_TESTS, "ds-1").with_role("variables", &["v1", "v2", "v3"]);
+    let found = run(&data, &request);
+    let tests = table(&found, "tests");
+    assert_close(numbers(tests, "n")[0], 15.0, 1e-12);
+    assert_close(numbers(tests, "det")[0], 0.0463678636011366, 1e-9);
+    assert_close(numbers(tests, "chi2")[0], 37.36564196317579, 1e-9);
+    assert_close(numbers(tests, "df")[0], 3.0, 1e-12);
+    assert_close(numbers(tests, "p")[0], 3.8505145763351144e-08, 1e-4);
+    let matrix = table(&found, "matrix");
+    assert_close(numbers(matrix, "v2")[0], 0.9743547036924465, 1e-9);
+    assert_close(numbers(matrix, "v3")[0], 0.27499999999999997, 1e-9);
+    assert_close(numbers(matrix, "v3")[1], 0.28882657288026087, 1e-9);
+    let pairs = table(&found, "pairs");
+    assert_close(numbers(pairs, "t")[0], 15.612494995996034, 1e-9);
+    assert_close(numbers(pairs, "p")[1], 0.32121117331937665, 1e-6);
+    assert_close(numbers(pairs, "p")[2], 0.2964672307233233, 1e-6);
+}
+
+/// Comparing two independent correlations by the Fisher-z difference (independent
+/// recomputation, SciPy 1.17.1).
+#[test]
+fn compare_correlations_anchor() {
+    let mut group = vec![0.0; 14];
+    group.extend(vec![1.0; 12]);
+    let mut x: Vec<f64> = (1..=14).map(f64::from).collect();
+    x.extend((1..=12).map(f64::from));
+    let mut y = vec![
+        2.0, 3.0, 5.0, 4.0, 7.0, 6.0, 9.0, 8.0, 11.0, 10.0, 12.0, 13.0, 12.0, 15.0,
+    ];
+    y.extend([
+        3.0, 5.0, 4.0, 6.0, 5.0, 8.0, 7.0, 9.0, 8.0, 11.0, 10.0, 12.0,
+    ]);
+    let data = dataset(
+        DatasetBuilder::new()
+            .numeric("x", &x)
+            .numeric("y", &y)
+            .numeric("g", &group),
+    );
+    let request = MethodRequest::new(COMPARE, "ds-1")
+        .with_role("first", &["x"])
+        .with_role("second", &["y"])
+        .with_role("group", &["g"]);
+    let found = run(&data, &request);
+    let tests = table(&found, "tests");
+    assert_close(numbers(tests, "r_1")[0], 0.974030521647082, 1e-9);
+    assert_close(numbers(tests, "r_2")[0], 0.9502449450520819, 1e-9);
+    assert_close(numbers(tests, "n_1")[0], 14.0, 1e-12);
+    assert_close(numbers(tests, "n_2")[0], 12.0, 1e-12);
+    assert_close(numbers(tests, "z_difference")[0], 0.3311558308366112, 1e-5);
+    assert_close(numbers(tests, "z")[0], 0.7367762015566546, 1e-5);
+    assert_close(numbers(tests, "p")[0], 0.4612584578777811, 1e-5);
+    assert_close(numbers(tests, "ci_lower")[0], -0.5497820233694173, 1e-5);
+    assert_close(numbers(tests, "ci_upper")[0], 1.2120945750436658, 1e-5);
+}
+
+/// Structural validation of the C-210 requests.
+#[test]
+fn corr_validation_p2() {
+    let data = dataset(
+        DatasetBuilder::new()
+            .numeric("x", &[1.0, 2.0, 3.0, 4.0])
+            .numeric("y", &[2.0, 3.0, 5.0, 4.0])
+            .numeric("g", &[0.0, 1.0, 2.0, 1.0]),
+    );
+    let one_rater = MethodRequest::new(ICC, "ds-1").with_role("raters", &["x"]);
+    assert_eq!(issues(&data, &one_rater), ["E_INVALID_REQUEST"]);
+
+    let one_variable = MethodRequest::new(MATRIX_TESTS, "ds-1").with_role("variables", &["x"]);
+    assert_eq!(issues(&data, &one_variable), ["E_INVALID_REQUEST"]);
+
+    let three_groups = MethodRequest::new(COMPARE, "ds-1")
+        .with_role("first", &["x"])
+        .with_role("second", &["y"])
+        .with_role("group", &["g"]);
+    assert!(!issues(&data, &three_groups).is_empty());
 }
