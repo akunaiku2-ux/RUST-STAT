@@ -27,6 +27,7 @@ pub mod effect_size;
 mod frame;
 pub mod glm;
 pub mod irt;
+pub mod lca;
 pub mod missing;
 pub mod mixed;
 pub mod nonpar;
@@ -73,6 +74,7 @@ pub fn register(registry: &mut MethodRegistry) {
     glm::register(registry);
     mixed::register(registry);
     irt::register(registry);
+    lca::register(registry);
     missing::register(registry);
     diag::register(registry);
     survival::register(registry);

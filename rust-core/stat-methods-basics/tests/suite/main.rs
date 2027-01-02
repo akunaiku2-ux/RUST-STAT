@@ -25,6 +25,7 @@ mod frequencies;
 mod glm;
 mod irt;
 mod kernel_density;
+mod lca;
 mod mantel_haenszel;
 mod mcnemar;
 mod missing;
