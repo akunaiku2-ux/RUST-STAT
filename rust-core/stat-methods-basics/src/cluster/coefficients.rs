@@ -742,9 +742,9 @@ fn m_step(
     let mut weights = vec![0.0; clusters];
     let mut means = vec![vec![0.0; prev_means.first().map_or(0, Vec::len)]; clusters];
     for (point, responsibilities) in points.iter().zip(resp) {
-        for (j, weight) in responsibilities.iter().enumerate() {
+        for (j, weight) in responsibilities.iter().copied().enumerate() {
             weights[j] += weight;
-            if *weight > 0.0 {
+            if weight > 0.0 {
                 for (v, value) in point.iter().enumerate() {
                     means[j][v] += weight * value;
                 }
