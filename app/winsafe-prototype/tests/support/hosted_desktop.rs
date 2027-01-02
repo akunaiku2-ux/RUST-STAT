@@ -209,19 +209,18 @@ fn monitor_loop(stop: Arc<AtomicBool>, child_process_id: u32) -> Result<Vec<Stri
                         }
                     }
                 }
-            } else if attempt
+            } else if (attempt
                 .waiting_since
                 .is_some_and(|since| since.elapsed() >= CLEAR_TIMEOUT)
-                || (attempt.waiting_since.is_none() && attempt.dismissals >= MAX_DISMISS_ATTEMPTS)
+                || (attempt.waiting_since.is_none() && attempt.dismissals >= MAX_DISMISS_ATTEMPTS))
+                && failure.is_none()
             {
-                if failure.is_none() {
-                    failure = Some(format!(
-                        "exact hosted {} hwnd={hwnd} pid={} still matches after {} dismissal attempts",
-                        kind.description(),
-                        candidate.process_id,
-                        attempt.dismissals
-                    ));
-                }
+                failure = Some(format!(
+                    "exact hosted {} hwnd={hwnd} pid={} still matches after {} dismissal attempts",
+                    kind.description(),
+                    candidate.process_id,
+                    attempt.dismissals
+                ));
             }
         }
         for ((hwnd, kind), attempt) in &mut attempts {

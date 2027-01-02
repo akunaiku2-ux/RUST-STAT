@@ -698,16 +698,13 @@ fn focus_invoke_and_wait(
     child: &mut Child,
     automation: &IUIAutomation,
     hwnd: HWND,
-    process_id: u32,
     before: &Snapshot,
     before_requirements: &[Requirement],
     key: &str,
     after_requirements: &[Requirement],
 ) -> Result<(Snapshot, ElementRecord), String> {
-    println!(
-        "A009_WINSAFE_UIA_ACTION key={key} stage=focus_requested pid={}",
-        child.id()
-    );
+    let process_id = child.id();
+    println!("A009_WINSAFE_UIA_ACTION key={key} stage=focus_requested pid={process_id}");
     focus_element(before, key)?;
     let focused = wait_for_focus(
         child,
@@ -860,12 +857,14 @@ fn activate_window(child: &mut Child, hwnd: HWND, process_id: u32) -> Result<(),
         // Win32 calls retain no Rust pointer. Activation is attempted repeatedly because Windows
         // may temporarily reject SetForegroundWindow while the runner desktop is settling.
         let _ = unsafe { SetForegroundWindow(hwnd) };
+        // SAFETY: GetForegroundWindow returns a borrowed desktop HWND; it is only compared and
+        // passed to the validated PID query below, never retained as a Rust reference.
         let foreground = unsafe { GetForegroundWindow() };
         if foreground == hwnd {
             return Ok(());
         }
         let mut foreground_pid = 0;
-        if foreground.0 != std::ptr::null_mut() {
+        if !foreground.0.is_null() {
             // SAFETY: GetWindowThreadProcessId writes only to the supplied valid PID pointer.
             unsafe { GetWindowThreadProcessId(foreground, Some(&mut foreground_pid)) };
         }
@@ -926,7 +925,6 @@ fn inspect_child(
         child,
         &automation,
         hwnd,
-        process_id,
         &initial,
         &count_zero,
         "increment",

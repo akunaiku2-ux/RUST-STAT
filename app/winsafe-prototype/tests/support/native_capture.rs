@@ -275,17 +275,19 @@ pub fn capture_canvas(
     selection.restore()?;
 
     let mut bgra = vec![0_u8; buffer_len];
-    let mut info = BITMAPINFO::default();
-    info.bmiHeader = BITMAPINFOHEADER {
-        biSize: u32::try_from(size_of::<BITMAPINFOHEADER>())
-            .map_err(|_| "BITMAPINFOHEADER size exceeds u32".to_owned())?,
-        biWidth: width_i32,
-        biHeight: -height_i32,
-        biPlanes: 1,
-        biBitCount: 32,
-        biCompression: BI_RGB.0,
-        biSizeImage: u32::try_from(buffer_len)
-            .map_err(|_| "capture buffer length exceeds u32".to_owned())?,
+    let mut info = BITMAPINFO {
+        bmiHeader: BITMAPINFOHEADER {
+            biSize: u32::try_from(size_of::<BITMAPINFOHEADER>())
+                .map_err(|_| "BITMAPINFOHEADER size exceeds u32".to_owned())?,
+            biWidth: width_i32,
+            biHeight: -height_i32,
+            biPlanes: 1,
+            biBitCount: 32,
+            biCompression: BI_RGB.0,
+            biSizeImage: u32::try_from(buffer_len)
+                .map_err(|_| "capture buffer length exceeds u32".to_owned())?,
+            ..Default::default()
+        },
         ..Default::default()
     };
     // SAFETY: the bitmap is no longer selected, bgra is writable for buffer_len bytes, info is a
