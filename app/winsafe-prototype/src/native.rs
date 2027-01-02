@@ -154,7 +154,7 @@ fn bgra_bottom_up(image: &RasterImage) -> Vec<u8> {
     let row_bytes = image.width() as usize * 4;
     let mut pixels = Vec::with_capacity(image.pixels().len());
     for row in image.pixels().chunks_exact(row_bytes).rev() {
-        for pixel in row.chunks_exact(4) {
+        for pixel in row.as_chunks::<4>().0 {
             pixels.extend_from_slice(&[pixel[2], pixel[1], pixel[0], pixel[3]]);
         }
     }

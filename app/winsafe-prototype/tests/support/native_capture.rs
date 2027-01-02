@@ -310,7 +310,7 @@ pub fn capture_canvas(
     }
 
     let mut rgba = Vec::with_capacity(buffer_len);
-    for pixel in bgra.chunks_exact(4) {
+    for pixel in bgra.as_chunks::<4>().0 {
         rgba.extend_from_slice(&[pixel[2], pixel[1], pixel[0], 255]);
     }
     let image = RasterImage::new(width, height, rgba)
@@ -322,7 +322,9 @@ pub fn capture_canvas(
     }
     let unique_colors = image
         .pixels()
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .map(|pixel| [pixel[0], pixel[1], pixel[2], pixel[3]])
         .collect::<BTreeSet<_>>()
         .len();
