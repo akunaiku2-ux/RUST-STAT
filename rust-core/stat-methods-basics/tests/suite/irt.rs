@@ -263,7 +263,7 @@ fn graded_method_simulated() {
             "{actual} instead of {expected}"
         );
     }
-    for pair in values.chunks_exact(2) {
+    for pair in values.as_chunks::<2>().0 {
         assert!(pair[0] < pair[1]);
     }
     let thetas = numbers(table(&output, "persons"), "theta");

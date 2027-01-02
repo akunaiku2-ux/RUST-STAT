@@ -371,7 +371,7 @@ impl Method for RaschMethod {
             .with_verification(
                 VerificationLevel::Published,
                 &[
-                "Symmetric two-item fixture (patterns 11, 00, 10, 01 with counts \
+                    "Symmetric two-item fixture (patterns 11, 00, 10, 01 with counts \
                  10, 10, 5, 5): difficulties 0 and 0, marginal log-likelihood \
                  -40.294489929952434 over 30 persons, EAP abilities 0 for the \
                  mixed patterns and +/-0.7042799213 for 11 and 00; \
