@@ -143,16 +143,15 @@ fn native_smoke_body(button: &gui::Button, label: &gui::Label) -> Result<(), Str
 
     // A real Win32 button message, not a UIA Invoke call or physical pointer input.
     button.trigger_click();
-    let mut last_status = "label text is unavailable".to_owned();
     loop {
-        match label.hwnd().GetWindowText() {
+        let status = match label.hwnd().GetWindowText() {
             Ok(text) if text == "Count: 1" => return Ok(()),
-            Ok(text) => last_status = format!("unexpected label text: {text:?}"),
-            Err(error) => last_status = format!("GetWindowText failed: {error}"),
-        }
+            Ok(text) => format!("unexpected label text: {text:?}"),
+            Err(error) => format!("GetWindowText failed: {error}"),
+        };
         if Instant::now() >= deadline {
             return Err(format!(
-                "label did not reflect the native button message within 10 seconds: {last_status}"
+                "label did not reflect the native button message within 10 seconds: {status}"
             ));
         }
         std::thread::sleep(Duration::from_millis(25));
