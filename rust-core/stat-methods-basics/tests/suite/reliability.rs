@@ -1,7 +1,9 @@
 use proptest::prelude::*;
 use stat_contract::{MethodRequest, Profile};
 use stat_data::testing::DatasetBuilder;
-use stat_methods_basics::reliability::{cronbach_alpha, mcdonald_omega};
+use stat_methods_basics::reliability::{
+    cronbach_alpha, mcdonald_omega, split_half as split_half_kernel,
+};
 
 use crate::{assert_close, assert_printed, dataset, issues, numbers, run, table, texts};
 
@@ -36,6 +38,8 @@ const ADVANCE: [f64; 30] = [
 
 const ALPHA: &str = "general.reliability.cronbach_alpha";
 const OMEGA: &str = "general.reliability.mcdonald_omega";
+const SPLIT_HALF: &str = "general.reliability.split_half";
+const ITEM_ANALYSIS: &str = "general.reliability.item_analysis";
 const ITEM_NAMES: [&str; 7] = [
     "rating",
     "complaints",
@@ -463,4 +467,286 @@ proptest! {
         }
     }
 
+}
+
+/// Split-half anchors on the R attitude data, recomputed with SciPy 1.17.1 from the raw
+/// cases (half-score variances from the covariance matrix; the halves correlation also
+/// by the direct row-sum correlation, which agrees).
+#[test]
+fn split_half_attitude() {
+    let data = attitude();
+    let result = run(&data, &items_request(SPLIT_HALF, &ITEM_NAMES));
+    let reliability = table(&result, "reliability");
+    assert_close(
+        numbers(reliability, "halves_correlation")[0],
+        0.8562073502258605,
+        1e-9,
+    );
+    assert_close(
+        numbers(reliability, "spearman_brown")[0],
+        0.9225341663706679,
+        1e-9,
+    );
+    assert_close(numbers(reliability, "lambda4")[0], 0.9052318984640282, 1e-9);
+    assert_close(
+        numbers(reliability, "ci_lower")[0],
+        0.7171556607066504,
+        1e-9,
+    );
+    assert_close(
+        numbers(reliability, "ci_upper")[0],
+        0.9296973380056399,
+        1e-9,
+    );
+    assert_close(
+        numbers(reliability, "sb_lower")[0],
+        0.8352832269283308,
+        1e-9,
+    );
+    assert_close(
+        numbers(reliability, "sb_upper")[0],
+        0.9635680370129864,
+        1e-9,
+    );
+    let halves = table(&result, "halves");
+    assert_close(numbers(halves, "n_items")[0], 4.0, 1e-12);
+    assert_close(numbers(halves, "n_items")[1], 3.0, 1e-12);
+    assert_close(numbers(halves, "mean")[0], 225.33333333333334, 1e-9);
+    assert_close(numbers(halves, "mean")[1], 197.73333333333332, 1e-9);
+    assert_close(numbers(halves, "sd")[0], 33.90588732657352, 1e-9);
+    assert_close(numbers(halves, "sd")[1], 25.997258918285365, 1e-9);
+
+    let result = run(
+        &data,
+        &items_request(SPLIT_HALF, &ITEM_NAMES).with_option("split", "first_second"),
+    );
+    let reliability = table(&result, "reliability");
+    assert_close(
+        numbers(reliability, "halves_correlation")[0],
+        0.6104550414265429,
+        1e-9,
+    );
+    assert_close(
+        numbers(reliability, "spearman_brown")[0],
+        0.7581149746171133,
+        1e-9,
+    );
+    assert_close(numbers(reliability, "lambda4")[0], 0.7580579563486867, 1e-9);
+    let halves = table(&result, "halves");
+    assert_close(numbers(halves, "n_items")[0], 3.0, 1e-12);
+    assert_close(numbers(halves, "n_items")[1], 4.0, 1e-12);
+}
+
+/// With two items the halves are the items themselves: the step-up is the standardized
+/// alpha, and lambda 4 is 4c/(v1+v2+2c) of the two item variances and covariance.
+#[test]
+fn split_half_two_items() {
+    let data = dataset(
+        DatasetBuilder::new()
+            .numeric("a", &[1.0, 2.0, 3.0, 4.0, 5.0])
+            .numeric("b", &[2.0, 3.0, 3.0, 5.0, 4.0]),
+    );
+    let result = run(&data, &items_request(SPLIT_HALF, &["a", "b"]));
+    let reliability = table(&result, "reliability");
+    assert_close(
+        numbers(reliability, "halves_correlation")[0],
+        0.8320502943378436,
+        1e-9,
+    );
+    assert_close(
+        numbers(reliability, "spearman_brown")[0],
+        0.9083269131959839,
+        1e-9,
+    );
+    assert_close(numbers(reliability, "lambda4")[0], 0.8823529411764706, 1e-9);
+    let standardized = cronbach_alpha(
+        &[
+            &[1.0, 2.0, 3.0, 4.0, 5.0][..],
+            &[2.0, 3.0, 3.0, 5.0, 4.0][..],
+        ],
+        0.05,
+    )
+    .standardized;
+    assert_close(
+        numbers(reliability, "spearman_brown")[0],
+        standardized,
+        1e-12,
+    );
+    let found = split_half_kernel(
+        &[
+            &[1.0, 2.0, 3.0, 4.0, 5.0][..],
+            &[2.0, 3.0, 3.0, 5.0, 4.0][..],
+        ],
+        true,
+        0.05,
+    );
+    assert_close(found.spearman_brown, standardized, 1e-12);
+}
+
+/// A constant half, too few cases for the interval, and a single case.
+#[test]
+fn split_half_undefined() {
+    let constant = dataset(
+        DatasetBuilder::new()
+            .numeric("a", &[1.0, 2.0, 3.0, 4.0])
+            .numeric("b", &[2.0, 2.0, 2.0, 2.0])
+            .numeric("c", &[3.0, 3.0, 4.0, 5.0]),
+    );
+    // Odd-even halves are {a, c} and {b} here: the second half is constant.
+    let result = run(&constant, &items_request(SPLIT_HALF, &["a", "b", "c"]));
+    let reliability = table(&result, "reliability");
+    assert!(numbers(reliability, "halves_correlation")[0].is_nan());
+    assert!(numbers(reliability, "spearman_brown")[0].is_nan());
+    assert!(numbers(reliability, "lambda4")[0].is_finite());
+
+    let three = dataset(
+        DatasetBuilder::new()
+            .numeric("a", &[1.0, 2.0, 4.0])
+            .numeric("b", &[2.0, 3.0, 3.0])
+            .numeric("c", &[3.0, 4.0, 5.0]),
+    );
+    let result = run(&three, &items_request(SPLIT_HALF, &["a", "b", "c"]));
+    let reliability = table(&result, "reliability");
+    assert!(numbers(reliability, "halves_correlation")[0].is_finite());
+    assert!(numbers(reliability, "ci_lower")[0].is_nan());
+    assert!(numbers(reliability, "sb_upper")[0].is_nan());
+
+    let one = dataset(
+        DatasetBuilder::new()
+            .numeric("a", &[1.0])
+            .numeric("b", &[2.0])
+            .numeric("c", &[3.0]),
+    );
+    let result = run(&one, &items_request(SPLIT_HALF, &["a", "b", "c"]));
+    let reliability = table(&result, "reliability");
+    assert!(numbers(reliability, "halves_correlation")[0].is_nan());
+    assert!(numbers(reliability, "lambda4")[0].is_nan());
+}
+
+/// Item-analysis anchors on the R attitude data, recomputed with SciPy 1.17.1 from the
+/// raw cases (item-total from the covariance sums; alpha if deleted from the reduced
+/// covariance matrices).
+#[test]
+fn item_analysis_attitude() {
+    let data = attitude();
+    let result = run(&data, &items_request(ITEM_ANALYSIS, &ITEM_NAMES));
+    let items = table(&result, "items");
+    let want: [[f64; 6]; 7] = [
+        [
+            64.63333333333334,
+            12.172561947585896,
+            0.7788257018601698,
+            0.6712620572236644,
+            0.8097602063089214,
+            0.4628128338714564,
+        ],
+        [
+            66.6,
+            13.314757174679894,
+            0.8367805505645685,
+            0.7421097102222386,
+            0.7969174572741397,
+            0.510322146874718,
+        ],
+        [
+            53.13333333333333,
+            12.235429993524411,
+            0.697276803370625,
+            0.5607111114802557,
+            0.8278477659386587,
+            0.402290090726265,
+        ],
+        [
+            56.36666666666667,
+            11.737012876552868,
+            0.8066859225517263,
+            0.7144454981336763,
+            0.8030309750225743,
+            0.5002740573104358,
+        ],
+        [
+            64.63333333333334,
+            10.397225536198334,
+            0.8501304438595413,
+            0.7862755938343999,
+            0.7953865741982049,
+            0.5493663186767531,
+        ],
+        [
+            74.76666666666667,
+            9.894907548951574,
+            0.42070098853400534,
+            0.265034339196676,
+            0.8638723114464368,
+            0.2112629907504994,
+        ],
+        [
+            42.93333333333333,
+            10.288706005342354,
+            0.595344985705998,
+            0.4608105494684965,
+            0.8404648682654573,
+            0.35201806033789174,
+        ],
+    ];
+    for (row, values) in want.iter().enumerate() {
+        assert_close(numbers(items, "mean")[row], values[0], 1e-9);
+        assert_close(numbers(items, "sd")[row], values[1], 1e-9);
+        assert_close(numbers(items, "item_total_r")[row], values[2], 1e-9);
+        assert_close(numbers(items, "item_rest_r")[row], values[3], 1e-9);
+        assert_close(numbers(items, "alpha_if_deleted")[row], values[4], 1e-9);
+        assert_close(numbers(items, "mean_inter_item_r")[row], values[5], 1e-9);
+    }
+}
+
+/// Two items: alpha if deleted is undefined, and the mean inter-item correlation is the
+/// single item-rest correlation.
+#[test]
+fn item_analysis_two_items() {
+    let data = dataset(
+        DatasetBuilder::new()
+            .numeric("a", &[1.0, 2.0, 3.0, 4.0, 5.0])
+            .numeric("b", &[2.0, 3.0, 3.0, 5.0, 4.0]),
+    );
+    let result = run(&data, &items_request(ITEM_ANALYSIS, &["a", "b"]));
+    let items = table(&result, "items");
+    assert!(
+        numbers(items, "alpha_if_deleted")
+            .iter()
+            .all(|value| value.is_nan())
+    );
+    assert_close(numbers(items, "item_total_r")[0], 0.9701425001453319, 1e-9);
+    assert_close(numbers(items, "item_rest_r")[0], 0.8320502943378436, 1e-9);
+    assert_close(
+        numbers(items, "mean_inter_item_r")[0],
+        0.8320502943378436,
+        1e-9,
+    );
+    assert_close(
+        numbers(items, "mean_inter_item_r")[1],
+        0.8320502943378436,
+        1e-9,
+    );
+}
+
+/// One item and a repeated item are validation errors for the new methods too.
+#[test]
+fn new_methods_validation() {
+    let data = attitude();
+    assert!(!issues(&data, &items_request(SPLIT_HALF, &["rating"])).is_empty());
+    assert!(!issues(&data, &items_request(ITEM_ANALYSIS, &["rating"])).is_empty());
+    assert!(
+        !issues(
+            &data,
+            &items_request(SPLIT_HALF, &["rating", "rating", "complaints"])
+        )
+        .is_empty()
+    );
+    assert!(
+        !issues(
+            &data,
+            &items_request(ITEM_ANALYSIS, &["rating", "rating", "complaints"])
+        )
+        .is_empty()
+    );
 }
