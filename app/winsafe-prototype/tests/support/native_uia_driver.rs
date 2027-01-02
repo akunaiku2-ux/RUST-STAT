@@ -1,8 +1,9 @@
 //! Bounded Microsoft UI Automation client evidence for the real Winsafe child process.
 //!
-//! This Rust COM client reads native names/control types and invokes Increment through UIA. It is
-//! not NVDA speech, physical input, exhaustive tree coverage, accessibility conformance, or complete
-//! G9/G11 evidence. The production executable has no test auto-close hook; this driver closes it.
+//! This Rust COM client reads native names/control types, sets focus, and invokes every counter
+//! button through UIA. It is not NVDA speech, physical input, exhaustive tree coverage,
+//! accessibility conformance, or complete G9/G11 evidence. The production executable has no test
+//! auto-close hook; this driver closes it.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -18,8 +19,8 @@ use windows::Win32::System::Com::{
 };
 use windows::Win32::UI::Accessibility::{
     CUIAutomation8, IUIAutomation, IUIAutomationElement, IUIAutomationInvokePattern,
-    TreeScope_Descendants, UIA_ButtonControlTypeId, UIA_InvokePatternId, UIA_TextControlTypeId,
-    UIA_WindowControlTypeId,
+    TreeScope_Descendants, UIA_ButtonControlTypeId, UIA_CustomControlTypeId, UIA_InvokePatternId,
+    UIA_TextControlTypeId, UIA_WindowControlTypeId,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     FindWindowW, GetWindowThreadProcessId, IsWindowVisible, PostMessageW, WM_CLOSE,
@@ -42,59 +43,40 @@ struct Requirement {
     keyboard_focusable: Option<bool>,
 }
 
-const INITIAL_REQUIREMENTS: &[Requirement] = &[
-    Requirement {
-        key: "label",
-        name: "Count: 0",
-        control_type: UIA_TextControlTypeId,
-        keyboard_focusable: None,
-    },
-    Requirement {
-        key: "increment",
-        name: "Increment",
-        control_type: UIA_ButtonControlTypeId,
-        keyboard_focusable: Some(true),
-    },
-    Requirement {
-        key: "decrement",
-        name: "Decrement",
-        control_type: UIA_ButtonControlTypeId,
-        keyboard_focusable: Some(true),
-    },
-    Requirement {
-        key: "reset",
-        name: "Reset",
-        control_type: UIA_ButtonControlTypeId,
-        keyboard_focusable: Some(true),
-    },
-];
-
-const AFTER_INVOKE_REQUIREMENTS: &[Requirement] = &[
-    Requirement {
-        key: "label",
-        name: "Count: 1",
-        control_type: UIA_TextControlTypeId,
-        keyboard_focusable: None,
-    },
-    Requirement {
-        key: "increment",
-        name: "Increment",
-        control_type: UIA_ButtonControlTypeId,
-        keyboard_focusable: Some(true),
-    },
-    Requirement {
-        key: "decrement",
-        name: "Decrement",
-        control_type: UIA_ButtonControlTypeId,
-        keyboard_focusable: Some(true),
-    },
-    Requirement {
-        key: "reset",
-        name: "Reset",
-        control_type: UIA_ButtonControlTypeId,
-        keyboard_focusable: Some(true),
-    },
-];
+fn requirements(label: &'static str) -> [Requirement; 5] {
+    [
+        Requirement {
+            key: "label",
+            name: label,
+            control_type: UIA_TextControlTypeId,
+            keyboard_focusable: None,
+        },
+        Requirement {
+            key: "increment",
+            name: "Increment",
+            control_type: UIA_ButtonControlTypeId,
+            keyboard_focusable: Some(true),
+        },
+        Requirement {
+            key: "decrement",
+            name: "Decrement",
+            control_type: UIA_ButtonControlTypeId,
+            keyboard_focusable: Some(true),
+        },
+        Requirement {
+            key: "reset",
+            name: "Reset",
+            control_type: UIA_ButtonControlTypeId,
+            keyboard_focusable: Some(true),
+        },
+        Requirement {
+            key: "canvas",
+            name: "Counter chart",
+            control_type: UIA_CustomControlTypeId,
+            keyboard_focusable: Some(false),
+        },
+    ]
+}
 
 #[derive(Clone, Debug)]
 struct BoundingRect {
@@ -176,7 +158,9 @@ struct Snapshot {
 struct Inspection {
     report: Value,
     initial_elements: usize,
-    after_elements: usize,
+    final_elements: usize,
+    required_elements: usize,
+    action_count: usize,
 }
 
 #[derive(Debug, Eq, PartialEq)]
@@ -651,12 +635,126 @@ fn invoke_element(snapshot: &Snapshot, key: &str) -> Result<(), String> {
     unsafe { invoke.Invoke() }.map_err(|error| format!("UIA Invoke({key}) failed: {error}"))
 }
 
+#[allow(unsafe_code)]
+fn focus_element(snapshot: &Snapshot, key: &str) -> Result<(), String> {
+    let element = matched_element(snapshot, key)?;
+    // SAFETY: the matched element is a live interface on this COM thread. SetFocus retains no Rust
+    // pointer and the interface remains owned by the snapshot until the call returns.
+    unsafe { element.SetFocus() }.map_err(|error| format!("UIA SetFocus({key}) failed: {error}"))
+}
+
+fn wait_for_focus(
+    child: &mut Child,
+    automation: &IUIAutomation,
+    hwnd: HWND,
+    process_id: u32,
+    requirements: &[Requirement],
+    key: &str,
+) -> Result<Snapshot, String> {
+    let started = Instant::now();
+    loop {
+        if let Some(status) = child
+            .try_wait()
+            .map_err(|error| format!("poll prototype while waiting for UIA focus: {error}"))?
+        {
+            return Err(format!("prototype exited while waiting for UIA focus: {status}"));
+        }
+        let error = match read_snapshot(automation, hwnd, process_id, requirements) {
+            Ok(snapshot) => {
+                if snapshot
+                    .records
+                    .get(key)
+                    .is_some_and(|record| record.focused)
+                {
+                    return Ok(snapshot);
+                }
+                format!("UIA element {key} is not focused yet")
+            }
+            Err(error) => error,
+        };
+        if started.elapsed() >= ACTION_TIMEOUT {
+            return Err(format!(
+                "UIA focus did not converge on {key} within {ACTION_TIMEOUT:?}: {error}"
+            ));
+        }
+        thread::sleep(POLL_INTERVAL);
+    }
+}
+
+fn focus_invoke_and_wait(
+    child: &mut Child,
+    automation: &IUIAutomation,
+    hwnd: HWND,
+    process_id: u32,
+    before: &Snapshot,
+    before_requirements: &[Requirement],
+    key: &str,
+    after_requirements: &[Requirement],
+) -> Result<(Snapshot, ElementRecord), String> {
+    focus_element(before, key)?;
+    let focused = wait_for_focus(
+        child,
+        automation,
+        hwnd,
+        process_id,
+        before_requirements,
+        key,
+    )?;
+    let focus_record = focused
+        .records
+        .get(key)
+        .cloned()
+        .ok_or_else(|| format!("focused UIA element {key} disappeared"))?;
+    invoke_element(&focused, key)?;
+    let after = wait_for_snapshot(
+        child,
+        automation,
+        hwnd,
+        process_id,
+        after_requirements,
+        ACTION_TIMEOUT,
+    )?;
+    Ok((after, focus_record))
+}
+
 fn records_json(records: &BTreeMap<&'static str, ElementRecord>) -> Value {
     let mut object = serde_json::Map::new();
     for (key, record) in records {
         object.insert((*key).to_owned(), record.to_json());
     }
     Value::Object(object)
+}
+
+fn action_evidence(
+    target: &str,
+    before: &str,
+    after: &str,
+    snapshot: &Snapshot,
+    focus: &ElementRecord,
+) -> Result<Value, String> {
+    if !focus.focused {
+        return Err(format!("UIA focus evidence for {target} is not focused"));
+    }
+    let label = snapshot
+        .records
+        .get("label")
+        .ok_or_else(|| format!("action {target} has no final label"))?;
+    let target_record = snapshot
+        .records
+        .get(target)
+        .ok_or_else(|| format!("action {target} has no final target element"))?;
+    Ok(json!({
+        "pattern": "IUIAutomationInvokePattern",
+        "target": target,
+        "before": before,
+        "after": after,
+        "set_focus_verified": true,
+        "focus_before_invoke": focus.to_json(),
+        "after_label": label.to_json(),
+        "after_target": target_record.to_json(),
+        "control_elements": snapshot.elements.len(),
+        "verified_by_new_uia_snapshot": true
+    }))
 }
 
 #[allow(unsafe_code)]
@@ -674,26 +772,91 @@ fn inspect_child(
     let automation: IUIAutomation =
         unsafe { CoCreateInstance(&CUIAutomation8, None, CLSCTX_INPROC_SERVER) }
             .map_err(|error| format!("CoCreateInstance(CUIAutomation8) failed: {error}"))?;
+    let count_zero = requirements("Count: 0");
+    let count_one = requirements("Count: 1");
     let initial = wait_for_snapshot(
         child,
         &automation,
         hwnd,
         process_id,
-        INITIAL_REQUIREMENTS,
+        &count_zero,
         TREE_TIMEOUT,
     )?;
-    invoke_element(&initial, "increment")?;
-    let after = wait_for_snapshot(
+
+    let (after_increment, increment_focus) = focus_invoke_and_wait(
         child,
         &automation,
         hwnd,
         process_id,
-        AFTER_INVOKE_REQUIREMENTS,
-        ACTION_TIMEOUT,
+        &initial,
+        &count_zero,
+        "increment",
+        &count_one,
     )?;
+    let (after_decrement, decrement_focus) = focus_invoke_and_wait(
+        child,
+        &automation,
+        hwnd,
+        process_id,
+        &after_increment,
+        &count_one,
+        "decrement",
+        &count_zero,
+    )?;
+    let (after_second_increment, second_increment_focus) = focus_invoke_and_wait(
+        child,
+        &automation,
+        hwnd,
+        process_id,
+        &after_decrement,
+        &count_zero,
+        "increment",
+        &count_one,
+    )?;
+    let (final_snapshot, reset_focus) = focus_invoke_and_wait(
+        child,
+        &automation,
+        hwnd,
+        process_id,
+        &after_second_increment,
+        &count_one,
+        "reset",
+        &count_zero,
+    )?;
+    let actions = vec![
+        action_evidence(
+            "increment",
+            "Count: 0",
+            "Count: 1",
+            &after_increment,
+            &increment_focus,
+        )?,
+        action_evidence(
+            "decrement",
+            "Count: 1",
+            "Count: 0",
+            &after_decrement,
+            &decrement_focus,
+        )?,
+        action_evidence(
+            "increment",
+            "Count: 0",
+            "Count: 1",
+            &after_second_increment,
+            &second_increment_focus,
+        )?,
+        action_evidence(
+            "reset",
+            "Count: 1",
+            "Count: 0",
+            &final_snapshot,
+            &reset_focus,
+        )?,
+    ];
+    let action_count = actions.len();
     let report = json!({
-        "schema": "rust-stat.winsafe-native-uia.v1",
-        "kind": "native-uia-client-snapshot",
+        "schema": "rust-stat.winsafe-native-uia.v2",
+        "kind": "native-uia-client-action-snapshots",
         "execution": identity,
         "target": triple,
         "process_id": process_id,
@@ -704,21 +867,18 @@ fn inspect_child(
         "root": initial.root.to_json(),
         "initial": records_json(&initial.records),
         "initial_control_elements": initial.elements.len(),
-        "invoke": {
-            "pattern": "IUIAutomationInvokePattern",
-            "target": "increment",
-            "before": "Count: 0",
-            "after": "Count: 1",
-            "verified_by_new_uia_snapshot": true
-        },
-        "after": records_json(&after.records),
-        "after_control_elements": after.elements.len(),
-        "note": "Direct Rust IUIAutomation COM readback and Invoke on native Win32 controls; not NVDA speech, physical input, exhaustive tree coverage, accessibility conformance, or complete G9/G11 evidence"
+        "actions": actions,
+        "final": records_json(&final_snapshot.records),
+        "final_control_elements": final_snapshot.elements.len(),
+        "final_count_text": "Count: 0",
+        "note": "Direct Rust IUIAutomation COM SetFocus/Invoke and new snapshots on native Win32 controls; not NVDA speech, physical input, exhaustive tree coverage, accessibility conformance, or complete G9/G11 evidence"
     });
     Ok(Inspection {
         report,
         initial_elements: initial.elements.len(),
-        after_elements: after.elements.len(),
+        final_elements: final_snapshot.elements.len(),
+        required_elements: count_zero.len(),
+        action_count,
     })
 }
 
@@ -859,10 +1019,22 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
             output.status
         ));
     }
-    if !String::from_utf8_lossy(&output.stdout).contains("Count: 1") {
-        return Err(format!(
-            "prototype stdout lacks the final Count: 1 reducer result: {logs}"
-        ));
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let transitions = [
+        "Count: 0 -> Count: 1",
+        "Count: 1 -> Count: 0",
+        "Count: 0 -> Count: 1",
+        "Count: 1 -> Count: 0",
+    ];
+    let mut offset = 0;
+    for transition in transitions {
+        let relative = stdout[offset..]
+            .find(transition)
+            .ok_or_else(|| format!("prototype stdout lacks ordered transition {transition:?}: {logs}"))?;
+        offset += relative + transition.len();
+    }
+    if stdout[offset..].contains("Count:") {
+        return Err(format!("prototype stdout has an unexpected extra reducer result: {logs}"));
     }
     inspection.report["clean_close"] = Value::Bool(clean_close);
     inspection.report["exit_success"] = Value::Bool(output.status.success());
@@ -895,11 +1067,11 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
         );
     }
     println!(
-        "A009_WINSAFE_UIA target={triple} pid={process_id} initial_elements={} after_elements={} required_initial={} required_after={} invoke_verified=true clean_close={clean_close} exit_success=true binary_sha256={binary_sha256} binary_bytes={binary_size} bytes={} sha256={} evidence={}",
+        "A009_WINSAFE_UIA target={triple} pid={process_id} initial_elements={} final_elements={} required={} actions={} focus_invoke_verified=true final_count=0 clean_close={clean_close} exit_success=true binary_sha256={binary_sha256} binary_bytes={binary_size} bytes={} sha256={} evidence={}",
         inspection.initial_elements,
-        inspection.after_elements,
-        INITIAL_REQUIREMENTS.len(),
-        AFTER_INVOKE_REQUIREMENTS.len(),
+        inspection.final_elements,
+        inspection.required_elements,
+        inspection.action_count,
         evidence_bytes.len(),
         sha256_hex(&evidence_bytes),
         path.display(),
