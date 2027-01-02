@@ -127,6 +127,75 @@ Both methods report, per split group:
   undefined with its reason.
 - Weighted cases: a reason in every cell.
 
+## P2 additions (C-212)
+
+### Canonical correlation analysis
+
+Two sets on the complete cases (every variable of both sets present). With the
+correlation blocks R11, R12, R22 of the pooled variables, the canonical
+correlations are the singular values of the whitened cross-correlation
+`R11^{-1/2} R12 R22^{-1/2}`, computed through the eigendecompositions of
+`M M'` and `M' M` (M the whitened cross-correlation) and clamped to [0, 1];
+a singular block is whitened by pseudoinverse (eigenvalues at or below
+`peak * 1e-12` contribute zero), so roots beyond a block's rank are zero.
+Canonical weights are `a = R11^{-1/2} u` and `b = R22^{-1/2} v` with the right
+singular vectors sign-aligned per root; loadings are `R11 a` and `R22 b` (the
+variable-variate correlations). Each root is oriented so the
+largest-absolute loading of the variate is positive, per set. A constant
+variable leaves every value undefined with its reason. Fixture (the R `USArrests` data, {Murder, Assault} against {UrbanPop,
+Rape}): canonical
+correlations 0.668386 and 0.273655; Murder loads 0.859059 and Assault
+0.994700 on the first variate of their set; recomputed with NumPy 2.4.6 by
+the eigenvalue route (the squared roots of `R11^{-1} R12 R22^{-1} R21`) and
+by whitening SVD. With one variable per set the single root is |Pearson r|.
+
+### Correspondence analysis
+
+The two categorical variables (roles `row` and `column`) form a count table
+on the complete cases; categories with a zero total in a group are dropped
+for that group. With correspondence matrix P = N/n and margins r, c, the
+standardized table `S = D_r^{-1/2} (P - r c') D_c^{-1/2}` is decomposed
+through `S S'` and `S' S` (eigenvalues above `1e-14` of the largest are
+kept, which drops the trivial zero dimension);
+inertia is the squared singular values and the total inertia equals
+Pearson's chi-squared over n. Principal coordinates are
+`F = D_r^{-1/2} U Sigma` and `G = D_c^{-1/2} V Sigma`, sign-aligned through S
+and oriented so the largest-absolute row coordinate of each dimension is
+positive. The `dimensions` option (0 = all) limits the printed dimensions.
+Fixture (counts [[10,3,5],[4,12,2],[6,2,14]], n = 58): singular values
+0.576392 and 0.288912, total inertia 0.415698; recomputed with NumPy 2.4.6.
+
+### Classical multidimensional scaling
+
+The cases are points in the variables' Euclidean space (complete cases;
+distances on the variables as recorded). From the squared distances D2,
+`B = -1/2 J D2 J` (J the centring matrix) is eigendecomposed: every
+eigenvalue is printed with its proportion of the positive sum, and the
+coordinates of case i on dimension d are `V[i][d] * sqrt(eigenvalue_d)` for
+the positive eigenvalues, oriented so the largest-absolute coordinate of
+each dimension is positive. Identical cases give no positive eigenvalue and
+a reason instead of coordinates. Fixture (first eight `USArrests` cases,
+four raw variables): eigenvalues 24461.109285, 1683.772744, 649.443026,
+24.764945 (the rest zero or negative); recomputed with NumPy 2.4.6.
+
+### Parallel analysis
+
+Horn's (1965) parallel analysis on the correlation eigenvalues of the
+complete cases. For each split group, `replicates` datasets of independent
+standard normal values with the same number of complete cases and variables
+are simulated from the run's seeded streams (`Streams::new(rng_seed)` per
+group), each reduced to its correlation eigenvalues in decreasing order.
+Per component the table reports the data eigenvalue, the mean of the
+simulated eigenvalues of the same rank, their `percentile` limit (linear
+interpolation between the closest ranks, default 95), and the difference.
+The data eigenvalues are exactly the PCA correlation eigenvalues; the
+simulated means sum to the number of variables because every simulated
+correlation matrix has trace k. No published fixture exists for the
+simulation itself, so the descriptor claims property-level verification:
+seeded runs agree, and on `USArrests` (50 cases, 4 variables) the first
+simulated mean sits near 1.32 with the 95th-percent limit near 1.48 (NumPy
+default_rng(0), 200 replicates), far below the data value 2.480242.
+
 ## References
 
 - Pearson, K. (1900). On the criterion that a given system of deviations from the
@@ -139,3 +208,19 @@ Both methods report, per split group:
 - Bernaards, C. A., & Jennrich, R. I. (2005). Gradient projection algorithms and
   software for arbitrary rotation criteria in factor analysis. Educational and
   Psychological Measurement, 65, 676-696.
+- Hotelling, H. (1936). Relations between two sets of variates. Biometrika, 28,
+  321-377. DOI `10.2307/2333955` (C-212 addition).
+- Hirschfeld, H. O. (1935). A connection between correlation and contingency.
+  Mathematical Proceedings of the Cambridge Philosophical Society, 31, 520-524.
+  DOI `10.1017/S0305004100013517` (C-212 addition).
+- Torgerson, W. S. (1952). Multidimensional scaling: I. Theory and method.
+  Psychometrika, 17, 401-419. DOI `10.1007/BF02288916` (C-212 addition).
+- Gower, J. C. (1966). Some distance properties of latent root and vector methods
+  used in multivariate analysis. Biometrika, 53, 325-338. DOI
+  `10.2307/2333639` (C-212 addition).
+- Horn, J. L. (1965). A rationale and test for the number of factors in factor
+  analysis. Psychometrika, 30, 179-185. DOI `10.1007/BF02289447` (C-212
+  addition).
+- Buja, A., & Eyuboglu, N. (1992). Remarks on parallel analysis. Multivariate
+  Behavioral Research, 27, 509-540. DOI `10.1207/s15327906mbr2704_2` (C-212
+  addition).

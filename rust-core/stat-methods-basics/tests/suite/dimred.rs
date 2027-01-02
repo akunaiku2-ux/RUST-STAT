@@ -1,7 +1,10 @@
 use proptest::prelude::*;
 use stat_contract::{MethodRequest, Profile};
 use stat_data::testing::DatasetBuilder;
-use stat_methods_basics::dimred::{principal_components, principal_factors};
+use stat_methods_basics::dimred::{
+    canonical_correlations, classical_scaling, correspondence, percentile, principal_components,
+    principal_factors,
+};
 
 use crate::{assert_close, assert_printed, dataset, issues, numbers, run, table, texts};
 
@@ -30,6 +33,10 @@ const RAPE: [f64; 50] = [
 ];
 
 const PCA: &str = "general.dimred.pca";
+const CCA: &str = "general.dimred.cca";
+const CORRESPONDENCE: &str = "general.dimred.correspondence";
+const MDS: &str = "general.dimred.mds";
+const PARALLEL: &str = "general.dimred.parallel_analysis";
 const EFA: &str = "general.dimred.efa";
 const VARIABLES: [&str; 4] = ["Murder", "Assault", "UrbanPop", "Rape"];
 
@@ -478,4 +485,252 @@ proptest! {
             prop_assert!((total_after - total_before).abs() <= 1e-9);
         }
     }
+}
+
+fn cca_request(first: &[&str], second: &[&str]) -> MethodRequest {
+    MethodRequest::new(CCA, "ds-1")
+        .with_role("first_set", first)
+        .with_role("second_set", second)
+}
+
+/// Canonical correlations on USArrests, recomputed with NumPy 2.4.6 by the
+/// eigenvalue route; loadings and weights by the whitening route.
+#[test]
+fn cca_usarrests() {
+    let found = canonical_correlations(&[&MURDER, &ASSAULT], &[&URBANPOP, &RAPE]);
+    assert_close(found.correlations[0], 0.6683860048360708, 1e-9);
+    assert_close(found.correlations[1], 0.27365477256136034, 1e-9);
+    assert_close(found.loadings_first[0][0], 0.8590589459493839, 1e-9);
+    assert_close(found.loadings_first[1][0], 0.9946997301783093, 1e-9);
+    // Second root of the second set is sign-flipped by the orientation rule.
+    assert_close(found.loadings_second[0][1], 0.936853345782217, 1e-9);
+    assert_close(found.weights_first[0][0], 0.17208940671540876, 1e-9);
+
+    let data = usarrests();
+    let result = run(
+        &data,
+        &cca_request(&["Murder", "Assault"], &["UrbanPop", "Rape"]),
+    );
+    let canonical = table(&result, "canonical");
+    assert_close(
+        numbers(canonical, "correlation")[0],
+        0.6683860048360708,
+        1e-9,
+    );
+    assert_close(
+        numbers(canonical, "squared")[0],
+        0.6683860048360708 * 0.6683860048360708,
+        1e-9,
+    );
+    let loadings = table(&result, "loadings");
+    assert_eq!(texts(loadings, "variable"), VARIABLES);
+    assert_close(numbers(loadings, "canonical1")[1], 0.9946997301783093, 1e-9);
+    assert_close(numbers(loadings, "canonical1")[3], 0.9977796968939148, 1e-9);
+    assert_close(numbers(loadings, "canonical2")[2], 0.936853345782217, 1e-9);
+    let weights = table(&result, "weights");
+    assert_close(numbers(weights, "canonical1")[0], 0.17208940671540876, 1e-9);
+}
+
+/// One variable per set: the canonical correlation is the absolute Pearson value.
+#[test]
+fn cca_single_variables() {
+    let found = canonical_correlations(&[&MURDER], &[&ASSAULT]);
+    assert_close(found.correlations[0], 0.8018733117249398, 1e-9);
+    let data = usarrests();
+    let result = run(&data, &cca_request(&["Murder"], &["Assault"]));
+    let canonical = table(&result, "canonical");
+    assert_eq!(numbers(canonical, "correlation").len(), 1);
+    assert_close(
+        numbers(canonical, "correlation")[0],
+        0.8018733117249398,
+        1e-9,
+    );
+}
+
+/// A constant variable in either set leaves the correlations undefined.
+#[test]
+fn cca_undefined_cases() {
+    let data = dataset(
+        DatasetBuilder::new()
+            .numeric("a", &[1.0, 2.0, 3.0, 4.0])
+            .numeric("b", &[2.0, 2.0, 2.0, 2.0])
+            .numeric("c", &[3.0, 4.0, 5.0, 6.0]),
+    );
+    let result = run(&data, &cca_request(&["a", "b"], &["c"]));
+    let canonical = table(&result, "canonical");
+    assert!(numbers(canonical, "correlation")[0].is_nan());
+    assert!(numbers(canonical, "squared")[0].is_nan());
+}
+
+fn table_dataset(cells: &[&[f64]]) -> stat_data::Dataset {
+    let (mut rows, mut columns) = (Vec::new(), Vec::new());
+    for (i, line) in cells.iter().enumerate() {
+        for (j, &count) in line.iter().enumerate() {
+            for _ in 0..count as usize {
+                rows.push(format!("r{}", i + 1));
+                columns.push(format!("c{}", j + 1));
+            }
+        }
+    }
+    let row_refs: Vec<Option<&str>> = rows.iter().map(|s| Some(s.as_str())).collect();
+    let column_refs: Vec<Option<&str>> = columns.iter().map(|s| Some(s.as_str())).collect();
+    dataset(
+        DatasetBuilder::new()
+            .text("row", &row_refs)
+            .text("column", &column_refs),
+    )
+}
+
+fn correspondence_request() -> MethodRequest {
+    MethodRequest::new(CORRESPONDENCE, "ds-1")
+        .with_role("row", &["row"])
+        .with_role("column", &["column"])
+}
+
+/// A 3 x 3 table recomputed with NumPy 2.4.6; total inertia is chi-squared over n.
+#[test]
+fn correspondence_three_by_three() {
+    let counts = vec![
+        vec![10.0, 3.0, 5.0],
+        vec![4.0, 12.0, 2.0],
+        vec![6.0, 2.0, 14.0],
+    ];
+    let found = correspondence(&counts);
+    assert_close(found.singular_values[0], 0.5763916808803266, 1e-9);
+    assert_close(found.singular_values[1], 0.2889121360900787, 1e-9);
+    assert_close(found.inertia.iter().sum::<f64>(), 0.41569759216818036, 1e-9);
+    // Dimension 1 is flipped by the orientation rule (largest row coordinate first).
+    assert_close(found.row_coordinates[1][0], 0.8238142183008729, 1e-9);
+    assert_close(found.row_coordinates[0][1], 0.4238311813970912, 1e-9);
+    assert_close(found.col_coordinates[1][0], 0.8500669809921971, 1e-9);
+
+    let data = table_dataset(&[&[10.0, 3.0, 5.0], &[4.0, 12.0, 2.0], &[6.0, 2.0, 14.0]]);
+    let result = run(&data, &correspondence_request());
+    let inertia = table(&result, "inertia");
+    assert_eq!(numbers(inertia, "dimension").len(), 2);
+    assert_close(
+        numbers(inertia, "singular_value")[0],
+        0.5763916808803266,
+        1e-9,
+    );
+    assert_close(
+        numbers(inertia, "proportion")[0],
+        0.3322273697880482 / 0.41569759216818036,
+        1e-9,
+    );
+    assert_close(numbers(inertia, "cumulative")[1], 1.0, 1e-9);
+    let rows = table(&result, "rows");
+    assert_eq!(texts(rows, "category"), ["r1", "r2", "r3"]);
+    assert_close(numbers(rows, "mass")[2], 0.3793103448275862, 1e-9);
+    assert_close(numbers(rows, "dimension1")[1], 0.8238142183008729, 1e-9);
+    let columns = table(&result, "columns");
+    assert_eq!(texts(columns, "category"), ["c1", "c2", "c3"]);
+    assert_close(numbers(columns, "dimension1")[1], 0.8500669809921971, 1e-9);
+}
+
+/// One non-empty row leaves the table without an analysis.
+#[test]
+fn correspondence_undefined_cases() {
+    let data = table_dataset(&[&[4.0, 6.0, 0.0], &[0.0, 0.0, 0.0], &[0.0, 0.0, 0.0]]);
+    let result = run(&data, &correspondence_request());
+    let inertia = table(&result, "inertia");
+    assert!(numbers(inertia, "singular_value").is_empty());
+    let rows = table(&result, "rows");
+    assert_eq!(texts(rows, "category"), ["r1"]);
+    assert!(numbers(rows, "mass")[0].is_nan());
+}
+
+/// Classical scaling of the first eight USArrests cases, recomputed with NumPy 2.4.6.
+#[test]
+fn mds_eight_cases() {
+    let columns: Vec<&[f64]> = vec![&MURDER[..8], &ASSAULT[..8], &URBANPOP[..8], &RAPE[..8]];
+    let found = classical_scaling(&columns);
+    let want = [
+        24461.109285066883,
+        1683.7727440612427,
+        649.4430262855869,
+        24.764944586294572,
+    ];
+    for (got, expected) in found.eigenvalues.iter().zip(&want) {
+        assert_close(*got, *expected, 1e-9);
+    }
+    assert_close(found.coordinates[6][0], 117.43238390790704, 1e-9);
+    // Dimension 2 is sign-flipped by the orientation rule.
+    assert_close(found.coordinates[1][1], 21.63648434139419, 1e-9);
+
+    let data = dataset(
+        DatasetBuilder::new()
+            .numeric("Murder", &MURDER[..8])
+            .numeric("Assault", &ASSAULT[..8])
+            .numeric("UrbanPop", &URBANPOP[..8])
+            .numeric("Rape", &RAPE[..8]),
+    );
+    let result = run(&data, &variables_request(MDS, &VARIABLES));
+    let coordinates = table(&result, "coordinates");
+    assert_eq!(numbers(coordinates, "case").len(), 8);
+    assert_close(
+        numbers(coordinates, "dimension1")[6],
+        117.43238390790704,
+        1e-9,
+    );
+    let eigenvalues = table(&result, "eigenvalues");
+    assert_close(
+        numbers(eigenvalues, "eigenvalue")[0],
+        24461.109285066883,
+        1e-9,
+    );
+}
+
+/// Collinear cases scale onto one dimension at their signed distances from the centre.
+#[test]
+fn mds_recovers_a_line() {
+    let found = classical_scaling(&[&[0.0, 1.0, 2.0, 3.0][..], &[0.0, 2.0, 4.0, 6.0][..]]);
+    assert_eq!(found.coordinates[0].len(), 1);
+    assert_close(found.coordinates[0][0].abs(), 3.3541019662496847, 1e-9);
+    assert_close(found.coordinates[1][0].abs(), 1.118033988749895, 1e-9);
+}
+
+/// The percentile by linear interpolation between the closest ranks.
+#[test]
+fn percentile_interpolates() {
+    assert_close(percentile(&[1.0, 2.0, 3.0, 4.0], 95.0), 3.85, 1e-12);
+    assert_close(percentile(&[4.0, 1.0, 3.0, 2.0], 50.0), 2.5, 1e-12);
+    assert!(percentile(&[], 95.0).is_nan());
+}
+
+/// Parallel analysis on USArrests: data eigenvalues are the PCA ones, the simulated
+/// means sum to the number of variables, and seeded runs agree exactly.
+#[test]
+fn parallel_analysis_usarrests() {
+    let data = usarrests();
+    let request = variables_request(PARALLEL, &VARIABLES).with_option("replicates", 40);
+    let result = run(&data, &request);
+    let eigenvalues = table(&result, "eigenvalues");
+    assert_close(
+        numbers(eigenvalues, "eigenvalue")[0],
+        2.480241579149493,
+        1e-9,
+    );
+    let means = numbers(eigenvalues, "random_mean");
+    assert_close(means.iter().sum::<f64>(), 4.0, 1e-9);
+    assert!(means[0] > 1.0 && means[0] < 2.0);
+    let limits = numbers(eigenvalues, "random_limit");
+    assert!(limits[0] > means[0] && limits[0] < 3.0);
+    assert!(numbers(eigenvalues, "difference")[0] > 0.0);
+    let again = run(&data, &request);
+    assert_eq!(numbers(table(&again, "eigenvalues"), "random_mean"), means);
+}
+
+/// Requests that cannot form the analyses are validation errors.
+#[test]
+fn new_methods_validation() {
+    let data = usarrests();
+    assert!(!issues(&data, &variables_request(MDS, &["Murder"])).is_empty());
+    assert!(!issues(&data, &variables_request(PARALLEL, &["Murder"])).is_empty());
+    assert!(!issues(&data, &cca_request(&["Murder"], &["Murder"])).is_empty());
+    assert!(!issues(&data, &cca_request(&["Murder", "Murder"], &["Rape"])).is_empty());
+    let same = MethodRequest::new(CORRESPONDENCE, "ds-1")
+        .with_role("row", &["Murder"])
+        .with_role("column", &["Murder"]);
+    assert!(!issues(&data, &same).is_empty());
 }
