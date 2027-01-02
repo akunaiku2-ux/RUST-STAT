@@ -1,19 +1,11 @@
-mod host;
-mod model;
-
-#[cfg(target_os = "windows")]
-mod native;
-
 use std::process::ExitCode;
 
-#[cfg(target_os = "windows")]
-use native::WinsafeHost as PlatformHost;
-
 #[cfg(not(target_os = "windows"))]
-use host::UnavailableHost as PlatformHost;
-
-use host::run_with_host;
-use model::{Counter, view_text};
+use winsafe_prototype::host::UnavailableHost as PlatformHost;
+#[cfg(target_os = "windows")]
+use winsafe_prototype::native::WinsafeHost as PlatformHost;
+use winsafe_prototype::host::run_with_host;
+use winsafe_prototype::model::{Counter, view_text};
 
 fn main() -> ExitCode {
     match run_with_host(&mut PlatformHost, Counter::default()) {
