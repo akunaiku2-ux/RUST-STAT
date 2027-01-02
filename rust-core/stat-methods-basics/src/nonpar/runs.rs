@@ -248,26 +248,22 @@ impl Method for RunsTest {
 
         let mut lead_columns = split_columns(&cx.data);
         lead_columns.push(Column::text("variable", w("Variabel", "Variable")));
-        let mut tests = table(
-            "tests",
-            w("Uji runs", "Runs test"),
-            &lead_columns,
-        )
-        .column(Column::int("runs", w("Run", "Runs")))
-        .column(Column::int("above", w("Di atas potongan", "Above cut")))
-        .column(Column::int("below", w("Di bawah potongan", "Below cut")))
-        .column(Column::int(
-            "equal",
-            w("Sama dengan potongan", "Equal to cut"),
-        ))
-        .column(Column::num(
-            "expected",
-            w("Run harapan", "Expected runs"),
-            2,
-        ))
-        .column(Column::num("z", w("z", "z"), 3))
-        .column(Column::p("p", w("p", "p")))
-        .column(Column::text("basis", w("Dasar p", "p basis")));
+        let mut tests = table("tests", w("Uji runs", "Runs test"), &lead_columns)
+            .column(Column::int("runs", w("Run", "Runs")))
+            .column(Column::int("above", w("Di atas potongan", "Above cut")))
+            .column(Column::int("below", w("Di bawah potongan", "Below cut")))
+            .column(Column::int(
+                "equal",
+                w("Sama dengan potongan", "Equal to cut"),
+            ))
+            .column(Column::num(
+                "expected",
+                w("Run harapan", "Expected runs"),
+                2,
+            ))
+            .column(Column::num("z", w("z", "z"), 3))
+            .column(Column::p("p", w("p", "p")))
+            .column(Column::text("basis", w("Dasar p", "p basis")));
         tests.note(w(
             "Nilai yang sama dengan potongan dibuang dari urutan; p eksak adalah dua kali \
              ekor terkecil distribusi run eksak bila terhitung, selain itu p asimtotik \

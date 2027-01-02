@@ -168,16 +168,10 @@ fn split_weights(rem1: usize, rem2: usize, t: usize) -> Vec<f64> {
     }
     let mut current = 1.0f64;
     weights[lo] = current;
-    for (offset, slot) in weights
-        .iter_mut()
-        .skip(lo + 1)
-        .take(hi - lo)
-        .enumerate()
-    {
+    for (offset, slot) in weights.iter_mut().skip(lo + 1).take(hi - lo).enumerate() {
         let a = lo + offset;
-        current *= (rem1 - a) as f64 / (a + 1) as f64
-            * (t - a) as f64
-            / (rem2 - (t - a) + 1) as f64;
+        current *=
+            (rem1 - a) as f64 / (a + 1) as f64 * (t - a) as f64 / (rem2 - (t - a) + 1) as f64;
         *slot = current;
     }
     weights
