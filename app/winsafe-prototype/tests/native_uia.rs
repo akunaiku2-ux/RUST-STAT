@@ -14,7 +14,7 @@ fn real_binary_verifies_native_uia() -> Result<(), String> {
     match native_uia_driver::verify_real_binary() {
         Ok(_) => Ok(()),
         Err(error) => {
-            eprintln!("A009_WINSAFE_UIA_ERROR {error}");
+            println!("A009_WINSAFE_UIA_ERROR {error}");
             Err(error)
         }
     }

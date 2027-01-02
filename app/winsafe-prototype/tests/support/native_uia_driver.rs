@@ -704,6 +704,7 @@ fn focus_invoke_and_wait(
     key: &str,
     after_requirements: &[Requirement],
 ) -> Result<(Snapshot, ElementRecord), String> {
+    println!("A009_WINSAFE_UIA_ACTION key={key} stage=focus_requested pid={}", child.id());
     focus_element(before, key)?;
     let focused = wait_for_focus(
         child,
@@ -718,7 +719,9 @@ fn focus_invoke_and_wait(
         .get(key)
         .cloned()
         .ok_or_else(|| format!("focused UIA element {key} disappeared"))?;
+    println!("A009_WINSAFE_UIA_ACTION key={key} stage=focus_verified pid={}", child.id());
     invoke_element(&focused, key)?;
+    println!("A009_WINSAFE_UIA_ACTION key={key} stage=invoke_returned pid={}", child.id());
     let after = wait_for_snapshot(
         child,
         automation,
@@ -727,6 +730,7 @@ fn focus_invoke_and_wait(
         after_requirements,
         ACTION_TIMEOUT,
     )?;
+    println!("A009_WINSAFE_UIA_ACTION key={key} stage=snapshot_verified pid={}", child.id());
     Ok((after, focus_record))
 }
 
