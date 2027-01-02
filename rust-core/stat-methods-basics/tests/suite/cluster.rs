@@ -508,9 +508,7 @@ fn gmm_single_and_undefined() {
     let flat = [1.0, 1.0, 1.0, 1.0];
     let small_y = [0.0, 0.0, 1.0, 1.0];
     let constant: Vec<&[f64]> = vec![&flat, &small_y];
-    assert!(gmm(&constant, 2, true, Covariance::Full)
-        .means
-        .is_empty());
+    assert!(gmm(&constant, 2, true, Covariance::Full).means.is_empty());
 }
 
 #[test]
@@ -526,10 +524,7 @@ fn gmm_method_tables() {
         -17.1578390867992,
         1e-9,
     );
-    assert_eq!(
-        numbers(table(&found, "components"), "size"),
-        vec![4.0, 4.0]
-    );
+    assert_eq!(numbers(table(&found, "components"), "size"), vec![4.0, 4.0]);
     let clusters = numbers(table(&found, "assignments"), "cluster");
     assert!(clusters[0] == clusters[3] && clusters[4] == clusters[7]);
     assert_ne!(clusters[0], clusters[4]);
@@ -545,10 +540,7 @@ fn dbscan_fixture() {
     assert_eq!(found.clusters, 2);
     assert_eq!(found.noise, 1);
     assert_eq!(found.core_count, 6);
-    assert_eq!(
-        found.core,
-        vec![true, true, true, true, true, true, false]
-    );
+    assert_eq!(found.core, vec![true, true, true, true, true, true, false]);
     let sparse = dbscan(&columns, 2.6, 5, false);
     assert_eq!(sparse.clusters, 0);
     assert!(sparse.assignments.iter().all(|&label| label == -1));
@@ -593,12 +585,16 @@ fn pam_fixtures() {
     let manhattan_found = kmedoids_pam(&line, 2, Distance::Manhattan, false);
     assert_eq!(manhattan_found.medoids, vec![1, 4]);
     assert_close(manhattan_found.total, 4.0, 1e-12);
-    assert!(kmedoids_pam(&line, 0, Distance::Euclidean, false)
-        .medoids
-        .is_empty());
-    assert!(kmedoids_pam(&line, 7, Distance::Euclidean, false)
-        .medoids
-        .is_empty());
+    assert!(
+        kmedoids_pam(&line, 0, Distance::Euclidean, false)
+            .medoids
+            .is_empty()
+    );
+    assert!(
+        kmedoids_pam(&line, 7, Distance::Euclidean, false)
+            .medoids
+            .is_empty()
+    );
     let six: Vec<&[f64]> = vec![&SIX_X, &SIX_Y];
     let six_found = kmedoids_pam(&six, 2, Distance::Euclidean, false);
     assert_eq!(six_found.medoids, vec![0, 4]);
@@ -612,11 +608,7 @@ fn pam_method_tables() {
     let data = dataset(DatasetBuilder::new().numeric("x", &LINE));
     let found = run(&data, &variables_request(PAM, &["x"]));
     assert_eq!(numbers(table(&found, "medoids"), "case"), vec![2.0, 5.0]);
-    assert_close(
-        numbers(table(&found, "summary"), "total")[0],
-        4.0,
-        1e-12,
-    );
+    assert_close(numbers(table(&found, "summary"), "total")[0], 4.0, 1e-12);
     assert_eq!(
         numbers(table(&found, "assignments"), "cluster"),
         vec![1.0, 1.0, 1.0, 2.0, 2.0, 2.0]
@@ -643,12 +635,16 @@ fn silhouette_fixtures() {
     let single_columns: Vec<&[f64]> = vec![&single_x, &single_y];
     let singletons = silhouette(&single_columns, &[0, 0, 1], Distance::Euclidean, false);
     assert_close(singletons.values[2], 0.0, 1e-12);
-    assert!(silhouette(&columns, &[0, 0, 0, 0], Distance::Euclidean, false)
-        .values
-        .is_empty());
-    assert!(silhouette(&columns, &[0, 0, 1], Distance::Euclidean, false)
-        .values
-        .is_empty());
+    assert!(
+        silhouette(&columns, &[0, 0, 0, 0], Distance::Euclidean, false)
+            .values
+            .is_empty()
+    );
+    assert!(
+        silhouette(&columns, &[0, 0, 1], Distance::Euclidean, false)
+            .values
+            .is_empty()
+    );
 }
 
 #[test]

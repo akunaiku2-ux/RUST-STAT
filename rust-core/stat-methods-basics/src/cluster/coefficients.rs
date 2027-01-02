@@ -617,25 +617,22 @@ fn covariance_factor(covariance: &[Vec<f64>]) -> Option<(Cholesky, f64)> {
             .iter()
             .enumerate()
             .flat_map(|(a, row)| {
-                row.iter().enumerate().map(move |(b, value)| {
-                    if a == b {
-                        value + ridge
-                    } else {
-                        *value
-                    }
-                })
+                row.iter().enumerate().map(
+                    move |(b, value)| {
+                        if a == b { value + ridge } else { *value }
+                    },
+                )
             })
             .collect();
-        if let Ok(matrix) = Matrix::from_rows(width, width, &flat) {
-            if let Ok(factor) = Cholesky::new(&matrix) {
-                let lower = factor.l();
-                let logdet = 2.0
-                    * (0..width)
-                        .map(|j| lower[(j, j)].ln())
-                        .sum::<f64>();
-                return Some((factor, logdet));
-            }
-        }
+        let Ok(matrix) = Matrix::from_rows(width, width, &flat) else {
+            continue;
+        };
+        let Ok(factor) = Cholesky::new(&matrix) else {
+            continue;
+        };
+        let lower = factor.l();
+        let logdet = 2.0 * (0..width).map(|j| libm::log(lower[(j, j)])).sum::<f64>();
+        return Some((factor, logdet));
     }
     None
 }
@@ -657,7 +654,7 @@ fn log_density(point: &[f64], mean: &[f64], factor: &Cholesky, logdet: f64) -> f
         .map(|(value, solution)| value * solution)
         .sum();
     let width = diff.len() as f64;
-    -0.5 * (width * (2.0 * std::f64::consts::PI).ln() + logdet + mahalanobis)
+    -0.5 * (width * libm::log(2.0 * std::f64::consts::PI) + logdet + mahalanobis)
 }
 
 /// Component covariance from responsibility weights.
@@ -714,19 +711,22 @@ fn fitted_covariance(
             }
         }
         Covariance::Diagonal => {
-            for a in 0..width {
-                cov[a][a] /= weight_sum;
+            for (a, row) in cov.iter_mut().enumerate() {
+                row[a] /= weight_sum;
             }
         }
         Covariance::Spherical => {
             let variance = squared_sum / weight_sum / width.max(1) as f64;
-            for a in 0..width {
-                cov[a][a] = variance;
+            for (a, row) in cov.iter_mut().enumerate() {
+                row[a] = variance;
             }
         }
     }
     cov
 }
+
+/// Covariance matrix of every component.
+type ComponentCovariances = Vec<Vec<Vec<f64>>>;
 
 /// Maximisation step: weights, means, and covariances from responsibilities.
 /// A component with no responsibility keeps its previous mean and covariance.
@@ -736,7 +736,7 @@ fn m_step(
     kind: Covariance,
     prev_means: &[Vec<f64>],
     prev_covs: &[Vec<Vec<f64>>],
-) -> (Vec<f64>, Vec<Vec<f64>>, Vec<Vec<Vec<f64>>>) {
+) -> (Vec<f64>, Vec<Vec<f64>>, ComponentCovariances) {
     let n = points.len();
     let clusters = prev_means.len();
     let mut weights = vec![0.0; clusters];
@@ -784,7 +784,7 @@ fn e_step(
         let logs: Vec<f64> = (0..clusters)
             .map(|j| match &factors[j] {
                 Some((factor, logdet)) if weights[j] > 0.0 => {
-                    weights[j].ln() + log_density(point, &means[j], factor, *logdet)
+                    libm::log(weights[j]) + log_density(point, &means[j], factor, *logdet)
                 }
                 _ => f64::NEG_INFINITY,
             })
@@ -795,9 +795,9 @@ fn e_step(
             log_likelihood = f64::NEG_INFINITY;
             continue;
         }
-        let scaled: Vec<f64> = logs.iter().map(|log| (log - peak).exp()).collect();
+        let scaled: Vec<f64> = logs.iter().map(|log| libm::exp(log - peak)).collect();
         let total: f64 = scaled.iter().sum();
-        log_likelihood += peak + total.ln();
+        log_likelihood += peak + libm::log(total);
         resp.push(scaled.iter().map(|value| value / total).collect());
     }
     (resp, log_likelihood)
@@ -808,12 +808,7 @@ fn e_step(
 /// solution; `standardize` z-scores the variables first. The result is empty
 /// when there are no variables, no cases, `clusters` is 0 or exceeds the
 /// cases, or standardisation meets a constant variable.
-pub fn gmm(
-    columns: &[&[f64]],
-    clusters: usize,
-    standardize: bool,
-    kind: Covariance,
-) -> Gmm {
+pub fn gmm(columns: &[&[f64]], clusters: usize, standardize: bool, kind: Covariance) -> Gmm {
     let n = columns.first().map_or(0, |column| column.len());
     if columns.is_empty() || n == 0 || clusters == 0 || clusters > n {
         return Gmm::empty();
@@ -907,7 +902,7 @@ pub fn gmm(
         assignments: assignments.iter().map(|&c| relabel[c]).collect(),
         probabilities,
         log_likelihood,
-        bic: -2.0 * log_likelihood + parameters * (n as f64).ln(),
+        bic: -2.0 * log_likelihood + parameters * libm::log(n as f64),
         aic: -2.0 * log_likelihood + 2.0 * parameters,
         iterations,
         converged,
@@ -948,19 +943,9 @@ impl Dbscan {
 /// The result is empty when there are no variables, no cases, the radius is
 /// not positive and finite, `min_points` is 0, or standardisation meets a
 /// constant variable.
-pub fn dbscan(
-    columns: &[&[f64]],
-    epsilon: f64,
-    min_points: usize,
-    standardize: bool,
-) -> Dbscan {
+pub fn dbscan(columns: &[&[f64]], epsilon: f64, min_points: usize, standardize: bool) -> Dbscan {
     let n = columns.first().map_or(0, |column| column.len());
-    if columns.is_empty()
-        || n == 0
-        || min_points == 0
-        || !epsilon.is_finite()
-        || epsilon <= 0.0
-    {
+    if columns.is_empty() || n == 0 || min_points == 0 || !epsilon.is_finite() || epsilon <= 0.0 {
         return Dbscan::empty();
     }
     let points = points_of(columns);
@@ -980,14 +965,15 @@ pub fn dbscan(
             points
                 .iter()
                 .enumerate()
-                .filter(|(j, other)| {
-                    *j == i || squared_distance(point, other) <= limit
-                })
+                .filter(|(j, other)| *j == i || squared_distance(point, other) <= limit)
                 .map(|(j, _)| j)
                 .collect()
         })
         .collect();
-    let core: Vec<bool> = neighbours.iter().map(|set| set.len() >= min_points).collect();
+    let core: Vec<bool> = neighbours
+        .iter()
+        .map(|set| set.len() >= min_points)
+        .collect();
     let core_count = core.iter().filter(|&&value| value).count();
     let mut labels: Vec<Option<i64>> = vec![None; n];
     let mut expanded = vec![false; n];

@@ -18,8 +18,8 @@ use stat_report::{Cell, Column, Words};
 
 use crate::descriptives::table;
 use crate::frame::{
-    Values, check_numeric, groups, level_name, numeric_slot, result_of, split_cells,
-    split_columns, unknown, variable, w,
+    Values, check_numeric, groups, level_name, numeric_slot, result_of, split_cells, split_columns,
+    unknown, variable, w,
 };
 
 const VARIABLES: &str = "variables";
@@ -265,11 +265,11 @@ fn build_cases(
             for (row, code) in part.codes.iter().enumerate() {
                 complete[row] &= code.is_some();
             }
-            for (row, code) in part.codes.iter().enumerate() {
-                if group.weight(row) != 0.0 && complete[row] {
-                    if let Some(code) = code {
-                        partition_codes.push(*code);
-                    }
+            for (row, code) in part.codes.iter().copied().enumerate() {
+                if let Some(code) =
+                    code.filter(|_| group.weight(row) != 0.0 && complete[row])
+                {
+                    partition_codes.push(code);
                 }
             }
         }
@@ -794,8 +794,13 @@ impl Method for GmmMethod {
         .with_profiles(&PROFILES)
         .with_slot(numeric_slot(VARIABLES, "Variabel", "Variables"))
         .with_option(
-            stat_contract::OptionSpec::integer(CLUSTERS, "Jumlah komponen", "Number of components", 2)
-                .with_range(Some(1.0), None),
+            stat_contract::OptionSpec::integer(
+                CLUSTERS,
+                "Jumlah komponen",
+                "Number of components",
+                2,
+            )
+            .with_range(Some(1.0), None),
         )
         .with_option(stat_contract::OptionSpec::boolean(
             STANDARDIZE,
@@ -863,14 +868,10 @@ impl Method for GmmMethod {
             .column(Column::int("iterations", w("Iterasi", "Iterations")))
             .column(Column::text("converged", w("Konvergen", "Converged")));
 
-        let mut components = table(
-            "components",
-            w("Komponen", "Components"),
-            &scale_lead(cx),
-        )
-        .column(Column::int("cluster", w("Komponen", "Component")))
-        .column(Column::num("weight", w("Bobot", "Weight"), 4))
-        .column(Column::int("size", w("Ukuran", "Size")));
+        let mut components = table("components", w("Komponen", "Components"), &scale_lead(cx))
+            .column(Column::int("cluster", w("Komponen", "Component")))
+            .column(Column::num("weight", w("Bobot", "Weight"), 4))
+            .column(Column::int("size", w("Ukuran", "Size")));
 
         let mut means = table("means", w("Mean komponen", "Component means"), &scale_lead(cx))
             .column(Column::int("cluster", w("Komponen", "Component")));
@@ -926,11 +927,7 @@ impl Method for GmmMethod {
                     converged,
                 ],
             ));
-            let rows = if available {
-                found.means.len()
-            } else {
-                wanted
-            };
+            let rows = if available { found.means.len() } else { wanted };
             let mut sizes = vec![0usize; rows];
             for &assignment in &found.assignments {
                 if assignment < rows {
@@ -942,10 +939,7 @@ impl Method for GmmMethod {
                     data,
                     vec![
                         Cell::Number((j + 1) as f64),
-                        cell(
-                            found.weights.get(j).copied().unwrap_or(f64::NAN),
-                            &blocked,
-                        ),
+                        cell(found.weights.get(j).copied().unwrap_or(f64::NAN), &blocked),
                         cell(sizes.get(j).copied().unwrap_or(0) as f64, &blocked),
                     ],
                 ));
@@ -1010,13 +1004,8 @@ impl Method for DbscanMethod {
                 .with_range(Some(0.0), None),
         )
         .with_option(
-            stat_contract::OptionSpec::integer(
-                MIN_POINTS,
-                "Minimum titik",
-                "Minimum points",
-                5,
-            )
-            .with_range(Some(1.0), None),
+            stat_contract::OptionSpec::integer(MIN_POINTS, "Minimum titik", "Minimum points", 5)
+                .with_range(Some(1.0), None),
         )
         .with_option(stat_contract::OptionSpec::boolean(
             STANDARDIZE,
@@ -1037,17 +1026,18 @@ impl Method for DbscanMethod {
 
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
         let mut report = validate_variables(cx, request);
-        if let Some(epsilon) = request.option_f64(EPSILON) {
-            if !epsilon.is_finite() || epsilon <= 0.0 {
-                report.push(
-                    Issue::error(
-                        ErrorCode::InvalidRequest,
-                        "radius epsilon harus positif",
-                        "the radius epsilon must be positive",
-                    )
-                    .with_slot(EPSILON),
-                );
-            }
+        if request
+            .option_f64(EPSILON)
+            .is_some_and(|epsilon| !epsilon.is_finite() || epsilon <= 0.0)
+        {
+            report.push(
+                Issue::error(
+                    ErrorCode::InvalidRequest,
+                    "radius epsilon harus positif",
+                    "the radius epsilon must be positive",
+                )
+                .with_slot(EPSILON),
+            );
         }
         if request.option_i64(MIN_POINTS).unwrap_or(5) < 1 {
             report.push(
@@ -1124,11 +1114,7 @@ impl Method for DbscanMethod {
                 };
                 assignments.row(row_of(
                     data,
-                    vec![
-                        Cell::Number((case + 1) as f64),
-                        cluster,
-                        kind_cell,
-                    ],
+                    vec![Cell::Number((case + 1) as f64), cluster, kind_cell],
                 ));
             }
         }
@@ -1273,10 +1259,7 @@ impl Method for KmedoidsPamMethod {
                                 .map_or(f64::NAN, |&case| (case + 1) as f64),
                             &blocked,
                         ),
-                        cell(
-                            found.sizes.get(j).copied().unwrap_or(0) as f64,
-                            &blocked,
-                        ),
+                        cell(found.sizes.get(j).copied().unwrap_or(0) as f64, &blocked),
                     ],
                 ));
             }
@@ -1323,11 +1306,7 @@ impl Method for SilhouetteMethod {
         )
         .with_profiles(&PROFILES)
         .with_slot(numeric_slot(VARIABLES, "Variabel", "Variables"))
-        .with_slot(crate::crosstabs::slot(
-            PARTITION,
-            "Partisi",
-            "Partition",
-        ))
+        .with_slot(crate::crosstabs::slot(PARTITION, "Partisi", "Partition"))
         .with_option(stat_contract::OptionSpec::choice(
             DISTANCE,
             "Jarak",
@@ -1365,18 +1344,19 @@ impl Method for SilhouetteMethod {
                 .with_slot(PARTITION),
             );
         }
-        if let Some(first) = parts.first() {
-            if request.role(VARIABLES).iter().any(|name| name == first) {
-                report.push(
-                    Issue::error(
-                        ErrorCode::InvalidRequest,
-                        "variabel partisi harus berbeda dari variabel analisis",
-                        "the partition variable must differ from the analysis variables",
-                    )
-                    .with_slot(PARTITION)
-                    .with_column(first),
-                );
-            }
+        if let Some(first) = parts
+            .first()
+            .filter(|first| request.role(VARIABLES).iter().any(|name| name == *first))
+        {
+            report.push(
+                Issue::error(
+                    ErrorCode::InvalidRequest,
+                    "variabel partisi harus berbeda dari variabel analisis",
+                    "the partition variable must differ from the analysis variables",
+                )
+                .with_slot(PARTITION)
+                .with_column(first),
+            );
         }
         report
     }
@@ -1388,12 +1368,7 @@ impl Method for SilhouetteMethod {
     ) -> Result<MethodResult, EngineError> {
         let mut result = result_of(self.descriptor());
         let partition_name = request.role(PARTITION).first().cloned();
-        let groups_data = build_cases(
-            cx,
-            &mut result,
-            request,
-            partition_name.as_deref(),
-        )?;
+        let groups_data = build_cases(cx, &mut result, request, partition_name.as_deref())?;
         let distance = distance_option(request);
         let standardize = standardize_option(request);
         result.push(cases_table(cx, &groups_data));
@@ -1409,7 +1384,11 @@ impl Method for SilhouetteMethod {
         let mut clusters = table("clusters", w("Kelompok", "Clusters"), &scale_lead(cx))
             .column(Column::text("partition", w("Kelompok", "Cluster")))
             .column(Column::int("size", w("Ukuran", "Size")))
-            .column(Column::num("mean", w("Siluet rata-rata", "Mean silhouette"), 4));
+            .column(Column::num(
+                "mean",
+                w("Siluet rata-rata", "Mean silhouette"),
+                4,
+            ));
 
         let mut assignments = table(
             "assignments",
@@ -1418,21 +1397,12 @@ impl Method for SilhouetteMethod {
         )
         .column(Column::int("case", w("Kasus", "Case")))
         .column(Column::text("partition", w("Kelompok", "Cluster")))
-        .column(Column::num(
-            "silhouette",
-            w("Siluet", "Silhouette"),
-            4,
-        ));
+        .column(Column::num("silhouette", w("Siluet", "Silhouette"), 4));
 
         for data in &groups_data {
             cx.check_cancelled()?;
             let found = if data.n >= 2 {
-                silhouette(
-                    &data.refs(),
-                    &data.partition,
-                    distance,
-                    standardize,
-                )
+                silhouette(&data.refs(), &data.partition, distance, standardize)
             } else {
                 Silhouette::empty()
             };
@@ -1456,11 +1426,7 @@ impl Method for SilhouetteMethod {
                     cell(found.overall, &blocked),
                 ],
             ));
-            let shown: &[usize] = if available {
-                &found.labels
-            } else {
-                &present
-            };
+            let shown: &[usize] = if available { &found.labels } else { &present };
             for (position, &label) in shown.iter().enumerate() {
                 let name = data
                     .partition_names
