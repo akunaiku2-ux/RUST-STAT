@@ -83,7 +83,10 @@ impl WindowDC {
         // SAFETY: hwnd was returned by UIA and validated against the expected child PID and bounds.
         let dc = unsafe { GetDC(Some(hwnd)) };
         if dc.0.is_null() {
-            return Err(format!("GetDC returned null for canvas HWND {}", hwnd.0 as usize));
+            return Err(format!(
+                "GetDC returned null for canvas HWND {}",
+                hwnd.0 as usize
+            ));
         }
         Ok(Self { hwnd, dc })
     }
@@ -127,7 +130,9 @@ impl Bitmap {
         // SAFETY: window is live and dimensions were positively validated and fit i32.
         let bitmap = unsafe { CreateCompatibleBitmap(window, width, height) };
         if bitmap.0.is_null() {
-            return Err(format!("CreateCompatibleBitmap({width}x{height}) returned null"));
+            return Err(format!(
+                "CreateCompatibleBitmap({width}x{height}) returned null"
+            ));
         }
         Ok(Self(bitmap))
     }
@@ -232,17 +237,20 @@ pub fn capture_canvas(
         ));
     }
     if width > MAX_CAPTURE_DIMENSION || height > MAX_CAPTURE_DIMENSION {
-        return Err(format!("capture dimensions {width}x{height} exceed the raster budget"));
+        return Err(format!(
+            "capture dimensions {width}x{height} exceed the raster budget"
+        ));
     }
     let width_i32 = i32::try_from(width).map_err(|_| "capture width exceeds i32".to_owned())?;
-    let height_i32 =
-        i32::try_from(height).map_err(|_| "capture height exceeds i32".to_owned())?;
+    let height_i32 = i32::try_from(height).map_err(|_| "capture height exceeds i32".to_owned())?;
     let buffer_len = (width as usize)
         .checked_mul(height as usize)
         .and_then(|pixels| pixels.checked_mul(4))
         .ok_or_else(|| "capture buffer length overflow".to_owned())?;
     if buffer_len > MAX_CAPTURE_BYTES {
-        return Err(format!("capture buffer {buffer_len} exceeds {MAX_CAPTURE_BYTES} bytes"));
+        return Err(format!(
+            "capture buffer {buffer_len} exceeds {MAX_CAPTURE_BYTES} bytes"
+        ));
     }
 
     let window = WindowDC::new(hwnd)?;
@@ -296,7 +304,9 @@ pub fn capture_canvas(
     let copied = u32::try_from(copied)
         .map_err(|_| format!("GetDIBits returned negative line count {copied}"))?;
     if copied != height {
-        return Err(format!("GetDIBits copied {copied} lines, expected {height}"));
+        return Err(format!(
+            "GetDIBits copied {copied} lines, expected {height}"
+        ));
     }
 
     let mut rgba = Vec::with_capacity(buffer_len);

@@ -704,7 +704,10 @@ fn focus_invoke_and_wait(
     key: &str,
     after_requirements: &[Requirement],
 ) -> Result<(Snapshot, ElementRecord), String> {
-    println!("A009_WINSAFE_UIA_ACTION key={key} stage=focus_requested pid={}", child.id());
+    println!(
+        "A009_WINSAFE_UIA_ACTION key={key} stage=focus_requested pid={}",
+        child.id()
+    );
     focus_element(before, key)?;
     let focused = wait_for_focus(
         child,
@@ -719,9 +722,15 @@ fn focus_invoke_and_wait(
         .get(key)
         .cloned()
         .ok_or_else(|| format!("focused UIA element {key} disappeared"))?;
-    println!("A009_WINSAFE_UIA_ACTION key={key} stage=focus_verified pid={}", child.id());
+    println!(
+        "A009_WINSAFE_UIA_ACTION key={key} stage=focus_verified pid={}",
+        child.id()
+    );
     invoke_element(&focused, key)?;
-    println!("A009_WINSAFE_UIA_ACTION key={key} stage=invoke_returned pid={}", child.id());
+    println!(
+        "A009_WINSAFE_UIA_ACTION key={key} stage=invoke_returned pid={}",
+        child.id()
+    );
     let after = wait_for_snapshot(
         child,
         automation,
@@ -730,7 +739,10 @@ fn focus_invoke_and_wait(
         after_requirements,
         ACTION_TIMEOUT,
     )?;
-    println!("A009_WINSAFE_UIA_ACTION key={key} stage=snapshot_verified pid={}", child.id());
+    println!(
+        "A009_WINSAFE_UIA_ACTION key={key} stage=snapshot_verified pid={}",
+        child.id()
+    );
     Ok((after, focus_record))
 }
 
@@ -879,7 +891,10 @@ fn inspect_child(
 ) -> Result<Inspection, String> {
     let process_id = child.id();
     let hwnd = wait_for_window(child, process_id)?;
-    println!("A009_WINSAFE_UIA_STAGE target={triple} stage=window_found pid={process_id} hwnd={}", hwnd.0 as usize);
+    println!(
+        "A009_WINSAFE_UIA_STAGE target={triple} stage=window_found pid={process_id} hwnd={}",
+        hwnd.0 as usize
+    );
     activate_window(child, hwnd, process_id)?;
     println!("A009_WINSAFE_UIA_STAGE target={triple} stage=window_foreground pid={process_id}");
     let com = ComApartment::new()?;
@@ -897,9 +912,15 @@ fn inspect_child(
         &count_zero,
         TREE_TIMEOUT,
     )?;
-    println!("A009_WINSAFE_UIA_STAGE target={triple} stage=initial_snapshot elements={}", initial.elements.len());
+    println!(
+        "A009_WINSAFE_UIA_STAGE target={triple} stage=initial_snapshot elements={}",
+        initial.elements.len()
+    );
     let initial_capture = wait_for_capture(child, &initial, process_id, None, "initial")?;
-    println!("A009_WINSAFE_UIA_STAGE target={triple} stage=initial_capture sha256={}", initial_capture.png_sha256());
+    println!(
+        "A009_WINSAFE_UIA_STAGE target={triple} stage=initial_capture sha256={}",
+        initial_capture.png_sha256()
+    );
 
     let (after_increment, increment_focus) = focus_invoke_and_wait(
         child,
@@ -918,7 +939,10 @@ fn inspect_child(
         Some(initial_capture.pixel_sha256()),
         "after_increment",
     )?;
-    println!("A009_WINSAFE_UIA_STAGE target={triple} stage=increment_capture sha256={}", increment_capture.png_sha256());
+    println!(
+        "A009_WINSAFE_UIA_STAGE target={triple} stage=increment_capture sha256={}",
+        increment_capture.png_sha256()
+    );
     let (after_decrement, decrement_focus) = focus_invoke_and_wait(
         child,
         &automation,
@@ -1157,8 +1181,8 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
             "UIA inspection failed: {error}; hosted_desktop={desktop_notes:?}; cleanup={cleanup:?}; {logs}"
         )
     })?;
-    let desktop_notes = desktop_notes
-        .map_err(|error| format!("hosted desktop monitor failed: {error}; {logs}"))?;
+    let desktop_notes =
+        desktop_notes.map_err(|error| format!("hosted desktop monitor failed: {error}; {logs}"))?;
     let clean_close = cleanup.map_err(|error| format!("UIA cleanup failed: {error}; {logs}"))?;
     if !clean_close {
         return Err(format!("prototype did not close cleanly after UIA; {logs}"));
@@ -1191,13 +1215,19 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
     });
     for (filename, capture) in &inspection.capture_files {
         let capture_path = evidence_dir.join(filename);
-        std::fs::write(&capture_path, capture.png_bytes()).map_err(|error| {
-            format!("write canvas capture {}: {error}", capture_path.display())
+        std::fs::write(&capture_path, capture.png_bytes())
+            .map_err(|error| format!("write canvas capture {}: {error}", capture_path.display()))?;
+        let stored = std::fs::read(&capture_path).map_err(|error| {
+            format!(
+                "read back canvas capture {}: {error}",
+                capture_path.display()
+            )
         })?;
-        let stored = std::fs::read(&capture_path)
-            .map_err(|error| format!("read back canvas capture {}: {error}", capture_path.display()))?;
         if sha256_hex(&stored) != capture.png_sha256() {
-            return Err(format!("canvas capture readback hash mismatch: {}", capture_path.display()));
+            return Err(format!(
+                "canvas capture readback hash mismatch: {}",
+                capture_path.display()
+            ));
         }
         println!(
             "A009_WINSAFE_CAPTURE file={filename} bytes={} png_sha256={} pixel_sha256={} nonblank={}",

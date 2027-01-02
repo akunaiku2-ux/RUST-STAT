@@ -116,9 +116,7 @@ impl Candidate {
             "Microsoft account" if self.rectangle.bottom == self.screen_height => {
                 Some(OccluderKind::Setup)
             }
-            "Start"
-                if self.rectangle.bottom.saturating_mul(2) >= self.screen_height =>
-            {
+            "Start" if self.rectangle.bottom.saturating_mul(2) >= self.screen_height => {
                 Some(OccluderKind::Start)
             }
             _ => None,
@@ -159,10 +157,7 @@ struct Attempt {
     clear_recorded: bool,
 }
 
-fn monitor_loop(
-    stop: Arc<AtomicBool>,
-    child_process_id: u32,
-) -> Result<Vec<String>, String> {
+fn monitor_loop(stop: Arc<AtomicBool>, child_process_id: u32) -> Result<Vec<String>, String> {
     let own_process_id = std::process::id();
     let mut attempts: BTreeMap<(usize, OccluderKind), Attempt> = BTreeMap::new();
     let mut notes = Vec::new();
@@ -214,9 +209,10 @@ fn monitor_loop(
                         }
                     }
                 }
-            } else if attempt.waiting_since.is_some_and(|since| since.elapsed() >= CLEAR_TIMEOUT)
-                || (attempt.waiting_since.is_none()
-                    && attempt.dismissals >= MAX_DISMISS_ATTEMPTS)
+            } else if attempt
+                .waiting_since
+                .is_some_and(|since| since.elapsed() >= CLEAR_TIMEOUT)
+                || (attempt.waiting_since.is_none() && attempt.dismissals >= MAX_DISMISS_ATTEMPTS)
             {
                 if failure.is_none() {
                     failure = Some(format!(
