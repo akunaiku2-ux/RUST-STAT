@@ -28,6 +28,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{BSTR, HSTRING, PCWSTR};
 
+use crate::hosted_desktop::HostedDesktopMonitor;
+
 const WINDOW_TITLE: &str = "Nalar — Winsafe prototype";
 const WINDOW_TIMEOUT: Duration = Duration::from_secs(45);
 const TREE_TIMEOUT: Duration = Duration::from_secs(45);
@@ -1050,14 +1052,25 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
         .spawn()
         .map_err(|error| format!("launch Winsafe prototype for UIA: {error}"))?;
     let process_id = child.id();
+    let desktop_monitor = HostedDesktopMonitor::start(triple, process_id);
+    let desktop_monitor_active = desktop_monitor.is_some();
     let inspection = inspect_child(&mut child, triple, &binary_sha256, binary_size, identity);
+    let desktop_notes = match desktop_monitor {
+        Some(monitor) => monitor.finish(),
+        None => Ok(Vec::new()),
+    };
     let cleanup = stop_child(&mut child, process_id);
     let output = child
         .wait_with_output()
         .map_err(|error| format!("collect UIA prototype output: {error}"))?;
     let logs = process_logs(&output);
-    let mut inspection = inspection
-        .map_err(|error| format!("UIA inspection failed: {error}; cleanup={cleanup:?}; {logs}"))?;
+    let mut inspection = inspection.map_err(|error| {
+        format!(
+            "UIA inspection failed: {error}; hosted_desktop={desktop_notes:?}; cleanup={cleanup:?}; {logs}"
+        )
+    })?;
+    let desktop_notes = desktop_notes
+        .map_err(|error| format!("hosted desktop monitor failed: {error}; {logs}"))?;
     let clean_close = cleanup.map_err(|error| format!("UIA cleanup failed: {error}; {logs}"))?;
     if !clean_close {
         return Err(format!("prototype did not close cleanly after UIA; {logs}"));
@@ -1077,6 +1090,11 @@ pub fn verify_real_binary() -> Result<PathBuf, String> {
     inspection.report["clean_close"] = Value::Bool(clean_close);
     inspection.report["exit_success"] = Value::Bool(output.status.success());
     inspection.report["stdout_final_count_text_verified"] = Value::Bool(true);
+    inspection.report["hosted_desktop"] = json!({
+        "monitor_active": desktop_monitor_active,
+        "scope": "only exact visible centre-occluding Start CoreWindow on Actions ARM64; PID must differ from driver and child",
+        "notes": desktop_notes,
+    });
     inspection.report["lifecycle"] = json!({
         "child_alive_before_test_close": clean_close,
         "close_initiator": "native_uia_driver PostMessageW(WM_CLOSE)",

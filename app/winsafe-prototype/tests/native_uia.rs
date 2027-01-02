@@ -2,6 +2,8 @@
 
 //! Exercises the real Winsafe prototype executable through an external UIA client.
 
+#[path = "support/hosted_desktop.rs"]
+mod hosted_desktop;
 #[path = "support/native_uia_driver.rs"]
 mod native_uia_driver;
 
