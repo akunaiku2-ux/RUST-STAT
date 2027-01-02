@@ -266,9 +266,7 @@ fn build_cases(
                 complete[row] &= code.is_some();
             }
             for (row, code) in part.codes.iter().copied().enumerate() {
-                if let Some(code) =
-                    code.filter(|_| group.weight(row) != 0.0 && complete[row])
-                {
+                if let Some(code) = code.filter(|_| group.weight(row) != 0.0 && complete[row]) {
                     partition_codes.push(code);
                 }
             }
@@ -873,8 +871,12 @@ impl Method for GmmMethod {
             .column(Column::num("weight", w("Bobot", "Weight"), 4))
             .column(Column::int("size", w("Ukuran", "Size")));
 
-        let mut means = table("means", w("Mean komponen", "Component means"), &scale_lead(cx))
-            .column(Column::int("cluster", w("Komponen", "Component")));
+        let mut means = table(
+            "means",
+            w("Mean komponen", "Component means"),
+            &scale_lead(cx),
+        )
+        .column(Column::int("cluster", w("Komponen", "Component")));
         if let Some(first) = groups_data.first() {
             for (name, label) in first.names.iter().zip(&first.labels) {
                 means = means.column(Column::num(name, label.clone(), 4));
