@@ -40,11 +40,7 @@ fn binary_dataset() -> stat_data::Dataset {
     let rows = binary_rows();
     let x: Vec<f64> = rows.iter().map(|row| row[0]).collect();
     let y: Vec<f64> = rows.iter().map(|row| row[1]).collect();
-    dataset(
-        DatasetBuilder::new()
-            .numeric("x", &x)
-            .numeric("y", &y),
-    )
+    dataset(DatasetBuilder::new().numeric("x", &x).numeric("y", &y))
 }
 
 fn binary_request(uri: &str) -> MethodRequest {
@@ -141,7 +137,10 @@ fn graded_kernel_simulated() {
     // stopping slack move a by up to about 1e-4; 1e-3 is a wide margin.
     let anchor_a = [0.9274406231322153, 1.9263023225230524, 0.3157581435847618];
     for (actual, expected) in fit.discriminations.iter().zip(&anchor_a) {
-        assert!((actual - expected).abs() < 1e-3, "{actual} instead of {expected}");
+        assert!(
+            (actual - expected).abs() < 1e-3,
+            "{actual} instead of {expected}"
+        );
     }
     let anchor_b = [
         [-1.059624676123305, 0.7925816998415226],
@@ -151,7 +150,10 @@ fn graded_kernel_simulated() {
     for (item_thresholds, item_anchor) in fit.thresholds.iter().zip(&anchor_b) {
         assert!(item_thresholds[0] < item_thresholds[1]);
         for (actual, expected) in item_thresholds.iter().zip(item_anchor) {
-            assert!((actual - expected).abs() < 1e-3, "{actual} instead of {expected}");
+            assert!(
+                (actual - expected).abs() < 1e-3,
+                "{actual} instead of {expected}"
+            );
         }
     }
     // Row 0 is pattern (0,0,0); the first (1,1,1) row is index 54 and the
@@ -224,8 +226,7 @@ fn two_pl_method_symmetric() {
 
 #[test]
 fn graded_method_simulated() {
-    let request = MethodRequest::new(GRADED_URI, "ds-1")
-        .with_role("items", &["g1", "g2", "g3"]);
+    let request = MethodRequest::new(GRADED_URI, "ds-1").with_role("items", &["g1", "g2", "g3"]);
     let output = run(&graded_dataset(), &request);
     assert_eq!(cell(&output, "cases", "n", 0), 120.0);
     assert_close(
@@ -239,7 +240,10 @@ fn graded_method_simulated() {
     let discriminations = numbers(table(&output, "items"), "discrimination");
     assert_eq!(discriminations.len(), 3);
     for (actual, expected) in discriminations.iter().zip(&anchor_a) {
-        assert!((actual - expected).abs() < 1e-3, "{actual} instead of {expected}");
+        assert!(
+            (actual - expected).abs() < 1e-3,
+            "{actual} instead of {expected}"
+        );
     }
     let categories = numbers(table(&output, "items"), "categories");
     assert!(categories.iter().all(|&c| c == 3.0));
@@ -254,7 +258,10 @@ fn graded_method_simulated() {
         -0.10541020685432022,
     ];
     for (actual, expected) in values.iter().zip(&anchor_b) {
-        assert!((actual - expected).abs() < 1e-3, "{actual} instead of {expected}");
+        assert!(
+            (actual - expected).abs() < 1e-3,
+            "{actual} instead of {expected}"
+        );
     }
     for pair in values.chunks_exact(2) {
         assert!(pair[0] < pair[1]);

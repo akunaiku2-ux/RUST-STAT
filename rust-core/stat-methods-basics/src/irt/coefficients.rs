@@ -50,11 +50,7 @@ fn quadrature() -> Option<(Vec<f64>, Vec<f64>)> {
 /// Category probabilities of one item at the quadrature nodes: row q holds
 /// the K category probabilities at node q, from the cumulative curves
 /// C_k(theta) = logistic(a (theta - b_k)) with C_0 = 1 and C_K = 0.
-fn category_probabilities(
-    nodes: &[f64],
-    discrimination: f64,
-    thresholds: &[f64],
-) -> Vec<Vec<f64>> {
+fn category_probabilities(nodes: &[f64], discrimination: f64, thresholds: &[f64]) -> Vec<Vec<f64>> {
     let categories = thresholds.len() + 1;
     nodes
         .iter()
@@ -74,10 +70,7 @@ fn category_probabilities(
 }
 
 /// Expected complete-data log-likelihood of one item.
-fn item_expected_log_likelihood(
-    counts: &[Vec<f64>],
-    probabilities: &[Vec<f64>],
-) -> f64 {
+fn item_expected_log_likelihood(counts: &[Vec<f64>], probabilities: &[Vec<f64>]) -> f64 {
     let mut total = 0.0;
     for (row_counts, row_probabilities) in counts.iter().zip(probabilities) {
         for (&count, &probability) in row_counts.iter().zip(row_probabilities) {
@@ -105,10 +98,10 @@ fn fisher_direction(information: &Matrix, gradient: &[f64]) -> Option<Vec<f64>> 
             let ridge = if i == j { multiplier * scale } else { 0.0 };
             information[(i, j)] + ridge
         });
-        if let Ok(factor) = Cholesky::new(&adjusted) {
-            if let Ok(direction) = factor.solve(gradient) {
-                return Some(direction);
-            }
+        if let Ok(factor) = Cholesky::new(&adjusted)
+            && let Ok(direction) = factor.solve(gradient)
+        {
+            return Some(direction);
         }
     }
     None
@@ -138,9 +131,12 @@ fn item_gradient_information(
         // cum_ext[k] for k = 0..=K: 1, logistic curves, 0. Its factors
         // dc[k] = C_k (1 - C_k) vanish at both ends.
         let mut dc = vec![0.0; categories + 1];
-        for k in 1..=m {
-            let c = probabilities[q].iter().take(k).sum::<f64>();
-            dc[k] = c * (1.0 - c);
+        let mut cumulative = 0.0;
+        for (i, &probability) in probabilities[q].iter().enumerate() {
+            cumulative += probability;
+            if i < m {
+                dc[i + 1] = cumulative * (1.0 - cumulative);
+            }
         }
         // Derivatives of the category probabilities.
         let mut derivatives: Vec<Vec<f64>> = vec![vec![0.0; dim]; categories];
@@ -341,8 +337,7 @@ fn fit_model(rows: &[Vec<f64>], free_discrimination: bool) -> Option<Fit> {
         codes.push(coded);
     }
     for i in 0..items {
-        let distinct: std::collections::BTreeSet<usize> =
-            codes.iter().map(|row| row[i]).collect();
+        let distinct: std::collections::BTreeSet<usize> = codes.iter().map(|row| row[i]).collect();
         if distinct.len() < 2 || distinct.len() != categories[i] {
             return None;
         }
@@ -491,7 +486,10 @@ pub fn two_pl(rows: &[Vec<f64>]) -> Option<BinaryFit> {
 }
 
 fn binary_fit(rows: &[Vec<f64>], free_discrimination: bool) -> Option<BinaryFit> {
-    if rows.iter().any(|row| row.iter().any(|&value| value != 0.0 && value != 1.0)) {
+    if rows
+        .iter()
+        .any(|row| row.iter().any(|&value| value != 0.0 && value != 1.0))
+    {
         return None;
     }
     let fit = fit_model(rows, free_discrimination)?;

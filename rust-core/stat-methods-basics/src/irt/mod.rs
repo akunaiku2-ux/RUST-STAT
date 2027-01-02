@@ -163,7 +163,10 @@ fn build_persons(
             .collect();
         let values_ok = rows.iter().all(|row| {
             row.iter().all(|&value| {
-                value.is_finite() && value.fract() == 0.0 && value >= 0.0 && (!binary || value <= 1.0)
+                value.is_finite()
+                    && value.fract() == 0.0
+                    && value >= 0.0
+                    && (!binary || value <= 1.0)
             })
         });
         let constant_item = !names.is_empty()
@@ -354,33 +357,29 @@ struct RaschMethod;
 
 impl Method for RaschMethod {
     fn descriptor(&self) -> MethodDescriptor {
-        MethodDescriptor::new(
-            "general.irt.rasch",
-            "Model Rasch",
-            "Rasch model",
-        )
-        .with_description(
-            "Model respons butir Rasch pada kasus lengkap: kesulitan butir dan \
+        MethodDescriptor::new("general.irt.rasch", "Model Rasch", "Rasch model")
+            .with_description(
+                "Model respons butir Rasch pada kasus lengkap: kesulitan butir dan \
              kemampuan orang (EAP) dari likelihood maksimum marginal dengan \
              distribusi laten normal baku.",
-            "Rasch item response model on complete cases: item difficulties and \
+                "Rasch item response model on complete cases: item difficulties and \
              person abilities (EAP) from marginal maximum likelihood under a \
              standard normal latent distribution.",
-        )
-        .with_profiles(&PROFILES)
-        .with_slot(numeric_slot(ITEMS, "Butir", "Items"))
-        .with_verification(
-            VerificationLevel::Published,
-            &[
+            )
+            .with_profiles(&PROFILES)
+            .with_slot(numeric_slot(ITEMS, "Butir", "Items"))
+            .with_verification(
+                VerificationLevel::Published,
+                &[
                 "Symmetric two-item fixture (patterns 11, 00, 10, 01 with counts \
                  10, 10, 5, 5): difficulties 0 and 0, marginal log-likelihood \
                  -40.294489929952434 over 30 persons, EAP abilities 0 for the \
                  mixed patterns and +/-0.7042799213 for 11 and 00; \
                  see docs/literature/irt.md",
-            ],
-        )
-        .with_reference(rasch_1960())
-        .with_reference(bock_aitkin_1981())
+                ],
+            )
+            .with_reference(rasch_1960())
+            .with_reference(bock_aitkin_1981())
     }
 
     fn validate(&self, cx: &ValidateCx<'_>, request: &MethodRequest) -> ValidationReport {
@@ -436,8 +435,10 @@ impl Method for RaschMethod {
         }
         result.push(summary.build());
         result.push(items.build());
-        let abilities: Vec<Option<Vec<f64>>> =
-            fits.iter().map(|fit| fit.as_ref().map(|fit| fit.abilities.clone())).collect();
+        let abilities: Vec<Option<Vec<f64>>> = fits
+            .iter()
+            .map(|fit| fit.as_ref().map(|fit| fit.abilities.clone()))
+            .collect();
         let ability_sds: Vec<Option<Vec<f64>>> = fits
             .iter()
             .map(|fit| fit.as_ref().map(|fit| fit.ability_sds.clone()))
@@ -547,8 +548,10 @@ impl Method for TwoPlMethod {
         }
         result.push(summary.build());
         result.push(items.build());
-        let abilities: Vec<Option<Vec<f64>>> =
-            fits.iter().map(|fit| fit.as_ref().map(|fit| fit.abilities.clone())).collect();
+        let abilities: Vec<Option<Vec<f64>>> = fits
+            .iter()
+            .map(|fit| fit.as_ref().map(|fit| fit.abilities.clone()))
+            .collect();
         let ability_sds: Vec<Option<Vec<f64>>> = fits
             .iter()
             .map(|fit| fit.as_ref().map(|fit| fit.ability_sds.clone()))
@@ -579,12 +582,10 @@ impl Method for GradedResponseMethod {
         .with_slot(numeric_slot(ITEMS, "Butir", "Items"))
         .with_verification(
             VerificationLevel::Published,
-            &[
-                "Simulated 120-person three-item fixture (seed 42): \
+            &["Simulated 120-person three-item fixture (seed 42): \
                  discriminations 0.9274406231322153, 1.9263023225230524, \
                  0.3157581435847618 with ordered thresholds and marginal \
-                 log-likelihood -372.75866816690746; see docs/literature/irt.md",
-            ],
+                 log-likelihood -372.75866816690746; see docs/literature/irt.md"],
         )
         .with_reference(samejima_1969())
         .with_reference(bock_aitkin_1981())
@@ -687,8 +688,10 @@ impl Method for GradedResponseMethod {
         result.push(summary.build());
         result.push(items.build());
         result.push(thresholds.build());
-        let abilities: Vec<Option<Vec<f64>>> =
-            fits.iter().map(|fit| fit.as_ref().map(|fit| fit.abilities.clone())).collect();
+        let abilities: Vec<Option<Vec<f64>>> = fits
+            .iter()
+            .map(|fit| fit.as_ref().map(|fit| fit.abilities.clone()))
+            .collect();
         let ability_sds: Vec<Option<Vec<f64>>> = fits
             .iter()
             .map(|fit| fit.as_ref().map(|fit| fit.ability_sds.clone()))
