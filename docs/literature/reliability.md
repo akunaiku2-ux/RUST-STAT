@@ -166,7 +166,7 @@ score without variance (lambda 4), a correlation of -1 (step-up), fewer than fou
 or a perfect correlation (intervals). With two items the halves are the items and
 SB equals standardized alpha. Fixture (R attitude, n = 30, odd-even): r_hh = 0.856207,
 SB = 0.922534 with 95% interval [0.835283, 0.963568], lambda4 = 0.905232; first/second
-split: r_hh = 0.543800, SB = 0.704496, lambda4 = 0.641231; recomputed with SciPy 1.17.1
+split: r_hh = 0.610455, SB = 0.758115, lambda4 = 0.758058; recomputed with SciPy 1.17.1
 (the halves correlation independently by the direct row-sum correlation).
 
 ### Item analysis

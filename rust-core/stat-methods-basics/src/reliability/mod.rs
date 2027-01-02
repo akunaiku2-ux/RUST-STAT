@@ -888,11 +888,14 @@ impl Method for SplitHalfMethod {
             w("Reliabilitas belah dua", "Split-half reliability"),
             &scale_lead(cx),
         )
-        .column(Column::num(
-            "halves_correlation",
-            w("korelasi paruh", "halves correlation"),
-            3,
-        ).bounded())
+        .column(
+            Column::num(
+                "halves_correlation",
+                w("korelasi paruh", "halves correlation"),
+                3,
+            )
+            .bounded(),
+        )
         .column(lower)
         .column(upper)
         .column(Column::num(
@@ -947,8 +950,11 @@ impl Method for SplitHalfMethod {
                 not_found
             };
             let no_halves = found.halves_correlation.is_nan();
-            let blocked_corr =
-                scale.blocked(if no_halves { Some(reason_constant()) } else { None });
+            let blocked_corr = scale.blocked(if no_halves {
+                Some(reason_constant())
+            } else {
+                None
+            });
             let blocked_sb = scale.blocked(if no_halves {
                 Some(reason_constant())
             } else if found.spearman_brown.is_nan() {
@@ -970,12 +976,11 @@ impl Method for SplitHalfMethod {
             } else {
                 None
             });
-            let blocked_lambda =
-                scale.blocked(if found.lambda4.is_nan() {
-                    Some(reason_no_variance())
-                } else {
-                    None
-                });
+            let blocked_lambda = scale.blocked(if found.lambda4.is_nan() {
+                Some(reason_no_variance())
+            } else {
+                None
+            });
             reliability.row(row_of(
                 scale,
                 vec![
@@ -990,7 +995,7 @@ impl Method for SplitHalfMethod {
             ));
             let k = scale.items();
             let (first_count, second_count) = if odd_even {
-                ((k + 1) / 2, k / 2)
+                (k.div_ceil(2), k / 2)
             } else {
                 (k / 2, k - k / 2)
             };
@@ -1202,7 +1207,10 @@ fn item_analysis_table(cx: &RunCx<'_>, scales: &[ScaleData]) -> Result<Table, En
         .column(
             Column::num(
                 "mean_inter_item_r",
-                w("rata-rata korelasi antarbutir", "mean inter-item correlation"),
+                w(
+                    "rata-rata korelasi antarbutir",
+                    "mean inter-item correlation",
+                ),
                 3,
             )
             .bounded(),

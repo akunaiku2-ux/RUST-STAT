@@ -517,7 +517,10 @@ pub fn split_half(items: &[&[f64]], odd_even: bool, outside: f64) -> SplitHalf {
     let cov = covariance(items);
     let cov = &cov;
     let block = |rows: &[usize], cols: &[usize]| {
-        total(rows.iter().flat_map(|&i| cols.iter().map(move |&j| cov[(i, j)])))
+        total(
+            rows.iter()
+                .flat_map(|&i| cols.iter().map(move |&j| cov[(i, j)])),
+        )
     };
     let var_first = block(&first, &first);
     let var_second = block(&second, &second);
@@ -550,8 +553,7 @@ pub fn split_half(items: &[&[f64]], odd_even: bool, outside: f64) -> SplitHalf {
             found.spearman_brown = step_up(r);
         }
         if n >= 4 && r.abs() < 1.0 && outside > 0.0 && outside < 1.0 {
-            let reach =
-                Normal::standard().upper_quantile(outside / 2.0) / ((n - 3) as f64).sqrt();
+            let reach = Normal::standard().upper_quantile(outside / 2.0) / ((n - 3) as f64).sqrt();
             let centre = libm::atanh(r);
             found.lower = libm::tanh(centre - reach);
             found.upper = libm::tanh(centre + reach);
